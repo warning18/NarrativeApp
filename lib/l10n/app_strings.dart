@@ -1494,6 +1494,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
     AppLanguage.fr: 'La Tour de Cendre · étage {n}',
   },
+  // The same line in the Green Descent (2.10.438, QA #1728).
+  'descent_fight_ground': {
+    AppLanguage.en: 'The Green Descent · Depth {n}',
+    AppLanguage.fr: 'La Descente verte · Profondeur {n}',
+  },
+  // The same, when the full line does not fit.
+  'descent_fight_ground_short': {
+    AppLanguage.en: 'Green Descent · depth {n}',
+    AppLanguage.fr: 'Descente verte · prof. {n}',
+  },
   // The Tower's floor events (floor events PR 1): the setback's test, the
   // rival, how an event ended, a floor met again. Narrative words them.
   // The pop-ins of the ambush and the sudden events (UX, 6 December 2026: A for

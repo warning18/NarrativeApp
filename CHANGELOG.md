@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.438+1520]
+
+- **Green Descent: its 13 foes stand in their own fights, in their own colours** (UX with Art's stills; QA #1728, the user's pick). Each Descent foe now shows its own sprite instead of a Tower stand-in, in its own colours with the ink ring the Tower's foes wear; the four guardians move in the boss scene with their idle and attack clips. A Descent fight's subtitle gives the depth, with a short French line only when the full one does not fit.
+  - Art's stills are in `assets/visuals/descent/foes/` and `assets/visuals/boss_south/`; `ink_sprites.dart` picks the colours (`DescentInk.own`).
+  - Guards: `ux_descent_foes_art_test` and `ux_boss_scene_test`.
+
 ## [2.10.437+1519]
 
 - **"So close": one honest line after a close fall** (UX with Core's numbers; the user's go). When a climb or a descent ends with one foe standing and nearly down, the end screen's band says how close it was, with real numbers: one more hit (the foe's health within the hero's biggest blow), the boss's last tenth, or "had N health left" (15 % of a foe). Nothing when the fall was not close, or when the numbers were never seen.
