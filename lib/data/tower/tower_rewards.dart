@@ -288,6 +288,7 @@ List<TowerReward> towerOfferFor({
   required TowerHeroView hero,
   List<String> clanPool = const [],
   Map<String, int> standing = const {},
+  Map<String, int>? oathStanding,
   bool oathOpen = true,
   bool clansDue = false,
   int heat = 0,
@@ -449,7 +450,7 @@ List<TowerReward> towerOfferFor({
   List<TowerReward> oathsDue() => towerOathCardsFor(
       hero: hero,
       clanPool: clanPool,
-      standing: standing,
+      standing: oathStanding ?? standing,
       oathOpen: oathOpen,
       floor: floor,
       heat: heat,

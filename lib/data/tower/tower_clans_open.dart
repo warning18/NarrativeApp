@@ -41,6 +41,9 @@ Set<String> towerOpenCallingsFor(
         {bool? on}) =>
     (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
 
+/// The clans study (sim only): a fourth clan by 'race:calling'.
+Map<String, String> towerFourthClanOverride = const {};
+
 /// The clans the story's matrix puts behind [raceId] or [professionId]
 /// (ChoiceBook.firstCourtiers' set), in the Tower's clan order.
 List<String> towerClanPoolOf(
@@ -53,6 +56,8 @@ List<String> towerClanPoolOf(
   final backed = {
     ...matrix.clansOfRace(raceId),
     ...matrix.clansOfProfession(professionId),
+    // The clans study (sim only): a fourth clan for a three-clan hero.
+    if (towerFourthClanOverride['$raceId:$professionId'] case final c?) c,
   };
   return [
     for (final c in towerClans)

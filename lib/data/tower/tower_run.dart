@@ -1927,22 +1927,36 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
 ///
 /// A climb dealing pouches (rules 7) gains [towerPouchOathPaceOn] of the
 /// standing a Level Up card gives (Old friend's start gift in full).
-Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
+Map<String, int> towerStandingOf(TowerRun run, TowerData data,
+    {double pace = 1.0}) {
   final all = run.pouches
       ? towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
-          scale: towerPouchOathPaceOn,
+          scale: towerPouchOathPaceOn * pace,
           fullFirst: run.friend.isNotEmpty ? 1 : 0,
         )
       : towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
+          scale: pace,
         );
   return {for (final c in run.clanPool) c: all[c] ?? 0};
 }
+
+/// The clans study (sim only): how much faster gifts count towards the
+/// oath alone ([towerOathStandingOf]); the clans' skill tiers keep
+/// [towerStandingOf]. 1.0 is today.
+double towerOathPaceFactor = 1.0;
+
+/// [run]'s standing as the oath reads it: [towerStandingOf] at
+/// [towerOathPaceFactor].
+Map<String, int> towerOathStandingOf(TowerRun run, TowerData data) =>
+    towerOathPaceFactor == 1.0
+        ? towerStandingOf(run, data)
+        : towerStandingOf(run, data, pace: towerOathPaceFactor);
 
 /// The cards [run]'s standing is replayed from, in order: Old friend's
 /// start (one gift of [TowerRun.friend], towerClanRipple), then the cards
@@ -1967,7 +1981,7 @@ List<TowerReward> towerStandingCardsOf(TowerRun run) => [
 /// that is not a boon's, and on each after it until one is sworn.
 List<String> towerOathDue(TowerRun run, TowerData data) {
   if (run.clanIds.isNotEmpty) return const [];
-  final standing = towerStandingOf(run, data);
+  final standing = towerOathStandingOf(run, data);
   return [
     for (final c in run.clanPool)
       if ((standing[c] ?? 0) >= towerOathStep) c,

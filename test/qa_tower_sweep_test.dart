@@ -442,6 +442,18 @@ void main() {
   // TOWER_SWEEP_KEEPDIE=cleric,ranger: those callings keep their die.
   final keepDie = sweepEnv('TOWER_SWEEP_KEEPDIE', '');
   if (keepDie.isNotEmpty) towerBotKeepDieCallings = keepDie.split(',').toSet();
+  // TOWER_SWEEP_FOURTH=1: the four fourth clans (section 5's final picks).
+  if (sweepEnv('TOWER_SWEEP_FOURTH', '') == '1') {
+    towerFourthClanOverride = const {
+      'dwarf:warrior': 'crows',
+      'elf:rogue': 'vigil',
+      'human:cleric': 'crows',
+      'human:mage': 'mire',
+    };
+  }
+  // TOWER_SWEEP_OATHONLY=x: gifts count x times towards the oath only.
+  final oathOnly = double.tryParse(sweepEnv('TOWER_SWEEP_OATHONLY', ''));
+  if (oathOnly != null) towerOathPaceFactor = oathOnly;
   // TOWER_SWEEP_OATHPACE=x: the standing a gift gives (towerPouchOathPace).
   final oathPace = double.tryParse(sweepEnv('TOWER_SWEEP_OATHPACE', ''));
   if (oathPace != null) towerPouchOathPaceOverride = oathPace;
