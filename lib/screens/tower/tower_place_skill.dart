@@ -115,8 +115,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       } else if (held != null) {
         label = skillDisplayName(held, language: lang);
       } else {
-        label = '${f['faceName'] ?? f['type']}'
-            '${((f['value'] as num?)?.toInt() ?? 0) > 0 ? ' ${f['value']}' : ''}';
+        label = towerFaceLine(f, lang, ownName: true);
       }
       final Widget tile = DieFaceTile(
         face: DieCubeFace(glyph: glyph, color: inkGrey),
@@ -242,8 +241,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       line = tr(ref, 'tower_place_lost').replaceAll(
           '{what}', '${skillDisplayName(cur.skillId!, language: lang)}$tier');
     } else {
-      line = tr(ref, 'tower_place_lost').replaceAll(
-          '{what}', '${face['faceName'] ?? face['type']} ${face['value']}');
+      line = tr(ref, 'tower_place_lost')
+          .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
     }
 
     // What the chosen face holds now, small, before the arrow.

@@ -309,51 +309,14 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
   }
 }
 
-const String _hintKey = 'tower_inventory_hint_seen';
-
-/// The one-time first-run line over the bonfire: "Double-tap your hero".
-/// Gone for good once the inventory has been opened (or on a tap of it).
-class TowerInventoryHint extends StatefulWidget {
-  const TowerInventoryHint({super.key, required this.text});
-
-  final String text;
-
-  @override
-  State<TowerInventoryHint> createState() => _HintState();
-}
-
-class _HintState extends State<TowerInventoryHint> {
-  bool _show = false;
-
-  @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((p) {
-      if (mounted && !(p.getBool(_hintKey) ?? false)) {
-        setState(() => _show = true);
-      }
-    }).catchError((_) {});
-  }
-
-  @override
-  Widget build(BuildContext context) => !_show
-      ? const SizedBox.shrink()
-      : IgnorePointer(
-          child: Container(
-            key: const Key('tower_inventory_hint'),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-                color: inkBlack.withValues(alpha: 0.85),
-                border: Border.all(color: inkGold, width: 1.2)),
-            child: Text(widget.text, style: inkProse(12, inkPaper)),
-          ),
-        );
-}
+/// Set once the inventory has been opened: Vica's double-tap line
+/// (tower_vica.dart) is spent.
+const String towerInventoryHintKey = 'tower_inventory_hint_seen';
 
 /// The hint is spent: the inventory has been opened once.
 Future<void> towerInventoryHintSpent() async {
   try {
     final p = await SharedPreferences.getInstance();
-    await p.setBool(_hintKey, true);
+    await p.setBool(towerInventoryHintKey, true);
   } catch (_) {}
 }
