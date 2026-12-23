@@ -49,6 +49,7 @@ import 'package:narrative_data_app/combat/carver_bastion.dart'
         BastionSkill,
         bastionKitDrop,
         bastionKitOverride,
+        bastionTowerFacePlainOverride,
         carverBastionOverride;
 import 'package:narrative_data_app/combat/inker_core.dart'
     show inkerCoreOverride;
@@ -866,6 +867,20 @@ void main() {
     final [id, field] = path.split('.');
     final row = data.skills[id];
     if (row is Map) row[field] = num.tryParse(value) ?? value;
+  }
+  // TOWER_SWEEP_NOSTEADY=towerface,cinder_die,...: those faces a plain face
+  // worth 1 more instead of Steady (2.10.439 and 2.10.442 in the sim).
+  for (final id in sweepEnv('TOWER_SWEEP_NOSTEADY', '').split(',')) {
+    if (id == 'towerface') bastionTowerFacePlainOverride = true;
+    final die = data.dice[id];
+    if (die is! Map) continue;
+    for (final f in (die['faces'] as List?) ?? const []) {
+      if (f is! Map) continue;
+      final kw = [for (final k in (f['keywords'] as List?) ?? const []) '$k'];
+      if (!kw.remove('steady')) continue;
+      f['keywords'] = kw;
+      f['value'] = ((f['value'] as num?) ?? 0) + 1;
+    }
   }
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;

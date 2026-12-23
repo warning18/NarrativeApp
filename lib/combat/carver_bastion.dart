@@ -86,6 +86,9 @@ const String bastionSlamSkillId = 'warrior_bastion_slam';
 /// away). Sweep 1: a Guard of 2 was +4 points alone.
 const int bastionTowerFaceValue = 1;
 
+/// The sim's 2.10.439 (sweep only): the Tower Face a plain Guard of 2.
+bool bastionTowerFacePlainOverride = false;
+
 /// Brace: 2 Fury for +3 to the meter.
 const int bastionBraceCost = 2;
 const int bastionBraceMeter = 3;
@@ -124,8 +127,14 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
       out[i] = {
         ...out[i],
         'faceName': 'Tower Face',
-        'value': bastionTowerFaceValue,
-        'keywords': ['steady'],
+        // 439's rule in the sim (bastionTowerFacePlainOverride): a Guard of
+        // 2, not Steady.
+        if (bastionTowerFacePlainOverride) ...{
+          'value': bastionTowerFaceValue + 1,
+        } else ...{
+          'value': bastionTowerFaceValue,
+          'keywords': ['steady'],
+        },
       };
     }
   }
