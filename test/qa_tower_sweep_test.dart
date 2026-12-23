@@ -53,7 +53,7 @@ import 'package:narrative_data_app/combat/carver_bastion.dart'
 import 'package:narrative_data_app/combat/inker_core.dart'
     show inkerCoreOverride;
 import 'package:narrative_data_app/combat/kindler_core.dart'
-    show kindlerCoreOverride;
+    show kindlerCoreOverride, kindlerSpellKindleOverride;
 import 'package:narrative_data_app/combat/starters_by_floor.dart'
     show startersByFloorOverride;
 import 'package:narrative_data_app/combat/tracker_core.dart'
@@ -126,6 +126,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simKindleCount,
         simKindleHealBurn,
         simKindleStarters,
+        simKindlerOverheal,
         simPackHealth,
         simPackRestFrom,
         simPackRestOn,
@@ -508,6 +509,15 @@ void main() {
     final step = double.tryParse(sweepEnv('TOWER_SWEEP_COMPANION_STEP', ''));
     if (step != null) towerLadderCompanionStepOverride = step;
   }
+  // TOWER_SWEEP_KSPELL=n: the fire a Kindler's spell adds (v2.10.427);
+  // TOWER_SWEEP_KWANT=n: the spells the bot wants for a Kindler.
+  final kSpell = int.tryParse(sweepEnv('TOWER_SWEEP_KSPELL', ''));
+  if (kSpell != null) kindlerSpellKindleOverride = kSpell;
+  final kScale = double.tryParse(sweepEnv('TOWER_SWEEP_KSCALE', ''));
+  if (kScale != null) towerR11ProfessionScaleOverride = {'cleric': kScale};
+  if (sweepEnv('TOWER_SWEEP_OVERHEAL', '') == 'off') simKindlerOverheal = false;
+  final kWant = int.tryParse(sweepEnv('TOWER_SWEEP_KWANT', ''));
+  if (kWant != null) towerBotKindlerSpellsWantedOverride = kWant;
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {

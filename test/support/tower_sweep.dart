@@ -12,6 +12,8 @@ import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
 import 'package:narrative_data_app/data/tower/tower_card_rarity.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show towerTopOf;
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -366,7 +368,7 @@ Map<String, dynamic> sweepClimb(
   rec['coinsLeft'] = run.coins;
   rec['setbacks'] = run.setbacks;
   rec['rerolls'] = run.rerolls.values.fold<int>(0, (a, b) => a + b);
-  if (run.status == TowerStatus.won && run.floorsCleared != towerTop) {
+  if (run.status == TowerStatus.won && run.floorsCleared != towerTopOf(run)) {
     problem('end', 'won with ${run.floorsCleared} floors cleared');
   }
   if (run.status == TowerStatus.dead) {

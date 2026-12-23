@@ -271,7 +271,8 @@ class TowerFloor {
           int foeDiceRead = 0,
           bool foeRealDice = false,
           bool armourMeter = false,
-          bool carver = true}) =>
+          bool carver = true,
+          bool kindlerSpells = true}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -297,6 +298,7 @@ class TowerFloor {
         armourMeter: armourMeter,
         // The Carver, for a climb on its rules (tower_tables.dart).
         towerCarver: carver,
+        towerKindlerSpells: kindlerSpells,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

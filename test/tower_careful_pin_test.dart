@@ -59,7 +59,9 @@ void main() {
     // the move lists'): was 15 / 1436.
     // v2.10.399 (the person bosses throw the tempest die): was 12 / 1343.
     // v2.10.406, rules 23 (the rare merchants): was 12 / 1352.
-    expect(pin, (top: 13, floorSum: 1356));
+    // v2.10.427, rules 24 (the Kindler's spells, its foes 1.13): was
+    // 13 / 1356.
+    expect(pin, (top: 13, floorSum: 1420));
   });
 
   test('the careful mage, every unlock, Heat 0', () {

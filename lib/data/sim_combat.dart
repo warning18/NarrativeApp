@@ -1221,6 +1221,7 @@ SimFightOutcome simulateSimFight({
   bool carverOn = false,
   bool inkerOn = false,
   bool kindlerOn = false,
+  bool kindlerSpells = false,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
@@ -1268,6 +1269,7 @@ SimFightOutcome simulateSimFight({
     carverOn: carverOn,
     inkerOn: inkerOn,
     kindlerOn: kindlerOn,
+    kindlerSpells: kindlerSpells,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();

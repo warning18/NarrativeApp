@@ -182,17 +182,17 @@ extension _SimFightPartyTurn on _SimFight {
           rime: rimeHooks,
         );
 
-    // The ladder trial (tower_ladder.dart): a Kindler's spell adds fire.
+    // The Kindler (kindler_core.dart, v2.10.427): a spell cast feeds the
+    // Watchfire, as the fight screen's.
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
       final block = castOnceRaw();
-      final add = towerLadderKindleSpell;
-      if (add > 0 &&
-          towerLadderOpen('kindleSpell', starterTowerFloor) &&
-          kindleFire > 0 &&
+      if (kindlerOn &&
+          kindlerSpells &&
+          kindlerSpellKindle > 0 &&
           core == ProfessionCore.watchfire &&
           casts.values.fold<int>(0, (a, b) => a + b) > before) {
-        fire = min((c.maxHealth * watchfireCapShare).round(), fire + add);
+        fire = kindlerFireAfter(fire, kindlerSpellKindle, c.maxHealth);
       }
       return block;
     }
