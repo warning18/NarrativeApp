@@ -6,6 +6,40 @@ the evidence, a verdict and improvements. **A report only.** Nothing here change
 rule, a number or a line of code on main; the user picks. QA plays the same mechanics
 by hand on the real screens, separately.
 
+## Correction of 23 December: the live Carver is weaker than this report says
+
+Every Carver (warrior) figure below comes from the simulator, which never applied
+one live rule: **a Steady face keeps itself.** On the fight screen it locks as it
+lands, and with one die that ends the rerolls. From Tower floor 2 the Carver's
+Tower Face (its first Guard) is Steady, so about one round in five ends on a Guard
+the player didn't choose (QA's play of 2.10.411: 18 of 90 rounds). Proven on main
+by QA's `qa_tower_face_confirm_test` and by `steady_keeps_itself_test` (branch
+`claude/core-439`). With the rule on in the sweep (greedy, every unlock, 1,000
+seeds):
+
+| Carver | Heat 0 | Heat 3 | Median floor |
+|---|---|---|---|
+| As this report says (sim) | 10.4 % | 2.7 % | 23 |
+| **Live today** | **3.9 %** | **0.9 %** | **19** |
+
+The four other callings don't move. The self-keep also cuts the Carver's best play,
+fishing for Fury (A1), which lives on rerolls.
+
+**Decisions that used the 10.4:**
+- A1 and top-ten item 4 ("teach Fury fishing", 10.4 → 17.1): the gain stays, but
+  from a lower base;
+- the ladder's Carver instinct rule ("every reroll carves", 10.4 → 12.7);
+- the "Carver about level with the others" reading in the calling tables (A-batch,
+  perks, pouches, spells, rarity): live, it is the weakest by far;
+- the class balance the ladder keeps (the Drawer at 22 "stays", the others around
+  15): the Carver isn't at 10 but at 4.
+
+**The fix proposed** (v2.10.439, waiting for the user): the Tower Face becomes a
+plain Guard of 2 (its +1 kept, no Steady). That is what the simulator already
+plays, so the sim figures in this report become the live ones, with no re-pin
+beyond a Hex now able to roll that face again (live pins 4/90/6972 and
+70/366/11577). Story's Steady doesn't change.
+
 ## In short
 
 1. **The card choice is the game.** Random picks keep a quarter of the wins; refusing

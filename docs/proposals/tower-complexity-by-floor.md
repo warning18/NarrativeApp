@@ -279,4 +279,75 @@ A new player's first floor goes from **15 ideas to 5**:
 
 The Tower's depth is all still there; it arrives over floors 2-12, one idea a floor.
 
-*(Sections 4-6, the two versions, the measurements and the shippable steps, follow.)*
+## 4. Which face a skill goes on: making the choice count
+
+The user's decision of 22 December: keep the ring, with the best face already
+selected, and make the choice meaningful. A face comes up 1 in 6, so today the only
+question is which face you give up. The manager asked for three rules, A, B and C.
+The measurement found a fourth thing first: a bug, called F here.
+
+**Method.** The same seeds for every cell: 5 callings, 1,000 seeds each, Heat 0 and
+Heat 3, every unlock, the greedy bot. Each rule is played twice: with the bot's face
+(the face the game preselects) and with a random face among those offered. **Choice
+gain** = bot minus random: what a good choice is worth over a careless one (target:
+3 to 5 points). **Total** = bot minus today's bot.
+
+### F, the preselected face was wrong (a bug, not a rule)
+
+The face the game preselects (`towerBestSkillFace`, "let the die decide") rates each
+face with `simFaceValue`. That function rates a skill set on a plain Attack, Defend or
+Mana face as if the face were still plain: a gain of 0. So the preselected face never
+pointed to a plain face. It always overwrote a skill (58 to 95 % of placements by
+class), the hero's best strike included. That is QA's finding: "Holy Light twice and
+Aimed Shot once would have gone, with a plain 1-point face free."
+
+**F** rates a skill on a plain face as the fight plays it: the skill at 0.7 power,
+with an Attack face still striking at least its own blow and a Heal face still healing
+at least its own amount. With F the preselected face takes a plain Guard 30 to 40 % of
+the time, then a plain Strike, and overwrites a skill only when that's better. It
+matches QA's best play.
+
+### Results, Heat 0 (Heat 3 in brackets)
+
+| Rule (on top of F) | Choice gain, average | Choice gain by class (Carver, Drawer, Inker, Kindler, Tracker) | Total vs today, average |
+|---|---|---|---|
+| Today (no F) | +2.5 (+0.5) | −0.9, +1.1, +4.4, +0.3, +7.4 | 0 |
+| **F alone** | **+4.0 (+1.5)** | +3.4, +0.7, +8.6, +2.8, +4.6 | **+3.2 (+1.7)** |
+| A, the face keeps ¼ of itself | +5.9 (+3.3) | +3.2, +10.0, +9.1, +6.0, +1.4 | +6.5 (+4.4) |
+| A, the face keeps ½ of itself | +10.4 (+5.4) | +10.2, +9.3, +15.3, +6.6, +10.4 | +14.4 (+8.1) |
+| B, +1 to each plain neighbour | +6.1 (+3.4) | +0.7, +8.2, +11.3, +4.0, +6.2 | +7.8 (+4.6) |
+| C, same element ranks up and keeps the old | +4.2 (+1.7) | +7.1, +1.3, +7.8, +2.4, +2.6 | +3.4 (+1.9) |
+
+- **F alone already puts the choice in the target band** (+4.0 at Heat 0). The
+  question becomes "a plain Guard, a plain Strike, or a skill I hold?", and the
+  answer depends on the class. No new rule and no new screen.
+- **A** gives the most texture, but unevenly. At ¼ the Drawer gains 10 points and the
+  Tracker loses 3 (its Steady Breath wants faces that don't strike). At ½ it is a
+  trap: a good choice is worth 10 points, and the game gets 14 points easier.
+- **B** is mostly the Drawer: its Mana face next to a skill pours double (+18.5).
+  Without Mana faces it might work, but it is the hardest to read on a small ring.
+- **C** adds nothing over F (+0.2): same-element pairs are rare, and the old skill
+  kept off the die does little.
+
+**F's cost.** F moves the game for a player who follows the preselected face: +3.2
+(+1.7). The Drawer (−1.3) and the Tracker (−1.4) lose a little, because their best
+pick was often to overwrite a weak skill. A player who already overwrote plain faces,
+as QA did, gains nothing: for them F is the hint becoming right. The pins move with
+the bot.
+
+### Recommendation
+
+1. **Ship F** as a fix: the preselected face rates a plain face as the fight plays it
+   (Core: `simFaceValue`; the screen doesn't change). Re-pin; if the manager counts
+   the +3.2 as a game change, a foe step of about ×1.03 from floor 2.
+2. **Keep A for later**, at ¼, once its spread is fixed: a rule per face type ("a
+   Strike keeps a quarter of its blow"; a Guard and a Mend keep theirs) and the
+   Tracker's Steady Breath allowed to count the skill. Measure again then.
+3. **Drop B and C.**
+4. **On the ladder:** the placement arrives with the first skill card (floor 2), the
+   best face preselected, as today.
+
+The sim switches for all of this are on the measurement branch (`TOWER_SWEEP_PLACE`,
+`TOWER_SWEEP_FACEPICK`, `TOWER_SWEEP_PLACETRACE`); nothing is on main.
+
+*(Sections 5-6, the two versions and the shippable steps, follow.)*
