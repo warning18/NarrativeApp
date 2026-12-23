@@ -207,6 +207,7 @@ int _castSpellIfWorth(
   int round = 0,
   int Function(int)? healed,
   void Function(int healing)? onSpellHeal,
+  bool kindlerOverheal = false,
   int Function(int raw, String element)? partyBlow,
   bool ashWell = false,
   double fullWellMultiplier = 1,
@@ -303,9 +304,9 @@ int _castSpellIfWorth(
   // The Kindler's overheal (QA's best line, v2.10.427): a heal past full
   // feeds the Watchfire, so the Kindler casts its best heal at any health
   // while the fire has room.
-  if (simKindlerOverheal &&
-      onSpellHeal != null &&
-      kindlerCoreFor(c.professionId)) {
+  // The Tower's Kindler only ([kindlerOverheal]): the story's cleric
+  // keeps its heal-below-half rule (boss_balance_test).
+  if (simKindlerOverheal && kindlerOverheal && onSpellHeal != null) {
     final heals = affordable
         .where((s) => s.effect == SpellEffectKind.heal)
         .toList()

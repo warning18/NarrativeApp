@@ -49,6 +49,7 @@ class _SimFight {
     this.inkerOn = false,
     this.kindlerOn = false,
     this.kindlerSpells = false,
+    this.kindlerOverheal = false,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -122,6 +123,10 @@ class _SimFight {
 
   /// The Kindler's spells feed the Watchfire (rules 24, kindler_core.dart).
   final bool kindlerSpells;
+
+  /// The Tower's cleric overheals on purpose (sim_spell_cast.dart's
+  /// simKindlerOverheal): the Tower's bot says so; the story's never does.
+  final bool kindlerOverheal;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).

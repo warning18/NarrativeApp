@@ -214,6 +214,9 @@ SimFightOutcome towerBotFight({
         kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     // Rules 24: the Kindler's spells feed the Watchfire.
     kindlerSpells: run.rules >= towerKindlerSpellRules,
+    // The cleric's overheal on purpose, the Tower's bot only (the story's
+    // simulator keeps its heal-below-half rule, boss_balance_test).
+    kindlerOverheal: kindlerCoreFor(hero.professionId),
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn:
         trackerCoreFor(hero.professionId) && run.rules >= towerCarverRules,

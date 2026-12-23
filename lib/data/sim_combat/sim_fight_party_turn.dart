@@ -141,6 +141,7 @@ extension _SimFightPartyTurn on _SimFight {
           // v1.866 its spells skipped the ground's rule here (not on screen).
           healed: (amount) => healed(HealSource.spell, amount),
           // The Watchfire: a spell's heal past full feeds the fire too.
+          kindlerOverheal: kindlerOverheal,
           onSpellHeal: healFeedsFire(
                   source: HealSource.spell,
                   watchfire: core == ProfessionCore.watchfire)
