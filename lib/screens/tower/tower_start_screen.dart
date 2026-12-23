@@ -314,9 +314,28 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                   opacity: words,
                   child: Stack(children: [
                     // The calm wall above the door: the question, then Enter.
+                    // The goal, under the question (2.10.445: a newcomer is
+                    // told what the climb is for).
                     band(
-                        44,
-                        64,
+                        62,
+                        50,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 34),
+                          child: Text(
+                              tr(ref, 'tower_door_goal')
+                                  .replaceAll('{n}', '$towerTop'),
+                              key: const Key('tower_door_goal'),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: inkPaper,
+                                  height: 1.25,
+                                  shadows: const [
+                                    Shadow(color: inkBlack, blurRadius: 6)
+                                  ])),
+                        )),
+                    band(
+                        30,
+                        40,
                         Text(tr(ref, 'tower_enter_question'),
                             key: const Key('tower_enter_question'),
                             textAlign: TextAlign.center,
@@ -327,7 +346,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   Shadow(color: inkBlack, blurRadius: 6)
                                 ]))),
                     band(
-                        88,
+                        106,
                         52,
                         SizedBox(
                           width: 190,

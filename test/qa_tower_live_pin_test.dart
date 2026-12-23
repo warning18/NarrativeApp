@@ -288,8 +288,11 @@ void main() {
   // instead of overwriting one it holds; the sweep: +3.2 at Heat 0 and +1.7
   // at Heat 3 on average, docs/proposals/tower-complexity-by-floor.md
   // section 4): these were 3 / 92 / 7171 and 72 / 366 / 11613.
-  const none = (top: 8, floor20: 103, floorSum: 7475);
-  const all = (top: 92, floor20: 386, floorSum: 12007);
+  // v2.10.443, rules 24 (the Kindler's spells feed the Watchfire, the bot
+  // wants four for it, its foes 1.11; the PR's table): these were
+  // 8 / 103 / 7475 and 92 / 386 / 12007.
+  const none = (top: 10, floor20: 131, floorSum: 7847);
+  const all = (top: 100, floor20: 389, floorSum: 12075);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
