@@ -421,6 +421,19 @@ the strong general skills (the Tracker takes Mending Touch in 43 % of climbs, fr
 0 %; the Kindler takes Smite 2.4 times as often, and Radiant Judgment and Celestial
 Ward less). Keeping the bot on its own die changes nothing, so it is not the die.
 
+**Gifts counting double towards the oath only** (skill tiers at today's pace), the
+oath at 4, the free oath at 15 kept, the four fourth clans added, on top of the four
+pending changes: the oath is earned in 74 % of climbs, median floor 9 (56 % with no
+unlocks), at no cost: average −0.04 at Heat 0 (+0.3 at Heat 3), every calling within
+±0.2. With the clan's fighter for 3 floors after the oath: +1.0 (+1.2), the Drawer
++1.9.
+
+**Merges, toned down** (the last merge setup: second half on a quarter of draws, both
+faces at full power): untoned +3.6 on average; Wrath of Dawn +2 ×1.4 and Unbreakable
+Will heal 6: +2.1; Wrath of Dawn +1 ×1.2 heal 1 and Unbreakable Will heal 4: +1.2
+(Heat 3 −0.1), the Drawer level, the Kindler level, the Inker +4.6 (Venomous
+Ambush).
+
 **Proposals on paper (no build; Narrative checks the lore).**
 - *A fourth clan for the four three-clan heroes.* Narrative's lore picks, checked
   against each hero's three (a pick already in the pool gives way to the second):
