@@ -289,6 +289,23 @@ FightSpriteSet? towerNorthHero(String raceId, String professionId) {
   );
 }
 
+/// The clan fighters' idle from behind (Art, version with the breath): a strip
+/// of 8 frames of 48 px, played ping-pong at 6 fps. The breath is in the
+/// frames, so no FoeBreath is ever added to these figures.
+const Set<String> _northIdleFighters = {
+  'ashen_penitent',
+  'cinder_blade',
+  'lantern_warden',
+  'mire_courtier',
+  'salt_crow',
+  'vigil_watcher',
+};
+
+/// The strip of [id]'s idle from behind, or null: it has none (a still).
+String? towerNorthIdleStrip(String id) => _northIdleFighters.contains(id)
+    ? 'assets/visuals/fighters_north/${id}_idle_north_8f.png'
+    : null;
+
 FightSpriteSet? towerNorthFighter(String id) => _northFighters.contains(id)
     ? FightSpriteSet(
         id: 'north_$id',

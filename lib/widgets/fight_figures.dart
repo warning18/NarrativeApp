@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 
 import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
@@ -232,8 +233,26 @@ class _FightFiguresState extends State<FightFigures> {
                 builder: (context, snap) => snap.data == null
                     ? const SizedBox.shrink()
                     : ally
-                        ? _stand(w, h, use, ally,
-                            _InkFigurePainter(snap.data!, use, k), index: index)
+                        ? _stand(
+                            w,
+                            h,
+                            use,
+                            ally,
+                            // A clan fighter from behind plays its idle strip
+                            // (the breath is in the frames).
+                            widget.scene && towerNorthIdleStrip(id) != null
+                                ? null
+                                : _InkFigurePainter(snap.data!, use, k),
+                            child:
+                                widget.scene && towerNorthIdleStrip(id) != null
+                                    ? _IdleStrip(
+                                        key: Key('fight_idle_strip_$id'),
+                                        asset: towerNorthIdleStrip(id)!,
+                                        frameSize: use.frameWidth,
+                                        frames: 8,
+                                        k: k)
+                                    : null,
+                            index: index)
                         // A foe breathes (foe_breath.dart).
                         : _stand(w, h, use, ally, null,
                             index: index,
@@ -428,6 +447,94 @@ class _FightFiguresState extends State<FightFigures> {
           ],
         ),
       );
+}
+
+/// A strip of [frames] frames played ping-pong (0..n-1, then n-2..1) at 6 fps,
+/// drawn in the Tower's ink; one frame still under Reduce Motion.
+class _IdleStrip extends StatefulWidget {
+  const _IdleStrip(
+      {super.key,
+      required this.asset,
+      required this.frameSize,
+      required this.frames,
+      required this.k});
+
+  final String asset;
+  final int frameSize, frames;
+  final double k;
+
+  @override
+  State<_IdleStrip> createState() => _IdleStripState();
+}
+
+class _IdleStripState extends State<_IdleStrip>
+    with SingleTickerProviderStateMixin {
+  Duration _t = Duration.zero;
+  late final Ticker _ticker = createTicker((elapsed) {
+    // Repaint only when the frame changes (6 a second).
+    final before = _frame(_t);
+    _t = elapsed;
+    if (_frame(_t) != before) setState(() {});
+  })
+    ..start();
+
+  @override
+  void initState() {
+    super.initState();
+    // The ticker is lazy: touching it starts it.
+    _ticker.isActive;
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  int _frame(Duration t) {
+    final n = widget.frames, cycle = 2 * n - 2;
+    final i = (t.inMilliseconds * 6 ~/ 1000) % cycle;
+    return i < n ? i : cycle - i;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.of(context).disableAnimations;
+    return FutureBuilder<ui.Image>(
+      future: InkSprites.of(widget.asset),
+      builder: (context, snap) {
+        final image = snap.data;
+        if (image == null) return const SizedBox.shrink();
+        final frame = still ? 0 : _frame(_t);
+        return CustomPaint(
+          key: Key('idle_strip_frame_$frame'),
+          painter: _InkStripPainter(image, frame, widget.frameSize, widget.k),
+        );
+      },
+    );
+  }
+}
+
+class _InkStripPainter extends CustomPainter {
+  _InkStripPainter(this.image, this.frame, this.size, this.k);
+
+  final ui.Image image;
+  final int frame, size;
+  final double k;
+
+  @override
+  void paint(Canvas canvas, Size box) => canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(frame * size.toDouble(), 0, size + 2.0, size + 2.0),
+        Rect.fromLTWH(-k, -k, box.width + 2 * k, box.height + 2 * k),
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false,
+      );
+
+  @override
+  bool shouldRepaint(_InkStripPainter old) =>
+      old.image != image || old.frame != frame;
 }
 
 class _FigurePainter extends CustomPainter {
