@@ -183,10 +183,13 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
                 const [])
           skillDisplayName('$id', language: lang),
       ];
+      // The merges' rules (v2.10.449): the merged skill takes every face its
+      // halves held.
+      final both = ref.read(towerProvider).value?.run?.mergeRules ?? false;
       return TowerCardText(
           tr(ref, 'tower_kind_fuse'),
           skillDisplayName(reward.id, language: lang),
-          tr(ref, 'tower_fuse_text')
+          tr(ref, both ? 'tower_fuse_text_both' : 'tower_fuse_text')
               .replaceAll('{a}', inputs.isEmpty ? '' : inputs.first)
               .replaceAll('{b}', inputs.length < 2 ? '' : inputs[1]));
   }
