@@ -2569,6 +2569,37 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Le sommet. Pas de porte, seulement le ciel, et toute la montée derrière vous.',
   },
+  // The defeated boss, named on the win panel (Narrative, December review).
+  'tower_win_boss_10': {
+    AppLanguage.en:
+        'The Knell-Keeper falls silent. The gatehouse stands open.',
+    AppLanguage.fr:
+        'Le Gardien du Glas se tait. La loge est ouverte.',
+  },
+  'tower_win_boss_20': {
+    AppLanguage.en:
+        'Hesk Morrow. Thirty-nine years of war, and it ends with you.',
+    AppLanguage.fr:
+        'Hesk Morrow. Trente-neuf ans de guerre, et c\u2019est vous.',
+  },
+  'tower_win_boss_30': {
+    AppLanguage.en:
+        'The Sovereign is down. The stair has nothing above it.',
+    AppLanguage.fr:
+        'Le Souverain est tombé. L\u2019escalier n\u2019a plus rien au-dessus.',
+  },
+  'descent_win_boss_12': {
+    AppLanguage.en:
+        'The Bone Terrace\u2019s Keeper stops counting. The shelf stays.',
+    AppLanguage.fr:
+        'Le Gardien de la Terrasse d\u2019os cesse de compter. L\u2019étagère reste.',
+  },
+  'descent_win_boss_24': {
+    AppLanguage.en:
+        'The Gardener lies still. The green goes on without him.',
+    AppLanguage.fr:
+        'Le Jardinier ne bouge plus. La verdure continue sans lui.',
+  },
   'tower_old_climb_ended': {
     AppLanguage.en:
         'This climb began under the Tower’s first rules, and they no longer stand. It ends here as a retreat; what it earned is kept.',
@@ -2797,8 +2828,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_boss_line_10': {
     AppLanguage.en:
-        'He holds the gatehouse in the name of a pact sealed in blood.',
-    AppLanguage.fr: 'Il tient la loge au nom d’un pacte scellé dans le sang.',
+        'He holds the gatehouse for those who saw the tear open at the top, and want no witness.',
+    AppLanguage.fr:
+        'Il tient la loge pour ceux qui ont vu la déchirure s\u2019ouvrir au sommet, et ne veulent pas de témoin.',
   },
   'tower_boss_line_20': {
     AppLanguage.en:
@@ -2864,6 +2896,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'No stairs: a map of {max} depths, and a way down chosen at each fork.',
     AppLanguage.fr:
         'Pas d’escalier\u00a0: une carte de {max} profondeurs, et un chemin choisi à chaque embranchement.',
+  },
+  // Why you go down: on the Descent card, above its rules.
+  'descent_start_reason': {
+    AppLanguage.en:
+        'Below the Tower, something sleeps. Someone keeps it that way.',
+    AppLanguage.fr:
+        'Sous la Tour, quelque chose dort. Quelqu\u2019un veille à ce que cela dure.',
   },
   'descent_start': {
     AppLanguage.en: 'Go down',
@@ -4350,6 +4389,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Would you like to enter?',
     AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
   },
+  // Why you climb (Narrative, December review): under the door question.
+  'tower_enter_reason': {
+    AppLanguage.en:
+        'Above, the tear wears a crown. No one has come down to say whose.',
+    AppLanguage.fr:
+        'Là-haut, la déchirure porte une couronne. Personne n\u2019est redescendu dire laquelle.',
+  },
   // Under the door’s question, the goal (2.10.445, Narrative’s words): the
   // number is the Tower’s floor count.
   // Vica on a first climb (2.10.445, Narrative’s words): the flag on the
@@ -4408,6 +4454,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
     AppLanguage.fr:
         'Des pièces\u00a0! Dépensez-les aux étals et chez les marchands. J’espère qu’on y vend du pain.',
+  },
+  // Vica introduces herself, once, before her first tip.
+  'discover_intro': {
+    AppLanguage.en:
+        'Woof! I\u2019m Vica. I climb with you.',
+    AppLanguage.fr:
+        'Wouf\u00a0! Moi, c\u2019est Vica. Je monte avec vous.',
+  },
+  // Vica, on the first visit to the clans.
+  'discover_clans': {
+    AppLanguage.en:
+        'Take their cards, it binds you to nothing. The oath is higher up.',
+    AppLanguage.fr:
+        'Prenez leurs cartes, cela n\u2019engage à rien. Le serment, c\u2019est plus haut.',
   },
   'discover_weather': {
     AppLanguage.en:
@@ -4541,8 +4601,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The clan choice of a Level Up as a pantheon.
   'tower_pantheon_title': {
-    AppLanguage.en: 'Choose a clan',
-    AppLanguage.fr: 'Choisissez un clan',
+    AppLanguage.en:
+        'Whose word do you hear?',
+    AppLanguage.fr:
+        'Quel clan écoutez-vous\u00a0?',
   },
   'tower_pouch_open': {
     AppLanguage.en: 'Open',
