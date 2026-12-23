@@ -27,7 +27,7 @@ extension _FightRewards on _FightScreenState {
     _update(() {
       _over = true;
       _won = won;
-      if (won) {
+      if (won && widget.modifiers.tower) {
         _felledBosses.addAll([
           for (final e in _enemies)
             if (isBossEnemy(e.enemyId, e.data)) e.key,

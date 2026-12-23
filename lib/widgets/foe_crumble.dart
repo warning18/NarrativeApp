@@ -16,7 +16,7 @@ class FoeCrumble extends StatefulWidget {
     required this.src,
     required this.size,
     this.still = false,
-    this.cell = 2,
+    this.cell,
   });
 
   final ui.Image image;
@@ -26,8 +26,8 @@ class FoeCrumble extends StatefulWidget {
   final Size size;
   final bool still;
 
-  /// The source pixels each mote carries, per side.
-  final int cell;
+  /// The source pixels each mote carries, per side (null: about 56 rows).
+  final int? cell;
 
   @override
   State<FoeCrumble> createState() => _FoeCrumbleState();
@@ -36,7 +36,7 @@ class FoeCrumble extends StatefulWidget {
 class _FoeCrumbleState extends State<FoeCrumble>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: Motion.slow * 3.5, value: widget.still ? 1 : 0);
+      vsync: this, duration: Motion.slow * 4, value: widget.still ? 1 : 0);
 
   @override
   void initState() {
@@ -61,7 +61,11 @@ class _FoeCrumbleState extends State<FoeCrumble>
             : CustomPaint(
                 key: const Key('foe_crumble'),
                 painter: _CrumblePainter(
-                    widget.image, widget.src, widget.cell, _c.value)),
+                    widget.image,
+                    widget.src,
+                    widget.cell ??
+                        math.max(1, (widget.src.height / 56).round()),
+                    _c.value)),
       ),
     );
   }
@@ -82,6 +86,7 @@ class _CrumblePainter extends CustomPainter {
     final w = size.width / cols;
     final h = size.height / rows;
     final paint = Paint()..filterQuality = FilterQuality.none;
+    final plain = Paint()..filterQuality = FilterQuality.none;
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         final hash = ((r * 73856093) ^ (c * 19349663)) & 0xffff;
@@ -92,7 +97,7 @@ class _CrumblePainter extends CustomPainter {
         final from = Rect.fromLTWH(
             src.left + c * cell, src.top + r * cell, cell * 1.0, cell * 1.0);
         if (t < leaves) {
-          canvas.drawImageRect(image, from, dst, paint);
+          canvas.drawImageRect(image, from, dst, plain);
           continue;
         }
         final u = ((t - leaves) / .4).clamp(0.0, 1.0);
@@ -100,7 +105,14 @@ class _CrumblePainter extends CustomPainter {
         // A mote: rises, drifts, fades.
         final rise = 26 * Curves.easeOut.transform(u);
         final drift = (noise - .5) * 14 * u;
-        paint.color = Colors.white.withValues(alpha: 1 - u);
+        // Lighter as it leaves, so a dark sprite's motes still read.
+        final lift = 150 * u + 40;
+        paint.colorFilter = ColorFilter.matrix([
+          1, 0, 0, 0, lift, //
+          0, 1, 0, 0, lift,
+          0, 0, 1, 0, lift * .8,
+          0, 0, 0, 1 - u, 0,
+        ]);
         canvas.drawImageRect(image, from,
             dst.shift(Offset(drift, -rise - math.sin(u * math.pi) * 3)), paint);
       }

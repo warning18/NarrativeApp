@@ -580,6 +580,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The bosses beaten at the fight's end (by foe key): their figure
   /// crumbles and a ribbon stays at their plate (the Tower).
   final Set<String> _felledBosses = {};
+
+  /// Whether the boss scene is up this frame (its ribbon is drawn over the
+  /// figure, not at the plate).
+  bool _bossSceneOn = false;
   String? _payoffWord;
   Color? _payoffColor;
   final ValueNotifier<int> _payoffFlare = ValueNotifier(0);

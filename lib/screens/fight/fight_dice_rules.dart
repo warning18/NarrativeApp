@@ -873,6 +873,8 @@ extension _FightDiceRules on _FightScreenState {
   /// The bar's big hit of this round, for its number and its flare (see
   /// [_payoffWord]).
   void _markPayoff(String wordKey, Color color) {
+    // Story fights stay as they were: the Tower only.
+    if (!widget.modifiers.tower) return;
     _payoffWord = tr(ref, wordKey).toUpperCase();
     _payoffColor = Color.lerp(color, Colors.white, 0.4);
     _payoffFlare.value++;

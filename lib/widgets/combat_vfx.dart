@@ -692,7 +692,7 @@ class _VfxPainter extends CustomPainter {
                     Colors.white.withValues(alpha: 0.35 * (1 - since / 150)));
         }
       }
-      if (!reducedMotion && t <= 1) {
+      if (!reducedMotion && t <= 1 && !burst.landed) {
         _Fx(canvas, size, burst, target, source, t.clamp(0.0, 1.0), frame)
             .paint();
       }
@@ -783,6 +783,7 @@ int vfxTextSlotFor(VfxBurst burst, Iterable<VfxBurst> others) {
 /// never below 22.
 double _textSize(VfxBurst burst) {
   final size = vfxTextSize(burst.tier);
+  if (burst.landed) return max(size, 30);
   return burst.big || burst.textKind == VfxTextKind.crit ? max(size, 22) : size;
 }
 

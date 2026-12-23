@@ -669,7 +669,9 @@ extension _FightBoardView on _FightScreenState {
       amount: _lastEnemyDamageTaken,
     );
     // A beaten boss leaves one small ribbon at its plate (the Tower).
-    if (!_felledBosses.contains(enemy.key) || !TowerPanelStyle.of(context)) {
+    if (!_felledBosses.contains(enemy.key) ||
+        !TowerPanelStyle.of(context) ||
+        _bossSceneOn) {
       return popup;
     }
     return Stack(

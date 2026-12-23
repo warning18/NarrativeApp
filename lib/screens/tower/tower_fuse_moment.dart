@@ -107,7 +107,7 @@ class _FuseMomentState extends State<_FuseMoment>
               final apart = (1 - together) * 150;
               return SizedBox(
                 width: 320,
-                height: 360,
+                height: 440,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -135,7 +135,7 @@ class _FuseMomentState extends State<_FuseMoment>
                               child: _sized(widget.result, big))),
                     if (born > .6)
                       Positioned(
-                        top: 4,
+                        bottom: 0,
                         child: Container(
                           key: const Key('tower_fuse_ribbon'),
                           padding: const EdgeInsets.symmetric(
@@ -176,14 +176,14 @@ class _RingPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 4 * (1 - t) + 1
-          ..color = inkPaper.withValues(alpha: 1 - t));
+          ..color = inkGold.withValues(alpha: 1 - t));
     canvas.drawCircle(
         size.center(Offset.zero),
         r * .7 + math.sin(t * math.pi) * 6,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = inkPaper.withValues(alpha: .6 * (1 - t)));
+          ..color = inkGold.withValues(alpha: .6 * (1 - t)));
   }
 
   @override

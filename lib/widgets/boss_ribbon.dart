@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/tower/ink/ink_palette.dart' show inkBlack, inkPaper;
+import '../screens/tower/ink/ink_palette.dart' show inkGold, inkRed;
 import '../theme/motion.dart';
 import '../theme/stitched_ink.dart' show inkDisplay;
 
@@ -28,15 +28,15 @@ class BossRibbon extends StatelessWidget {
       key: const Key('boss_ribbon'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: const BoxDecoration(
-        color: inkPaper,
+        color: inkRed,
         border:
-            Border.symmetric(horizontal: BorderSide(color: inkBlack, width: 2)),
+            Border.symmetric(horizontal: BorderSide(color: inkGold, width: 2)),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(word,
             maxLines: 1,
-            style: inkDisplay(14, inkBlack).copyWith(letterSpacing: 1.5)),
+            style: inkDisplay(14, inkGold).copyWith(letterSpacing: 1.5)),
       ),
     );
     if (reduced) return ribbon;
