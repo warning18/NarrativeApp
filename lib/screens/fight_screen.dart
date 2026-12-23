@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
+import 'tower/tower_discovery.dart'
+    show towerDiscoveryOn, towerDiscoveryProvider, towerShows;
 import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
 import 'dart:math';
 
@@ -1375,12 +1376,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
           leadingWidth: _compactHeader ? 44 : null,
           title: _compactHeader
               ? Row(children: [
-                  Expanded(flex: 5, child: _buildCompactTitle()),
+                  Expanded(
+                      flex: MediaQuery.sizeOf(context).width < 400 ? 4 : 5,
+                      child: _buildCompactTitle()),
                   const SizedBox(width: 6),
                   // A row longer than the room scrolls; its right edge fades
                   // to say so.
                   Expanded(
-                    flex: 6,
+                    flex: MediaQuery.sizeOf(context).width < 400 ? 7 : 6,
                     child: ShaderMask(
                       blendMode: BlendMode.dstIn,
                       shaderCallback: (r) => const LinearGradient(
@@ -1391,7 +1394,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
                         ],
                         stops: [0, 0.9, 1],
                       ).createShader(r),
-                      child: _buildTopStrip(),
+                      // The icon tiles keep their size under a large text
+                      // setting (320 px wide, 1.3x: they overlapped).
+                      child:
+                          MediaQuery.withNoTextScaling(child: _buildTopStrip()),
                     ),
                   ),
                 ])

@@ -131,17 +131,13 @@ void main() {
       expect(find.byKey(const Key('boss_scene_hero')),
           scene ? findsOneWidget : findsNothing);
       if (scene) {
-        // The odds (Dodge, Crit, Block) are drawn once, over the hero, and
+        // The odds are not on the plate (they live in the hero's sheet), and
         // the boss stands tall over the foe panel's header strip.
-        expect(find.byKey(const Key('tower_odds_dodge')), findsOneWidget);
-        expect(find.byKey(const Key('tower_odds_crit')), findsOneWidget);
+        expect(find.byKey(const Key('tower_odds_dodge')), findsNothing);
         final boss = tester.getRect(find.byKey(const Key('boss_scene_foe')));
         final hero = tester.getRect(find.byKey(const Key('boss_scene_hero')));
         expect(boss.height, greaterThan(100));
         expect(boss.bottom, lessThanOrEqualTo(hero.bottom));
-        final odds = tester.getRect(find.byKey(const Key('tower_odds_crit')));
-        expect(odds.bottom, lessThanOrEqualTo(hero.bottom + 12));
-        expect(odds.top, greaterThan(hero.top));
       }
       if (shots == null || floor == 5) return;
       Directory(shots).createSync(recursive: true);

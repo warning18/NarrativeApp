@@ -1173,6 +1173,11 @@ extension _FightView on _FightScreenState {
       onTap: face == null
           ? null
           : () => _onDieTap(actor, face, canLock, dice, skills, items),
+      // A kept lone die on the board: a double tap puts it back while it can
+      // be (only then, so a plain tap is never delayed).
+      onDoubleTap: locked && _canReleaseDie(actor.id)
+          ? () => _update(() => _releaseDie(actor.id))
+          : null,
       onLongPress: face == null
           ? null
           : () => _showFaceSheet(actor, face, dice, skills, items),

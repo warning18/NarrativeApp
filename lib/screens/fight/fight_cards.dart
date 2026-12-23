@@ -162,7 +162,8 @@ extension _FightCards on _FightScreenState {
   /// A member's health bar; the blow the party can read is drawn on it as
   /// the part it would take off, with "−N" at its end and the sentence on a
   /// long press.
-  Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
+  Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items,
+      {bool chipApart = false}) {
     final breakdown = _incomingBreakdown(member, items);
     final incoming = breakdown.net;
     final metered = _armourMeterOn;
@@ -174,7 +175,9 @@ extension _FightCards on _FightScreenState {
         holdId: 'm:${member.id}');
     // The Tower's armour chip under the bar: the meter and what the read
     // blows will drain of it, or the flat armour with the meter off.
-    final chip = TowerPanelStyle.of(context) && !member.isKnockedOut
+    final chip = TowerPanelStyle.of(context) &&
+            !member.isKnockedOut &&
+            !chipApart
         ? Align(
             alignment: Alignment.centerLeft,
             child: Padding(
@@ -222,6 +225,20 @@ extension _FightCards on _FightScreenState {
           if (chip != null) chip,
         ],
       ),
+    );
+  }
+
+  /// The Tower's armour chip on its own (P3b): it sits in the plate's row of
+  /// chips beside the effects, so the plate keeps one row where it had two.
+  Widget _towerArmourChip(_PartyMember member, Map<String, dynamic> items) {
+    final breakdown = _incomingBreakdown(member, items);
+    final metered = _armourMeterOn;
+    return InkArmourChip(
+      key: Key('armour_chip_${member.id}'),
+      value:
+          metered ? member.armourMeter : _mitigationFor(member, 'None', items),
+      after: metered ? breakdown.meterAfter : null,
+      tip: tr(ref, metered ? 'armour_meter_tip' : 'armour_flat_tip'),
     );
   }
 

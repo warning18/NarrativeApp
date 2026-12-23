@@ -37,7 +37,9 @@ const Map<String, String> _targetOf = {
   'oaths': 'climb',
   'descent': 'descent',
   'heat': 'heat',
-  'odds': 'odds',
+  // Retired line (the odds moved to the hero's sheet): never told.
+  'oddsup_dodge': 'plate',
+  'oddsup_crit': 'plate',
   'kept': 'kept',
   'facetip': 'facetip',
   'flag': 'flag',
@@ -99,7 +101,13 @@ const Set<String> towerVicaFloorIds = {
 };
 const Set<String> towerVicaStartIds = {'marks', 'oaths', 'descent'};
 const Set<String> towerVicaHeatIds = {'heat'};
-const Set<String> towerVicaFightIds = {'odds', 'kept', 'facetip', 'foedie'};
+const Set<String> towerVicaFightIds = {
+  'oddsup_dodge',
+  'oddsup_crit',
+  'kept',
+  'facetip',
+  'foedie',
+};
 
 /// Lines that wait for a gesture, not OK: the flag's goes when the flag is
 /// tapped (2.10.445).
@@ -135,8 +143,12 @@ String? _nextOf(TowerDiscoveryState d, Set<String> ids,
 }
 
 /// The words of [id]'s line.
-String _textKeyOf(String id) =>
-    id == 'hero' ? 'tower_inv_hint' : 'discover_$id';
+String _textKeyOf(String id) => switch (id) {
+      'hero' => 'tower_inv_hint',
+      'oddsup_dodge' => 'tower_odds_up_dodge',
+      'oddsup_crit' => 'tower_odds_up_crit',
+      _ => 'discover_$id',
+    };
 
 /// Vica and her bubble, over the whole floor (or the start page, or the Heat
 /// step): the first line of [ids] still to be said. [heroHint]: the floor has

@@ -304,7 +304,7 @@ extension _FightControls on _FightScreenState {
     final allLocked = acting.isNotEmpty &&
         acting.every((a) => _lockedActorIds.contains(a.id));
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
@@ -334,7 +334,7 @@ extension _FightControls on _FightScreenState {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(
             children: [
               _buildConsumableButton(
@@ -980,7 +980,7 @@ extension _FightControls on _FightScreenState {
           children: [
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 6,
+              runSpacing: 3,
               children: [
                 PayoffFlare(
                     trigger: _payoffFlare,
@@ -1002,10 +1002,10 @@ extension _FightControls on _FightScreenState {
               ],
             ),
             if (arts.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 3),
               // The arts stay direct chips (once a round, the decision itself):
               // they wrap rather than hide behind a swipe.
-              Wrap(runSpacing: 6, children: arts),
+              Wrap(runSpacing: 3, children: arts),
             ],
           ],
         );

@@ -64,4 +64,45 @@ void main() {
     expect(key('tower_reveal_kept'), findsNothing);
     expect(container.read(towerDiscoveryProvider).pending, ['odds']);
   });
+
+  testWidgets('the odds-up line points at the hero\'s plate, once',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {'tower_discovery_v1': '{"unlocked":["odds"]}'});
+    usePhone(tester, const Size(412, 892));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(
+          body: Stack(children: [
+            Positioned(
+                top: 300,
+                left: 20,
+                child: TowerVicaTarget(
+                    id: 'plate', child: SizedBox(width: 200, height: 48))),
+            TowerVicaDock(calm: true),
+          ]),
+        ),
+      ),
+    ));
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pump();
+    final d = container.read(towerDiscoveryProvider.notifier);
+    d.reach('oddsup_crit');
+    d.reach('oddsup_dodge', tell: false);
+    await tester.pump();
+    await tester.pump();
+    expect(key('tower_reveal_oddsup_crit'), findsOneWidget);
+    expect(find.textContaining('your crit is up'), findsOneWidget);
+    expect(key('tower_reveal_oddsup_dodge'), findsNothing,
+        reason: 'one line, the higher');
+    await tester.tap(key('tower_vica_ok'));
+    await tester.pump();
+    await tester.pump();
+    expect(key('tower_reveal_oddsup_crit'), findsNothing);
+    expect(container.read(towerDiscoveryProvider).pending, isEmpty);
+  });
 }

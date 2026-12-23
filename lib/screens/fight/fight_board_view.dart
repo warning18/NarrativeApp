@@ -36,8 +36,25 @@ const double _tileH = 138;
 /// In the Tower ([tower]) the dice are three quarters of that (the user's
 /// 19 December feedback: the bigger die of v2.10.381 was too big there).
 double _dieSquareFor(int faces,
-    {int count = 1, double boardWidth = 0, bool tower = false}) {
-  final scale = tower ? _towerDieScale : 1.0;
+    {int count = 1,
+    double boardWidth = 0,
+    double boardHeight = 0,
+    bool tower = false}) {
+  // The Tower's die grows with the board's room (P3b): the most the ground
+  // allows, never past what the hint and the die's name need.
+  final scale = !tower
+      ? 1.0
+      : boardHeight >= 140
+          ? 1.0
+          : boardHeight >= 112
+              ? 0.9
+              : boardHeight >= 96
+                  ? 0.82
+                  // A board under 84 px (320 px wide, 1.3x text): a smaller die,
+                  // whole, rather than a cut one.
+                  : boardHeight > 0 && boardHeight < 84
+                      ? 0.6
+                      : _towerDieScale;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -407,12 +424,17 @@ extension _FightBoardView on _FightScreenState {
             size: 32, dim: member.isKnockedOut),
         armor: armor,
         damage: damage,
-        bar: _buildPartyHp(member, items),
+        bar: _buildPartyHp(member, items,
+            chipApart: TowerPanelStyle.of(context)),
         // The party's die chip under the bar is gone (v2.10.309, the user:
         // "for the player only, I don't need the die info below armour"):
         // the die's sheet opens from the die itself (a long press).
         dieIcon: null,
         chips: [
+          if (TowerPanelStyle.of(context) && !member.isKnockedOut)
+            Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: _towerArmourChip(member, items)),
           ...icons,
           if (_canParry(member)) _buildParryChip(member),
           if (member.isKnockedOut)
@@ -719,6 +741,8 @@ extension _FightBoardView on _FightScreenState {
   /// Where die number [index] of [count] comes to rest this roll: its seat,
   /// shifted a little by the roll, so no two rolls land alike.
   Offset _seatFor(int index, int count, Size board) {
+    // The Tower's one die sits in the middle of its board (the FAST pill is
+    // gone, 454).
     final seats = count <= 1
         ? const [Offset(0.5, 0.42)]
         : count == 2
@@ -765,6 +789,7 @@ extension _FightBoardView on _FightScreenState {
             _dieSquareFor(a.dieFaces.length,
                     count: onBoard.length,
                     boardWidth: size.width,
+                    boardHeight: size.height,
                     tower: widget.modifiers.tower) *
                 0.5 *
                 dieSolidScale(dieShapeOf(a.dieFaces.length)) *
@@ -788,9 +813,12 @@ extension _FightBoardView on _FightScreenState {
     final colorScheme = Theme.of(context).colorScheme;
     final canLock = _awaitingDecision && !_rolling && _rollCount < _rollCap;
     final disable = MediaQuery.of(context).disableAnimations;
+    // A lone die (the Tower's usual fight) stays on its board when kept,
+    // under its gold ring; a party of several sends the kept ones to the strip.
+    final loneKept = TowerPanelStyle.of(context) && acting.length == 1;
     final onBoard = [
       for (final a in acting)
-        if (!_lockedActorIds.contains(a.id)) a,
+        if (loneKept || !_lockedActorIds.contains(a.id)) a,
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
@@ -799,13 +827,15 @@ extension _FightBoardView on _FightScreenState {
             ? (widget.modifiers.autoFirstRoll
                 ? 'fight_auto_roll_hint'
                 : 'roll_hint')
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+            : loneKept && _lockedActorIds.contains(acting.first.id)
+                ? 'fight_die_kept_hint'
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
     // The Tower says how to aim and keep a die on the first round of a fight
     // only; the kept strip and the long press say the rest.
     final hushed = TowerPanelStyle.of(context) &&
@@ -911,6 +941,7 @@ extension _FightBoardView on _FightScreenState {
                             final square = _dieSquareFor(actor.dieFaces.length,
                                 count: onBoard.length,
                                 boardWidth: size.width,
+                                boardHeight: size.height,
                                 tower: widget.modifiers.tower);
                             final tileW = max(_tileW, square + 24);
                             final tileH = _tileH +
@@ -918,9 +949,23 @@ extension _FightBoardView on _FightScreenState {
                                 (widget.modifiers.tower && square < 70
                                     ? 13
                                     : 0);
+                            // The Tower's die rests whole inside its board
+                            // (P3b): a short board lifts or lowers the seat
+                            // rather than cut the die; in flight it is free.
+                            final restTop = pos.dy - tileH / 2;
                             return Positioned(
                               left: pos.dx - tileW / 2,
-                              top: pos.dy - tileH / 2,
+                              top: widget.modifiers.tower && !_rolling
+                                  ? restTop.clamp(
+                                      // A kept die's ring needs its room
+                                      // above the cube.
+                                      min(
+                                          _lockedActorIds.contains(actor.id)
+                                              ? square * 0.22
+                                              : 0.0,
+                                          max(0.0, size.height - tileH)),
+                                      max(0.0, size.height - tileH))
+                                  : restTop,
                               width: tileW,
                               height: tileH,
                               child: _buildDieTile(actor, dice, skills, items,
@@ -961,7 +1006,11 @@ extension _FightBoardView on _FightScreenState {
                                     ? _faceTipBox()
                                     : null) ??
                                 Text(
-                                  _towerHintInStrip(acting) ? '' : hintText,
+                                  _towerHintInStrip(acting) ||
+                                          (TowerPanelStyle.of(context) &&
+                                              size.height < 108)
+                                      ? ''
+                                      : hintText,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,

@@ -275,7 +275,8 @@ _Read _read(WidgetTester tester, FoesLook look) {
       out.armour = w;
     } else if (key == 'die_picked_$_hero') {
       out.picked = true;
-    } else if (key == 'kept_die_$_hero') {
+    } else if (key == 'kept_die_$_hero' || key == 'die_held') {
+      // (A lone die kept stays on its board under its ring: die_held.)
       out.kept = true;
     } else if (key == 'die_tile_$_hero') {
       out.die = [
@@ -1057,8 +1058,7 @@ void runCases({required bool real}) {
           // Kept (a second tap on the die): the figure stays.
           await w.tap(w.dieTile);
           r = w.now;
-          // (In the Tower a kept die is on neither the board nor a kept
-          // row: its tile is gone until the hand is played.)
+          // (In the Tower a lone kept die stays on its board under its ring.)
           expect([r.picked, r.kept || r.die.isEmpty], [false, true],
               reason: '$where: a second tap did not keep the die');
           expect([on(r, target), on(r, left)], [moved, null],

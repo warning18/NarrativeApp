@@ -1,6 +1,6 @@
-// The Tower's one-row fight header on a short phone (P3b, 2.10.457): under
-// 700 px the foe's name and "Floor n" alone sit on the left of the app bar and
-// the icon tiles beside them; on a tall phone the header is as it was.
+// The Tower's one-row fight header (P3b, 2.10.457; every height since the
+// zones round): the foe's name and "Floor n" alone sit on the left of the app
+// bar and the icon tiles beside them.
 import 'dart:convert';
 import 'dart:math';
 
@@ -27,14 +27,16 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('one row on a short phone, the usual two lines on a tall one',
+  testWidgets(
+      'one row at every height: the floor alone, the icon tiles beside it',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     for (final (size, scale, compact) in [
       (const Size(360, 640), 1.0, true),
       (const Size(320, 640), 1.3, true),
-      (const Size(360, 740), 1.0, false),
+      (const Size(360, 800), 1.0, true),
+      (const Size(412, 915), 1.0, true),
     ]) {
       final data = towerDataFromAssets();
       final run = towerStart(
@@ -86,13 +88,6 @@ void main() {
                 matching: find.byIcon(Icons.flag_outlined)),
             findsOneWidget,
             reason: '$size: the icon tiles are in the app bar');
-      } else {
-        expect(strip.data, startsWith('The Ashen Tower'));
-        expect(
-            find.descendant(
-                of: find.byType(AppBar),
-                matching: find.byIcon(Icons.flag_outlined)),
-            findsNothing);
       }
       expect(tester.takeException(), isNull, reason: '$size');
       await tester.pumpWidget(const SizedBox());

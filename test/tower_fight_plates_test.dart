@@ -75,5 +75,8 @@ void main() {
     expect(
         tester.widget<Text>(find.byKey(const Key('tower_hero_sheet_hp'))).data,
         matches(RegExp(r'^\d+ / \d+$')));
+    // The odds (Dodge, Crit) are said here, not on the plate.
+    expect(find.byKey(const Key('tower_odds_dodge')), findsOneWidget);
+    expect(find.byKey(const Key('tower_odds_crit')), findsOneWidget);
   });
 }
