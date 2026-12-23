@@ -441,6 +441,14 @@ extension _FightActions on _FightScreenState {
         if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
         _drawerLastElement = spell.element;
       }
+      // The Kindler (kindler_core.dart): a spell cast feeds the Watchfire.
+      if (_kindler &&
+          widget.modifiers.towerKindlerSpells &&
+          kindlerSpellKindle > 0) {
+        _core.fire =
+            kindlerFireAfter(_core.fire, kindlerSpellKindle, player.maxHealth);
+        _kindlerTick.value++;
+      }
     }
     _update(() {
       _log.addAll(entries);
