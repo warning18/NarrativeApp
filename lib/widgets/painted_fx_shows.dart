@@ -682,4 +682,4 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
 const Color _venomEdge = Palette.green53;
 
 /// The wind-green edge of Piercing Volley's arrows.
-const Color _volleyEdge = Color(0xFF75A743);
+const Color _volleyEdge = Palette.apolloLeaf;
