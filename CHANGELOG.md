@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.445+1527]
+
+- **A first climb that explains itself** (UX; QA's play of a new player, the user's go). For a player's very first climb of the Tower:
+  - The door says what the climb is for: "Reach the top of the Tower: 30 floors."
+  - When Vica asks for a gesture (hold a die to read it, tap the flag to fight), there is no "Next" button to skip it: the step goes on once the gesture is done.
+  - Vica points at the flag ("Tap the flag to fight.") and, from floor 3, at the enemy's die: "That ? is the enemy's next move. With more Perception, you can read it."
+  - On floors 1 and 2 the fight is lighter to read: the row of buttons at the top of the fight and the enemy's unread "?" die stay hidden (a big hit on its way always shows).
+  - Vica's hint bubble no longer catches taps meant for the board under its tail.
+  - Players who have already climbed see no change.
+
 ## [2.10.444+1526]
 
 - **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). The story's fights are unchanged.
