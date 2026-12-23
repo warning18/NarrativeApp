@@ -194,7 +194,7 @@ class TowerPickConfirm extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 150),
+                  padding: const EdgeInsets.only(right: towerTabsReach),
                   child: FitWordsText(
                       gamble
                           ? tr(ref, 'tower_gamble_confirm_title')
@@ -207,7 +207,7 @@ class TowerPickConfirm extends ConsumerWidget {
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                      top: narrow ? 28 : 0, right: narrow ? 0 : 150),
+                      top: narrow ? 28 : 0, right: narrow ? 0 : towerTabsReach),
                   child: FitWordsText(
                       tr(
                           ref,

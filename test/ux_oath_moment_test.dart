@@ -92,4 +92,40 @@ void main() {
     final picks = await play(tester, 1, ['tower_oath_not_now']);
     expect(picks, [null]);
   });
+
+  // #1725: on a short phone the page scrolls above the two answers, and both
+  // stay in reach (the banner shrinks so nothing is hidden at normal text).
+  testWidgets('a 360x640 phone: the scroll holds the text, both answers tap',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    SharedPreferences.setMockInitialValues({'app_language': 'en'});
+    final data = towerDataFromAssets();
+    final at = towerStart(
+        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+    final run = at.copyWith(
+        status: TowerStatus.choosing,
+        table: TowerTableKind.oath,
+        offer: [TowerReward(TowerRewardKind.clanOath, id: at.oathsLeft.first)]);
+    final picks = <int?>[];
+    usePhone(tester, const Size(360, 640));
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
+        home: Scaffold(
+            body: TowerOathMoment(run: run, data: data, onPick: picks.add)),
+      ),
+    ));
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('tower_oath_scroll')), findsOneWidget);
+    final no = find.byKey(const Key('tower_oath_not_now'));
+    expect(no.hitTestable(), findsOneWidget, reason: 'Not now is in reach');
+    final swear = find.byWidgetPredicate((w) =>
+        w.key is ValueKey &&
+        (w.key! as ValueKey).value.toString().startsWith('tower_oath_swear_'));
+    expect(swear.hitTestable(), findsOneWidget, reason: 'Swear is in reach');
+    await tester.tap(no);
+    expect(picks, [null]);
+  });
 }

@@ -1494,6 +1494,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
     AppLanguage.fr: 'La Tour de Cendre · étage {n}',
   },
+  // The same line in the Green Descent (2.10.438, QA #1728).
+  'descent_fight_ground': {
+    AppLanguage.en: 'The Green Descent · Depth {n}',
+    AppLanguage.fr: 'La Descente verte · Profondeur {n}',
+  },
+  // The same, when the full line does not fit.
+  'descent_fight_ground_short': {
+    AppLanguage.en: 'Green Descent · depth {n}',
+    AppLanguage.fr: 'Descente verte · prof. {n}',
+  },
   // The Tower's floor events (floor events PR 1): the setback's test, the
   // rival, how an event ended, a floor met again. Narrative words them.
   // The pop-ins of the ambush and the sudden events (UX, 6 December 2026: A for
@@ -2458,6 +2468,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Climb again, same hero',
     AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
+  // The same two buttons for a Green Descent (2.10.435, Narrative's words).
+  'descent_again_same': {
+    AppLanguage.en: 'Go down again, same hero',
+    AppLanguage.fr: 'Redescendre, même héros',
+  },
+  'descent_continue': {
+    AppLanguage.en: 'Continue the descent',
+    AppLanguage.fr: 'Reprendre la descente',
+  },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',
     AppLanguage.fr: 'Marques de cendre',
@@ -2525,6 +2544,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'L’escalier garde ce que vous n’avez pu porter. Vous avez atteint l’étage {n}.',
   },
+  // The honest so-close line after a fall (2.10.437; Narrative’s words).
+  'tower_close_had': {
+    AppLanguage.en: '{enemy} had {n} health left.',
+    AppLanguage.fr: '{enemy} avait encore {n} de santé.',
+  },
+  'tower_close_one_more': {
+    AppLanguage.en: 'One more hit, and {enemy} would have fallen: {n} health.',
+    AppLanguage.fr:
+        'Un coup de plus, et {enemy} tombait\u00a0: il lui restait {n} de santé.',
+  },
+  'tower_close_boss': {
+    AppLanguage.en: '{enemy} stood on {n} health. The Tower keeps its own.',
+    AppLanguage.fr: '{enemy} tenait sur {n} de santé. La Tour garde les siens.',
+  },
   'tower_victory': {
     AppLanguage.en:
         'The top. No door, only sky, and the whole climb behind you.',
@@ -2540,6 +2573,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_fight_left': {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
+  },
+  // v2.10.436 (#1742): the app closed mid-fight; the fight starts over as
+  // it began, with the same dice (Narrative's words).
+  'tower_fight_resumed': {
+    AppLanguage.en:
+        'The app was closed mid-fight: it starts over, with the same dice.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat\u00a0: il recommence, avec les mêmes dés.",
+  },
+  // The last of the two restarts (towerFightRestartsMax): a warning
+  // (Narrative's words).
+  'tower_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed again: the fight starts over, with the same dice. One more close, and the climb is lost.',
+    AppLanguage.fr:
+        "L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et l’ascension est perdue.",
+  },
+  // The third close (towerFightRestartsMax used): the end screen, in place
+  // of 'tower_fight_left' (Narrative's words).
+  'tower_fight_closed_third': {
+    AppLanguage.en:
+        'The app was closed mid-fight a third time: the fight is lost, and the climb ends.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et l’ascension s’achève.",
   },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
@@ -3270,6 +3327,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
   },
+  'tower_boon_title': {
+    AppLanguage.en: 'Your boon',
+    AppLanguage.fr: 'Votre faveur',
+  },
+  'tower_boon_choose': {
+    AppLanguage.en: 'Choose one of three',
+    AppLanguage.fr: 'Choisissez-en une sur trois',
+  },
   'tower_choose_one': {
     AppLanguage.en: 'Choose one reward',
     AppLanguage.fr: 'Choisissez une récompense',
@@ -3832,34 +3897,110 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Entrer',
   },
   'discover_stats': {
-    AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
+    AppLanguage.en:
+        'Woof! These are your Stats: health, armour and abilities. Peek in whenever you wonder how you are doing.',
     AppLanguage.fr:
-        'Nouveau\u00a0: Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+        'Wouf\u00a0! Voici vos Stats\u00a0: santé, armure et aptitudes. Jetez-y un œil quand vous vous demandez où vous en êtes.',
   },
   'discover_gear': {
-    AppLanguage.en: 'New: Gear. What you wear lives here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Équipement. Ce que vous portez est ici.',
+    AppLanguage.en:
+        'That is your Gear: what you wear. Look here when you find a better piece.',
+    AppLanguage.fr:
+        'Voilà votre Équipement\u00a0: ce que vous portez. Regardez ici quand vous trouvez mieux.',
   },
   'discover_dice': {
-    AppLanguage.en: 'New: Dice. The dice you roll live here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Dés. Les dés que vous lancez sont ici.',
+    AppLanguage.en:
+        'Those are your Dice, the ones you roll. Come here to see their faces and to set a skill on one.',
+    AppLanguage.fr:
+        'Voilà vos Dés, ceux que vous lancez. Venez ici voir leurs faces et poser une compétence sur l’un d’eux.',
+  },
+  'discover_spells': {
+    AppLanguage.en:
+        'You know a spell now! Find it under Spells and cast it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un sort\u00a0! Il est dans Sorts\u00a0: lancez-le pendant un tour, avant de confirmer.',
+  },
+  // The Drawer's own word (callingLabelKeys).
+  'discover_spells_mage': {
+    AppLanguage.en:
+        'You know a line now! Find it under Lines and draw it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un trait\u00a0! Il est dans Traits\u00a0: tirez-le pendant un tour, avant de confirmer.',
   },
   'discover_gold': {
-    AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
+    AppLanguage.en:
+        'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
     AppLanguage.fr:
-        'Nouveau\u00a0: les pièces. Dépensez-les aux étals et chez les marchands.',
+        'Des pièces\u00a0! Dépensez-les aux étals et chez les marchands. J’espère qu’on y vend du pain.',
   },
   'discover_weather': {
     AppLanguage.en:
-        'New: the weather. Its tag now says what it does; tap it to read.',
+        'There is weather now. Tap its tag and I will tell you what it does to the fight.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
+        'Il y a de la météo, maintenant. Touchez son étiquette et je vous dis ce qu’elle change au combat.',
   },
   'discover_marks': {
     AppLanguage.en:
-        'New: the Marks shop. The Ash Marks you earn buy perks, looks and clans.',
+        'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la boutique des Marques. Les Marques de cendre achètent des atouts, des looks et des clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+  },
+  'discover_fast': {
+    AppLanguage.en:
+        'Floor 3! Tap FAST and the rounds play themselves. Tap again to take them back.',
+    AppLanguage.fr:
+        'Étage 3\u00a0! Touchez Rapide\u00a0: les manches se jouent seules. Retouchez pour reprendre la main.',
+  },
+  'discover_odds': {
+    AppLanguage.en:
+        'Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.',
+    AppLanguage.fr:
+        'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
+  },
+  'discover_kept': {
+    AppLanguage.en:
+        'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',
+    AppLanguage.fr:
+        'Un dé gardé attend dans la rangée des Gardés pendant que les autres sont relancés. Touchez un dé pour le garder.',
+  },
+  'discover_oaths': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son dé est dans votre sac dès le premier étage.',
+  },
+  'discover_descent': {
+    AppLanguage.en:
+        'You won! A second way down opens: the Green Descent, here. Choose it to go down.',
+    AppLanguage.fr:
+        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte, ici. Choisissez-la pour descendre.',
+  },
+  'discover_heat': {
+    AppLanguage.en:
+        'The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.',
+    AppLanguage.fr:
+        'La Chaleur\u00a0: plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir.',
+  },
+  'discover_facetip': {
+    AppLanguage.en:
+        'That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.',
+    AppLanguage.fr:
+        'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
+  },
+  'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
+  'tower_vica_replay_title': {
+    AppLanguage.en: 'Hear Vica’s Tower tips again',
+    AppLanguage.fr: 'Réentendre les conseils de Vica dans la Tour',
+  },
+  'tower_vica_replay_desc': {
+    AppLanguage.en:
+        'She says each one again, once, the next time what it shows is on the screen.',
+    AppLanguage.fr:
+        'Elle redit chacun une fois, la prochaine fois que ce qu’il montre est à l’écran.',
+  },
+  'tower_vica_replay_done': {
+    AppLanguage.en: 'Vica will say them again in the Tower.',
+    AppLanguage.fr: 'Vica les redira dans la Tour.',
   },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
@@ -4448,8 +4589,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que contient chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
@@ -6449,6 +6590,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
@@ -9389,6 +9531,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'the face can\'t be rerolled once it lands, and is worth 1 more.',
     AppLanguage.fr:
         'la face ne peut pas être relancée une fois tombée, et vaut 1 de plus.',
+  },
+  // The Tower Carver's Guard worth 1 more (carver_bastion.dart, v2.10.439).
+  'tower_face_name': {
+    AppLanguage.en: 'Carved Guard',
+    AppLanguage.fr: 'Garde gravée',
+  },
+  'tower_face_desc': {
+    AppLanguage.en: 'A Guard worth 1 more.',
+    AppLanguage.fr: 'Une garde qui vaut 1 de plus.',
   },
   'combo_flank': {
     AppLanguage.en: 'Flank',
@@ -14614,9 +14765,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Voilà votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises, et il passe d’un tour à l’autre.',
   },
   'practice_rogue_full': {
-    AppLanguage.en: 'Fill the Edge to 5: roll and reroll striking faces.',
+    AppLanguage.en:
+        'Fill the Edge to 5: keep your striking faces, the Edge fills as you strike.',
     AppLanguage.fr:
-        'Remplissez le Fil jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
+        'Remplissez le Fil jusqu’à 5\u00a0: gardez vos faces qui frappent, le Fil se remplit en frappant.',
   },
   'practice_rogue_strike': {
     AppLanguage.en:
@@ -16262,8 +16414,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Sac · mis de côté',
   },
   'tower_inv_hint': {
-    AppLanguage.en: 'Double-tap your hero',
-    AppLanguage.fr: 'Touchez deux fois votre héros',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
+    AppLanguage.fr:
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
@@ -20089,6 +20242,7 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 const Set<String> callingLabelKeys = {
   'ash_well_tip',
   'combo_wellspring_desc',
+  'discover_spells',
   'face_kind_mana',
   'face_mana_label',
   'face_tip_mana',

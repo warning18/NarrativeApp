@@ -76,6 +76,7 @@ import '../../data/tower/tower_one_choice.dart'
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_vica.dart';
 import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart' show towerHexedOf, towerPedlarPrice;
@@ -1174,9 +1175,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                   : run.stallOffer.isNotEmpty
                                                                                       ? TowerOfferView(
                                                                                           key: const Key('tower_stall_boon_table'),
-                                                                                          run: run.copyWith(offer: run.stallOffer),
+                                                                                          run: run.copyWith(offer: run.stallOffer, table: TowerTableKind.loot),
                                                                                           data: data,
-                                                                                          onPick: (i) => i == null ? _leaveStore(run) : ref.read(towerProvider.notifier).takeStallBoon(i),
+                                                                                          // A boon is paid for: no way out but a card (#1741).
+                                                                                          boon: true,
+                                                                                          onPick: (i) => i == null ? null : ref.read(towerProvider.notifier).takeStallBoon(i),
                                                                                         )
                                                                                       : _FloorIntro(
                                                                                           run: run,
@@ -1294,12 +1297,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               right: 6,
               child: TowerBookmarkTabs(
                   open: _bookmark,
-                  onTap: (b) =>
-                      setState(() => _bookmark = _bookmark == b ? null : b)),
+                  onTap: (b) {
+                    towerVicaTouched(ref, b.name);
+                    setState(() => _bookmark = _bookmark == b ? null : b);
+                  }),
             ),
-            if (_bookmark == null)
-              const Positioned(
-                  top: 84, left: 12, right: 12, child: TowerRevealLine()),
             if (_bookmark == null && (bonfire || merchant))
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
@@ -1310,26 +1312,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   return Stack(children: [
                     Positioned.fromRect(
                       rect: seat,
-                      child: GestureDetector(
-                        key: const Key('tower_hero_tap'),
-                        behavior: HitTestBehavior.translucent,
-                        onDoubleTap: () {
-                          towerInventoryHintSpent();
-                          setState(() => _bookmark = TowerBookmark.gear);
-                        },
+                      child: TowerVicaTarget(
+                        id: 'hero',
+                        child: GestureDetector(
+                          key: const Key('tower_hero_tap'),
+                          behavior: HitTestBehavior.translucent,
+                          onDoubleTap: () {
+                            towerInventoryHintSpent();
+                            setState(() => _bookmark = TowerBookmark.gear);
+                          },
+                        ),
                       ),
                     ),
                   ]);
                 }),
               ),
-            if (_bookmark == null && (bonfire || merchant))
-              Positioned(
-                  bottom: 14 + MediaQuery.paddingOf(context).bottom,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                      child:
-                          TowerInventoryHint(text: tr(ref, 'tower_inv_hint')))),
+            // Vica presents what has just arrived (2.10.415), one line at a
+            // time, over the floor; what she points at stays tappable.
+            if (_bookmark == null)
+              Positioned.fill(
+                  child: TowerVicaGuide(heroHint: bonfire || merchant)),
             if (_bookmark != null)
               Positioned(
                 top: 82,
@@ -1595,7 +1597,9 @@ class _FloorIntro extends ConsumerWidget {
               },
             ),
             Wrap(spacing: 8, children: [
-              if (towerShows(ref, 'gold')) TowerCoinChip(coins: run.coins),
+              if (towerShows(ref, 'gold'))
+                TowerVicaTarget(
+                    id: 'gold', child: TowerCoinChip(coins: run.coins)),
               TowerNextLootChip(run: run),
               if (run.heat > 0)
                 TowerHeatChip(heat: run.heat, fever: run.isDescent),

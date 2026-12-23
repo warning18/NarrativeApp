@@ -2,6 +2,7 @@
 // fights, under the Tower hero's own session (TowerFightSession, Core's
 // v1.849: it never reads or writes the story save), with the floor's foes and
 // settings. What it says goes back to the run through towerAfterFight.
+import '../../providers/fight_random_provider.dart' show fightSeedProvider;
 import '../../data/tower/tower_pace.dart' show towerMageOpeningManaOf;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,6 +68,8 @@ FightScreen towerFightScreen(
         autoFirstRoll: run.autoFirstRoll,
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
         shortWardens: run.shortWardens,
+        firstLegate: run.firstLegate,
+        upperSlope: run.upperSlope,
         blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
         foeRealDice: run.foeRealDice,
@@ -116,6 +119,9 @@ Future<TowerFightResult?> towerFightFor(
     if (!context.mounted) return null;
   }
   ref.read(combatActiveProvider.notifier).state = true;
+  // The floor's dice, seeded (towerFightSeedOf): a fight started again after
+  // the app closed rolls the same.
+  ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
   // The death moment's line, known once the fight's loss is saved.
   String? deathKey;
   final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
@@ -164,6 +170,7 @@ Future<TowerFightResult?> towerFightFor(
     },
   ));
   ref.read(combatActiveProvider.notifier).state = false;
+  ref.read(fightSeedProvider.notifier).state = null;
   // Back before the first roll pops null: the floor was not fought (a
   // marker set all the same is taken back: the run as it was).
   if (won == null) {

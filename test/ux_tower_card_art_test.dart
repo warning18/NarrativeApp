@@ -2,7 +2,13 @@
 // plug in: "kind:variant", then "kind", then the kind's stand-in.
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show TowerRewardKind;
+import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
+    show towerCardContentsOf;
 import 'package:narrative_data_app/screens/tower/tower_card_art.dart';
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 
@@ -59,6 +65,7 @@ void main() {
     for (final f in [
       ...towerCardGrounds.values,
       ...towerCardEmblems.values,
+      for (final p in towerCardPanels.values) p.asset,
     ]) {
       expect(File(f).existsSync(), isTrue, reason: f);
     }
@@ -72,6 +79,11 @@ void main() {
     for (final v in ['Ward', 'Heal', 'Hex']) {
       expect(towerCardEmblem('spell', variant: v), isNull, reason: v);
     }
+    // The details panels (v2.10.412): one material per kind, the rank-up's the
+    // skill's; none for a stat point, rare, fuse, gamble, clan gift or oath.
+    expect(towerCardPanels.keys.toSet(), towerCardGrounds.keys.toSet());
+    expect(towerCardPanels[TowerCardStyle.rankUp]!.asset,
+        towerCardPanels[TowerCardStyle.skill]!.asset);
     // No ground for a stat point, gamble, rare, fuse, clan gift or oath.
     expect(towerCardGrounds.keys.toSet(), {
       TowerCardStyle.skill,
@@ -106,5 +118,58 @@ void main() {
     ]);
     expect(towerRarityIndex(null), isNull);
     expect(towerRarityIndex('mythic'), isNull);
+  });
+
+  // v2.10.414: a purse and a supplies card show what they hold as icons and
+  // numbers, not words.
+  test('what a purse and a supplies card hold, as icons and counts', () {
+    final three = towerCardContentsOf(
+        const TowerReward(TowerRewardKind.purse, amount: 3))!;
+    expect(three.map((e) => e.count), [1, 1, 1], reason: 'a coin each');
+    final nine = towerCardContentsOf(
+        const TowerReward(TowerRewardKind.purse, amount: 9))!;
+    expect(nine.map((e) => e.count), [9], reason: 'a coin and its count');
+    final both = towerCardContentsOf(
+        const TowerReward(TowerRewardKind.bundle, id: 'p2a1'))!;
+    expect(both.map((e) => e.count), [2, 1]);
+    expect(both.every((e) => e.always), isTrue,
+        reason: 'two kinds: each count is printed, "x1" too');
+    final one = towerCardContentsOf(
+        const TowerReward(TowerRewardKind.bundle, id: 'p0a2'))!;
+    expect(one.map((e) => e.count), [2]);
+    expect(one.single.always, isFalse);
+    expect(
+        towerCardContentsOf(const TowerReward(TowerRewardKind.gear)), isNull);
+  });
+
+  testWidgets('the card draws the counts: a purse of 9, supplies of 2 and 1',
+      (tester) async {
+    Widget card(List<({Widget icon, int count, bool always})> c) => MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 122,
+                height: 201,
+                child: TowerStyledCard(
+                  style: TowerCardStyle.bundle,
+                  kind: 'Supplies',
+                  name: 'Flasks',
+                  text: '',
+                  vignette: towerCardVignette('bundle'),
+                  badge: const SizedBox(),
+                  contents: c,
+                ),
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(card(towerCardContentsOf(
+        const TowerReward(TowerRewardKind.purse, amount: 9))!));
+    expect(find.byKey(const Key('tower_card_contents')), findsOneWidget);
+    expect(find.text('\u00d79'), findsOneWidget);
+    await tester.pumpWidget(card(towerCardContentsOf(
+        const TowerReward(TowerRewardKind.bundle, id: 'p2a1'))!));
+    expect(find.text('\u00d72'), findsOneWidget);
+    expect(find.text('\u00d71'), findsOneWidget);
   });
 }

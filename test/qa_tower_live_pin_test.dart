@@ -273,11 +273,18 @@ void main() {
   // the chance merchants in his band, out of the Stranger's half): these
   // were 5 / 90 / 6952 and 71 / 363 / 11562. On 3,000 seeds a calling,
   // Heats 0 and 3, every cell within 0.2 of rules 22 (the PR's table).
-  // v2.10.427, rules 24 (the Kindler's spells feed the Watchfire, the bot
-  // wants four for it, its foes 1.13): these were 4 / 90 / 6937 and
-  // 72 / 361 / 11545.
-  const none = (top: 7, floor20: 87, floorSum: 6918);
-  const all = (top: 73, floor20: 362, floorSum: 11541);
+  // v2.10.426: the first Legate (tower_first_legate.dart, the floor-10
+  // boss at 0.85 health until a player goes past floor 10 once) softens the
+  // no-unlocks climbs only; these were 4 / 90 / 6937.
+  // v2.10.430: floor 21 as a slope (tower_upper_slope.dart, the upper foes'
+  // extra health over floors 21 to 24), on top of 426: these were
+  // 3 / 87 / 7075 and 72 / 361 / 11545.
+  // v2.10.439 (the Carver's Tower Face no longer keeps itself: a Guard of 2,
+  // not Steady; the sim never applied the self-keep, so only a Hex, which
+  // now may roll that face again, moves the bot): these were 3 / 87 / 7076
+  // and 73 / 361 / 11559.
+  const none = (top: 3, floor20: 92, floorSum: 7171);
+  const all = (top: 72, floor20: 366, floorSum: 11613);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
