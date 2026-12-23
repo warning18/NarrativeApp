@@ -27,7 +27,8 @@ import '../../data/tower/tower_levelup_loot.dart'
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
-import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
+import '../../data/tower/tower_pouch.dart'
+    show towerPouchOathPaceOn, towerPouchesOf;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
 import 'tower_rank_die.dart';
@@ -50,7 +51,7 @@ import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../data/tower/tower_clans.dart'
-    show towerClanRipple, towerGiftHealthOf;
+    show towerClanRipple, towerGiftHealthOf, towerStandingFrom;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
@@ -208,13 +209,27 @@ String towerClanName(WidgetRef ref, String clanId) =>
 
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
-String _towerRippleLine(WidgetRef ref, String clanId, TowerData data,
-        {int heat = 0}) =>
-    [
-      for (final MapEntry(:key, :value)
-          in towerClanRipple(clanId, data.clans, heat: heat).entries)
-        '${towerClanName(ref, key)} ${value > 0 ? '+' : ''}$value',
-    ].join(' · ');
+String _towerRippleLine(
+    WidgetRef ref, String clanId, TowerRun run, TowerData data) {
+  // What the card really moves: the standing after it, less the standing
+  // now (a pouch climb gains half a gift's ripple, towerStandingOf; the
+  // standing stops at the oath).
+  Map<String, int> standingAfter(List<TowerReward> cards) => run.pouches
+      ? towerStandingFrom(cards, data.clans,
+          heat: run.heat,
+          scale: towerPouchOathPaceOn,
+          fullFirst: run.friend.isNotEmpty ? 1 : 0)
+      : towerStandingFrom(cards, data.clans, heat: run.heat);
+  final cards = towerStandingCardsOf(run);
+  final before = standingAfter(cards);
+  final after = standingAfter(
+      [...cards, TowerReward(TowerRewardKind.skill, clan: clanId)]);
+  return [
+    for (final key in towerClanRipple(clanId, data.clans, heat: run.heat).keys)
+      if ((after[key] ?? 0) - (before[key] ?? 0) case final n when n != 0)
+        '${towerClanName(ref, key)} ${n > 0 ? '+' : ''}$n',
+  ].join(' · ');
+}
 
 /// The toast's lines when a clan's gift is taken: each clan whose standing
 /// moved, the one that rose with its Narrative line, "from to to".
@@ -852,8 +867,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   ],
                   greeting: faction?.mottoFor(lang) ?? '',
                   clanName: faction?.shortFor(lang) ?? reward.clan,
-                  ripple: _towerRippleLine(ref, reward.clan, widget.data,
-                      heat: widget.run.heat),
+                  ripple: _towerRippleLine(
+                      ref, reward.clan, widget.run, widget.data),
                   standing:
                       towerStandingLabel(ref, _standing[reward.clan] ?? 0),
                   backdropId: reward.clan,
@@ -1014,8 +1029,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ? text
       : [
           if (text.isNotEmpty) text,
-          _towerRippleLine(ref, reward.clan, widget.data,
-              heat: widget.run.heat),
+          _towerRippleLine(ref, reward.clan, widget.run, widget.data),
           towerStandingLabel(ref, _standing[reward.clan] ?? 0),
         ].join('\n');
 
@@ -1039,16 +1053,27 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// The stat each card of the table raises for this hero (null: none, or its
-  /// cap is reached), worked out once: the hero is replayed from the run, so
-  /// it is not rebuilt on every frame.
-  late final List<String?> _nudges = [
-    for (final card in widget.run.offer)
-      card.kind == TowerRewardKind.skill || card.kind == TowerRewardKind.rankUp
-          ? towerNudgeOn(
-              towerHeroOf(widget.run, widget.data), card, widget.data,
-              rules: widget.run.rules)
-          : null,
-  ];
+  /// cap is reached), worked out once per table: the hero is replayed from
+  /// the run, so it is not rebuilt on every frame. A table that changes (a
+  /// card banished, a reroll) is worked out again, so no card keeps the stat
+  /// of the card that sat in its place.
+  List<TowerReward>? _nudgesOffer;
+  List<String?> _nudgesCache = const [];
+  List<String?> get _nudges {
+    final offer = widget.run.offer;
+    if (!identical(offer, _nudgesOffer)) {
+      _nudgesOffer = offer;
+      final hero = towerHeroOf(widget.run, widget.data);
+      _nudgesCache = [
+        for (final card in offer)
+          card.kind == TowerRewardKind.skill ||
+                  card.kind == TowerRewardKind.rankUp
+              ? towerNudgeOn(hero, card, widget.data, rules: widget.run.rules)
+              : null,
+      ];
+    }
+    return _nudgesCache;
+  }
 
   String? _nudgeOf(TowerReward reward) {
     final i = widget.run.offer.indexOf(reward);
@@ -1106,9 +1131,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 .replaceAll('{stat}', tr(ref, '${nudge}_label')),
             style: theme.textTheme.bodyMedium),
       if (reward.clan.isNotEmpty) ...[
-        Text(
-            _towerRippleLine(ref, reward.clan, widget.data,
-                heat: widget.run.heat),
+        Text(_towerRippleLine(ref, reward.clan, widget.run, widget.data),
             style: theme.textTheme.bodySmall),
         Text(towerStandingLabel(ref, _standing[reward.clan] ?? 0),
             style: theme.textTheme.bodySmall),

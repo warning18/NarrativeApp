@@ -5622,6 +5622,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'A rare card, the kind the Tower keeps for itself.',
     AppLanguage.fr: 'Une carte rare, de celles que la Tour garde pour elle.',
   },
+  // The rule held back, to a hero who already carries a rare card.
+  'tower_ware_rare_held': {
+    AppLanguage.en: 'You already carry a rule card.',
+    AppLanguage.fr: 'Vous portez déjà une carte de règle.',
+  },
   'tower_ware_sealed': {
     AppLanguage.en: 'The sealed bundle',
     AppLanguage.fr: 'Le ballot scellé',
