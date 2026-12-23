@@ -664,6 +664,18 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       body: TowerBackdrop(
         floor: run.floor,
         descent: true,
+        // A rest or a trader's stop is the bonfire scene too (v2.10.452): the
+        // hero sits by the fire, the trader across it.
+        stage: towerBonfireOn && (stem == 'rest' || stem == 'shop')
+            ? TowerBonfireStage(
+                key: ValueKey('descent_$stem${run.seed}_${run.floor}'),
+                band: towerGroundKeyOf(run.floor),
+                raceId: run.raceId,
+                professionId: run.professionId,
+                guest: stem == 'shop'
+                    ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
+                    : null)
+            : null,
         child: SafeArea(
           child: DescentStopScreen(
             stem: stem,

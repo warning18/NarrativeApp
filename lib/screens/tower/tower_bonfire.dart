@@ -33,7 +33,7 @@ bool towerBonfireOn = true;
 /// descent): the floor that gets the bonfire. A floor with a mark such as
 /// Armoured is still ordinary: its chip stays under the words.
 bool towerBonfireFloor(TowerRun run, TowerData data) {
-  if (!towerBonfireOn || run.isDescent) return false;
+  if (!towerBonfireOn) return false;
   final floor = towerFloorOf(run, data);
   return floor.kind == TowerFloorKind.fight && !floor.elite && !floor.elitePack;
 }
