@@ -1,0 +1,10 @@
+id: fdec39dc-de80-4695-8c39-32b1824eb629
+name: cinder_blade_pro
+mode: pro (10.0 generations, 8 directions)
+body: humanoid
+size: 48x48px
+view: side
+style character: 3cd4c1e2-a9b9-4b5b-945a-a219c084b7bd
+status: processing (~3-5 min)
+
+hint: get_character(character_id="fdec39dc-de80-4695-8c39-32b1824eb629")
