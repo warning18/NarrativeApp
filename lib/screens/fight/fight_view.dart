@@ -852,6 +852,9 @@ extension _FightView on _FightScreenState {
               ),
             ),
           ),
+          // Shake to throw (v2.10.450): listens only in a Tower fight.
+          if (widget.modifiers.tower)
+            _buildShakeThrow(anyDieAvailable, dice, skills, items),
         ],
       ),
     );

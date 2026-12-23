@@ -203,6 +203,7 @@ import 'tower/tower_look.dart' show TowerPanelStyle;
 import '../data/tower/tower_fast_rounds.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
+import 'tower/tower_shake_throw.dart' show TowerShakeThrow;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 
 part 'fight/fight_actions.dart';
@@ -225,6 +226,7 @@ part 'fight/fight_setup.dart';
 part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
 part 'fight/fight_auto_roll.dart';
+part 'fight/fight_shake_roll.dart';
 part 'fight/fight_fast_rounds.dart';
 part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';

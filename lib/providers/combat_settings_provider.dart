@@ -48,6 +48,12 @@ StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
 /// in combat, or a mighty blow lands. Defaults to on.
 final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 
+/// Shake to throw (v2.10.450, the user's request): in a Tower fight, a
+/// shake of the phone throws the die as the "Roll Dice" button does, the
+/// round's first throw only (never a reroll). Off by default; the button
+/// always stays (tower_shake_throw.dart).
+final shakeToThrowProvider = _flag('tower_shake_to_throw', false);
+
 /// Whether the one-line description of a die's face has been shown (the first
 /// tap on a die of a fight, once: v2.10.269). Off until then.
 final faceTipSeenProvider = _flag('fight_face_tip_seen', false);

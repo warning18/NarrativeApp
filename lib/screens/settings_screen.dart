@@ -9,6 +9,7 @@ import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../providers/app_mode_provider.dart';
 import '../providers/combat_settings_provider.dart';
+import '../providers/shake_sensor_provider.dart' show shakeAvailableProvider;
 import '../providers/companion_name_provider.dart';
 import '../providers/github_push_provider.dart';
 import '../providers/map_theme_provider.dart';
@@ -69,6 +70,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final palette = ref.watch(appPaletteProvider);
     final themeMode = ref.watch(themeModeProvider);
     final trembleEnabled = ref.watch(trembleEnabledProvider);
+    final shakeToThrow = ref.watch(shakeToThrowProvider);
+    // No motion sensor: the switch says so and stays off. The sensor is
+    // asked only once the player turns it on.
+    final shakeAvailable =
+        !shakeToThrow || (ref.watch(shakeAvailableProvider).value ?? true);
     final combatEffectsEnabled = ref.watch(combatEffectsEnabledProvider);
     final chestAutoOpen = ref.watch(chestAutoOpenProvider);
     final shipTurnTimer = ref.watch(shipTurnTimerProvider);
@@ -339,6 +345,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               value: trembleEnabled,
               onChanged: (value) =>
                   ref.read(trembleEnabledProvider.notifier).setEnabled(value),
+            ),
+            // Shake to throw (v2.10.450): a Tower fight's first throw.
+            SwitchListTile(
+              key: const Key('settings_shake_to_throw'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'shake_throw_setting_title')),
+              subtitle: Text(tr(
+                  ref,
+                  shakeAvailable
+                      ? 'shake_throw_setting_desc'
+                      : 'shake_throw_unavailable')),
+              value: shakeToThrow && shakeAvailable,
+              onChanged: shakeAvailable
+                  ? (value) =>
+                      ref.read(shakeToThrowProvider.notifier).setEnabled(value)
+                  : null,
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

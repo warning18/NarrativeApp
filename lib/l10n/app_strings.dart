@@ -11396,6 +11396,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         "Fait légèrement trembler l’écran lorsque vous subissez des dégâts au combat, et quand un coup dévastateur porte (avec une vibration).",
   },
+  // Shake to throw (v2.10.450; Core's drafts, Narrative's words to come).
+  'shake_throw_setting_title': {
+    AppLanguage.en: 'Shake to throw',
+    AppLanguage.fr: 'Secouer pour lancer',
+  },
+  'shake_throw_setting_desc': {
+    AppLanguage.en:
+        'In the Tower, shake the phone to throw the die, as the Roll Dice button does. Rerolls stay on the button.',
+    AppLanguage.fr:
+        'Dans la Tour, secouez le téléphone pour lancer le dé, comme le bouton Lancer le dé. Les relances restent sur le bouton.',
+  },
+  'shake_throw_unavailable': {
+    AppLanguage.en: 'Not available: this device has no motion sensor.',
+    AppLanguage.fr:
+        'Indisponible\u00a0: cet appareil n’a pas de capteur de mouvement.',
+  },
   'language_coverage_note': {
     AppLanguage.en:
         'Applies to the whole app — navigation, the full story (reader and map), '
