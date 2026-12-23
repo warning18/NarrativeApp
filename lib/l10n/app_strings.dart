@@ -3921,7 +3921,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // the health it really takes now.
   'tower_purse_catch_cost': {
     AppLanguage.en: '\u2212{n} health',
-    AppLanguage.fr: '\u2212{n} santé',
+    AppLanguage.fr: '\u2212{n} de santé',
   },
   // Rules 4's cards (Core's placeholders; Narrative's words to come).
   'tower_kind_gamble': {
@@ -10410,7 +10410,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // A Drawer's line one drop of ink short, paid in health (Open Nib).
   'spell_blood_cost': {
     AppLanguage.en: '\u2212{n} health',
-    AppLanguage.fr: '\u2212{n} santé',
+    AppLanguage.fr: '\u2212{n} de santé',
   },
   'drawer_starter_ready': {AppLanguage.en: 'ready', AppLanguage.fr: 'prêt'},
   'drawer_starter_used': {
