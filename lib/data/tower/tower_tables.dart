@@ -1228,7 +1228,9 @@ const int towerSuitorsPerOffer = 3;
 /// [towerAllyRelationStep] or more) [towerAllyStanding], and takes
 /// [towerRivalStanding] from each rival (step [towerRivalRelationStep] or
 /// less). At [towerOathStep] the clan's oath is dealt (the user's call: 6).
-const int towerOathStep = 6;
+// The clans study may set it lower (sim only, TOWER_SWEEP_OATHSTEP): 6 is
+// the game's.
+int towerOathStep = 6;
 const int towerGiftStanding = 2;
 const int towerAllyStanding = 1;
 const int towerRivalStanding = 1;

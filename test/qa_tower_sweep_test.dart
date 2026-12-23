@@ -438,6 +438,9 @@ void main() {
         double.tryParse(sweepEnv('TOWER_SWEEP_HALFCHANCE', '')) ?? 0.5;
   }
   if (merge.contains('both')) towerFuseBothFacesOverride = true;
+  // TOWER_SWEEP_OATHSTEP=n: the standing an oath needs (the clans study).
+  final oathStep = int.tryParse(sweepEnv('TOWER_SWEEP_OATHSTEP', ''));
+  if (oathStep != null) towerOathStep = oathStep;
   // TOWER_SWEEP_FUSE=sure: the merge-card test (towerFuseSureOverride).
   if (sweepEnv('TOWER_SWEEP_FUSE', '') == 'sure') towerFuseSureOverride = true;
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face
