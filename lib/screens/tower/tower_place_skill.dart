@@ -8,6 +8,7 @@
 // tower_skill_face.dart's.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -238,10 +239,11 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
     } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
       final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
-      line = tr(ref, 'tower_place_lost').replaceAll(
-          '{what}', '${skillDisplayName(cur.skillId!, language: lang)}$tier');
+      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+          .replaceAll('{what}',
+              '${skillDisplayName(cur.skillId!, language: lang)}$tier');
     } else {
-      line = tr(ref, 'tower_place_lost')
+      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
           .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
     }
 

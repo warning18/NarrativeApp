@@ -339,13 +339,11 @@ class _PanelFxLayerState extends ConsumerState<PanelFxLayer>
         child: ValueListenableBuilder<int>(
           valueListenable: _frame,
           builder: (context, _, __) {
-            final box = layerKey.currentContext?.findRenderObject();
-            if (box is! RenderBox || !box.hasSize) {
-              return const SizedBox.shrink();
-            }
+            final box = _liveBox(layerKey);
+            if (box == null) return const SizedBox.shrink();
             Rect? local(GlobalKey key) {
-              final b = key.currentContext?.findRenderObject();
-              if (b is! RenderBox || !b.hasSize) return null;
+              final b = _liveBox(key);
+              if (b == null) return null;
               return box.globalToLocal(b.localToGlobal(Offset.zero)) & b.size;
             }
 
@@ -748,4 +746,21 @@ class _FxPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FxPainter old) => true;
+}
+
+/// The laid-out box of [key] when its element is in the tree now (#1765): a
+/// boss's floor rebuilds the board under the ticker, and a box read from an
+/// element taken out of it throws in a debug build.
+RenderBox? _liveBox(GlobalKey key) {
+  final context = key.currentContext;
+  if (context is! Element) return null;
+  var active = true;
+  // Only a debug build knows (and only a debug build throws).
+  assert(() {
+    active = context.debugIsActive;
+    return true;
+  }());
+  if (!active) return null;
+  final box = context.findRenderObject();
+  return box is RenderBox && box.hasSize ? box : null;
 }

@@ -265,7 +265,6 @@ class TowerFloor {
           Map<String, String> openingDieAssignments = const {},
           TowerFightWeather? weather,
           bool autoFirstRoll = false,
-          bool fastRounds = false,
           int presence = 0,
           int mageMana = 0,
           bool shortWardens = false,
@@ -275,7 +274,8 @@ class TowerFloor {
           int foeDiceRead = 0,
           bool foeRealDice = false,
           bool armourMeter = false,
-          bool carver = true}) =>
+          bool carver = true,
+          bool kindlerSpells = true}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -301,10 +301,10 @@ class TowerFloor {
         armourMeter: armourMeter,
         // The Carver, for a climb on its rules (tower_tables.dart).
         towerCarver: carver,
+        towerKindlerSpells: kindlerSpells,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,
-        towerFastRounds: fastRounds,
         // Presence on an ordinary floor only: never a warden or a boss.
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         // Builds and pace (tower_pace.dart).

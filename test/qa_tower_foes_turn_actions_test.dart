@@ -23,7 +23,7 @@
 //   at once;
 // - no target sheet opens, and health ends as untouched;
 // - a target sheet opened before the foes' turn (while the player's hand is
-//   played) and answered during it casts nothing either (case 5);
+//   played) and answered during it casts nothing either (case 4);
 // - the foes' turn lasts as long as untouched;
 // - once the foes' turn is over, the same taps do go through (the finders
 //   are the real controls, and the hero could cast);
@@ -35,9 +35,8 @@
 //
 // Not tapped, as they change nothing of the fight: the long presses and the
 // taps that open a sheet to read (a spell's, a die's face, a foe's or the
-// hero's card, a foe's die, an effect's chip), and the FAST pill (a setting
-// kept from fight to fight, the player's to flip at any time). The foes' tray
-// and the tap-skip layer are the Tower's own tap-skip rule.
+// hero's card, a foe's die, an effect's chip). The foes' tray and the
+// tap-skip layer are the Tower's own tap-skip rule.
 //
 // QA_FOES_TRACE=1 prints each play; QA_FOES_ONLY=B, A or D taps only under
 // the banner, while a foe acts or between two foes (to tell the phases apart
@@ -286,7 +285,6 @@ Future<void> _guard(
   required String name,
   required int floor,
   bool ambush = false,
-  bool fast = false,
   required int minBanner,
   required int minActing,
   bool between = false,
@@ -299,7 +297,6 @@ Future<void> _guard(
     final fight = await openFoesFight(tester,
         floor: floor,
         ambush: ambush,
-        fast: fast,
         professionId: 'mage',
         // The bag: two potions beside the flask's, two antidotes.
         prepare: (run) => run.copyWith(potions: 2, antidotes: 2));
@@ -423,18 +420,7 @@ Future<void> _guard(
   // The board is the player's again: the same taps go through, so the taps
   // above were on the real controls and the hero could act.
   final fight = bar.fight;
-  if (fast) {
-    // The fast rounds are turned off first if they still play: the board is
-    // the player's when they have stopped and no foe is acting.
-    if (fight.look().fast) {
-      await fight.tapIfReachable(find.byKey(const Key('fight_fast_pill')));
-    }
-    await fight.stepUntil(
-        (l) => !l.fast && !l.foesTurn && !l.inAir && (l.rollEnabled || l.hand),
-        'the fast rounds to stop');
-  } else {
-    await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
-  }
+  await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
   for (final c in controls) {
     final before = bar.read();
     final signal = _signalOf[c]!;
@@ -535,27 +521,8 @@ void runCases({required bool real}) {
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('4. fast rounds: no spell is cast during the foes\' turn',
-      (tester) async {
-    await _guard(
-      tester,
-      name: 'Plain floor, fast rounds on',
-      floor: foesPlainFloor,
-      fast: true,
-      minBanner: 20,
-      minActing: 5,
-      controls: const [_bolt],
-      scene: (fight, poking) async {
-        // The first throw, then the round the fast rounds play before the
-        // mage's health stops them: the foes act and throw again.
-        await fight.watchFoesTurn(poking: poking, stopAtHand: false, turns: 2);
-        return FoesPlay(fight, 0);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
-
   testWidgets(
-      '5. a target asked before the foes\' turn and picked during it: the '
+      '4. a target asked before the foes\' turn and picked during it: the '
       'spell is not cast', (tester) async {
     await _guard(
       tester,
