@@ -4191,6 +4191,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',
   },
   // A clan's stat card: the stat it names, no choice.
+  // A clan's stat card that lets you choose between its stats (v2.10.450).
+  'tower_stat_card_choice': {
+    AppLanguage.en: 'Put +1 in one of these: {stats}.',
+    AppLanguage.fr: 'Mettez +1 dans l’une de celles-ci\u00a0: {stats}.',
+  },
   'tower_stat_card_text': {
     AppLanguage.en: 'Your {stat} rises by 1.',
     AppLanguage.fr: 'Votre {stat} augmente de 1.',
@@ -4354,6 +4359,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
   // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
+  // The oath's way, before an oath is sworn (v2.10.447, UX's line).
+  'tower_oath_progress': {
+    AppLanguage.en: 'Oath {n}/{max}',
+    AppLanguage.fr: 'Serment {n}/{max}',
+  },
+  'tower_oath_word': {
+    AppLanguage.en: 'Oath',
+    AppLanguage.fr: 'Serment',
+  },
   'tower_standing_line': {
     AppLanguage.en: 'Standing {n}/{max}',
     AppLanguage.fr: 'Estime {n}/{max}',

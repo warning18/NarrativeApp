@@ -99,7 +99,8 @@ class _State extends ConsumerState<TowerOathMoment> {
     final faces = dieId == null
         ? 0
         : ((widget.data.dice[dieId] as Map)['numberOfFaces'] as int? ?? 0);
-    final now = towerStandingOf(widget.run, widget.data)[id] ?? 0;
+    final now = towerOathStandingOf(widget.run, widget.data)[id] ?? 0;
+    final step = towerOathStepOf(widget.run);
     final banner = clanBannerId(id);
     // A short phone (640 px tall): the banner at about 60% and tighter gaps, so
     // the title, the die box and both answers show without a scroll (#1725).
@@ -205,15 +206,13 @@ class _State extends ConsumerState<TowerOathMoment> {
                                         Text(tr(ref, 'tower_oath_standing'),
                                             style: inkProse(10, inkGrey,
                                                 height: 1.25)),
-                                        Text('$now/$towerOathStep',
+                                        Text('$now/$step',
                                             style: inkDisplay(14, inkPaper)),
                                         const SizedBox(height: 4),
                                         Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              for (var s = 0;
-                                                  s < towerOathStep;
-                                                  s++)
+                                              for (var s = 0; s < step; s++)
                                                 Container(
                                                   width: 12,
                                                   height: 12,

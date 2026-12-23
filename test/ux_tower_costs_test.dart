@@ -17,6 +17,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/spells_panel.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
+    show towerStatCardChoicesOf;
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 
@@ -145,7 +147,14 @@ void main() {
     ]);
     final rig = await _open(tester, run);
     await _lift(tester, rig);
-    expect(find.textContaining('Your Dexterity rises by 1.'), findsWidgets);
+    // The clan's card says the stat it gives, or the clan's stats it lets
+    // the player choose between (v2.10.450).
+    final choices = towerStatCardChoicesOf(run, data152, run.offer.first);
+    expect(choices, isNotEmpty);
+    expect(
+        find.textContaining(
+            choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:'),
+        findsWidgets);
     expect(find.text('Stat point'), findsWidgets);
   });
 
