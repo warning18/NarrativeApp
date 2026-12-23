@@ -359,6 +359,15 @@ Map<String, dynamic> sweepClimb(
   rec['race'] = run.raceId;
   rec['status'] = run.status.name;
   rec['floorReached'] = run.floorReached;
+  // The clans study (E1): the pool, the clan sworn and on which floor, and
+  // the standing with each clan at the end.
+  rec['clanPool'] = run.clanPool;
+  rec['sworn'] = run.mainClanId;
+  rec['oathFloor'] = [
+    for (final f in run.taken.keys.toList()..sort())
+      if (run.taken[f]!.kind == TowerRewardKind.clanOath) f,
+  ].firstOrNull;
+  rec['standing'] = towerStandingOf(run, data);
   // The specialisations the hero held at the end (its clan's, sworn on the
   // way): the armour meter's twists are a warrior's (Standfast, Vanguard...).
   rec['specs'] = towerHeroOf(run, data).specIds.toList()..sort();
