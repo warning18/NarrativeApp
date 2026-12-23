@@ -1,6 +1,7 @@
 // The end of a run of the Tower (v1.847, the-tower-designs.md screen 6):
 // where it ended, the marks it earned and the total, and the way on (the
 // marks, another climb, the menu).
+import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
 
@@ -121,9 +122,11 @@ class _TowerEndBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final won = run.status == TowerStatus.won;
     final line = switch (run.status) {
-      TowerStatus.won => tr(ref, 'tower_victory'),
-      TowerStatus.dead => tr(ref, 'tower_death'),
-      _ => tr(ref, 'tower_left'),
+      TowerStatus.won =>
+        tr(ref, towerKeyFor('tower_victory', descent: run.isDescent)),
+      TowerStatus.dead =>
+        tr(ref, towerKeyFor('tower_death', descent: run.isDescent)),
+      _ => tr(ref, towerKeyFor('tower_left', descent: run.isDescent)),
     }
         .replaceAll('{n}', '${run.floorReached}');
 
@@ -179,7 +182,9 @@ class _TowerEndBody extends ConsumerWidget {
                                   tr(
                                       ref,
                                       towerResumeFightOn
-                                          ? 'tower_fight_closed_third'
+                                          ? towerKeyFor(
+                                              'tower_fight_closed_third',
+                                              descent: run.isDescent)
                                           : 'tower_fight_left'),
                                   key: const Key('tower_end_fight_left'),
                                   style: paper.bodyLarge
@@ -204,7 +209,9 @@ class _TowerEndBody extends ConsumerWidget {
                         if (run.status == TowerStatus.dead &&
                             run.killer != null) ...[
                           TowerRecapPanel(
-                              killer: run.killer!, hint: _recapHint(ref)),
+                              descent: run.isDescent,
+                              killer: run.killer!,
+                              hint: _recapHint(ref)),
                           const SizedBox(height: 14),
                         ],
                         TowerEndSlab(
@@ -227,14 +234,18 @@ class _TowerEndBody extends ConsumerWidget {
                                 Flexible(
                                     child: Text(
                                         '${towerMarksCountText(ref, progress.marks)} · '
-                                        '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
+                                        '${tr(ref, towerKeyFor('tower_best', descent: run.isDescent)).replaceAll('{n}', '${run.isDescent ? progress.bestDepth : progress.bestFloor}')}',
                                         style: paper.bodySmall)),
                               ]),
                               const SizedBox(height: 4),
                               TowerHeatEndLines(
                                   heat: run.heat,
                                   won: won,
-                                  openedNew: won && run.heat > heatBefore),
+                                  // A descent's win opens no Tower level
+                                  // (#1768): no "is open" line for it.
+                                  openedNew: won &&
+                                      !run.isDescent &&
+                                      run.heat > heatBefore),
                               const SizedBox(height: 8),
                               TowerEndTally(
                                   run: run,
@@ -269,7 +280,10 @@ class _TowerEndBody extends ConsumerWidget {
                         const SizedBox(height: 8),
                         InkButton(
                           buttonKey: const Key('tower_end_again'),
-                          label: tr(ref, 'tower_climb_again'),
+                          label: tr(
+                              ref,
+                              towerKeyFor('tower_climb_again',
+                                  descent: run.isDescent)),
                           onPressed: () => Navigator.of(context)
                               .pushReplacement(MaterialPageRoute(
                                   builder: (_) => const TowerStartScreen())),

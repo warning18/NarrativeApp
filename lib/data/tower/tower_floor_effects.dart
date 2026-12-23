@@ -71,20 +71,27 @@ const String towerArrivalHexLineKey = 'tower_arrival_hex_line';
 List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
   final floor = towerFloorOf(run, data);
   final weather = towerFightWeatherOf(run, floor);
-  final n = {'n': '${floor.floor}'};
+  // A descent names its depth and its own gate, not the Tower floor it
+  // fights as (#1778).
+  final descent = run.isDescent;
+  final n = {'n': '${descent ? run.floor : floor.floor}'};
   return [
     if (floor.kind == TowerFloorKind.boss)
       TowerFloorEffect(
           kind: TowerFloorEffectKind.boss,
-          nameKey: 'tower_floor_boss',
-          lineKey: 'tower_boss_line_${floor.floor}',
+          nameKey: descent ? 'descent_floor_boss' : 'tower_floor_boss',
+          lineKey: descent
+              ? 'descent_boss_line_${run.floor}'
+              : 'tower_boss_line_${floor.floor}',
           red: true,
           args: n),
     if (floor.kind == TowerFloorKind.warden)
       TowerFloorEffect(
           kind: TowerFloorEffectKind.warden,
-          nameKey: 'tower_floor_warden',
-          lineKey: towerArrivalWardenLineKey,
+          nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
+          lineKey: descent
+              ? 'descent_arrival_warden_line'
+              : towerArrivalWardenLineKey,
           red: true,
           args: n),
     if (floor.ambush)

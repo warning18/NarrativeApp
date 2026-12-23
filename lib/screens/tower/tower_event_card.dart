@@ -83,6 +83,9 @@ class TowerEventCard extends ConsumerWidget {
           return run != null && run.clanRank ? run.clanRanks : null;
         })) ??
         const <String, int>{};
+    // A Green Descent's merchant and Bargains say the way down (#1760).
+    final descent = ref
+        .watch(towerProvider.select((s) => s.value?.run?.isDescent ?? false));
     switch (view.kind) {
       case TowerEventKind.test:
         return _TestCard(view, bagFull, onFace);
@@ -116,6 +119,7 @@ class TowerEventCard extends ConsumerWidget {
       case TowerEventKind.merchant:
         if (!view.storeOpen) return const SizedBox.shrink();
         return TowerMerchantRoom(
+          descent: descent,
           wallet: view.wallet ?? 0,
           stranger: view.stranger,
           rare: view.rareKeeper?.name,
@@ -163,6 +167,7 @@ class TowerEventCard extends ConsumerWidget {
       case TowerEventKind.bargain:
         if (view.accepted != null) return const SizedBox.shrink();
         return TowerBargainCard(
+          descent: descent,
           maxHealthCost: view.maxHealthCost ?? 0,
           stat: view.stat ?? 'strength',
           deal: view.deal,

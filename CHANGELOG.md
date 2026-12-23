@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.448+1530]
+
+- **The Green Descent speaks for itself** (UX with Narrative's words; #1760, #1761, #1778). A descent no longer borrows the Tower's words:
+  - **Its stops say what each choice does.** Under every choice of a stop (a rest, a lost path, a rope bridge, a fig tree, a mirror pool...) a short line says what it does, on a dark plate that reads over the scenery ("Heals 35% of your health", "A Dexterity test: pass and you go on; fail and you fall a depth, hurt"). Once you choose, one gold line says what happened, in plain words ("You heal 35%", "You take 12 coins; the mother comes"). The numbers are the game's own.
+  - **Its screens name the descent, not the climb.** The end of a run, the tally, leaving, the offers, the merchant and the Bargain, the class pick, the Heat step and the app-closed warnings now say "descent", "depth" and "the way down" instead of "climb", "floor" and "the stair".
+  - **Its gates have their own words.** At depths 6, 12, 18 and 24 the arrival panel and the page name the depth and the Descent's own guardian ("Depth 24 · Boss", the Gardener's line) instead of a Tower floor and boss; depths 12 and 24 no longer show a raw string key.
+  - **A close fall to its last guardian** reads "The green keeps its own", not "The Tower keeps its own".
+  - A stop's result no longer vanishes when the depth changes band, and the door's card text no longer overflows at large text.
+  - In the Tower nothing changes.
+
 ## [2.10.447+1529]
 
 - **The damage preview counts a full Fury, Edge or Aim** (UX; #1745). With a full bar, the next strike pays it off (a heavy blow, two sure criticals, a Called Shot), but the plate's preview and the number under the die showed only the plain strike, about half of what landed. They now show what Confirm will deal, in the bar's own word and colour ("HEAVY 20", "EDGE 13", "AIM 12"; LOURD, FIL, VISÉE in French), with "KO" when it drops the foe, and the payoff line is a size up. The number is the sure minimum (a critical roll or a dodge can still change it). Only the Tower shows it: the story's fights keep their number. The rules and numbers are Core's (`heroPayoffPreview`, and its tests); the rules around the preview, such as the Hex and the mirror, keep reading the plain strike. The die's number line also shrinks to its tile.
