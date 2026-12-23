@@ -27,10 +27,8 @@ def sheet(title,items,out,cols,sc=.5):
     S.save(out)
 sheet('G1 · Afflictions : Poison, Brûlure, Étourdissement, Électrisé, Affaiblissement, Froid, Charge, Gel',[
  ('g1a_one_each','740',('740 · une affliction par ennemi','Poison, Brûlure, Froid 2/3 · aucune sur vous')),
- ('g1b_worst','740',('740 · pire cas : 3 ennemis à 3-4 chacun','+ vous 5 pastilles, l’allié 3 · piles et tours visibles')),
- ('g1c_worst_feet','740',('740 · proposition : pastilles sous les pieds','la fiche reste courte, les ennemis gardent leur taille')),
- ('g1b_worst','640',('640 · pire cas (pastilles dans la fiche)','ennemis ~100 px : ça tient mais serré')),
- ('g1c_worst_feet','640',('640 · pire cas, pastilles sous les pieds','')),
+ ('g1b_worst','740',('740 · pire cas : 4 pastilles puis « +n » (toucher = la liste)','')),
+ ('g1b_worst','640',('640 · pire cas : une rangée de 4 puis +n, en-tête compact','')),
  ('g1d_tap_one','740',('Un toucher sur une pastille : la fenêtre du vrai jeu','')),
  ('g1e_tap_list','740',('Une fiche avec 2+ effets : la liste (un toucher)','')),
  ],O+'G1_afflictions.png',4)
@@ -64,15 +62,13 @@ sheet('G4 · États du combat',[
  ('g4i_spells','740',('Sorts ouverts','')),
  ('g4j_items','740',('Objets ouverts','')),
  ('g4k_strip','740',('Météo, terrain, règle du lieu, Maléfice, marée…','')),
- ('g4l_long_names','740',('Les noms français les plus longs','')),
+ ('g4l_long_names','740',('Les noms les plus longs : 2 lignes puis « … »','')),
+ ('g4m_lone','740',('Un seul ennemi : il remplit son panneau','')),
  ('g4a_before','640',('640 · avant le lancer','')),
  ('g4c_dice3','640',('640 · plusieurs dés','')),
  ('g4e_foes_turn','640',('640 · tour des adversaires','')),
  ('g4h_boss','640',('640 · boss','')),
  ('g4i_spells','640',('640 · sorts','')),
  ('g4l_long_names','640',('640 · noms longs','')),
+ ('g4m_lone','640',('640 · un seul ennemi','')),
  ],O+'G4_states.png',6,.42)
-sheet('G5 · En-tête de la Descente verte',[
- ('g5_descent','740',('740','« La Descente verte · profondeur 7 · Pluie »')),
- ('g5_descent','640',('640','')),
- ],O+'G5_descent_header.png',2)

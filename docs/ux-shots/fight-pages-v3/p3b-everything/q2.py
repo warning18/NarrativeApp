@@ -1,12 +1,12 @@
 from q import *
 from PIL import ImageFilter
 BG_HDR=cap.getpixel((600,100))
-def pill(d,x,y,t,col,f=20,h=40,cost=None,dim=False):
-    w=int(d.textlength(t,font=fp(f)))+26+(30 if cost is not None else 0)
+def pill(d,x,y,t,col,f=18,h=38,cost=None,dim=False):
+    w=int(d.textlength(t,font=fp(f)))+22+(24 if cost is not None else 0)
     c=tuple(int(v*.45) for v in col) if dim else col
     d.rounded_rectangle((x,y,x+w,y+h),radius=h//2,outline=c,width=3,fill=(10,10,16))
-    d.text((x+14,y+h//2),t,font=fp(f),fill=c,anchor='lm')
-    if cost is not None: d.text((x+w-20,y+h//2),str(cost),font=fp(f),fill=c,anchor='mm')
+    d.text((x+11,y+h//2),t,font=fp(f),fill=c,anchor='lm')
+    if cost is not None: d.text((x+w-16,y+h//2),str(cost),font=fp(f),fill=c,anchor='mm')
     return w
 def pips(d,x,y,n,lit,col,s=22,gap=6,shape='d',row=None):
     for i in range(n):
@@ -21,9 +21,7 @@ def classbar(d,x0,y0,w,kind):
         d.rectangle((x0+130-6,y0+4,x0+130+5*30+2,y0+40),outline=GOLD,width=2); d.text((x0+330,y0+22),'LOURD à 5 (dégâts ×2,5)',font=fp(20),fill=GOLD,anchor='lm')
         x=x0; y=y0+50
         for t,c,col,dim in [('Prix du sang',0,(220,120,60),False),('Arc-boutement',2,(110,150,200),False),("Coup d'épaule",2,(160,110,200),False),('Bélier',4,(220,110,60),True)]:
-            ww=int(d.textlength(t,font=fp(20)))+26+30
-            if x+ww>x0+w: x=x0; y+=46
-            x+=pill(d,x,y,t,col,20,40,c,dim)+10
+            x+=pill(d,x,y,t,col,18,38,c,dim)+8
         return y+46-y0
     if kind=='edge':
         d.text((x0,y0+22),'FIL',font=L,fill=(170,190,205),anchor='lm'); pips(d,x0+80,y0+10,5,4,(170,190,205),s=22,shape='d')
@@ -185,7 +183,7 @@ def stars(d,cx,cy):
     for dx,dy in [(-26,0),(0,-10),(26,0)]:
         x=cx+dx;y=cy+dy; d.polygon([(x,y-9),(x+3,y-3),(x+9,y),(x+3,y+3),(x,y+9),(x-3,y+3),(x-9,y),(x-3,y-3)],fill=GOLDB,outline=INK)
 def floattxt(d,x,y,t,col):
-    d.text((x,y),t,font=fp(34),fill=col,anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+    d.text((x,y),t,font=fp(76),fill=col,anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
 def boss_img(n,h):
     im=Image.open(A+'visuals/boss_south/'+n+'.png').convert('RGBA'); im=im.crop(im.getbbox()); k=h/im.height
     return im.resize((max(1,int(im.width*k)),h),Image.NEAREST)

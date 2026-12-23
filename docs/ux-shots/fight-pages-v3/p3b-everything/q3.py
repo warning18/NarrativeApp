@@ -26,8 +26,8 @@ def sheetdraw(cv,cfg,dtop,Dh,L):
             for i,kf in enumerate(kept): die3(d,lx+150+i*58,ky,46,face=str(kf))
             if not kept: d.text((lx+150,ky),'aucun',font=fsi(22),fill=GREY,anchor='lm')
             if sh.get('fast',True): fast(d,x1-196,y0+14)
-            hy=cy+ds//2+(34 if n==1 else 40)+(0 if S740 else -4)
-            hint(d,360,hy,sh.get('hint',HINT['held']),W-30)
+            hy=cy+ds//2+(34 if n==1 else 66)+(0 if S740 else -6)
+            if n==1 or dice[0].get('state')!='held': hint(d,360,hy,sh.get('hint',HINT['held']),W-30)
             cy2=hy+26
             if sh.get('class'): classbar(d,x0+20,cy2,W-40,sh['class'])
         elif mode=='spells':
@@ -48,8 +48,12 @@ def sheetdraw(cv,cfg,dtop,Dh,L):
         elif mode=='foes':
             d.text((360,y0+60),'Au tour des adversaires',font=fd(46),fill=PAPER,anchor='mm')
             d.text((360,y0+112),'Leurs dés sont jetés puis volent sous leurs barres.',font=fs(26),fill=GREY,anchor='mm')
+            nfz=len(cfg['foes']); xsT={1:[360],2:[200,520],3:[125,360,595]}[nfz]
             for i,f in enumerate(cfg['foes']):
-                cx=120+i*240; die3(d,cx,y0+210,88,face=str(f.get('die',3))); d.text((cx,y0+282),f['name'].split(',')[0][:18],font=fs(22),fill=GREY,anchor='mm')
+                cx=xsT[i]; die3(d,cx,y0+196,88,face=str(f.get('die',3)))
+                d.text((cx,y0+262),'Frappe %s'%f.get('dieblow',''),font=fp(22),fill=PAPER,anchor='mm')
+                nm=f['name'].split(',')[0]; 
+                d.text((cx,y0+292),nm if len(nm)<20 else nm[:17]+'…',font=fs(22),fill=GREY,anchor='mm')
             d.text((360,y1-24),'Touchez le plateau pour passer le tour des adversaires.',font=fs(24),fill=PAPER,anchor='mm')
     cv.panel(rect(0,dtop,W,H-BTN),draw)
 def bottom(cv,cfg):
