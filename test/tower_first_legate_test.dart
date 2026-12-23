@@ -1,0 +1,71 @@
+// The first Legate (v2.10.426, tower_first_legate.dart): the floor-10 boss
+// at 0.85 health until a player has gone past floor 10 once; and the new
+// player's guard (no unlocks), pinned as numbers.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_first_legate.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
+import 'support/tower_data.dart';
+
+void main() {
+  test('a new player meets the first Legate; one past floor 10 does not', () {
+    expect(towerFirstLegateFor(const TowerProgress()), isTrue);
+    expect(towerFirstLegateFor(const TowerProgress(bestFloor: 10)), isTrue);
+    expect(towerFirstLegateFor(const TowerProgress(bestFloor: 11)), isFalse);
+    expect(towerFirstLegateFor(const TowerProgress(wins: 1)), isFalse);
+    expect(towerFirstLegateFor(towerAllUnlocked), isFalse);
+  });
+
+  test('only the floor-10 boss is softened, and only on such a climb', () {
+    double scale(bool on, int floor, TowerFloorKind kind) =>
+        towerFirstLegateScaleOf(firstLegate: on, floor: floor, kind: kind);
+    expect(scale(true, 10, TowerFloorKind.boss), towerFirstLegateHealthScale);
+    expect(scale(false, 10, TowerFloorKind.boss), 1.0);
+    expect(scale(true, 20, TowerFloorKind.boss), 1.0);
+    expect(scale(true, 5, TowerFloorKind.warden), 1.0);
+    expect(scale(true, 9, TowerFloorKind.fight), 1.0);
+  });
+
+  test('the climb keeps it in its save; an old save plays as before', () {
+    final run = towerStart(
+            seed: 7,
+            raceId: 'human',
+            professionId: 'warrior',
+            clanId: '',
+            data: towerDataFromAssets())
+        .copyWith(firstLegate: true);
+    expect(TowerRun.fromJson(run.toJson()).firstLegate, isTrue);
+    final old = run.toJson()..remove('firstLegate');
+    expect(TowerRun.fromJson(old).firstLegate, isFalse);
+  });
+
+  test('the bot starts a new player on it, a veteran not', () {
+    final data = towerDataFromAssets();
+    final fresh = playTowerRun(seed: 3, data: data);
+    expect(fresh.firstLegate, isTrue);
+    final veteran =
+        playTowerRun(seed: 3, data: data, progress: towerAllUnlocked);
+    expect(veteran.firstLegate, isFalse);
+  });
+
+  // The new player's guard (Core's mechanics report, E2): a hero with no
+  // unlocks, seeds 1 to 200. Re-pin on purpose, with the reason, when the
+  // early Tower changes. v2.10.426, the first Legate: wall 37 → 23, top 3,
+  // floors 2808 → 2932. v2.10.430, floor 21 as a slope: floors 2932 → 2930
+  // (a climb past floor 21 stops a floor sooner).
+  test('the new player: deaths on floor 10, wins, floors (no unlocks)', () {
+    final data = towerDataFromAssets();
+    var wall = 0, top = 0, floorSum = 0;
+    for (var seed = 1; seed <= 200; seed++) {
+      final run = playTowerRun(seed: seed, data: data);
+      if (run.status == TowerStatus.dead && run.floorReached == 10) wall++;
+      if (run.status == TowerStatus.won) top++;
+      floorSum += run.floorReached;
+    }
+    expect((wall: wall, top: top, floorSum: floorSum),
+        (wall: 23, top: 3, floorSum: 2930));
+  });
+}

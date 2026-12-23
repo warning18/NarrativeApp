@@ -36,6 +36,8 @@ class PracticeHint extends StatefulWidget {
   final String text;
   final String counter;
   final String nextLabel;
+
+  /// Empty: no Skip, only [nextLabel] (the Tower's one-line moments).
   final String skipLabel;
   final VoidCallback onNext;
   final VoidCallback onSkip;
@@ -328,6 +330,15 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final next = FilledButton(
+      key: nextKey,
+      onPressed: onNext,
+      style: FilledButton.styleFrom(
+          backgroundColor: Palette.practiceGreen,
+          foregroundColor: Palette.apolloCream,
+          minimumSize: const Size(64, 36)),
+      child: Text(nextLabel),
+    );
     return Column(mainAxisSize: MainAxisSize.min, children: [
       if (tailUp) _tail(up: true),
       Material(
@@ -363,38 +374,36 @@ class _Bubble extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: 8),
-              Row(children: [
-                Text(counter,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: Palette.practiceQuiet)),
-                const Spacer(),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      TextButton(
-                        key: skipKey,
-                        onPressed: onSkip,
-                        style: TextButton.styleFrom(
-                            foregroundColor: Palette.practiceQuiet,
-                            minimumSize: const Size(44, 36)),
-                        child: Text(skipLabel),
-                      ),
-                      const SizedBox(width: 4),
-                      FilledButton(
-                        key: nextKey,
-                        onPressed: onNext,
-                        style: FilledButton.styleFrom(
-                            backgroundColor: Palette.practiceGreen,
-                            foregroundColor: Palette.apolloCream,
-                            minimumSize: const Size(64, 36)),
-                        child: Text(nextLabel),
-                      ),
-                    ]),
+              if (skipLabel.isEmpty && counter.isEmpty)
+                // One button (the Tower's lines): at the bubble's right edge.
+                Align(alignment: Alignment.centerRight, child: next)
+              else
+                Row(children: [
+                  Text(counter,
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: Palette.practiceQuiet)),
+                  const Spacer(),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (skipLabel.isNotEmpty) ...[
+                          TextButton(
+                            key: skipKey,
+                            onPressed: onSkip,
+                            style: TextButton.styleFrom(
+                                foregroundColor: Palette.practiceQuiet,
+                                minimumSize: const Size(44, 36)),
+                            child: Text(skipLabel),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        next,
+                      ]),
+                    ),
                   ),
-                ),
-              ]),
+                ]),
             ],
           ),
         ),

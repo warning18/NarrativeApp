@@ -31,6 +31,7 @@ import '../../widgets/level_up_art.dart' show LevelUpStatsArea, LevelUpSymbol;
 import 'ink/ink_palette.dart';
 import 'tower_ink_tabs.dart';
 import 'tower_spells_view.dart';
+import 'tower_vica.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
 import '../../widgets/rolling_die.dart';
@@ -89,11 +90,13 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 
   void _gained(TowerChange change) {
     final motion = TowerMotion.read(context, ref);
-    if (motion.off || change.gained.isEmpty) return;
+    if (change.gained.isEmpty) return;
     final tabs = {for (final r in change.gained) towerTabOf(r.kind)};
+    // The tab arrives with motion Off too; only its flight is motion's.
     for (final t in tabs) {
       ref.read(towerDiscoveryProvider.notifier).reach(t.name);
     }
+    if (motion.off) return;
     _hot
       ..clear()
       ..addAll(tabs);
@@ -146,51 +149,55 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     final open = widget.open;
     Widget tab(TowerBookmark b, String glyph, String key) {
       final isOpen = open == b;
-      return GestureDetector(
-        key: Key('tower_bookmark_${b.name}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => widget.onTap(b),
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, child) {
-            final p = _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
-            return Transform.scale(
-              scale: 1 + 0.18 * p,
-              alignment: Alignment.topCenter,
-              child: DecoratedBox(
-                decoration: BoxDecoration(boxShadow: [
-                  if (p > 0)
-                    BoxShadow(
-                        color: inkGold.withValues(alpha: 0.9 * p),
-                        blurRadius: 12 * p,
-                        spreadRadius: 2 * p),
-                ]),
-                child: child,
-              ),
-            );
-          },
-          child: InkSeasonBehind(
-              minWidth: 0,
-              child: Padding(
-                key: _keys[b],
-                padding: const EdgeInsets.only(left: 2),
-                child: InkTabTag(
-                  open: isOpen,
-                  child: Column(children: [
-                    Image.asset(glyph,
-                        width: IconSize.s32,
-                        height: IconSize.s32,
-                        filterQuality: FilterQuality.none),
-                    const SizedBox(height: 2),
-                    Text(tr(ref, key).toUpperCase(),
-                        maxLines: 1,
-                        style: inkProse(8, inkPaper, weight: FontWeight.w700)
-                            .copyWith(letterSpacing: 0.4)),
-                  ]),
-                ),
-              )),
-        ),
-      );
+      return TowerVicaTarget(
+          id: 'tab_${b.name}',
+          child: GestureDetector(
+            key: Key('tower_bookmark_${b.name}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => widget.onTap(b),
+            child: AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, child) {
+                final p =
+                    _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
+                return Transform.scale(
+                  scale: 1 + 0.18 * p,
+                  alignment: Alignment.topCenter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(boxShadow: [
+                      if (p > 0)
+                        BoxShadow(
+                            color: inkGold.withValues(alpha: 0.9 * p),
+                            blurRadius: 12 * p,
+                            spreadRadius: 2 * p),
+                    ]),
+                    child: child,
+                  ),
+                );
+              },
+              child: InkSeasonBehind(
+                  minWidth: 0,
+                  child: Padding(
+                    key: _keys[b],
+                    padding: const EdgeInsets.only(left: 2),
+                    child: InkTabTag(
+                      open: isOpen,
+                      child: Column(children: [
+                        Image.asset(glyph,
+                            width: IconSize.s32,
+                            height: IconSize.s32,
+                            filterQuality: FilterQuality.none),
+                        const SizedBox(height: 2),
+                        Text(tr(ref, key).toUpperCase(),
+                            maxLines: 1,
+                            style:
+                                inkProse(8, inkPaper, weight: FontWeight.w700)
+                                    .copyWith(letterSpacing: 0.4)),
+                      ]),
+                    ),
+                  )),
+            ),
+          ));
     }
 
     return Material(
@@ -640,9 +647,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
             Expanded(
               child: Text(
                   [
-                    if (face != null) '${face['faceName'] ?? face['type']}',
-                    if (face != null && face['type'] != 'Skill')
-                      '${face['value']}',
+                    if (face != null) towerFaceLine(face, lang, ownName: true),
                     if (assigned != null)
                       skillDisplayName(assigned, language: lang),
                   ].join(' · '),
