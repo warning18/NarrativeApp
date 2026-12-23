@@ -377,6 +377,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
             ),
+            // Vica's Tower lines again (2.10.416): a save from before her.
+            ListTile(
+              key: const Key('tower_vica_replay'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_vica_replay_title')),
+              subtitle: Text(tr(ref, 'tower_vica_replay_desc')),
+              trailing: const Icon(Icons.replay),
+              onTap: () {
+                ref.read(towerDiscoveryProvider.notifier).replayLines();
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(tr(ref, 'tower_vica_replay_done'))));
+              },
+            ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'permadeath_setting_title')),
