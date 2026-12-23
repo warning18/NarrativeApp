@@ -21,12 +21,18 @@ import 'support/tower_sweep.dart';
 
 const _seeds = 60;
 
-/// (won the top, sum of the floors reached) of [calling]'s careful player.
-({int top, int floorSum}) _careful(String calling) {
+/// The careful mage's seeds (v2.10.447): on 60 its top moved 14 to 16 with
+/// the fourth clan while 240 seeds put it at 21-22 % with or without it, so
+/// its ceiling reads 240 seeds (the same 25 %, not looser).
+const _mageSeeds = 240;
+
+/// (won the top, sum of the floors reached) of [calling]'s careful player
+/// on seeds 1 to [seeds].
+({int top, int floorSum}) _careful(String calling, {int seeds = _seeds}) {
   final data = towerDataFromAssets();
   ({int top, int floorSum}) play(String policy) {
     var top = 0, floorSum = 0;
-    for (var seed = 1; seed <= _seeds; seed++) {
+    for (var seed = 1; seed <= seeds; seed++) {
       final climb = sweepClimb(
           seed, 0, policy, 'all', towerAllUnlocked, calling, data, false);
       if (climb['status'] == 'won') top++;
@@ -63,8 +69,8 @@ void main() {
   });
 
   test('the careful mage, every unlock, Heat 0', () {
-    final pin = _careful('mage');
-    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+    final pin = _careful('mage', seeds: _mageSeeds);
+    expect(pin.top, lessThanOrEqualTo(_mageSeeds * 0.25),
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.
