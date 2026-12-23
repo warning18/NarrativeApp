@@ -62,7 +62,11 @@ import 'tower_skill_face.dart' show towerBotPlaceSkills;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'descent_map.dart' show DescentNode, DescentNodeKind;
 import 'descent_stops.dart'
-    show descentBotStopChoice, descentChooseStop, descentStopPending;
+    show
+        descentBotStopChoice,
+        descentChooseStop,
+        descentStopPending,
+        descentStoreWaiting;
 import 'tower_descent.dart'
     show
         descentFloorOf,
@@ -391,6 +395,12 @@ TowerRun playTowerRun({
           descentChooseStop(run, data, descentBotStopChoice(run, data));
       if (!identical(played, run)) {
         run = played;
+        // The stop's store (a trader, the camp's trade, the pool's
+        // bargain; v2.10.452): shopped by the fire before the way down, as
+        // the screen opens it (descentStoreWaiting).
+        if (descentStoreWaiting(run)) {
+          run = _botStore(run, data, floors, coins, onEvent);
+        }
         continue;
       }
     }
