@@ -375,5 +375,7 @@ brackets.
 | ×1.6 | −1.5 | −1.5 | −4.9 | −0.7 | −3.0 | −2.3 (−0.7) |
 
   The rule moves power towards the Drawer, whose spells hit the pack. Not as is.
+  **Closed (manager, 23 December):** packs stay as they are; the wall at floor 16 is
+  the upper floors' design. No Drawer trim, no pack cap.
 
 *(Sections 5-6, the two versions and the shippable steps, follow.)*
