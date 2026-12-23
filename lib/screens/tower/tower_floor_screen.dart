@@ -320,6 +320,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Go on (or a tap outside) declines; asked once a landing.
   void _maybePedlar(TowerRun run, TowerData data) {
     if (_pedlarFloor == run.floor) return;
+    // Not over a check's die, an arrival's pop-in or an ambush's banner: the
+    // rebuild when they close asks it in its turn (#1842).
+    if (_checkRolling != null || _ambushUp != null || _arrivalUp != null) {
+      return;
+    }
     if (towerLandingStepOf(run, data) != TowerLandingStep.pedlar) return;
     _pedlarFloor = run.floor;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -807,8 +812,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               child: Text(_towerTitleOf(ref, run))),
           actions: const [FeedbackSlot()],
         ),
+        // A descent's jungle stays behind the step (#1842: a Tower room,
+        // a warden's at depths 5 to 20).
         body: TowerBackdrop(
           floor: run.floor,
+          descent: run.isDescent,
           child: SafeArea(
             child: TowerPlaceSkill(
               run: run,
@@ -2029,33 +2037,36 @@ class _FloorSkeleton extends ConsumerWidget {
       ),
       body: TowerBackdrop(
         floor: run.floor,
+        descent: run.isDescent,
         child: SafeArea(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: towerLadderWidth + 12,
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.centerLeft,
-                    minWidth: 0,
-                    maxWidth: towerLadderWidth + 12,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
-                      child: TowerLadder(
-                          floor: run.floor,
-                          forks: const [],
-                          skipped: run.skippedFloors,
-                          best: ref
-                                  .watch(towerProvider)
-                                  .value
-                                  ?.progress
-                                  .bestFloor ??
-                              0),
+              // The Tower's rail is not a descent's (#1842).
+              if (!run.isDescent)
+                SizedBox(
+                  width: towerLadderWidth + 12,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 0,
+                      maxWidth: towerLadderWidth + 12,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+                        child: TowerLadder(
+                            floor: run.floor,
+                            forks: const [],
+                            skipped: run.skippedFloors,
+                            best: ref
+                                    .watch(towerProvider)
+                                    .value
+                                    ?.progress
+                                    .bestFloor ??
+                                0),
+                      ),
                     ),
                   ),
                 ),
-              ),
               Expanded(child: TowerSkeletonHeader(run: run)),
             ],
           ),
