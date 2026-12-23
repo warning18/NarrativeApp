@@ -4524,8 +4524,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que cache chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
