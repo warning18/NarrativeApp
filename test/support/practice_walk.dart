@@ -115,6 +115,14 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
     }
     final step = steps.firstWhere((s) => s.textKey == key);
     final before = key;
+    // A step that asks for a gesture shows no Next: the gesture moves the
+    // lesson on (#1747, 2.10.445); Skip stays.
+    if (step.until != null) {
+      expect(find.byKey(const Key('practice_next')), findsNothing,
+          reason: '$calling: "$key" asks for a gesture, so no Next');
+      expect(find.byKey(const Key('practice_end')), findsWidgets,
+          reason: '$calling: "$key" can still be skipped');
+    }
     switch (step.until) {
       case null:
         if (key == 'practice_close') {
@@ -132,6 +140,16 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
         await settle(tester);
       case PracticeUntil.confirmed:
         await _act(tester, confirm: true);
+      case PracticeUntil.held:
+        // Hold the die: its sheet opens, then is closed.
+        final die = find.byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+        expect(die, findsWidgets, reason: '$calling: a die to hold');
+        await tester.longPress(die.first);
+        await settle(tester);
+        await tester.binding.handlePopRoute();
+        await settle(tester);
       case PracticeUntil.rolled ||
             PracticeUntil.rerolled ||
             PracticeUntil.meterFull:

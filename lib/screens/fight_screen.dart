@@ -41,7 +41,9 @@ import '../widgets/fit_title.dart';
 import '../theme/fight_pace.dart';
 import '../widgets/core_bars.dart';
 import '../widgets/core_pop.dart';
+import '../widgets/boss_ribbon.dart';
 import '../widgets/fury_meter.dart';
+import '../widgets/payoff_flare.dart';
 import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';
 import '../widgets/spells_panel.dart';
@@ -200,7 +202,7 @@ import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
-import '../data/tower/tower_fast_rounds.dart';
+import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
@@ -225,7 +227,6 @@ part 'fight/fight_setup.dart';
 part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
 part 'fight/fight_auto_roll.dart';
-part 'fight/fight_fast_rounds.dart';
 part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
@@ -539,6 +540,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The hero whose words the labels were in before this fight opened
   /// (app_strings.dart's labelCallingOverride), given back as it closes.
   String? _labelCallingBefore;
+  bool _labelTowerBefore = false;
 
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
@@ -569,6 +571,22 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _furySpendPreview = 0;
   bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);
+
+  /// The bar's big hit of this round (the Carver's heavy blow, the Inker's
+  /// Edge strike, the Tracker's called shot): its word (LOURD, FIL, VISÉE)
+  /// and colour, read by the blow's number (fight_effects.dart); the tick
+  /// flares the bar's frame (widgets/payoff_flare.dart). Null otherwise,
+  /// and for the Drawer.
+  /// The bosses beaten at the fight's end (by foe key): their figure
+  /// crumbles and a ribbon stays at their plate (the Tower).
+  final Set<String> _felledBosses = {};
+
+  /// Whether the boss scene is up this frame (its ribbon is drawn over the
+  /// figure, not at the plate).
+  bool _bossSceneOn = false;
+  String? _payoffWord;
+  Color? _payoffColor;
+  final ValueNotifier<int> _payoffFlare = ValueNotifier(0);
 
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
@@ -625,7 +643,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// The foes' turn is on (from their throw in an ambush, or from the first
   /// blow of a round, to the last blow and its bar): nothing of the player's
-  /// hand starts, whatever the button, the auto roll or the fast rounds say.
+  /// hand starts, whatever the button or the auto roll say.
   bool _foeTurn = false;
 
   /// The dice have landed and rest for a beat before Reroll and Confirm
@@ -914,14 +932,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
-  /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
-  /// is playing, why they stopped this fight (null, they did not), and
-  /// whether the stop's banner is up.
-  bool _fastRunning = false;
-  TowerFastStop? _fastStop;
-  bool _fastStopShown = false;
-  bool _fastLoaded = false;
-
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
@@ -1009,6 +1019,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // The fight's own hero words its calling's labels (app_strings.dart).
     _labelCallingBefore = labelCallingOverride;
     labelCallingOverride = session.professionId;
+    _labelTowerBefore = labelTower;
+    labelTower = widget.modifiers.tower;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1114,6 +1126,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _drawerTick.dispose();
     starterTowerFloor = 0;
     labelCallingOverride = _labelCallingBefore;
+    labelTower = _labelTowerBefore;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;
@@ -1348,7 +1361,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
           message: tr(
               ref,
               widget.modifiers.tower
-                  ? 'tower_no_retreat'
+                  ? towerKeyFor('tower_no_retreat',
+                      descent: ref.read(towerProvider).value?.run?.isDescent ??
+                          false)
                   : 'fight_not_over_notice'),
         );
       },

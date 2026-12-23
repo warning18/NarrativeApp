@@ -653,27 +653,36 @@ extension _FightView on _FightScreenState {
         _ => null,
       };
 
-  Widget _buildBattleChips() {
+  /// A first climb's first floors in the Tower (2.10.445): the top row
+  /// waits. The weather comes with its discovery (floor 2), the momentum
+  /// and the rounds with the odds (floor 3); a player who has climbed past
+  /// floor 2 has them all.
+  bool get _towerNewcomer =>
+      TowerPanelStyle.of(context) && !towerShows(ref, 'odds');
+
+  Row _buildBattleChips() {
     final condition = _condition;
     final ready = _momentum >= _momentumNeeded;
+    final newcomer = _towerNewcomer;
     return Row(
       children: [
         ..._goalChips(),
         if (condition != null)
           _telegraphChip(Icons.terrain, tr(ref, conditionLabelKey(condition)),
               tip: tr(ref, conditionDescriptionKey(condition))),
-        if (_sky.effectKey != null)
+        if (_sky.effectKey != null && (!newcomer || towerShows(ref, 'weather')))
           _telegraphChip(
               Icons.cloud_outlined, tr(ref, 'weather_${_sky.kind.name}'),
               color: Colors.lightBlue.shade200, tip: _skyTip()),
         if (_anomalyChip() case final chip?) chip,
-        _telegraphChip(
-          ready ? Icons.local_fire_department : Icons.trending_up,
-          ready ? tr(ref, 'momentum_ready_label') : tr(ref, 'momentum_label'),
-          badge: ready ? null : '$_momentum/$_momentumNeeded',
-          color: ready ? Palette.flame : null,
-          tip: tr(ref, 'momentum_tip'),
-        ),
+        if (!newcomer)
+          _telegraphChip(
+            ready ? Icons.local_fire_department : Icons.trending_up,
+            ready ? tr(ref, 'momentum_ready_label') : tr(ref, 'momentum_label'),
+            badge: ready ? null : '$_momentum/$_momentumNeeded',
+            color: ready ? Palette.flame : null,
+            tip: tr(ref, 'momentum_tip'),
+          ),
         // Luck nudges left (long-press a die to spend one).
         if (_nudgesLeft > 0)
           _telegraphChip(Icons.swap_vert, tr(ref, 'nudges_label'),
@@ -703,7 +712,7 @@ extension _FightView on _FightScreenState {
         (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
                 ?.isNotEmpty ??
             false));
-    final plan = _roundPlan(skills, items, ref.watch(appLanguageProvider));
+    final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
     final previews = plan.previews;
 
     final battle = AnimatedBuilder(
@@ -828,7 +837,6 @@ extension _FightView on _FightScreenState {
                 Positioned.fill(child: _buildFaceTip()),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
-                if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),
                 if (TowerPanelStyle.of(context)) _buildTowerVica(),
               ],
             ),
@@ -846,12 +854,8 @@ extension _FightView on _FightScreenState {
             key: _actionsKey,
             child: TutorialTarget(
               id: 'fight.actions',
-              // While the Tower's fast rounds play, the bar is theirs.
-              child: AbsorbPointer(
-                absorbing: _fastRunning,
-                child: _buildBottomBar(
-                    acting, anyDieAvailable, dice, skills, items, session),
-              ),
+              child: _buildBottomBar(
+                  acting, anyDieAvailable, dice, skills, items, session),
             ),
           ),
         ],
@@ -921,18 +925,24 @@ extension _FightView on _FightScreenState {
 
   Widget _buildTopStrip() {
     final play = ref.watch(appModeProvider) == AppMode.inGame;
+    final chips = _buildBattleChips();
+    // A first climb's first floors: nothing in the row, no row at all.
+    if (_towerNewcomer && !play && chips.children.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Row(
       children: [
         // One row of icon tiles; a long one scrolls rather than wraps.
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: _buildBattleChips(),
+            child: chips,
           ),
         ),
-        _telegraphChip(Icons.flag_outlined, tr(ref, 'round_label'),
-            badge: '$_roundsStarted',
-            tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound')),
+        if (!_towerNewcomer)
+          _telegraphChip(Icons.flag_outlined, tr(ref, 'round_label'),
+              badge: '$_roundsStarted',
+              tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound')),
         if (play) _buildLogButton(),
       ],
     );
@@ -1399,10 +1409,32 @@ extension _FightView on _FightScreenState {
     final Color color;
     if (result.damageDealt > 0) {
       icon = preview.surge ? Icons.auto_awesome : Icons.bolt;
+      // A full Fury, Edge or Aim: what Confirm will deal, with the bar's
+      // own word and colour, and KO when it drops the target (#1745).
+      final word = !preview.payoff
+          ? ''
+          : _tracker
+              ? tr(ref, 'aim_label').toUpperCase()
+              : _inker
+                  ? tr(ref, 'edge_label').toUpperCase()
+                  : tr(ref, 'fury_heavy');
+      final shownText = '${word.isEmpty ? '' : '$word '}${preview.shown}';
       text = preview.lethal
-          ? '${preview.damage} ${tr(ref, 'preview_lethal_label')}'
-          : '${preview.damage}';
-      color = preview.lethal ? Colors.red.shade900 : FaceKind.attack.color;
+          ? '$shownText ${tr(ref, 'preview_lethal_label')}'
+          : shownText;
+      // The bar's own colour, lightened where the stone would swallow it
+      // (4.5:1, the same hue); a KO keeps its red.
+      color = preview.lethal
+          ? (TowerPanelStyle.of(context)
+              ? _legibleOnStone(Colors.red.shade900)
+              : Colors.red.shade900)
+          : preview.payoff
+              ? _legibleOnStone(_tracker
+                  ? Palette.aimGreen
+                  : _inker
+                      ? Palette.edgeSteel
+                      : Palette.flame.shade900)
+              : FaceKind.attack.color;
     } else if (preview.healing > 0) {
       icon = FaceKind.heal.icon;
       color = FaceKind.heal.color;
@@ -1503,13 +1535,33 @@ extension _FightView on _FightScreenState {
       children: [
         Icon(icon, size: IconSize.inline, color: color),
         const SizedBox(width: 2),
-        Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.bold, color: color),
-        ),
+        // The story's tile is as it was: ten points, ellipsis.
+        if (!widget.modifiers.tower)
+          Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.bold, color: color),
+          )
+        else
+          // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                maxLines: 1,
+                // The payoff is the number that matters: a size up, the tile
+                // unchanged (the text shrinks to it).
+                style: TextStyle(
+                    fontSize:
+                        preview.payoff && result.damageDealt > 0 ? 13 : 10,
+                    fontWeight: FontWeight.bold,
+                    color: color),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -1638,13 +1690,15 @@ extension _FightView on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
+    // The practice's "hold the die to read it" is done (practice_fight.dart).
+    practiceNote(PracticeUntil.held);
     final lang = ref.read(appLanguageProvider);
     final availableSkills = _availableSkillsFor(actor, skills);
     final dieId = actor.equippedDiceId;
     // The die as smithed at the Hammersmith.
     final faces = actor.dieFaces;
     final accent = _accentFor(actor);
-    final tablePreview = _previewRoll(skills, items, lang)[actor.id];
+    final tablePreview = _previewShown(skills, items, lang)[actor.id];
     // What the sheet says of [face]: the tile's own preview when it is the
     // face on the table (the usual case); otherwise the face resolved on its
     // own, with no target. A tap on a face of the row below turns the sheet
@@ -1680,11 +1734,11 @@ extension _FightView on _FightScreenState {
               surge: false,
             );
       final target = preview.target;
-      final targetLine = target == null || preview.damage <= 0
+      final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-              '${preview.damage} ${trFor(lang, 'damage_word')}, '
-              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.damage)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${preview.shown} ${trFor(lang, 'damage_word')}, '
+              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
@@ -2173,4 +2227,21 @@ class _SetupManaLineState extends State<_SetupManaLine> {
             style: theme.textTheme.labelSmall),
     ]);
   }
+}
+
+/// [c] lightened, hue kept, until it reads at 4.5:1 on the fight's dark stone.
+Color _legibleOnStone(Color c) {
+  const stone = Color(0xFF1B222B);
+  double contrast(Color a) {
+    final l1 = a.computeLuminance(), l2 = stone.computeLuminance();
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05);
+  }
+
+  var hsl = HSLColor.fromColor(c);
+  var out = c;
+  for (var i = 0; i < 20 && contrast(out) < 4.5; i++) {
+    hsl = hsl.withLightness(min(1.0, hsl.lightness + 0.04));
+    out = hsl.toColor();
+  }
+  return out;
 }

@@ -40,6 +40,17 @@ bool kindlerCoreFor(String? professionId, {bool tower = true}) =>
 /// The fire a kindling face adds as it lands (swept: 2 ran hot).
 const int kindlerKindle = 1;
 
+/// The fire a spell the Kindler casts adds (v2.10.427, the user's go: a spell
+/// is the Kindler's obvious pick, it feeds the Watchfire).
+const int kindlerSpellKindleLive = 1;
+
+/// The sweep's hook: wins over [kindlerSpellKindleLive].
+@visibleForTesting
+int? kindlerSpellKindleOverride;
+
+int get kindlerSpellKindle =>
+    kindlerSpellKindleOverride ?? kindlerSpellKindleLive;
+
 /// What a heal from the die burns the foe for, times itself (the live
 /// Watchfire's is 2.0).
 const double kindlerHealBurnShare = 1.0;

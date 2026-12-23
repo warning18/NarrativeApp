@@ -1,3 +1,4 @@
+import 'tower/descent_words.dart' show towerKeyFor;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -39,7 +40,11 @@ import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
-  const RaceProfessionScreen({super.key, this.locks = const {}, this.onChosen});
+  const RaceProfessionScreen(
+      {super.key, this.locks = const {}, this.onChosen, this.descent = false});
+
+  /// The hero is chosen for a Green Descent: its words (#1760).
+  final bool descent;
 
   /// Choices shut for now, by id, with the line saying why (the Tower's
   /// callings not yet bought); a tap on one does nothing.
@@ -120,8 +125,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-          title:
-              Text(tr(ref, _tower ? 'tower_name' : 'race_profession_title'))),
+          title: Text(tr(
+              ref,
+              _tower
+                  ? towerKeyFor('tower_name', descent: widget.descent)
+                  : 'race_profession_title'))),
       body: racesAsync.when(
         data: (races) => professionsAsync.when(
           data: (professions) => skillsAsync.when(
@@ -206,7 +214,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             tr(
                 ref,
                 _step == 0
-                    ? (_tower ? 'tower_hint_people' : 'rp_hint_people')
+                    ? (_tower
+                        ? towerKeyFor('tower_hint_people',
+                            descent: widget.descent)
+                        : 'rp_hint_people')
                     : 'rp_hint_calling'),
             style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
       ),
@@ -460,7 +471,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                               label: Text(tr(
                                   ref,
                                   _tower
-                                      ? 'tower_climb'
+                                      ? towerKeyFor('tower_climb',
+                                          descent: widget.descent)
                                       : 'start_new_game_button')),
                             )
                           : FilledButton.tonalIcon(

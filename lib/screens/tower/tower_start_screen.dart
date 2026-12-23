@@ -4,6 +4,8 @@
 // one (the ones not bought yet lie locked), then Climb.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
+
 import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
@@ -130,7 +132,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     _heat = 0;
     if (progress != null && progress.heatOpen > 0) {
       final heat = await Navigator.of(context).push<int>(MaterialPageRoute(
-          builder: (_) => TowerHeatStepScreen(progress: progress)));
+          builder: (_) =>
+              TowerHeatStepScreen(progress: progress, descent: _descent)));
       if (heat == null || !mounted) {
         if (mounted) _entry.value = 0;
         return;
@@ -152,6 +155,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: RaceProfessionScreen(
           locks: locks,
           onChosen: _begin,
+          descent: _descent,
         ),
       ),
     ));
@@ -230,7 +234,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
             content: Text(tr(
                 ref,
                 state.run != null && towerFightLastRestart(state.run!)
-                    ? 'tower_fight_resumed_last'
+                    ? towerKeyFor('tower_fight_resumed_last',
+                        descent: state.run!.isDescent)
                     : 'tower_fight_resumed'))));
       });
     }
@@ -309,9 +314,28 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                   opacity: words,
                   child: Stack(children: [
                     // The calm wall above the door: the question, then Enter.
+                    // The goal, under the question (2.10.445: a newcomer is
+                    // told what the climb is for).
                     band(
-                        44,
-                        64,
+                        62,
+                        50,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 34),
+                          child: Text(
+                              tr(ref, 'tower_door_goal')
+                                  .replaceAll('{n}', '$towerTop'),
+                              key: const Key('tower_door_goal'),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: inkPaper,
+                                  height: 1.25,
+                                  shadows: const [
+                                    Shadow(color: inkBlack, blurRadius: 6)
+                                  ])),
+                        )),
+                    band(
+                        30,
+                        40,
                         Text(tr(ref, 'tower_enter_question'),
                             key: const Key('tower_enter_question'),
                             textAlign: TextAlign.center,
@@ -322,7 +346,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   Shadow(color: inkBlack, blurRadius: 6)
                                 ]))),
                     band(
-                        88,
+                        106,
                         52,
                         SizedBox(
                           width: 190,
@@ -458,13 +482,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                     color: inkPaper)),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                              _fill(tr(ref, 'descent_start_line'),
-                                  {'max': descentDepths}),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: inkGrey)),
+                          // Larger text (x1.3) shortens the line rather than
+                          // overflow the card's 108 px.
+                          Flexible(
+                            child: Text(
+                                _fill(tr(ref, 'descent_start_line'),
+                                    {'max': descentDepths}),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: inkGrey)),
+                          ),
                         ]),
                   ),
                   const SizedBox(width: 10),

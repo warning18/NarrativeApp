@@ -3,6 +3,7 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:math' show pow;
 
 /// The share of max health the hero gets back after each floor won, on top
@@ -173,7 +174,25 @@ const Map<String, double> towerProfessionPeakScale = {
 /// each in his floor band, out of the Stranger's half. A climb begun on
 /// rules 22 keeps the Stranger's half whole. Live: a new climb plays rules
 /// 23 (22 is the switch back).
-const int towerRulesLive = 23;
+///
+/// 24, the Kindler's spells (towerKindlerSpellRules, v2.10.427, the user's
+/// go, v2.10.443): a spell the Kindler casts feeds the Watchfire (kindler_core.dart's
+/// kindlerSpellKindle), and the Kindler's foes are scaled by
+/// towerR24ProfessionScale instead of rules 11's. A climb begun on rules 23
+/// keeps its Kindler. Live: a new climb plays rules 24 (23 is the switch
+/// back).
+const int towerRulesLive = 24;
+
+/// The first rules on which the Kindler's spells feed the Watchfire.
+const int towerKindlerSpellRules = 24;
+
+/// Rules 24: the callings whose foes' scale replaces rules 11's
+/// ([towerR11ProfessionScale]). The Kindler: 1.10 → 1.11, its counterweight
+/// for the spells it now takes (the user's option A, v2.10.443): 1,000
+/// seeds, Heat 0, every unlock, a Kindler who casts its spells 17.0 % and
+/// one who also overheals on purpose 20.8 % (20.6 % on rules 23 with the
+/// same bot); new climbs with no unlocks lose fewer heroes on floor 10.
+const Map<String, double> towerR24ProfessionScale = {'cleric': 1.11};
 
 /// The first rules with no ambush on floors 1 to [towerEarlyFloors] (rules
 /// 22): the early floors keep their numbers (towerEarlyScale, the unlock
@@ -185,7 +204,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 23;
+const int towerRulesMax = 24;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -256,6 +275,10 @@ const int towerCallingRules = 11;
 /// cleric went to 25 % at Heat 0 (600 seeds, every unlock), over the
 /// careful player's ceiling (tower_careful_pin_test); 1.10 brings it to
 /// 15.0 % (1.09: 16.7 %, but 16 of the test's 60 seeds).
+/// The sweep's hook: wins over [towerR11ProfessionScale] for its callings.
+@visibleForTesting
+Map<String, double>? towerR11ProfessionScaleOverride;
+
 const Map<String, double> towerR11ProfessionScale = {
   'cleric': 1.10,
   'ranger': 1.018,
@@ -466,7 +489,12 @@ double _towerRulesScaleOf(int rules, String professionId,
             : 1.0) *
         (towerR7ProfessionScale[professionId] ?? 1.0) *
         (rules >= towerCallingRules
-            ? towerR11ProfessionScale[professionId] ?? 1.0
+            ? (towerR11ProfessionScaleOverride?[professionId] ??
+                (rules >= towerKindlerSpellRules
+                    ? towerR24ProfessionScale[professionId]
+                    : null) ??
+                towerR11ProfessionScale[professionId] ??
+                1.0)
             : 1.0);
   }
   return _survivalScaleOf(rules, professionId, floor, null, armour: armour);
@@ -1573,26 +1601,70 @@ const Map<String, List<Map<String, Object>>> towerDieFaces = {
 };
 
 /// [dice] (dice.json's records) as the Tower rolls them: the dice of
-/// [towerDieFaces] with their Tower faces, the others as they are. [dice]
-/// itself is left as it is.
+/// [towerDieFaces] with their Tower faces, the others as they are, and every
+/// Steady face plain and worth [towerSteadyFaceBonus] more ([towerPlainSteadyFace],
+/// v2.10.442). [dice] itself is left as it is.
 Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
-  if (!towerDieFaces.keys.any(dice.containsKey)) return dice;
-  return {
-    for (final MapEntry(:key, :value) in dice.entries)
-      key: switch ((towerDieFaces[key], value)) {
-        (final List<Map<String, Object>> faces, final Map die) => {
-            ...die.cast<String, dynamic>(),
-            'faces': [
-              for (final face in faces)
-                {
-                  ...?towerFaceNamed(die, face['from']),
-                  for (final MapEntry(:key, :value) in face.entries)
-                    if (key != 'from') key: value,
+  final faced = !towerDieFaces.keys.any(dice.containsKey)
+      ? dice
+      : {
+          for (final MapEntry(:key, :value) in dice.entries)
+            key: switch ((towerDieFaces[key], value)) {
+              (final List<Map<String, Object>> faces, final Map die) => {
+                  ...die.cast<String, dynamic>(),
+                  'faces': [
+                    for (final face in faces)
+                      {
+                        ...?towerFaceNamed(die, face['from']),
+                        for (final MapEntry(:key, :value) in face.entries)
+                          if (key != 'from') key: value,
+                      },
+                  ],
                 },
-            ],
-          },
-        _ => value,
-      },
+              _ => value,
+            },
+        };
+  if (!faced.values.any(_holdsSteady)) return faced;
+  return {
+    for (final MapEntry(:key, :value) in faced.entries)
+      key: value is Map && _holdsSteady(value)
+          ? {
+              ...value.cast<String, dynamic>(),
+              'faces': [
+                for (final face in (value['faces'] as List?) ?? const [])
+                  face is Map ? towerPlainSteadyFace(face) : face,
+              ],
+            }
+          : value,
+  };
+}
+
+/// What a Steady face was worth more (face_keywords.dart's steadyBonus),
+/// kept by the Tower's plain faces (towerPlainSteadyFace).
+const int towerSteadyFaceBonus = 1;
+
+bool _holdsSteady(Object? die) =>
+    die is Map &&
+    ((die['faces'] as List?) ?? const []).any((f) => f is Map && _isSteady(f));
+
+bool _isSteady(Map face) =>
+    ((face['keywords'] as List?) ?? const []).contains('steady');
+
+/// A Tower die's [face] (v2.10.442, QA's play of 2.10.411): a Steady face
+/// locks itself as it lands and ends a lone die's rerolls (the clans' dice,
+/// the iron, bulwark, headsman and chorus dice), so in the Tower it is a plain
+/// face worth [towerSteadyFaceBonus] more, which a player may still roll away. The
+/// story's Steady is unchanged. Any other face as it is.
+Map<String, dynamic> towerPlainSteadyFace(Map face) {
+  final out = face.cast<String, dynamic>();
+  if (!_isSteady(face)) return out;
+  return {
+    ...out,
+    'keywords': [
+      for (final k in (face['keywords'] as List?) ?? const [])
+        if (k != 'steady') k,
+    ],
+    'value': ((face['value'] as num?)?.toInt() ?? 0) + towerSteadyFaceBonus,
   };
 }
 

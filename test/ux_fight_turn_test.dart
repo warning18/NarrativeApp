@@ -1,8 +1,7 @@
 // The Tower's fight turn, slower and thrown (v2.10.184, the user's "build as
 // drawn", docs/ux-shots/round-fight-turn): the foes' dice are thrown first
 // (in an ambush too), each foe then acts alone in about 1.95 s, the number pops
-// before the health bar moves, the FAST pill plays the same turn about 3
-// times shorter, and the effects land on the figures.
+// before the health bar moves, and the effects land on the figures.
 import 'dart:convert';
 import 'dart:math';
 
@@ -43,7 +42,7 @@ void main() {
     InkSprites.reset();
   });
 
-  test('a foe takes about 1.95 s; FAST plays it about 3 times shorter', () {
+  test('a foe takes about 1.95 s', () {
     expect(foeActGlowMs + foeActBlowMs + foeActPauseMs, 1950,
         reason: 'lit .35, flight .30, number .45, bar .40, beat .45');
     expect(foeActBlowMs, foeFlightMs + foeNumberMs + foeBarMs);
@@ -53,16 +52,9 @@ void main() {
     expect(playerActMs, 1900);
     expect(playerActGlowMs + playerFlightMs + playerNumberMs, 1100,
         reason: 'the bar moves 1.1 s after the action starts');
-    final normal = foeBeatTime(1950, fast: false, speed: DiceSpeed.normal);
-    final fast = foeBeatTime(1950, fast: true, speed: DiceSpeed.normal);
-    expect(normal.inMilliseconds, 1950);
-    expect(fast.inMilliseconds, 650);
-    // The Dice speed still divides on top.
-    expect(
-        foeBeatTime(1950, fast: true, speed: DiceSpeed.double).inMilliseconds,
-        325);
-    expect(foeBeatTime(1950, fast: false, speed: DiceSpeed.quad).inMilliseconds,
-        487);
+    expect(foeBeatTime(1950, speed: DiceSpeed.normal).inMilliseconds, 1950);
+    // The Dice speed divides it.
+    expect(foeBeatTime(1950, speed: DiceSpeed.quad).inMilliseconds, 487);
   });
 
   Future<void> openFight(WidgetTester tester, TowerRun run,

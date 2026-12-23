@@ -58,7 +58,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
-      'tower_fast_rounds': true,
+      'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(384, 832));
     final container = ProviderContainer(overrides: [
