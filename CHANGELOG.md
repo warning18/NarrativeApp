@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.448+1530]
+
+- **The Green Descent speaks for itself** (UX with Narrative's words; #1760, #1761, #1778). A descent no longer borrows the Tower's words:
+  - **Its stops say what each choice does.** Under every choice of a stop (a rest, a lost path, a rope bridge, a fig tree, a mirror pool...) a short line says what it does, on a dark plate that reads over the scenery ("Heals 35% of your health", "A Dexterity test: pass and you go on; fail and you fall a depth, hurt"). Once you choose, one gold line says what happened, in plain words ("You heal 35%", "You take 12 coins; the mother comes"). The numbers are the game's own.
+  - **Its screens name the descent, not the climb.** The end of a run, the tally, leaving, the offers, the merchant and the Bargain, the class pick, the Heat step and the app-closed warnings now say "descent", "depth" and "the way down" instead of "climb", "floor" and "the stair".
+  - **Its gates have their own words.** At depths 6, 12, 18 and 24 the arrival panel and the page name the depth and the Descent's own guardian ("Depth 24 · Boss", the Gardener's line) instead of a Tower floor and boss; depths 12 and 24 no longer show a raw string key.
+  - **A close fall to its last guardian** reads "The green keeps its own", not "The Tower keeps its own".
+  - A stop's result no longer vanishes when the depth changes band, and the door's card text no longer overflows at large text.
+  - In the Tower nothing changes.
+
 ## [2.10.446+1528]
 - **The Tower's rule texts say the Tower's rules** (Narrative, the user's go). In a Tower fight, the tips and glossary now describe how the Tower really plays:
   - The Carver's Fury: each striking face adds 1 as it lands (rerolls too), and so does a blow that gets through, once a turn.
