@@ -2458,6 +2458,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Climb again, same hero',
     AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
+  // The same two buttons for a Green Descent (2.10.435, Narrative's words).
+  'descent_again_same': {
+    AppLanguage.en: 'Go down again, same hero',
+    AppLanguage.fr: 'Redescendre, même héros',
+  },
+  'descent_continue': {
+    AppLanguage.en: 'Continue the descent',
+    AppLanguage.fr: 'Reprendre la descente',
+  },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',
     AppLanguage.fr: 'Marques de cendre',
@@ -3283,6 +3292,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_cleared': {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
+  },
+  'tower_boon_title': {
+    AppLanguage.en: 'Your boon',
+    AppLanguage.fr: 'Votre faveur',
+  },
+  'tower_boon_choose': {
+    AppLanguage.en: 'Choose one of three',
+    AppLanguage.fr: 'Choisissez-en une sur trois',
   },
   'tower_choose_one': {
     AppLanguage.en: 'Choose one reward',
