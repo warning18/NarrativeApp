@@ -75,7 +75,8 @@ void main() {
     // them).
     // v2.10.443, rules 24 (the Kindler's spells, its foes 1.11): was
     // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
-    expect(pin, (top: 50, floorSum: 5988));
+    // v2.10.447 (the clans by oath): was 50 / 5988.
+    expect(pin, (top: 48, floorSum: 6001));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -96,6 +97,9 @@ void main() {
     // v2.10.430 (floor 21 as a slope): was 14 / 1418.
     // v2.10.440 (the preselected face rates a skill on a plain face): was
     // 14 / 1412.
-    expect(pin, (top: 13, floorSum: 1441));
+    // v2.10.447 (the clans by oath, read on 240 seeds from here, the same
+    // 25 %): was 13 / 1441 on 60 seeds (51 of 240 now, under the 60 of the
+    // ceiling).
+    expect(pin, (top: 51, floorSum: 5766));
   });
 }

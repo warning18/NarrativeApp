@@ -291,8 +291,10 @@ void main() {
   // v2.10.443, rules 24 (the Kindler's spells feed the Watchfire, the bot
   // wants four for it, its foes 1.11; the PR's table): these were
   // 8 / 103 / 7475 and 92 / 386 / 12007.
-  const none = (top: 10, floor20: 131, floorSum: 7847);
-  const all = (top: 100, floor20: 389, floorSum: 12075);
+  // v2.10.447 (the clans by oath: each clan's cards after its oath only,
+  // a fourth clan): these were 10 / 131 / 7847 and 100 / 389 / 12075.
+  const none = (top: 11, floor20: 128, floorSum: 7794);
+  const all = (top: 97, floor20: 385, floorSum: 12112);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
