@@ -1,6 +1,6 @@
 // Rules 24 (v2.10.427, the user's go): the Kindler's spells feed the
 // Watchfire (kindler_core.dart's kindlerSpellKindle), the bot wants four
-// spells for a Kindler, and the Kindler's foes are scaled 1.13 (rules 11's
+// spells for a Kindler, and the Kindler's foes are scaled 1.11 (rules 11's
 // 1.10 before). A climb begun on rules 23 keeps its Kindler.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
@@ -19,10 +19,10 @@ void main() {
     expect(kindlerSpellKindle, 1);
   });
 
-  test('the Kindler\'s foes: 1.13 on rules 24, 1.10 on rules 23', () {
+  test('the Kindler\'s foes: 1.11 on rules 24, 1.10 on rules 23', () {
     final now = towerRulesScaleOf(24, 'cleric', floor: 12);
     final before = towerRulesScaleOf(23, 'cleric', floor: 12);
-    expect(now / before, closeTo(1.13 / 1.10, 1e-9));
+    expect(now / before, closeTo(1.11 / 1.10, 1e-9));
     // Every other calling is unchanged.
     for (final calling in ['mage', 'warrior', 'rogue', 'ranger']) {
       expect(towerRulesScaleOf(24, calling, floor: 12),
