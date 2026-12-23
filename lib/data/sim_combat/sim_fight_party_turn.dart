@@ -126,7 +126,7 @@ extension _SimFightPartyTurn on _SimFight {
               );
       }
     }
-    int castOnce() => _castSpellIfWorth(
+    int castOnceRaw() => _castSpellIfWorth(
           c,
           ens,
           items,
@@ -141,6 +141,7 @@ extension _SimFightPartyTurn on _SimFight {
           // v1.866 its spells skipped the ground's rule here (not on screen).
           healed: (amount) => healed(HealSource.spell, amount),
           // The Watchfire: a spell's heal past full feeds the fire too.
+          kindlerOverheal: kindlerOverheal,
           onSpellHeal: healFeedsFire(
                   source: HealSource.spell,
                   watchfire: core == ProfessionCore.watchfire)
@@ -181,6 +182,22 @@ extension _SimFightPartyTurn on _SimFight {
           drawerStarters: drawerStartersFor(c.professionId),
           rime: rimeHooks,
         );
+
+    // The Kindler (kindler_core.dart, v2.10.427): a spell cast feeds the
+    // Watchfire, as the fight screen's.
+    int castOnce() {
+      final before = casts.values.fold<int>(0, (a, b) => a + b);
+      final block = castOnceRaw();
+      if (kindlerOn &&
+          kindlerSpells &&
+          kindlerSpellKindle > 0 &&
+          core == ProfessionCore.watchfire &&
+          casts.values.fold<int>(0, (a, b) => a + b) > before) {
+        fire = kindlerFireAfter(fire, kindlerSpellKindle, c.maxHealth);
+      }
+      return block;
+    }
+
     simSpellsThisRound = 0;
     rimeExactUsed = false;
     simDrawerHandsUsed = false;

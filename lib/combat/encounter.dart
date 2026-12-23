@@ -81,6 +81,7 @@ class EncounterModifiers {
     this.foeRealDice = false,
     this.armourMeter = false,
     this.towerCarver = true,
+    this.towerKindlerSpells = true,
     this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
@@ -241,6 +242,11 @@ class EncounterModifiers {
   /// warrior it began with. Read only with [tower].
   final bool towerCarver;
 
+  /// The Kindler's spells feed the Watchfire (kindler_core.dart): false for a
+  /// climb begun on rules before towerKindlerSpellRules (tower_tables.dart).
+  /// Read only with [tower].
+  final bool towerKindlerSpells;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -354,6 +360,7 @@ class EncounterModifiers {
         foeRealDice: foeRealDice,
         armourMeter: armourMeter,
         towerCarver: towerCarver,
+        towerKindlerSpells: towerKindlerSpells,
         towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,

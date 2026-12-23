@@ -3703,6 +3703,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',
   },
+  // The ribbon a beaten boss leaves at its plate.
+  'boss_beaten': {
+    AppLanguage.en: 'BOSS DEFEATED',
+    AppLanguage.fr: 'BOSS VAINCU',
+  },
+  // The merge moment's ribbon over the new skill.
+  'tower_fuse_done': {
+    AppLanguage.en: 'FUSION',
+    AppLanguage.fr: 'FUSION',
+  },
   'tower_fuse_text': {
     AppLanguage.en: '{a} and {b} become one skill. Their ranks are lost.',
     AppLanguage.fr:
@@ -3891,6 +3901,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_enter_question': {
     AppLanguage.en: 'Would you like to enter?',
     AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
+  },
+  // Under the door’s question, the goal (2.10.445, Narrative’s words): the
+  // number is the Tower’s floor count.
+  // Vica on a first climb (2.10.445, Narrative’s words): the flag on the
+  // first landing (the tap is the answer), the foes' unread die on floor 3.
+  'discover_flag': {
+    AppLanguage.en: 'Tap the flag to fight.',
+    AppLanguage.fr: 'Touchez le drapeau pour combattre.',
+  },
+  'discover_foedie': {
+    AppLanguage.en:
+        'That ? is the enemy’s next move. With more Perception, you can read it.',
+    AppLanguage.fr:
+        'Ce «\u00a0?\u00a0» est le prochain coup de l’ennemi. Avec plus de Perception, vous pourrez le lire.',
+  },
+  'tower_door_goal': {
+    AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
+    AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
   },
   'tower_enter': {
     AppLanguage.en: 'Enter',
@@ -4336,6 +4364,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'foe_die_releases': {
     AppLanguage.en: 'releases next',
     AppLanguage.fr: 'libéré au prochain tour',
+  },
+  // A foe winding up a big hit, always shown in the Tower (2.10.441): its
+  // chip’s two words, and the sentence a tap opens.
+  'foe_windup_title': {
+    AppLanguage.en: 'Big hit!',
+    AppLanguage.fr: 'Gros coup\u00a0!',
+  },
+  'foe_windup_next': {
+    AppLanguage.en: 'next turn',
+    AppLanguage.fr: 'au prochain tour',
+  },
+  'foe_windup_now': {
+    AppLanguage.en: 'this turn',
+    AppLanguage.fr: 'ce tour-ci',
+  },
+  'foe_windup_line': {
+    AppLanguage.en: 'Big hit next turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup au prochain tour\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
+  'foe_windup_line_now': {
+    AppLanguage.en: 'Big hit this turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup ce tour-ci\u00a0: frappez fort pour le briser, ou gardez-vous.',
   },
   'foe_die_damage': {
     AppLanguage.en: 'Damage',
@@ -9532,6 +9584,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'la face ne peut pas être relancée une fois tombée, et vaut 1 de plus.',
   },
+  // The Tower Carver's Guard worth 1 more (carver_bastion.dart, v2.10.439).
+  'tower_face_name': {
+    AppLanguage.en: 'Carved Guard',
+    AppLanguage.fr: 'Garde gravée',
+  },
+  'tower_face_desc': {
+    AppLanguage.en: 'A Guard worth 1 more.',
+    AppLanguage.fr: 'Une garde qui vaut 1 de plus.',
+  },
   'combo_flank': {
     AppLanguage.en: 'Flank',
     AppLanguage.fr: 'Prise en tenaille',
@@ -14680,9 +14741,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_face': {
     AppLanguage.en:
-        'That face is what you do this round: a strike, a guard, a heal, or mana. Tap the die and I will tell you what it does.',
+        'That face is what you do this round: a strike, a guard, a heal, or mana. Hold the die to read it.',
     AppLanguage.fr:
-        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Touchez le dé et je vous dis ce qu’elle fait.',
+        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Maintenez le dé pour le lire.',
   },
   'practice_face_mage': {
     AppLanguage.en:

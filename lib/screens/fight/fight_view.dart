@@ -653,27 +653,36 @@ extension _FightView on _FightScreenState {
         _ => null,
       };
 
-  Widget _buildBattleChips() {
+  /// A first climb's first floors in the Tower (2.10.445): the top row
+  /// waits. The weather comes with its discovery (floor 2), the momentum
+  /// and the rounds with the odds (floor 3); a player who has climbed past
+  /// floor 2 has them all.
+  bool get _towerNewcomer =>
+      TowerPanelStyle.of(context) && !towerShows(ref, 'odds');
+
+  Row _buildBattleChips() {
     final condition = _condition;
     final ready = _momentum >= _momentumNeeded;
+    final newcomer = _towerNewcomer;
     return Row(
       children: [
         ..._goalChips(),
         if (condition != null)
           _telegraphChip(Icons.terrain, tr(ref, conditionLabelKey(condition)),
               tip: tr(ref, conditionDescriptionKey(condition))),
-        if (_sky.effectKey != null)
+        if (_sky.effectKey != null && (!newcomer || towerShows(ref, 'weather')))
           _telegraphChip(
               Icons.cloud_outlined, tr(ref, 'weather_${_sky.kind.name}'),
               color: Colors.lightBlue.shade200, tip: _skyTip()),
         if (_anomalyChip() case final chip?) chip,
-        _telegraphChip(
-          ready ? Icons.local_fire_department : Icons.trending_up,
-          ready ? tr(ref, 'momentum_ready_label') : tr(ref, 'momentum_label'),
-          badge: ready ? null : '$_momentum/$_momentumNeeded',
-          color: ready ? Palette.flame : null,
-          tip: tr(ref, 'momentum_tip'),
-        ),
+        if (!newcomer)
+          _telegraphChip(
+            ready ? Icons.local_fire_department : Icons.trending_up,
+            ready ? tr(ref, 'momentum_ready_label') : tr(ref, 'momentum_label'),
+            badge: ready ? null : '$_momentum/$_momentumNeeded',
+            color: ready ? Palette.flame : null,
+            tip: tr(ref, 'momentum_tip'),
+          ),
         // Luck nudges left (long-press a die to spend one).
         if (_nudgesLeft > 0)
           _telegraphChip(Icons.swap_vert, tr(ref, 'nudges_label'),
@@ -912,18 +921,24 @@ extension _FightView on _FightScreenState {
   /// the fight-wide state, above the fighters.
   Widget _buildTopStrip() {
     final play = ref.watch(appModeProvider) == AppMode.inGame;
+    final chips = _buildBattleChips();
+    // A first climb's first floors: nothing in the row, no row at all.
+    if (_towerNewcomer && !play && chips.children.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Row(
       children: [
         // One row of icon tiles; a long one scrolls rather than wraps.
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: _buildBattleChips(),
+            child: chips,
           ),
         ),
-        _telegraphChip(Icons.flag_outlined, tr(ref, 'round_label'),
-            badge: '$_roundsStarted',
-            tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound')),
+        if (!_towerNewcomer)
+          _telegraphChip(Icons.flag_outlined, tr(ref, 'round_label'),
+              badge: '$_roundsStarted',
+              tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound')),
         if (play) _buildLogButton(),
       ],
     );
@@ -1629,6 +1644,8 @@ extension _FightView on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
+    // The practice's "hold the die to read it" is done (practice_fight.dart).
+    practiceNote(PracticeUntil.held);
     final lang = ref.read(appLanguageProvider);
     final availableSkills = _availableSkillsFor(actor, skills);
     final dieId = actor.equippedDiceId;
