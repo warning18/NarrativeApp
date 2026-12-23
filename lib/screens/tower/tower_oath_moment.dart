@@ -12,6 +12,7 @@ import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart';
 import '../../widgets/die_tile.dart';
 import '../../widgets/fit_words_text.dart';
@@ -251,7 +252,7 @@ class _State extends ConsumerState<TowerOathMoment> {
                   child: ValueListenableBuilder<bool>(
                     valueListenable: _more,
                     builder: (context, more, _) => AnimatedOpacity(
-                      duration: const Duration(milliseconds: 150),
+                      duration: Motion.fast,
                       opacity: more ? 1 : 0,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
