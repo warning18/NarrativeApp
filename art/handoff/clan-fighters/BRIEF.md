@@ -1,0 +1,6 @@
+# Clan fighters: stills and east idles, hand-off to UX-2 (for 453)
+Six allies (Lantern warden, Grey Vigil watcher, Mire courtier, Salt Crow, Cinder Compact blade, Ashen Penitent, the OLD pale-hood one) who join the hero for 2 or 3 floors. All 48x48 PNG8 with transparency, hard alpha, Apollo + F2C14E/FFF6E0.
+- `<id>_east.png`: still facing right (joining and leaving).
+- `<id>_north.png`: still seen from behind (the party in the vertical fight page).
+- `<id>_idle_east_8f.png`: 384x48, 8 frames side by side, frame 0 = the east still exactly, 6 fps ping-pong (0..7 then 6..1), feet row identical in every frame (lantern_warden 44, vigil_watcher 46, mire_courtier 46, salt_crow 46, cinder_blade 47, ashen_penitent 47), own palette of the still.
+Honest notes: the idles are subtle (breath, cloak, scarf, mantle sway, the censer flame); in frames 4 to 7 of the Lantern warden, Vigil watcher, Mire courtier and Cinder blade the head keeps the still's outline (a breath puff was cleared by code), so the head does not move there. North idles are not made yet (they wait for the user's yes on the fight page). Boards: docs/art/boards/clan-fighters.png (the stills on a Tower plate), docs/art/boards/clan-idles.png and GIFs docs/art/boards/clan-idle-<id>.gif.

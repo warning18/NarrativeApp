@@ -1,0 +1,25 @@
+{
+ "fighters": [
+  "lantern_warden",
+  "vigil_watcher",
+  "mire_courtier",
+  "salt_crow",
+  "cinder_blade",
+  "ashen_penitent"
+ ],
+ "frame_size": [
+  48,
+  48
+ ],
+ "idle_east": {
+  "file": "<id>_idle_east_8f.png",
+  "frames": 8,
+  "fps": 6,
+  "loop": "ping-pong (0..7 then 6..1)",
+  "frame0": "the east still"
+ },
+ "stills": {
+  "east": "<id>_east.png (faces right, for joining and leaving)",
+  "north": "<id>_north.png (seen from behind, for the party in the vertical fight page)"
+ }
+}

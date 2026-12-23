@@ -1,0 +1,36 @@
+{
+  "group_id": "ebfafcd7-e234-45bf-b493-f037ab781f97",
+  "states": [
+    {
+      "character": {
+        "id": "2c8956e3-ac3e-4a21-b878-5716e9bb0e6b",
+        "name": "Idle",
+        "prompt": "a drowned pilgrim in a sodden blue hooded robe with algae and a lantern staff",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T13:36:16.023345+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T13:37:27.992410"
+}
