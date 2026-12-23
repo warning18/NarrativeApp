@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.449+1531]
+
+- **No more FAST button in Tower and Descent fights** (the user's call). The FAST pill and the rounds it played by themselves are gone, with Vica's line about them on floor 3: a tap on the board still shortens the foes' turn, beat by beat, as before. A climb saved with FAST on simply plays normally.
+- **The mastery dice are named** (#1763). The "Fight with" buttons now give a calling's mastery die its own name ("Fight with Edge Die", « Combattre avec Dé du tranchant ») instead of "Rogue Mastery Die".
+- **Two foes on a small phone keep readable names** (#1766). With two foes on a phone under 400 px wide, each plate shows the foe's plain name ("Inquisition Auxiliary") on its own line, its marks under it, so a long title no longer shrinks to a few pixels; the full title stays in the foe's sheet. The two bars sit level, and the foes' panel is a line taller there.
+- **A rare error opening a boss's fight is gone** (#1765): the fight's effects no longer read the board while it is being rebuilt. Players never saw it; it only stopped test builds.
+
 ## [2.10.448+1530]
 
 - **The Green Descent speaks for itself** (UX with Narrative's words; #1760, #1761, #1778). A descent no longer borrows the Tower's words:

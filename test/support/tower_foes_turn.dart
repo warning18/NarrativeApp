@@ -20,7 +20,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_fast_rounds.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -95,7 +94,6 @@ class FoesLook {
     required this.decision,
     required this.roll,
     required this.rollEnabled,
-    required this.fast,
   });
 
   /// "Foes' turn" over the board, a foe's blow being played, the beat
@@ -108,17 +106,13 @@ class FoesLook {
   /// The Roll button on screen, and taking a tap.
   final bool roll, rollEnabled;
 
-  /// The fast rounds' banner (the rounds are playing themselves).
-  final bool fast;
-
   bool get foesTurn => banner || acting || between;
   bool get hand => inAir || faced || decision;
 
   @override
   String toString() => '${banner ? 'B' : '.'}${acting ? 'A' : '.'}'
       '${between ? 'D' : '.'} ${inAir ? 'r' : '.'}${faced ? 'f' : '.'}'
-      '${decision ? 'c' : '.'} ${roll ? (rollEnabled ? 'R' : 'x') : '.'}'
-      '${fast ? 'F' : '.'}';
+      '${decision ? 'c' : '.'} ${roll ? (rollEnabled ? 'R' : 'x') : '.'}';
 }
 
 /// A fight on screen, watched step by step.
@@ -169,7 +163,6 @@ class FoesFight {
       roll: roll.isNotEmpty,
       rollEnabled:
           roll.isNotEmpty && (roll.first.widget as ButtonStyleButton).enabled,
-      fast: find.byKey(const Key('fight_fast_banner')).evaluate().isNotEmpty,
     );
   }
 
@@ -258,8 +251,7 @@ class FoesFight {
 String foesPicture(List<FoesLook> trace, [int from = 0]) {
   final out = StringBuffer(
       'Picture (B foes\' banner, A a foe acting, D between two foes; '
-      'r dice in the air, f a face, c Reroll/Confirm; R Roll, x Roll off, '
-      'F fast):');
+      'r dice in the air, f a face, c Reroll/Confirm; R Roll, x Roll off):');
   var start = from;
   for (var i = from; i <= trace.length; i++) {
     if (i == trace.length || '${trace[i]}' != '${trace[start]}') {
@@ -309,7 +301,6 @@ class FoesPlay {
 Future<FoesFight> openFoesFight(WidgetTester tester,
     {required int floor,
     required bool ambush,
-    bool fast = false,
     String professionId = 'warrior',
     TowerRun Function(TowerRun run)? prepare,
     int? foes,
@@ -341,7 +332,6 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
   expect(plan.kind, TowerFloorKind.fight);
   expect(plan.enemyIds.length, foes ?? (ambush ? 1 : 2));
   expect(run.autoFirstRoll, isFalse);
-  expect(towerFastRoundsOffered(plan.kind, run.heat), isTrue);
   final foeRows =
       jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
           as Map<String, dynamic>;
@@ -349,7 +339,6 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
     'tower_auto_first_roll': false,
-    'tower_fast_rounds': fast,
     // The normal dice speed: the foes' throw lasts about 2 s, each foe's
     // blow about 1.5 s.
     'combat_dice_speed': 'normal',
@@ -421,15 +410,13 @@ Future<void> guardFoesTurnRoll(
   required String name,
   required int floor,
   bool ambush = false,
-  bool fast = false,
   required int minBanner,
   required int minActing,
   bool between = false,
   required Future<FoesPlay> Function(FoesFight fight, bool poking) scene,
 }) async {
   Future<FoesPlay> play(bool poking) async {
-    final fight =
-        await openFoesFight(tester, floor: floor, ambush: ambush, fast: fast);
+    final fight = await openFoesFight(tester, floor: floor, ambush: ambush);
     final played = await scene(fight, poking);
     if (foesPrintTrace) {
       debugPrint('$name, ${poking ? 'tapped' : 'untouched'} '
@@ -462,13 +449,8 @@ Future<void> guardFoesTurnRoll(
       reason: '$name, untouched: the player\'s dice and the foes\' turn '
           'are on screen together: the signs no longer tell them apart. '
           '$seen');
-  if (fast) {
-    expect(control.count((l) => l.fast && l.inAir), greaterThan(0),
-        reason: '$name, untouched: the fast rounds never rolled. $seen');
-  } else {
-    expect(control.count((l) => l.hand), 0,
-        reason: '$name, untouched: a hand began by itself. $seen');
-  }
+  expect(control.count((l) => l.hand), 0,
+      reason: '$name, untouched: a hand began by itself. $seen');
   await closeFoesApp(tester);
 
   // Tapped at every step of the foes' turn.
@@ -483,7 +465,7 @@ Future<void> guardFoesTurnRoll(
   // Both on screen at once: the dice thrown under the foes' turn.
   final both = trace.indexWhere((l) => l.foesTurn && l.hand, tapped.from);
   // A hand begun by a tap made during the foes' turn.
-  final hand = fast ? -1 : trace.indexWhere((l) => l.hand, tapped.from);
+  final hand = trace.indexWhere((l) => l.hand, tapped.from);
   if (hand >= 0) {
     final k = turns.lastIndexWhere((t) => t.at < hand);
     fail('$name: the player rolled during the foes\' turn. Tapped only '
@@ -500,19 +482,16 @@ Future<void> guardFoesTurnRoll(
   for (var k = 0; k < wanted.length; k++) {
     if (k < turns.length && turns[k].steps >= wanted[k].steps) continue;
     fail('$name: a tap on Roll or on the player\'s dice cut the foes\' turn '
-        'short: foes\' turn ${k + 1} of the watch, ${lasted(k)}'
-        '${fast ? ', and the fast rounds rolled as it ended' : ''} '
+        'short: foes\' turn ${k + 1} of the watch, ${lasted(k)} '
         '(Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
         '${tapped.fight.dieTaps}). $got');
   }
-  if (!fast) {
-    // The board is the player's again: Roll is found and rolls, so the taps
-    // above were on the real button.
-    final fight = tapped.fight;
-    await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
-    await tester.tap(fight.rollButton.first);
-    await tester.pump(foesStep);
-    expect(fight.look().hand, isTrue,
-        reason: '$name: once the foes\' turn is over, Roll rolls');
-  }
+  // The board is the player's again: Roll is found and rolls, so the taps
+  // above were on the real button.
+  final fight = tapped.fight;
+  await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
+  await tester.tap(fight.rollButton.first);
+  await tester.pump(foesStep);
+  expect(fight.look().hand, isTrue,
+      reason: '$name: once the foes\' turn is over, Roll rolls');
 }

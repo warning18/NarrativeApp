@@ -33,6 +33,7 @@ import 'tower_die_sheet.dart' show showTowerDieSheet;
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../../l10n/app_locale.dart';
 import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
@@ -80,6 +81,11 @@ class TowerCardText {
 /// A die's name in the reader's language: its English name is its id
 /// ("lantern_die"), worded as a title.
 String towerDieName(WidgetRef ref, String id) {
+  // A calling's mastery die is in no table: its own name (#1763), never
+  // "Rogue Mastery Die".
+  for (final die in towerMasteryDice.values) {
+    if (die.id == id) return tr(ref, die.nameKey);
+  }
   // In French the dice have their own names (dice_names_fr.dart): the table's
   // row is English only, so the oath said "Court Die" under "Leur dé".
   final lang = ref.watch(appLanguageProvider);

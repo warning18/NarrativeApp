@@ -56,10 +56,16 @@ class FightNameWrap extends InheritedWidget {
 /// rank on a line under its name.
 const double _narrowPlate = 135;
 
+/// A plate narrower than this (two foes on a small phone, #1766) keeps its
+/// name whole the same way: never broken inside a word, 9 px at the least, on
+/// two lines, its marks under it. Wider plates keep the name on one line.
+const double _tightPlate = 180;
+
 class FightBlock extends StatelessWidget {
   const FightBlock({
     super.key,
     required this.name,
+    this.plainName = '',
     required this.plateColor,
     required this.head,
     required this.bar,
@@ -80,6 +86,10 @@ class FightBlock extends StatelessWidget {
 
   /// The nameplate's text, its colour, and the turn number before the name.
   final String name;
+
+  /// The foe's name without its affixes, for a plate too narrow for the
+  /// title (two foes on a small phone, #1766); '' when unset.
+  final String plainName;
   final Color plateColor;
   final int? order;
   final FightRank rank;
@@ -392,7 +402,14 @@ class FightBlock extends StatelessWidget {
       // Three foes side by side: every plate keeps room for three lines of
       // name and a line of marks, so the three bars sit level.
       final narrow = !halfWidth && room.maxWidth < _narrowPlate;
-      final wrap = halfWidth || narrow;
+      // Two foes on a small phone: a long name with its marks beside it
+      // shrank to a few pixels on one line (#1766).
+      final tight = !halfWidth && !narrow && room.maxWidth < _tightPlate;
+      // There the plate shows the plain name ("Inquisition Auxiliary"), as
+      // three foes' plates do: the title with its affixes is in the sheet.
+      final shown = tight && plainName.isNotEmpty ? plainName : name;
+      final wrap = halfWidth || narrow || tight;
+      final marksUnder = wrap;
       final nameSize = room.maxWidth < 120 ? 10.5 : 12.0;
       return Container(
         key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
@@ -435,9 +452,11 @@ class FightBlock extends StatelessWidget {
                                 // Never a break inside a word: the size shrinks
                                 // to the longest word (about 9 px at the
                                 // least), then two lines.
-                                child: FitWordsText(name,
-                                    maxLines: narrow ? 2 : 3,
-                                    minScale: narrow ? 9 / nameSize : 0.62,
+                                child: FitWordsText(shown,
+                                    maxLines: tight ? 1 : (narrow ? 2 : 3),
+                                    minScale: narrow
+                                        ? 9 / nameSize
+                                        : (tight ? 9 / nameSize : 0.62),
                                     textAlign: TextAlign.left,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
@@ -458,7 +477,7 @@ class FightBlock extends StatelessWidget {
                                       color: inkPaper)),
                             ),
                     ),
-                    if (!wrap) ...[
+                    if (!marksUnder) ...[
                       for (final m in marks) _markChip(context, m, inkPaper),
                       if (ranked) _rankMark(inkPaper, iconOnly: true),
                     ],
@@ -475,11 +494,13 @@ class FightBlock extends StatelessWidget {
                           child: Icon(Icons.info_outline,
                               size: IconSize.inline, color: inkGrey)),
                   ]),
-                  if (wrap && (narrow || marks.isNotEmpty || ranked))
+                  if (marksUnder &&
+                      (narrow || tight || marks.isNotEmpty || ranked))
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: narrow ? 20 : 0),
+                        constraints:
+                            BoxConstraints(minHeight: narrow || tight ? 20 : 0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: FittedBox(
