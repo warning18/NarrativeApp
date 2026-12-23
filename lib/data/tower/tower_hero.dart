@@ -51,6 +51,7 @@ class TowerData {
     this.factions = const {},
     this.merges = const {},
     this.skillTrees = const {},
+    this.companions = const {},
   })  : dice = towerMasteryDiceTable(towerDiceTable(dice)),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -76,6 +77,7 @@ class TowerData {
         factions: tables['factions'] ?? const {},
         merges: tables['skill_merges'] ?? const {},
         skillTrees: tables['skill_trees'] ?? const {},
+        companions: tables['companions'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -93,7 +95,11 @@ class TowerData {
     'relations',
     'skill_trees',
     'skill_merges',
+    'companions',
   ];
+
+  /// companions.json (the clan fighter, tower_fighter.dart, v2.10.453).
+  final Map<String, dynamic> companions;
 
   final Map<String, dynamic> races;
   final Map<String, dynamic> professions;

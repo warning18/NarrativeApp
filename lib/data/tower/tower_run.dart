@@ -44,6 +44,7 @@ import 'tower_weather.dart' show towerWeatherOn, towerWeatherRules;
 import 'tower_rewards.dart';
 import 'tower_coin_sink.dart' show towerCoinSinkOn;
 import 'tower_presence.dart' show towerPresenceOn;
+import 'tower_fighter.dart' show towerClanFighterOn;
 import 'tower_rules4.dart';
 import 'tower_grudges.dart' show towerNoteSlain;
 import 'tower_tables.dart';
@@ -145,6 +146,7 @@ class TowerRun {
     this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
+    this.clanFighter = false,
     this.fillerCut = false,
     this.doorsOn = false,
     this.doors = const [],
@@ -409,6 +411,8 @@ class TowerRun {
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
+      // The clan fighter (tower_fighter.dart, v2.10.453): absent, off.
+      clanFighter: json['clanFighter'] == true,
       fillerCut: json['fillerCut'] == true,
       // Rules 12's doors (tower_doors.dart): absent in a run saved before,
       // off, none taken.
@@ -854,6 +858,12 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// The clan fighter (tower_fighter.dart, v2.10.453), as the climb began
+  /// (towerClanFighterOn): after the oath one of the clan's fighters fights
+  /// beside the hero for two floors, three at clan rank 3. False on a climb
+  /// saved before.
+  final bool clanFighter;
+
   /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
   /// when it began on rules 12 or more). False on a run saved before.
   final bool doorsOn;
@@ -1280,6 +1290,7 @@ class TowerRun {
         descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
+        clanFighter: clanFighter,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
         doors: doors ?? this.doors,
@@ -1445,6 +1456,7 @@ class TowerRun {
         },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
+        if (clanFighter) 'clanFighter': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
         if (doors.isNotEmpty) 'doors': doors,
@@ -1689,6 +1701,7 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerRareCardsOn,
     fuseCards:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
+    clanFighter: towerClanFighterOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
     doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&

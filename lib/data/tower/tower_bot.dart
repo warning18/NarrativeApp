@@ -39,6 +39,7 @@ import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
 import 'tower_doors.dart';
 import 'tower_events.dart';
+import 'tower_fighter.dart' show towerFighterAllyOf;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerBotGear;
 import 'tower_hero.dart';
@@ -184,7 +185,11 @@ SimFightOutcome towerBotFight({
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
   final weather = towerFightWeatherOf(run, floor);
+  // The clan fighter (tower_fighter.dart): beside the hero the floors after
+  // the oath, as the app's fight.
+  final fighter = towerFighterAllyOf(run, data, level: hero.level);
   final outcome = simulateSimFight(
+    allies: [if (fighter != null) fighter],
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
     presence: towerPresenceFor(run, hero, floor.kind),
