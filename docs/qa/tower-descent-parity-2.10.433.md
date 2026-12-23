@@ -8,8 +8,7 @@ marks a row read in the code but not met in play.
 
 ## In a word
 
-- **Missing and wanted (5):** the calling bars (#1756), the Hex (#1757),
-  "Climb again" (#1759), the fire with its flag and merchant (403, 405), the
+- **Missing and wanted (4):** the calling bars (#1756), the Hex (#1757), the fire with its flag and merchant (403, 405), the
   Descent's own words on the shared screens (#1760).
 - **One cause behind most of it:** a Descent is held at rules 16
   (`towerDescentRules`); the Tower plays 23. Everything gated on rules 17 to 24
@@ -46,15 +45,15 @@ marks a row read in the code but not met in play.
 | before 400 | The calling bars: Fury, Edge, Fire, Aim (rules 22) | **Missing** | #1756, High. Seen with the four callings at depth 1 |
 | before 400 | The Hex makes the next foes stronger | **Missing** | #1757, Medium. Shown by a test |
 | before 400 | The Market room (275), doors | Makes no sense | The map's nodes take the doors' place |
-| before 400 | Climb again, same hero | **Broken** | #1759, High. It starts a Tower climb |
-| before 400 | Continue the climb | **Broken in both modes** | #1758, Critical. The Descent's card covers it |
+| before 400 | Climb again, same hero | Was broken, **fixed in 2.10.435** | #1759, High. It started a Tower climb |
+| before 400 | Continue the climb | Was broken in both modes, **fixed in 2.10.435** | #1758, Critical. The Descent's card covered it |
 
 ## On the way (read on the branches, not played)
 
 | Version | Improvement | In the Descent | Why |
 |---|---|---|---|
-| 434 | A boon bought deals its three cards | Will work | The change covers the floor page's boon table, the one the Descent uses. The Market half has no use there |
-| 435 | The preview shows the payoff | Partly | Only the Drawer has payoffs until #1756 |
+| 434 (merged) | A boon bought deals its three cards | Will work | The change covers the floor page's boon table, the one the Descent uses. The Market half has no use there |
+| was 435, renumbered | The preview shows the payoff | Partly | Only the Drawer has payoffs until #1756 |
 | 436 | Closing the app in a fight: it starts over | Will work | One provider for both modes. Its words say "climb"; the end line "You left the fight" was seen in a descent |
 | 437 | The "so close" line after a fall | Will work | One end screen, one recap |
 | 438 | "The Green Descent, Depth N" in the fight, its foes drawn | It is the Descent's own | Part of #1728. "Floor N cleared", the merchant and the end screen are not in it (#1760) |
@@ -71,10 +70,8 @@ marks a row read in the code but not met in play.
 
 ## Order I would fix them in
 
-1. #1758, before the queue: nobody who has won once can resume a climb.
-2. #1759: one line.
-3. #1756 with #1757, in one change with one simulator run. 435, 439, 443 and the
+1. #1756 with #1757, in one change with one simulator run. 435, 439, 443 and the
    celebrations then reach the Descent by themselves.
-4. #1760, the words.
-5. The fire, the flag and the merchant by it (403, 405, and Vica's double-tap).
-6. The rare merchants, if wanted: a design choice, not a bug.
+2. #1760, the words.
+3. The fire, the flag and the merchant by it (403, 405, and Vica's double-tap).
+4. The rare merchants, if wanted: a design choice, not a bug.
