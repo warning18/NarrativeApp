@@ -137,7 +137,7 @@ the pool’s "Speak to it" open these same screens).
 
 | Tower key | Descent EN | Descent FR |
 |---|---|---|
-| `tower_merchant_title` | The Root-Chandler | Le Marchand de lumière (unchanged: no stair) |
+| `tower_merchant_title` | The Root-Chandler | Le Marchand de lumière (FR keeps its text: no stair) |
 | `tower_merchant_body` | Salves, potions, the odd boon: by candlelight, for coins. Nothing here leaves the Descent. | Onguents, potions, parfois une faveur\u00a0: à la chandelle, contre des pièces. Rien ne quitte la Descente. |
 | `tower_merchant_leave` | Back to the way down | Retour au chemin |
 | `tower_market_smith_later` | Closed until depth {n} | Fermé jusqu’à la profondeur {n} |
