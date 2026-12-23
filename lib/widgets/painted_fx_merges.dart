@@ -14,14 +14,9 @@ bool mergedFxOn = true;
 
 /// The merged skills whose effects carry their originals (the Tower's copies
 /// answer through painted_fx.dart's _towerCopies).
-/// The Tower's Venomous Ambush: 1, one long cut; 2, two crossing cuts
-/// (picture first: two versions for the user).
-int towerVenomVersion = 1;
-
-/// The Tower's own Venomous Ambush, the blade and the poison.
-PaintedFx towerVenomFx() => towerVenomVersion == 2
-    ? const PaintedFx('show_venom_cross', 'Earth')
-    : const PaintedFx('show_venom_cut', 'Earth');
+/// The Tower's own Venomous Ambush (the user's pick, 23 December): two
+/// crossing cuts of Backstab's blade, the poison bursting where they cross.
+PaintedFx towerVenomFx() => const PaintedFx('show_venom_cross', 'Earth');
 
 const Set<String> mergedFxSkills = {
   'venomous_ambush',
@@ -62,11 +57,11 @@ PaintedPlan mergedPlanOf(String id, PaintedPlan base,
     // Fireball's comet and burst (its own) carry Shadow Step's shadow: it
     // wraps the burst where it lands.
     'blazing_shadow' => base.withLayers(cuts: [
-        // A wide violet slash with a light edge, across the burst (the
-        // manager's note: the thin shadow read as a black line).
+        // Shadow Step's mark: a wide violet slash with a light edge, in
+        // front of the burst and violet the whole time (the manager's notes).
         PaintedStroke(clip(i - 90), clip(i + 70), const Offset(-0.8, -0.7),
-            const Offset(0.8, 0.7), 0.22,
-            core: _shadowViolet, edge: _shadowEdge, tail: 380),
+            const Offset(0.8, 0.7), 0.24,
+            core: _shadowViolet, edge: _shadowEdge, tail: 520, hold: true),
       ]),
     // The shield (its own) rises on Second Wind's and Human Resolve's
     // healing light.

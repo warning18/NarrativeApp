@@ -167,7 +167,6 @@ const Map<String, String> _towerCopies = {
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
-  'show_venom_cut',
   'show_venom_cross',
   'stroke_pillar',
   'show_meteor',
@@ -615,8 +614,10 @@ bool paintPainted(
   paintSword(canvas, plan, at.center, s, t * plan.ms);
   paintPillar(canvas, plan, at.center, s, t * plan.ms);
   paintBlizzard(canvas, plan, at.center, s, t * plan.ms);
-  paintStrokes(canvas, plan, at.center, s, t * plan.ms);
+  // A show's script first: a stroke laid on a showpiece (a merged skill's
+  // mark) reads in front of it.
   paintShow(canvas, plan, layer, at, sourceRect, s, t * plan.ms);
+  paintStrokes(canvas, plan, at.center, s, t * plan.ms);
   for (final (from, to, k) in plan.flashes) {
     final lt = (t - ms(from)) / (ms(to) - ms(from));
     if (lt < 0 || lt > 1) continue;

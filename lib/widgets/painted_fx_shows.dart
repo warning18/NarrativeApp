@@ -151,30 +151,11 @@ PaintedPlan showPlanOf(String effect, int step, int of, String element,
               core: Palette.strokeCore, edge: Color(0xFF73BED3), tail: 120),
         ],
       );
-    case 'show_venom_cut':
-      // The Tower's Venomous Ambush (the user, 23 December: no serpent):
-      // Backstab's blade, one long cut across the foe, then the wound
-      // bursts into Poison, thick drops thrown along the cut, running down.
-      return const PaintedPlan(
-        1150,
-        200,
-        [
-          PaintedLayer('fx_poison', 200, 900, scale: 1.05, fadeFrom: 650),
-          PaintedLayer('fx_poison', 250, 900,
-              dx: -0.42, dy: -0.36, scale: 0.7, fadeFrom: 720),
-          PaintedLayer('fx_poison', 310, 960,
-              dx: 0.42, dy: 0.36, scale: 0.75, fadeFrom: 780),
-        ],
-        strokes: [
-          PaintedStroke(40, 200, Offset(-0.85, -0.75), Offset(0.85, 0.75), 0.17,
-              core: Palette.strokeCore, edge: _venomEdge, tail: 420),
-        ],
-        flashes: [(200, 260, 0.5)],
-        hard: true,
-      );
     case 'show_venom_cross':
-      // The same, as two quick crossing cuts: the poison bursts where they
-      // cross and drips along both.
+      // The Tower's Venomous Ambush (the user, 23 December: no serpent; their
+      // pick of two): Backstab's blade, two quick crossing cuts across the
+      // foe, then the wound bursts into Poison where they cross, thick drops
+      // thrown along both cuts and running down.
       return const PaintedPlan(
         1200,
         300,
