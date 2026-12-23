@@ -339,6 +339,41 @@ extension _FightDiceRules on _FightScreenState {
             ),
       ]);
 
+  /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
+  /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
+  /// the sure minimum). The rules around the preview (the Hex, a mirror)
+  /// keep reading [_roundPlan]'s plain numbers.
+  _RoundPlan _shownPlan(
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    AppLanguage lang,
+  ) {
+    final plan = _roundPlan(skills, items, lang);
+    // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
+    // tower: true) show the payoff: the story's fights keep the plain number.
+    if (!widget.modifiers.tower) return plan;
+    final payoff = _heroPayoffPreview(skills, items, lang);
+    if (payoff == null) return plan;
+    final heroes = _actingParty.where((m) => m.isPlayer);
+    if (heroes.isEmpty) return plan;
+    final hero = heroes.first;
+    final base = plan.previews[hero.id];
+    if (base == null || base.target == null) return plan;
+    return _RoundPlan(
+      previews: {...plan.previews, hero.id: base.withPayoff(payoff)},
+      combos: plan.combos,
+      duos: plan.duos,
+    );
+  }
+
+  /// [_previewRoll] as the screen shows it (see [_shownPlan]).
+  Map<String, _FacePreview> _previewShown(
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    AppLanguage lang,
+  ) =>
+      _shownPlan(skills, items, lang).previews;
+
   /// The round as the dice stand (see [_RoundPlan]).
   _RoundPlan _roundPlan(
     Map<String, dynamic> skills,

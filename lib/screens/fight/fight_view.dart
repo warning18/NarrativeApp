@@ -712,7 +712,7 @@ extension _FightView on _FightScreenState {
         (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
                 ?.isNotEmpty ??
             false));
-    final plan = _roundPlan(skills, items, ref.watch(appLanguageProvider));
+    final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
     final previews = plan.previews;
 
     final battle = AnimatedBuilder(
@@ -1400,10 +1400,32 @@ extension _FightView on _FightScreenState {
     final Color color;
     if (result.damageDealt > 0) {
       icon = preview.surge ? Icons.auto_awesome : Icons.bolt;
+      // A full Fury, Edge or Aim: what Confirm will deal, with the bar's
+      // own word and colour, and KO when it drops the target (#1745).
+      final word = !preview.payoff
+          ? ''
+          : _tracker
+              ? tr(ref, 'aim_label').toUpperCase()
+              : _inker
+                  ? tr(ref, 'edge_label').toUpperCase()
+                  : tr(ref, 'fury_heavy');
+      final shownText = '${word.isEmpty ? '' : '$word '}${preview.shown}';
       text = preview.lethal
-          ? '${preview.damage} ${tr(ref, 'preview_lethal_label')}'
-          : '${preview.damage}';
-      color = preview.lethal ? Colors.red.shade900 : FaceKind.attack.color;
+          ? '$shownText ${tr(ref, 'preview_lethal_label')}'
+          : shownText;
+      // The bar's own colour, lightened where the stone would swallow it
+      // (4.5:1, the same hue); a KO keeps its red.
+      color = preview.lethal
+          ? (TowerPanelStyle.of(context)
+              ? _legibleOnStone(Colors.red.shade900)
+              : Colors.red.shade900)
+          : preview.payoff
+              ? _legibleOnStone(_tracker
+                  ? Palette.aimGreen
+                  : _inker
+                      ? Palette.edgeSteel
+                      : Palette.flame.shade900)
+              : FaceKind.attack.color;
     } else if (preview.healing > 0) {
       icon = FaceKind.heal.icon;
       color = FaceKind.heal.color;
@@ -1504,13 +1526,33 @@ extension _FightView on _FightScreenState {
       children: [
         Icon(icon, size: IconSize.inline, color: color),
         const SizedBox(width: 2),
-        Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.bold, color: color),
-        ),
+        // The story's tile is as it was: ten points, ellipsis.
+        if (!widget.modifiers.tower)
+          Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.bold, color: color),
+          )
+        else
+          // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                maxLines: 1,
+                // The payoff is the number that matters: a size up, the tile
+                // unchanged (the text shrinks to it).
+                style: TextStyle(
+                    fontSize:
+                        preview.payoff && result.damageDealt > 0 ? 13 : 10,
+                    fontWeight: FontWeight.bold,
+                    color: color),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -1647,7 +1689,7 @@ extension _FightView on _FightScreenState {
     // The die as smithed at the Hammersmith.
     final faces = actor.dieFaces;
     final accent = _accentFor(actor);
-    final tablePreview = _previewRoll(skills, items, lang)[actor.id];
+    final tablePreview = _previewShown(skills, items, lang)[actor.id];
     // What the sheet says of [face]: the tile's own preview when it is the
     // face on the table (the usual case); otherwise the face resolved on its
     // own, with no target. A tap on a face of the row below turns the sheet
@@ -1683,11 +1725,11 @@ extension _FightView on _FightScreenState {
               surge: false,
             );
       final target = preview.target;
-      final targetLine = target == null || preview.damage <= 0
+      final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-              '${preview.damage} ${trFor(lang, 'damage_word')}, '
-              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.damage)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${preview.shown} ${trFor(lang, 'damage_word')}, '
+              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
@@ -2176,4 +2218,21 @@ class _SetupManaLineState extends State<_SetupManaLine> {
             style: theme.textTheme.labelSmall),
     ]);
   }
+}
+
+/// [c] lightened, hue kept, until it reads at 4.5:1 on the fight's dark stone.
+Color _legibleOnStone(Color c) {
+  const stone = Color(0xFF1B222B);
+  double contrast(Color a) {
+    final l1 = a.computeLuminance(), l2 = stone.computeLuminance();
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05);
+  }
+
+  var hsl = HSLColor.fromColor(c);
+  var out = c;
+  for (var i = 0; i < 20 && contrast(out) < 4.5; i++) {
+    hsl = hsl.withLightness(min(1.0, hsl.lightness + 0.04));
+    out = hsl.toColor();
+  }
+  return out;
 }
