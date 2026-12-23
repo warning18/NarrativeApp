@@ -439,6 +439,9 @@ void main() {
         double.tryParse(sweepEnv('TOWER_SWEEP_HALFCHANCE', '')) ?? 0.5;
   }
   if (merge.contains('both')) towerFuseBothFacesOverride = true;
+  // TOWER_SWEEP_KEEPDIE=cleric,ranger: those callings keep their die.
+  final keepDie = sweepEnv('TOWER_SWEEP_KEEPDIE', '');
+  if (keepDie.isNotEmpty) towerBotKeepDieCallings = keepDie.split(',').toSet();
   // TOWER_SWEEP_OATHPACE=x: the standing a gift gives (towerPouchOathPace).
   final oathPace = double.tryParse(sweepEnv('TOWER_SWEEP_OATHPACE', ''));
   if (oathPace != null) towerPouchOathPaceOverride = oathPace;

@@ -1055,6 +1055,10 @@ const double _towerBotParleyHealth = .70;
 const double _towerBotSalveHealth = .60;
 const int _towerBotBundlePotions = 3;
 
+/// The clans study (sim only): the callings whose bot never leaves its die
+/// for one it gains ([towerBotRollBest]).
+Set<String> towerBotKeepDieCallings = const {};
+
 /// The trial fights the bot gives each die it tries ([towerBotRollBest]).
 const int _towerBotDieTrialFights = 4;
 
@@ -1073,6 +1077,8 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
     Iterable<String> gained) {
   if (run.isOver || run.dieChoice == null) return run;
   final hero = towerHeroOf(run, data);
+  // The clans study (sim only): these callings keep the die they roll.
+  if (towerBotKeepDieCallings.contains(hero.professionId)) return run;
   final current = hero.diceId;
   final tried = <String>[current];
   for (final id in [...gained, ...hero.ownedDice.keys.toList()..sort()]) {
