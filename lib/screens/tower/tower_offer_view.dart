@@ -541,6 +541,9 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
   if (lines.isNotEmpty) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         key: const Key('tower_standing_toast'),
+        // Under the app bar: the next step's buttons stay fixed at the
+        // bottom (#1764), and a toast there would sit on them.
+        margin: towerToastUnderBar(context, lines.length),
         content: Text(lines.join('\n'))));
   }
 }

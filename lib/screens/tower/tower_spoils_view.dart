@@ -183,11 +183,43 @@ class TowerPickConfirm extends ConsumerWidget {
             child: child);
     // Change / Confirm stay fixed at the bottom (#1764): on a short phone
     // the card no longer hides the way on.
+    final Widget card = styled
+        ? Center(
+            child: reveal(Container(
+              width: width,
+              height: width * towerStyledCardHeight / towerStyledCardWidth,
+              decoration: BoxDecoration(boxShadow: [
+                BoxShadow(
+                    color: inkBlack.withValues(alpha: 0.55), blurRadius: 36),
+              ]),
+              child: FittedBox(
+                  child:
+                      towerStyledCardFor(ref, run, data, reward, nudge: nudge)),
+            )),
+          )
+        : Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: inkBlack.withValues(alpha: 0.72),
+                border: Border.all(color: inkSlate),
+                borderRadius: BorderRadius.circular(8)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.kind.toUpperCase(), style: theme.textTheme.labelMedium),
+              Text(t.name,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontFamily: InkFonts.display)),
+              if (t.text.isNotEmpty)
+                Text(t.text, style: theme.textTheme.bodyMedium),
+            ]),
+          );
     return TowerPinnedActions(
       key: const Key('tower_pick_confirm'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        children: [
+      // The card stays whole above the fixed row (#1764): it fills the
+      // room the words leave, scaled down, never up; a very short page
+      // scrolls as before.
+      body: LayoutBuilder(builder: (context, box) {
+        final head = <Widget>[
           // The bookmarks hang over the top right: the words keep clear of them.
           // On a narrow phone only the title stands beside the tabs; its line
           // goes under them, the width of the screen (a column of one word a
@@ -225,40 +257,8 @@ class TowerPickConfirm extends ConsumerWidget {
                   ),
                 ]);
           }),
-          const SizedBox(height: 16),
-          if (styled)
-            Center(
-              child: reveal(Container(
-                width: width,
-                height: width * towerStyledCardHeight / towerStyledCardWidth,
-                decoration: BoxDecoration(boxShadow: [
-                  BoxShadow(
-                      color: inkBlack.withValues(alpha: 0.55), blurRadius: 36),
-                ]),
-                child: FittedBox(
-                    child: towerStyledCardFor(ref, run, data, reward,
-                        nudge: nudge)),
-              )),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.72),
-                  border: Border.all(color: inkSlate),
-                  borderRadius: BorderRadius.circular(8)),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.kind.toUpperCase(),
-                        style: theme.textTheme.labelMedium),
-                    Text(t.name,
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontFamily: InkFonts.display)),
-                    if (t.text.isNotEmpty)
-                      Text(t.text, style: theme.textTheme.bodyMedium),
-                  ]),
-            ),
+        ];
+        final foot = <Widget>[
           if (loot && coinsGained > 0) ...[
             const SizedBox(height: 14),
             // The floor's coins on a soft ink scrim over the floor.
@@ -283,8 +283,31 @@ class TowerPickConfirm extends ConsumerWidget {
               ]),
             ),
           ],
-        ],
-      ),
+        ];
+        const pad = EdgeInsets.fromLTRB(16, 12, 16, 12);
+        if (box.maxHeight < towerConfirmFitMinH) {
+          return ListView(padding: pad, children: [
+            ...head,
+            const SizedBox(height: 16),
+            card,
+            ...foot,
+          ]);
+        }
+        return Padding(
+          padding: pad,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ...head,
+            const SizedBox(height: 16),
+            Expanded(
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(width: box.maxWidth - 32, child: card))),
+            ...foot,
+          ]),
+        );
+      }),
       actions: Row(children: [
         Expanded(
           child: OutlinedButton(
@@ -316,3 +339,7 @@ class TowerPickConfirm extends ConsumerWidget {
     );
   }
 }
+
+/// Under this height the confirm step scrolls instead of fitting its card
+/// above the fixed row.
+const double towerConfirmFitMinH = 300;
