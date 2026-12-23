@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'support/tower_data.dart';
@@ -160,5 +161,45 @@ void main() {
     }
     // Unranked, the session carries no work.
     expect(towerSessionOf(run, data).upgradesOfDie(hero.diceId), isNull);
+  });
+
+  test("(c) a skill placed on a face takes that face only: the rest stay put",
+      () {
+    towerSkillFaceOverride = true;
+    addTearDown(() => towerSkillFaceOverride = false);
+    for (final (race, calling) in [
+      ('voidkin', 'mage'),
+      ('dwarf', 'cleric'),
+      ('human', 'rogue'),
+    ]) {
+      final start =
+          towerStart(seed: 5, raceId: race, professionId: calling, data: data);
+      final hero = towerHeroOf(start, data);
+      final before = hero.diceSkillAssignments;
+      // A face holding a skill, and a card the die can take there.
+      final held = [
+        for (final MapEntry(:key, :value) in before.entries)
+          if (value.isNotEmpty) int.parse(key),
+      ]..sort();
+      expect(held.length, greaterThanOrEqualTo(2), reason: calling);
+      final card = data.skills.keys.firstWhere((id) =>
+          id != 'heavy_attack' &&
+          !hero.unlockedSkillIds.contains(id) &&
+          (data.skills[id] as Map)['manaCost'] == null &&
+          (data.skills[id] as Map)['restrictedProfessionID'] != 'basic' &&
+          towerSkillFaceIndexes(hero.diceFaces, before, id, data.skills)
+              .contains(held.first));
+      final run = start.copyWith(floor: 2, taken: {
+        ...start.taken,
+        1: TowerReward(TowerRewardKind.skill, id: card),
+      });
+      expect(towerPendingSkillOf(run, data), card, reason: calling);
+      final placed = towerPlaceSkill(run, data, held.first);
+      final after = towerHeroOf(placed, data).diceSkillAssignments;
+      expect(after['${held.first}'], card, reason: calling);
+      for (final f in held.skip(1)) {
+        expect(after['$f'], before['$f'], reason: '$calling face $f');
+      }
+    }
   });
 }
