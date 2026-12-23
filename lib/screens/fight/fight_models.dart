@@ -57,7 +57,37 @@ class _FacePreview {
     required this.healing,
     required this.block,
     required this.surge,
+    this.payoffDamage,
+    this.payoff = false,
+    this.pierces = false,
   });
+
+  /// The same preview with a full meter's payoff counted in, for what is
+  /// shown only (#1745): [damage] stays what the rules around the preview
+  /// (the Hex, a mirror) read.
+  _FacePreview withPayoff(
+          ({int damage, bool pierces, bool knockOut, bool payoff}) p) =>
+      _FacePreview(
+        result: result,
+        target: target,
+        damage: damage,
+        healing: healing,
+        block: block,
+        surge: surge,
+        payoffDamage: p.damage,
+        payoff: p.payoff,
+        pierces: p.pierces,
+      );
+
+  /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
+  /// when the bar is full: null when it is [damage] (no payoff, no hero).
+  final int? payoffDamage;
+
+  /// True when a full bar changed the number shown (the meter's colour).
+  final bool payoff;
+
+  /// The blow ignores armour (a Called Shot, a Carver's True Edge).
+  final bool pierces;
 
   /// The face resolved with no random critical.
   final PlayerActionResult result;
@@ -81,8 +111,11 @@ class _FacePreview {
   /// critical (only the round's first strike does).
   final bool surge;
 
-  /// True when [damage] would drop [target].
-  bool get lethal => target != null && damage >= target!.currentHealth;
+  /// The damage to show: [damage] with the payoff counted in.
+  int get shown => payoffDamage ?? damage;
+
+  /// True when what is shown would drop [target].
+  bool get lethal => target != null && shown >= target!.currentHealth;
 }
 
 /// The skill a rolled 'Skill' face actually resolves to — mirrors

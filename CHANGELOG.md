@@ -17,6 +17,9 @@ isn't reconstructable from git history alone.
   - **A close fall to its last guardian** reads "The green keeps its own", not "The Tower keeps its own".
   - A stop's result no longer vanishes when the depth changes band, and the door's card text no longer overflows at large text.
   - In the Tower nothing changes.
+## [2.10.447+1529]
+
+- **The damage preview counts a full Fury, Edge or Aim** (UX; #1745). With a full bar, the next strike pays it off (a heavy blow, two sure criticals, a Called Shot), but the plate's preview and the number under the die showed only the plain strike, about half of what landed. They now show what Confirm will deal, in the bar's own word and colour ("HEAVY 20", "EDGE 13", "AIM 12"; LOURD, FIL, VISÉE in French), with "KO" when it drops the foe, and the payoff line is a size up. The number is the sure minimum (a critical roll or a dodge can still change it). Only the Tower shows it: the story's fights keep their number. The rules and numbers are Core's (`heroPayoffPreview`, and its tests); the rules around the preview, such as the Hex and the mirror, keep reading the plain strike. The die's number line also shrinks to its tile.
 
 ## [2.10.446+1528]
 - **The Tower's rule texts say the Tower's rules** (Narrative, the user's go). In a Tower fight, the tips and glossary now describe how the Tower really plays:
