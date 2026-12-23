@@ -828,6 +828,16 @@ extension _FightView on _FightScreenState {
                       onTap: _skipFoeBeat,
                     ),
                   ),
+                // The Tower's tap also lands the hero's dice and plays the
+                // party's blows to their numbers (fight_foe_dice.dart).
+                if (_towerTapSkips)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      key: const Key('tower_tap_skip'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _towerTap,
+                    ),
+                  ),
                 // No arrows in the Tower: the bars say what will happen (the
                 // blow your die lands on the foe's bar, the blow read on yours).
                 if (!TowerPanelStyle.of(context))
