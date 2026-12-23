@@ -3832,34 +3832,110 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Entrer',
   },
   'discover_stats': {
-    AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
+    AppLanguage.en:
+        'Woof! These are your Stats: health, armour and abilities. Peek in whenever you wonder how you are doing.',
     AppLanguage.fr:
-        'Nouveau\u00a0: Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+        'Wouf\u00a0! Voici vos Stats\u00a0: santé, armure et aptitudes. Jetez-y un œil quand vous vous demandez où vous en êtes.',
   },
   'discover_gear': {
-    AppLanguage.en: 'New: Gear. What you wear lives here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Équipement. Ce que vous portez est ici.',
+    AppLanguage.en:
+        'That is your Gear: what you wear. Look here when you find a better piece.',
+    AppLanguage.fr:
+        'Voilà votre Équipement\u00a0: ce que vous portez. Regardez ici quand vous trouvez mieux.',
   },
   'discover_dice': {
-    AppLanguage.en: 'New: Dice. The dice you roll live here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Dés. Les dés que vous lancez sont ici.',
+    AppLanguage.en:
+        'Those are your Dice, the ones you roll. Come here to see their faces and to set a skill on one.',
+    AppLanguage.fr:
+        'Voilà vos Dés, ceux que vous lancez. Venez ici voir leurs faces et poser une compétence sur l’un d’eux.',
+  },
+  'discover_spells': {
+    AppLanguage.en:
+        'You know a spell now! Find it under Spells and cast it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un sort\u00a0! Il est dans Sorts\u00a0: lancez-le pendant un tour, avant de confirmer.',
+  },
+  // The Drawer's own word (callingLabelKeys).
+  'discover_spells_mage': {
+    AppLanguage.en:
+        'You know a line now! Find it under Lines and draw it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un trait\u00a0! Il est dans Traits\u00a0: tirez-le pendant un tour, avant de confirmer.',
   },
   'discover_gold': {
-    AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
+    AppLanguage.en:
+        'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
     AppLanguage.fr:
-        'Nouveau\u00a0: les pièces. Dépensez-les aux étals et chez les marchands.',
+        'Des pièces\u00a0! Dépensez-les aux étals et chez les marchands. J’espère qu’on y vend du pain.',
   },
   'discover_weather': {
     AppLanguage.en:
-        'New: the weather. Its tag now says what it does; tap it to read.',
+        'There is weather now. Tap its tag and I will tell you what it does to the fight.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
+        'Il y a de la météo, maintenant. Touchez son étiquette et je vous dis ce qu’elle change au combat.',
   },
   'discover_marks': {
     AppLanguage.en:
-        'New: the Marks shop. The Ash Marks you earn buy perks, looks and clans.',
+        'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la boutique des Marques. Les Marques de cendre achètent des atouts, des looks et des clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+  },
+  'discover_fast': {
+    AppLanguage.en:
+        'Floor 3! Tap FAST and the rounds play themselves. Tap again to take them back.',
+    AppLanguage.fr:
+        'Étage 3\u00a0! Touchez Rapide\u00a0: les manches se jouent seules. Retouchez pour reprendre la main.',
+  },
+  'discover_odds': {
+    AppLanguage.en:
+        'Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.',
+    AppLanguage.fr:
+        'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
+  },
+  'discover_kept': {
+    AppLanguage.en:
+        'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',
+    AppLanguage.fr:
+        'Un dé gardé attend dans la rangée des Gardés pendant que les autres sont relancés. Touchez un dé pour le garder.',
+  },
+  'discover_oaths': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son dé est dans votre sac dès le premier étage.',
+  },
+  'discover_descent': {
+    AppLanguage.en:
+        'You won! A second way down opens: the Green Descent, here. Choose it to go down.',
+    AppLanguage.fr:
+        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte, ici. Choisissez-la pour descendre.',
+  },
+  'discover_heat': {
+    AppLanguage.en:
+        'The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.',
+    AppLanguage.fr:
+        'La Chaleur\u00a0: plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir.',
+  },
+  'discover_facetip': {
+    AppLanguage.en:
+        'That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.',
+    AppLanguage.fr:
+        'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
+  },
+  'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
+  'tower_vica_replay_title': {
+    AppLanguage.en: 'Hear Vica’s Tower tips again',
+    AppLanguage.fr: 'Réentendre les conseils de Vica dans la Tour',
+  },
+  'tower_vica_replay_desc': {
+    AppLanguage.en:
+        'She says each one again, once, the next time what it shows is on the screen.',
+    AppLanguage.fr:
+        'Elle redit chacun une fois, la prochaine fois que ce qu’il montre est à l’écran.',
+  },
+  'tower_vica_replay_done': {
+    AppLanguage.en: 'Vica will say them again in the Tower.',
+    AppLanguage.fr: 'Vica les redira dans la Tour.',
   },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
@@ -6449,6 +6525,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
@@ -16263,8 +16340,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Sac · mis de côté',
   },
   'tower_inv_hint': {
-    AppLanguage.en: 'Double-tap your hero',
-    AppLanguage.fr: 'Touchez deux fois votre héros',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
+    AppLanguage.fr:
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
@@ -20090,6 +20168,7 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 const Set<String> callingLabelKeys = {
   'ash_well_tip',
   'combo_wellspring_desc',
+  'discover_spells',
   'face_kind_mana',
   'face_mana_label',
   'face_tip_mana',

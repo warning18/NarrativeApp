@@ -64,6 +64,8 @@ import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
 import 'tower_motion.dart';
+import 'tower_tabs_clear.dart';
+import 'tower_vica.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -395,6 +397,10 @@ Widget _styledCardFor(
     text: text,
     vignette: ground == null ? vignette : emblem!,
     ground: ground,
+    panel: towerCardPanels[style],
+    // A spell's words are the longest of the cards: a size down, a line more.
+    small: reward.kind == TowerRewardKind.spell,
+    contents: towerCardContentsOf(reward),
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
         : null,
@@ -1107,7 +1113,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       if (levelUp)
         Padding(
           // Room for the bookmark tabs at the top right.
-          padding: const EdgeInsets.only(left: 8, right: 150),
+          padding: const EdgeInsets.only(left: 8, right: towerTabsReach),
           child: InkSeasonBehind(
               minWidth: 0,
               tight: true,
@@ -1116,41 +1122,72 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   levelLabel: tr(ref, 'level_field_label'))),
         )
       else
-        Padding(
-          padding: const EdgeInsets.only(right: 150),
-          child: InkSeasonBehind(
+        // Beside the tabs, shrunk a little, or below them (2.10.417).
+        TowerTabsClear(
+          minScale: 0.35,
+          // The health band already stands above (24 px of the tabs' 58).
+          drop: 34,
+          lines: [
+            (
+              tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+              theme.textTheme.headlineSmall
+            ),
+          ],
+          builder: (shrink) => InkSeasonBehind(
             minWidth: 0,
             tight: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                  tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
-                  key: const Key('tower_cleared'),
-                  style: theme.textTheme.headlineSmall),
-            ),
+            // A little margin: the glyphs reach past the text's box.
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${run.floor}'),
+                      key: const Key('tower_cleared'),
+                      style: theme.textTheme.headlineSmall),
+                )),
           ),
         ),
       if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
-        Padding(
-          // The floor's title sits beside the tabs: its line stays clear of them
-          // (the Level Up's ribbon is wide, its line below the tabs). On a
-          // narrow phone the line goes under the tabs, the width of the screen,
-          // not a column of one word a line beside them.
-          padding: EdgeInsets.only(
-              top: !levelUp && narrow ? 36 : 4,
-              right: levelUp || narrow ? 0 : 150),
-          child: InkSeasonBehind(
-            minWidth: 0,
-            tight: true,
-            // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
-            // it shrinks before a word would break.
-            child: FitWordsText(tr(ref, hintKey),
-                maxLines: 3,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ),
-        ),
+        LayoutBuilder(builder: (context, box) {
+          // Under the tabs on a narrow phone, unless the title above has
+          // already gone below them (2.10.417): it is measured as the title's
+          // TowerTabsClear does, in the same width.
+          final titleBelow = !levelUp &&
+              narrow &&
+              towerTabsBelow(
+                  context,
+                  [
+                    (
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${run.floor}'),
+                      theme.textTheme.headlineSmall
+                    ),
+                  ],
+                  box.maxWidth,
+                  minScale: 0.35);
+          return Padding(
+            // The floor's title sits beside the tabs: its line stays clear of them
+            // (the Level Up's ribbon is wide, its line below the tabs). On a
+            // narrow phone the line goes under the tabs, the width of the screen,
+            // not a column of one word a line beside them.
+            padding: EdgeInsets.only(
+                top: !levelUp && narrow && !titleBelow ? 36 : 4,
+                right: levelUp || narrow ? 0 : towerTabsReach),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
+              // it shrinks before a word would break.
+              child: FitWordsText(tr(ref, hintKey),
+                  maxLines: 3,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+          );
+        }),
     ];
   }
 
@@ -1370,19 +1407,35 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               children: [
                 // Clear of the bookmark tabs at the top right (the title
                 // shrinks to the room beside them, the line under it wraps).
-                Padding(
-                  padding: const EdgeInsets.only(right: 150),
-                  child: Column(
+                TowerTabsClear(
+                  minScale: 0.35,
+                  drop: 34,
+                  lines: [
+                    (
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${widget.run.floor}'),
+                      theme.textTheme.headlineSmall
+                    ),
+                  ],
+                  builder: (shrink) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                              tr(ref, 'tower_cleared')
-                                  .replaceAll('{n}', '${widget.run.floor}'),
-                              key: const Key('tower_cleared'),
-                              style: theme.textTheme.headlineSmall),
+                        // The season's leaves fall behind the title.
+                        InkSeasonBehind(
+                          minWidth: 0,
+                          tight: true,
+                          // A little margin: the glyphs reach past the text's box.
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                    tr(ref, 'tower_cleared').replaceAll(
+                                        '{n}', '${widget.run.floor}'),
+                                    key: const Key('tower_cleared'),
+                                    style: theme.textTheme.headlineSmall),
+                              )),
                         ),
                         // No cards left (taken, or none rolled): nothing to
                         // choose (the user's screenshot of 9 December).
@@ -1394,7 +1447,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ),
                 Align(
                     alignment: Alignment.centerLeft,
-                    child: TowerCoinChip(coins: widget.run.coins)),
+                    child: TowerVicaTarget(
+                        id: 'gold',
+                        child: TowerCoinChip(coins: widget.run.coins))),
                 // The clans' offer: its frame over the cards.
                 if (clans) ...[
                   const SizedBox(height: 8),
@@ -1571,3 +1626,39 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
     );
+
+/// A purse's coins and a supplies card's flasks and antidotes as icons and
+/// numbers (v2.10.414). A purse shows one coin each up to four, then a coin
+/// and its count; a card with one kind of flask shows that kind alone.
+List<({Widget icon, int count, bool always})>? towerCardContentsOf(
+    TowerReward reward) {
+  switch (reward.kind) {
+    case TowerRewardKind.purse:
+      final n = reward.amount;
+      const coin = TowerCoinDisc(size: IconSize.s32);
+      if (n > 4) return [(icon: coin, count: n, always: false)];
+      return [
+        for (var i = 0; i < n; i++) (icon: coin, count: 1, always: false)
+      ];
+    case TowerRewardKind.bundle:
+      final b = towerBundleOf(reward.id);
+      final both = b.potions > 0 && b.antidotes > 0;
+      return [
+        if (b.potions > 0)
+          (
+            icon: PixelIcon(ItemIcons.pathFor('potion_minor'),
+                size: IconSize.s32),
+            count: b.potions,
+            always: both
+          ),
+        if (b.antidotes > 0)
+          (
+            icon: PixelIcon(ItemIcons.pathFor('antidote'), size: IconSize.s32),
+            count: b.antidotes,
+            always: both
+          ),
+      ];
+    default:
+      return null;
+  }
+}
