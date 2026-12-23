@@ -6,3 +6,5 @@ Whole picture, not layered (giant not yet apart from the background). 1 gen each
 
 ## v2 (realistic, user's answer of 23 Dec): `v2/`
 `v2/colossus_tower.png` and `v2/colossus_descent.png` (180x320, + _x2), redrawn less chibi, more realistic and geological: small head for the body, carved by one light, mist and ash on the edges. The first pair stays in `v1/` (and loose in this folder) for comparison. `hero_back_realistic.png` is a 18x34 trial hero seen from behind (cloak and hood, no shadow), to place with feet near y 301, x ~90; the die and hero use the lowest fifth. v2 Descent has a drowned forest and ruins at the bottom instead of the code-drawn ledge. 3 gens (1 each); 5 of 8 used in all.
+
+## v2 Tower, third try (Manager's note): `v2/colossus_tower.png` is now the black ash-stone colossus (head, shoulder and one arm, body fading into dust, violet-white eyes, broken tower crown, flat ash dunes at the bottom). The armoured one is kept as `v2/colossus_tower_try1_armoured.png`. Hero recoloured dark muted rust with a light edge. 2 more gens (7 of 8 used in all); 1 left.
