@@ -40,23 +40,30 @@ void main() {
   tearDown(() => descentGateOverride = null);
 
   test('a new descent: the gate', () {
+    // Main's 439 to 443 (the Steady faces, the plain-face pick, the
+    // Kindler's spells) and the rare keepers at the trader's stop: was
+    // warrior (2, 324), mage (3, 361), rogue (5, 367), cleric (2, 343),
+    // ranger (6, 379).
     expect(play(), const {
-      'warrior': (2, 324),
-      'mage': (3, 361),
-      'rogue': (5, 367),
-      'cleric': (2, 343),
-      'ranger': (6, 379),
+      'warrior': (3, 338),
+      'mage': (4, 373),
+      'rogue': (4, 354),
+      'cleric': (5, 328),
+      'ranger': (7, 376),
     });
   });
 
   test('a descent begun before: no gate, its old rules', () {
     descentGateOverride = false;
+    // Main's 439 to 443, which every descent plays (the gate keeps only
+    // 452's own numbers): was warrior (3, 291), mage (6, 383), rogue
+    // (5, 361), cleric (6, 373), ranger (5, 332).
     expect(play(), const {
-      'warrior': (3, 291),
-      'mage': (6, 383),
-      'rogue': (5, 361),
-      'cleric': (6, 373),
-      'ranger': (5, 332),
+      'warrior': (8, 370),
+      'mage': (8, 415),
+      'rogue': (7, 373),
+      'cleric': (5, 352),
+      'ranger': (6, 363),
     });
   });
 }
