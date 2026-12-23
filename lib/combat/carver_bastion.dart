@@ -79,9 +79,13 @@ Set<BastionSkill> bastionKitAt(int towerFloor) =>
 /// The live skill on Bastion Slam's face.
 const String bastionSlamSkillId = 'warrior_bastion_slam';
 
-/// Tower Face: the Guard made Steady (worth 1 more, can't be rerolled
-/// away). Sweep 1: a Guard of 2 was +4 points alone.
-const int bastionTowerFaceValue = 1;
+/// Tower Face: the Guard worth 1 more (a Guard of 2). Until v2.10.439 it
+/// was made Steady, which also kept it: landing on it ended the rerolls,
+/// about one round in five, and cost the Carver about 6.5 points (QA's
+/// play of 2.10.411; the sweep with the self-keep on: 10.4 to 3.9 at
+/// Heat 0). Now it rolls away like any face. Sweep 1: a Guard of 2 was +4
+/// points alone.
+const int bastionTowerFaceValue = 2;
 
 /// Brace: 2 Fury for +3 to the meter.
 const int bastionBraceCost = 2;
@@ -109,7 +113,8 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
     : armourMeterCap(maxHealth);
 
 /// A Bastion Carver's die for a fight holding [kit]: Tower Face makes the
-/// first Defend face Steady, and Bastion Slam takes the Heavy Blow face's
+/// first Defend face a Guard of [bastionTowerFaceValue] (not Steady: it
+/// doesn't keep itself), and Bastion Slam takes the Heavy Blow face's
 /// place (a face with no skill set on it by [assignments]). [faces] is not
 /// changed.
 List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
@@ -122,7 +127,6 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         ...out[i],
         'faceName': 'Tower Face',
         'value': bastionTowerFaceValue,
-        'keywords': ['steady'],
       };
     }
   }
