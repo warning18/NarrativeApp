@@ -245,7 +245,7 @@ const Map<String, ({int size, int bottom, double scale})> _towerSouth = {
   'wreck_scavenger': (size: 48, bottom: 46, scale: 1),
   // The six redrawn foes (Art's hand-off, approved by the user).
   'bone_sexton': (size: 48, bottom: 46, scale: 1),
-  'catacomb_ghoul': (size: 48, bottom: 46, scale: 1),
+  'catacomb_ghoul': (size: 48, bottom: 47, scale: 1),
   'drowned_pilgrim': (size: 48, bottom: 46, scale: 1),
   'hollow_reflection': (size: 48, bottom: 46, scale: 1),
   'unmade_knight': (size: 48, bottom: 48, scale: 1),
