@@ -79,7 +79,7 @@ List<String> towerGearLostLines(
     for (final trait in itemTraits(worn, lang))
       if (trait.icon == Icons.auto_awesome)
         tr(ref, 'tower_gear_lost_effect')
-            .replaceAll('{effect}', trait.note(lang)),
+            .replaceAll('{effect}', trait.value),
   ];
   final sets = parseItemSets(
       ref.watch(localizedDbProvider(itemSetsSchema)).value ?? const {});

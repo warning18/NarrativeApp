@@ -66,12 +66,15 @@ TowerRun _placing() {
   throw StateError('no climb with a skill to place');
 }
 
-Future<Rig152> _open(WidgetTester tester, TowerRun run) async {
+const _shots = String.fromEnvironment('ROOT');
+
+Future<Rig152> _open(WidgetTester tester, TowerRun run,
+    {AppLanguage lang = AppLanguage.en, Size size = _phone}) async {
   rootBundle.clear();
   InkSprites.reset();
   await tester.pumpWidget(const SizedBox());
-  final rig = Rig152(tester, '', AppLanguage.en);
-  await rig.boot(runPrefs152(run), size: _phone);
+  final rig = Rig152(tester, _shots, lang);
+  await rig.boot(runPrefs152(run), size: size);
   await rig.openTower();
   await rig.settle(16);
   return rig;
@@ -175,5 +178,44 @@ void main() {
                 onInfo: () {}))));
     expect(_text(tester, 'spell_row_blood'), '\u22126 health');
     expect(find.text('needs 2'), findsNothing);
+  });
+
+  testWidgets(
+      'the replace sheet keeps its buttons on screen at 360 x 640 in French',
+      (tester) async {
+    const small = Size(360, 640);
+    final run = _table(const [
+      TowerReward(TowerRewardKind.gear, id: 'siphon_wand'),
+      TowerReward(TowerRewardKind.purse, amount: 2),
+    ], worn: 'bloodthorn_blade');
+    final rig = await _open(tester, run, lang: AppLanguage.fr, size: small);
+    await _lift(tester, rig);
+    await tester.fling(
+        find.byKey(const Key('tower_card_0')), const Offset(0, -260), 1500,
+        warnIfMissed: false);
+    await rig.settle(16);
+    for (final key in ['tower_gear_replace_yes', 'tower_gear_replace_keep']) {
+      final r = tester.getRect(find.byKey(Key(key)));
+      expect(r.bottom, lessThanOrEqualTo(small.height), reason: key);
+    }
+    if (_shots.isNotEmpty) await rig.shot('replace_fr_640', audit: false);
+  });
+
+  testWidgets('a purse card\'s confirm page shows one coin number',
+      (tester) async {
+    final run = _table(const [
+      TowerReward(TowerRewardKind.purse, id: towerPurseCatchId, amount: 6),
+      TowerReward(TowerRewardKind.purse, amount: 2),
+    ], pouch: TowerPouchKind.purse.name);
+    final rig = await _open(tester, run);
+    await _lift(tester, rig);
+    await tester.fling(
+        find.byKey(const Key('tower_card_0')), const Offset(0, -260), 1500,
+        warnIfMissed: false);
+    await rig.settle(16);
+    expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget);
+    // The card says its 6 coins; the floor's own coins are not set beside it.
+    expect(find.textContaining('+1 coin'), findsNothing);
+    if (_shots.isNotEmpty) await rig.shot('purse_confirm', audit: false);
   });
 }

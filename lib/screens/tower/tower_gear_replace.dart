@@ -134,87 +134,95 @@ class TowerGearReplace extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(8, 64, 16, 12),
         child: Align(
           alignment: Alignment.topCenter,
-          child: SingleChildScrollView(
-            child: Container(
-              key: const Key('tower_gear_replace'),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.97),
-                  border: Border.all(color: inkPaper, width: 2),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                        sub(empty
-                            ? 'tower_gear_equip_title'
-                            : 'tower_gear_replace_title'),
-                        style: inkDisplay(22, inkPaper)),
-                    const SizedBox(height: 6),
-                    // An empty slot loses nothing: the "Equip" title and the
-                    // empty tile say so, so the warning is only for a swap.
-                    if (!empty)
-                      Text(tr(ref, 'tower_gear_lost_line'),
-                          style: inkProse(12.5, inkGrey, height: 1.25)),
-                    // A worn unique or set bonus the swap gives up, named.
-                    for (final line
-                        in towerGearLostLines(ref, run, data, itemId))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(line,
-                            key: const Key('tower_gear_lost_effect'),
-                            style: inkProse(12.5, inkRed,
-                                height: 1.25, weight: FontWeight.w700)),
-                      ),
-                    SizedBox(height: empty ? 8 : 14),
-                    IntrinsicHeight(
-                        child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                          Expanded(
-                              child: tile(tr(ref, 'tower_gear_worn'),
-                                  compare.wornId, worn,
-                                  wornNow: true)),
-                          const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 6),
-                              child: Icon(Icons.arrow_forward,
-                                  color: inkPaper, size: IconSize.s16)),
-                          Expanded(
-                              child: tile(
-                                  tr(ref, 'tower_gear_new'), itemId, fresh,
-                                  against: worn)),
-                        ])),
-                    const SizedBox(height: 18),
-                    FilledButton(
-                        key: const Key('tower_gear_replace_yes'),
-                        style: FilledButton.styleFrom(
-                            backgroundColor: inkRed,
-                            foregroundColor: inkPaper,
-                            minimumSize: const Size.fromHeight(48)),
-                        onPressed: onReplace,
-                        child: Text(tr(
-                            ref,
-                            empty
-                                ? 'tower_gear_equip'
-                                : 'tower_gear_replace'))),
+          // The words and the two pieces scroll; the buttons stay pinned under
+          // them, on screen at 360 x 640 in French too.
+          child: Container(
+            key: const Key('tower_gear_replace'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+                color: inkBlack.withValues(alpha: 0.97),
+                border: Border.all(color: inkPaper, width: 2),
+                borderRadius: BorderRadius.circular(10)),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                                sub(empty
+                                    ? 'tower_gear_equip_title'
+                                    : 'tower_gear_replace_title'),
+                                style: inkDisplay(22, inkPaper)),
+                            const SizedBox(height: 6),
+                            // An empty slot loses nothing: the "Equip" title and the
+                            // empty tile say so, so the warning is only for a swap.
+                            if (!empty)
+                              Text(tr(ref, 'tower_gear_lost_line'),
+                                  style: inkProse(12.5, inkGrey, height: 1.25)),
+                            // A worn unique or set bonus the swap gives up, named.
+                            for (final line
+                                in towerGearLostLines(ref, run, data, itemId))
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(line,
+                                    key: const Key('tower_gear_lost_effect'),
+                                    style: inkProse(12.5, inkRed,
+                                        height: 1.25, weight: FontWeight.w700)),
+                              ),
+                            SizedBox(height: empty ? 8 : 14),
+                            IntrinsicHeight(
+                                child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                  Expanded(
+                                      child: tile(tr(ref, 'tower_gear_worn'),
+                                          compare.wornId, worn,
+                                          wornNow: true)),
+                                  const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 6),
+                                      child: Icon(Icons.arrow_forward,
+                                          color: inkPaper, size: IconSize.s16)),
+                                  Expanded(
+                                      child: tile(tr(ref, 'tower_gear_new'),
+                                          itemId, fresh,
+                                          against: worn)),
+                                ])),
+                          ]),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton(
+                      key: const Key('tower_gear_replace_yes'),
+                      style: FilledButton.styleFrom(
+                          backgroundColor: inkRed,
+                          foregroundColor: inkPaper,
+                          minimumSize: const Size.fromHeight(48)),
+                      onPressed: onReplace,
+                      child: Text(tr(ref,
+                          empty ? 'tower_gear_equip' : 'tower_gear_replace'))),
+                  TextButton(
+                      key: const Key('tower_gear_replace_keep'),
+                      onPressed: onKeep,
+                      child: Text(
+                          tr(ref,
+                              empty ? 'tower_gear_leave' : 'tower_gear_keep'),
+                          style: inkProse(14, inkGold,
+                              height: 1.25, weight: FontWeight.w700))),
+                  if (onChange != null)
                     TextButton(
-                        key: const Key('tower_gear_replace_keep'),
-                        onPressed: onKeep,
-                        child: Text(
-                            tr(ref,
-                                empty ? 'tower_gear_leave' : 'tower_gear_keep'),
-                            style: inkProse(14, inkGold,
+                        key: const Key('tower_gear_replace_change'),
+                        onPressed: onChange,
+                        child: Text(tr(ref, 'tower_change'),
+                            style: inkProse(13, inkGrey,
                                 height: 1.25, weight: FontWeight.w700))),
-                    if (onChange != null)
-                      TextButton(
-                          key: const Key('tower_gear_replace_change'),
-                          onPressed: onChange,
-                          child: Text(tr(ref, 'tower_change'),
-                              style: inkProse(13, inkGrey,
-                                  height: 1.25, weight: FontWeight.w700))),
-                  ]),
-            ),
+                ]),
           ),
         ),
       ),

@@ -4194,7 +4194,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // A clan's stat card that lets you choose between its stats (v2.10.450).
   'tower_stat_card_choice': {
     AppLanguage.en: 'Put +1 in one of these: {stats}.',
-    AppLanguage.fr: 'Mettez +1 dans l’une de celles-ci\u00a0: {stats}.',
+    AppLanguage.fr:
+        'Mettez +1 dans l’une de ces caractéristiques\u00a0: {stats}.',
   },
   'tower_stat_card_text': {
     AppLanguage.en: 'Your {stat} rises by 1.',
@@ -4221,9 +4222,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Équiper {new}\u00a0?',
   },
   'tower_gear_lost_line': {
-    AppLanguage.en: 'The piece you wear is lost: the Tower has no inventory.',
+    AppLanguage.en:
+        'The piece you wear goes to your bag for good: you can\'t put it back on.',
     AppLanguage.fr:
-        'La pièce portée est perdue\u00a0: la Tour n’a pas d’inventaire.',
+        'La pièce portée finit dans votre sac\u00a0: vous ne pourrez plus la porter.',
   },
   // A piece's set, as the gear card and the replace sheet say it: the
   // pieces worn with it, and the bonus reached, or the next one.
@@ -4237,8 +4239,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // What a swap gives up besides the numbers (a worn unique, a set bonus).
   'tower_gear_lost_effect': {
-    AppLanguage.en: 'Lost: {effect}',
-    AppLanguage.fr: 'Perdu\u00a0: {effect}',
+    AppLanguage.en: 'You lose: {effect}',
+    AppLanguage.fr: 'Vous perdez\u00a0: {effect}',
   },
   'tower_gear_worn': {AppLanguage.en: 'Worn', AppLanguage.fr: 'Portée'},
   'tower_gear_new': {AppLanguage.en: 'New', AppLanguage.fr: 'Nouvelle'},
