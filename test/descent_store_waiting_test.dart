@@ -84,11 +84,15 @@ void main() {
           jsonDecode(jsonEncode(chose.toJson())) as Map<String, dynamic>);
       expect(descentStoreWaiting(back), isTrue);
       expect(towerStoreKindOf(back), kind);
+      // No way down while it waits: Leave comes first.
+      final way = descentWaysOf(chose).first;
+      expect(identical(descentStep(chose, way.id, data: data), chose), isTrue);
       // Leave: closed; the way down is next, as before.
       final left = descentLeaveStore(chose);
       expect(descentStoreWaiting(left), isFalse);
       expect(left.store, isNull);
       expect(descentNeedsRoute(left), isTrue);
+      expect(descentStep(left, way.id, data: data).path.last, way.id);
       // Leave does nothing where no store waits.
       expect(identical(descentLeaveStore(left), left), isTrue);
     });
