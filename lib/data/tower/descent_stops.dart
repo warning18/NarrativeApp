@@ -84,6 +84,20 @@ const int descentSeedCoins = 15;
 /// A planted seed's gift comes this many depths below it.
 const int descentSeedDepths = 3;
 
+/// The events' figures (shares of the max health, counts), named so the
+/// stop's effect and outcome lines read them (2.10.451, #1761): the lost
+/// path's way back, the collapse's failed leap and its fall, the bridge's
+/// failed crossing; the fig's, the pool's and the diary's heals; the camp's
+/// potions.
+const double descentLostPathCost = 0.05;
+const double descentCollapseFailCost = 0.10;
+const double descentCollapseFallCost = 0.05;
+const double descentBridgeFailCost = 0.15;
+const double descentFigHeal = 0.30;
+const double descentPoolHeal = 0.30;
+const double descentDiaryHeal = 0.10;
+const int descentCampPotions = 2;
+
 /// A stop node standing in front of [run]: a descent climbing on a stop it
 /// has not played (TowerRun.descentStops has no entry for the depth).
 bool descentStopPending(TowerRun run) {
@@ -218,23 +232,25 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       // too) moves on, so two such nodes never send the hero back and forth.
       return _switchBranch(run, node, data, r);
     case (DescentEvent.lostPath, _):
-      return _moveOn(r.copyWith(health: hurt(0.05)), data);
+      return _moveOn(r.copyWith(health: hurt(descentLostPathCost)), data);
     case (DescentEvent.collapse, 0):
       return passed!
           ? _moveOn(r, data)
-          : _drop(r.copyWith(health: hurt(0.10)), data);
+          : _drop(r.copyWith(health: hurt(descentCollapseFailCost)), data);
     case (DescentEvent.collapse, _):
-      return _drop(r.copyWith(health: hurt(0.05)), data);
+      return _drop(r.copyWith(health: hurt(descentCollapseFallCost)), data);
     case (DescentEvent.inscription, 0):
       return _moveOn(passed! ? train(r) : hex, data);
     case (DescentEvent.figFruit, 0):
       // Fed, or hexed: the fig keeps its counsel (seven in ten feed).
       final fed = _stopRandom(run, node).nextInt(10) < 7;
-      return _moveOn(fed ? r.copyWith(health: heal(0.30)) : hex, data);
+      return _moveOn(
+          fed ? r.copyWith(health: heal(descentFigHeal)) : hex, data);
     case (DescentEvent.figFruit, 1):
       return _moveOn(r.copyWith(potions: bag(r.potions + 1)), data);
     case (DescentEvent.bridge, 0):
-      return _moveOn(passed! ? r : r.copyWith(health: hurt(0.15)), data);
+      return _moveOn(
+          passed! ? r : r.copyWith(health: hurt(descentBridgeFailCost)), data);
     case (DescentEvent.den, 0):
       // Spared: a potion left for the hero on the next depth.
       return _moveOn(r, data);
@@ -248,9 +264,9 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       return _moveOn(r, data);
     case (DescentEvent.camp, _):
       // Their goods, then their owners: the node's fight.
-      return r.copyWith(potions: bag(r.potions + 2));
+      return r.copyWith(potions: bag(r.potions + descentCampPotions));
     case (DescentEvent.pool, 0):
-      return _moveOn(r.copyWith(health: heal(0.30)), data);
+      return _moveOn(r.copyWith(health: heal(descentPoolHeal)), data);
     case (DescentEvent.pool, 1):
       // A Bargain on the landing below.
       return _moveOn(r, data);
@@ -262,7 +278,7 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
     case (DescentEvent.diary, 0):
       // The whole map is in sight already (the user's call): the last page
       // gives a moment's rest instead.
-      return _moveOn(r.copyWith(health: heal(0.10)), data);
+      return _moveOn(r.copyWith(health: heal(descentDiaryHeal)), data);
     case (DescentEvent.diary, _):
       return _moveOn(
           r.copyWith(
