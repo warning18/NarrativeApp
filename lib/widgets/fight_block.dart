@@ -56,6 +56,11 @@ class FightNameWrap extends InheritedWidget {
 /// rank on a line under its name.
 const double _narrowPlate = 135;
 
+/// A plate narrower than this (two foes on a small phone, #1766) keeps its
+/// name whole the same way: never broken inside a word, 9 px at the least, on
+/// two lines, its marks under it. Wider plates keep the name on one line.
+const double _tightPlate = 180;
+
 class FightBlock extends StatelessWidget {
   const FightBlock({
     super.key,
@@ -392,7 +397,10 @@ class FightBlock extends StatelessWidget {
       // Three foes side by side: every plate keeps room for three lines of
       // name and a line of marks, so the three bars sit level.
       final narrow = !halfWidth && room.maxWidth < _narrowPlate;
-      final wrap = halfWidth || narrow;
+      // Two foes on a small phone: a long name with its marks beside it
+      // shrank to a few pixels on one line (#1766).
+      final tight = !halfWidth && !narrow && room.maxWidth < _tightPlate;
+      final wrap = halfWidth || narrow || tight;
       final nameSize = room.maxWidth < 120 ? 10.5 : 12.0;
       return Container(
         key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
@@ -436,8 +444,9 @@ class FightBlock extends StatelessWidget {
                                 // to the longest word (about 9 px at the
                                 // least), then two lines.
                                 child: FitWordsText(name,
-                                    maxLines: narrow ? 2 : 3,
-                                    minScale: narrow ? 9 / nameSize : 0.62,
+                                    maxLines: narrow || tight ? 2 : 3,
+                                    minScale:
+                                        narrow || tight ? 9 / nameSize : 0.62,
                                     textAlign: TextAlign.left,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
