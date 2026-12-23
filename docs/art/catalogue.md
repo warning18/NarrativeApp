@@ -475,3 +475,6 @@ Go from the user via the Manager, cap 15 gens, UX-3's sizes: loot pouch 56x72 ca
 
 ## Gardener, boss-scene set: estimate and front view (23 Dec, 0 gens so far)
 descent_gardener has only an east idle (assets/visuals/descent/gardener_idle_east.png, 4 frames of 48x48) and the plate. The front view is the existing character's south view (art/pixellab-descent/handoff/gardener/gardener_south.png, 48x48, all 8 directions exist): 0 gens. Board docs/art/boards/gardener-front.png (the front view beside the east view, the ronin, the bandit, and on the Gardener plate). Idle strip (8 frames from the south still, cloth, moss, lantern glow) 1 to 2 gens; attack strip 2 to 3. Total estimate 4 to 6, cap 25. Waiting for UX-2's exact file names and sizes and the Manager's OK.
+
+### Pouch A: string and tag by hand (0 gens)
+`art/pixellab-pouch/string_fix.py` takes the first picture (`closed_a_outline.png`), removes the red bauble, and draws option A's cream string from the neck knot over the right shoulder to a small dark red tag (`closed_string.png`, 56×72, 17 colours, Apollo + outline 090A14). Board: `docs/art/boards/pouch-a-closed-string.png`. Cost: 0 gens (total for pouch A: 1 of 15).
