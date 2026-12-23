@@ -38,6 +38,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
+    show towerClanPickOverride;
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
@@ -308,6 +310,15 @@ Map<String, dynamic> _json(TowerRun run) => {
     };
 
 void main() {
+  final rs = double.tryParse(const String.fromEnvironment('RSCALE'));
+  if (rs != null) towerR11ProfessionScaleOverride = {'rogue': rs};
+  if (const String.fromEnvironment('BLANKS') == '1') {
+    towerBlankStartOverride = true;
+  }
+  if (const String.fromEnvironment('CLANPICK') == '1') {
+    towerClanPickOverride = true;
+  }
+
   towerPouchOverride = _pouchSwitch('TOWER_POUCH');
   towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
   towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');

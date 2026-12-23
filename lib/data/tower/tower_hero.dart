@@ -166,6 +166,16 @@ SimCharacter towerFreshHero(String raceId, String professionId,
     dice: data.dice,
     spells: data.spellSpecs,
   )..potions = 0;
+  if (towerBlankStartOverride && !towerKeepPeopleOverride) {
+    // The people's technique: off the start die and not known at the start.
+    final raceSkill = (data.races[raceId] as Map?)?['standardSkillID'];
+    hero.diceSkillAssignments.remove('5');
+    if (raceSkill is String &&
+        raceSkill !=
+            (data.professions[professionId] as Map?)?['standardSkillID']) {
+      hero.unlockedSkillIds.remove(raceSkill);
+    }
+  }
   for (final id in unlockIds) {
     final unlock = towerUnlockOf(id);
     if (unlock == null) continue;

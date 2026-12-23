@@ -176,7 +176,7 @@ bool isAssignableFace(Map<String, dynamic> face) {
 bool isSignatureFace(Map<String, dynamic> face) {
   if (face['type'] != 'Skill') return false;
   final linked = face['linkedSkillID']?.toString() ?? '';
-  return linked.isNotEmpty && linked != 'heavy_attack';
+  return linked.isNotEmpty && linked != 'heavy_attack' && linked != 'tower_blank';
 }
 
 /// Whether [face] is an open Skill face: a Skill face with no skill of its

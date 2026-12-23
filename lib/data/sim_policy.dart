@@ -204,7 +204,12 @@ Map<String, String> simSkillAssignments({
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) &&
+          faces[i]['linkedSkillID'] != 'tower_blank')
+        i,
+    // The Tower's blank faces last: the technique's face keeps its skill.
+    for (var i = 0; i < faces.length; i++)
+      if (faces[i]['linkedSkillID'] == 'tower_blank') i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};
@@ -367,6 +372,7 @@ double simFaceValue(
         final linked = face['linkedSkillID']?.toString() ?? '';
         final id =
             assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        if (id == 'tower_blank') return 0.0;
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
             damage + simSkillScore(skills[id] as Map<String, dynamic>?));

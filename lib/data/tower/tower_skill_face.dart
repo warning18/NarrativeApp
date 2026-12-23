@@ -36,7 +36,8 @@ import '../sim_policy.dart' show simDieValue, simSkillAssignments;
 import 'tower_hero.dart' show TowerData, towerHeroOf;
 import 'tower_run.dart';
 import 'tower_rewards.dart' show TowerReward;
-import 'tower_tables.dart' show TowerRewardKind;
+import 'tower_tables.dart'
+    show TowerRewardKind, towerBlankStartOverride, towerBlankFirstOverride;
 
 /// Whether a new climb plays it: on by default since v2.10.200 (the
 /// user's call of 5 December 2026); Settings can still turn it off.
@@ -286,6 +287,15 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     bool caster = false,
     int maxHealth = 0}) {
   final current = Map<String, String>.of(assigned);
+  // The blank-faces study: a new skill goes to an empty face first.
+  if (towerBlankStartOverride && towerBlankFirstOverride) {
+    for (var i = 0; i < faces.length; i++) {
+      if (faces[i]['faceName'] == 'Empty Face' &&
+          (current['$i'] == null || current['$i']!.isEmpty)) {
+        return i;
+      }
+    }
+  }
   final tiered = {
     ...skills,
     for (final MapEntry(:key, :value) in tiers.entries)

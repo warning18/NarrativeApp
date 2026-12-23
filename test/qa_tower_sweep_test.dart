@@ -143,7 +143,10 @@ import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart'
     show towerHunterKills;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
+    show towerClanPickOverride;
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
     show towerCoinSinkOverride;
 import 'package:narrative_data_app/data/tower/tower_early.dart';
@@ -312,6 +315,61 @@ void main() {
   }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).
+  if (sweepEnv('TOWER_SWEEP_BLANKS', '') == '1') towerBlankStartOverride = true;
+  // TOWER_SWEEP_BLANKSET=S=1,2;A=2,3: the faces blanked on each start die.
+  final blankSet = sweepEnv('TOWER_SWEEP_BLANKSET', '');
+  if (blankSet.isNotEmpty) {
+    for (final part in blankSet.split(';')) {
+      final kv = part.split('=');
+      final id = kv[0] == 'S' ? 'starter_die' : 'apprentice_die';
+      towerBlankFacesOverride[id] = {
+        for (final n in kv[1].split(',')) if (n.isNotEmpty) int.parse(n),
+      };
+    }
+  }
+  if (sweepEnv('TOWER_SWEEP_CLANPICK', '') == '1') towerClanPickOverride = true;
+  if (sweepEnv('TOWER_SWEEP_BLANKFIRST', '') == 'off') {
+    towerBlankFirstOverride = false;
+  }
+  // TOWER_SWEEP_FACECOPY=A1=3: face 1 of the apprentice die copies face 3.
+  final faceCopy = sweepEnv('TOWER_SWEEP_FACECOPY', '');
+  if (faceCopy.isNotEmpty) {
+    for (final part in faceCopy.split(';')) {
+      final id = part[0] == 'S' ? 'starter_die' : 'apprentice_die';
+      final kv = part.substring(1).split('=');
+      (towerFaceCopyOverride[id] ??= {})[int.parse(kv[0])] = int.parse(kv[1]);
+    }
+  }
+  // TOWER_SWEEP_EARLY=ranger:0.8,warrior:0.9: foes of floors 1-5 scaled.
+  final earlyEnv = sweepEnv('TOWER_SWEEP_EARLY', '');
+  if (earlyEnv.isNotEmpty) {
+    for (final part in earlyEnv.split(',')) {
+      final kv = part.split(':');
+      towerEarlyScaleOverride[kv[0]] = double.parse(kv[1]);
+    }
+  }
+  // TOWER_SWEEP_LATE=mage:1.06: foes past floor 5 scaled (LATENONE=1: only
+  // on climbs with no unlocks).
+  final lateEnv = sweepEnv('TOWER_SWEEP_LATE', '');
+  if (lateEnv.isNotEmpty) {
+    for (final part in lateEnv.split(',')) {
+      final kv = part.split(':');
+      towerLateScaleOverride[kv[0]] = double.parse(kv[1]);
+    }
+  }
+  if (sweepEnv('TOWER_SWEEP_LATENONE', '') == '1') towerLateNoneOnly = true;
+  if (sweepEnv('TOWER_SWEEP_PEOPLE', '') == 'keep') {
+    towerKeepPeopleOverride = true;
+  }
+  final rScale2 = double.tryParse(sweepEnv('TOWER_SWEEP_RSCALE', ''));
+  if (rScale2 != null) towerR11ProfessionScaleOverride = {'rogue': rScale2};
+  final mScale = double.tryParse(sweepEnv('TOWER_SWEEP_MSCALE', ''));
+  if (mScale != null) {
+    towerR11ProfessionScaleOverride = {
+      ...?towerR11ProfessionScaleOverride,
+      'mage': mScale,
+    };
+  }
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
     towerBotDescentOverride = true;
   }

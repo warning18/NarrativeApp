@@ -740,6 +740,9 @@ List<String>? towerStatChoicesOf(TowerRun run, TowerData data, int index) {
 /// what it was); the stat-pick card raises [stat] (one of
 /// towerStatPickStats; none given, the hero's damage stat; another,
 /// refused: [run] as it is), saved as TowerReward(statPick, id: stat).
+/// Sim only: a clan's stat card honours the chosen stat.
+bool towerClanPickOverride = false;
+
 TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     {SimCharacter? hero, String? stat}) {
   final built = hero ?? towerHeroOf(run, data);
