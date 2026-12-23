@@ -1075,3 +1075,38 @@ Next in line:
 - rare merchants;
 - mastery rank;
 - starting sworn.
+
+## Rarity study (23 December 2026)
+
+**Question.** Is a rarer skill worth picking over a common one in the Tower?
+A forced pick on floors 1–10 gave the commonest skill a lead: 18.0 vs 15.8
+(Heat 0), 6.6 vs 5.9 (Heat 3).
+
+**The face limit is not the cause.** In the Tower a skill sits on one face
+only, both when the player places it and when the bot does
+(`towerApplySkillPlacements`, `simSkillAssignments`). So the rarity limit
+(common 3 … epic 1, `dice_faces.dart`) never binds there. Every limit at 1
+gives the same climbs as today.
+
+**Rank-ups are not the cause.** Both picks take the same number of rank-ups
+per climb (1.91 vs 1.95).
+
+**Two skills are the cause.** The commonest pick takes Radiant Judgment
+(common, Light, Stun 1 on every use) and Celestial Ward (uncommon, Light,
+hit + heal 4) more often. Without the runs that took them, the gap is gone.
+The clean gain, on the same seeds with each skill's extra removed (greedy
+bot, every unlock, 1,000 seeds per class), in points of win rate at
+Heat 0 / Heat 3:
+
+| Calling | No Stun | Heal 2 | Both |
+|---|---|---|---|
+| mage | 2.2 / 0.3 | 1.8 / 0.3 | 4.0 / 1.0 |
+| ranger | 2.0 / 0.9 | 3.1 / 1.2 | 5.6 / 2.2 |
+| cleric | 0.9 / 0.7 | 1.5 / 0.9 | 3.1 / 1.5 |
+| rogue | 1.1 / −0.5 | 0.6 / 0.2 | 1.5 / −0.3 |
+| warrior | 0.6 / 0.2 | 0.5 / 0.4 | 1.1 / 0.8 |
+
+**Decision.** No trim, and no change to the rarity rules. Each skill alone
+is worth 3 points or less, and neither is the best pick for every class.
+Raising the epic and legendary numbers (×2.0 / ×1.75) only made the game
+easier (+3 to +8 points for every class) without closing the gap.
