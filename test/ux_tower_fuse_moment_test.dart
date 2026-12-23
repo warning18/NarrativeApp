@@ -115,4 +115,94 @@ void main() {
     expect(find.byKey(const Key('tower_fuse_result')), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  // A tap a breath before the timer fires starts the fade-out; the timer then
+  // finds the dialog still mounted and must not close the floor under it.
+  testWidgets('a tap just before the timer leaves the floor screen',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    final run = towerStart(
+            seed: 5,
+            raceId: 'human',
+            professionId: 'warrior',
+            rules: 7,
+            data: data)
+        .copyWith(
+            floor: 17,
+            status: TowerStatus.choosing,
+            table: TowerTableKind.levelUp);
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'fr',
+      'tower_run_v1': jsonEncode(run.toJson()),
+      'tutorial_enabled': false,
+    });
+    usePhone(tester, const Size(360, 740));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(AppLanguage.fr);
+    final recipe = (data.merges.keys.toList()..sort()).first;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(
+            container.read(appPaletteProvider).schemeFor(Brightness.light)),
+        // The floor is a second route over a first one, as in the game: a
+        // wrong pop would leave the first alone.
+        home: Builder(
+          builder: (rootContext) => Scaffold(
+            body: TextButton(
+              key: const Key('open_floor'),
+              onPressed: () => Navigator.of(rootContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Stack(
+                    children: [
+                      const TowerFloorScreen(),
+                      Consumer(
+                        builder: (context, ref, _) => Positioned(
+                          left: 0,
+                          top: 0,
+                          child: SizedBox(
+                            width: 4,
+                            height: 4,
+                            child: GestureDetector(
+                                key: const Key('go'),
+                                onTap: () => towerShowFuseMoment(
+                                    context, ref, run, data, recipe)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.byKey(const Key('open_floor')));
+    await settleRounds(tester, rounds: 30, realMs: 20);
+    expect(find.byType(TowerFloorScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('go')));
+    await tester.pump();
+    // The animation (1.6 s) and the held breath (1.2 s) end at about 2.8 s:
+    // tap at 2.75 s.
+    for (var i = 0; i < 55; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byKey(const Key('tower_fuse_ribbon')), findsOneWidget);
+    await tester.tapAt(const Offset(180, 600));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('tower_fuse_ribbon')), findsNothing);
+    expect(find.byType(TowerFloorScreen), findsOneWidget,
+        reason: 'the timer did not close the floor screen too');
+    expect(tester.takeException(), isNull);
+  });
 }

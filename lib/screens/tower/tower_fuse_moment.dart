@@ -71,8 +71,18 @@ class _FuseMomentState extends State<_FuseMoment>
     if (!widget.reduced) {
       _c.forward().then((_) async {
         await Future<void>.delayed(Motion.slow * 3);
-        if (mounted) Navigator.of(context).maybePop();
+        _close();
       });
+    }
+  }
+
+  /// Closes the moment, only while its own route is the current one: a tap a
+  /// breath before the timer starts the fade-out, and the timer must not then
+  /// pop the floor screen under it.
+  void _close() {
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -92,7 +102,7 @@ class _FuseMomentState extends State<_FuseMoment>
     const small = 140.0;
     const big = 216.0;
     return GestureDetector(
-      onTap: () => Navigator.of(context).maybePop(),
+      onTap: _close,
       child: Material(
         type: MaterialType.transparency,
         child: Center(

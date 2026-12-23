@@ -10,8 +10,11 @@ isn't reconstructable from git history alone.
 
 ## [2.10.444+1526]
 
-- **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). When a die's big hit lands, the word of the face (Strike, Guard...) and its number burst on the foe it hit, and the Fureur or Core bar flares. When a card's fuse is paid, a moment shows it done. When a boss falls, it crumbles and a red or gold ribbon reads "Boss beaten". The story's fights are unchanged.
-  - `PayoffFlare`, `FoeCrumble`, `BossRibbon` (`lib/widgets/`), `tower_fuse_moment.dart`; the Tower gate in `_markPayoff` (`fight_dice_rules.dart`) and `_finishFight` (`fight_rewards.dart`) keeps the story's number as it was. Guards: `ux_payoff_flare`, `ux_boss_moment`, `ux_tower_fuse_moment`, `ux_story_payoff_unchanged`, `ux_story_boss_unchanged`.
+- **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). The story's fights are unchanged.
+  - **A class bar pays off.** When a bar's big hit lands (the Carver's heavy blow, the Inker's Edge strike, the Tracker's called shot), the bar's word (HEAVY, EDGE or AIM; LOURD, FIL or VISÉE) and the damage burst on the foe it hit, and the bar flares. The Drawer and the Kindler have no such big hit, so they show none.
+  - **Two skills merge into one.** Their two cards slide together, a ring pulses, and the new skill's card stands under a FUSION ribbon. A tap closes it, and it closes by itself after a breath.
+  - **A boss falls.** It crumbles and a ribbon reads BOSS DEFEATED (BOSS VAINCU).
+  - `PayoffFlare`, `FoeCrumble`, `BossRibbon` (`lib/widgets/`), `tower_fuse_moment.dart`; the Tower gate in `_markPayoff` (`fight_dice_rules.dart`) and `_finishFight` (`fight_rewards.dart`) keeps the story's number as it was. Guards: `ux_payoff_flare`, `ux_boss_moment`, `ux_tower_fuse_moment` (a tap just before the timer leaves the floor screen), `ux_story_payoff_unchanged`, `ux_story_boss_unchanged`.
 
 ## [2.10.443+1525]
 
