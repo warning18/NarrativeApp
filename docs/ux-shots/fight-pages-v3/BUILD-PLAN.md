@@ -1,0 +1,23 @@
+# Build plan: the Tower fight as P3b (no code until the user says yes)
+Survey of today's code (all `part of` fight_screen.dart as extensions; the Tower look is gated by `TowerPanelStyle.of(context)` (45 uses) and `widget.modifiers.tower`, so story fights keep their own path untouched).
+## Story fights stay exactly as they are
+Every change sits behind the existing Tower gate (`TowerPanelStyle` / `modifiers.tower`); the story branches of `_buildBattle`, `_buildDiceBoard`, `_buildPartySlot`, `_buildEnemySlot` are not edited. The new Tower pieces are new widgets in new files; the shared methods only get a Tower early-return. A guard test pins a story fight's key set.
+## What is replaced / kept
+- REPLACED (Tower only): `_buildTowerPanels` (fight_tower_panels.dart, about 600 lines), the Tower branches of `_buildPartySlot`, `_buildEnemySlot`, `_buildKeptRow`, `_buildDiceBoard`; the layout part of `FightFigures`.
+- KEPT: the odds tags (`tower_odds_*`, `tower_eye_*`), the hero sheet (`tower_hero_sheet_*`), the boss scene (`BossFrame`, boss anim), the HP bar and intent box, the status tiles (fight_block), the class meters (mana, Fureur, pool), `FightPlateOverride`, foe dice trays, aim brackets painter, Vica overlay.
+- NEW: `TowerFightPlate` (name 2 lines then "…", health + number, shield, blow, loss box, one row of 4 tiles then "+n"), `TowerFightScene` (foes panel, gutter, party panel, lone/boss fill), `TowerDiceSheet` (die row, kept inline, hint rule, class block).
+## Three PRs, each shippable
+1. **Header (small PR).** One-row header under about 620 px (`_shortPhone`): arrow, one-line title, the five icon buttons, flag; "Étage 13" alone on one line there (the strip text is cut today before the number); the trophy goes into the menu. Touches fight_screen.dart AppBar, `_buildTopStrip`, and `_buildTitle` which is **Core's** fight_ground.dart (a few lines: one short-form string): asked through the Manager.
+2. **The scene (largest).** Plates over heads, split panels with the slanted gutter, lone foe and boss filling the panel, the party plates on the busts, the wind-up warning on the gutter, big damage/heal numbers on the figure hit, the aim line routed through the left margin. Needs: Art's south views (see below).
+3. **The sheet.** Die row (176 px, light on a calm ground), kept dice inline, hint on its own line (dropped once a die is held), class bar in one block (Fureur 4 chips on one line, Feu as a segmented gauge), foes' turn: one die per foe under its name, only in the sheet; spells and items in the same sheet.
+Order 1, 2, 3; 2 is visible alone (sheet unchanged), 3 follows. Versions from the Manager.
+## Tests
+- Keep every key name (`tower_odds_*`, `tower_eye_*`, `tower_kept_strip`, `tower_kept_hint`, `tower_hero_sheet_*`, the 64 `fight_*` keys) so the 117 test files that read the layout mostly keep working; `qa_tower_keys_test` needs any new `tower_*` key named by a test the same day.
+- Most affected (finders to adapt): ux_tower_prefight_chips, fight_entrance, companion_party, fight_tips, ux_fight_figures, fight_board, fight_lab_companion, fight_ground (title), tower_climb, tower_fast_rounds; also ux_tower_targeting, ux_fight_turn, qa_fight_320, qa_fight_buttons_320_fr, qa_tower_fight_read(_real_dice), qa_tower_fight_weather, qa_tower_ink_360/412, qa_dice_thrown. Expect 40 to 60 files, mostly finders.
+- New: one layout test per size (320, 360, 412 px, and 360x640) on the heavy states (3 foes with 4 afflictions each, long names, boss, lone foe): no overflow, nothing cut, the hint never over the dice's owners; a story-fight guard.
+## From Core (via the Manager)
+I found no missing data model; all of the mock-up's values exist (health, armour, blow preview, statuses with turns/stacks, element marks, wind-up intent, hidden intent state, thrown foe dice, boss phase). To verify before building and ask Core only if absent: (a) a one-line "blow" summary per foe (kind and amount) and the incoming total per hero from `_roundPlan`; (b) the "loss" number of a held die on a foe's bar (today the Tower reads it on the hero's bar); (c) a boss phase label. Plus the short header string above.
+## From Art (via the Manager)
+South (front) views exist for 11 of the 18 ordinary Tower foes and the 20 bosses; the 7 others, the Descent foes (13 in art/handoff/descent-foes) and the companions/clan fighters' north busts are needed. Until then a fallback: the existing side sprite, turned to face the party, in the same panel.
+## Size
+About 1,900 to 2,900 lines of lib (scene 1,000, sheet 400, header 150, plates and figures 300, glue) and 400 to 800 lines of tests. Risks: the shared `_buildBattle` Column (one 150-line edit), keeping 320 px phones clean, and the 120 tests that pump `FightScreen`.
