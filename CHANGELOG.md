@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.435+1517]
+
+- **The Tower's door: "Continue the climb" is never under the Green Descent's card** (UX; #1758, Critical). Once the Descent was open, its card covered the button, so a climb left with Back or by closing the app couldn't be resumed. Where the snow below the door is too short, the button and its floor line now rise just above the card. Checked from 320x640 to 430x932, EN and FR, text 1.0 and 1.3, a climb and a descent under way. QA's guard `qa_tower_door_resume_test`.
+- **"Go down again, same hero" after a descent starts a new descent** (UX; #1759), no longer a climb of the Tower. During a descent the door's button reads "Continue the descent" (Narrative's words). New guard `ux_tower_descent_again_test`.
+
+## [2.10.434+1516]
+
+- **A boon bought in the Market deals its three cards** (#1741). Buying the trader's boon (a skill, a die or a spell, your pick of three) showed nothing, and leaving then took the first card silently. Now the shop closes and the three cards come to the table in the Market's room (and on the floor's own stall), in the live card look, titled "Your boon" / « Votre faveur » with "Choose one of three" / « Choisissez-en une sur trois ». There is no way out but a card: no refuse button, no Reroll or Banish, and Back says to choose. A second boon deals its own three. The fan is centred and clear of the screen's edge at 360. Look only; no rule, number or id changes (what leaving takes stays Core's rule).
+
 ## [2.10.433+1515]
 
 - **The Perks open for a new player** (Core; #1740, QA's play of 2.10.411). The Perks asked for five unlocks the shop no longer sells (the clans and callings, open to everyone since v2.10.201 and v2.10.236), so a new player could never open them. They now open once every unlock on sale is bought (about seven climbs, 110 marks); a save that had already opened them keeps them. The Ash Marks screen hides a heading with nothing left on sale, and the clan ranks show every clan when the clans are open.
