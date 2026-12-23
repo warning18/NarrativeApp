@@ -1601,26 +1601,70 @@ const Map<String, List<Map<String, Object>>> towerDieFaces = {
 };
 
 /// [dice] (dice.json's records) as the Tower rolls them: the dice of
-/// [towerDieFaces] with their Tower faces, the others as they are. [dice]
-/// itself is left as it is.
+/// [towerDieFaces] with their Tower faces, the others as they are, and every
+/// Steady face plain and worth [towerSteadyFaceBonus] more ([towerPlainSteadyFace],
+/// v2.10.442). [dice] itself is left as it is.
 Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
-  if (!towerDieFaces.keys.any(dice.containsKey)) return dice;
-  return {
-    for (final MapEntry(:key, :value) in dice.entries)
-      key: switch ((towerDieFaces[key], value)) {
-        (final List<Map<String, Object>> faces, final Map die) => {
-            ...die.cast<String, dynamic>(),
-            'faces': [
-              for (final face in faces)
-                {
-                  ...?towerFaceNamed(die, face['from']),
-                  for (final MapEntry(:key, :value) in face.entries)
-                    if (key != 'from') key: value,
+  final faced = !towerDieFaces.keys.any(dice.containsKey)
+      ? dice
+      : {
+          for (final MapEntry(:key, :value) in dice.entries)
+            key: switch ((towerDieFaces[key], value)) {
+              (final List<Map<String, Object>> faces, final Map die) => {
+                  ...die.cast<String, dynamic>(),
+                  'faces': [
+                    for (final face in faces)
+                      {
+                        ...?towerFaceNamed(die, face['from']),
+                        for (final MapEntry(:key, :value) in face.entries)
+                          if (key != 'from') key: value,
+                      },
+                  ],
                 },
-            ],
-          },
-        _ => value,
-      },
+              _ => value,
+            },
+        };
+  if (!faced.values.any(_holdsSteady)) return faced;
+  return {
+    for (final MapEntry(:key, :value) in faced.entries)
+      key: value is Map && _holdsSteady(value)
+          ? {
+              ...value.cast<String, dynamic>(),
+              'faces': [
+                for (final face in (value['faces'] as List?) ?? const [])
+                  face is Map ? towerPlainSteadyFace(face) : face,
+              ],
+            }
+          : value,
+  };
+}
+
+/// What a Steady face was worth more (face_keywords.dart's steadyBonus),
+/// kept by the Tower's plain faces (towerPlainSteadyFace).
+const int towerSteadyFaceBonus = 1;
+
+bool _holdsSteady(Object? die) =>
+    die is Map &&
+    ((die['faces'] as List?) ?? const []).any((f) => f is Map && _isSteady(f));
+
+bool _isSteady(Map face) =>
+    ((face['keywords'] as List?) ?? const []).contains('steady');
+
+/// A Tower die's [face] (v2.10.442, QA's play of 2.10.411): a Steady face
+/// locks itself as it lands and ends a lone die's rerolls (the clans' dice,
+/// the iron, bulwark, headsman and chorus dice), so in the Tower it is a plain
+/// face worth [towerSteadyFaceBonus] more, which a player may still roll away. The
+/// story's Steady is unchanged. Any other face as it is.
+Map<String, dynamic> towerPlainSteadyFace(Map face) {
+  final out = face.cast<String, dynamic>();
+  if (!_isSteady(face)) return out;
+  return {
+    ...out,
+    'keywords': [
+      for (final k in (face['keywords'] as List?) ?? const [])
+        if (k != 'steady') k,
+    ],
+    'value': ((face['value'] as num?)?.toInt() ?? 0) + towerSteadyFaceBonus,
   };
 }
 
