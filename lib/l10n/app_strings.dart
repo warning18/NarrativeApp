@@ -15036,9 +15036,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // meter, the Kindler's fire (fed by every kindling face and spell).
   'watchfire_tip_tower': {
     AppLanguage.en:
-        'Each face that heals or gives mana, and each spell you cast, feeds a fire that takes blows first; what is left at the round\u2019s end burns the enemy ×2.',
+        'Each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
     AppLanguage.fr:
-        'Chaque face qui soigne ou donne du mana, et chaque sort lancé, nourrit un feu qui encaisse les coups d\u2019abord\u00a0; ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+        'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
   'fury_tip_tower': {
     AppLanguage.en:
