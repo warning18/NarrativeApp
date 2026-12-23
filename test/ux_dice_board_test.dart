@@ -47,10 +47,10 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await tester.pumpWidget(RepaintBoundary(
       key: key,
       child: ProviderScope(overrides: [
-        // A fixed fight random: the roll is the same every run. A Guard
-        // landing locks as it lands (the warrior's Steady Tower Face) and
-        // goes straight to the kept strip, with no die tile to tap; the
-        // seed is one whose first roll is a tile (Core's finding, 18 Dec).
+        // A fixed fight random: the roll is the same every run. Until
+        // v2.10.438 a Guard landing locked as it landed (the warrior's
+        // Steady Tower Face), with no die tile to tap; the seed is one whose
+        // first roll is a tile (Core's finding, 18 Dec).
         fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
       ], child: const MyApp())));
   Future<void> settle([int n = 8]) =>

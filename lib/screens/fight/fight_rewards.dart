@@ -27,7 +27,18 @@ extension _FightRewards on _FightScreenState {
     _update(() {
       _over = true;
       _won = won;
+      if (won && widget.modifiers.tower) {
+        _felledBosses.addAll([
+          for (final e in _enemies)
+            if (isBossEnemy(e.enemyId, e.data)) e.key,
+        ]);
+      }
     });
+    // The foes as the fight ended (the "so close" line, fight_recap.dart).
+    _events.fightEnded(FightEndedEvent(
+        won: won,
+        foeHealth: [for (final e in _enemies) max(0, e.currentHealth)],
+        foeMaxHealth: [for (final e in _enemies) e.maxHealth]));
     try {
       await _settleFight(won: won);
       widget.onFinished?.call(won);

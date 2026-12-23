@@ -40,8 +40,11 @@ void main() {
       ];
       final faces = bastionFaces(die, const {}, BastionSkill.values.toSet());
       expect(faces[0], die[0]);
-      expect(faces[1]['keywords'], ['steady']);
-      expect(faces[1]['value'], 1);
+      // The Tower Face is worth 1 more, and doesn't keep itself (v2.10.439):
+      // no Steady, which locks a face as it lands (story's rule, proven by
+      // steady_keeps_itself_test).
+      expect(faces[1]['keywords'], isNull);
+      expect(faces[1]['value'], 2);
       expect(faces[2]['linkedSkillID'], bastionSlamSkillId);
       expect(die[2]['linkedSkillID'], 'heavy_attack', reason: 'not changed');
       expect(bastionFaces(die, const {}, const {}), die);

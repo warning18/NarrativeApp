@@ -42,6 +42,8 @@ class VfxBurst {
     this.delay = Duration.zero,
     this.text,
     this.textKind = VfxTextKind.info,
+    this.textColor,
+    this.landed = false,
     this.big = false,
     this.power = 1.0,
     this.hit = true,
@@ -67,6 +69,12 @@ class VfxBurst {
   final Duration delay;
   final String? text;
   final VfxTextKind textKind;
+
+  /// A colour of its own for the number (a class bar's payoff: the bar's
+  /// colour), and whether it lands where it is instead of rising off the
+  /// card.
+  final Color? textColor;
+  final bool landed;
   final bool big;
 
   /// How strongly it plays (see [vfxPowerFor]): its size, and through its
@@ -247,6 +255,8 @@ class CombatVfxController extends ChangeNotifier {
     int delayMs = 0,
     String? text,
     VfxTextKind textKind = VfxTextKind.info,
+    Color? textColor,
+    bool landed = false,
     bool big = false,
     double? power,
     bool? hit,
@@ -271,6 +281,8 @@ class CombatVfxController extends ChangeNotifier {
       delay: Duration(milliseconds: max(0, delayMs)),
       text: text,
       textKind: textKind,
+      textColor: textColor,
+      landed: landed,
       big: big,
       power: power ?? (big ? 1.35 : 1.0),
       hit: hit ?? _isBlow(style, textKind),
@@ -680,7 +692,7 @@ class _VfxPainter extends CustomPainter {
                     Colors.white.withValues(alpha: 0.35 * (1 - since / 150)));
         }
       }
-      if (!reducedMotion && t <= 1) {
+      if (!reducedMotion && t <= 1 && !burst.landed) {
         _Fx(canvas, size, burst, target, source, t.clamp(0.0, 1.0), frame)
             .paint();
       }
@@ -692,7 +704,7 @@ class _VfxPainter extends CustomPainter {
   }
 
   void _paintText(Canvas canvas, VfxBurst burst, Rect target, double t) {
-    final color = Color(_textColor(burst.textKind));
+    final color = burst.textColor ?? Color(_textColor(burst.textKind));
     final opacity = t < 0.7 ? 1.0 : max(0.0, 1 - (t - 0.7) / 0.3);
     final painter = TextPainter(
       text: TextSpan(
@@ -731,7 +743,7 @@ class _VfxPainter extends CustomPainter {
 Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
     {bool reducedMotion = false}) {
   final jitter = burst.particles.first.dx * 14;
-  final rise = reducedMotion ? 0.0 : 34 * _easeOut(t);
+  final rise = reducedMotion || burst.landed ? 0.0 : 34 * _easeOut(t);
   return Offset(
     target.center.dx - text.width / 2 + jitter,
     target.top +
@@ -771,6 +783,7 @@ int vfxTextSlotFor(VfxBurst burst, Iterable<VfxBurst> others) {
 /// never below 22.
 double _textSize(VfxBurst burst) {
   final size = vfxTextSize(burst.tier);
+  if (burst.landed) return max(size, 30);
   return burst.big || burst.textKind == VfxTextKind.crit ? max(size, 22) : size;
 }
 

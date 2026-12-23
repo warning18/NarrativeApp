@@ -174,3 +174,23 @@ String elementLabel(String element, AppLanguage language) {
   final label = trFor(language, key);
   return label == key ? element : label;
 }
+
+/// Whether a foe's wind-up shows on its tile (v2.10.441, QA's play of
+/// 2.10.411: a wind-up always seen the round before it lands): its next
+/// move is a wind-up ([pendingIntent] [EnemyIntent.charge]), or it holds
+/// one ([holdsCharge]) or is about to release it ([releasing]). In the
+/// Tower ([tower]) it shows whatever the party's read, a Dark ground
+/// included; an Ambush's opening round ([ambushOpening]) stays blind.
+/// Outside the Tower, false: the story reads wind-ups by Perception.
+bool foeWindupShown({
+  required bool tower,
+  required bool alive,
+  required bool ambushOpening,
+  required bool holdsCharge,
+  required bool releasing,
+  required EnemyIntent? pendingIntent,
+}) =>
+    tower &&
+    alive &&
+    !ambushOpening &&
+    (holdsCharge || releasing || pendingIntent == EnemyIntent.charge);

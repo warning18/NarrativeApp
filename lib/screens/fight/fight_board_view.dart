@@ -515,6 +515,13 @@ extension _FightBoardView on _FightScreenState {
     // shows the plain name (the title with its affixes is in the "i" sheet)
     // and the role as an icon, so name, bar and chips each fit one row.
     final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
+    // A big hit on its way, shown in the Tower whatever the party reads
+    // (2.10.441): it winds up this round, or holds the blow for this turn.
+    final windUp = !(_foesWindingUp[enemy.key] ?? false)
+        ? FoeWindUp.none
+        : enemy.chargedBlow != null || (enemy.pendingMove?.release ?? false)
+            ? FoeWindUp.now
+            : FoeWindUp.next;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
@@ -650,9 +657,12 @@ extension _FightBoardView on _FightScreenState {
                       view: dieView,
                       acting: _foeActing == enemy.key,
                       done: _foeActed.contains(enemy.key),
+                      windUp: windUp,
+                      compact: threeFoes,
                       onTap: () => showFoeDieDetail(context, ref,
                           view: dieView,
                           foeName: enemy.displayName,
+                          windUp: windUp,
                           targetName: (id) => _memberById(id)?.displayName),
                     ),
                   ),
@@ -661,10 +671,34 @@ extension _FightBoardView on _FightScreenState {
         ),
       ),
     );
-    return _withDamagePopup(
+    final popup = _withDamagePopup(
       card,
-      show: _lastDamagedEnemyKey == enemy.key && _lastEnemyDamageTaken > 0,
+      show: _lastDamagedEnemyKey == enemy.key &&
+          _lastEnemyDamageTaken > 0 &&
+          _payoffWord == null,
       amount: _lastEnemyDamageTaken,
+    );
+    // A beaten boss leaves one small ribbon at its plate (the Tower).
+    if (!_felledBosses.contains(enemy.key) ||
+        !TowerPanelStyle.of(context) ||
+        _bossSceneOn) {
+      return popup;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        popup,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: BossRibbon(
+                  word: tr(ref, 'boss_beaten'),
+                  still: _fastRunning,
+                  delay: Motion.slow * 2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -918,7 +952,7 @@ extension _FightBoardView on _FightScreenState {
                                     ? _faceTipBox()
                                     : null) ??
                                 Text(
-                                  hintText,
+                                  _towerHintInStrip(acting) ? '' : hintText,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -944,7 +978,11 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          KeyedSubtree(key: _faceStripKey, child: _buildTowerKeptStrip(acting)),
+          KeyedSubtree(
+              key: _faceStripKey,
+              // A short board: the hint is said in the strip, under the die.
+              child: _buildTowerKeptStrip(acting,
+                  hint: _towerHintInStrip(acting) ? hintText : null)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
