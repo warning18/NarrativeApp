@@ -918,7 +918,7 @@ extension _FightBoardView on _FightScreenState {
                                     ? _faceTipBox()
                                     : null) ??
                                 Text(
-                                  hintText,
+                                  _towerHintInStrip(acting) ? '' : hintText,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -944,7 +944,11 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          KeyedSubtree(key: _faceStripKey, child: _buildTowerKeptStrip(acting)),
+          KeyedSubtree(
+              key: _faceStripKey,
+              // A short board: the hint is said in the strip, under the die.
+              child: _buildTowerKeptStrip(acting,
+                  hint: _towerHintInStrip(acting) ? hintText : null)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
