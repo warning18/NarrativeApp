@@ -417,3 +417,6 @@ Step one of the clan fighter who joins the hero for 2-3 floors (user GO via the 
 
 ## Foes facing the player: count and first batch (23 Dec, 0 gens)
 Tower ordinary pool counted from towerPoolOf (18 ids) and the Descent (13 foes + Gardener); 11 of the Tower's 18 already have an unused south view in the 8-direction exports (the live west figures were cut from the same characters). Board of six from the first floors beside the warrior seen from behind (existing exports, nothing generated): `docs/art/boards/foes-south-first-batch.png` (west figure and south figure side by side, and on Tower plate h1 at x2).
+
+## Venomous Ambush painted effect, trial (23 Dec)
+One painted strip for the merged skill: code composite of Backstab (fx_pierce) and Poison Blade (fx_poison) as the init, pixflux 96x96 still (seed 71, strength 140, Apollo forced, 1 gen), animate_image 8 frames at 96x96 twice (seeds 5 and 6, 2 gens each; the second kept). Cost 5 of 6. `art/proposals/venom-slash/fx_venom_slash.png` (864x96, 9 frames), BRIEF.md, boards `venom-slash-strip.png`, `venom-slash-vs-today.gif`. Scripts `art/pixellab-venom/`. Not wired.
