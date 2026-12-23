@@ -1,0 +1,36 @@
+{
+  "group_id": "fb578553-561f-430e-9e4b-d12bfde35384",
+  "states": [
+    {
+      "character": {
+        "id": "34d5bc84-ee3b-4cee-a8fa-87fa730a17e8",
+        "name": "Idle",
+        "prompt": "an unmade knight, an empty suit of dark steel plate armour cracked with glowing violet light, a closed black visor with no face, a long sword gripped in one hand, a torn dark red cape, broad and menacing and not cute, chibi proportions with a big helmet head, thick clean outline, few flat tones, sober small details",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T15:44:18.164568+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T15:47:12.129283"
+}
