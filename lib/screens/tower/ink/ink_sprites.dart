@@ -108,8 +108,9 @@ Uint8List inkRecolour(Uint8List rgba, int w, int h,
 /// always inked as today.
 enum DescentInk { tower, own, green }
 
-/// The Descent's choice ([DescentInk]).
-DescentInk descentInk = DescentInk.tower;
+/// The Descent's choice ([DescentInk]): their own colours, the user's pick
+/// of 23 December 2026.
+DescentInk descentInk = DescentInk.own;
 
 /// The moss green of the Descent's ink (the green option).
 const int _descentGreen = 0x3F7A34;
