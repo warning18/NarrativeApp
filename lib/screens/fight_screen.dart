@@ -1362,7 +1362,23 @@ class _FightScreenState extends ConsumerState<FightScreen>
               ? Row(children: [
                   Expanded(flex: 5, child: _buildCompactTitle()),
                   const SizedBox(width: 6),
-                  Expanded(flex: 6, child: _buildTopStrip()),
+                  // A row longer than the room scrolls; its right edge fades
+                  // to say so.
+                  Expanded(
+                    flex: 6,
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (r) => const LinearGradient(
+                        colors: [
+                          Colors.white,
+                          Colors.white,
+                          Colors.transparent
+                        ],
+                        stops: [0, 0.9, 1],
+                      ).createShader(r),
+                      child: _buildTopStrip(),
+                    ),
+                  ),
                 ])
               : _buildTitle(),
           actions: [

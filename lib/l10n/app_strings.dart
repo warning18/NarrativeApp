@@ -1495,6 +1495,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La Tour de Cendre · étage {n}',
   },
   // The one-row header's second line on a short phone: the number alone.
+  // The one-row header's first line when a pack stands: the count.
+  'fight_foes_count': {
+    AppLanguage.en: '{n} foes',
+    AppLanguage.fr: '{n} adversaires',
+  },
   'tower_fight_floor_only': {
     AppLanguage.en: 'Floor {n}',
     AppLanguage.fr: 'Étage {n}',
