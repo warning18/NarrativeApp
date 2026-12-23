@@ -1,0 +1,5 @@
+# Colossus fight plates (Art -> UX-2)
+Two portrait plates, 180x320 native, shown at x2 (360x640), made with the user's request of 23 Dec: the giant seen from low, tiny hero (existing back view, ~48 px) and the die in the lowest quarter. No text, no hero. Art does not touch lib/ or ids.
+- `colossus_tower.png` / `_x2.png`: Tower floor 30, Void Sovereign (black and violet plate, gold trim, spiked crown, two violet eyes), huge fist planted at the bottom, ash and dust below, void sky. Note: the fist and ash occupy the lower-left of the bottom quarter, so the hero stands right of centre or UX darkens that corner.
+- `colossus_descent.png` / `_x2.png`: Descent Titan (grey-green stone, moss, gold light in the cracks, crown of roots), open hand reaching toward us, mist and tiny ruins below; the bottom ~20% is flat dark and calm.
+Whole picture, not layered (giant not yet apart from the background). 1 gen each (create_image_pixen, seed 1; prompts in art/pixellab-colossus/gen.py). Not palette-snapped to Apollo (own palette per picture).
