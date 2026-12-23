@@ -5,7 +5,7 @@ from PIL import Image
 b=io.BytesIO()
 src=Image.open('art/pixellab-descent/gardener-pass/gardener_south_calm.png').convert('RGBA')
 pad=Image.new('RGBA',(64,64),(0,0,0,0));pad.alpha_composite(src,(8,8));pad.save(b,'PNG')
-act="only the wooden staff in his right hand moves: it is lifted up and back, then swung down hard in front of the body, then held low; the hooded head, the white beard, the cloak, the left hand holding the lantern and the lantern light never move or change, the body stays the same size, feet planted, no glow, no flash, no effect"
+act="the old gardener leans forward and lifts his wooden staff straight up with one hand, then slams the staff down into the ground in front of his feet, then lifts it back; the hooded head, white beard and the lantern in the other hand stay still, the body keeps the same size, no glow, no flash, no effect, no dust"
 seed=int(sys.argv[1])
 r=A.call('animate_image',{"action":act,"frame_count":8,"first_frame_base64":base64.b64encode(b.getvalue()).decode(),"no_background":True,"seed":seed})
 jf='art/pixellab-descent/gardener-pass/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else {}
