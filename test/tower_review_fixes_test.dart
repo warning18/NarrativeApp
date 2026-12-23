@@ -80,4 +80,29 @@ void main() {
     }
     expect(seen, greaterThan(0));
   });
+
+  test("(f) a door's finer chest waits for the next loot table", () {
+    final base = start();
+    // A loot floor L, the floor before it no loot floor.
+    var loot = 0;
+    for (var f = 10; f < 25; f++) {
+      if (towerLootFloorOf(base.rules, f) &&
+          !towerLootFloorOf(base.rules, f - 1)) {
+        loot = f;
+        break;
+      }
+    }
+    expect(loot, greaterThan(0));
+    // Earned on L - 1 (an Elite floor, say): kept, then paid on L.
+    final kept = base.copyWith(doorTiers: {loot - 1: 2});
+    expect(towerDoorTiersOf(kept.copyWith(floor: loot)), 2);
+    // Paid once: the next loot floor after L does not pay it again.
+    var next = loot + 1;
+    while (!towerLootFloorOf(base.rules, next)) {
+      next++;
+    }
+    expect(towerDoorTiersOf(kept.copyWith(floor: next)), 0);
+    // Saved with the climb.
+    expect(TowerRun.fromJson(kept.toJson()).doorTiers, {loot - 1: 2});
+  });
 }
