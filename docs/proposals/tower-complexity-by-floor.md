@@ -410,4 +410,20 @@ standing a gift gives), with the oath at 4; not measured yet.
 19 %, Vigil 19 %, Dominion 20 %, Penitents 20 %. The Compact is weak, and the warrior
 sees it most (warrior + Compact 6 %).
 
-*(Section 6, the two versions and the shippable steps, follow.)*
+**Proposals on paper (no build; Narrative checks the lore).**
+- *A fourth clan for the four three-clan heroes.* The rule: a hero whose people and
+  calling back only three clans is also courted by the clan with the best relations
+  to those three (relations.json, the sum of the three steps). That gives:
+  - the dwarf Carver: the Mire or the Crows (tied; the Mire trades with the Compact);
+  - the elf Inker: the Vigil (allied with the Penitents);
+  - the human Kindler: the Crows;
+  - the human Drawer: the Vigil (allied with the Penitents).
+- *What the Compact lacks against the Vigil.* In the Tower, swearing mostly gives the
+  clan's die. The Compact's Cinder die is a d6 bought at 140: Strikes of 2 and 3,
+  Guards of 2. The Vigil's is a d8 bought at 250: Strikes of 3, a Guard of 3, a Mend
+  of 5 and two skills. One Tower-only number: the Cinder die's numbered faces +1
+  (Strikes 3 and 4, Guards 3), to measure before anything else.
+- *Found on the way:* both clan dice carry a Steady Guard, so they keep themselves
+  as the Carver's Tower Face did (the correction in tower-mechanics-core.md).
+
+*(Section 6, the two versions and the shippable steps, follows.)*
