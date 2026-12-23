@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.454+1536]
+
+- **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
+  - `descent_gardener` joins `bossSouthIds` and `bossAnimIds` (`fight_boss_scene.dart`, `fight_boss_anim.dart`); files in `assets/visuals/boss_south/`. Guard: `ux_descent_foes_art_test` now includes him.
+
 ## [2.10.450+1532]
 
 - **The clans at their own pace, and the Drawer gets its Intelligence** (Core, with UX-2's oath line; the user's go on the clans study and on "clans do not propose intelligence for mages"). New climbs and descents only; a climb begun before plays as it did.
