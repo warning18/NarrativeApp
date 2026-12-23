@@ -244,7 +244,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // A fight begun and never finished (the app closed mid-fight) starts
     // again as it began, with the same foes and dice (towerResumeFight,
     // v2.10.436); with the switch off it counts as lost, as before.
-    if (run != null && run.fightBegun && !run.isOver && towerResumeFightOn) {
+    // Two restarts at most (towerFightRestartsMax): a third close counts as
+    // lost, below, as before.
+    if (run != null &&
+        towerFightMayRestart(run) &&
+        !run.isOver &&
+        towerResumeFightOn) {
       final resumed = towerResumeFight(run);
       await save.saveRun(resumed);
       state = AsyncValue.data(TowerState(

@@ -224,8 +224,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightResumedSeen();
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(tr(ref, 'tower_fight_resumed'))));
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(tr(
+                ref,
+                state.run != null && towerFightLastRestart(state.run!)
+                    ? 'tower_fight_resumed_last'
+                    : 'tower_fight_resumed'))));
       });
     }
     // The Marks shop opens after the first death or win: told once.

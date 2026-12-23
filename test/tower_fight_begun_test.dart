@@ -101,7 +101,9 @@ void main() {
     expect(resumed.fightBegun, isFalse);
     expect(resumed.fightOpen, isTrue);
     // As the fight began: the same floor, health, potions, coins and status.
-    expect(resumed.copyWith(fightOpen: false).toJson(), climbing.toJson());
+    expect(resumed.fightRestarts, 1);
+    expect(resumed.copyWith(fightOpen: false, fightRestarts: 0).toJson(),
+        climbing.toJson());
     // The same dice: the seed is the run's and the floor's.
     expect(towerFightSeedOf(resumed), towerFightSeedOf(climbing));
     // Saved so, and the line shown once.
@@ -112,6 +114,58 @@ void main() {
     expect(relaunch.state.value!.run!.toJson(), resumed.toJson());
     first.dispose();
     relaunch.dispose();
+  });
+
+  test('two restarts at most: the second warns, a third close is a loss',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(climbing.toJson())});
+    final prefs = await SharedPreferences.getInstance();
+    final opens = <TowerController>[];
+    Future<TowerState> closeMidFightAndRelaunch() async {
+      final c = await opened();
+      opens.add(c);
+      await c.beginFight();
+      final next = await opened();
+      opens.add(next);
+      return next.state.value!;
+    }
+
+    final once = await closeMidFightAndRelaunch();
+    expect(once.fightResumed, isTrue);
+    expect(once.run!.fightRestarts, 1);
+    expect(towerFightLastRestart(once.run!), isFalse);
+    final twice = await closeMidFightAndRelaunch();
+    expect(twice.fightResumed, isTrue);
+    expect(twice.run!.fightRestarts, towerFightRestartsMax);
+    // The second restart is the last: the floor screen warns
+    // ('tower_fight_resumed_last').
+    expect(towerFightLastRestart(twice.run!), isTrue);
+    // A third close counts as the fight lost, as before v2.10.436.
+    final third = await closeMidFightAndRelaunch();
+    expect(third.fightResumed, isFalse);
+    expect(third.fightLeft, isNotNull);
+    expect(third.run, isNull);
+    expect(prefs.getString(towerRunPrefsKey), isNull);
+    for (final c in opens) {
+      c.dispose();
+    }
+  });
+
+  test('a fight that ends clears its restarts; the next fight has two', () {
+    final restarted = towerResumeFight(towerBeginFight(climbing));
+    expect(restarted.fightRestarts, 1);
+    expect(restarted.toJson()['fightRestarts'], 1);
+    expect(
+        TowerRun.fromJson(jsonDecode(jsonEncode(restarted.toJson())))
+            .fightRestarts,
+        1);
+    final won = towerAfterFight(towerBeginFight(restarted), data,
+        won: true, healthLeft: 5);
+    expect(won.fightRestarts, 0);
+    expect(won.toJson().containsKey('fightRestarts'), isFalse);
+    // An old save (no field) reads as none.
+    expect(TowerRun.fromJson(climbing.toJson()).fightRestarts, 0);
   });
 
   test('the controller saves the marker and a begun run loads as lost',

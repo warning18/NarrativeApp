@@ -2549,6 +2549,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         "L’application a été fermée en plein combat\u00a0: il recommence, avec les mêmes dés.",
   },
+  // The last of the two restarts (towerFightRestartsMax): a warning (draft,
+  // for Narrative).
+  'tower_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed mid-fight again: it starts over one last time. Close it once more and the fight counts as lost.',
+    AppLanguage.fr:
+        "L’application a encore été fermée en plein combat\u00a0: il recommence une dernière fois. Fermez-la encore et le combat compte comme perdu.",
+  },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
     AppLanguage.fr: 'Vous avez quitté la Tour à l’étage {n}.',
