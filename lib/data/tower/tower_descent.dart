@@ -59,6 +59,10 @@ DescentMap descentMapOfRun(TowerRun run) =>
 /// loot.
 const int towerDescentRules = towerLootEveryRules - 1;
 
+/// Whether a descent begun now plays the gate ([TowerRun.descentGate],
+/// v2.10.452): on.
+const bool descentGateOn = true;
+
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
 /// No floor events and so no doors: the map's nodes take their place.
@@ -99,7 +103,11 @@ TowerRun descentStart({
     favour: favour,
     data: data,
   );
-  return run.copyWith(
+  return TowerRun.fromJson({
+    ...run.toJson(),
+    // The gate (v2.10.452): cores and quiet first depths, new descents.
+    if (descentGateOn) 'descentGate': true,
+  }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
     descentRules: mapRules,
@@ -289,6 +297,7 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           rules: standIn.rules,
           foeScale: standIn.foeScale * descentScaleOf(node.depth),
           armour: standIn.armour,
+          quietEarly: run.descentGate,
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

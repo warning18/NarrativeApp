@@ -115,7 +115,13 @@ class TowerFloor {
     this.foeScale = 1.0,
     this.calm = false,
     this.armour = false,
+    this.quietEarly = false,
   });
+
+  /// A gated Green Descent's node (TowerRun.descentGate, v2.10.452): the
+  /// first floors quiet whatever its rules, as rules 22 has them (no forced
+  /// ambush, none rolled on floors 1 to towerEarlyFloors; #1772).
+  final bool quietEarly;
 
   /// The armour meter of the run it is in (TowerRun.armourMeter): with it on,
   /// the foes read the meter's retune (towerArmourPeacefulFoeScale,
@@ -139,6 +145,7 @@ class TowerFloor {
         foeScale: foeScale,
         calm: true,
         armour: armour,
+        quietEarly: quietEarly,
       );
 
   /// 1..[towerTop].
@@ -214,12 +221,15 @@ class TowerFloor {
         foeScale: foeScale * scale,
         calm: calm,
         armour: armour,
+        quietEarly: quietEarly,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf, until rules 22: towerForcedAmbushOf): the app's
   /// ambush, forced.
-  bool get ambush => !calm && towerForcedAmbushOf(rules, floor);
+  bool get ambush =>
+      !calm &&
+      towerForcedAmbushOf(quietEarly ? towerQuietEarlyRules : rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -287,7 +297,8 @@ class TowerFloor {
         // The calm first fight: no Elite or affix rolled, no condition.
         calmOpening: calm,
         // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
-        noAmbush: !towerAmbushRollOf(rules, floor),
+        noAmbush: !towerAmbushRollOf(
+            quietEarly ? towerQuietEarlyRules : rules, floor),
         keepWounds: true,
         lossContinues: true,
         tower: true,
