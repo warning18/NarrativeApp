@@ -48,7 +48,7 @@ String towerClanLine(WidgetRef ref, TowerRun run, TowerData data, String clan) {
   return (now: now, gain: (max - now).clamp(0, 2), max: max);
 }
 
-/// "Serment ▪▪▪▪": the word, then the pips (paper for the progress, gold for
+/// "Serment" and four pips: the word, then the pips (paper for the progress, gold for
 /// what the gift adds, an outline for the rest).
 class TowerOathPips extends StatelessWidget {
   const TowerOathPips({
