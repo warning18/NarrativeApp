@@ -4272,6 +4272,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'releases next',
     AppLanguage.fr: 'libéré au prochain tour',
   },
+  // A foe winding up a big hit, always shown in the Tower (2.10.441): its
+  // chip's two words, and the sentence a tap opens.
+  'foe_windup_title': {
+    AppLanguage.en: 'Big hit!',
+    AppLanguage.fr: 'Gros coup\u00a0!',
+  },
+  'foe_windup_next': {
+    AppLanguage.en: 'next turn',
+    AppLanguage.fr: 'au prochain tour',
+  },
+  'foe_windup_now': {
+    AppLanguage.en: 'this turn',
+    AppLanguage.fr: 'ce tour-ci',
+  },
+  'foe_windup_line': {
+    AppLanguage.en: 'Big hit next turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup au prochain tour\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
+  'foe_windup_line_now': {
+    AppLanguage.en: 'Big hit this turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup ce tour-ci\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
   'foe_die_damage': {
     AppLanguage.en: 'Damage',
     AppLanguage.fr: 'Dégâts',

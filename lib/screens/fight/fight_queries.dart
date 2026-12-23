@@ -125,8 +125,7 @@ extension _FightQueries on _FightScreenState {
       );
 
   /// [_foeWindingUp] for each foe standing, by its key: what the foes'
-  /// tiles read (UX draws the chip; unused until it does).
-  // ignore: unused_element
+  /// tiles read (the wind-up chip, foe_die.dart's FoeWindUpChip).
   Map<String, bool> get _foesWindingUp => {
         for (final e in _enemies)
           if (e.isAlive) e.key: _foeWindingUp(e),
