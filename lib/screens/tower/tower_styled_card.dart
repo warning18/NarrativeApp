@@ -205,6 +205,7 @@ class TowerStyledCard extends StatelessWidget {
     this.darkBadge = false,
     this.flag,
     this.small = false,
+    this.contents,
     this.stats = const [],
     this.statsMore = 0,
     this.kindIcon,
@@ -279,6 +280,12 @@ class TowerStyledCard extends StatelessWidget {
 
   /// A longer text (rules 10's cards): a size down, a line more.
   final bool small;
+
+  /// What a purse or a supplies card holds, drawn as icons and numbers instead
+  /// of words (v2.10.414): each entry an icon and how many; a count of one
+  /// shows the icon alone unless the entry asks for it ([always]: supplies
+  /// holding both kinds, so "flask x2 antidote" never reads as two antidotes).
+  final List<({Widget icon, int count, bool always})>? contents;
 
   /// A note of two lines (a gift's standing and its health line): the text
   /// above it steps down a size and may take four lines, so nothing is cut.
@@ -390,21 +397,26 @@ class TowerStyledCard extends StatelessWidget {
                 ),
               ] else
                 Expanded(
-                  child: stats.isNotEmpty
-                      ? _StatRows(stats, statsMore, ink)
-                      // The words shrink, then give lines up with an ellipsis, to
-                      // stay inside their box: at French 320 with the text
-                      // setting at 1.3x they ran under the standing line below.
-                      : FitWordsText(text,
-                          textAlign: TextAlign.center,
-                          fitHeight: true,
-                          intrinsicSafe: true,
-                          minScale: 0.7,
-                          maxLines: note == null
-                              ? (small ? 7 : 5)
-                              : (_longNote ? 4 : 3),
-                          style: inkProse(
-                              small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
+                  child: contents != null
+                      ? Center(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: _ContentsRow(contents!, ink)))
+                      : stats.isNotEmpty
+                          ? _StatRows(stats, statsMore, ink)
+                          // The words shrink, then give lines up with an ellipsis, to
+                          // stay inside their box: at French 320 with the text
+                          // setting at 1.3x they ran under the standing line below.
+                          : FitWordsText(text,
+                              textAlign: TextAlign.center,
+                              fitHeight: true,
+                              intrinsicSafe: true,
+                              minScale: 0.7,
+                              maxLines: note == null
+                                  ? (small ? 7 : 5)
+                                  : (_longNote ? 4 : 3),
+                              style: inkProse(
+                                  small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
                 ),
               if (note != null)
                 Padding(
@@ -733,4 +745,31 @@ class _DiamondsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DiamondsPainter old) => old.rings != rings;
+}
+
+/// The icons-and-numbers row of a purse or a supplies card: an icon, then
+/// "×n" in the prose face (the pixel face reads digits badly) when n is
+/// above one.
+class _ContentsRow extends StatelessWidget {
+  const _ContentsRow(this.entries, this.ink);
+
+  final List<({Widget icon, int count, bool always})> entries;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) => Row(
+          key: const Key('tower_card_contents'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              entries[i].icon,
+              if (entries[i].count > 1 || entries[i].always) ...[
+                const SizedBox(width: 3),
+                Text('×${entries[i].count}',
+                    style: inkProse(15, ink)
+                        .copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ],
+          ]);
 }

@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_discovery.dart' show TowerFeature;
 import '../../data/tower/tower_heat_carte.dart';
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_tables.dart';
@@ -20,7 +21,9 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_backdrop.dart';
 import 'tower_heat_view.dart';
+import 'tower_discovery.dart';
 import 'tower_look.dart';
+import 'tower_vica.dart';
 
 /// The Heat step, in the Tower's night theme; pops with the Heat chosen.
 class TowerHeatStepScreen extends StatelessWidget {
@@ -210,64 +213,79 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
     final theme = Theme.of(context);
     final progress = widget.progress;
     final heat = _heat;
-    return Scaffold(
-      appBar: AppBar(
-          title: FitTitle(tr(ref, 'tower_heat_step_title')),
-          actions: const [FeedbackSlot()]),
-      body: TowerBackdrop(
-        floor: 1,
-        child: SafeArea(
-          child: Column(children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                children: [
-                  Row(children: [
-                    _tab(
-                        theme,
-                        'tower_heat_tab_ladder',
-                        tr(ref, 'tower_heat_tab_ladder'),
-                        !_carteTab,
-                        () => setState(() => _carteTab = false)),
-                    const SizedBox(width: 8),
-                    _tab(
-                        theme,
-                        'tower_heat_tab_carte',
-                        tr(ref, 'tower_heat_tab_carte'),
-                        _carteTab,
-                        () => setState(() => _carteTab = true),
-                        locked: !_carteOpen),
-                  ]),
-                  const SizedBox(height: 12),
-                  if (_carteTab)
-                    ..._carte(theme)
-                  else ...[
-                    if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
-                      TowerHeatRecord(wonBy: progress.heatWonBy),
-                      const SizedBox(height: 10),
+    // Vica says the Heat the first time it is there to pick (2.10.416).
+    if (towerDiscoveryOn &&
+        towerLockOpen(TowerFeature.heat, progress) &&
+        ref.watch(towerDiscoveryProvider.select((d) => d.loaded))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('heat');
+      });
+    }
+    return Stack(children: [
+      Scaffold(
+        appBar: AppBar(
+            title: FitTitle(tr(ref, 'tower_heat_step_title')),
+            actions: const [FeedbackSlot()]),
+        body: TowerBackdrop(
+          floor: 1,
+          child: SafeArea(
+            child: Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  children: [
+                    Row(children: [
+                      _tab(
+                          theme,
+                          'tower_heat_tab_ladder',
+                          tr(ref, 'tower_heat_tab_ladder'),
+                          !_carteTab,
+                          () => setState(() => _carteTab = false)),
+                      const SizedBox(width: 8),
+                      _tab(
+                          theme,
+                          'tower_heat_tab_carte',
+                          tr(ref, 'tower_heat_tab_carte'),
+                          _carteTab,
+                          () => setState(() => _carteTab = true),
+                          locked: !_carteOpen),
+                    ]),
+                    const SizedBox(height: 12),
+                    if (_carteTab)
+                      ..._carte(theme)
+                    else ...[
+                      if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
+                        TowerHeatRecord(wonBy: progress.heatWonBy),
+                        const SizedBox(height: 10),
+                      ],
+                      TowerVicaTarget(
+                        id: 'heat',
+                        child: TowerHeatPicker(
+                            open: progress.heatOpen,
+                            selected: _ladder,
+                            onChanged: (h) => setState(() => _ladder = h)),
+                      ),
                     ],
-                    TowerHeatPicker(
-                        open: progress.heatOpen,
-                        selected: _ladder,
-                        onChanged: (h) => setState(() => _ladder = h)),
                   ],
-                ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: InkButton(
-                buttonKey: const Key('tower_heat_climb'),
-                primary: true,
-                height: 46,
-                label: tr(ref, 'tower_climb'),
-                onPressed:
-                    heat == null ? null : () => Navigator.of(context).pop(heat),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: InkButton(
+                  buttonKey: const Key('tower_heat_climb'),
+                  primary: true,
+                  height: 46,
+                  label: tr(ref, 'tower_climb'),
+                  onPressed: heat == null
+                      ? null
+                      : () => Navigator.of(context).pop(heat),
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
-    );
+      const Positioned.fill(child: TowerVicaGuide(ids: towerVicaHeatIds)),
+    ]);
   }
 }
