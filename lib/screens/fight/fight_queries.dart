@@ -107,6 +107,31 @@ extension _FightQueries on _FightScreenState {
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
+  /// Whether [enemy] is winding up (v2.10.441, QA's play of 2.10.411: a
+  /// wind-up always seen the round before it lands): its next move is a
+  /// wind-up (EnemyIntent.charge), or it holds one that lands on its next
+  /// turn ([_EnemyMember.chargedBlow]). In the Tower it shows whatever the
+  /// party's read ([_effectiveTierFor]), a Dark ground included; an Ambush's
+  /// opening round stays blind (being surprised is its rule). Outside the
+  /// Tower, false: the story reads wind-ups by Perception as before.
+  bool _foeWindingUp(_EnemyMember enemy) => foeWindupShown(
+        tower: widget.modifiers.tower,
+        alive: enemy.isAlive,
+        ambushOpening:
+            _condition == BattlefieldCondition.ambush && _roundsStarted <= 1,
+        holdsCharge: enemy.chargedBlow != null,
+        releasing: enemy.pendingMove?.release ?? false,
+        pendingIntent: enemy.pendingMove?.move.intent,
+      );
+
+  /// [_foeWindingUp] for each foe standing, by its key: what the foes'
+  /// tiles read (UX draws the chip; unused until it does).
+  // ignore: unused_element
+  Map<String, bool> get _foesWindingUp => {
+        for (final e in _enemies)
+          if (e.isAlive) e.key: _foeWindingUp(e),
+      };
+
   /// [member]'s odds as the fight rolls them, and the party's read of each
   /// foe still standing (hero_combat_odds.dart; the passive stat display).
   HeroCombatOdds heroCombatOdds(_PartyMember member) => heroCombatOddsFor(
