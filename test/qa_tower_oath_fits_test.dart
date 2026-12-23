@@ -90,9 +90,6 @@ void main() {
       }
       if (all) debugPrint('OATH $lang\n${bad.join('\n')}');
       expect(bad, isEmpty, reason: bad.join('\n'));
-    },
-        // Red on main until the screen fits; QA_OATH_ALL=1 runs it anyway.
-        skip: !all, // waits for #1725
-        timeout: const Timeout(Duration(minutes: 5)));
+    }, timeout: const Timeout(Duration(minutes: 5)));
   }
 }

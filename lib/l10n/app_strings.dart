@@ -4534,8 +4534,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que contient chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
@@ -6535,6 +6535,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
@@ -14700,9 +14701,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Voilà votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises, et il passe d’un tour à l’autre.',
   },
   'practice_rogue_full': {
-    AppLanguage.en: 'Fill the Edge to 5: roll and reroll striking faces.',
+    AppLanguage.en:
+        'Fill the Edge to 5: keep your striking faces, the Edge fills as you strike.',
     AppLanguage.fr:
-        'Remplissez le Fil jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
+        'Remplissez le Fil jusqu’à 5\u00a0: gardez vos faces qui frappent, le Fil se remplit en frappant.',
   },
   'practice_rogue_strike': {
     AppLanguage.en:

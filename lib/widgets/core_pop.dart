@@ -16,6 +16,7 @@ class CorePopHost extends StatefulWidget {
     required this.label,
     required this.color,
     required this.anchor,
+    this.middle = false,
   });
 
   final Listenable listenable;
@@ -25,6 +26,10 @@ class CorePopHost extends StatefulWidget {
   final String label;
   final Color color;
   final GlobalKey anchor;
+
+  /// Pop from the anchor's middle, not its top edge (a card standing in
+  /// for a figure: its top is the panels' seam, 2.10.432).
+  final bool middle;
 
   @override
   State<CorePopHost> createState() => _CorePopHostState();
@@ -66,7 +71,8 @@ class _CorePopHostState extends State<CorePopHost> {
     final box = widget.anchor.currentContext?.findRenderObject();
     final overlay = Overlay.maybeOf(context);
     if (box is! RenderBox || !box.attached || overlay == null) return;
-    final at = box.localToGlobal(Offset(box.size.width / 2, 0));
+    final at = box.localToGlobal(
+        Offset(box.size.width / 2, widget.middle ? box.size.height / 2 : 0));
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _PopChip(

@@ -77,6 +77,7 @@ void main() {
     // move lists'): was 12 / 1414.
     // v2.10.399 (the person bosses throw the tempest die): was 15 / 1416.
     // v2.10.406, rules 23 (the rare merchants): was 14 / 1414.
-    expect(pin, (top: 14, floorSum: 1418));
+    // v2.10.430 (floor 21 as a slope): was 14 / 1418.
+    expect(pin, (top: 14, floorSum: 1412));
   });
 }
