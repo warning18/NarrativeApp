@@ -18,7 +18,12 @@ import 'descent_map.dart';
 import 'tower_descent.dart';
 import 'tower_coins.dart' show towerBagCapOf;
 import 'tower_events.dart'
-    show towerCheckModifierOf, towerOpenStore, towerSetbackDcOf;
+    show
+        towerCheckModifierOf,
+        towerLeaveStore,
+        towerOpenStore,
+        towerSetbackDcOf,
+        towerStoreKindOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_rewards.dart';
@@ -86,6 +91,25 @@ const int descentSeedDepths = 3;
 
 /// A stop node standing in front of [run]: a descent climbing on a stop it
 /// has not played (TowerRun.descentStops has no entry for the depth).
+/// Whether [run] has the store of the stop it just left open and waiting
+/// (a trader's "Approcher", the camp's trade, the pool's bargain; v2.10.452):
+/// the stop is resolved, the run stands one depth down with its way still
+/// to pick, and the store is the stop's ([TowerRun.store], drawn by
+/// [descentStoreAt]). The screen shows it first, by the stop's fire; Leave
+/// ([descentLeaveStore]) closes it and the way down follows. Saved with the
+/// run, so a run closed here reopens on the store.
+bool descentStoreWaiting(TowerRun run) =>
+    run.isDescent &&
+    run.store != null &&
+    run.store == run.floor - 1 &&
+    descentNeedsRoute(run) &&
+    towerStoreKindOf(run) != null;
+
+/// [run] leaving the stop's store ([descentStoreWaiting]): closed, as the
+/// Tower's merchant's Leave (towerLeaveStore); the way down is next.
+TowerRun descentLeaveStore(TowerRun run) =>
+    descentStoreWaiting(run) ? towerLeaveStore(run) : run;
+
 bool descentStopPending(TowerRun run) {
   final node = descentNodeOf(run);
   return node != null &&
