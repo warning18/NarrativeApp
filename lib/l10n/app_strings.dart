@@ -3894,7 +3894,63 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
   },
+  'discover_fast': {
+    AppLanguage.en:
+        'Floor 3! Tap FAST and the rounds play themselves. Tap again to take them back.',
+    AppLanguage.fr:
+        'Étage 3\u00a0! Touchez Rapide\u00a0: les manches se jouent seules. Retouchez pour reprendre la main.',
+  },
+  'discover_odds': {
+    AppLanguage.en:
+        'Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.',
+    AppLanguage.fr:
+        'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
+  },
+  'discover_kept': {
+    AppLanguage.en:
+        'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',
+    AppLanguage.fr:
+        'Un dé gardé attend dans la rangée des Gardés pendant que les autres sont relancés. Touchez un dé pour le garder.',
+  },
+  'discover_oaths': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son dé est dans votre sac dès le premier étage.',
+  },
+  'discover_descent': {
+    AppLanguage.en:
+        'You won! A second way down opens: the Green Descent, here. Choose it to go down.',
+    AppLanguage.fr:
+        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte, ici. Choisissez-la pour descendre.',
+  },
+  'discover_heat': {
+    AppLanguage.en:
+        'The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.',
+    AppLanguage.fr:
+        'La Chaleur\u00a0: plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir.',
+  },
+  'discover_facetip': {
+    AppLanguage.en:
+        'That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.',
+    AppLanguage.fr:
+        'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
+  },
   'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
+  'tower_vica_replay_title': {
+    AppLanguage.en: 'Hear Vica’s Tower tips again',
+    AppLanguage.fr: 'Réentendre les conseils de Vica dans la Tour',
+  },
+  'tower_vica_replay_desc': {
+    AppLanguage.en:
+        'She says each one again, once, the next time what it shows is on the screen.',
+    AppLanguage.fr:
+        'Elle redit chacun une fois, la prochaine fois que ce qu’il montre est à l’écran.',
+  },
+  'tower_vica_replay_done': {
+    AppLanguage.en: 'Vica will say them again in the Tower.',
+    AppLanguage.fr: 'Vica les redira dans la Tour.',
+  },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
     AppLanguage.fr: 'Afficher toute la Tour',
@@ -4482,8 +4538,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que contient chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
@@ -6483,6 +6539,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
@@ -14648,9 +14705,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Voilà votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises, et il passe d’un tour à l’autre.',
   },
   'practice_rogue_full': {
-    AppLanguage.en: 'Fill the Edge to 5: roll and reroll striking faces.',
+    AppLanguage.en:
+        'Fill the Edge to 5: keep your striking faces, the Edge fills as you strike.',
     AppLanguage.fr:
-        'Remplissez le Fil jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
+        'Remplissez le Fil jusqu’à 5\u00a0: gardez vos faces qui frappent, le Fil se remplit en frappant.',
   },
   'practice_rogue_strike': {
     AppLanguage.en:

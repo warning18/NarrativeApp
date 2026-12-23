@@ -26,7 +26,10 @@ extension _TowerPanels on _FightScreenState {
     final plate =
         towerFightScene(FightPlateOverride.maybeOf(context)?.floor ?? 1);
     // A short phone has no room for the figures under the plates.
-    final figures = !_shortPhone;
+    // Under 700 px tall (320 x 640) the panels are slim, without the
+    // fighters' figures, so the dice board keeps the die whole (2.10.432).
+    final figures =
+        !_shortPhone && MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     // A tall phone gives the pictures more room, so the figures stand bigger.
     final tall = MediaQuery.sizeOf(context).height >= 740;
     // One fighter on a side stands beside its plate, whole, feet on the floor
@@ -37,11 +40,22 @@ extension _TowerPanels on _FightScreenState {
     // the rest): up to about 120 px more, a little more to the foe's.
     final spare =
         figures ? towerPanelSpare(MediaQuery.sizeOf(context).height) : 0.0;
-    final foeH = (figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0) +
+    // A phone under 700 px tall (320 x 640) gives the dice board its room:
+    // the panels a little shorter, the odds tags where they were (QA #1731).
+    final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
+    final foeH = (figures
+            ? (foeLone ? (roomy ? 128.0 : 110.0) : (tall ? 184.0 : 128.0))
+            // Slim: room for the foe's name row and its intent chips (a slim
+            // panel between 620 and 700 px tall, 2.10.432).
+            : (_shortPhone ? 84.0 : 96.0)) +
         spare * 0.55;
-    final partyH =
-        (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
-            spare * 0.45;
+    // The odds tags go under the hero's plate, not over it (QA #1731): the
+    // panel is a tag's height taller for them.
+    final partyH = (figures
+            ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
+            // Slim: the hero's card whole, its armour row too (2.10.432).
+            : 90.0) +
+        spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
     // The figure the picked die is aimed at (a foe it strikes, a hero it
     // heals or guards) and the heroes a blow is on its way to.
@@ -97,6 +111,15 @@ extension _TowerPanels on _FightScreenState {
           final wide = mode == _PanelMode.wide;
           final stacked = mode == _PanelMode.stacked;
           final showFigure = figures && mode != _PanelMode.slim;
+          // One hero on a wide panel: the odds tags sit right under the plate
+          // (in its column), so a tall plate never covers them.
+          final pipsUnder = roomy &&
+              figures &&
+              !foes &&
+              _party.isNotEmpty &&
+              showPips &&
+              wide &&
+              cards.length == 1;
           Widget figure = FightFigures(
             allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
             foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
@@ -161,7 +184,15 @@ extension _TowerPanels on _FightScreenState {
                             ),
                       ]),
                     ),
-                  if (figures && !foes && _party.isNotEmpty && showPips)
+                  // Under 700 px tall the tags are not drawn at the panel's
+                  // foot, where a tall plate half covers them: they are in
+                  // the plate's sheet (2.10.432).
+                  if (roomy &&
+                      figures &&
+                      !foes &&
+                      _party.isNotEmpty &&
+                      showPips &&
+                      !pipsUnder)
                     Positioned(
                       left: 96,
                       // Off the slanted gutter when the player stands left.
@@ -208,13 +239,27 @@ extension _TowerPanels on _FightScreenState {
                             : (foes ? plateInset : 0)) +
                         (wide && foes && figures && cards.length == 1 ? 96 : 0),
                     top: foes ? 18 : 10,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var i = 0; i < cards.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 6),
-                          Expanded(child: cards[i]),
-                        ],
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < cards.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              Expanded(child: cards[i]),
+                            ],
+                          ],
+                        ),
+                        if (pipsUnder)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: _towerOddsPips()),
+                          ),
                       ],
                     ),
                   ),
@@ -268,9 +313,9 @@ extension _TowerPanels on _FightScreenState {
           SizedBox(
               height: fh, child: panel(fh, true, foeCards, figScale: 1.15)),
           const SizedBox(height: _panelGap),
-          SizedBox(
-              height: total - fh - _panelGap,
-              child: panel(total - fh - _panelGap, false, partyCards)),
+          // The hero's panel keeps its height (its odds tags under the
+          // plate, 2.10.432): the foe's fifth is added, not taken from it.
+          SizedBox(height: partyH, child: panel(partyH, false, partyCards)),
         ]);
       case TowerPanelLayout.boss:
         // The boss scene: the boss facing the viewer in its tall panel, the hero
@@ -467,15 +512,17 @@ extension _TowerPanels on _FightScreenState {
         );
     // The odds plates arrive with the third fight (the discovery).
     if (!towerShows(ref, 'odds')) return const SizedBox.shrink();
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      pip('dodge', odds.dodge),
-      const SizedBox(width: 3),
-      pip('crit', odds.crit),
-      if (odds.block > 0) ...[
-        const SizedBox(width: 3),
-        pip('block', odds.block),
-      ],
-    ]);
+    return TowerVicaTarget(
+        id: 'odds',
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          pip('dodge', odds.dodge),
+          const SizedBox(width: 3),
+          pip('crit', odds.crit),
+          if (odds.block > 0) ...[
+            const SizedBox(width: 3),
+            pip('block', odds.block),
+          ],
+        ]));
   }
 
   /// The key of the figure of the fighter [id] (a party member's id, a foe's
@@ -581,7 +628,19 @@ extension _TowerPanels on _FightScreenState {
   /// kept", or the die kept with the face it holds. A double tap puts it back
   /// while it can be; a long press on it (or on the die on the board) opens
   /// its faces ([_showFaceSheet]).
-  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+  /// [hint]: on a short board (under 700 px tall) the board's hint, said here
+  /// in place of "No die kept" so it never lies over the die (2.10.432).
+  /// Whether the Kept strip says the board's hint (a short board, no die
+  /// kept, no face tip in the strip): the board then leaves it out, so it
+  /// is said once, and never lost while the face tip holds the strip.
+  bool _towerHintInStrip(List<_PartyMember> acting) =>
+      TowerPanelStyle.of(context) &&
+      _towerTipInStrip &&
+      towerShows(ref, 'kept') &&
+      !acting.any((a) => _lockedActorIds.contains(a.id)) &&
+      !(_faceTipBox() != null && _faceTip != null);
+
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting, {String? hint}) {
     final kept = [
       for (final a in acting)
         if (_lockedActorIds.contains(a.id)) a,
@@ -591,7 +650,7 @@ extension _TowerPanels on _FightScreenState {
     if (any) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          ref.read(towerDiscoveryProvider.notifier).reach('kept', tell: false);
+          ref.read(towerDiscoveryProvider.notifier).reach('kept');
         }
       });
     }
@@ -601,45 +660,84 @@ extension _TowerPanels on _FightScreenState {
         fontSize: 11,
         height: 1.15,
         color: inkPaper);
-    return Container(
-      key: const Key('tower_kept_strip'),
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-      constraints: const BoxConstraints(minHeight: 48),
-      decoration: BoxDecoration(
-        color: inkDark,
-        border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
-      ),
-      child: Row(children: [
-        Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
-            style: label),
-        const SizedBox(width: 12),
-        if (!any)
-          Expanded(
-            child: Text(tr(ref, 'dice_kept_none'),
-                style: const TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    color: inkGrey)),
-          )
-        else ...[
-          for (final actor in kept) _keptDie(actor),
-          Expanded(
-            child: Text(
-                [
-                  for (final actor in kept)
-                    if (_currentFaces[actor.id] case final f?)
-                      '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
-                ].join(' · '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
+    return TowerVicaTarget(
+        id: 'kept',
+        child: Container(
+          key: const Key('tower_kept_strip'),
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+          // Slimmer on a phone under 700 px tall: the die keeps its room.
+          constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height < towerTagsUnderH
+                  ? 40
+                  : 48),
+          decoration: BoxDecoration(
+            color: inkDark,
+            border:
+                Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
           ),
-        ],
-      ]),
-    );
+          child: Row(children: [
+            Text(
+                '${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
+                style: label),
+            const SizedBox(width: 12),
+            if (!any &&
+                _towerTipInStrip &&
+                _faceTipBox() != null &&
+                _faceTip != null)
+              Expanded(
+                child: TowerVicaTarget(
+                  id: 'facetip',
+                  child: Text(_faceTip!,
+                      key: const Key('fight_face_tip'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: InkFonts.prose,
+                          fontSize: 12,
+                          color: inkGold)),
+                ),
+              )
+            else if (!any && hint != null && hint.isNotEmpty)
+              Expanded(
+                child: Text(hint,
+                    key: const Key('tower_kept_hint'),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 11.5,
+                        height: 1.2,
+                        color: inkPaper)),
+              )
+            else if (!any)
+              Expanded(
+                child: Text(tr(ref, 'dice_kept_none'),
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                        color: inkGrey)),
+              )
+            else ...[
+              for (final actor in kept) _keptDie(actor),
+              Expanded(
+                child: Text(
+                    [
+                      for (final actor in kept)
+                        if (_currentFaces[actor.id] case final f?)
+                          '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 12,
+                        color: inkPaper)),
+              ),
+            ],
+          ]),
+        ));
   }
 
   /// The hero's sheet, one tap on its plate (the Tower's lighter nameplates
@@ -743,5 +841,34 @@ extension _TowerPanels on _FightScreenState {
 /// How much taller the Tower fight's two panels stand on a screen
 /// [screenHeight] tall: nothing under 780 px, then 0.6 px for every px of
 /// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
+/// From this height the odds tags sit under the hero's plate (the panel a
+/// tag taller); under it the panels are slim and the dice board short (the
+/// face tip's words and the hint go in the Kept strip, not over the die).
+const double towerTagsUnderH = 700;
+
 double towerPanelSpare(double screenHeight) =>
     (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
+
+/// Vica's dock in the Tower fight (tower_vica.dart): shown only while
+/// nothing moves (no dice in the air, no foe's turn, no fast round), and the
+/// face tip's first time is hers to present.
+extension _TowerVica on _FightScreenState {
+  Widget _buildTowerVica() {
+    final tipUp = _faceTip != null &&
+        _dieLocks.selected == _faceTipDie &&
+        !_rolling &&
+        _awaitingDecision;
+    if (tipUp) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('facetip');
+      });
+    }
+    return TowerVicaDock(
+        tipUp: tipUp,
+        calm: _started &&
+            !_rolling &&
+            !_over &&
+            !_fastRunning &&
+            _foeActing == null);
+  }
+}

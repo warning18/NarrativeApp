@@ -69,6 +69,7 @@ class CoreBar extends StatelessWidget {
     required this.count,
     required this.top,
     required this.color,
+    this.onDark = false,
     this.readyLabel,
     this.warn,
     this.captions = const [],
@@ -82,6 +83,9 @@ class CoreBar extends StatelessWidget {
   final int count;
   final int top;
   final Color color;
+
+  /// Drawn on a dark ground (the Tower's fight): the words lightened to read.
+  final bool onDark;
 
   /// Shown, hot, while the bar is full.
   final String? readyLabel;
@@ -102,6 +106,9 @@ class CoreBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The words in the calling's colour, lightened on a dark screen until they
+    // read at 4.5:1 (QA #1731: Edge 2.7, Aim 3.3, Fire 3.9 before).
+    final ink = coreReadable(context, color, onDark: onDark);
     final label = full ? readyLabel : null;
     final hint = [
       if (label != null) label,
@@ -111,7 +118,7 @@ class CoreBar extends StatelessWidget {
       key: Key('${title.toLowerCase()}_bar_row'),
       children: [
         Text(title.toUpperCase(),
-            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: color)),
+            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: ink)),
         const SizedBox(width: 6),
         Container(
           key: full ? const Key('core_bar_full_bracket') : null,
@@ -138,10 +145,11 @@ class CoreBar extends StatelessWidget {
                 TextSpan(
                     text: '/$top',
                     style: TextStyle(
-                        fontSize: 10, color: color.withValues(alpha: 0.6))),
+                        fontSize: 10,
+                        color: onDark ? ink : color.withValues(alpha: 0.6))),
               ]),
               key: const Key('core_bar_count'),
-              style: TextStyle(color: color)),
+              style: TextStyle(color: ink)),
         ],
         if (starters.isNotEmpty) ...[
           const Spacer(),
@@ -163,7 +171,8 @@ class CoreBar extends StatelessWidget {
                   key: const Key('core_bar_caption'),
                   maxLines: 2,
                   style: TextStyle(
-                      fontSize: 10, color: color.withValues(alpha: 0.85))),
+                      fontSize: 10,
+                      color: onDark ? ink : color.withValues(alpha: 0.85))),
             ),
         if (hint.isNotEmpty)
           Padding(
@@ -347,4 +356,30 @@ class CoreStarterGlyphs extends StatelessWidget {
               child: Center(child: CoreStarterPicture(s))),
     );
   }
+}
+
+/// The darkest ground the calling bars sit on in the Tower (its bottom panel)
+/// and the lightest dark one, to read against both.
+const List<Color> _darkGrounds = [Color(0xFF101014), Color(0xFF2E2E36)];
+
+double _luminance(Color c) => c.computeLuminance();
+
+double _contrast(Color a, Color b) {
+  final la = _luminance(a), lb = _luminance(b);
+  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/// [color] as words: on the Tower's dark ink fight ([onDark]), lightened (its
+/// hue and saturation kept) until it reads at 4.5:1 against the dark grounds;
+/// anywhere else (the story's fights, whatever the theme) as it is.
+Color coreReadable(BuildContext context, Color color, {bool onDark = false}) {
+  if (!onDark) return color;
+  var hsl = HSLColor.fromColor(color.withValues(alpha: 1));
+  Color now() => hsl.toColor();
+  bool reads() => _darkGrounds.every((g) => _contrast(now(), g) >= 4.5);
+  while (!reads() && hsl.lightness < 0.95) {
+    hsl = hsl.withLightness((hsl.lightness + 0.02).clamp(0.0, 1.0));
+  }
+  return now();
 }

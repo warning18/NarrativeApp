@@ -15,6 +15,7 @@ import '../../gamedata/db_schema.dart' show itemsSchema;
 import '../../providers/game_db_providers.dart' show localizedDbProvider;
 import '../../data/tower/tower_stranger.dart' show towerBloodShare;
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
@@ -25,6 +26,7 @@ import '../../widgets/die_skins.dart' show diePlateOf;
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_blood_picker.dart';
+import 'tower_face_disc.dart' show towerFaceLine;
 import 'tower_offer_view.dart' show towerDieName;
 
 /// A die the smith can work on: its place in the hero's dice (towerSmithDiceOf)
@@ -259,7 +261,10 @@ class TowerStoreMenu extends ConsumerWidget {
               value: f.face,
               key: Key('tower_smith_face_${f.face}'),
               enabled: f.honesLeft > 0 && f.type.isNotEmpty,
-              label: '${f.face + 1} · ${f.type} ${f.value}',
+              label: '${f.face + 1} · ${towerFaceLine({
+                    'type': f.type,
+                    'value': f.value
+                  }, ref.read(appLanguageProvider))}',
               sub: f.honesLeft > 0
                   ? _fill(ref, 'tower_merchant_smith_to', {
                       'from': f.value,

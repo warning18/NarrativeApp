@@ -179,11 +179,15 @@ extension _FightSetup on _FightScreenState {
     final data =
         titledName != baseName ? {...raw, 'enemyName': titledName} : raw;
     String displayName;
+    // The plain name for a plate too narrow for the title (three foes).
+    String plateName;
     if (isDuplicateName && nameOverride == null) {
       seenSoFar[baseName] = (seenSoFar[baseName] ?? 0) + 1;
       displayName = '$titledName #${seenSoFar[baseName]}';
+      plateName = '$baseName #${seenSoFar[baseName]}';
     } else {
       displayName = titledName;
+      plateName = nameOverride ?? baseName;
     }
     var maxHealth = enemyScaledMaxHealth(
         (raw['maxHealth'] as num?)?.toInt() ?? 1, _playerLevel);
@@ -244,6 +248,7 @@ extension _FightSetup on _FightScreenState {
       key: 'enemy_$index',
       enemyId: id,
       displayName: displayName,
+      plateName: plateName,
       data: data,
       maxHealth: maxHealth,
       damage: damage,

@@ -8,6 +8,63 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.433+1515]
+
+- **The Perks open for a new player** (Core; #1740, QA's play of 2.10.411). The Perks asked for five unlocks the shop no longer sells (the clans and callings, open to everyone since v2.10.201 and v2.10.236), so a new player could never open them. They now open once every unlock on sale is bought (about seven climbs, 110 marks); a save that had already opened them keeps them. The Ash Marks screen hides a heading with nothing left on sale, and the clan ranks show every clan when the clans are open.
+- **Keen eye reads the face-down cards** (Core; the user's go on the mechanics report). The perk now shows what every gamble card holds, and nothing else: its better chest on floors 1 to 10 and its rarer first boon (rules 1 to 3 keep theirs) cost a climb 2.3 points; the read is worth +0.4.
+- QA's `qa_tower_perks_open_test` runs again (it waited for this fix).
+
+## [2.10.432+1514]
+
+- **The Tower's fight fits a short phone** (UX; the user's go). Under 700 dp of height the panels go slim and drop the figures, the foe panel is 96 tall (84 under 620), the hero's 90. The odds tags sit under the hero's plate, and the hint moves into the Kept strip (up to three lines) instead of under the dice.
+  - The FAST pill hides during the foes' turn unless FAST is running.
+  - Core bars, the Fury meter and the pool meter lighten their colours on the dark panels to 4.5:1 contrast.
+  - A new guard: `ux_tower_short_board_test`.
+
+## [2.10.430+1512]
+
+- **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
+  - Measured on 1,000 seeds × 5 callings with every unlock, at Heat 0: deaths on floor 21 377 → 336 of 5,000 climbs, on floor 22 284 → 265, floors 23 to 25 level; wins 15.0 → 15.2 %.
+  - Saved with the climb, so a climb under way keeps its rules.
+## [2.10.426+1508]
+
+- **A new player's first Legate is softer** (Core; the user's go, the mechanics report's top ten item 3). Until a player has beaten the floor-10 boss once, that boss has 85 % of its health. A new player's climbs died there one time in five. Players who have gone past floor 10 meet it whole.
+  - Measured on 1,000 seeds × 5 callings with no unlocks: floor-10 deaths 950 → 650 of 5,000 climbs at Heat 0 (1,335 → 1,031 at Heat 3); wins 1.4 → 1.5 %.
+  - With every unlock nothing changes.
+  - Saved with the climb, so a climb under way keeps its rules.
+  - A new guard pins the new player's climbs (no unlocks).
+
+## [2.10.422+1504]
+
+- The Inker's practice step no longer tells the Inker to reroll for Edge: it says to keep the striking faces, because the Edge fills as you strike (rerolling for it cost the Inker about seven points of wins in the Tower's sweeps). Text only; the step still waits for a full Edge.
+
+## [2.10.420+1502]
+
+- **The Tower names a die face in the player's language** (#1730). In the French game the smith, the place-a-skill ring and its "you lose…" line, the Dice tab and the face tips said "Slash 1", "Guard 1", "Attack 1" in English; they now read "Attaque 1", "Garde 1" as the fight does, and a Skill face reads "Compétence". A Skill face, or one worth nothing, has no number any more ("Skill 0" read oddly, in English too). In English a face keeps its own name where it had one ("Slash 1"). Text only; no rule, number or id changes.
+
+## [2.10.419+1501]
+
+- **With three foes, a Tower plate keeps the foe's own name and reads whole** (#1727). Three plates side by side are a third of the panel wide: a foe with two weakness marks lost its name, long names shrank to a few pixels or broke inside a word, and the plates' bars sat at different heights. With three foes the plate now shows the plain name ("Unmade Knight", "Slum Thug"); the full title with its affixes stays in the "i" sheet (a tap on the plate opens it). The name never breaks inside a word (9 px at the least, two lines), the three bars sit level, and the role (healer, guard, striker) is a small icon, on one row with the die and the effects under the bar. The small circled (i) leaves the narrow plates. With one or two foes, and in the story's fights, nothing changes. Look only; no rule, number or id changes.
+
+## [2.10.418+1500]
+
+- **The clan oath fits a short phone** (#1725). On a phone 640 px tall (360 or 320 wide) "Not now" was pushed off the screen, so an oath could be sworn but never refused. Under 720 px tall the banner shrinks to about 60% and the gaps tighten, so the title, the die and standing box and both answers show without a scroll; at larger text the page scrolls above the two buttons, with a fade at its edge, and the die's name never breaks inside a word. On a taller phone the page is as before. QA's guard `qa_tower_oath_fits_test` is live for every clan, in both languages.
+
+## [2.10.417+1499]
+
+- **The Tower's tabs leave the header and the face tip clear** (UX, the user's OK; QA #1731's header points).
+  - On a cleared floor, the title and the health band no longer run under the Stats, Gear, Dice and Spells tabs at 360 and 320 px, in English and French: the title stays beside the tabs, shrinks a little, or moves below them (as the landing's header already did).
+  - At 320 px the health band shows just "122 / 122" at its normal size when the label would read under about 9 px.
+  - The first die's tip ("Attack: Deals 7 damage.") no longer sits on the Kept strip: it takes the board's hint line under the die, and on a phone under 700 px tall its words go in the Kept strip, in place of "No die kept". Story mode is unchanged.
+
+## [2.10.416+1498]
+
+- **Vica says the rest of the Tower's firsts** (UX, the user's OK; her lines approved, English and French).
+  - In a fight she sits at the top of the screen, beside her bubble, with a gold frame on the FAST pill, the odds tags, the Kept strip or the face tip. She never covers the dice, the foes' intents or the buttons, never dims the fight, and speaks only while nothing moves (no dice in the air, no foe's turn, no fast round) and never over the face tip.
+  - On the door: the clans' oaths (once a clan may take one) and the Green Descent (after the first win); on the Heat step: the Heat.
+  - A line waits for what it presents to be on the screen (the weather's for a floor with weather, FAST's for a floor that offers it).
+  - Settings: "Hear Vica's Tower tips again" makes her say each line once more (a save that met everything before her).
+
 ## [2.10.415+1497]
 
 - **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).

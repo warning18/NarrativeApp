@@ -160,6 +160,8 @@ class TowerRun {
     this.skillFace = false,
     this.calmFirst = false,
     this.oathsLate = false,
+    this.firstLegate = false,
+    this.upperSlope = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -435,6 +437,10 @@ class TowerRun {
       skillFace: json['skillFace'] == true,
       calmFirst: json['calmFirst'] == true,
       oathsLate: json['oathsLate'] == true,
+      // The first Legate (tower_first_legate.dart): absent, off.
+      firstLegate: json['firstLegate'] == true,
+      // Floor 21 as a slope (tower_upper_slope.dart): absent, off.
+      upperSlope: json['upperSlope'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -921,6 +927,16 @@ class TowerRun {
   /// past it yet). A climb saved before it is false: as before.
   final bool oathsLate;
 
+  /// The floor-10 boss softened (tower_first_legate.dart): a player who had
+  /// not gone past floor 10 when the climb began. A climb saved before it is
+  /// false: as before.
+  final bool firstLegate;
+
+  /// The upper foes' extra health over floors 21 to 24
+  /// (tower_upper_slope.dart), as the climb began. A climb saved before it
+  /// is false: as before.
+  final bool upperSlope;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1157,6 +1173,8 @@ class TowerRun {
     bool? skillFace,
     bool? calmFirst,
     bool? oathsLate,
+    bool? firstLegate,
+    bool? upperSlope,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1266,6 +1284,8 @@ class TowerRun {
         skillFace: skillFace ?? this.skillFace,
         calmFirst: calmFirst ?? this.calmFirst,
         oathsLate: oathsLate ?? this.oathsLate,
+        firstLegate: firstLegate ?? this.firstLegate,
+        upperSlope: upperSlope ?? this.upperSlope,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1428,6 +1448,8 @@ class TowerRun {
         if (skillFace) 'skillFace': true,
         if (calmFirst) 'calmFirst': true,
         if (oathsLate) 'oathsLate': true,
+        if (firstLegate) 'firstLegate': true,
+        if (upperSlope) 'upperSlope': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
