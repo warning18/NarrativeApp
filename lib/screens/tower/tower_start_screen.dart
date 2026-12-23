@@ -86,6 +86,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
 
   /// The end screen of a run lost by leaving its fight, once pushed.
   bool _fightLeftShown = false;
+  bool _fightResumedShown = false;
 
   String _fill(String text, Map<String, Object> values) {
     var out = text;
@@ -216,6 +217,21 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 progress: progress,
                 fightLeft: midway,
                 oldRules: oldRules)));
+      });
+    }
+    // A fight the app closed in starts over (towerResumeFight, v2.10.436):
+    // said once.
+    if (state.fightResumed && !_fightResumedShown) {
+      _fightResumedShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(towerProvider.notifier).fightResumedSeen();
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(tr(
+                ref,
+                state.run != null && towerFightLastRestart(state.run!)
+                    ? 'tower_fight_resumed_last'
+                    : 'tower_fight_resumed'))));
       });
     }
     // The Marks shop opens after the first death or win: told once.
