@@ -4273,7 +4273,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'libéré au prochain tour',
   },
   // A foe winding up a big hit, always shown in the Tower (2.10.441): its
-  // chip's two words, and the sentence a tap opens.
+  // chip’s two words, and the sentence a tap opens.
   'foe_windup_title': {
     AppLanguage.en: 'Big hit!',
     AppLanguage.fr: 'Gros coup\u00a0!',
