@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.441+1523]
+
+- **The big-hit warning: a foe winding up says so, the round before it lands** (UX with Core's rule; QA's play of 2.10.411). In the Tower a foe that winds up a big hit (or holds one, or is about to release it) now shows an hourglass sign on its die and a "Big hit! / next turn" chip ("this turn" when it lands now), whatever the party's read, a Dark ground included. A tap says what to do: strike hard to break it, or guard. An Ambush's opening round stays blind; the story's fights still read wind-ups by Perception.
+  - Core: `foeWindupShown` (`enemy_intent.dart`) and the fight's `_foeWindingUp`; UX: `FoeWindUpChip` in `foe_die.dart`, strings `foe_windup_*`.
+  - Guards: `foe_windup_shown_test` (Core) and `ux_foe_windup_chip_test`.
+
 ## [2.10.440+1522]
 
 - **A new skill goes on a plain face instead of over one you hold** (Core; QA's play of 2.10.411, the user's go). When a skill card is taken, the face it lands on by default (`towerBestSkillFace`) now rates a plain Attack, Defend, Heal or Mana face as the fight plays it with the skill set on it, so it picks a plain Guard or Strike rather than overwriting a skill already held. In the sweep: +3.2 points at Heat 0 and +1.7 at Heat 3 on average (`docs/proposals/tower-complexity-by-floor.md`, section 4); the Tracker loses about 1.4, to look at after the release.
