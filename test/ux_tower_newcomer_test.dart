@@ -5,6 +5,7 @@
 // everything") has them all; the first landing's Vica line points at the flag
 // and goes when it is tapped, with no button.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -37,6 +38,22 @@ void main() {
     expect(find.text('Reach the top of the Tower: 30\u00a0floors.'),
         findsOneWidget,
         reason: 'the door says the goal');
+
+    // French at 360: the line may break before ": 30 étages", never between
+    // "30" and "étages".
+    rig = Rig152(tester, '/tmp/newcomer', AppLanguage.fr);
+    await rig.boot({'tutorial_enabled': false}, size: const Size(360, 780));
+    await rig.tapKey('menu_tower', rounds: 20);
+    final goal = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.byKey(const Key('tower_door_goal')),
+        matching: find.byType(RichText)));
+    final text = goal.text.toPlainText();
+    final at = text.indexOf('30');
+    expect(at, greaterThan(0), reason: 'the floor count is in the goal');
+    final boxes = goal.getBoxesForSelection(TextSelection(
+        baseOffset: at, extentOffset: text.indexOf('étages') + 6));
+    expect(boxes.map((b) => b.top.round()).toSet(), hasLength(1),
+        reason: '"30 étages" on one line: $text');
 
     // The first landing: Vica points at the flag, with no OK; a tap on the
     // flag sends her away.
