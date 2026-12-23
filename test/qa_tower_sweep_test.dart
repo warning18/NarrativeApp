@@ -115,6 +115,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simKindleCount,
         simKindleHealBurn,
         simKindleStarters,
+        simKindlerOverheal,
         simRimeBuilds,
         simRimeFreezes,
         simRimeLine,
@@ -284,6 +285,7 @@ void main() {
   if (kSpell != null) kindlerSpellKindleOverride = kSpell;
   final kScale = double.tryParse(sweepEnv('TOWER_SWEEP_KSCALE', ''));
   if (kScale != null) towerR11ProfessionScaleOverride = {'cleric': kScale};
+  if (sweepEnv('TOWER_SWEEP_OVERHEAL', '') == 'off') simKindlerOverheal = false;
   final kWant = int.tryParse(sweepEnv('TOWER_SWEEP_KWANT', ''));
   if (kWant != null) towerBotKindlerSpellsWantedOverride = kWant;
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),

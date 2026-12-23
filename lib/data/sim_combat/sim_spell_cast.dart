@@ -182,6 +182,11 @@ void simDrawerCount(String key) {
 /// sweep after each climb, to see which spells carry a run).
 final Map<String, int> simSpellTally = {};
 
+/// The Kindler's overheal (QA's line): it casts its best heal per mana at
+/// any health, the overflow feeding the Watchfire. The bot's habit since
+/// v2.10.427; the sweep's TOWER_SWEEP_OVERHEAL=off turns it off.
+bool simKindlerOverheal = true;
+
 /// The caster policy, one spell a round at most: heal below half, cleanse
 /// an affliction, the strongest affordable damage spell (keeping the
 /// cheapest heal's cost in reserve unless the spell finishes an enemy),
@@ -286,6 +291,29 @@ int _castSpellIfWorth(
     if (heals.isNotEmpty) {
       final amount = amountOf(heals.first);
       onSpellHeal?.call(healed?.call(amount) ?? amount);
+      c.currentHealth = min(
+        c.maxHealth,
+        c.currentHealth + (healed?.call(amount) ?? amount),
+      );
+      cast(heals.first);
+      return 0;
+    }
+  }
+
+  // The Kindler's overheal (QA's best line, v2.10.427): a heal past full
+  // feeds the Watchfire, so the Kindler casts its best heal at any health
+  // while the fire has room.
+  if (simKindlerOverheal &&
+      onSpellHeal != null &&
+      kindlerCoreFor(c.professionId)) {
+    final heals = affordable
+        .where((s) => s.effect == SpellEffectKind.heal)
+        .toList()
+      ..sort((a, b) => (amountOf(b) / max(1, costOf(b)))
+          .compareTo(amountOf(a) / max(1, costOf(a))));
+    if (heals.isNotEmpty) {
+      final amount = amountOf(heals.first);
+      onSpellHeal(healed?.call(amount) ?? amount);
       c.currentHealth = min(
         c.maxHealth,
         c.currentHealth + (healed?.call(amount) ?? amount),
