@@ -220,11 +220,13 @@ List<String> _towerStandingToast(
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
 
-/// The standing line of a clan's card: "Standing 4/6".
-String towerStandingLabel(WidgetRef ref, int n) =>
+/// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
+/// step of the run when the line is about the oath: 4 on a climb whose oath
+/// moves at its own pace, v2.10.447).
+String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
     tr(ref, 'tower_standing_line')
         .replaceAll('{n}', '$n')
-        .replaceAll('{max}', '$towerOathStep');
+        .replaceAll('{max}', '$max');
 
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
@@ -787,7 +789,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     : faction?.mottoFor(lang) ?? '',
                 clanName: clan,
                 standing: towerStandingLabel(
-                    ref, _standing[reward.id] ?? towerOathStep),
+                    ref, _oathStanding[reward.id] ?? _oathStep,
+                    max: _oathStep),
                 selected: _held == i,
                 onTap: () => setState(() => _held = i),
               ));
@@ -977,16 +980,24 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// The clans' standing in the run (docs/simulation/tower-clan-offers.md).
   Map<String, int> get _standing => towerStandingOf(widget.run, widget.data);
 
+  /// The clans' way to their oath (v2.10.447): [_standing] on an older climb;
+  /// on a newer one gifts count double towards it and it is due at 4.
+  Map<String, int> get _oathStanding =>
+      towerOathStandingOf(widget.run, widget.data);
+
+  /// The standing at which the run's oath is dealt.
+  int get _oathStep => towerOathStepOf(widget.run);
+
   /// A clan's oath card's words: at the oath's step its banner and standing,
   /// its own oath line and "One oath a climb" (the clans' offers), else the
   /// plain oath text.
   List<String> _oathLines(String clanId) {
     if (!towerClans.contains(clanId)) return [tr(ref, 'tower_oath_text')];
-    final n = _standing[clanId] ?? 0;
+    final n = _oathStanding[clanId] ?? 0;
     return [
       if (_late(clanId)) tr(ref, 'tower_oath_late_$clanId'),
-      if (n >= towerOathStep)
-        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerStandingLabel(ref, n)}.',
+      if (n >= _oathStep)
+        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerStandingLabel(ref, n, max: _oathStep)}.',
       tr(ref, 'tower_oath_line_$clanId'),
       tr(ref, 'tower_one_oath'),
     ];
@@ -995,7 +1006,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// Whether [clanId]'s oath is offered early (v2.8.0): the clan is below the
   /// oath's step.
   bool _late(String clanId) =>
-      towerClans.contains(clanId) && (_standing[clanId] ?? 0) < towerOathStep;
+      towerClans.contains(clanId) && (_oathStanding[clanId] ?? 0) < _oathStep;
 
   /// A clan's gift's words: what it moves and the clan's standing now.
   String _withClan(TowerReward reward, String text) => reward.clan.isEmpty

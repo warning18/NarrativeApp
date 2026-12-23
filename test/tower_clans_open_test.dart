@@ -46,8 +46,12 @@ void main() {
   test('the story\'s first courtiers: the clans behind people or calling', () {
     expect(towerClanPoolOf('human', 'warrior', data),
         ['dominion', 'vigil', 'compact', 'penitents']);
-    expect(
-        towerClanPoolOf('elf', 'rogue', data), ['mire', 'crows', 'penitents']);
+    expect(towerClanPoolOf('elf', 'rogue', data, fourth: false),
+        ['mire', 'crows', 'penitents']);
+    // v2.10.447: a fourth clan for the four heroes the story backs with
+    // three (towerFourthClans), new climbs only.
+    expect(towerClanPoolOf('elf', 'rogue', data),
+        ['vigil', 'mire', 'crows', 'penitents']);
     expect(towerClanPoolOf('human', 'ranger', data),
         ['dominion', 'compact', 'mire', 'crows', 'penitents']);
     // Every hero: 3 to 5 clans, the union of the story's matrix, every
@@ -60,12 +64,16 @@ void main() {
     final reached = <String>{};
     for (final race in data.races.keys) {
       for (final calling in data.professions.keys) {
-        final pool = towerClanPoolOf(race, calling, data);
+        final pool = towerClanPoolOf(race, calling, data, fourth: false);
         expect(pool.length, inInclusiveRange(3, 5), reason: '$race $calling');
         expect(pool.toSet(), {
           ...matrix.clansOfRace(race),
           ...matrix.clansOfProfession(calling),
         });
+        // With the fourth clans (v2.10.447): never fewer than 4.
+        final four = towerClanPoolOf(race, calling, data);
+        expect(four.length, inInclusiveRange(4, 5), reason: '$race $calling');
+        expect(four.toSet().containsAll(pool), isTrue);
         reached.addAll(pool);
       }
     }
