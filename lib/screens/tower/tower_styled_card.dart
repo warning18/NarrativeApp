@@ -199,6 +199,7 @@ class TowerStyledCard extends StatelessWidget {
     required this.badge,
     this.nudge,
     this.note,
+    this.cost,
     this.stamp,
     this.hue,
     this.round = false,
@@ -262,6 +263,10 @@ class TowerStyledCard extends StatelessWidget {
 
   /// A small line under the words (a gift's standing).
   final String? note;
+
+  /// What taking the card costs, in red under its words (the large purse's
+  /// "\u22128 health"); null, nothing.
+  final String? cost;
 
   /// The gold stamp of a rank-up ("+1").
   final String? stamp;
@@ -436,6 +441,15 @@ class TowerStyledCard extends StatelessWidget {
                               style: inkProse(8, ink.withValues(alpha: 0.85))),
                         ),
                       ]),
+                ),
+              if (cost != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(cost!,
+                      key: const Key('tower_card_cost'),
+                      textAlign: TextAlign.center,
+                      style: inkProse(10, inkRed)
+                          .copyWith(fontWeight: FontWeight.w800)),
                 ),
               if (nudge != null)
                 Container(

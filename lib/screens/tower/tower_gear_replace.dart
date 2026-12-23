@@ -18,6 +18,7 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/item_stats.dart';
+import 'tower_gear_effects.dart';
 import 'tower_sheet_over_snow.dart';
 import 'ink/ink_palette.dart';
 
@@ -63,7 +64,11 @@ class TowerGearReplace extends ConsumerWidget {
     final empty = compare.wornId == null;
 
     Widget tile(String caption, String? id, Map<String, dynamic>? item,
-        {Map<String, dynamic>? against}) {
+        {Map<String, dynamic>? against, bool wornNow = false}) {
+      // What the piece does beyond its numbers (a unique, its set).
+      final effects = id == null
+          ? const <String>[]
+          : towerGearEffectLines(ref, run, data, id, worn: wornNow);
       return Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -108,6 +113,14 @@ class TowerGearReplace extends ConsumerWidget {
                 compact: true,
                 deltaVsEmpty: against != null || empty),
           ],
+          for (final line in effects)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(line,
+                  key: Key('tower_gear_effect_$id'),
+                  textAlign: TextAlign.center,
+                  style: inkProse(10.5, inkGold, height: 1.25)),
+            ),
         ]),
       );
     }
@@ -143,6 +156,16 @@ class TowerGearReplace extends ConsumerWidget {
                     if (!empty)
                       Text(tr(ref, 'tower_gear_lost_line'),
                           style: inkProse(12.5, inkGrey, height: 1.25)),
+                    // A worn unique or set bonus the swap gives up, named.
+                    for (final line
+                        in towerGearLostLines(ref, run, data, itemId))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(line,
+                            key: const Key('tower_gear_lost_effect'),
+                            style: inkProse(12.5, inkRed,
+                                height: 1.25, weight: FontWeight.w700)),
+                      ),
                     SizedBox(height: empty ? 8 : 14),
                     IntrinsicHeight(
                         child: Row(
@@ -150,7 +173,8 @@ class TowerGearReplace extends ConsumerWidget {
                             children: [
                           Expanded(
                               child: tile(tr(ref, 'tower_gear_worn'),
-                                  compare.wornId, worn)),
+                                  compare.wornId, worn,
+                                  wornNow: true)),
                           const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 6),
                               child: Icon(Icons.arrow_forward,

@@ -8,6 +8,7 @@ import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
+import 'tower_gear_effects.dart';
 import 'ink/ink_reward_leaves.dart';
 
 import '../../widgets/fit_words_text.dart';
@@ -28,7 +29,11 @@ import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
 import '../../data/tower/tower_pouch.dart'
-    show towerPouchOathPaceOn, towerPouchesOf;
+    show
+        towerPouchOathPaceOn,
+        towerPouchesOf,
+        towerPurseCatchId,
+        towerPurseCatchShare;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
 import 'tower_rank_die.dart';
@@ -175,8 +180,15 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
       return TowerCardText(
           tr(ref, 'tower_kind_gamble'), tr(ref, 'tower_gamble_name'), '');
     case TowerRewardKind.statPick:
-      return TowerCardText(
-          tr(ref, 'tower_kind_stat_pick'), tr(ref, 'tower_stat_pick_name'), '');
+      // A clan's stat card names its own stat; the others are chosen.
+      return reward.clan.isNotEmpty && reward.id.isNotEmpty
+          ? TowerCardText(
+              tr(ref, 'tower_kind_stat_pick'),
+              '+1 ${tr(ref, abilityAbbrevKey(reward.id))}',
+              tr(ref, 'tower_stat_card_text')
+                  .replaceAll('{stat}', tr(ref, '${reward.id}_label')))
+          : TowerCardText(tr(ref, 'tower_kind_stat_pick'),
+              tr(ref, 'tower_stat_pick_name'), '');
     // Rules 10's cards (Core's words, drafts for Narrative; off in the app):
     // a rare rule card, and the fuse card naming its two skills.
     case TowerRewardKind.rare:
@@ -281,15 +293,23 @@ Widget _styledCardFor(
       key: key,
       style: TowerCardStyle.statPick,
       kind: t.kind,
-      name: reward.id.isEmpty
-          ? tr(ref, 'tower_stat_pick_card')
-          : '+1 ${tr(ref, abilityAbbrevKey(reward.id))}',
-      text: tr(ref, 'tower_stat_pick_text'),
+      // A clan's stat card gives its own stat; any other stat card lets the
+      // player choose, so its title names none (the December review: "+1
+      // WIS" over "a stat of your choice").
+      name: reward.clan.isNotEmpty && reward.id.isNotEmpty
+          ? '+1 ${tr(ref, abilityAbbrevKey(reward.id))}'
+          : tr(ref, 'tower_stat_pick_card'),
+      text: reward.clan.isNotEmpty && reward.id.isNotEmpty
+          ? tr(ref, 'tower_stat_card_text')
+              .replaceAll('{stat}', tr(ref, '${reward.id}_label'))
+          : tr(ref, 'tower_stat_pick_text'),
       vignette: 'assets/visuals/tower_cards/stat_point.png',
       badge: const PixelIcon('assets/visuals/tower_icons/offer_stat.png',
           size: IconSize.s16,
           fallback: Icon(Icons.add, size: IconSize.s16, color: inkOnPaper)),
-      nudge: '+1 ?',
+      nudge: reward.clan.isNotEmpty && reward.id.isNotEmpty
+          ? '+1 ${tr(ref, abilityAbbrevKey(reward.id))}'
+          : '+1 ?',
     );
   }
   // Rules 10's cards: a rare rule card and the fuse card, each with its own
@@ -452,18 +472,24 @@ Widget _styledCardFor(
                         ? inkGrey
                         : Color(faction.color | 0xFF000000))))
         : null,
-    note: gift
-        ? [
-            towerStandingLabel(
-                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
-            // Rules 11: a weak branch's gift adds max health (the share is
-            // Core's, towerGiftHealthOf).
-            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, towerKeyFor('tower_gift_health', descent: run.isDescent)),
-          ].join('\n')
-        : null,
+    // A piece with a unique effect or a set says so on its face, briefly
+    // (the words under the hand say what it does).
+    note: reward.kind == TowerRewardKind.gear
+        ? _towerGearNote(ref, run, data, reward.id)
+        : gift
+            ? [
+                towerStandingLabel(
+                    ref, towerStandingOf(run, data)[reward.clan] ?? 0),
+                // Rules 11: a weak branch's gift adds max health (the share is
+                // Core's, towerGiftHealthOf).
+                if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
+                  tr(ref,
+                      towerKeyFor('tower_gift_health', descent: run.isDescent)),
+              ].join('\n')
+            : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+    cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
 }
@@ -1124,6 +1150,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           key: const Key('tower_card_detail'),
           style: theme.textTheme.titleSmall),
       if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
+      // A piece's unique effect and set (the December review).
+      if (reward.kind == TowerRewardKind.gear)
+        for (final line
+            in towerGearEffectLines(ref, widget.run, widget.data, reward.id))
+          Text(line,
+              key: const Key('tower_card_gear_effect'),
+              style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
       if (nudge != null)
         Text(
@@ -1702,6 +1735,40 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
     );
+
+/// A gear card's short note: "Unique", its set's pieces ("Harbourwatch
+/// 2/3"), or both; null for a plain piece.
+String? _towerGearNote(
+    WidgetRef ref, TowerRun run, TowerData data, String itemId) {
+  final lines = towerGearEffectLines(ref, run, data, itemId);
+  if (lines.isEmpty) return null;
+  // The label part of each line (before the colon): "Unique", "Set 2/3".
+  return lines
+      .map((l) => l.split(RegExp(r'\u00a0?:|\.')).first.trim())
+      .join(' · ');
+}
+
+/// The health the large purse takes if it is taken now (Core's catch,
+/// towerPurseCatchShare of max health, never below 1 health); 0 for any
+/// other card.
+int towerPurseCatchHealth(TowerRun run, TowerData data, TowerReward reward) {
+  if (reward.kind != TowerRewardKind.purse || reward.id != towerPurseCatchId) {
+    return 0;
+  }
+  final hero = towerHeroOf(run, data);
+  final loss = (hero.maxHealth * towerPurseCatchShare).round();
+  return math.max(0, math.min(loss, hero.currentHealth - 1));
+}
+
+/// A card's price in health, as its red line ("\u22128 health"); null when it
+/// costs none.
+String? towerCardCostLine(
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  final n = towerPurseCatchHealth(run, data, reward);
+  return n <= 0
+      ? null
+      : tr(ref, 'tower_purse_catch_cost').replaceAll('{n}', '$n');
+}
 
 /// A purse's coins and a supplies card's flasks and antidotes as icons and
 /// numbers (v2.10.414). A purse shows one coin each up to four, then a coin

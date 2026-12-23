@@ -1112,7 +1112,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                               .length &&
                                                                       run.offer[_pending!].kind ==
                                                                           TowerRewardKind
-                                                                              .statPick
+                                                                              .statPick &&
+                                                                      run
+                                                                          .offer[
+                                                                              _pending!]
+                                                                          .clan
+                                                                          .isEmpty
                                                                   ? TowerStatChoice(
                                                                       run: run,
                                                                       data:
