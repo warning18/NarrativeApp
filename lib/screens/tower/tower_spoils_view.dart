@@ -22,6 +22,7 @@ import '../../widgets/item_stats.dart';
 import '../../widgets/loot_sheet.dart';
 import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
+import 'tower_pinned_actions.dart';
 import '../../theme/motion.dart';
 import 'tower_tabs_clear.dart' show towerTabsReach;
 import 'tower_coin_view.dart';
@@ -180,131 +181,138 @@ class TowerPickConfirm extends ConsumerWidget {
                 opacity: ((v - 0.86) / 0.14).clamp(0.0, 1.0),
                 child: Transform.scale(scale: v, child: c)),
             child: child);
-    return ListView(
+    // Change / Confirm stay fixed at the bottom (#1764): on a short phone
+    // the card no longer hides the way on.
+    return TowerPinnedActions(
       key: const Key('tower_pick_confirm'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        // The bookmarks hang over the top right: the words keep clear of them.
-        // On a narrow phone only the title stands beside the tabs; its line
-        // goes under them, the width of the screen (a column of one word a
-        // line beside them read badly in French at 320).
-        Builder(builder: (context) {
-          final narrow = MediaQuery.sizeOf(context).width < 360;
-          return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: towerTabsReach),
-                  child: FitWordsText(
-                      gamble
-                          ? tr(ref, 'tower_gamble_confirm_title')
-                          : loot
-                              ? tr(ref, 'tower_spoils_loot_title')
-                                  .replaceAll('{n}', '${run.floor}')
-                              : tr(ref, 'tower_confirm_title'),
-                      maxLines: 2,
-                      style: theme.textTheme.headlineSmall),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(
-                      top: narrow ? 28 : 0, right: narrow ? 0 : towerTabsReach),
-                  child: FitWordsText(
-                      tr(
-                          ref,
-                          gamble
-                              ? 'tower_gamble_confirm_hint'
-                              : 'tower_confirm_hint'),
-                      maxLines: 3,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                ),
-              ]);
-        }),
-        const SizedBox(height: 16),
-        if (styled)
-          Center(
-            child: reveal(Container(
-              width: width,
-              height: width * towerStyledCardHeight / towerStyledCardWidth,
-              decoration: BoxDecoration(boxShadow: [
-                BoxShadow(
-                    color: inkBlack.withValues(alpha: 0.55), blurRadius: 36),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        children: [
+          // The bookmarks hang over the top right: the words keep clear of them.
+          // On a narrow phone only the title stands beside the tabs; its line
+          // goes under them, the width of the screen (a column of one word a
+          // line beside them read badly in French at 320).
+          Builder(builder: (context) {
+            final narrow = MediaQuery.sizeOf(context).width < 360;
+            return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: towerTabsReach),
+                    child: FitWordsText(
+                        gamble
+                            ? tr(ref, 'tower_gamble_confirm_title')
+                            : loot
+                                ? tr(ref, 'tower_spoils_loot_title')
+                                    .replaceAll('{n}', '${run.floor}')
+                                : tr(ref, 'tower_confirm_title'),
+                        maxLines: 2,
+                        style: theme.textTheme.headlineSmall),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                        top: narrow ? 28 : 0,
+                        right: narrow ? 0 : towerTabsReach),
+                    child: FitWordsText(
+                        tr(
+                            ref,
+                            gamble
+                                ? 'tower_gamble_confirm_hint'
+                                : 'tower_confirm_hint'),
+                        maxLines: 3,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ),
+                ]);
+          }),
+          const SizedBox(height: 16),
+          if (styled)
+            Center(
+              child: reveal(Container(
+                width: width,
+                height: width * towerStyledCardHeight / towerStyledCardWidth,
+                decoration: BoxDecoration(boxShadow: [
+                  BoxShadow(
+                      color: inkBlack.withValues(alpha: 0.55), blurRadius: 36),
+                ]),
+                child: FittedBox(
+                    child: towerStyledCardFor(ref, run, data, reward,
+                        nudge: nudge)),
+              )),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: 0.72),
+                  border: Border.all(color: inkSlate),
+                  borderRadius: BorderRadius.circular(8)),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.kind.toUpperCase(),
+                        style: theme.textTheme.labelMedium),
+                    Text(t.name,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontFamily: InkFonts.display)),
+                    if (t.text.isNotEmpty)
+                      Text(t.text, style: theme.textTheme.bodyMedium),
+                  ]),
+            ),
+          if (loot && coinsGained > 0) ...[
+            const SizedBox(height: 14),
+            // The floor's coins on a soft ink scrim over the floor.
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: 0.72),
+                  border: Border.all(color: inkSlate),
+                  borderRadius: BorderRadius.circular(8)),
+              child:
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const TowerCoinDisc(size: IconSize.s32),
+                const SizedBox(width: 10),
+                Text(
+                    tr(
+                            ref,
+                            coinsGained == 1
+                                ? 'tower_coins_gained_one'
+                                : 'tower_coins_gained')
+                        .replaceAll('{n}', '$coinsGained'),
+                    style: theme.textTheme.bodyMedium),
               ]),
-              child: FittedBox(
-                  child:
-                      towerStyledCardFor(ref, run, data, reward, nudge: nudge)),
-            )),
-          )
-        else
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-                color: inkBlack.withValues(alpha: 0.72),
-                border: Border.all(color: inkSlate),
-                borderRadius: BorderRadius.circular(8)),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.kind.toUpperCase(), style: theme.textTheme.labelMedium),
-              Text(t.name,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontFamily: InkFonts.display)),
-              if (t.text.isNotEmpty)
-                Text(t.text, style: theme.textTheme.bodyMedium),
-            ]),
-          ),
-        if (loot && coinsGained > 0) ...[
-          const SizedBox(height: 14),
-          // The floor's coins on a soft ink scrim over the floor.
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            decoration: BoxDecoration(
-                color: inkBlack.withValues(alpha: 0.72),
-                border: Border.all(color: inkSlate),
-                borderRadius: BorderRadius.circular(8)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const TowerCoinDisc(size: IconSize.s32),
-              const SizedBox(width: 10),
-              Text(
-                  tr(
-                          ref,
-                          coinsGained == 1
-                              ? 'tower_coins_gained_one'
-                              : 'tower_coins_gained')
-                      .replaceAll('{n}', '$coinsGained'),
-                  style: theme.textTheme.bodyMedium),
-            ]),
-          ),
+            ),
+          ],
         ],
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(
-            child: OutlinedButton(
-              key: const Key('tower_change'),
-              // Little side padding: a long French word fits the half row.
-              style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8)),
-              onPressed: onChange,
-              child: FitWordsText(
-                  tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
-                  maxLines: 2,
-                  textAlign: TextAlign.center),
-            ),
+      ),
+      actions: Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            key: const Key('tower_change'),
+            // Little side padding: a long French word fits the half row.
+            style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onChange,
+            child: FitWordsText(
+                tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
+                maxLines: 2,
+                textAlign: TextAlign.center),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton(
-              key: const Key('tower_confirm'),
-              style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8)),
-              onPressed: onConfirm,
-              child: FitWordsText(
-                  tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
-                  maxLines: 2,
-                  textAlign: TextAlign.center),
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            key: const Key('tower_confirm'),
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onConfirm,
+            child: FitWordsText(
+                tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
+                maxLines: 2,
+                textAlign: TextAlign.center),
           ),
-        ]),
-      ],
+        ),
+      ]),
     );
   }
 }

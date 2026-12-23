@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
+import 'tower_pinned_actions.dart';
 import 'tower_halo.dart';
 import 'ink/ink_reward_leaves.dart';
 
@@ -1296,9 +1297,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       Widget words) {
     final offer = run.offer;
     final tower = ref.read(towerProvider.notifier);
-    return ListView(
+    // Take (and Not now) stay fixed at the bottom (#1764): on a short phone
+    // a lifted card no longer puts the way on below the screen.
+    final list = ListView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
       children: [
         ..._tableHeader(theme, run, levelUp,
             levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
@@ -1349,11 +1352,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FilledButton(
-                      key: const Key('tower_take'),
-                      onPressed: _done || !_has ? null : () => _pick(_held),
-                      child: Text(tr(ref, 'tower_take')),
-                    ),
                     // No Reroll, Banish or skip on a boon bought (#1741).
                     if (!widget.boon)
                       TowerTableCoinRow(
@@ -1372,26 +1370,45 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             : () => _pick(null),
                       ),
                     if (widget.controls != null) widget.controls!,
-                    // No skip on a Level Up, nor on a boon bought; the loot
-                    // keeps its mark.
-                    if (!levelUp && !widget.boon)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: TextButton(
-                          key: const Key('tower_refuse'),
-                          onPressed: _done ? null : () => _pick(null),
-                          // One line: the label shrinks to the column.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_not_now'), maxLines: 1),
-                          ),
-                        ),
-                      ),
                   ]),
             ),
           ]),
         ),
       ],
+    );
+    return TowerPinnedActions(
+      padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+      body: list,
+      actions: Row(children: [
+        // No skip on a Level Up, nor on a boon bought; the loot keeps its
+        // mark.
+        // Half the row each: a long "Not now (+2 coins)" wraps on two
+        // lines instead of shrinking (320 px, French, 1.3x).
+        if (!levelUp && !widget.boon)
+          Expanded(
+            child: TextButton(
+              key: const Key('tower_refuse'),
+              style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 6)),
+              onPressed: _done ? null : () => _pick(null),
+              child: FitWordsText(tr(ref, 'tower_not_now'),
+                  maxLines: 2, textAlign: TextAlign.center),
+            ),
+          )
+        else
+          const Spacer(),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton(
+            key: const Key('tower_take'),
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: _done || !_has ? null : () => _pick(_held),
+            child: FitWordsText(tr(ref, 'tower_take'),
+                maxLines: 2, textAlign: TextAlign.center),
+          ),
+        ),
+      ]),
     );
   }
 
