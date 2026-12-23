@@ -2458,6 +2458,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Climb again, same hero',
     AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
+  // The same two buttons for a Green Descent (2.10.435, Narrative's words).
+  'descent_again_same': {
+    AppLanguage.en: 'Go down again, same hero',
+    AppLanguage.fr: 'Redescendre, même héros',
+  },
+  'descent_continue': {
+    AppLanguage.en: 'Continue the descent',
+    AppLanguage.fr: 'Reprendre la descente',
+  },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',
     AppLanguage.fr: 'Marques de cendre',
@@ -2540,6 +2549,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_fight_left': {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
+  },
+  // v2.10.436 (#1742): the app closed mid-fight; the fight starts over as
+  // it began, with the same dice (Narrative's words).
+  'tower_fight_resumed': {
+    AppLanguage.en:
+        'The app was closed mid-fight: it starts over, with the same dice.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat\u00a0: il recommence, avec les mêmes dés.",
+  },
+  // The last of the two restarts (towerFightRestartsMax): a warning
+  // (Narrative's words).
+  'tower_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed again: the fight starts over, with the same dice. One more close, and the climb is lost.',
+    AppLanguage.fr:
+        "L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et l’ascension est perdue.",
+  },
+  // The third close (towerFightRestartsMax used): the end screen, in place
+  // of 'tower_fight_left' (Narrative's words).
+  'tower_fight_closed_third': {
+    AppLanguage.en:
+        'The app was closed mid-fight a third time: the fight is lost, and the climb ends.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et l’ascension s’achève.",
   },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
@@ -3269,6 +3302,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_cleared': {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
+  },
+  'tower_boon_title': {
+    AppLanguage.en: 'Your boon',
+    AppLanguage.fr: 'Votre faveur',
+  },
+  'tower_boon_choose': {
+    AppLanguage.en: 'Choose one of three',
+    AppLanguage.fr: 'Choisissez-en une sur trois',
   },
   'tower_choose_one': {
     AppLanguage.en: 'Choose one reward',
@@ -4524,8 +4565,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que contient chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
@@ -6525,6 +6566,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
@@ -14690,9 +14732,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Voilà votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises, et il passe d’un tour à l’autre.',
   },
   'practice_rogue_full': {
-    AppLanguage.en: 'Fill the Edge to 5: roll and reroll striking faces.',
+    AppLanguage.en:
+        'Fill the Edge to 5: keep your striking faces, the Edge fills as you strike.',
     AppLanguage.fr:
-        'Remplissez le Fil jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
+        'Remplissez le Fil jusqu’à 5\u00a0: gardez vos faces qui frappent, le Fil se remplit en frappant.',
   },
   'practice_rogue_strike': {
     AppLanguage.en:

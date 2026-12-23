@@ -154,6 +154,8 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
       !run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
     return TowerGambleHint.none;
   }
+  // Keen eye (v2.10.433): the perk reads every gamble card's kind.
+  if (run.wears(towerPerkKeenEye)) return TowerGambleHint.kind;
   if (hero.perception >= towerGambleHintKind) return TowerGambleHint.kind;
   if (hero.perception >= towerGambleHintGood) {
     return towerGambleIsGood(outcome)
@@ -473,8 +475,6 @@ const int _towerOldFriendTiers = 2;
 const double towerSecondWindFloorShare = .08;
 
 /// Keen eye: the loot tables one chest tier up up to this floor.
-const int _towerKeenEyeLootFloors = 10;
-const int _towerKeenEyeLootTiers = 1;
 
 /// Free hand: the first reroll of each table free up to this floor.
 const int _towerFreeHandFloors = 10;
@@ -502,16 +502,11 @@ int towerFlaskOf(TowerRun run) {
   return flask;
 }
 
-/// The chest tiers [run]'s loot table is raised by its perk (Keen eye on
-/// rules 4, floors 1 to [_towerKeenEyeLootFloors]) and on rules 12 by its
-/// doors (towerDoorTiersOf: an Elite's floor, the floor after a door's
+/// The chest tiers [run]'s loot table is raised by, on rules 12, its
+/// doors (Keen eye's better chest on floors 1 to 10 is gone since v2.10.433:
+/// the perk reads the gamble cards instead, towerGambleHintOf) (towerDoorTiersOf: an Elite's floor, the floor after a door's
 /// skill test passed).
 int towerLootTierBonusOf(TowerRun run) =>
-    (towerRoundTwoOf(run.rules) &&
-            run.wears(towerPerkKeenEye) &&
-            run.floor <= _towerKeenEyeLootFloors
-        ? _towerKeenEyeLootTiers
-        : 0) +
     towerDoorTiersOf(run) +
     (run.rules >= towerLootEveryRules ? towerLootEveryTiers : 0);
 
