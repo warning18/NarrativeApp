@@ -404,6 +404,10 @@ void main() {
         }
     }
   }
+  // TOWER_SWEEP_CLANTOP=1: the clan with the most standing always dealt.
+  if (sweepEnv('TOWER_SWEEP_CLANTOP', '') == '1') {
+    towerPouchTopAlwaysOverride = true;
+  }
   // TOWER_SWEEP_FUSE=sure: the merge-card test (towerFuseSureOverride).
   if (sweepEnv('TOWER_SWEEP_FUSE', '') == 'sure') towerFuseSureOverride = true;
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face

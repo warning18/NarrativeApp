@@ -471,6 +471,10 @@ class TowerPouch {
 /// the pool's order; else that many drawn by [_towerPouchStandingWeight] +
 /// standing). The same on a reload. Empty for a climb without pouches or
 /// off those tables.
+/// The clans study (sim only): the clan with the most standing is always one
+/// of a Level Up table's pouches.
+bool towerPouchTopAlwaysOverride = false;
+
 List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
     {SimCharacter? hero}) {
   if (!run.pouches || run.status != TowerStatus.choosing) return const [];
@@ -511,6 +515,22 @@ List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
             run.seed, 3000 + towerLevelUpDraw(run), TowerStream.boon);
         final left = [...run.clanPool];
         clans = [];
+        // The clans study (sim only): the clan with the most standing always
+        // among the pouches (ties: the pool's order).
+        if (towerPouchTopAlwaysOverride) {
+          var top = '';
+          var best = 0;
+          for (final c in left) {
+            if ((standing[c] ?? 0) > best) {
+              top = c;
+              best = standing[c] ?? 0;
+            }
+          }
+          if (top.isNotEmpty) {
+            left.remove(top);
+            clans.add(top);
+          }
+        }
         while (clans.length < _towerPouchesShown && left.isNotEmpty) {
           final total = left.fold<int>(
               0, (n, c) => n + _towerPouchStandingWeight + (standing[c] ?? 0));
