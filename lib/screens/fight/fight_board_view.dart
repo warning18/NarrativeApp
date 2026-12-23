@@ -515,6 +515,13 @@ extension _FightBoardView on _FightScreenState {
     // shows the plain name (the title with its affixes is in the "i" sheet)
     // and the role as an icon, so name, bar and chips each fit one row.
     final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
+    // A big hit on its way, shown in the Tower whatever the party reads
+    // (2.10.441): it winds up this round, or holds the blow for this turn.
+    final windUp = !(_foesWindingUp[enemy.key] ?? false)
+        ? FoeWindUp.none
+        : enemy.chargedBlow != null || (enemy.pendingMove?.release ?? false)
+            ? FoeWindUp.now
+            : FoeWindUp.next;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
@@ -650,9 +657,12 @@ extension _FightBoardView on _FightScreenState {
                       view: dieView,
                       acting: _foeActing == enemy.key,
                       done: _foeActed.contains(enemy.key),
+                      windUp: windUp,
+                      compact: threeFoes,
                       onTap: () => showFoeDieDetail(context, ref,
                           view: dieView,
                           foeName: enemy.displayName,
+                          windUp: windUp,
                           targetName: (id) => _memberById(id)?.displayName),
                     ),
                   ),
