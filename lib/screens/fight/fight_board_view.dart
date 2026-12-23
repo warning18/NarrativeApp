@@ -511,10 +511,29 @@ extension _FightBoardView on _FightScreenState {
             .cast<FoeDieView?>()
             .firstOrNull
         : null;
+    // Three foes in the Tower: plates a third of the panel wide. The plate
+    // shows the plain name (the title with its affixes is in the "i" sheet)
+    // and the role as an icon, so name, bar and chips each fit one row.
+    final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
-      for (final mark in _squadMarks(enemy))
+      if (threeFoes && enemy.isAlive && enemy.role != null)
+        Tooltip(
+          message: '${tr(ref, squadRoleLabelKey(enemy.role!))}: '
+              '${tr(ref, squadRoleDescriptionKey(enemy.role!))}',
+          child: Icon(
+            switch (enemy.role!) {
+              SquadRole.healer => Icons.healing,
+              SquadRole.guard => Icons.shield,
+              SquadRole.striker => Icons.flash_on,
+            },
+            size: IconSize.inline,
+            color: Palette.lagoon,
+          ),
+        ),
+      for (final mark
+          in _squadMarks(enemy).skip(threeFoes && enemy.role != null ? 1 : 0))
         Padding(
           padding: const EdgeInsets.only(right: 4, bottom: 3),
           child: ConstrainedBox(
@@ -575,7 +594,9 @@ extension _FightBoardView on _FightScreenState {
         duration: Duration.zero,
         opacity: enemy.isAlive ? 1 : 0.45,
         child: FightBlock(
-          name: enemy.displayName,
+          name: threeFoes && enemy.plateName.isNotEmpty
+              ? enemy.plateName
+              : enemy.displayName,
           plateColor: group.color,
           group: group,
           groupName: _groupNameFor(group),
