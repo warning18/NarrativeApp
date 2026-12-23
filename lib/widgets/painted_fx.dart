@@ -114,6 +114,9 @@ class PaintedFx {
 /// skill, v2.10.281), or null (an unknown one).
 PaintedFx? paintedFxFor(String? skillId) {
   if (skillId == null) return null;
+  // The Tower's own copies of three merged skills (2.10.449, `towerOf`)
+  // play their originals' effects.
+  skillId = _towerCopies[skillId] ?? skillId;
   final base = showFxMap[skillId] ??
       strokeFxMap[skillId] ??
       skillFxMap[skillId] ??
@@ -121,6 +124,13 @@ PaintedFx? paintedFxFor(String? skillId) {
   // The hero's own buffs play Art's auras (see painted_fx_auras.dart).
   return paintedAurasOn && base != null ? auraFxOf(skillId, base) : base;
 }
+
+/// The Tower's copies of merged skills and the originals they stand for.
+const Map<String, String> _towerCopies = {
+  'tower_venomous_ambush': 'venomous_ambush',
+  'tower_wrath_of_dawn': 'wrath_of_dawn',
+  'tower_unbreakable_will': 'unbreakable_will',
+};
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {

@@ -48,14 +48,10 @@ class VfxBurst {
     this.accent = VfxAccent.none,
     this.timeScale = 1,
     this.painted,
+    this.drift = Offset.zero,
     required this.seed,
   })  : tier = vfxTierFor(power),
-        durationMs = painted != null
-            ? (painted.plan.ms * vfxPace * timeScale).round()
-            : (vfxDurationMs(style) *
-                    vfxDurationFactor(vfxTierFor(power)) *
-                    timeScale)
-                .round(),
+        durationMs = _lengthMs(style, power, timeScale, painted, drift),
         particles = _makeParticles(seed);
 
   final VfxStyle style;
@@ -89,6 +85,11 @@ class VfxBurst {
   /// The skill's painted effect (see painted_fx.dart), drawn in place of the
   /// style's strips; null for an enemy's skill, a status, a heal of the fight.
   final PaintedFx? painted;
+
+  /// Where the effect starts, off its target, in target widths and heights
+  /// (a merged skill's two sources, 2.10.449: one from each side): it slides
+  /// onto the target and stands on it from its moment of impact.
+  final Offset drift;
   final VfxTier tier;
   final int seed;
   final int durationMs;
@@ -120,6 +121,25 @@ class VfxBurst {
       (text == null ? 0 : (_textExtraMs * vfxPace * timeScale).round());
 
   static const int _textExtraMs = 350;
+
+  /// A merge's source ([drift] set) ends [_sourceTailMs] after it lands: it
+  /// only brings its half to the merged blow, which plays the rest.
+  static const int _sourceTailMs = 160;
+
+  static int _lengthMs(VfxStyle style, double power, double timeScale,
+      PaintedFx? painted, Offset drift) {
+    final full = painted != null
+        ? (painted.plan.ms * vfxPace * timeScale).round()
+        : (vfxDurationMs(style) *
+                vfxDurationFactor(vfxTierFor(power)) *
+                timeScale)
+            .round();
+    if (drift == Offset.zero) return full;
+    final impact = painted != null
+        ? painted.plan.impactMs * vfxPace * timeScale
+        : vfxImpactAt(style) * full;
+    return min(full, impact.round() + _sourceTailMs);
+  }
 }
 
 /// One particle's fixed traits, drawn when a burst is made.
@@ -253,6 +273,7 @@ class CombatVfxController extends ChangeNotifier {
     VfxAccent accent = VfxAccent.none,
     double timeScale = 1,
     PaintedFx? painted,
+    Offset drift = Offset.zero,
   }) {
     final palette =
         painted != null ? paintedPalette(painted) : paletteFor(style, element);
@@ -277,6 +298,7 @@ class CombatVfxController extends ChangeNotifier {
       accent: accent,
       timeScale: timeScale,
       painted: painted,
+      drift: drift,
       seed: _seed++ * 7919,
     ));
     notifyListeners();
@@ -651,8 +673,11 @@ class _VfxPainter extends CustomPainter {
       final start = burst.startAt;
       if (start == null || now < start) continue;
       final elapsedMs = (now - start).inMicroseconds / 1000.0;
-      final target = resolve(burst.target, burst.targetFallback);
-      if (target == null) continue;
+      final anchor = resolve(burst.target, burst.targetFallback);
+      if (anchor == null) continue;
+      final target = burst.drift == Offset.zero
+          ? anchor
+          : _drifted(burst, anchor, elapsedMs);
       final source = burst.source == null
           ? null
           : resolve(burst.source!, burst.sourceFallback);
@@ -689,6 +714,16 @@ class _VfxPainter extends CustomPainter {
             canvas, burst, target, (elapsedMs / burst.lifeMs).clamp(0.0, 1.0));
       }
     }
+  }
+
+  /// [burst]'s target rect, slid from its [VfxBurst.drift] onto [anchor]
+  /// by its moment of impact (eased out), there from then on.
+  static Rect _drifted(VfxBurst burst, Rect anchor, double elapsedMs) {
+    final impactMs = (burst.impactAt - burst.startAt!).inMicroseconds / 1000;
+    final u = impactMs <= 0 ? 1.0 : (elapsedMs / impactMs).clamp(0.0, 1.0);
+    final left = 1 - Curves.easeOutCubic.transform(u);
+    return anchor.shift(Offset(burst.drift.dx * anchor.width * left,
+        burst.drift.dy * anchor.height * left));
   }
 
   void _paintText(Canvas canvas, VfxBurst burst, Rect target, double t) {
