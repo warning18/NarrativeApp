@@ -168,6 +168,8 @@ import 'package:narrative_data_app/data/tower/tower_presence.dart'
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart'
     show towerRiskyGambleOverride;
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
+    show towerFuseSureOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_ladder.dart';
@@ -402,6 +404,8 @@ void main() {
         }
     }
   }
+  // TOWER_SWEEP_FUSE=sure: the merge-card test (towerFuseSureOverride).
+  if (sweepEnv('TOWER_SWEEP_FUSE', '') == 'sure') towerFuseSureOverride = true;
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face
   // pick (random among the faces offered; the one the bot rates lowest; the
   // bot's, but a plain face of value 1-2 first when one is free).

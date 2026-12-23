@@ -135,6 +135,15 @@ const int towerRareFirstFloor = 6;
 /// dealt a rare rule card.
 const double towerRareChance = .12;
 
+/// The merge-card test (sim only, the user's of 22 December): the fuse card
+/// dealt on every Level Up table, from any floor, as soon as the hero holds
+/// both halves of a recipe, until one is taken (once a climb).
+bool towerFuseSureOverride = false;
+
+/// Whether [run] took a fuse card.
+bool towerFuseTaken(TowerRun run) => run.levelUps.values
+    .any((cards) => cards.any((c) => c?.kind == TowerRewardKind.fuse));
+
 /// The share of Level Up tables (from [towerRareFirstFloor]) of a hero who
 /// can fuse dealt the fuse card.
 const double towerFuseChance = .30;
@@ -201,7 +210,10 @@ List<TowerFuseRecipe> towerFuseRecipesFor(SimCharacter hero, TowerData data) =>
 List<TowerReward> towerDealRareCards(
     TowerRun run, List<TowerReward> offer, SimCharacter hero, TowerData data) {
   if (!run.rareCards && !run.fuseCards) return offer;
-  if (run.floor < towerRareFirstFloor || !towerLadderOpen('rare', run.floor)) {
+  final sure = towerFuseSureOverride && run.fuseCards;
+  if (!sure &&
+      (run.floor < towerRareFirstFloor ||
+          !towerLadderOpen('rare', run.floor))) {
     return offer;
   }
   final random = towerRandom(
@@ -211,7 +223,10 @@ List<TowerReward> towerDealRareCards(
   final fuseRoll = random.nextDouble();
   final fusePick = random.nextInt(1 << 30);
   final out = [...offer];
+  final rareOpen =
+      run.floor >= towerRareFirstFloor && towerLadderOpen('rare', run.floor);
   if (run.rareCards &&
+      rareOpen &&
       rareRoll < towerRareChance &&
       towerRareTakenOf(run) == null) {
     final fits = [
@@ -223,7 +238,8 @@ List<TowerReward> towerDealRareCards(
     out.add(
         TowerReward(TowerRewardKind.rare, id: fits[rarePick % fits.length]));
   }
-  if (run.fuseCards && fuseRoll < towerFuseChance) {
+  if (run.fuseCards &&
+      (sure ? !towerFuseTaken(run) : fuseRoll < towerFuseChance)) {
     final recipes = towerFuseRecipesFor(hero, data);
     if (recipes.isNotEmpty) {
       out.add(TowerReward(TowerRewardKind.fuse,
