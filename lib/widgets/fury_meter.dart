@@ -4,6 +4,7 @@ import '../combat/profession_cores.dart' show furyMax;
 import '../theme/icon_sizes.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'core_bars.dart' show coreReadable;
 import 'pool_meter.dart' show PoolMeter, isPoolHold;
 
 /// The Carver's Fury as notches on the fight's bottom bar (the Drawer meter's
@@ -24,6 +25,7 @@ class FuryMeter extends StatelessWidget {
     this.overLabel = 'OVER',
     this.line,
     this.lineHot = false,
+    this.onDark = false,
   });
 
   final int fury;
@@ -38,11 +40,15 @@ class FuryMeter extends StatelessWidget {
   final String? line;
   final bool lineHot;
 
+  /// On the Tower's dark ground: its words lightened to read at 4.5:1.
+  final bool onDark;
+
   static const Color notch = Palette.flame;
   static const Color ink = Color(0xFF783C1E);
 
   @override
   Widget build(BuildContext context) {
+    final words = coreReadable(context, ink, onDark: onDark);
     final full = fury >= furyMax;
     final spendFrom = (fury - spend).clamp(0, furyMax);
     final label = line ??
@@ -52,7 +58,8 @@ class FuryMeter extends StatelessWidget {
                 ? heavyLabel
                 : null);
     final labelColor = line != null
-        ? (lineHot ? Palette.flame.shade900 : ink)
+        ? coreReadable(context, lineHot ? Palette.flame.shade900 : ink,
+            onDark: onDark)
         : overflow > 0
             ? PoolMeter.overColor
             : Palette.goldLight;
@@ -61,8 +68,7 @@ class FuryMeter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(title,
-            style:
-                const TextStyle(fontSize: 11, letterSpacing: 0.5, color: ink)),
+            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: words)),
         const SizedBox(width: 6),
         Container(
           key: full && spend == 0 ? const Key('fury_full_bracket') : null,
@@ -151,11 +157,15 @@ class FuryChip extends StatefulWidget {
     required this.onInfo,
     this.short = false,
     this.infoKey,
+    this.onDark = false,
   });
 
   final String name;
   final int cost;
   final Color color;
+
+  /// On the Tower's dark ground: the name lightened to read at 4.5:1.
+  final bool onDark;
   final bool enabled;
 
   /// Not enough Fury: the outline turns red (a used art is just greyed).
@@ -205,7 +215,9 @@ class _FuryChipState extends State<FuryChip> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(widget.name,
                   style: TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.bold, color: c)),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: coreReadable(context, c, onDark: widget.onDark))),
               const SizedBox(width: 5),
               for (var i = 0; i < widget.cost; i++)
                 Container(
