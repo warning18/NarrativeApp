@@ -64,9 +64,10 @@ PlayerSession towerSessionOf(TowerRun run, TowerData data,
     trainingTaken: {...hero.trainingTaken},
     // The skills ranked up (v2.4.0): the fight plays them at their tier.
     skillTiers: {...hero.skillTiers},
-    // The faces the climb changed (the Deaf Smith, the coin sink), as the
-    // story's die upgrades: the fight works them in (smithedFaces).
-    diceUpgrades: towerDieUpgradesOf(run, data),
+    // The faces the climb changed (the Deaf Smith, the coin sink, and the
+    // basic skills' ranks), as the story's die upgrades: the fight works
+    // them in (smithedFaces), the hero's own numbers.
+    diceUpgrades: towerSessionDieUpgradesOf(hero, data),
     statPickOffer: towerStatPickOffer(run, data),
     politics: towerPoliticsOf(run),
   );

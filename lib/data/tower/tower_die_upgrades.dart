@@ -73,3 +73,28 @@ void towerApplyDieUpgrades(
     if (hero.diceId == die) hero.diceFaces = changed;
   }
 }
+
+/// What the fight's session carries for [hero]'s dice (towerSessionOf):
+/// each owned die's faces as [hero] holds them (the smith's work and the
+/// basic skills' ranks, towerHeroOf) against the data's, as a
+/// FaceUpgrade.shift per face that differs. A shift lands last and never
+/// below 0 (smithedFaces), so the fight rolls the hero's own numbers: the
+/// ranks of Strike, Guard, Mend and Focus reach the played fight as they
+/// reach the bot's (December review, group 1 b). Empty when no face moved.
+Map<String, DieUpgrades> towerSessionDieUpgradesOf(
+    SimCharacter hero, TowerData data) {
+  final out = <String, DieUpgrades>{};
+  for (final MapEntry(key: die, value: held) in hero.ownedDice.entries) {
+    final raw = data.facesOf(die);
+    if (raw.length != held.length) continue;
+    final work = <String, FaceUpgrade>{};
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i]['type'] != held[i]['type']) continue;
+      final by = ((held[i]['value'] as num?)?.toInt() ?? 0) -
+          ((raw[i]['value'] as num?)?.toInt() ?? 0);
+      if (by != 0) work['$i'] = FaceUpgrade(shift: by);
+    }
+    if (work.isNotEmpty) out[die] = work;
+  }
+  return out;
+}

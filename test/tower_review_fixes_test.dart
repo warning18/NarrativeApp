@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
 import 'package:narrative_data_app/combat/clan_dice.dart';
+import 'package:narrative_data_app/combat/face_smithing.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'support/tower_data.dart';
@@ -131,5 +134,31 @@ void main() {
     // Without the die's own faces (the story's), as before: the recut 4
     // no longer resonates.
     expect(resonantFaces(smithed)[0]['value'], 4);
+  });
+
+  test("(b) a basic skill's rank reaches the played fight's faces", () {
+    final run = start();
+    expect(run.basicSkills, isTrue);
+    final ranked = run.copyWith(taken: {
+      ...run.taken,
+      0: const TowerReward(TowerRewardKind.rankUp, id: 'basic_strike'),
+    });
+    final hero = towerHeroOf(ranked, data);
+    final session = towerSessionOf(ranked, data);
+    // The fight rolls the data's faces with the session's work in
+    // (fight_setup: smithedFaces): the hero's own numbers, every die held.
+    for (final MapEntry(key: die, value: held) in hero.ownedDice.entries) {
+      expect(smithedFaces(data.facesOf(die), session.upgradesOfDie(die)), held,
+          reason: die);
+    }
+    final faces = smithedFaces(
+        data.facesOf(hero.diceId), session.upgradesOfDie(hero.diceId));
+    final raw = data.facesOf(hero.diceId);
+    for (var i = 0; i < raw.length; i++) {
+      final by = raw[i]['type'] == 'Attack' ? 1 : 0;
+      expect(faces[i]['value'], (raw[i]['value'] as num) + by, reason: '$i');
+    }
+    // Unranked, the session carries no work.
+    expect(towerSessionOf(run, data).upgradesOfDie(hero.diceId), isNull);
   });
 }
