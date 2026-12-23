@@ -52,7 +52,7 @@ extension _TowerPanels on _FightScreenState {
             // 320 px wide, French, 1.3x text: the plates of three foes (name
             // on two lines, marks, bar, the blow's tile) need their height.
             : (_enemies.length >= 3
-                ? 122.0 * min(MediaQuery.textScalerOf(context).scale(1), 1.3)
+                ? 139.0 * min(MediaQuery.textScalerOf(context).scale(1), 1.3)
                 : (_shortPhone ? 84.0 : 96.0))) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
@@ -60,7 +60,9 @@ extension _TowerPanels on _FightScreenState {
     final partyH = (figures
             ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
             // Slim: the hero's card whole, its armour row too (2.10.432).
-            : 90.0) +
+            // (and a hand more under 700 px, where the armour box and the
+            // flame must not meet the frame)
+            : 92.0) +
         spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
     // The figure the picked die is aimed at (a foe it strikes, a hero it

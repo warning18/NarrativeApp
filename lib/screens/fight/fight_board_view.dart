@@ -48,7 +48,11 @@ double _dieSquareFor(int faces,
           ? 0.9
           : boardHeight >= 96
               ? 0.82
-              : _towerDieScale;
+              // A board under 84 px (320 px wide, 1.3x text): a smaller die,
+              // whole, rather than a cut one.
+              : boardHeight > 0 && boardHeight < 84
+                  ? 0.6
+                  : _towerDieScale;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -418,12 +422,17 @@ extension _FightBoardView on _FightScreenState {
             size: 32, dim: member.isKnockedOut),
         armor: armor,
         damage: damage,
-        bar: _buildPartyHp(member, items),
+        bar: _buildPartyHp(member, items,
+            chipApart: TowerPanelStyle.of(context)),
         // The party's die chip under the bar is gone (v2.10.309, the user:
         // "for the player only, I don't need the die info below armour"):
         // the die's sheet opens from the die itself (a long press).
         dieIcon: null,
         chips: [
+          if (TowerPanelStyle.of(context) && !member.isKnockedOut)
+            Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: _towerArmourChip(member, items)),
           ...icons,
           if (_canParry(member)) _buildParryChip(member),
           if (member.isKnockedOut)

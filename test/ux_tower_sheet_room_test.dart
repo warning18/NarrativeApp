@@ -39,7 +39,12 @@ void main() {
       ('pack3', TowerPanelLayout.ordinary),
       ('boss', TowerPanelLayout.boss),
     ]) {
-      for (final h in const [640.0, 700.0, 740.0]) {
+      for (final (w, h, scale) in const [
+        (360.0, 640.0, 1.0),
+        (360.0, 700.0, 1.0),
+        (360.0, 740.0, 1.0),
+        (320.0, 640.0, 1.3),
+      ]) {
         towerPanelLayout.value = shape;
         final data = towerDataFromAssets();
         var run = towerStart(
@@ -59,7 +64,9 @@ void main() {
           towerRunPrefsKey: jsonEncode(run.toJson()),
           'tutorial_enabled': false,
         });
-        usePhone(tester, Size(360, h));
+        usePhone(tester, Size(w, h));
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await tester.pumpWidget(ProviderScope(
             overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
             child: const MyApp()));
@@ -95,20 +102,41 @@ void main() {
         final die = find.byWidgetPredicate((w) =>
             w.key is ValueKey<String> &&
             (w.key! as ValueKey<String>).value.startsWith('die_cube_'));
-        expect(die, findsWidgets, reason: '$name at $h: a die');
+        expect(die, findsWidgets, reason: '$name at ${w}x$h: a die');
         final r = tester.getRect(die.first);
         expect(r.top, greaterThanOrEqualTo(board.top - 1),
-            reason: '$name at $h: the die is not cut at the top');
+            reason: '$name at ${w}x$h: the die is not cut at the top');
         expect(r.bottom, lessThanOrEqualTo(board.bottom + 1),
-            reason: '$name at $h: the die is not cut at the bottom');
+            reason: '$name at ${w}x$h: the die is not cut at the bottom');
         expect(find.byKey(const Key('tower_kept_strip')), findsOneWidget,
-            reason: '$name at $h: the kept strip');
+            reason: '$name at ${w}x$h: the kept strip');
         expect(
             find.text('FUREUR').evaluate().length +
                 find.text('FURY').evaluate().length,
             greaterThan(0),
-            reason: '$name at $h: the class bar');
-        expect(tester.takeException(), isNull, reason: '$name at $h');
+            reason: '$name at ${w}x$h: the class bar');
+        // No chip and no armour box is sliced by its panel's frame.
+        final panels = find.byType(InkSlantPanel);
+        if (panels.evaluate().length >= 2) {
+          final foePanel = tester.getRect(panels.at(0));
+          final heroPanel = tester.getRect(panels.at(1));
+          for (final row
+              in find.byKey(const Key('fight_plate_effects')).evaluate()) {
+            final r = tester.getRect(find.byWidget(row.widget));
+            final panel = r.center.dy < foePanel.bottom ? foePanel : heroPanel;
+            expect(r.bottom, lessThanOrEqualTo(panel.bottom - 4),
+                reason: '$name at ${w}x$h: a chip row is whole');
+          }
+          for (final box in find
+              .byWidgetPredicate(
+                  (x) => x.key is Key && '${x.key}'.contains('armour_chip_'))
+              .evaluate()) {
+            final r = tester.getRect(find.byWidget(box.widget));
+            expect(r.bottom, lessThanOrEqualTo(heroPanel.bottom - 4),
+                reason: '$name at ${w}x$h: the armour box is whole');
+          }
+        }
+        expect(tester.takeException(), isNull, reason: '$name at ${w}x$h');
         await tester.pumpWidget(const SizedBox());
       }
     }
