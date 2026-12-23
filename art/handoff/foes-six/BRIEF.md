@@ -11,3 +11,5 @@ All six approved by the user. `<id>_<direction>.png` for west, south, east, nort
 | `unmade_knight` | 48x48 | 47 / 47 | Apollo snapped | dark plate, a sword held low, a violet cape; it fills the whole 48 px canvas, so draw it at the usual 48 px scale |
 
 Old versions (12 Dec) are in art/pixellab-foes-six/ and art/proposals/foes-six/ (not for use). Board: docs/art/boards/foe-redo-three-hound-views.png (the redraws and the hound's 8 views), foe-redo-sexton.png, foes-six.png (the reflection's first pass). Enemy ids are the game's (enemies.json). Art changes no code, number or id.
+
+Update 23 Dec: `catacomb_ghoul` is REMOVED from this folder: the user approved a new ghoul, now in art/handoff/foes-pro/ (see its BRIEF). Use that one.
