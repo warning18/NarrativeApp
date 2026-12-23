@@ -12,6 +12,19 @@ isn't reconstructable from git history alone.
 
 - **A boon bought in the Market deals its three cards** (#1741). Buying the trader's boon (a skill, a die or a spell, your pick of three) showed nothing, and leaving then took the first card silently. Now the shop closes and the three cards come to the table in the Market's room (and on the floor's own stall), in the live card look, titled "Your boon" / « Votre faveur » with "Choose one of three" / « Choisissez-en une sur trois ». There is no way out but a card: no refuse button, no Reroll or Banish, and Back says to choose. A second boon deals its own three. The fan is centred and clear of the screen's edge at 360. Look only; no rule, number or id changes (what leaving takes stays Core's rule).
 
+## [2.10.433+1515]
+
+- **The Perks open for a new player** (Core; #1740, QA's play of 2.10.411). The Perks asked for five unlocks the shop no longer sells (the clans and callings, open to everyone since v2.10.201 and v2.10.236), so a new player could never open them. They now open once every unlock on sale is bought (about seven climbs, 110 marks); a save that had already opened them keeps them. The Ash Marks screen hides a heading with nothing left on sale, and the clan ranks show every clan when the clans are open.
+- **Keen eye reads the face-down cards** (Core; the user's go on the mechanics report). The perk now shows what every gamble card holds, and nothing else: its better chest on floors 1 to 10 and its rarer first boon (rules 1 to 3 keep theirs) cost a climb 2.3 points; the read is worth +0.4.
+- QA's `qa_tower_perks_open_test` runs again (it waited for this fix).
+
+## [2.10.432+1514]
+
+- **The Tower's fight fits a short phone** (UX; the user's go). Under 700 dp of height the panels go slim and drop the figures, the foe panel is 96 tall (84 under 620), the hero's 90. The odds tags sit under the hero's plate, and the hint moves into the Kept strip (up to three lines) instead of under the dice.
+  - The FAST pill hides during the foes' turn unless FAST is running.
+  - Core bars, the Fury meter and the pool meter lighten their colours on the dark panels to 4.5:1 contrast.
+  - A new guard: `ux_tower_short_board_test`.
+
 ## [2.10.430+1512]
 
 - **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).

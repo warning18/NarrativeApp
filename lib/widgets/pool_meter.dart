@@ -6,6 +6,7 @@ import '../combat/drawer_core.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../utils/game_icons.dart';
+import 'core_bars.dart' show coreReadable;
 
 /// How long a press on a spell chip must last to be a hold (a preview of
 /// its cost) and not a tap (a cast).
@@ -31,6 +32,7 @@ class PoolMeter extends StatefulWidget {
     this.overLabel = 'OVER',
     this.spiltLabel = 'blotted +{n} this round',
     this.spendLine,
+    this.onDark = false,
   });
 
   final int mana;
@@ -48,6 +50,9 @@ class PoolMeter extends StatefulWidget {
 
   /// The preview's sentence, shown instead of the state while held.
   final String? spendLine;
+
+  /// On the Tower's dark ground: the label lightened to read at 4.5:1.
+  final bool onDark;
 
   static const Color overColor = Color(0xFFE8631A);
 
@@ -140,7 +145,10 @@ class _PoolMeterState extends State<PoolMeter> {
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: spilt ? FontWeight.normal : FontWeight.bold,
-                  color: labelColor)),
+                  color: widget.onDark
+                      ? coreReadable(context, labelColor.withValues(alpha: 1),
+                          onDark: true)
+                      : labelColor)),
         ],
       ],
     );
