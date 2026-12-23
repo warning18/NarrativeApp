@@ -1266,6 +1266,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       );
     }
@@ -1282,6 +1283,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );

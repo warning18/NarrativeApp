@@ -21,7 +21,8 @@ import 'descent_stop_lines.dart';
 import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
     show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
-import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
+import '../../data/tower/tower_levelup_loot.dart'
+    show towerFloorCoinsOf, towerStatChoicesOf;
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_floor_effects.dart'
     show TowerFloorEffectKind, towerFloorEffectsOf;
@@ -1117,6 +1118,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                       run: run,
                                                                       data:
                                                                           data,
+                                                                      stats: towerStatChoicesOf(
+                                                                          run,
+                                                                          data,
+                                                                          _pending!),
                                                                       onChange: () =>
                                                                           _hold(
                                                                               run,

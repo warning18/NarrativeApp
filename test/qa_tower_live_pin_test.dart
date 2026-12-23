@@ -293,8 +293,11 @@ void main() {
   // 8 / 103 / 7475 and 92 / 386 / 12007.
   // v2.10.447 (the clans by oath: each clan's cards after its oath only,
   // a fourth clan): these were 10 / 131 / 7847 and 100 / 389 / 12075.
-  const none = (top: 11, floor20: 128, floorSum: 7794);
-  const all = (top: 97, floor20: 385, floorSum: 12112);
+  // v2.10.450 (the Drawer's Intelligence on the Dominion's stat card, a
+  // clan's stat card honouring the stat chosen): these were 11 / 128 / 7794
+  // and 97 / 385 / 12112.
+  const none = (top: 9, floor20: 126, floorSum: 7757);
+  const all = (top: 90, floor20: 380, floorSum: 12012);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

@@ -100,6 +100,8 @@ void main() {
     // v2.10.447 (the clans by oath, read on 240 seeds from here, the same
     // 25 %): was 13 / 1441 on 60 seeds (51 of 240 now, under the 60 of the
     // ceiling).
-    expect(pin, (top: 51, floorSum: 5766));
+    // v2.10.450 (the Drawer's Intelligence card, the clan's stat chosen):
+    // was 51 / 5766.
+    expect(pin, (top: 45, floorSum: 5589));
   });
 }

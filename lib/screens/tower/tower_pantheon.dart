@@ -60,6 +60,7 @@ class TowerPantheon extends ConsumerStatefulWidget {
     this.standingLine,
     this.professionId = '',
     this.preferredStat = '',
+    this.statPace = false,
   });
 
   final List<TowerPouch> pouches;
@@ -69,6 +70,9 @@ class TowerPantheon extends ConsumerStatefulWidget {
   final String Function(String clanId)? standingLine;
   final String professionId;
   final String preferredStat;
+
+  /// The climb deals the clans' stat cards as v2.10.450 does.
+  final bool statPace;
 
   @override
   ConsumerState<TowerPantheon> createState() => _TowerPantheonState();
@@ -388,6 +392,7 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             child: Text(
                 towerPouchHint(
                     ref, p, widget.professionId, widget.preferredStat,
+                    pace: widget.statPace,
                     standingLine: p.kind == TowerPouchKind.clan
                         ? widget.standingLine?.call(p.id)
                         : null),
