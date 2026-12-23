@@ -59,8 +59,10 @@ PaintedPlan mergedPlanOf(String id, PaintedPlan base,
     'blazing_shadow' => base.withLayers(cuts: [
         // Shadow Step's mark: a wide violet slash with a light edge, in
         // front of the burst and violet the whole time (the manager's notes).
-        PaintedStroke(clip(i - 90), clip(i + 70), const Offset(-0.8, -0.7),
-            const Offset(0.8, 0.7), 0.24,
+        // Off the foe's centre, under the Burn's ember (drawn above every
+        // effect), so the whole blade reads.
+        PaintedStroke(clip(i - 90), clip(i + 70), const Offset(-0.95, -0.3),
+            const Offset(0.55, 0.95), 0.24,
             core: _shadowViolet, edge: _shadowEdge, tail: 520, hold: true),
       ]),
     // The shield (its own) rises on Second Wind's and Human Resolve's
