@@ -169,7 +169,14 @@ class _TowerEndBody extends ConsumerWidget {
                       : fightLeft
                           ? Padding(
                               padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(tr(ref, 'tower_fight_left'),
+                              // With restarts on, only a third close ends a
+                              // fight this way (towerFightRestartsMax).
+                              child: Text(
+                                  tr(
+                                      ref,
+                                      towerResumeFightOn
+                                          ? 'tower_fight_closed_third'
+                                          : 'tower_fight_left'),
                                   key: const Key('tower_end_fight_left'),
                                   style: paper.bodyLarge
                                       ?.copyWith(fontWeight: FontWeight.w700)))
