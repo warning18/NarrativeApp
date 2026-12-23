@@ -14,4 +14,4 @@ Old versions (12 Dec) are in art/pixellab-foes-six/ and art/proposals/foes-six/ 
 
 Update 23 Dec: `catacomb_ghoul` is REMOVED from this folder: the user approved a new ghoul, now in art/handoff/foes-pro/ (see its BRIEF). Use that one.
 
-Update 23 Dec: `unmade_knight` is REMOVED from this folder as well: the user approved the new knight, in art/handoff/foes-pro/ (see its BRIEF). Use that one. Only bone_sexton, hollow_reflection and void_hound remain here.
+Update 23 Dec: `unmade_knight` is REMOVED from this folder as well: the user approved the new knight, in art/handoff/foes-pro/ (see its BRIEF). Use that one. Only bone_sexton, drowned_pilgrim, hollow_reflection and void_hound remain here (the pilgrim stays: the user approved it in its second redraw).
