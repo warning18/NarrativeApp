@@ -28,5 +28,6 @@
   "fps": 6,
   "loop": "ping-pong (0..7 then 6..1)",
   "frame0": "the north still"
- }
+ },
+ "note": "cinder_blade stills are the new pro-style drawing (23 Dec); no idles yet; the other five are the old v3 drawings and are on hold"
 }
