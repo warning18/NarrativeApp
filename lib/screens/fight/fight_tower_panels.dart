@@ -54,9 +54,12 @@ extension _TowerPanels on _FightScreenState {
                         : 110.0)
                 : (tall
                     ? (_enemies.length >= 3 ? 166.0 : 184.0)
-                    // Two foes' plates grow with the text size.
+                    // Two foes' plates grow with the text size (on a phone under
+                    // 400 px wide they get the line of 454 instead, below).
                     : 128.0 *
-                        (_enemies.length == 2
+                        (_enemies.length == 2 &&
+                                MediaQuery.sizeOf(context).width >=
+                                    towerTwoFoesNarrowW
                             ? min(
                                 MediaQuery.textScalerOf(context).scale(1), 1.3)
                             : 1.0)))

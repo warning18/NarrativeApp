@@ -68,6 +68,5 @@ void main() {
       container.dispose();
     }
     expect(raw, isEmpty);
-    // #1778: depths 12 and 24 print a key. The fix's PR drops the skip.
-  }, skip: true);
+  });
 }

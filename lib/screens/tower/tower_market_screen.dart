@@ -6,6 +6,7 @@
 // stall is under closed cloth before landing 21 and the third is scenery.
 // What a stall holds and sells is Core's (tower_market.dart); this is the
 // look. Off with [towerMarketScreenOn], as in most tests.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
 import '../../widgets/pixel_ui.dart';
@@ -379,7 +380,8 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
         actions: [
           IconButton(
             key: const Key('tower_market_leave_icon'),
-            tooltip: tr(ref, 'tower_merchant_leave'),
+            tooltip: tr(ref,
+                towerKeyFor('tower_merchant_leave', descent: run.isDescent)),
             icon: const Icon(Icons.logout),
             onPressed: widget.onLeave,
           ),
@@ -422,7 +424,10 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                       backgroundColor: inkBlack,
                       side: const BorderSide(color: inkPaper)),
                   onPressed: widget.onLeave,
-                  child: Text(tr(ref, 'tower_merchant_leave')),
+                  child: Text(tr(
+                      ref,
+                      towerKeyFor('tower_merchant_leave',
+                          descent: run.isDescent))),
                 ),
               ),
             ]),

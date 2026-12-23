@@ -4,6 +4,7 @@
 // or leave them all for a mark.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
@@ -443,7 +444,7 @@ Widget _styledCardFor(
             // Rules 11: a weak branch's gift adds max health (the share is
             // Core's, towerGiftHealthOf).
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, 'tower_gift_health'),
+              tr(ref, towerKeyFor('tower_gift_health', descent: run.isDescent)),
           ].join('\n')
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
@@ -1142,7 +1143,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             (
               widget.boon
                   ? tr(ref, 'tower_boon_title')
-                  : tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  : tr(ref,
+                          towerKeyFor('tower_cleared', descent: run.isDescent))
+                      .replaceAll('{n}', '${run.floor}'),
               theme.textTheme.headlineSmall
             ),
           ],
@@ -1158,7 +1161,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   child: Text(
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       key: const Key('tower_cleared'),
                       style: theme.textTheme.headlineSmall),
@@ -1178,7 +1184,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1441,7 +1450,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: widget.run.isDescent))
                               .replaceAll('{n}', '${widget.run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1462,8 +1474,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                 child: Text(
                                     widget.boon
                                         ? tr(ref, 'tower_boon_title')
-                                        : tr(ref, 'tower_cleared').replaceAll(
-                                            '{n}', '${widget.run.floor}'),
+                                        : tr(
+                                                ref,
+                                                towerKeyFor('tower_cleared',
+                                                    descent:
+                                                        widget.run.isDescent))
+                                            .replaceAll(
+                                                '{n}', '${widget.run.floor}'),
                                     key: const Key('tower_cleared'),
                                     style: theme.textTheme.headlineSmall),
                               )),
