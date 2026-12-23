@@ -45,8 +45,24 @@ extension _TowerPanels on _FightScreenState {
     final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     final foeH = (figures
             ? (foeLone
-                ? (roomy ? 128.0 : 110.0)
-                : (tall ? (_enemies.length >= 3 ? 166.0 : 184.0) : 128.0))
+                // A lone foe on a tall phone: the spare board height goes
+                // back to the scene (the zones round).
+                ? (tall
+                    ? 172.0
+                    : roomy
+                        ? 150.0
+                        : 110.0)
+                : (tall
+                    ? (_enemies.length >= 3 ? 166.0 : 184.0)
+                    // Two foes' plates grow with the text size (on a phone under
+                    // 400 px wide they get the line of 454 instead, below).
+                    : 128.0 *
+                        (_enemies.length == 2 &&
+                                MediaQuery.sizeOf(context).width >=
+                                    towerTwoFoesNarrowW
+                            ? min(
+                                MediaQuery.textScalerOf(context).scale(1), 1.3)
+                            : 1.0)))
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
             // 320 px wide, French, 1.3x text: the plates of three foes (name
@@ -64,7 +80,13 @@ extension _TowerPanels on _FightScreenState {
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
     final partyH = (figures
-            ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
+            ? (partyLone
+                ? (tall
+                    ? 166.0
+                    : roomy
+                        ? 150.0
+                        : 108.0)
+                : (tall ? 192.0 : 132.0))
             // Slim: the hero's card whole, its armour row too (2.10.432).
             // (and a hand more under 700 px, where the armour box and the
             // flame must not meet the frame)
@@ -127,7 +149,8 @@ extension _TowerPanels on _FightScreenState {
           final showFigure = figures && mode != _PanelMode.slim;
           // One hero on a wide panel: the odds tags sit right under the plate
           // (in its column), so a tall plate never covers them.
-          final pipsUnder = roomy &&
+          final pipsUnder = towerOddsOnPlate &&
+              roomy &&
               figures &&
               !foes &&
               _party.isNotEmpty &&
@@ -325,7 +348,10 @@ extension _TowerPanels on _FightScreenState {
           child: VfxRecoil(
             controller: _vfx,
             anchor: _memberCardKey(m.id),
-            child: _buildPartySlot(m, items, previews),
+            child: m.isPlayer
+                ? TowerVicaTarget(
+                    id: 'plate', child: _buildPartySlot(m, items, previews))
+                : _buildPartySlot(m, items, previews),
           ),
         ),
     ];
@@ -551,7 +577,9 @@ extension _TowerPanels on _FightScreenState {
               .replaceAll('{n}', '${value.round()}'),
         );
     // The odds plates arrive with the third fight (the discovery).
-    if (!towerShows(ref, 'odds')) return const SizedBox.shrink();
+    if (!towerOddsOnPlate || !towerShows(ref, 'odds')) {
+      return const SizedBox.shrink();
+    }
     return TowerVicaTarget(
         id: 'odds',
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -670,15 +698,9 @@ extension _TowerPanels on _FightScreenState {
   /// its faces ([_showFaceSheet]).
   /// [hint]: on a short board (under 700 px tall) the board's hint, said here
   /// in place of "No die kept" so it never lies over the die (2.10.432).
-  /// Whether the Kept strip says the board's hint (a short board, no die
-  /// kept, no face tip in the strip): the board then leaves it out, so it
-  /// is said once, and never lost while the face tip holds the strip.
-  bool _towerHintInStrip(List<_PartyMember> acting) =>
-      TowerPanelStyle.of(context) &&
-      _towerTipInStrip &&
-      towerShows(ref, 'kept') &&
-      !acting.any((a) => _lockedActorIds.contains(a.id)) &&
-      !(_faceTipBox() != null && _faceTip != null);
+  /// The Kept strip no longer says the board's hint (zones): the hint is
+  /// said once, on the board.
+  bool _towerHintInStrip(List<_PartyMember> acting) => false;
 
   Widget _buildTowerKeptStrip(List<_PartyMember> acting, {String? hint}) {
     final kept = [
@@ -695,6 +717,12 @@ extension _TowerPanels on _FightScreenState {
       });
     }
     if (!towerShows(ref, 'kept')) return const SizedBox.shrink();
+    // One die: it stays on the board under its gold ring; no strip.
+    if (acting.length == 1) return const SizedBox.shrink();
+    // ZONES (picture): no strip while nothing is kept and no face tip speaks.
+    if (!any && !(_faceTipBox() != null && _faceTip != null)) {
+      return const SizedBox.shrink();
+    }
     const label = TextStyle(
         fontFamily: InkFonts.display,
         fontSize: 11,
@@ -821,6 +849,24 @@ extension _TowerPanels on _FightScreenState {
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: inkPaper)),
                   ]),
+                  const SizedBox(height: 10),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (final (k, v) in [
+                      ('dodge', heroCombatOdds(member).dodge),
+                      ('crit', heroCombatOdds(member).crit),
+                      if (heroCombatOdds(member).block > 0)
+                        ('block', heroCombatOdds(member).block),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: InkOddsPip(
+                            key: Key('tower_odds_$k'),
+                            label: tr(ref, 'fight_odds_$k'),
+                            percent: v.round(),
+                            tip: tr(ref, 'fight_odds_${k}_tip')
+                                .replaceAll('{n}', '${v.round()}')),
+                      ),
+                  ]),
                   if (icons.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
@@ -884,20 +930,46 @@ extension _TowerPanels on _FightScreenState {
 /// From this height the odds tags sit under the hero's plate (the panel a
 /// tag taller); under it the panels are slim and the dice board short (the
 /// face tip's words and the hint go in the Kept strip, not over the die).
-const double towerTagsUnderH = 700;
+const double towerTagsUnderH = 620;
 
 /// Under this height the Tower's fight has one header row: the foe's name and
 /// the floor on the left, the icon tiles beside them, the way a short phone
 /// keeps about 100 px for the fight (P3b, 2.10.457).
-const double towerCompactHeaderH = 700;
+const double towerCompactHeaderH = 10000;
+
+/// ZONES (picture): the odds leave the plates for the hero's sheet.
+const bool towerOddsOnPlate = false;
 
 double towerPanelSpare(double screenHeight) =>
-    (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
+    (screenHeight - 700).clamp(0.0, 260.0) * 1.2;
 
 /// Vica's dock in the Tower fight (tower_vica.dart): shown only while
 /// nothing moves (no dice in the air, no foe's turn, no fast round), and the
 /// face tip's first time is hers to present.
 extension _TowerVica on _FightScreenState {
+  void _noteOddsUp() {
+    if (!towerDiscoveryOn || widget.modifiers.towerFloor < 3 || !_started) {
+      return;
+    }
+    final d = ref.read(towerDiscoveryProvider);
+    if (!d.loaded ||
+        d.unlocked.contains('oddsup_dodge') ||
+        d.unlocked.contains('oddsup_crit')) {
+      return;
+    }
+    final hero = _party.where((m) => m.isPlayer);
+    if (hero.isEmpty) return;
+    final odds = heroCombatOdds(hero.first);
+    if (odds.dodge <= towerOddsBase && odds.crit <= towerOddsBase) return;
+    final dodge = odds.dodge >= odds.crit;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final n = ref.read(towerDiscoveryProvider.notifier);
+      n.reach(dodge ? 'oddsup_dodge' : 'oddsup_crit');
+      n.reach(dodge ? 'oddsup_crit' : 'oddsup_dodge', tell: false);
+    });
+  }
+
   Widget _buildTowerVica() {
     final tipUp = _faceTip != null &&
         _dieLocks.selected == _faceTipDie &&
@@ -908,11 +980,17 @@ extension _TowerVica on _FightScreenState {
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('facetip');
       });
     }
+    _noteOddsUp();
     return TowerVicaDock(
         tipUp: tipUp,
         calm: _started && !_rolling && !_over && _foeActing == null);
   }
 }
+
+/// The odds' base (the screenshot's 5%): Vica says one line, once, the first
+/// time Dodge or Crit is above it, never before floor 3 (depth 3 in the
+/// Descent); the higher of the two if both are.
+const double towerOddsBase = 5;
 
 /// Under this width, two foes' slim panel is a line taller (#1766).
 const double towerTwoFoesNarrowW = 400;

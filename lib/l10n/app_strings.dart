@@ -4432,6 +4432,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
   },
+  // Zones: the odds live in the hero's sheet; Vica's one-time lines for when
+  // Dodge or Crit first rises above its base (Narrative's words), and the
+  // hint under a lone kept die.
+  'tower_odds_up_dodge': {
+    AppLanguage.en: 'Woof! Your dodge is up: tap your name to see your odds.',
+    AppLanguage.fr:
+        'Wouf\u00a0! Votre esquive monte\u00a0: touchez votre nom pour voir vos chances.',
+  },
+  'tower_odds_up_crit': {
+    AppLanguage.en:
+        'Sniff, sniff… your crit is up! Tap your name to see your odds.',
+    AppLanguage.fr:
+        'Je renifle… votre coup critique monte\u00a0! Touchez votre nom pour voir vos chances.',
+  },
+  'fight_die_kept_hint': {
+    AppLanguage.en: 'Kept. Double tap to put it back.',
+    AppLanguage.fr: 'Gardé. Touchez deux fois pour le remettre.',
+  },
   'discover_kept': {
     AppLanguage.en:
         'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',

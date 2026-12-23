@@ -368,18 +368,24 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
             ),
           ),
           if (widget.held)
-            Positioned(
-              left: -size * 0.3,
-              top: -size * 0.3,
-              width: size * 1.6,
-              height: size * 1.6,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  key: const ValueKey('die_held'),
-                  painter: _HeldRingPainter(),
+            () {
+              // The Tower's kept die: a solid ring, a little closer, so the
+              // board's top edge never cuts it (zones).
+              final tower = TowerPanelStyle.of(context);
+              final grow = tower ? 0.2 : 0.3;
+              return Positioned(
+                left: -size * grow,
+                top: -size * grow,
+                width: size * (1 + 2 * grow),
+                height: size * (1 + 2 * grow),
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    key: const ValueKey('die_held'),
+                    painter: _HeldRingPainter(solid: tower),
+                  ),
                 ),
-              ),
-            ),
+              );
+            }(),
           if (fx != null)
             Positioned(
               left: -size * 0.8,
@@ -789,6 +795,9 @@ class _GoldGlowPainter extends CustomPainter {
 }
 
 class _HeldRingPainter extends CustomPainter {
+  _HeldRingPainter({this.solid = false});
+  final bool solid;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
@@ -799,7 +808,9 @@ class _HeldRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = Palette.goldDark.withValues(alpha: 0.9);
     final circle = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    if (solid) canvas.drawPath(circle, ring);
     for (final metric in circle.computeMetrics()) {
+      if (solid) break;
       for (var d = 0.0; d < metric.length; d += 9) {
         canvas.drawPath(
             metric.extractPath(d, math.min(d + 4, metric.length)), ring);
@@ -823,7 +834,7 @@ class _HeldRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HeldRingPainter old) => false;
+  bool shouldRepaint(_HeldRingPainter old) => old.solid != solid;
 }
 
 /// A face's burst, [t] of the way (0 to 1) through, over a box

@@ -44,15 +44,17 @@ double _dieSquareFor(int faces,
   // allows, never past what the hint and the die's name need.
   final scale = !tower
       ? 1.0
-      : boardHeight >= 112
-          ? 0.9
-          : boardHeight >= 96
-              ? 0.82
-              // A board under 84 px (320 px wide, 1.3x text): a smaller die,
-              // whole, rather than a cut one.
-              : boardHeight > 0 && boardHeight < 84
-                  ? 0.6
-                  : _towerDieScale;
+      : boardHeight >= 140
+          ? 1.0
+          : boardHeight >= 112
+              ? 0.9
+              : boardHeight >= 96
+                  ? 0.82
+                  // A board under 84 px (320 px wide, 1.3x text): a smaller die,
+                  // whole, rather than a cut one.
+                  : boardHeight > 0 && boardHeight < 84
+                      ? 0.6
+                      : _towerDieScale;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -739,20 +741,10 @@ extension _FightBoardView on _FightScreenState {
   /// Where die number [index] of [count] comes to rest this roll: its seat,
   /// shifted a little by the roll, so no two rolls land alike.
   Offset _seatFor(int index, int count, Size board) {
-    // The Tower's one die keeps clear of the FAST pill at the board's top
-    // right: its seat is the middle of what the pill leaves.
-    final pill = widget.modifiers.tower && board.width > 0
-        ? 96 * MediaQuery.textScalerOf(context).scale(1)
-        : 0.0;
+    // The Tower's one die sits in the middle of its board (the FAST pill is
+    // gone, 454).
     final seats = count <= 1
-        ? [
-            Offset(
-                pill > 0
-                    ? ((board.width - pill) / 2).clamp(0.0, board.width * 0.5) /
-                        board.width
-                    : 0.5,
-                0.42)
-          ]
+        ? const [Offset(0.5, 0.42)]
         : count == 2
             ? const [Offset(0.28, 0.4), Offset(0.72, 0.48)]
             : _seats;
@@ -821,9 +813,12 @@ extension _FightBoardView on _FightScreenState {
     final colorScheme = Theme.of(context).colorScheme;
     final canLock = _awaitingDecision && !_rolling && _rollCount < _rollCap;
     final disable = MediaQuery.of(context).disableAnimations;
+    // A lone die (the Tower's usual fight) stays on its board when kept,
+    // under its gold ring; a party of several sends the kept ones to the strip.
+    final loneKept = TowerPanelStyle.of(context) && acting.length == 1;
     final onBoard = [
       for (final a in acting)
-        if (!_lockedActorIds.contains(a.id)) a,
+        if (loneKept || !_lockedActorIds.contains(a.id)) a,
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
@@ -832,13 +827,15 @@ extension _FightBoardView on _FightScreenState {
             ? (widget.modifiers.autoFirstRoll
                 ? 'fight_auto_roll_hint'
                 : 'roll_hint')
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+            : loneKept && _lockedActorIds.contains(acting.first.id)
+                ? 'fight_die_kept_hint'
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
     // The Tower says how to aim and keep a die on the first round of a fight
     // only; the kept strip and the long press say the rest.
     final hushed = TowerPanelStyle.of(context) &&
@@ -960,7 +957,14 @@ extension _FightBoardView on _FightScreenState {
                               left: pos.dx - tileW / 2,
                               top: widget.modifiers.tower && !_rolling
                                   ? restTop.clamp(
-                                      0.0, max(0.0, size.height - tileH))
+                                      // A kept die's ring needs its room
+                                      // above the cube.
+                                      min(
+                                          _lockedActorIds.contains(actor.id)
+                                              ? square * 0.22
+                                              : 0.0,
+                                          max(0.0, size.height - tileH)),
+                                      max(0.0, size.height - tileH))
                                   : restTop,
                               width: tileW,
                               height: tileH,
@@ -1002,7 +1006,11 @@ extension _FightBoardView on _FightScreenState {
                                     ? _faceTipBox()
                                     : null) ??
                                 Text(
-                                  _towerHintInStrip(acting) ? '' : hintText,
+                                  _towerHintInStrip(acting) ||
+                                          (TowerPanelStyle.of(context) &&
+                                              size.height < 150)
+                                      ? ''
+                                      : hintText,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
