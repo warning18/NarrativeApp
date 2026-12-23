@@ -5,6 +5,7 @@
 // card. Core's rules (tower_clan_rank.dart) and Narrative's words only; the
 // favour is always counted, the rewards wait for the switch (Settings,
 // Tower: Clan rank), so none of this shows with it off.
+import '../../data/tower/tower_clans_open.dart' show towerClansOpenOn;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -232,8 +233,13 @@ class TowerClansTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final clans = [
+      // With the clans open (tower_clans_open.dart) every clan may be met,
+      // and any favour earned shows (#1740).
       for (final c in towerClansOrder)
-        if (progress.clans.contains(c)) c,
+        if (towerClansOpenOn ||
+            progress.clans.contains(c) ||
+            (progress.favour[c] ?? 0) > 0)
+          c,
     ];
     return Column(
         key: const Key('tower_clans_tab'),
