@@ -410,6 +410,17 @@ standing a gift gives), with the oath at 4; not measured yet.
 19 %, Vigil 19 %, Dominion 20 %, Penitents 20 %. The Compact is weak, and the warrior
 sees it most (warrior + Compact 6 %).
 
+**Faster standing, on top of the four pending changes** (every unlock, Heat 0):
+standing at the pace as built (×2) with the oath at 4 earns the oath in 78 % of
+climbs, median floor 9 (60 % and floor 8 with no unlocks), for an average of −1.8
+(−0.8 with the clan's fighter for 3 floors). The Kindler (20.6 → 16.6) and the
+Tracker (13.7 → 10.4) lose most. Split for those two: the oath at 4 alone costs
+nothing (20.6 / 13.6); the faster standing alone gives the whole loss (17.0 / 8.9).
+The cause: standing unlocks each clan's deeper skills in its pouch, and they push out
+the strong general skills (the Tracker takes Mending Touch in 43 % of climbs, from
+0 %; the Kindler takes Smite 2.4 times as often, and Radiant Judgment and Celestial
+Ward less). Keeping the bot on its own die changes nothing, so it is not the die.
+
 **Proposals on paper (no build; Narrative checks the lore).**
 - *A fourth clan for the four three-clan heroes.* Narrative's lore picks, checked
   against each hero's three (a pick already in the pool gives way to the second):
