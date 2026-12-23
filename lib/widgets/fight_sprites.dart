@@ -228,8 +228,7 @@ const Map<String, ({int size, int feet})> _descentStills = {
   'descent_waking_finger': (size: 60, feet: 55),
 };
 
-/// The Tower's ordinary foes that face the viewer (Art's south views, P3b,
-/// 2.10.458): canvas size, the row under the feet's last pixel, and how big
+/// The Tower's foes that face the viewer (Art's south views, P3b, 2.10.458): canvas size, the row under the feet's last pixel, and how big
 /// each stands next to the 48 px people. Only the Tower's scene draws them;
 /// a story fight keeps the side figures.
 const Map<String, ({int size, int bottom, double scale})> _towerSouth = {
@@ -244,6 +243,13 @@ const Map<String, ({int size, int bottom, double scale})> _towerSouth = {
   'void_wisp': (size: 48, bottom: 45, scale: 1),
   'white_soldier': (size: 48, bottom: 45, scale: 1),
   'wreck_scavenger': (size: 48, bottom: 46, scale: 1),
+  // The six redrawn foes (Art's hand-off, approved by the user).
+  'bone_sexton': (size: 48, bottom: 46, scale: 1),
+  'catacomb_ghoul': (size: 48, bottom: 46, scale: 1),
+  'drowned_pilgrim': (size: 48, bottom: 46, scale: 1),
+  'hollow_reflection': (size: 48, bottom: 46, scale: 1),
+  'unmade_knight': (size: 48, bottom: 48, scale: 1),
+  'void_hound': (size: 60, bottom: 58, scale: 0.85),
 };
 
 /// The south view of a Tower foe, or null: it has none yet (the side figure
