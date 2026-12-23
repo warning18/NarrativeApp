@@ -163,15 +163,42 @@ extension _FightEffects on _FightScreenState {
         skill = PanelFxSkill.poison;
       }
     }
+    // The bar's big hit draws no blade or line: its word is the blow.
+    if (_isPayoffHit(e) || _felling(e)) return;
     panelFx.play(
       skill: skill,
       onFoe: onFoe,
       index: e.target.index,
       count: onFoe ? _enemies.length : _party.length,
-      strong: e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty,
-      crit: e.crit,
-      text: e.amount > 0 ? '-${e.amount}' : '',
+      // A boss's last blow has no big ring: the figure crumbles instead.
+      strong: !_felling(e) &&
+          (e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty),
+      crit: e.crit && !_felling(e),
+      // The bar's big hit says its word and number once (LOURD 20), so the
+      // plain "-20" is not drawn over it.
+      text: e.amount > 0 && !_isPayoffHit(e) ? '-${e.amount}' : '',
     );
+  }
+
+  /// Whether [e] is the blow that beats a boss.
+  bool _felling(FightHitEvent e) {
+    if (!widget.modifiers.tower ||
+        !e.target.isFoe ||
+        e.target.index >= _enemies.length) {
+      return false;
+    }
+    final foe = _enemies[e.target.index];
+    return (!foe.isAlive || foe.currentHealth <= e.amount) &&
+        isBossEnemy(foe.enemyId, foe.data);
+  }
+
+  /// Whether [e] is the hero's blow that spent a class bar this round.
+  bool _isPayoffHit(FightHitEvent e) {
+    if (_payoffWord == null || !e.target.isFoe) return false;
+    final source = e.source;
+    if (source == null || source.isFoe) return false;
+    final hero = _party.indexWhere((m) => m.isPlayer);
+    return hero >= 0 && source.index == hero;
   }
 
   /// Pulses the bar of a poisoned fighter when its poison ticks.
@@ -330,57 +357,98 @@ extension _FightEffects on _FightScreenState {
                 : delayMs);
       }
       if (dealt > 0) {
+        final payoff = actor.isPlayer && _payoffWord != null;
         final power =
             powerFor(dealt, target.maxHealth, critical: result.isCritical);
-        final hitStyle = support ? VfxStyle.slash : style;
-        // A rogue's chain (v2.10.294): one small burst and one small number
-        // for each hit; the numbers add up to the damage dealt, the last
-        // hit takes the remainder. Display only.
-        final parts = painted == null || painted.split < 2
-            ? const <int>[]
-            : splitDamage(dealt, painted.split);
-        if (parts.length > 1) {
-          final gap = (painted!.gap * pace).round();
-          for (var i = 0; i < parts.length; i++) {
-            final last = i == parts.length - 1;
-            final amount = parts[i];
+        // A Tower boss's last blow draws no big ring: the figure crumbles.
+        final felling = widget.modifiers.tower &&
+            !payoff &&
+            !target.isAlive &&
+            isBossEnemy(target.enemyId, target.data);
+        if (felling) {
+          _vfx.play(
+            style: VfxStyle.slash,
+            target: targetKey,
+            source: actorKey,
+            delayMs: delayMs,
+            text: '-$dealt',
+            landed: true,
+            hit: false,
+            timeScale: pace,
+          );
+          paintedUsed = true;
+        } else if (payoff) {
+          // The bar's big hit (the Tower): no strokes, no blade, no rising
+          // number; its word and number land large on the foe's plate in the
+          // bar's colour, as the blow arrives.
+          _vfx.play(
+            style: VfxStyle.slash,
+            target: _enemyCardKey(target.key),
+            source: actorKey,
+            delayMs: delayMs +
+                (_hpLag ? _foeTime(playerFlightMs).inMilliseconds : 0),
+            text: '$_payoffWord $dealt',
+            textColor: _payoffColor,
+            landed: true,
+            hit: false,
+            timeScale: pace,
+          );
+          // No painted blade either.
+          paintedUsed = true;
+        } else {
+          final hitStyle = support ? VfxStyle.slash : style;
+          // A rogue's chain (v2.10.294): one small burst and one small number
+          // for each hit; the numbers add up to the damage dealt, the last
+          // hit takes the remainder. Display only.
+          final parts = painted == null || painted.split < 2
+              ? const <int>[]
+              : splitDamage(dealt, painted.split);
+          if (parts.length > 1) {
+            final gap = (painted!.gap * pace).round();
+            for (var i = 0; i < parts.length; i++) {
+              final last = i == parts.length - 1;
+              final amount = parts[i];
+              _vfx.play(
+                style: hitStyle,
+                target: targetKey,
+                source: actorKey,
+                element: element,
+                delayMs: delayMs + i * gap,
+                text: '-$amount',
+                textKind: last && result.isCritical
+                    ? VfxTextKind.crit
+                    : VfxTextKind.damage,
+                power: last ? power : powerFor(amount, target.maxHealth),
+                accent: vfxAccentOf(skill),
+                timeScale: pace,
+                painted: painted.forHit(i, parts.length),
+              );
+            }
+          } else {
             _vfx.play(
               style: hitStyle,
               target: targetKey,
               source: actorKey,
               element: element,
-              delayMs: delayMs + i * gap,
-              text: '-$amount',
-              textKind: last && result.isCritical
-                  ? VfxTextKind.crit
-                  : VfxTextKind.damage,
-              power: last ? power : powerFor(amount, target.maxHealth),
+              delayMs: delayMs,
+              text: '-$dealt',
+              textKind:
+                  result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
+              power: power,
               accent: vfxAccentOf(skill),
+              // The same pace as the rest of the turn: FAST and the Dice speed
+              // shorten the blow's new moves with it.
               timeScale: pace,
-              painted: painted.forHit(i, parts.length),
+              painted: painted,
             );
           }
-        } else {
-          _vfx.play(
-            style: hitStyle,
-            target: targetKey,
-            source: actorKey,
-            element: element,
-            delayMs: delayMs,
-            text: '-$dealt',
-            textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
-            power: power,
-            accent: vfxAccentOf(skill),
-            // The same pace as the rest of the turn: FAST and the Dice speed
-            // shorten the blow's new moves with it.
-            timeScale: pace,
-            painted: painted,
-          );
-        }
-        paintedUsed = painted != null;
-        if (result.isCritical) {
-          _vfx.play(
-              style: VfxStyle.crit, target: targetKey, delayMs: delayMs + 250);
+          paintedUsed = painted != null;
+          if (result.isCritical) {
+            _vfx.play(
+                style: VfxStyle.crit,
+                target: targetKey,
+                delayMs: delayMs + 250);
+          }
         }
       } else {
         _vfx.play(style: VfxStyle.miss, target: targetKey, delayMs: delayMs);

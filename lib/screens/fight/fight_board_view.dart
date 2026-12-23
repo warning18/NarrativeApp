@@ -684,10 +684,34 @@ extension _FightBoardView on _FightScreenState {
         ),
       ),
     );
-    return _withDamagePopup(
+    final popup = _withDamagePopup(
       card,
-      show: _lastDamagedEnemyKey == enemy.key && _lastEnemyDamageTaken > 0,
+      show: _lastDamagedEnemyKey == enemy.key &&
+          _lastEnemyDamageTaken > 0 &&
+          _payoffWord == null,
       amount: _lastEnemyDamageTaken,
+    );
+    // A beaten boss leaves one small ribbon at its plate (the Tower).
+    if (!_felledBosses.contains(enemy.key) ||
+        !TowerPanelStyle.of(context) ||
+        _bossSceneOn) {
+      return popup;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        popup,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: BossRibbon(
+                  word: tr(ref, 'boss_beaten'),
+                  still: _fastRunning,
+                  delay: Motion.slow * 2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

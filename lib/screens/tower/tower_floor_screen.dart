@@ -97,6 +97,7 @@ import 'tower_dice_read.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
+import 'tower_fuse_moment.dart';
 import 'tower_sky.dart' show towerSkyOf;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
@@ -534,8 +535,17 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final gamble = index != null &&
         index < run.offer.length &&
         run.offer[index].kind == TowerRewardKind.gamble;
+    final fused = index != null &&
+            index < run.offer.length &&
+            run.offer[index].kind == TowerRewardKind.fuse
+        ? run.offer[index].id
+        : null;
     final next = towerPick(run, data, index, stat: stat);
     await ref.read(towerProvider.notifier).setRun(next);
+    // The merge, shown once it is done (two cards come together).
+    if (fused != null && mounted) {
+      await towerShowFuseMoment(context, ref, next, data, fused);
+    }
     // A gamble card turns over: what it was.
     final revealed = next.lastGamble;
     if (gamble && revealed != null && mounted) {
