@@ -1,0 +1,4 @@
+# Slum thug seen from the front, hand-off to UX-2 (2.10.459)
+Enemy id `slum_thug` (today's side figure is `assets/visuals/fighters/axe_soldier_idle_west.png`, 64x64, also worn by `champion_compact` and `compact_quarryman_brodin`: story fights keep it).
+`slum_thug_south.png`: 64x64 PNG8, hard alpha, the figure 46 px tall on the same canvas as the live side figure, **feet on row 56** (like the live figure), faces the viewer. Colours are the live side figure's own (14, not Apollo snapped): sandy brown hair and beard, dull tan-brown coat, grey steel pauldron, brown trousers, warm skin. Only the front view exists (the user asked for no other view). Use it only on the vertical fight page where the Tower's slum_thug faces the player.
+Honest: the coat's quilting is flatter than the live one; the axe haft is thinner. Board: docs/art/boards/slum-thug-front.png. Made by a PixelLab re-skin of the live side figure (2 gens) recoloured and resized by code.
