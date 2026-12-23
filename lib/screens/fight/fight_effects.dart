@@ -330,6 +330,7 @@ extension _FightEffects on _FightScreenState {
                 : delayMs);
       }
       if (dealt > 0) {
+        final payoff = actor.isPlayer && _payoffWord != null;
         final power =
             powerFor(dealt, target.maxHealth, critical: result.isCritical);
         final hitStyle = support ? VfxStyle.slash : style;
@@ -350,7 +351,10 @@ extension _FightEffects on _FightScreenState {
               source: actorKey,
               element: element,
               delayMs: delayMs + i * gap,
-              text: '-$amount',
+              // The bar's big hit says its word once, on the last blow.
+              text: payoff ? (last ? '$_payoffWord $dealt' : null) : '-$amount',
+              textColor: payoff && last ? _payoffColor : null,
+              landed: payoff,
               textKind: last && result.isCritical
                   ? VfxTextKind.crit
                   : VfxTextKind.damage,
@@ -367,7 +371,11 @@ extension _FightEffects on _FightScreenState {
             source: actorKey,
             element: element,
             delayMs: delayMs,
-            text: '-$dealt',
+            // The bar's big hit: its word and number in the bar's colour,
+            // landing on the plate (no rising "-20").
+            text: payoff ? '$_payoffWord $dealt' : '-$dealt',
+            textColor: payoff ? _payoffColor : null,
+            landed: payoff,
             textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
             power: power,
             accent: vfxAccentOf(skill),

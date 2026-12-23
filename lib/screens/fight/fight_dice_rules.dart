@@ -870,6 +870,14 @@ extension _FightDiceRules on _FightScreenState {
         _LogKind.info));
   }
 
+  /// The bar's big hit of this round, for its number and its flare (see
+  /// [_payoffWord]).
+  void _markPayoff(String wordKey, Color color) {
+    _payoffWord = tr(ref, wordKey).toUpperCase();
+    _payoffColor = Color.lerp(color, Colors.white, 0.4);
+    _payoffFlare.value++;
+  }
+
   /// The hero's core on the round's results: Flurry's second strike, Fury's
   /// heavy blow, the Ash Well's doubled mana.
   void _applyHeroCore(
@@ -885,6 +893,8 @@ extension _FightDiceRules on _FightScreenState {
       ..heavy = false
       ..crits = 0
       ..piercing = false;
+    _payoffWord = null;
+    _payoffColor = null;
     if (heroes.isEmpty) return;
     final hero = heroes.first;
     final face = played[hero.id];
@@ -899,6 +909,7 @@ extension _FightDiceRules on _FightScreenState {
       _core.piercing = true;
       _trackerAim = 0;
       _trackerTick.value++;
+      _markPayoff('aim_label', Palette.aimGreen);
       if (trackerStarter('hobble')) {
         final key = _selectedTargets[hero.id];
         final picked = key == null ? null : _enemyByKey(key);
@@ -957,6 +968,7 @@ extension _FightDiceRules on _FightScreenState {
           }
           _inkerEdge = 0;
           _inkerTick.value++;
+          _markPayoff('edge_label', Palette.edgeSteel);
         }
         result = coreResult(result,
             damage: flurryDamage(hit(result), hit(second)) + twist,
@@ -994,6 +1006,7 @@ extension _FightDiceRules on _FightScreenState {
           _core.fury = 0;
           _carverChanged();
           _core.heavy = true;
+          _markPayoff('fury_heavy', Palette.flame);
           // The Lantern Vanguard's heavy blow is Fire and Pierces; the
           // Carver's True Edge (a starter): a heavy blow in a round with no
           // overflow Pierces.

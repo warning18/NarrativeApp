@@ -42,6 +42,7 @@ import '../theme/fight_pace.dart';
 import '../widgets/core_bars.dart';
 import '../widgets/core_pop.dart';
 import '../widgets/fury_meter.dart';
+import '../widgets/payoff_flare.dart';
 import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';
 import '../widgets/spells_panel.dart';
@@ -569,6 +570,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _furySpendPreview = 0;
   bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);
+
+  /// The bar's big hit of this round (the Carver's heavy blow, the Inker's
+  /// Edge strike, the Tracker's called shot): its word (LOURD, FIL, VISÉE)
+  /// and colour, read by the blow's number (fight_effects.dart); the tick
+  /// flares the bar's frame (widgets/payoff_flare.dart). Null otherwise,
+  /// and for the Drawer.
+  String? _payoffWord;
+  Color? _payoffColor;
+  final ValueNotifier<int> _payoffFlare = ValueNotifier(0);
 
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
