@@ -2550,6 +2550,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
   },
+  // v2.10.436 (#1742): the app closed mid-fight; the fight starts over as
+  // it began, with the same dice (Narrative's words).
+  'tower_fight_resumed': {
+    AppLanguage.en:
+        'The app was closed mid-fight: it starts over, with the same dice.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat\u00a0: il recommence, avec les mêmes dés.",
+  },
+  // The last of the two restarts (towerFightRestartsMax): a warning
+  // (Narrative's words).
+  'tower_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed again: the fight starts over, with the same dice. One more close, and the climb is lost.',
+    AppLanguage.fr:
+        "L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et l’ascension est perdue.",
+  },
+  // The third close (towerFightRestartsMax used): the end screen, in place
+  // of 'tower_fight_left' (Narrative's words).
+  'tower_fight_closed_third': {
+    AppLanguage.en:
+        'The app was closed mid-fight a third time: the fight is lost, and the climb ends.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et l’ascension s’achève.",
+  },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
     AppLanguage.fr: 'Vous avez quitté la Tour à l’étage {n}.',

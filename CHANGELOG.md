@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.436+1518]
+
+- **The app closed during a Tower fight: the fight starts over** (Core; #1742, the user's go). Closing the app mid-fight (or the phone ending it) no longer counts as the fight lost: on the next launch the same fight starts again, with the health and dice the hero had when it began. Twice at most per fight: the second restart warns that one more close ends the climb, and a third close of the same fight loses it, as before. A pause never counts, only a new start of the app; the count clears when the fight ends. The same in a Green Descent.
+
 ## [2.10.435+1517]
 
 - **The Tower's door: "Continue the climb" is never under the Green Descent's card** (UX; #1758, Critical). Once the Descent was open, its card covered the button, so a climb left with Back or by closing the app couldn't be resumed. Where the snow below the door is too short, the button and its floor line now rise just above the card. Checked from 320x640 to 430x932, EN and FR, text 1.0 and 1.3, a climb and a descent under way. QA's guard `qa_tower_door_resume_test`.
