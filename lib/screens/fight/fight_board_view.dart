@@ -44,15 +44,17 @@ double _dieSquareFor(int faces,
   // allows, never past what the hint and the die's name need.
   final scale = !tower
       ? 1.0
-      : boardHeight >= 112
-          ? 0.9
-          : boardHeight >= 96
-              ? 0.82
-              // A board under 84 px (320 px wide, 1.3x text): a smaller die,
-              // whole, rather than a cut one.
-              : boardHeight > 0 && boardHeight < 84
-                  ? 0.6
-                  : _towerDieScale;
+      : boardHeight >= 140
+          ? 1.0
+          : boardHeight >= 112
+              ? 0.9
+              : boardHeight >= 96
+                  ? 0.82
+                  // A board under 84 px (320 px wide, 1.3x text): a smaller die,
+                  // whole, rather than a cut one.
+                  : boardHeight > 0 && boardHeight < 84
+                      ? 0.6
+                      : _towerDieScale;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -959,7 +961,11 @@ extension _FightBoardView on _FightScreenState {
                                     ? _faceTipBox()
                                     : null) ??
                                 Text(
-                                  _towerHintInStrip(acting) ? '' : hintText,
+                                  _towerHintInStrip(acting) ||
+                                          (TowerPanelStyle.of(context) &&
+                                              size.height < 150)
+                                      ? ''
+                                      : hintText,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
