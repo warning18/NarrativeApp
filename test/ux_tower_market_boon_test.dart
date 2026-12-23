@@ -34,6 +34,8 @@ void main() {
     await rig.settle(40);
     expect(find.byKey(const Key('tower_market_sheet_0')), findsNothing,
         reason: 'the shop closes to show the cards');
+    expect(find.byKey(const Key('tower_market_boon')), findsOneWidget,
+        reason: 'the Market room swaps to its boon table');
     expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget);
     for (final k in ['tower_card_0', 'tower_card_1', 'tower_card_2']) {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
