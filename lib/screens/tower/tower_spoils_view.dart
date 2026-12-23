@@ -25,8 +25,7 @@ import 'ink/ink_palette.dart';
 import '../../theme/motion.dart';
 import 'tower_tabs_clear.dart' show towerTabsReach;
 import 'tower_coin_view.dart';
-import 'tower_offer_view.dart'
-    show towerCardCostLine, towerCardText, towerStyledCardFor;
+import 'tower_offer_view.dart' show towerCardText, towerStyledCardFor;
 import 'tower_styled_card.dart';
 
 class TowerSpoilsView extends ConsumerWidget {
@@ -273,15 +272,6 @@ class TowerPickConfirm extends ConsumerWidget {
                               : 'tower_coins_gained')
                       .replaceAll('{n}', '$coinsGained'),
                   style: theme.textTheme.bodyMedium),
-              // The large purse's catch, beside the coins it gives.
-              if (towerCardCostLine(ref, run, data, reward)
-                  case final cost?) ...[
-                const SizedBox(width: 10),
-                Text(cost,
-                    key: const Key('tower_spoils_cost'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: inkRed, fontWeight: FontWeight.w800)),
-              ],
             ]),
           ),
         ],

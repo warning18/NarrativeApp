@@ -66,7 +66,8 @@ class TowerGearReplace extends ConsumerWidget {
     Widget tile(String caption, String? id, Map<String, dynamic>? item,
         {Map<String, dynamic>? against, bool wornNow = false}) {
       // What the piece does beyond its numbers (a unique, its set).
-      final effects = id == null
+      // The worn piece's own is named by the red "Lost" line above.
+      final effects = id == null || wornNow
           ? const <String>[]
           : towerGearEffectLines(ref, run, data, id, worn: wornNow);
       return Container(
