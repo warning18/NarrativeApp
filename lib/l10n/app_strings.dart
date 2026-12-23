@@ -3270,6 +3270,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
   },
+  'tower_boon_title': {
+    AppLanguage.en: 'Your boon',
+    AppLanguage.fr: 'Votre faveur',
+  },
+  'tower_boon_choose': {
+    AppLanguage.en: 'Choose one of three',
+    AppLanguage.fr: 'Choisissez-en une sur trois',
+  },
   'tower_choose_one': {
     AppLanguage.en: 'Choose one reward',
     AppLanguage.fr: 'Choisissez une récompense',
