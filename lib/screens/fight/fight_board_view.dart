@@ -517,6 +517,10 @@ extension _FightBoardView on _FightScreenState {
     final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
     // A big hit on its way, shown in the Tower whatever the party reads
     // (2.10.441): it winds up this round, or holds the blow for this turn.
+    // The foe's die shows nothing the party reads (a face-down "?").
+    final unreadDie = dieView != null &&
+        foeLandedFaceOf(dieView) == null &&
+        !(_foesWindingUp[enemy.key] ?? false);
     final windUp = !(_foesWindingUp[enemy.key] ?? false)
         ? FoeWindUp.none
         : enemy.chargedBlow != null || (enemy.pendingMove?.release ?? false)
@@ -653,18 +657,27 @@ extension _FightBoardView on _FightScreenState {
                   opacity: _foePhase || _foeFlying ? 0 : 1,
                   child: KeyedSubtree(
                     key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
-                    child: FoeDieChip(
-                      view: dieView,
-                      acting: _foeActing == enemy.key,
-                      done: _foeActed.contains(enemy.key),
-                      windUp: windUp,
-                      compact: threeFoes,
-                      onTap: () => showFoeDieDetail(context, ref,
-                          view: dieView,
-                          foeName: enemy.displayName,
-                          windUp: windUp,
-                          targetName: (id) => _memberById(id)?.displayName),
-                    ),
+                    // A first climb's floors 1 and 2 (2.10.445): an unread
+                    // die ("?") is not shown yet; a big hit always is. From
+                    // floor 3, Vica says what the first "?" is.
+                    child: unreadDie && _towerNewcomer
+                        ? const SizedBox.shrink()
+                        : TowerVicaTarget(
+                            id: unreadDie ? 'foedie' : 'foedie_read',
+                            child: FoeDieChip(
+                              view: dieView,
+                              acting: _foeActing == enemy.key,
+                              done: _foeActed.contains(enemy.key),
+                              windUp: windUp,
+                              compact: threeFoes,
+                              onTap: () => showFoeDieDetail(context, ref,
+                                  view: dieView,
+                                  foeName: enemy.displayName,
+                                  windUp: windUp,
+                                  targetName: (id) =>
+                                      _memberById(id)?.displayName),
+                            ),
+                          ),
                   ),
                 ),
           intent: enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null,
