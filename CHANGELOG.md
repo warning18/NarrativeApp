@@ -8,6 +8,50 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.443+1525]
+
+- **The Kindler's spells feed the Watchfire** (Core; rules 24, the user's option A). In the Tower and the Green Descent, a spell the Kindler casts now adds to the Watchfire, and the Kindler's foes are a little stronger to match (×1.11, was ×1.10). A climb begun before keeps its old rules.
+  - Every unlock, 1,000 seeds: the Kindler wins 20.9% at Heat 0 (was 16.5%) and 9.8% at Heat 3 (was 5.3%); no unlocks 1.1% (was 0.9%). The other callings do not move.
+  - `towerRulesLive` 24, `towerKindlerSpellRules`, `towerR24ProfessionScale` (`lib/data/tower/tower_tables.dart`); the fight feeds the Watchfire in `fight_actions.dart`; the bot takes four spells for a Kindler. Guard: `tower_rules24_test`; pins re-measured.
+
+## [2.10.442+1524]
+
+- **The Tower's Steady dice roll like the others** (Core; QA's play of 2.10.411, the user's go). A Steady face locks itself as it lands, which ended a lone die's rerolls. In the Tower and the Green Descent, the six dice that had one (the cinder and vigil clan dice, and the iron, bulwark, headsman and chorus dice) now show a plain face worth 1 more instead, which you may still roll away. The story's Steady is unchanged.
+  - `towerDiceTable` / `towerPlainSteadyFace` in `lib/data/tower/tower_tables.dart` (every Tower and Descent hero reads its dice through it); guard: `tower_plain_steady_test`.
+  - The bot never kept a Steady face, so no simulator pin moves.
+
+## [2.10.441+1523]
+
+- **The big-hit warning: a foe winding up says so, the round before it lands** (UX with Core's rule; QA's play of 2.10.411). In the Tower a foe that winds up a big hit (or holds one, or is about to release it) now shows an hourglass sign on its die and a "Big hit! / next turn" chip ("this turn" when it lands now), whatever the party's read, a Dark ground included. A tap says what to do: strike hard to break it, or guard. An Ambush's opening round stays blind; the story's fights still read wind-ups by Perception.
+  - Core: `foeWindupShown` (`enemy_intent.dart`) and the fight's `_foeWindingUp`; UX: `FoeWindUpChip` in `foe_die.dart`, strings `foe_windup_*`.
+  - Guards: `foe_windup_shown_test` (Core) and `ux_foe_windup_chip_test`.
+
+## [2.10.440+1522]
+
+- **A new skill goes on a plain face instead of over one you hold** (Core; QA's play of 2.10.411, the user's go). When a skill card is taken, the face it lands on by default (`towerBestSkillFace`) now rates a plain Attack, Defend, Heal or Mana face as the fight plays it with the skill set on it, so it picks a plain Guard or Strike rather than overwriting a skill already held. In the sweep: +3.2 points at Heat 0 and +1.7 at Heat 3 on average (`docs/proposals/tower-complexity-by-floor.md`, section 4); the Tracker loses about 1.4, to look at after the release.
+  - `simFaceValue` in `lib/data/sim_policy.dart`; guard: `tower_skill_face_test`.
+  - Pins re-measured: the live Tower, the careful mage and cleric (the cleric now read on 240 seeds, the same 25% ceiling), the first Legate; two bands of `qa_tower_sim_test` re-centred, as wide as before.
+
+## [2.10.439+1521]
+
+- **The Carver's Tower Face no longer keeps itself** (Core; QA's play of 2.10.411, the user's go). The Carver's first Defend face was a Steady Guard: landing on it ended the rerolls, about one round in five, which cost the Carver about 6.5 points in the sweep (10.4% to 3.9% wins at Heat 0). It is now a plain Guard of 2, the "Carved Guard" (FR « Garde gravée »), that rolls away like any face. The simulator never applied the self-keep, so its numbers barely move (the live pins change by a few climbs).
+
+## [2.10.438+1520]
+
+- **Green Descent: its 13 foes stand in their own fights, in their own colours** (UX with Art's stills; QA #1728, the user's pick). Each Descent foe now shows its own sprite instead of a Tower stand-in, in its own colours with the ink ring the Tower's foes wear; the four guardians move in the boss scene with their idle and attack clips. A Descent fight's subtitle gives the depth, with a short French line only when the full one does not fit.
+  - Art's stills are in `assets/visuals/descent/foes/` and `assets/visuals/boss_south/`; `ink_sprites.dart` picks the colours (`DescentInk.own`).
+  - Guards: `ux_descent_foes_art_test` and `ux_boss_scene_test`.
+
+## [2.10.437+1519]
+
+- **"So close": one honest line after a close fall** (UX with Core's numbers; the user's go). When a climb or a descent ends with one foe standing and nearly down, the end screen's band says how close it was, with real numbers: one more hit (the foe's health within the hero's biggest blow), the boss's last tenth, or "had N health left" (15 % of a foe). Nothing when the fall was not close, or when the numbers were never seen.
+  - Core records what the killer had left and the hero's biggest blow (`TowerKiller`); `tower_close_line.dart` reads it.
+  - Guards: `tower_so_close_test` (Core) and `ux_tower_close_line_test` (with a Descent case).
+
+## [2.10.436+1518]
+
+- **The app closed during a Tower fight: the fight starts over** (Core; #1742, the user's go). Closing the app mid-fight (or the phone ending it) no longer counts as the fight lost: on the next launch the same fight starts again, with the health and dice the hero had when it began. Twice at most per fight: the second restart warns that one more close ends the climb, and a third close of the same fight loses it, as before. A pause never counts, only a new start of the app; the count clears when the fight ends. The same in a Green Descent.
+
 ## [2.10.435+1517]
 
 - **The Tower's door: "Continue the climb" is never under the Green Descent's card** (UX; #1758, Critical). Once the Descent was open, its card covered the button, so a climb left with Back or by closing the app couldn't be resumed. Where the snow below the door is too short, the button and its floor line now rise just above the card. Checked from 320x640 to 430x932, EN and FR, text 1.0 and 1.3, a climb and a descent under way. QA's guard `qa_tower_door_resume_test`.

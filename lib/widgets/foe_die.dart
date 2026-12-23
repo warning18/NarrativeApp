@@ -183,10 +183,19 @@ class FoeDieChip extends ConsumerWidget {
       required this.view,
       this.onTap,
       this.acting = false,
-      this.done = false});
+      this.done = false,
+      this.windUp = FoeWindUp.none,
+      this.compact = false});
 
   final FoeDieView view;
   final VoidCallback? onTap;
+
+  /// A big hit on its way (the Tower, whatever the party reads): the
+  /// [FoeWindUpChip] in the die's place.
+  final FoeWindUp windUp;
+
+  /// A narrow plate (three foes): the wind-up's sign without its words.
+  final bool compact;
 
   /// The foe whose blow is being played (a gold ring), and a foe whose blow
   /// has landed this turn (dimmed): the foes' turn, one by one.
@@ -209,7 +218,17 @@ class FoeDieChip extends ConsumerWidget {
         ? null
         : (view.tier == TelegraphTier.full ? foeFaceLabel(ref, face) : null);
     Widget body;
-    if (windup) {
+    if (windUp != FoeWindUp.none && !view.broken) {
+      // At a full read the blow's number stays, as the die said it.
+      final damage = view.tier == TelegraphTier.full && !view.live
+          ? (face?.damage ?? 0)
+          : 0;
+      body = FoeWindUpChip(
+          now: windUp == FoeWindUp.now,
+          compact: compact,
+          damage: damage > 0 ? damage : null,
+          compactLabel: damage > 0 ? foeFaceLabel(ref, face) : null);
+    } else if (windup) {
       body = Container(
         padding: const EdgeInsets.fromLTRB(4, 3, 8, 3),
         decoration: BoxDecoration(
@@ -269,6 +288,131 @@ class FoeDieChip extends ConsumerWidget {
           child: body,
         ),
       ),
+    );
+  }
+}
+
+/// Whether a foe's big hit is on its way: [next] (it winds up this round,
+/// the blow lands on its next turn) or [now] (it holds the blow, which lands
+/// this turn).
+enum FoeWindUp { none, next, now }
+
+/// A foe winding up a big hit (2.10.441, the user's pick: the hourglass of
+/// the foe's die in a red frame with a "!", and "Big hit! / next turn" in
+/// paper white). Shown in the Tower whatever the party reads of the foe, so
+/// the hero can strike hard or guard in time. [compact]: the sign alone.
+class FoeWindUpChip extends ConsumerWidget {
+  const FoeWindUpChip(
+      {super.key,
+      this.now = false,
+      this.compact = false,
+      this.damage,
+      this.compactLabel});
+
+  final bool now;
+  final bool compact;
+
+  /// The blow, read in full: written after the title ("Big hit! −8").
+  final int? damage;
+
+  /// Beside the sign alone on a narrow plate, read in full ("Wind-up −8").
+  final String? compactLabel;
+
+  static const double _die = 30;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final sign = SizedBox(
+      key: const Key('foe_windup_sign'),
+      width: _die + 6,
+      height: _die + 4,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(
+          left: 0,
+          top: 4,
+          child: Container(
+            width: _die,
+            height: _die,
+            decoration: BoxDecoration(
+                color: inkBlack,
+                borderRadius: BorderRadius.circular(_die * .22),
+                border: Border.all(color: inkRed, width: 2.5)),
+            child: Container(
+              margin: const EdgeInsets.all(1.5),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(_die * .16),
+                  border: Border.all(color: inkPaper, width: 1.2)),
+              child: Icon(foeCategoryIcon(MoveCategory.charge),
+                  size: _die * .6, color: inkPaper),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 0,
+          top: 0,
+          child: Container(
+            width: 13,
+            height: 13,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: inkPaper,
+                shape: BoxShape.circle,
+                border: Border.all(color: inkRed, width: 1.5)),
+            child: const Text('!',
+                style: TextStyle(
+                    color: inkBlack,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    height: 1)),
+          ),
+        ),
+      ]),
+    );
+    if (compact) {
+      final label = compactLabel;
+      if (label == null) return sign;
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        sign,
+        const SizedBox(width: 4),
+        Text(label,
+            maxLines: 1,
+            softWrap: false,
+            style: theme.textTheme.labelSmall
+                ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700)),
+      ]);
+    }
+    return Container(
+      key: const Key('foe_windup_plate'),
+      padding: const EdgeInsets.fromLTRB(3, 2, 8, 2),
+      decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: inkRed, width: 1.5),
+          borderRadius: BorderRadius.circular(4)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        sign,
+        const SizedBox(width: 5),
+        Flexible(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    damage == null
+                        ? tr(ref, 'foe_windup_title')
+                        : '${tr(ref, 'foe_windup_title')} −$damage',
+                    maxLines: 1,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                        color: inkPaper,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1)),
+                Text(tr(ref, now ? 'foe_windup_now' : 'foe_windup_next'),
+                    maxLines: 1,
+                    style: theme.textTheme.labelSmall
+                        ?.copyWith(color: inkPaper, height: 1.1)),
+              ]),
+        ),
+      ]),
     );
   }
 }
@@ -415,6 +559,7 @@ Future<void> showFoeDieDetail(
   required FoeDieView view,
   required String foeName,
   required String? Function(String id) targetName,
+  FoeWindUp windUp = FoeWindUp.none,
 }) {
   final face = foeLandedFaceOf(view);
   final full = view.tier == TelegraphTier.full && !view.live;
@@ -433,8 +578,10 @@ Future<void> showFoeDieDetail(
   final move = kind && face?.category != null
       ? tr(ref, foeCategoryKey(face!.category!))
       : '?';
-  final title =
-      '$foeName · ${full ? foeFaceLabel(ref, face) : kind ? foeFaceLabel(ref, face) : '?'}';
+  final winding = windUp != FoeWindUp.none && !view.broken;
+  final title = winding
+      ? '$foeName · ${tr(ref, 'foe_windup_title')}'
+      : '$foeName · ${full ? foeFaceLabel(ref, face) : kind ? foeFaceLabel(ref, face) : '?'}';
   Widget row(String k, String v) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -479,6 +626,17 @@ Future<void> showFoeDieDetail(
     back: tr(ref, 'foe_die_close'),
     choices: const [],
     content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (winding)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+              tr(
+                  ref,
+                  windUp == FoeWindUp.now
+                      ? 'foe_windup_line_now'
+                      : 'foe_windup_line'),
+              key: Key('foe_windup_line_${view.enemyKey}')),
+        ),
       row(tr(ref, 'foe_die_damage'), damage),
       row(tr(ref, 'foe_die_element'), element),
       row(tr(ref, 'foe_die_target'), target),

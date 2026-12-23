@@ -718,7 +718,12 @@ extension _FightGround on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     return tower == null
         ? trFor(lang, 'stage_${_stage.name}')
-        : trFor(lang, 'tower_fight_ground').replaceAll('{n}', '${tower.floor}');
+        : (ref.read(towerProvider).value?.run?.isDescent ?? false)
+            // The Green Descent says its own name and depth (QA #1728).
+            ? trFor(lang, 'descent_fight_ground')
+                .replaceAll('{n}', '${tower.floor}')
+            : trFor(lang, 'tower_fight_ground')
+                .replaceAll('{n}', '${tower.floor}');
   }
 
   Widget _buildTitle() {
@@ -731,11 +736,29 @@ extension _FightGround on _FightScreenState {
       mainAxisSize: MainAxisSize.min,
       children: [
         FitTitle('${tr(ref, 'fight_prefix')}: ${_battleTitle()}'),
-        Text(
-          '${_groundName(lang)}$sky',
-          key: const Key('fight_ground_strip'),
-          style: Theme.of(context).textTheme.labelSmall,
-        ),
+        LayoutBuilder(builder: (context, box) {
+          final style = Theme.of(context).textTheme.labelSmall;
+          var line = '${_groundName(lang)}$sky';
+          // The Descent's line, shortened only when the full one does not
+          // fit (French at 360, 2.10.438).
+          final descent =
+              ref.read(towerProvider).value?.run?.isDescent ?? false;
+          final tower = FightPlateOverride.maybeOf(context);
+          if (descent && tower != null) {
+            final painter = TextPainter(
+              text: TextSpan(text: line, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            if (painter.width > box.maxWidth) {
+              line =
+                  '${trFor(lang, 'descent_fight_ground_short').replaceAll('{n}', '${tower.floor}')}$sky';
+            }
+            painter.dispose();
+          }
+          return Text(line, key: const Key('fight_ground_strip'), style: style);
+        }),
       ],
     );
   }

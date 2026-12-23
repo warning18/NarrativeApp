@@ -48,9 +48,9 @@ void main() {
   TowerRun atStall(int seed, int floor, {int coins = 80}) =>
       start(seed).copyWith(floor: floor + 1, store: floor, coins: coins);
 
-  test('rules 23 is live and the newest', () {
-    expect(towerRulesLive, 23);
-    expect(towerRulesMax, 23);
+  test('rules 23 was live; 24 is now the newest', () {
+    expect(towerRulesLive, 24);
+    expect(towerRulesMax, 24);
     expect(towerRareMerchantRules, 23);
   });
 

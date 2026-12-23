@@ -54,7 +54,7 @@ void main() {
 
   group('the early floors', () {
     test('a climb begun on rules 5 stays on rules 5 (rules 8 is live)', () {
-      expect(towerRulesLive, 23);
+      expect(towerRulesLive, 24);
       expect(start(rules: 5).rules, 5);
       expect(start(rules: 99).rules, towerRulesMax);
     });
