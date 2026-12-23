@@ -386,7 +386,7 @@ TowerRun playTowerRun({
     }
     // A descent's fork: the bot's way down (towerBotWayOf).
     if (descentNeedsRoute(run)) {
-      run = descentStep(run, towerBotWayOf(run, data).id);
+      run = descentStep(run, towerBotWayOf(run, data).id, data: data);
       continue;
     }
     // A stop node (descent_stops.dart): its choice, no fight.

@@ -26,6 +26,7 @@ import 'tower_events.dart'
         towerStoreKindOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
+import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexMark;
 import 'tower_run.dart';
@@ -329,15 +330,37 @@ typedef TowerStoreDraw = ({bool bargain, String clanId});
 
 /// What the stops of [run] above [depth] leave for it as it is reached: a
 /// planted seed's coins, a spared den's potion. Applied by descentStep.
-TowerRun descentGiftsOn(TowerRun run, int depth) {
+///
+/// A seed planted too deep to ripen ([descentSeedDepths] past the last
+/// depth: depths 22 and 23) pays on the last depth (#1770). The den's
+/// potion with the bag full is drunk at once, as the Tower's loot past the
+/// cap (towerOverflowHealOf: a potion's heal, double and a coin with
+/// Overflow), up to the hero's max health; without [data] (no hero to read)
+/// it is lost, as before.
+TowerRun descentGiftsOn(TowerRun run, int depth, {TowerData? data}) {
   var next = run;
-  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') {
-    next = next.copyWith(
-        coins: next.coins + descentSeedCoins,
-        coinsEarned: next.coinsEarned + descentSeedCoins);
+  void pay() => next = next.copyWith(
+      coins: next.coins + descentSeedCoins,
+      coinsEarned: next.coinsEarned + descentSeedCoins);
+  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') pay();
+  if (depth == descentDepths) {
+    for (var d = descentDepths - descentSeedDepths + 1;
+        d < descentDepths;
+        d++) {
+      if (next.descentStops[d] == 'seed:0') pay();
+    }
   }
   if (next.descentStops[depth - 1] == 'den:0') {
-    next = next.copyWith(potions: min(towerBagCapOf(next), next.potions + 1));
+    if (next.potions < towerBagCapOf(next)) {
+      next = next.copyWith(potions: next.potions + 1);
+    } else if (data != null) {
+      final max = towerHeroOf(next, data).maxHealth;
+      final paid = towerOverflowCoinsOf(next, 1);
+      next = next.copyWith(
+          health: min(max, next.health + towerOverflowHealOf(next, 1)),
+          coins: next.coins + paid,
+          coinsEarned: next.coinsEarned + paid);
+    }
   }
   return next;
 }
@@ -369,7 +392,7 @@ TowerRun _drop(TowerRun run, TowerData data) {
   if (ways.isEmpty) return moved;
   final node = descentNodeOf(run) ?? descentMapOfRun(run).entry;
   final pick = _stopRandom(run, node).nextInt(ways.length);
-  return descentStep(moved, ways[pick].id);
+  return descentStep(moved, ways[pick].id, data: data);
 }
 
 /// [run] on another branch of [node]'s depth (the lost path's going on,

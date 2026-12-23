@@ -681,7 +681,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
   void _descentGo(TowerRun run, DescentNode node) =>
-      ref.read(towerProvider.notifier).setRun(descentStep(run, node.id));
+      ref.read(towerProvider.notifier).setRun(
+          descentStep(run, node.id, data: ref.read(towerDataProvider).value));
 
   /// The whole map, read-only while the party stands on its node (no way to
   /// pick), with "Go down" while it waits for one.

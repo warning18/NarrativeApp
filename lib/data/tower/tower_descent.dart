@@ -128,10 +128,14 @@ List<DescentNode> descentWaysOf(TowerRun run) => descentNeedsRoute(run)
 
 /// [run] taking the way down to [nodeId]: added to its path, the node's
 /// fight next. [run] as it is if that way is not one of [descentWaysOf].
-TowerRun descentStep(TowerRun run, String nodeId) {
+///
+/// [data]: the hero is read for a gift that needs it (the den's potion with
+/// the bag full, drunk at once).
+TowerRun descentStep(TowerRun run, String nodeId, {TowerData? data}) {
   if (!descentWaysOf(run).any((n) => n.id == nodeId)) return run;
   // What the stops above leave for this depth (descent_stops.dart).
-  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor);
+  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor,
+      data: data);
 }
 
 /// The Tower floor a descent's [depth] fights as, until Descent PR 3: the
