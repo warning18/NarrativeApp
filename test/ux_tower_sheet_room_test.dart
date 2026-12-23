@@ -1,6 +1,7 @@
 // The Tower's dice sheet (P3b, 2.10.458): the die stays whole inside its board
 // at 360 x 640, 360 x 700 and 360 x 740, with a pack of three and with a boss,
-// and the kept strip and the Fureur chips stay on the screen.
+// and the Fureur chips stay on the screen (no kept strip while nothing is
+// kept, the odds in the hero's sheet: the zones round).
 import 'dart:convert';
 import 'dart:math';
 
@@ -108,8 +109,8 @@ void main() {
             reason: '$name at ${w}x$h: the die is not cut at the top');
         expect(r.bottom, lessThanOrEqualTo(board.bottom + 1),
             reason: '$name at ${w}x$h: the die is not cut at the bottom');
-        expect(find.byKey(const Key('tower_kept_strip')), findsOneWidget,
-            reason: '$name at ${w}x$h: the kept strip');
+        expect(find.byKey(const Key('tower_kept_strip')), findsNothing,
+            reason: '$name at ${w}x$h: no strip while nothing is kept');
         expect(
             find.text('FUREUR').evaluate().length +
                 find.text('FURY').evaluate().length,

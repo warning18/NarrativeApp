@@ -1,7 +1,7 @@
-// Discovering the Tower, the fight board: on a first climb the hero's odds
-// plates and the kept-dice strip are not on the board; they come with the
-// third fight (the plates) and with the first die kept (the strip). "Show
-// everything" has them all from the start.
+// Discovering the Tower, the fight board: on a first climb the board is bare;
+// the hero's odds live in the hero's sheet (never on the plates) and a lone
+// die has no Kept strip.
+// "Show everything" has it all from the start.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,16 +37,9 @@ void main() {
       await rig.settle(70);
       await tester.tap(find.textContaining('Roll Dice').last);
       await rig.settle(60);
-      expect(rig.has('tower_odds_dodge'), all, reason: 'odds, all=$all');
-      expect(rig.has('tower_kept_strip'), all, reason: 'kept strip, all=$all');
-      // A die kept brings the strip, for good.
-      if (!all) {
-        await tester.tap(find.byKey(const Key('die_tile_player')));
-        await rig.settle(10);
-        await tester.tap(find.byKey(const Key('die_tile_player')));
-        await rig.settle(14);
-        expect(rig.has('tower_kept_strip'), isTrue, reason: 'first keep');
-      }
+      // The odds live in the hero's sheet, and a lone die has no Kept strip.
+      expect(rig.has('tower_odds_dodge'), isFalse, reason: 'odds, all=$all');
+      expect(rig.has('tower_kept_strip'), isFalse, reason: 'strip, all=$all');
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 80)));

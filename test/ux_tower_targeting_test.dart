@@ -150,9 +150,8 @@ void main() {
     // have the boss scene).
     towerPanelLayout.value = TowerPanelLayout.ordinary;
     await boot(5, 5, const Size(412, 915));
-    expect(find.byKey(const Key('tower_odds_dodge')), findsOneWidget,
-        reason: 'the hero\'s odds stand on its panel');
-    expect(find.byKey(const Key('tower_odds_crit')), findsOneWidget);
+    expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
+        reason: 'the hero\'s odds live in its sheet, not on its plate');
     expect(find.byKey(const Key('tower_eye_enemy_0')), findsOneWidget,
         reason: 'an eye for the foe');
     expect(find.byKey(const Key('figure_aimed_foe_0')), findsNothing,
@@ -231,19 +230,11 @@ void main() {
       await boot(3, 23, size, lang: lang);
       await tester.tap(tile.first);
       await settleRounds(tester, rounds: 12, realMs: 40);
+      expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
+          reason: '$name: no odds plates on the plate');
       if (size.height < towerTagsUnderH) {
-        expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
-            reason: '$name: a short board shows no odds plates');
         expect(find.byKey(const Key('foe_blow_preview')), findsWidgets,
             reason: '$name: the picked die\'s blow shows on the foe\'s bar');
-      } else {
-        final plates =
-            tester.getRect(find.byKey(const Key('tower_odds_dodge')));
-        final last = find.byKey(const Key('tower_odds_crit'));
-        expect(plates.left, greaterThan(60),
-            reason: '$name: the plates clear the hero');
-        expect(tester.getRect(last).right, lessThan(size.width - 8),
-            reason: '$name: the plates end inside the panel');
       }
       noRawKeys(name);
       if (size.width < 340) {
