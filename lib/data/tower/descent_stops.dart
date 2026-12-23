@@ -110,6 +110,16 @@ bool descentStoreWaiting(TowerRun run) =>
 TowerRun descentLeaveStore(TowerRun run) =>
     descentStoreWaiting(run) ? towerLeaveStore(run) : run;
 
+/// The stat points [run]'s stops trained (a rest's Train, an inscription
+/// read: each one stat card in TowerRun.levelUps at its depth, #1771): read
+/// from the stops' saved choices. They are no Level Up the run earned, so
+/// towerLevelUpsTaken leaves them out.
+int descentTrainingsOf(TowerRun run) => !run.isDescent
+    ? 0
+    : run.descentStops.values
+        .where((c) => c == 'rest:1' || c == 'inscription:0:pass')
+        .length;
+
 bool descentStopPending(TowerRun run) {
   final node = descentNodeOf(run);
   return node != null &&
