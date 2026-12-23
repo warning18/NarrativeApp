@@ -228,6 +228,70 @@ const Map<String, ({int size, int feet})> _descentStills = {
   'descent_waking_finger': (size: 60, feet: 55),
 };
 
+/// The Tower's ordinary foes that face the viewer (Art's south views, P3b,
+/// 2.10.458): canvas size, the row under the feet's last pixel, and how big
+/// each stands next to the 48 px people. Only the Tower's scene draws them;
+/// a story fight keeps the side figures.
+const Map<String, ({int size, int bottom, double scale})> _towerSouth = {
+  'angel_sentinel': (size: 48, bottom: 45, scale: 1),
+  'cultist_acolyte': (size: 60, bottom: 59, scale: 0.8),
+  'demon_imp': (size: 48, bottom: 45, scale: 1),
+  'harbor_rat': (size: 60, bottom: 59, scale: 0.85),
+  'inquisition_auxiliary': (size: 48, bottom: 45, scale: 1),
+  'inquisition_soldier': (size: 48, bottom: 45, scale: 1),
+  'inquisition_warden': (size: 48, bottom: 45, scale: 1),
+  'street_bandit': (size: 48, bottom: 45, scale: 1),
+  'void_wisp': (size: 48, bottom: 45, scale: 1),
+  'white_soldier': (size: 48, bottom: 45, scale: 1),
+  'wreck_scavenger': (size: 48, bottom: 46, scale: 1),
+};
+
+/// The south view of a Tower foe, or null: it has none yet (the side figure
+/// stands in).
+FightSpriteSet? towerSouthFoe(String enemyId) {
+  final s = _towerSouth[enemyId];
+  if (s == null) return null;
+  return FightSpriteSet(
+    id: 'south_$enemyId',
+    idleAsset: 'assets/visuals/tower_south/${enemyId}_south.png',
+    frameWidth: s.size,
+    frameHeight: s.size,
+    facesEast: false,
+    footInset: s.size - s.bottom,
+    drawScale: s.scale,
+  );
+}
+
+/// The party's figures seen from behind (Art's north views, 48 px): the hero
+/// by people and calling (assets/visuals/hero_north), a companion or a clan
+/// fighter by id (assets/visuals/fighters_north). Null: none yet.
+const Set<String> _northFighters = {
+  'kelda', 'sable', 'grosh', 'liora', //
+  'ashen_penitent', 'cinder_blade', 'lantern_warden', 'mire_courtier',
+  'salt_crow', 'vigil_watcher',
+};
+
+FightSpriteSet? towerNorthHero(String raceId, String professionId) {
+  final name = _heroByRace[raceId] ?? _heroByCalling[professionId];
+  if (name == null) return null;
+  return FightSpriteSet(
+    id: 'north_hero_$name',
+    idleAsset: 'assets/visuals/hero_north/$name.png',
+    frameWidth: 48,
+    frameHeight: 48,
+    footInset: 0,
+  );
+}
+
+FightSpriteSet? towerNorthFighter(String id) => _northFighters.contains(id)
+    ? FightSpriteSet(
+        id: 'north_$id',
+        idleAsset: 'assets/visuals/fighters_north/${id}_north.png',
+        frameWidth: 48,
+        frameHeight: 48,
+      )
+    : null;
+
 /// The art an enemy stands in the fight with (facing west, toward the
 /// hero), or null: it has none yet, and the fight shows only its card.
 FightSpriteSet? enemyFightSprite(String enemyId) {

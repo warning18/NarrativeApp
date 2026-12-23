@@ -165,6 +165,8 @@ flutter:
     - assets/visuals/heroes/doll/
     - assets/visuals/heroes/anim/
     - assets/visuals/hero_north/
+    - assets/visuals/tower_south/
+    - assets/visuals/fighters_north/
     - assets/visuals/boss_south/
     - assets/visuals/boss_east/
     - assets/visuals/levelup/

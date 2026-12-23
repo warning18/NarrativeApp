@@ -121,6 +121,7 @@ extension _TowerPanels on _FightScreenState {
               wide &&
               cards.length == 1;
           Widget figure = FightFigures(
+            scene: true,
             allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
             foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
             height: figureH * figScale,

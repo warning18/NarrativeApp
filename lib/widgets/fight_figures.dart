@@ -111,7 +111,13 @@ class FightFigures extends StatefulWidget {
     this.onDrop,
     this.dragging = false,
     this.heroFast = false,
+    this.scene = false,
   });
+
+  /// The Tower's split scene (P3b): the foes show their south view (facing
+  /// us) and the party its north view cut at the shoulders, where Art has
+  /// them; a figure without one keeps today's side view.
+  final bool scene;
 
   /// The Tower's fast rounds play: the hero breathes but does not walk in.
   final bool heroFast;
@@ -162,13 +168,28 @@ class _FightFiguresState extends State<FightFigures> {
     _load();
   }
 
+  /// The scene's own art for [id], or null (today's side figure stands in).
+  FightSpriteSet? _sceneSet(String id, {required bool ally}) {
+    if (!widget.scene) return null;
+    if (!ally) return towerSouthFoe(id);
+    if (id == 'hero') {
+      final ids = heroIdsOf(context);
+      return towerNorthHero(ids.race, ids.calling);
+    }
+    return towerNorthFighter(id);
+  }
+
+  FightSpriteSet? _setOf(String id, {required bool ally}) =>
+      _sceneSet(id, ally: ally) ??
+      _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
+
   void _load() {
     for (final id in widget.allies) {
-      final s = _fightFigureSet(id, ally: true, hero: heroSpriteOf(context));
+      final s = _setOf(id, ally: true);
       if (s != null) FightSpriteImages.load(s);
     }
     for (final id in widget.foes) {
-      final s = _fightFigureSet(id, ally: false);
+      final s = _setOf(id, ally: false);
       if (s != null) FightSpriteImages.load(s);
     }
   }
@@ -179,7 +200,20 @@ class _FightFiguresState extends State<FightFigures> {
   }
 
   Widget _figure(String id, {required bool ally, int index = 0}) {
-    final set = _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
+    final north = ally && _sceneSet(id, ally: true) != null;
+    final w = _figureBody(id, ally: ally, index: index, north: north);
+    // From behind, the party shows head and shoulders: the lower quarter of
+    // the picture is cut, and the figure's box with it.
+    return north
+        ? ClipRect(
+            child: Align(
+                alignment: Alignment.topCenter, heightFactor: 0.74, child: w))
+        : w;
+  }
+
+  Widget _figureBody(String id,
+      {required bool ally, required int index, required bool north}) {
+    final set = _setOf(id, ally: ally);
     if (set == null) return const SizedBox.shrink();
     return ValueListenableBuilder<int>(
       valueListenable: FightSpriteImages.loaded,
@@ -239,7 +273,7 @@ class _FightFiguresState extends State<FightFigures> {
           height: widget.height,
           // The hero breathes, and walks in once (hero_anim.dart); the still
           // is what shows with no strips, Reduce Motion or the setting off.
-          child: id == 'hero' && ids.race.isNotEmpty
+          child: id == 'hero' && ids.race.isNotEmpty && !north
               ? _stand(w, h, use, ally, null,
                   index: index,
                   child: HeroAnim(
