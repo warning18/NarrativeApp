@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.419+1501]
+
+- **With three foes, a Tower plate keeps the foe's own name and reads whole** (#1727). Three plates side by side are a third of the panel wide: a foe with two weakness marks lost its name, long names shrank to a few pixels or broke inside a word, and the plates' bars sat at different heights. With three foes the plate now shows the plain name ("Unmade Knight", "Slum Thug"); the full title with its affixes stays in the "i" sheet (a tap on the plate opens it). The name never breaks inside a word (9 px at the least, two lines), the three bars sit level, and the role (healer, guard, striker) is a small icon, on one row with the die and the effects under the bar. The small circled (i) leaves the narrow plates. With one or two foes, and in the story's fights, nothing changes. Look only; no rule, number or id changes.
+
 ## [2.10.418+1500]
 
 - **The clan oath fits a short phone** (#1725). On a phone 640 px tall (360 or 320 wide) "Not now" was pushed off the screen, so an oath could be sworn but never refused. Under 720 px tall the banner shrinks to about 60% and the gaps tighten, so the title, the die and standing box and both answers show without a scroll; at larger text the page scrolls above the two buttons, with a fade at its edge, and the die's name never breaks inside a word. On a taller phone the page is as before. QA's guard `qa_tower_oath_fits_test` is live for every clan, in both languages.
