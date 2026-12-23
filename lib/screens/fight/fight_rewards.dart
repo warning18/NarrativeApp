@@ -27,6 +27,12 @@ extension _FightRewards on _FightScreenState {
     _update(() {
       _over = true;
       _won = won;
+      if (won) {
+        _felledBosses.addAll([
+          for (final e in _enemies)
+            if (isBossEnemy(e.enemyId, e.data)) e.key,
+        ]);
+      }
     });
     try {
       await _settleFight(won: won);

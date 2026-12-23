@@ -3638,6 +3638,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',
   },
+  // The ribbon a beaten boss leaves at its plate.
+  'boss_beaten': {
+    AppLanguage.en: 'BOSS DEFEATED',
+    AppLanguage.fr: 'BOSS VAINCU',
+  },
+  // The merge moment's ribbon over the new skill.
+  'tower_fuse_done': {
+    AppLanguage.en: 'FUSION',
+    AppLanguage.fr: 'FUSION',
+  },
   'tower_fuse_text': {
     AppLanguage.en: '{a} and {b} become one skill. Their ranks are lost.',
     AppLanguage.fr:

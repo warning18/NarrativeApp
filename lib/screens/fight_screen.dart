@@ -41,6 +41,7 @@ import '../widgets/fit_title.dart';
 import '../theme/fight_pace.dart';
 import '../widgets/core_bars.dart';
 import '../widgets/core_pop.dart';
+import '../widgets/boss_ribbon.dart';
 import '../widgets/fury_meter.dart';
 import '../widgets/payoff_flare.dart';
 import '../widgets/rime_passives.dart';
@@ -576,6 +577,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// and colour, read by the blow's number (fight_effects.dart); the tick
   /// flares the bar's frame (widgets/payoff_flare.dart). Null otherwise,
   /// and for the Drawer.
+  /// The bosses beaten at the fight's end (by foe key): their figure
+  /// crumbles and a ribbon stays at their plate (the Tower).
+  final Set<String> _felledBosses = {};
   String? _payoffWord;
   Color? _payoffColor;
   final ValueNotifier<int> _payoffFlare = ValueNotifier(0);

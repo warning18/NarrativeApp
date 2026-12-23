@@ -114,6 +114,12 @@ extension _TowerPanels on _FightScreenState {
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
             heroFast: _fastRunning,
+            felled: foes
+                ? {
+                    for (var i = 0; i < _enemies.length; i++)
+                      if (_felledBosses.contains(_enemies[i].key)) i,
+                  }
+                : const {},
             canDrop: _towerCanDrop,
             onDrop: _towerDrop,
           );

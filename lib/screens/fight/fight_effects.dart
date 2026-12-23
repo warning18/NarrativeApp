@@ -170,8 +170,19 @@ extension _FightEffects on _FightScreenState {
       count: onFoe ? _enemies.length : _party.length,
       strong: e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty,
       crit: e.crit,
-      text: e.amount > 0 ? '-${e.amount}' : '',
+      // The bar's big hit says its word and number once (LOURD 20), so the
+      // plain "-20" is not drawn over it.
+      text: e.amount > 0 && !_isPayoffHit(e) ? '-${e.amount}' : '',
     );
+  }
+
+  /// Whether [e] is the hero's blow that spent a class bar this round.
+  bool _isPayoffHit(FightHitEvent e) {
+    if (_payoffWord == null || !e.target.isFoe) return false;
+    final source = e.source;
+    if (source == null || source.isFoe) return false;
+    final hero = _party.indexWhere((m) => m.isPlayer);
+    return hero >= 0 && source.index == hero;
   }
 
   /// Pulses the bar of a poisoned fighter when its poison ticks.
