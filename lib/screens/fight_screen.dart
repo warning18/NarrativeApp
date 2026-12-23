@@ -202,7 +202,6 @@ import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
-import '../data/tower/tower_fast_rounds.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
@@ -227,7 +226,6 @@ part 'fight/fight_setup.dart';
 part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
 part 'fight/fight_auto_roll.dart';
-part 'fight/fight_fast_rounds.dart';
 part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
@@ -643,7 +641,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// The foes' turn is on (from their throw in an ambush, or from the first
   /// blow of a round, to the last blow and its bar): nothing of the player's
-  /// hand starts, whatever the button, the auto roll or the fast rounds say.
+  /// hand starts, whatever the button or the auto roll say.
   bool _foeTurn = false;
 
   /// The dice have landed and rest for a beat before Reroll and Confirm
@@ -931,14 +929,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Map<String, int> _hpHold = {};
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
-
-  /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
-  /// is playing, why they stopped this fight (null, they did not), and
-  /// whether the stop's banner is up.
-  bool _fastRunning = false;
-  TowerFastStop? _fastStop;
-  bool _fastStopShown = false;
-  bool _fastLoaded = false;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;

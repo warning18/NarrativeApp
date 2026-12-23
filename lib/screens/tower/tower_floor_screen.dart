@@ -89,8 +89,6 @@ import 'tower_bookmarks.dart';
 import 'tower_inventory.dart';
 import 'tower_door_step.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../providers/combat_settings_provider.dart'
-    show towerFastRoundsProvider;
 import 'tower_arrival.dart';
 import 'tower_popins.dart';
 import 'tower_dice_read.dart';
@@ -254,7 +252,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   static const _arrivalPrefsKey = 'tower_arrival_seen';
   String? _arrivalSeen;
   bool _arrivalLoaded = false;
-  bool _arrivalFast = false;
   String? _arrivalUp;
 
   /// The ambush's banner up now (`seed:floor`), in place of the arrival
@@ -277,18 +274,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     try {
       final prefs = await SharedPreferences.getInstance();
       _arrivalSeen = prefs.getString(_arrivalPrefsKey);
-      _arrivalFast = prefs.getBool('tower_fast_rounds') ?? false;
     } catch (_) {}
     if (mounted) setState(() => _arrivalLoaded = true);
   }
 
-  /// Puts the pop-in up the first time [run]'s landing is reached. FAST
-  /// rounds skip it (the floors go by).
+  /// Puts the pop-in up the first time [run]'s landing is reached.
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
     if (towerLandingStepOf(run, data) == null) return;
     if (_checkRolling != null) return;
-    if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
     final key = '${run.seed}:${run.floor}';
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;

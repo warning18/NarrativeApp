@@ -706,9 +706,7 @@ extension _FightBoardView on _FightScreenState {
           child: IgnorePointer(
             child: Center(
               child: BossRibbon(
-                  word: tr(ref, 'boss_beaten'),
-                  still: _fastRunning,
-                  delay: Motion.slow * 2),
+                  word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
             ),
           ),
         ),
@@ -796,21 +794,18 @@ extension _FightBoardView on _FightScreenState {
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
-        // The Tower's fast rounds: the rounds play themselves.
-        : _fastRunning
-            ? 'fight_fast_hint'
-            : _currentFaces.isEmpty
-                // The Tower's automatic first roll: the dice roll themselves.
-                ? (widget.modifiers.autoFirstRoll
-                    ? 'fight_auto_roll_hint'
-                    : 'roll_hint')
-                : _dieLocks.selected != null && canLock
-                    ? (_weakFoeForPickedDie() != null
-                        ? 'dice_weak_hint'
-                        : 'dice_picked_hint')
-                    : canLock
-                        ? 'dice_pick_hint'
-                        : 'confirm_hint';
+        : _currentFaces.isEmpty
+            // The Tower's automatic first roll: the dice roll themselves.
+            ? (widget.modifiers.autoFirstRoll
+                ? 'fight_auto_roll_hint'
+                : 'roll_hint')
+            : _dieLocks.selected != null && canLock
+                ? (_weakFoeForPickedDie() != null
+                    ? 'dice_weak_hint'
+                    : 'dice_picked_hint')
+                : canLock
+                    ? 'dice_pick_hint'
+                    : 'confirm_hint';
     // The Tower says how to aim and keep a die on the first round of a fight
     // only; the kept strip and the long press say the rest.
     final hushed = TowerPanelStyle.of(context) &&

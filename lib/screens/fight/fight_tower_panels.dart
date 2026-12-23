@@ -142,7 +142,6 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
-            heroFast: _fastRunning,
             felled: foes
                 ? {
                     for (var i = 0; i < _enemies.length; i++)
@@ -395,7 +394,6 @@ extension _TowerPanels on _FightScreenState {
                             enemyId: _enemies.first.enemyId,
                             attacking: _foeActing == _enemies.first.key,
                             felled: _felledBosses.contains(_enemies.first.key),
-                            still: _fastRunning,
                             // Under the nameplate: its name and health bar
                             // (about 46 px at the top of the panel) stay clear.
                             height: bh - 56),
@@ -413,9 +411,7 @@ extension _TowerPanels on _FightScreenState {
                   child: IgnorePointer(
                     child: Center(
                       child: BossRibbon(
-                          word: tr(ref, 'boss_beaten'),
-                          still: _fastRunning,
-                          delay: Motion.slow * 2),
+                          word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
                     ),
                   ),
                 ),
@@ -901,11 +897,7 @@ extension _TowerVica on _FightScreenState {
     }
     return TowerVicaDock(
         tipUp: tipUp,
-        calm: _started &&
-            !_rolling &&
-            !_over &&
-            !_fastRunning &&
-            _foeActing == null);
+        calm: _started && !_rolling && !_over && _foeActing == null);
   }
 }
 

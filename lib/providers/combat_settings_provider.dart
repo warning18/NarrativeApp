@@ -68,13 +68,6 @@ final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
 /// the next one.
 final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
 
-/// Whether the Tower's fast rounds play an easy floor's fight by themselves
-/// (the F8 note's C, tower_fast_rounds.dart): the fight's FAST pill is this
-/// switch, kept from one fight to the next. Defaults to off. Only floors
-/// that offer them (no warden or boss, Heat 3 or less) and a hero above half
-/// health play fast.
-final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
-
 /// The foes' own dice decide their turns (foe_real_dice.dart, the user's
 /// Option B): on by default since v2.10.393 (the user's "enemy die like the
 /// player's"); a climb takes it as it begins (TowerRun.foeRealDice).
