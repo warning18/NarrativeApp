@@ -827,13 +827,15 @@ extension _FightBoardView on _FightScreenState {
             ? (widget.modifiers.autoFirstRoll
                 ? 'fight_auto_roll_hint'
                 : 'roll_hint')
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+            : loneKept && _lockedActorIds.contains(acting.first.id)
+                ? 'fight_die_kept_hint'
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
     // The Tower says how to aim and keep a die on the first round of a fight
     // only; the kept strip and the long press say the rest.
     final hushed = TowerPanelStyle.of(context) &&
