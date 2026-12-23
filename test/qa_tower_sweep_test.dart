@@ -662,6 +662,15 @@ void main() {
       if (h > 0) row['healAmount'] = (h * f).round();
     }
   }
+  // TOWER_SWEEP_SKILLSET=id.field=value;...: one skill's field set (a number,
+  // or '' for none): the trim trials.
+  for (final set in sweepEnv('TOWER_SWEEP_SKILLSET', '').split(';')) {
+    if (!set.contains('=')) continue;
+    final [path, value] = set.split('=');
+    final [id, field] = path.split('.');
+    final row = data.skills[id];
+    if (row is Map) row[field] = num.tryParse(value) ?? value;
+  }
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
   final first = int.parse(sweepEnv('TOWER_SWEEP_FIRST', '1'));
