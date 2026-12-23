@@ -98,4 +98,65 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets('a pack of three is counted over the floor at every height',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    for (final size in const [Size(360, 740), Size(360, 640)]) {
+      final data = towerDataFromAssets();
+      var run = towerStart(
+          seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+      var pick = 5;
+      for (var f = 1; f <= 30; f++) {
+        final fl = towerFloorOf(run.copyWith(floor: f), data);
+        if (fl.enemyIds.length == 3 && !fl.elitePack) {
+          pick = f;
+          break;
+        }
+      }
+      run = run.copyWith(floor: pick, events: 0);
+      SharedPreferences.setMockInitialValues({
+        towerRunPrefsKey: jsonEncode(run.toJson()),
+        'tutorial_enabled': false,
+      });
+      usePhone(tester, size);
+      await tester.pumpWidget(ProviderScope(
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+          child: const MyApp()));
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
+      Future<void> tapKey(String k) async {
+        final f = find.byKey(Key(k));
+        if (f.evaluate().isEmpty) return;
+        await tester.ensureVisible(f.first);
+        await tester.pump();
+        await tester.tap(f.first);
+        await settle(10);
+      }
+
+      await settle(12);
+      await tapKey('menu_tower');
+      await tapKey('tower_continue');
+      await tapKey('tower_fight');
+      await settle(12);
+      final enter = find.text('Enter Battle');
+      if (enter.evaluate().isNotEmpty) {
+        await tester.ensureVisible(enter);
+        await tester.pump();
+        await tester.tap(enter);
+        await settle(14);
+      }
+      expect(
+          find.descendant(
+              of: find.byType(AppBar), matching: find.text('3 foes')),
+          findsOneWidget,
+          reason: '$size: the pack is counted');
+      expect(
+          tester.widget<Text>(find.byKey(const Key('fight_ground_strip'))).data,
+          'Floor $pick',
+          reason: '$size: the floor alone');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }

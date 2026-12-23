@@ -1380,7 +1380,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
                     ),
                   ),
                 ])
-              : _buildTitle(),
+              // Several foes on the Tower's page: counted, with the floor
+              // alone, at every height (the plates carry the names).
+              : widget.modifiers.tower && _started && _enemies.length > 1
+                  ? _buildCompactTitle()
+                  : _buildTitle(),
           actions: [
             if (_canRetreat)
               IconButton(
