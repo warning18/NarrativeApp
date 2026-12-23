@@ -23,6 +23,7 @@ import 'tower_levelup_loot.dart';
 import 'tower_rare_cards.dart'
     show
         towerApplyFuse,
+        towerApplyFuseBothFaces,
         towerFusedSkillsOf,
         towerGrudgePointsOf,
         towerPoolTrim,
@@ -606,6 +607,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).
   if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
+  // The merge study's (b) (sim only): the fused skill on both its halves'
+  // faces.
+  towerApplyFuseBothFaces(hero, data);
   // The placement study's rule B (sim only), last: the plain faces next to
   // a skill raised, on the die in play and its owned copy.
   if (towerNeighbourBonus > 0) {

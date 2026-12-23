@@ -168,8 +168,10 @@ import 'package:narrative_data_app/data/tower/tower_presence.dart'
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart'
     show towerRiskyGambleOverride;
+import 'package:narrative_data_app/data/tower/tower_rewards.dart'
+    show towerSecondHalfChance, towerSecondHalfOverride;
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
-    show towerFuseSureOverride;
+    show towerFuseBothFacesOverride, towerFuseSureOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_ladder.dart';
@@ -411,6 +413,31 @@ void main() {
   // TOWER_SWEEP_FOESTEP=1.04: one foe step for every calling and floor.
   final foeStep = double.tryParse(sweepEnv('TOWER_SWEEP_FOESTEP', ''));
   if (foeStep != null) towerFoeStepOverride = foeStep;
+  // TOWER_SWEEP_MERGE=half,both: the merge study's (a) the second half dealt
+  // more often (TOWER_SWEEP_HALFCHANCE, 0.5) and (b) the merged skill on
+  // both faces.
+  final merge = sweepEnv('TOWER_SWEEP_MERGE', '').split(',');
+  if (merge.contains('half')) {
+    final partners = <String, Set<String>>{};
+    final recipes =
+        jsonDecode(File('assets/gamedata/skill_merges.json').readAsStringSync())
+            as Map<String, dynamic>;
+    for (final r in recipes.values) {
+      if (r is! Map) continue;
+      final inputs = [
+        for (final i in (r['inputSkillIDs'] as List?) ?? const []) '$i'
+      ];
+      for (final a in inputs) {
+        for (final b in inputs) {
+          if (a != b) (partners[a] ??= {}).add(b);
+        }
+      }
+    }
+    towerSecondHalfOverride = partners;
+    towerSecondHalfChance =
+        double.tryParse(sweepEnv('TOWER_SWEEP_HALFCHANCE', '')) ?? 0.5;
+  }
+  if (merge.contains('both')) towerFuseBothFacesOverride = true;
   // TOWER_SWEEP_FUSE=sure: the merge-card test (towerFuseSureOverride).
   if (sweepEnv('TOWER_SWEEP_FUSE', '') == 'sure') towerFuseSureOverride = true;
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face

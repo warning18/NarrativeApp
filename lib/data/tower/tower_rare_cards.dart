@@ -262,6 +262,35 @@ bool towerIsRareCard(TowerReward card) =>
 /// (towerHeroView's takenIds).
 String _towerFusedKey(String skillId) => 'tower_fused:$skillId';
 
+/// The merge study's (b) (sim only): a fused skill sits on every face its
+/// two halves held ("two skills become one, on both faces").
+bool towerFuseBothFacesOverride = false;
+
+/// [hero] with (b) applied: each face holding a fused half holds the result.
+void towerApplyFuseBothFaces(SimCharacter hero, TowerData data) {
+  if (!towerFuseBothFacesOverride) return;
+  for (final id in data.merges.keys) {
+    final r = towerFuseRecipeOf(id, data);
+    if (r == null || !hero.unlockedSkillIds.contains(r.result)) continue;
+    if (!r.inputs.every((i) => hero.trainingTaken[_towerFusedKey(i)] == 1)) {
+      continue;
+    }
+    final faces = [
+      for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
+        if (r.inputs.contains(value)) key,
+    ];
+    if (faces.isEmpty) continue;
+    final next = {
+      for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
+        if (value != r.result || faces.length < 2) key: value,
+    };
+    for (final f in faces) {
+      next[f] = r.result;
+    }
+    hero.diceSkillAssignments = next;
+  }
+}
+
 /// The skills [hero] fused away (never dealt again).
 Iterable<String> towerFusedSkillsOf(SimCharacter hero) => [
       for (final k in hero.trainingTaken.keys)

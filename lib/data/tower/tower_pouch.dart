@@ -929,10 +929,15 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
             towerRarityStep(run.floor, random) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in data.skills.entries)
           if (towerSkillInPool(view, key, value, step)) key,
-      ]);
+      ];
+      final half = towerSecondHalfPick(stepPool, view, random);
+      if (half != null && !given.contains(half) && !avoid.contains(half)) {
+        return half;
+      }
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;

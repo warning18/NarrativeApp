@@ -256,6 +256,32 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
 /// only (the die was a trap: forced, it cost 4 points of top); when no
 /// spell is left, the fill deals a skill, then a spell, and a die only when
 /// nothing else is left, so the table still deals three.
+/// The merge study's (a) (sim only): each skill's recipe partners
+/// (skill_merges.json inputs), set by the sweep; null is off.
+Map<String, Set<String>>? towerSecondHalfOverride;
+
+/// The share of skill draws that deal a second half when one is in the pool.
+double towerSecondHalfChance = 0.5;
+
+/// A skill of [pool] whose recipe partner [hero] holds (not taken), drawn
+/// with [random] on [towerSecondHalfChance] of the draws; null otherwise.
+String? towerSecondHalfPick(
+    Iterable<String> pool, TowerHeroView hero, Random random) {
+  final partners = towerSecondHalfOverride;
+  if (partners == null) return null;
+  final halves = [
+    for (final id in pool)
+      if (!hero.takenIds.contains(id) &&
+          (partners[id] ?? const <String>{})
+              .any(hero.unlockedSkillIds.contains))
+        id,
+  ]..sort();
+  if (halves.isEmpty || random.nextDouble() >= towerSecondHalfChance) {
+    return null;
+  }
+  return halves[random.nextInt(halves.length)];
+}
+
 List<TowerReward> towerOfferFor({
   required int seed,
   required int floor,
@@ -323,10 +349,13 @@ List<TowerReward> towerOfferFor({
             min(towerRarityStep(floor, drawn) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in skills.entries)
           if (inPool(key, value, step, besides)) key,
-      ]);
+      ];
+      final half = towerSecondHalfPick(stepPool, hero, drawn);
+      if (half != null && !avoid.contains(half)) return half;
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;
