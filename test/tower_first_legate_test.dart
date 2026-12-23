@@ -65,7 +65,9 @@ void main() {
       if (run.status == TowerStatus.won) top++;
       floorSum += run.floorReached;
     }
+    // v2.10.439 (the Carver's Tower Face no longer keeps itself): was
+    // 23 / 3 / 2930.
     expect((wall: wall, top: top, floorSum: floorSum),
-        (wall: 23, top: 3, floorSum: 2930));
+        (wall: 19, top: 3, floorSum: 2964));
   });
 }
