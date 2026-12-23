@@ -3,6 +3,9 @@
 Asked by the user through the Manager on 22 December 2026: play every mechanic of the Tower, say how it is best played, then what to improve. Written without
 reading Core's report on the same subject.
 
+**Since then (main at 2.10.430, 23 December):** fixed are #1725 (the oath can be refused on a short phone, 418), #1726 (Vica now presents each new tab, 415 and 416), #1727 (three foes, three readable names, 419), #1730 (French die faces, 420),
+the wall at floor 21 (430), the first Legate for a new player (426) and the Inker's practice advice (422). Still open: #1740 to #1745 and #1747. **My advice for the Inker was wrong** and is corrected below. The text describes 2.10.411 to 413.
+
 **In short.** The Tower is good to look at and its choices between fights (doors, checks, merchants) are clear. What it does not do well is **tell a player how their calling wins.**
 Each calling has a strong engine. Vica's practice fight explains most of them, once, and can be tapped through without a roll (#1747); the climb itself never repeats them, and nothing tells the Kindler's.
 Four things in the climb are plainly broken, two of them serious: **the Perks can never be opened by a new player** ([#1740](https://github.com/warning18/narrativeapp/issues/1740)) and
@@ -33,7 +36,7 @@ and an empty bar ([picture](tower-mechanics-2.10.411/vica-no-roll.png), [#1747](
 | Before the fight | "(scaled to level 1)", "Mana 4/4 · Spells: —", "Equipped Die · Lucky Die" | That mana matters to a Carver | Cut the line when there are no spells; cut "scaled" (S, UX) |
 | First fight | Squares at the top (0/3, 1), a purple tile, a tick on the health bar, "×3" by the foe, Dodge, Crit, Block 3%, "FAST OFF", "Kept 0/1" all arrive in the first three floors | That ×3 means the foe hits three times. It is its **weakness** | Show the tile and the ×3 with a word the first time: "weak to lightning" (M, UX) |
 | First roll | "Attack 3": is it good? The foe's bar turning grey is the best explanation there is | | Keep it; it is the right idea |
-| Rerolling | Nothing says why you would reroll a decent strike. For every calling this **is** the game | That a reroll is for a bad roll | The bar pulses when a roll feeds it, with "+1" and, once, "rolled away faces count" (S, UX) |
+| Rerolling | Nothing says why you would reroll a decent strike. For the Carver, the Drawer and the Tracker this **is** the game; for the Inker it is a mistake | That a reroll is for a bad roll | The bar pulses when a roll feeds it, with "+1" and, once, "rolled away faces count" (S, UX; not for the Inker) |
 | First pouch | Three backs and no words until one is lifted | That it is luck | The three words under the backs: Gear, Supplies, Wager (S, UX) |
 | First cards | "ARM 1", "Light Resist 1", "Earth Dmg 1" | | "Armour 1"; the resistances in small (S, UX) |
 | Floor 2, weather | "Not yet legible. Enough Perception, and their dice show." | That something is broken | "Your Perception is too low to read the foes' dice." (S, Narrative) |
@@ -68,7 +71,7 @@ Resist · d4 to d12 · oath ("Unsworn") · Marks ("The Ash Marks you earn buy pe
 The real app, kept open and driven tap by tap (`test/qa_tower_hand_test.dart`), 412 x 860, English, on the live layout, with the real foes and real dice. New saves with nothing
 unlocked. Every kind of decision was made by hand first. After the first few floors, **routine rounds were played by a small script applying the rule I had just worked out**
 (for example "reroll until the meter is full, then strike"), and the last climb or two of each calling also took its rewards by a fixed order. So the lessons come from hand play; the
-depth reached in the later climbs is partly the script's. My rule did not cast the Kindler's spells, and it drank only one potion at a time.
+depth reached in the later climbs is partly the script's. My rule rerolled for the Inker's Edge, which costs him climbs, did not cast the Kindler's spells, and it drank only one potion at a time.
 
 | Calling | Climbs | Deepest floor | What ended the best one |
 |---|---|---|---|
@@ -111,8 +114,8 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 ## Inker (rogue): Edge
 
 1. **Told:** "Edge sharpens two sure crits". In a fight, **nothing** explains Edge: the (i) lists the First strokes, which say "carves 1 Edge **too**", as if you knew the rest. Vica's practice fight says it well ("each striking face adds 1 the moment it lands, rerolls too"); after it, nowhere.
-2. **Best play:** reroll to gather Edge (a strike or, once a round, any face), then at five confirm a skill, not a plain strike: Backstab showed 18 and dealt 30. **Wrong first:** I confirmed at three or four
-   Edge because the number looked good.
+2. **Best play:** **keep the striking faces** and let the Edge fill as you strike; reroll only a face that does not strike. At five, confirm a skill rather than a plain strike: Backstab showed 18 and dealt 30.
+   *Corrected on 23 December:* I first advised rerolling to gather Edge, which is how I played. Core's sweeps say it loses climbs: 15.6% of wins falls to 8.8%, and QA's own L3 had already shown the "fishing" Inker behind (8.2%).
 3. **Feel:** the most exciting. The floor-10 boss fell to a full-Edge strike with 4 health left, the best moment of the whole session. The bar is too dark to read (#1731).
 4. **Bugs:** #1745, the same as Fury.
 5. **Improve:** (a) the core's rule first in the (i), the First strokes after (S, UX/Narrative); (b) "+2 crits" on the strike when the bar is full (M, UX); (c) a brighter Edge (S, UX).
