@@ -60,13 +60,31 @@ marks a row read in the code but not met in play.
 | 439 | The Carver's self-kept Guard | **Will miss it** | Part of the Carver's kit, off in a descent (#1756) |
 | 440 | The recommended face, better chosen | Will work | One rating for both modes |
 | 441 | "Big hit! next turn" | Will work | Shown in any Tower fight, a descent's too |
-| 442 | Test only (Steady faces) | Makes no sense | No player change |
+| 442 | Steady faces of the clan and die cards become plain, worth 1 more | Will work | Both modes read the same dice table (corrected: I had called it test only) |
 | 443 | The Kindler's spells feed the Fire (rules 24) | **Will miss it** | Rules 24, and the Fire is off anyway (#1756) |
 | 445 | Newcomer fixes | Mostly no sense | Practice lines are the climb's. A first-time line said in a fight will work |
 | 447 | Oath pace, fourth clans | Will work | Set before the descent is built, so both modes get it |
-| 431 (WIP) | The Tower's own copies of rule texts | Will work, but | It would describe the Fire where the Descent has none (#1756) |
-| Celebrations | Payoff flare, boss ribbon, merge scene | Will work | Shown in any Tower fight. No payoff to flare for four callings until #1756 |
-| 444, 446, 449, 450 | | Not read | No branch or note of mine carries these numbers. Tell me the branches and I add them |
+| 446 (was 431) | The Tower's own copies of rule texts | Will work, but | It would describe the Fire where the Descent has none (#1756) |
+| 444 | Celebrations: payoff flare, boss ribbon, merge scene | Will work | Shown in any Tower fight. No payoff to flare for four callings until #1756 |
+| 449 | The merges' new rules | Will work | Set in the start both modes share, from rules 10 |
+| 450 | Shake to throw | Will work | Any Tower fight |
+
+## Everything the rules 16 ceiling keeps out
+
+Every line of the code that asks for rules 17 or more, and what it means in a
+descent. This is the list to go through when the ceiling is raised.
+
+| Rules | What they bring to the Tower | In the Descent today | Bring it? |
+|---|---|---|---|
+| 17 | Loot every 3 floors, richer; its retune of health and foes | Loot at every node, the older numbers | No: the Descent was tuned on it |
+| 18 | The sky comes in spells, a few floors at a time | It is rolled afresh at each depth: rain, then dust, then snow | Yes, if wanted: looks and small elemental bonuses |
+| 19 | The Hooded Stranger | Never | A choice |
+| 20 | One keeper a Market, two at most | No Market | No sense |
+| 21 | Foes hit harder from floor 11, and have more health from 21 | Not applied: from about depth 13 the foes keep the older, softer blow | With a simulator run |
+| 22 | No forced ambush on the first floors | **The first depths still open on an ambush** (seen at depth 2, English and French) | Yes: it was removed from the Tower as unfair |
+| 22 | The calling bars (#1756) | Off for four callings | Yes, first |
+| 22 | Fewer merchants met by chance; rivals' grudges on the first floors | No chance merchants, no rivals | No sense |
+| 23 | The three rare merchants | Never | A choice |
 
 ## Order I would fix them in
 
