@@ -166,3 +166,25 @@ The table above is the corrected version: no "+" after a verb ("+1 {stat}" stays
 
 (The sibling line before it, "One more blow, and {enemy} fell…", names no
 Tower and keeps its text.)
+
+## G. Descent bosses and wardens (#1778)
+
+The boss line prints under the boss's title on the floor page and in the
+arrival panel. The arrival panel and the page say "Depth {n}", never "Floor".
+
+| Key | EN | FR |
+|---|---|---|
+| `tower_boss_line_12` (Bone Terrace’s Keeper) | It keeps a shelf of Titan bone, and has counted you since the first step. | Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas. |
+| `tower_boss_line_24` (the Gardener) | He tends the roots where the way down ends, and asks only that you do not tread on them. | Il soigne les racines là où le chemin descendant s’arrête, et ne demande qu’une chose\u00a0: que vous ne les piétiniez pas. |
+| `tower_arrival_floor` in a descent | Depth {n} | Profondeur {n} |
+| `tower_arrival_warden_line` in a descent (shared) | A Warden bars the way down: a long, hard fight. | Un gardien barre la descente\u00a0: un combat long et rude. |
+| warden, depth 6 (optional, in place of the shared line) | The moss has kept a door no longer there: a long, hard fight. | La mousse garde une porte qui n’est plus là\u00a0: un combat long et rude. |
+| warden, depth 18 (optional) | Something very large is waking, a finger at a time: a long, hard fight. | Quelque chose de très grand s’éveille, un doigt à la fois\u00a0: un combat long et rude. |
+| boss tag on the page ("FLOOR 24 · BOSS") | Depth 24 · Boss | Profondeur 24 · Boss |
+
+Keys (new, read when `run.isDescent`): `descent_boss_line_12`,
+`descent_boss_line_24`, `descent_arrival_floor`,
+`descent_arrival_warden_line` (+ optional `_6`, `_18`). The Hex line of the
+arrival panel stays held until #1757; if shown, "A Hex taken above makes this
+depth’s foes stronger." / « Un mauvais sort pris plus haut rend les adversaires
+de cette profondeur plus forts. »
