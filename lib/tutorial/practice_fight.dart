@@ -84,8 +84,9 @@ const Map<String, List<int>> practiceFacesByCalling = {
   'ranger': [0, 1, 0, 1, 0, 1, 0, 1, 0],
 };
 
-/// What a coach step waits for before it moves on by itself (Next always
-/// moves it on too, so the lesson can never stick).
+/// What a coach step waits for before it moves on by itself. Such a step
+/// shows no Next (2.10.445, #1747: the gesture moves the lesson on); Skip
+/// always ends it, so the lesson can never stick.
 enum PracticeUntil {
   /// The first roll of a round.
   rolled,
@@ -101,6 +102,9 @@ enum PracticeUntil {
 
   /// A spell cast.
   spellCast,
+
+  /// A die held down: its sheet opened (2.10.445, "Hold the die to read it").
+  held,
 }
 
 /// One bubble of the practice: its text (`practice_*` in app_strings.dart),
@@ -133,7 +137,8 @@ const _opening = [
   PracticeStep('practice_intro'),
   PracticeStep('practice_roll',
       target: 'fight.actions', until: PracticeUntil.rolled),
-  PracticeStep('practice_face', target: 'fight.dice'),
+  PracticeStep('practice_face',
+      target: 'fight.dice', until: PracticeUntil.held),
   PracticeStep('practice_reroll',
       target: 'fight.actions', until: PracticeUntil.rerolled),
 ];

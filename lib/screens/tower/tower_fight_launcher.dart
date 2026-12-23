@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/field_anomaly.dart' show FightStage;
-import '../../data/tower/tower_fast_rounds.dart' show towerFastRoundsOffered;
 import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
 import '../../data/tower/tower_death_line.dart' show towerDeathLineKeyOf;
@@ -18,7 +17,7 @@ import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerCarverRules, towerEnemyRecord;
+    show towerCarverRules, towerEnemyRecord, towerKindlerSpellRules;
 import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
@@ -75,7 +74,7 @@ FightScreen towerFightScreen(
         foeRealDice: run.foeRealDice,
         armourMeter: run.armourMeter,
         carver: run.rules >= towerCarverRules,
-        fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
+        kindlerSpells: run.rules >= towerKindlerSpellRules,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
