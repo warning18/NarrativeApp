@@ -3724,8 +3724,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'FLOOR {n} · WARDEN',
     AppLanguage.fr: 'ÉTAGE {n} · GARDIEN',
   },
-  // A descent's gates (#1778): its depth, its own guardians (drafts until
-  // Narrative's lines).
+  // A descent's gates (#1778; Narrative's words).
   'descent_floor_boss': {
     AppLanguage.en: 'DEPTH {n} · BOSS',
     AppLanguage.fr: 'PROFONDEUR {n} · BOSS',
@@ -3741,15 +3740,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_boss_line_12': {
     AppLanguage.en:
-        'The Keeper of the Bone Terrace counts every step taken past it.',
+        'It keeps a shelf of Titan bone, and has counted you since the first step.',
     AppLanguage.fr:
-        'Le Gardien de la Terrasse d’os compte chaque pas qui le dépasse.',
+        'Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas.',
   },
   'descent_boss_line_24': {
     AppLanguage.en:
-        'The Gardener tends the green at the bottom, and you are in it.',
+        'He tends the roots where the way down ends, and asks only that you do not tread on them.',
     AppLanguage.fr:
-        'Le Jardinier soigne la verdure tout au fond, et vous y êtes.',
+        'Il soigne les racines là où le chemin descendant s’arrête, et ne demande qu’une chose\u00a0: que vous ne les piétiniez pas.',
   },
   'tower_floor_elite': {
     AppLanguage.en: 'Elite',
