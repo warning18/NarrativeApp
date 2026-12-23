@@ -151,6 +151,64 @@ PaintedPlan showPlanOf(String effect, int step, int of, String element,
               core: Palette.strokeCore, edge: Color(0xFF73BED3), tail: 120),
         ],
       );
+    case 'show_piercing_volley':
+      // Piercing Volley (Aimed Shot + Multi Shot, 2.10.455): one volley, a
+      // tight bundle of three arrows that streaks up from the hero's side,
+      // strikes hard and goes on out the far side of the foe.
+      return const PaintedPlan(
+        1100,
+        180,
+        [
+          PaintedLayer('vfx_arrow', 180, 460, f0: 0, f1: 4, scale: 1.4),
+          PaintedLayer('fx_pierce', 160, 760, scale: 1.3, fadeFrom: 600),
+          PaintedLayer('fx_dust', 240, 900,
+              dx: 1.0, dy: -0.25, scale: 0.55, fadeFrom: 700),
+        ],
+        strokes: [
+          PaintedStroke(40, 200, Offset(-1.7, 0.42), Offset(1.5, -0.32), 0.05,
+              core: Palette.strokeCore,
+              edge: _volleyEdge,
+              tail: 520,
+              hold: true),
+          PaintedStroke(60, 220, Offset(-1.7, 0.55), Offset(1.6, -0.2), 0.06,
+              core: Palette.strokeCore,
+              edge: _volleyEdge,
+              tail: 520,
+              hold: true),
+          PaintedStroke(80, 240, Offset(-1.7, 0.68), Offset(1.5, -0.08), 0.05,
+              core: Palette.strokeCore,
+              edge: _volleyEdge,
+              tail: 520,
+              hold: true),
+        ],
+        flashes: [(180, 240, 0.6)],
+        hard: true,
+      );
+    case 'show_stonefall_cry':
+      // Stonefall Cry (Rallying Shout + Rockfall, 2.10.455): the shout leaves
+      // the hero in rings, and the rocks it shakes loose fall on the foe; the
+      // ground erupts and the foe reels, stunned.
+      return const PaintedPlan(
+        1500,
+        620,
+        [
+          PaintedLayer('fx_aura_shout_rings', 0, 560,
+              onSource: true, scale: 1.3, fadeFrom: 420),
+          PaintedLayer('fx_shout', 0, 420, onSource: true, scale: 1.0),
+          PaintedLayer('fx_aura_stone_slabs_lit', 240, 760,
+              move: PaintedMove.fall, f0: 0, f1: 1, scale: 1.1),
+          PaintedLayer('fx_aura_stone_ring_lit', 300, 760,
+              move: PaintedMove.fall, f0: 0, f1: 1, scale: 1.3),
+          PaintedLayer('fx_quake', 620, 1200, scale: 1.1, fadeFrom: 1000),
+          PaintedLayer('fx_dust', 620, 1250,
+              move: PaintedMove.feet, scale: 0.8, fadeFrom: 1050),
+          PaintedLayer('vfx_stun', 760, 1500,
+              dy: -0.62, scale: 1.2, fadeFrom: 1300),
+        ],
+        flashes: [(620, 700, 0.5)],
+        hard: true,
+        crack: true,
+      );
     case 'show_venom_cross':
       // The Tower's Venomous Ambush (the user, 23 December: no serpent; their
       // pick of two): Backstab's blade, two quick crossing cuts across the
@@ -621,3 +679,6 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
 
 /// The poison-green edge of the Tower's venom cut.
 const Color _venomEdge = Palette.green53;
+
+/// The wind-green edge of Piercing Volley's arrows.
+const Color _volleyEdge = Color(0xFF75A743);

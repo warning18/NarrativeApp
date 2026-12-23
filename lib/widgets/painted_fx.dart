@@ -167,6 +167,8 @@ const Map<String, String> _towerCopies = {
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
+  'show_piercing_volley',
+  'show_stonefall_cry',
   'show_venom_cross',
   'stroke_pillar',
   'show_meteor',
