@@ -43,10 +43,20 @@ const List<String> towerDiscoveryIds = [
   'gold',
   'marks',
   'weather',
-  // Reached quietly (no line): the board shows them when they matter.
+  // Said in the fight, where they show (tower_vica.dart's dock).
   'kept',
   'fast',
   'odds',
+];
+
+/// The firsts Vica says that came with her (2.10.415/416): a player who had
+/// already met all of [towerDiscoveryIds] knows them too, and is not told.
+const List<String> towerDiscoveryLaterIds = [
+  'spells',
+  'oaths',
+  'descent',
+  'heat',
+  'facetip',
 ];
 
 const String _prefsKey = 'tower_discovery_v1';
@@ -100,9 +110,14 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     final showAll = prefs.getBool(_showAllKey) ?? false;
     if (raw != null) {
       final json = (jsonDecode(raw) as Map).cast<String, dynamic>();
-      state = state.copyWith(loaded: true, showAll: showAll, unlocked: {
+      final unlocked = {
         for (final s in (json['unlocked'] as List? ?? const [])) '$s'
-      });
+      };
+      if (unlocked.containsAll(towerDiscoveryIds)) {
+        unlocked.addAll(towerDiscoveryLaterIds);
+      }
+      state =
+          state.copyWith(loaded: true, showAll: showAll, unlocked: unlocked);
       return;
     }
     // Never seen: a player with Tower data already knows the Tower.
@@ -111,7 +126,9 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     state = state.copyWith(
         loaded: true,
         showAll: showAll,
-        unlocked: knows ? {...towerDiscoveryIds} : const {});
+        unlocked: knows
+            ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds}
+            : const {});
     await _save();
   }
 
@@ -137,6 +154,18 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
       for (final p in state.pending)
         if (p != id) p
     ]);
+  }
+
+  /// Vica says every line again, once each, the next time what it presents
+  /// is on the screen (Settings: a long save that met everything before her).
+  /// What the player has met stays open.
+  Future<void> replayLines() async {
+    state = state.copyWith(pending: [
+      for (final id in [...towerDiscoveryIds, ...towerDiscoveryLaterIds])
+        if (state.unlocked.contains(id)) id,
+    ]);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('tower_inventory_hint_seen');
   }
 
   Future<void> setShowAll(bool value) async {
@@ -182,8 +211,9 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
           d.reach('weather');
         }
         if (widget.floor >= 3) {
-          d.reach('fast', tell: false);
-          d.reach('odds', tell: false);
+          // Said in the fight, where the pill and the pips show.
+          d.reach('fast');
+          d.reach('odds');
         }
         if (widget.coins > 0) d.reach('gold');
       });

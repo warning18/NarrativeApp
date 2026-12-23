@@ -339,6 +339,7 @@ class _EnemyMember {
     required this.key,
     required this.enemyId,
     required this.displayName,
+    this.plateName = '',
     required this.data,
     required this.maxHealth,
     required this.damage,
@@ -348,6 +349,10 @@ class _EnemyMember {
     this.affixes = const [],
     this.faction = '',
   });
+
+  /// The name without its affix title ("Unmade Knight" for "Frenzied Skittish
+  /// Unmade Knight"), for a plate too narrow for the title; '' when unset.
+  final String plateName;
 
   /// The faction whose doctrine this enemy fights under ('' for none).
   final String faction;

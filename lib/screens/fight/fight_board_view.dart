@@ -511,10 +511,29 @@ extension _FightBoardView on _FightScreenState {
             .cast<FoeDieView?>()
             .firstOrNull
         : null;
+    // Three foes in the Tower: plates a third of the panel wide. The plate
+    // shows the plain name (the title with its affixes is in the "i" sheet)
+    // and the role as an icon, so name, bar and chips each fit one row.
+    final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
-      for (final mark in _squadMarks(enemy))
+      if (threeFoes && enemy.isAlive && enemy.role != null)
+        Tooltip(
+          message: '${tr(ref, squadRoleLabelKey(enemy.role!))}: '
+              '${tr(ref, squadRoleDescriptionKey(enemy.role!))}',
+          child: Icon(
+            switch (enemy.role!) {
+              SquadRole.healer => Icons.healing,
+              SquadRole.guard => Icons.shield,
+              SquadRole.striker => Icons.flash_on,
+            },
+            size: IconSize.inline,
+            color: Palette.lagoon,
+          ),
+        ),
+      for (final mark
+          in _squadMarks(enemy).skip(threeFoes && enemy.role != null ? 1 : 0))
         Padding(
           padding: const EdgeInsets.only(right: 4, bottom: 3),
           child: ConstrainedBox(
@@ -575,7 +594,9 @@ extension _FightBoardView on _FightScreenState {
         duration: Duration.zero,
         opacity: enemy.isAlive ? 1 : 0.45,
         child: FightBlock(
-          name: enemy.displayName,
+          name: threeFoes && enemy.plateName.isNotEmpty
+              ? enemy.plateName
+              : enemy.displayName,
           plateColor: group.color,
           group: group,
           groupName: _groupNameFor(group),
@@ -892,21 +913,26 @@ extension _FightBoardView on _FightScreenState {
                           right: 8,
                           bottom: 6,
                           child: IgnorePointer(
-                            child: Text(
-                              hintText,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.9),
-                                      shadows: const [
-                                    Shadow(blurRadius: 4, color: Colors.black)
-                                  ]),
-                            ),
+                            child: (TowerPanelStyle.of(context) &&
+                                        !_towerTipInStrip
+                                    ? _faceTipBox()
+                                    : null) ??
+                                Text(
+                                  hintText,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.9),
+                                          shadows: const [
+                                        Shadow(
+                                            blurRadius: 4, color: Colors.black)
+                                      ]),
+                                ),
                           ),
                         ),
                       ],
@@ -1115,16 +1141,32 @@ extension _FightBoardView on _FightScreenState {
 
   /// The face tip over the board, while its die is picked.
   Widget _buildFaceTip() {
+    // The Tower shows it in the board's hint line (2.10.417: it sat on the
+    // Kept strip at 360), the story over its board.
+    if (TowerPanelStyle.of(context)) return const SizedBox.shrink();
+    final box = _faceTipBox();
+    if (box == null) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: Align(alignment: const Alignment(0, 0.4), child: box),
+    );
+  }
+
+  /// On a phone under 700 px tall the board is short: the face tip's words
+  /// go in the Kept strip (in place of "No die kept"), never over the die.
+  bool get _towerTipInStrip =>
+      MediaQuery.sizeOf(context).height < towerTagsUnderH;
+
+  /// The face tip's box while its die stays picked; null otherwise.
+  Widget? _faceTipBox() {
     final tip = _faceTip;
     if (tip == null ||
         _dieLocks.selected != _faceTipDie ||
         _rolling ||
         !_awaitingDecision) {
-      return const SizedBox.shrink();
+      return null;
     }
-    return IgnorePointer(
-      child: Align(
-        alignment: const Alignment(0, 0.4),
+    return TowerVicaTarget(
+        id: 'facetip',
         child: Container(
           key: const Key('fight_face_tip'),
           margin: const EdgeInsets.symmetric(horizontal: 36),
@@ -1139,9 +1181,7 @@ extension _FightBoardView on _FightScreenState {
                   .textTheme
                   .bodySmall
                   ?.copyWith(color: inkPaper)),
-        ),
-      ),
-    );
+        ));
   }
 
   /// The aim line of the picked die: to the enemy it strikes, or (a heal, a

@@ -8,6 +8,33 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.420+1502]
+
+- **The Tower names a die face in the player's language** (#1730). In the French game the smith, the place-a-skill ring and its "you lose…" line, the Dice tab and the face tips said "Slash 1", "Guard 1", "Attack 1" in English; they now read "Attaque 1", "Garde 1" as the fight does, and a Skill face reads "Compétence". A Skill face, or one worth nothing, has no number any more ("Skill 0" read oddly, in English too). In English a face keeps its own name where it had one ("Slash 1"). Text only; no rule, number or id changes.
+
+## [2.10.419+1501]
+
+- **With three foes, a Tower plate keeps the foe's own name and reads whole** (#1727). Three plates side by side are a third of the panel wide: a foe with two weakness marks lost its name, long names shrank to a few pixels or broke inside a word, and the plates' bars sat at different heights. With three foes the plate now shows the plain name ("Unmade Knight", "Slum Thug"); the full title with its affixes stays in the "i" sheet (a tap on the plate opens it). The name never breaks inside a word (9 px at the least, two lines), the three bars sit level, and the role (healer, guard, striker) is a small icon, on one row with the die and the effects under the bar. The small circled (i) leaves the narrow plates. With one or two foes, and in the story's fights, nothing changes. Look only; no rule, number or id changes.
+
+## [2.10.418+1500]
+
+- **The clan oath fits a short phone** (#1725). On a phone 640 px tall (360 or 320 wide) "Not now" was pushed off the screen, so an oath could be sworn but never refused. Under 720 px tall the banner shrinks to about 60% and the gaps tighten, so the title, the die and standing box and both answers show without a scroll; at larger text the page scrolls above the two buttons, with a fade at its edge, and the die's name never breaks inside a word. On a taller phone the page is as before. QA's guard `qa_tower_oath_fits_test` is live for every clan, in both languages.
+
+## [2.10.417+1499]
+
+- **The Tower's tabs leave the header and the face tip clear** (UX, the user's OK; QA #1731's header points).
+  - On a cleared floor, the title and the health band no longer run under the Stats, Gear, Dice and Spells tabs at 360 and 320 px, in English and French: the title stays beside the tabs, shrinks a little, or moves below them (as the landing's header already did).
+  - At 320 px the health band shows just "122 / 122" at its normal size when the label would read under about 9 px.
+  - The first die's tip ("Attack: Deals 7 damage.") no longer sits on the Kept strip: it takes the board's hint line under the die, and on a phone under 700 px tall its words go in the Kept strip, in place of "No die kept". Story mode is unchanged.
+
+## [2.10.416+1498]
+
+- **Vica says the rest of the Tower's firsts** (UX, the user's OK; her lines approved, English and French).
+  - In a fight she sits at the top of the screen, beside her bubble, with a gold frame on the FAST pill, the odds tags, the Kept strip or the face tip. She never covers the dice, the foes' intents or the buttons, never dims the fight, and speaks only while nothing moves (no dice in the air, no foe's turn, no fast round) and never over the face tip.
+  - On the door: the clans' oaths (once a clan may take one) and the Green Descent (after the first win); on the Heat step: the Heat.
+  - A line waits for what it presents to be on the screen (the weather's for a floor with weather, FAST's for a floor that offers it).
+  - Settings: "Hear Vica's Tower tips again" makes her say each line once more (a save that met everything before her).
+
 ## [2.10.415+1497]
 
 - **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).

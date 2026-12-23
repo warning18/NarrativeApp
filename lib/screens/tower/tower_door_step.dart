@@ -22,6 +22,7 @@ import 'tower_door_signs.dart';
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
+import 'tower_tabs_clear.dart';
 
 /// A door's painted strip (Art's, 168 x 32 art pixels drawn at 2x), across the
 /// top of its card with the 16 px sign as a stamp in the calm top-left corner.
@@ -218,7 +219,8 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                   floor: view.floor,
                   floorKey: const Key('tower_door_floor')),
               quiet(Padding(
-                padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
+                padding: const EdgeInsets.only(
+                    top: 4, right: towerTabsReach, bottom: 14),
                 child: InkSeasonBehind(
                   minWidth: 0,
                   tight: true,
@@ -231,7 +233,8 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
               // choice (the playtest: a Cache before an Elite should warn).
               if (view.landingElite || view.landingElitePack)
                 quiet(Padding(
-                  padding: const EdgeInsets.only(bottom: 10, right: 150),
+                  padding:
+                      const EdgeInsets.only(bottom: 10, right: towerTabsReach),
                   child: Text(
                       tr(
                               ref,
