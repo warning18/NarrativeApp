@@ -19,7 +19,7 @@ reused. Everything else is a new key.
 | `tower_climb` (hero and heat buttons) | `descent_go` (exists) | Go down | Descendre |
 | `tower_heat_plain` | `descent_heat_plain` | The plain descent | La descente simple |
 | `tower_heat_plain_line` | `descent_heat_plain_line` | Today’s descent, as the green made it. | La descente du jour, telle que la verdure l’a faite. |
-| `tower_heat_locked` | `descent_heat_locked` | Win the bottom at {heat} to open | Gagnez au fond (niveau {heat}) pour ouvrir |
+| `tower_heat_locked` | `descent_heat_locked` | Reach the bottom at {heat} to open | Atteignez le fond à {heat} pour ouvrir |
 | `tower_carte_locked` | `descent_carte_locked` | Win the Descent at {heat} to open this. | Gagnez la Descente à {heat} pour l’ouvrir. |
 | `tower_heat_flame_line` | `descent_heat_flame_line` | You recover less after a depth, and Elites turn up more often in the lower depths. | Vous récupérez moins après une profondeur, et les Élites se montrent plus souvent dans les profondeurs basses. |
 | `tower_heat_pyre_line` | `descent_heat_pyre_line` | Some depths give nothing now, and foes are tougher below. | Certaines profondeurs ne donnent plus rien, et les adversaires sont plus coriaces en bas. |
@@ -73,14 +73,14 @@ the data; a check names its ability and never shows the target number.
 | Cache | 0 Open it | Its spoils, no fight. / Son butin, sans combat. | (the spoils table) |
 | Lost path | 0 Go on | Switches to another branch of this depth. / Vous fait changer de branche à cette profondeur. | You are on another branch. / Vous voilà sur une autre branche. |
 | Lost path | 1 Go back | Moves on, and costs {n}% of your health. / Vous fait avancer, et coûte {n}\u00a0% de votre santé. | You lose {n}% health. / Vous perdez {n}\u00a0% de santé. |
-| Collapsing floor | 0 Leap | A Dexterity check: pass and you go on; fail and you fall a depth, hurt. / Une épreuve de Dextérité\u00a0: réussie, vous avancez\u00a0; ratée, vous tombez d’une profondeur, blessé. | pass: Nothing lost. / fail: You fall a depth and lose {n}% health. / réussite\u00a0: Rien de perdu. / échec\u00a0: Vous tombez d’une profondeur et perdez {n}\u00a0% de santé. |
+| Collapsing floor | 0 Leap | A Dexterity check: pass and you go on; fail and you fall a depth, hurt. / Une épreuve de Dextérité\u00a0: réussie, vous avancez\u00a0; ratée, vous tombez d’une profondeur, blessé. | pass: Nothing lost. / You fall a depth and lose {n}% health. / Rien de perdu. / Vous tombez d’une profondeur et perdez {n}\u00a0% de santé. |
 | Collapsing floor | 1 Let it fall | You fall a depth and lose {n}% of your health. / Vous tombez d’une profondeur et perdez {n}\u00a0% de santé. | You lose {n}% health. / Vous perdez {n}\u00a0% de santé. |
-| Inscription | 0 Read it | An Intelligence check: pass and +1 to a stat; fail and you are Hexed. / Une épreuve d’Intelligence\u00a0: réussie, +1 à une caractéristique\u00a0; ratée, un mauvais sort. | pass: +1 {stat}. / fail: You are Hexed: the next foes are tougher. / réussite\u00a0: +1 {stat}. / échec\u00a0: Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
+| Inscription | 0 Read it | An Intelligence check: pass and +1 to a stat; fail and you are Hexed. / Une épreuve d’Intelligence\u00a0: réussie, +1 à une caractéristique\u00a0; ratée, un mauvais sort. | pass: +1 {stat}. / fail: You are Hexed: the next foes are tougher. / +1 {stat}. / Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
 | Inscription | 1 Leave it | Nothing happens. / Rien ne se passe. | Nothing changes. / Rien ne change. |
-| Fig fruit | 0 Eat it | Most likely heals {n}% of your health; it may Hex you. / Rend le plus souvent {n}\u00a0% de santé\u00a0; peut vous jeter un mauvais sort. | fed: You heal {n}%. / hexed: You are Hexed: the next foes are tougher. / nourri\u00a0: Vous récupérez {n}\u00a0% de santé. / maudit\u00a0: Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
+| Fig fruit | 0 Eat it | Most likely heals {n}% of your health; it may Hex you. / Rend le plus souvent {n}\u00a0% de santé\u00a0; peut vous jeter un mauvais sort. | fed: You heal {n}%. / hexed: You are Hexed: the next foes are tougher. / Vous récupérez {n}\u00a0% de santé. / Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
 | Fig fruit | 1 Wrap it | +1 potion. / +1 potion. | You carry +1 potion. / Vous gardez +1 potion. |
 | Fig fruit | 2 Pass | Nothing happens. / Rien ne se passe. | Nothing changes. / Rien ne change. |
-| Rope bridge | 0 Cross | A Dexterity check: pass and nothing is lost; fail and you lose {n}% of your health. / Une épreuve de Dextérité\u00a0: réussie, rien n’est perdu\u00a0; ratée, vous perdez {n}\u00a0% de santé. | pass: Nothing lost. / fail: You lose {n}% health. / réussite\u00a0: Rien de perdu. / échec\u00a0: Vous perdez {n}\u00a0% de santé. |
+| Rope bridge | 0 Cross | A Dexterity check: pass and nothing is lost; fail and you lose {n}% of your health. / Une épreuve de Dextérité\u00a0: réussie, rien n’est perdu\u00a0; ratée, vous perdez {n}\u00a0% de santé. | pass: Nothing lost. / You lose {n}% health. / Rien de perdu. / Vous perdez {n}\u00a0% de santé. |
 | Rope bridge | 1 Another branch | Back to another way down; no cost. / Retour vers un autre chemin\u00a0; sans coût. | You are on another branch. / Vous voilà sur une autre branche. |
 | Beast’s den | 0 Spare it | A potion waits on the next depth. / Une potion vous attend à la profondeur suivante. | A potion waits below. / Une potion vous attend plus bas. |
 | Beast’s den | 1 Take the hoard | +{n} coins, then the mother’s fight. / +{n} pièces, puis le combat contre la mère. | You take +{n} coins; the mother comes. / Vous prenez +{n} pièces\u00a0; la mère arrive. |
@@ -107,3 +107,8 @@ To confirm with Core before UX wires it (I did not guess):
    line changes.
 3. The "+{n} potions" count at the hunters’ camp is 2 in the code; the slot
    reads it, the text never types it.
+
+Note: in the outcome column, the pass line comes first and the fail line second
+(`_outcome_pass_n` / `_outcome_fail_n`; same for fig fruit fed / hexed). The
+French lines carry no "réussite\u00a0:" / "échec\u00a0:" label: the result says it.
+Calling words stay « vocation », as the Tower's screens say today.
