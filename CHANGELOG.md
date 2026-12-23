@@ -11,6 +11,7 @@ isn't reconstructable from git history alone.
 ## [2.10.435+1517]
 
 - **The damage preview counts a full Fury, Edge or Aim** (#1745). With a full bar, the next strike pays it off (a heavy blow, two sure criticals, a Called Shot), but the plate's preview and the number under the die showed only the plain strike, about half of what landed. They now show what Confirm will deal, in the bar's own word and colour ("LOURD 20", "FIL 13", "VISÉE 12" in French), with "KO" when it drops the foe, and the payoff line is a size up. The number is the sure minimum (a critical roll or a dodge can still change it). The rules and numbers are Core's (`heroPayoffPreview`, and its tests); the rules around the preview, such as the Hex and the mirror, keep reading the plain strike. The die's number line also shrinks to its tile.
+
 ## [2.10.444+1526]
 
 - **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). The story's fights are unchanged.
