@@ -41,6 +41,8 @@ const Map<String, String> _targetOf = {
   'odds': 'odds',
   'kept': 'kept',
   'facetip': 'facetip',
+  'flag': 'flag',
+  'foedie': 'foedie',
 };
 
 /// The elements on the screen now, by what they present (the purse can show
@@ -88,6 +90,7 @@ void towerVicaTouched(WidgetRef ref, String id) {
 /// The lines each place says (a line waits for its place: the FAST pill's is
 /// said in the fight, not on the floor that reached it).
 const Set<String> towerVicaFloorIds = {
+  'flag',
   'stats',
   'gear',
   'dice',
@@ -97,7 +100,17 @@ const Set<String> towerVicaFloorIds = {
 };
 const Set<String> towerVicaStartIds = {'marks', 'oaths', 'descent'};
 const Set<String> towerVicaHeatIds = {'heat'};
-const Set<String> towerVicaFightIds = {'fast', 'odds', 'kept', 'facetip'};
+const Set<String> towerVicaFightIds = {
+  'fast',
+  'odds',
+  'kept',
+  'facetip',
+  'foedie'
+};
+
+/// Lines that wait for a gesture, not OK: the flag's goes when the flag is
+/// tapped (2.10.445).
+const Set<String> _gestureIds = {'flag'};
 
 /// Whether something presenting [target] is on the screen.
 bool _present(String? target) =>
@@ -203,7 +216,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
             guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
         text: tr(ref, _textKeyOf(id)),
         counter: '',
-        nextLabel: tr(ref, 'tower_vica_ok'),
+        nextLabel: _gestureIds.contains(id) ? '' : tr(ref, 'tower_vica_ok'),
         skipLabel: '',
         onNext: done,
         onSkip: done,

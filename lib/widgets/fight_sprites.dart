@@ -208,9 +208,39 @@ const Map<String, String> _enemySprites = {
   'void_hound': 'void_hound',
 };
 
+/// The Green Descent's foes (Art's hand-off for QA #1728, 2.10.438): one
+/// still each, facing the viewer (the jaguar and the caiman face left, toward
+/// the hero), its canvas size and the row of its feet. The four guardians move
+/// in the boss scene (fight_boss_anim.dart); the Gardener has its own figure.
+const Map<String, ({int size, int feet})> _descentStills = {
+  'descent_howler_pack': (size: 48, feet: 41),
+  'descent_leafcutters': (size: 48, feet: 43),
+  'descent_jaguar': (size: 48, feet: 41),
+  'descent_thorn_liana': (size: 48, feet: 45),
+  'descent_caiman': (size: 48, feet: 42),
+  'descent_strangler_fig': (size: 48, feet: 44),
+  'descent_crow_expedition': (size: 48, feet: 45),
+  'descent_relic_hunters': (size: 48, feet: 45),
+  'descent_lantern_husk': (size: 48, feet: 45),
+  'descent_moss_warden': (size: 48, feet: 45),
+  'descent_stone_sentinel': (size: 48, feet: 44),
+  'descent_bone_keeper': (size: 48, feet: 46),
+  'descent_waking_finger': (size: 60, feet: 55),
+};
+
 /// The art an enemy stands in the fight with (facing west, toward the
 /// hero), or null: it has none yet, and the fight shows only its card.
 FightSpriteSet? enemyFightSprite(String enemyId) {
+  if (_descentStills[enemyId] case final still?) {
+    return FightSpriteSet(
+      id: enemyId,
+      idleAsset: 'assets/visuals/descent/foes/${enemyId}_south.png',
+      frameWidth: still.size,
+      frameHeight: still.size,
+      facesEast: false,
+      footInset: still.size - 1 - still.feet,
+    );
+  }
   final name = _enemySprites[enemyId];
   return name == null ? null : _enemySet(name);
 }

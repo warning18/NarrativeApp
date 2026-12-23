@@ -116,7 +116,20 @@ class TowerKiller {
     this.element = '',
     this.tick = '',
     this.hexed = false,
+    this.foeHealthLeft = const [],
+    this.foeMaxHealth = const [],
+    this.biggestBlow = 0,
   });
+
+  /// The "so close" line's facts (v2.10.437, FightRecap's): each foe's
+  /// health left and max health as the fight ended, in the floor's order,
+  /// and the hero's biggest single blow in it. Empty / 0 when not seen.
+  final List<int> foeHealthLeft;
+  final List<int> foeMaxHealth;
+  final int biggestBlow;
+
+  /// The foes still standing as the fight ended.
+  int get foesStanding => foeHealthLeft.where((h) => h > 0).length;
 
   /// The death line's facts (tower_death_line.dart): the killing blow's
   /// foe kind (enemies.json `kind`; '' when no foe struck it), its element
@@ -199,6 +212,9 @@ class TowerKiller {
         if (element.isNotEmpty) 'element': element,
         if (tick.isNotEmpty) 'tick': tick,
         if (hexed) 'hexed': true,
+        if (foeHealthLeft.isNotEmpty) 'foeHealth': foeHealthLeft,
+        if (foeMaxHealth.isNotEmpty) 'foeMax': foeMaxHealth,
+        if (biggestBlow > 0) 'biggestBlow': biggestBlow,
       };
 
   /// A saved killer; null when [json] holds none (or not one).
@@ -236,6 +252,15 @@ class TowerKiller {
       element: json['element']?.toString() ?? '',
       tick: json['tick']?.toString() ?? '',
       hexed: json['hexed'] == true,
+      foeHealthLeft: [
+        for (final h in (json['foeHealth'] as List?) ?? const [])
+          if (h is num) h.toInt(),
+      ],
+      foeMaxHealth: [
+        for (final h in (json['foeMax'] as List?) ?? const [])
+          if (h is num) h.toInt(),
+      ],
+      biggestBlow: n('biggestBlow'),
     );
   }
 }
@@ -367,6 +392,9 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
     hexed: towerHexedOf(run),
     gearScore: build.gearScore,
     spellLearned: build.spellLearned,
+    foeHealthLeft: recap?.foeHealthLeft ?? const [],
+    foeMaxHealth: recap?.foeMaxHealth ?? const [],
+    biggestBlow: recap?.biggestBlow ?? 0,
   );
 }
 

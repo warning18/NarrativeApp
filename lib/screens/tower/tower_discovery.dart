@@ -57,6 +57,10 @@ const List<String> towerDiscoveryLaterIds = [
   'descent',
   'heat',
   'facetip',
+  // A first climb (2.10.445): the flag on floor 1, the foes' unread die on
+  // floor 3 (until then it is not shown).
+  'flag',
+  'foedie',
 ];
 
 const String _prefsKey = 'tower_discovery_v1';
@@ -210,10 +214,13 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
           d.reach('stats');
           d.reach('weather');
         }
+        // The first landing: Vica shows the flag (2.10.445).
+        if (widget.floor <= 1) d.reach('flag');
         if (widget.floor >= 3) {
           // Said in the fight, where the pill and the pips show.
           d.reach('fast');
           d.reach('odds');
+          d.reach('foedie');
         }
         if (widget.coins > 0) d.reach('gold');
       });
