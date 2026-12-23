@@ -16,6 +16,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -65,9 +66,13 @@ void main() {
       }),
       'shop': pickNode((s, n) => descentStopKindOf(n) == DescentStopKind.shop),
       'rest': pickNode((s, n) => descentStopKindOf(n) == DescentStopKind.rest),
+      // The trader's store after "Approcher": open at the stop, on the fire.
+      'store': pickNode((s, n) => descentStopKindOf(n) == DescentStopKind.shop),
     };
     for (final entry in cases.entries) {
-      final run = on(entry.value.$1, entry.value.$2);
+      final base = on(entry.value.$1, entry.value.$2);
+      final run =
+          entry.key == 'store' ? descentChooseStop(base, data, 0) : base;
       SharedPreferences.setMockInitialValues({
         'app_language': 'fr',
         'tower_run_v1': jsonEncode(run.toJson()),
@@ -90,6 +95,21 @@ void main() {
       await settleRounds(tester, rounds: 24, realMs: 30);
       expect(find.byType(TowerBonfireStage), findsOneWidget,
           reason: '${entry.key}: the bonfire scene');
+      if (entry.key == 'store') {
+        expect(descentStoreWaiting(run), isTrue);
+        expect(find.byKey(const Key('tower_merchant')), findsOneWidget,
+            reason: 'the trader\'s stall');
+        await tester
+            .ensureVisible(find.byKey(const Key('tower_merchant_leave')));
+        await tester.tap(find.byKey(const Key('tower_merchant_leave')));
+        await settleRounds(tester, rounds: 24, realMs: 30);
+        expect(find.byKey(const Key('tower_merchant')), findsNothing);
+        expect(descentStoreWaiting(container.read(towerProvider).value!.run!),
+            isFalse,
+            reason: 'Leave closes the store');
+        await tester.pumpWidget(const SizedBox());
+        continue;
+      }
       expect(
           find.byWidgetPredicate((w) =>
               w is Text && (w.data ?? '').toLowerCase().contains('profondeur')),
@@ -99,7 +119,7 @@ void main() {
           reason: '${entry.key}: no old Fight button');
       // A trader's or rest stop shows the hero's health under the depth, and
       // Vica sits by him.
-      if (entry.key != 'fight') {
+      if (entry.key == 'shop' || entry.key == 'rest') {
         expect(find.byKey(const Key('tower_descent_health')), findsOneWidget,
             reason: '${entry.key}: the health band');
         expect(

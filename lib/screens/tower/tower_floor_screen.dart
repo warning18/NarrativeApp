@@ -13,7 +13,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/enemy_affix.dart';
 import '../../data/tower/descent_map.dart' show DescentNode, descentDepths;
 import '../../data/tower/descent_stops.dart'
-    show descentChooseStop, descentStopOf, descentStopResultOf;
+    show
+        descentChooseStop,
+        descentLeaveStore,
+        descentStopOf,
+        descentStopResultOf,
+        descentStoreWaiting;
 import '../../data/tower/tower_descent.dart'
     show descentNeedsRoute, descentStep;
 import 'tower_descent_stop.dart';
@@ -696,6 +701,62 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     );
   }
 
+  /// The store a descent stop left waiting (descentStoreWaiting): the same
+  /// stall or bargain as the Tower's, on the stop's bonfire scene.
+  Widget _descentStore(TowerRun run, TowerData data) {
+    final view = towerEventOf(run, data);
+    final merchant = view?.kind == TowerEventKind.merchant;
+    final hero = towerHeroOf(run, data);
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        descent: true,
+        stage: towerBonfireOn
+            ? TowerBonfireStage(
+                key: ValueKey('descent_store${run.seed}_${run.floor}'),
+                band: towerGroundKeyOf(run.floor),
+                raceId: run.raceId,
+                professionId: run.professionId,
+                dog: true,
+                guest: merchant
+                    ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
+                    : null)
+            : null,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TowerBonfireInfo(
+                  health: hero.maxHealth <= 0
+                      ? 0.0
+                      : (run.health / hero.maxHealth).clamp(0.0, 1.0),
+                  healthText: '${run.health} / ${hero.maxHealth}',
+                  healthKey: const Key('tower_descent_health'),
+                  foes: const [],
+                ),
+                const SizedBox(height: 12),
+                if (view != null)
+                  TowerEventCard(
+                    view,
+                    onBuy: (id) => _buy(run, data, id),
+                    onLeaveStore: () => ref
+                        .read(towerProvider.notifier)
+                        .setRun(descentLeaveStore(run)),
+                    onBargain: (take) => _bargain(run, data, take),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
   void _descentGo(TowerRun run, DescentNode node) =>
@@ -760,9 +821,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       }
     }
     // A descent's stop: its scene and choices, then what the choice gave.
-    if (_stopShown != null || descentStopOf(run) != null) {
-      return _descentStop(run, data);
-    }
+    if (_stopShown != null) return _descentStop(run, data);
+    // The stop's store, open at the stop itself (v2.10.452): the trader by
+    // the fire, or the pool's bargain; Leave goes on to the way down.
+    if (descentStoreWaiting(run)) return _descentStore(run, data);
+    if (descentStopOf(run) != null) return _descentStop(run, data);
     // A descent between two nodes: the map's way down comes first.
     if (descentNeedsRoute(run)) return _descentRoute(run);
     // A new skill waits for its face (the trial, tower_skill_face.dart): the
