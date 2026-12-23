@@ -118,3 +118,12 @@ the Descent does nothing today (#1757). The two lines saying "You are Hexed:
 the next foes are tougher" (inscription fail, fig fruit hexed) and the effect
 lines that mention a Hex must ship only after #1757 is fixed; until then UX
 leaves them out or uses "A Hex is marked." with no promise.
+
+## C. Closed-app lines that say "climb" (436)
+
+| Tower key | Descent key | EN | FR |
+|---|---|---|---|
+| `tower_fight_resumed_last` | `descent_fight_resumed_last` | The app was closed again: the fight starts over, with the same dice. One more close, and the descent is lost. | L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et la descente est perdue. |
+| `tower_fight_closed_third` | `descent_fight_closed_third` | The app was closed mid-fight a third time: the fight is lost, and the descent ends. | L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et la descente s’achève. |
+
+`tower_fight_resumed` (first close) names no climb and needs no copy.
