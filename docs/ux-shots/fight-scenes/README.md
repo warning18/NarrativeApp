@@ -43,3 +43,12 @@ A: nothing (a floor line per band is already in the scene art). B: nothing. C: n
 
 ## Open points to settle with UX-3 (asked, no answer yet)
 The constraints they met in 432 beyond what is in the diff: odds tags under 700 px, the dice-board room, the kept strip hint, FR overflow at 360.
+
+## UX-3's constraints (received after the board; folded in)
+- Heights: towerTagsUnderH = 700 (full panels with figures at 700+, slim without figures under); foe panel 128 lone / 184 several; hero 142; under 700 foe 96 (84 under 620), hero 90, no odds tags, the hint moves into the Kept strip (min 40, 3 lines) only when it says it. Phones: 360x780 FR, 320x640 FR text x1.3, 412x915; dice board keeps room for the die cube + hint at 320x568 (#1141).
+- Three foes: plates about a third wide (<135 = narrow): plain name on 2 lines, role icon, one row of marks (FittedBox).
+- Taps: 44x36 text buttons, 48 primary; the foe's die chip 26-34 square in a 2 px padded opaque detector; header tabs reserve 160 dp at the right of the title (nothing under them).
+- Guards: ux_tower_short_board, ux_tower_targeting (odds plates; foe_blow_preview on the foe's bar), ux_tower_tabs_header, fr320_words, tower_cards, season_layer (wrap new text in InkSeasonBehind), tower_keys (tower_*, foe_die_chip_*, die_tile_*, fight_roll), fight_read (number under a foe's bar = its die), core_words_story, boss_scene, tower_anchors (every fighter has a FigureAnchor), contrast 4.5:1 for calling words.
+- Coming: 441 swaps the foe's "?" die chip for a big-hit sign; 445 hides the top row and the "?" on floors 1-2 of a first climb; the manager asked UX-3 not to restyle the layout meanwhile.
+
+What this changes in my boards: (1) the foe's intent chip is the foe's die chip (keep its key and 26-34 px size, not my small "ATQ 6" tag; 441 replaces its "?"). (2) The header row stays where the tabs are (160 dp reserved right of the title); my one-line header must keep that reach. (3) The odds tags have no place under 700 px today (in the plate's sheet); direction A keeps them there. (4) Direction A removes the slim/tall split: one scene height per phone (610 px at 740, 495 at 640 in my drawings, 2x), so ux_tower_short_board / targeting guards would be rewritten, not just adapted: a cost to count. (5) Each figure needs its FigureAnchor and the 48 px target = figure + its bar.
