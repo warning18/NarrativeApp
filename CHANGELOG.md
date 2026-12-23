@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.440+1522]
+
+- **A new skill goes on a plain face instead of over one you hold** (Core; QA's play of 2.10.411, the user's go). When a skill card is taken, the face it lands on by default (`towerBestSkillFace`) now rates a plain Attack, Defend, Heal or Mana face as the fight plays it with the skill set on it, so it picks a plain Guard or Strike rather than overwriting a skill already held. In the sweep: +3.2 points at Heat 0 and +1.7 at Heat 3 on average (`docs/proposals/tower-complexity-by-floor.md`, section 4); the Tracker loses about 1.4, to look at after the release.
+  - `simFaceValue` in `lib/data/sim_policy.dart`; guard: `tower_skill_face_test`.
+  - Pins re-measured: the live Tower, the careful mage and cleric (the cleric now read on 240 seeds, the same 25% ceiling), the first Legate; two bands of `qa_tower_sim_test` re-centred, as wide as before.
+
+## [2.10.439+1521]
+
+- **The Carver's Tower Face no longer keeps itself** (Core; QA's play of 2.10.411, the user's go). The Carver's first Defend face was a Steady Guard: landing on it ended the rerolls, about one round in five, which cost the Carver about 6.5 points in the sweep (10.4% to 3.9% wins at Heat 0). It is now a plain Guard of 2, the "Carved Guard" (FR « Garde gravée »), that rolls away like any face. The simulator never applied the self-keep, so its numbers barely move (the live pins change by a few climbs).
+
 ## [2.10.438+1520]
 
 - **Green Descent: its 13 foes stand in their own fights, in their own colours** (UX with Art's stills; QA #1728, the user's pick). Each Descent foe now shows its own sprite instead of a Tower stand-in, in its own colours with the ink ring the Tower's foes wear; the four guardians move in the boss scene with their idle and attack clips. A Descent fight's subtitle gives the depth, with a short French line only when the full one does not fit.
