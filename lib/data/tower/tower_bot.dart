@@ -355,6 +355,8 @@ TowerRun playTowerRun({
   run = run.copyWith(firstLegate: !down && towerFirstLegateFor(progress));
   // Floor 21 as a slope (tower_upper_slope.dart), as the app's start.
   run = run.copyWith(upperSlope: towerUpperSlopeOn);
+  // The oath's own pace (tower_run.dart, v2.10.447), as the app's start.
+  run = run.copyWith(clanOathPace: towerClanOathPaceOn);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,

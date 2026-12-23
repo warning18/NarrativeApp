@@ -163,6 +163,7 @@ class TowerRun {
     this.oathsLate = false,
     this.firstLegate = false,
     this.upperSlope = false,
+    this.clanOathPace = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -446,6 +447,8 @@ class TowerRun {
       firstLegate: json['firstLegate'] == true,
       // Floor 21 as a slope (tower_upper_slope.dart): absent, off.
       upperSlope: json['upperSlope'] == true,
+      // The oath's own pace (towerClanOathPaceOn, v2.10.447): absent, off.
+      clanOathPace: json['oathPace'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -955,6 +958,15 @@ class TowerRun {
   /// is false: as before.
   final bool upperSlope;
 
+  /// The oath at its own pace (v2.10.447, the user's go on the clans
+  /// study), as the climb began: gifts count double towards the oath
+  /// ([towerOathStandingOf]) while the clans' skills keep today's pace
+  /// ([towerStandingOf], 0 to 6, the dice at 5 as before); the oath at
+  /// [towerOathStepFast] ([towerOathStepOf]); the free oath on floor 15 as
+  /// before; and a fourth clan for the heroes the story backs with three
+  /// (towerFourthClans). A climb saved before it is false: as before.
+  final bool clanOathPace;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1200,6 +1212,7 @@ class TowerRun {
     bool? oathsLate,
     bool? firstLegate,
     bool? upperSlope,
+    bool? clanOathPace,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1313,6 +1326,7 @@ class TowerRun {
         oathsLate: oathsLate ?? this.oathsLate,
         firstLegate: firstLegate ?? this.firstLegate,
         upperSlope: upperSlope ?? this.upperSlope,
+        clanOathPace: clanOathPace ?? this.clanOathPace,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1479,6 +1493,7 @@ class TowerRun {
         if (oathsLate) 'oathsLate': true,
         if (firstLegate) 'firstLegate': true,
         if (upperSlope) 'upperSlope': true,
+        if (clanOathPace) 'oathPace': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -2030,22 +2045,55 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
 ///
 /// A climb dealing pouches (rules 7) gains [towerPouchOathPaceOn] of the
 /// standing a Level Up card gives (Old friend's start gift in full).
-Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
+///
+/// [pace] and [cap] are the oath's way ([towerOathStandingOf]); the clans'
+/// skills, gifts and dice read today's: 0 to [towerOathStep].
+Map<String, int> towerStandingOf(TowerRun run, TowerData data,
+    {double pace = 1.0, int cap = towerOathStep}) {
   final all = run.pouches
       ? towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
-          scale: towerPouchOathPaceOn,
+          scale: towerPouchOathPaceOn * pace,
           fullFirst: run.friend.isNotEmpty ? 1 : 0,
+          cap: cap,
         )
       : towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
+          scale: pace,
+          cap: cap,
         );
   return {for (final c in run.clanPool) c: all[c] ?? 0};
 }
+
+/// Whether a climb begun now plays the oath at its own pace
+/// ([TowerRun.clanOathPace], v2.10.447): on.
+const bool towerClanOathPaceOn = true;
+
+/// The oath's step on a [TowerRun.clanOathPace] climb.
+const int towerOathStepFast = 4;
+
+/// How much faster a gift counts towards the oath than towards the clans'
+/// skills on a [TowerRun.clanOathPace] climb.
+const double towerOathPaceFactor = 2.0;
+
+/// The standing [run]'s oath is due at: [towerOathStepFast] on a
+/// [TowerRun.clanOathPace] climb, else [towerOathStep].
+int towerOathStepOf(TowerRun run) =>
+    run.clanOathPace ? towerOathStepFast : towerOathStep;
+
+/// [run]'s standing as the oath reads it (its progress towards an oath): on a
+/// [TowerRun.clanOathPace] climb each gift counts [towerOathPaceFactor] times
+/// ([towerStandingOf] at that pace, at most [towerOathStepFast]); else
+/// [towerStandingOf].
+Map<String, int> towerOathStandingOf(TowerRun run, TowerData data) =>
+    run.clanOathPace
+        ? towerStandingOf(run, data,
+            pace: towerOathPaceFactor, cap: towerOathStepFast)
+        : towerStandingOf(run, data);
 
 /// The cards [run]'s standing is replayed from, in order: Old friend's
 /// start (one gift of [TowerRun.friend], towerClanRipple), then the cards
@@ -2070,10 +2118,11 @@ List<TowerReward> towerStandingCardsOf(TowerRun run) => [
 /// that is not a boon's, and on each after it until one is sworn.
 List<String> towerOathDue(TowerRun run, TowerData data) {
   if (run.clanIds.isNotEmpty) return const [];
-  final standing = towerStandingOf(run, data);
+  final standing = towerOathStandingOf(run, data);
+  final step = towerOathStepOf(run);
   return [
     for (final c in run.clanPool)
-      if ((standing[c] ?? 0) >= towerOathStep) c,
+      if ((standing[c] ?? 0) >= step) c,
   ];
 }
 

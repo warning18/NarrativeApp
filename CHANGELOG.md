@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.451+1533]
+
+- **A tap hurries the whole fight in the Tower and the Green Descent** (UX-3, the user's yes). A tap on the board now also lands your dice while they tumble, and plays your blows straight to their numbers: the numbers show at once, the bars drop just after, then the foes take their turn. The foes' own dice and turns already answered a tap. A tap never presses Roll, Reroll or Confirm, never changes a number, and the short pause with your dice at rest before Reroll and Confirm stays. Story fights are as before.
+
+## [2.10.450+1532]
+
+- **The clans at their own pace, and the Drawer gets its Intelligence** (Core, with UX-2's oath line; the user's go on the clans study and on "clans do not propose intelligence for mages"). New climbs and descents only; a climb begun before plays as it did.
+  - The oath comes sooner: a clan's gifts count double towards its oath (due at 4 standing, was 6), while the clans' skills keep today's pace; heroes the story backs with three clans get a fourth.
+  - A clan's stat card now lets you choose between that clan's stats, and the stat you choose is the one you get (before, the card's own stat landed whatever was picked). The Drawer can be dealt Intelligence again: only the Dominion's card holds it. The Kindler and the Tracker keep the old rule.
+  - Measured (1,000 seeds a calling): the Drawer with every unlock 21.4 → 21.0 % at Heat 0, 11.1 → 9.8 % at Heat 3, in the Descent 41.8 → 41.6 % and 28.5 → 26.6 %; the other callings unchanged. No unlocks: 1.78 % over 5,000 climbs at Heat 0 (447's rule, seeds 0–999), under the 2 % cap.
+  - QA's "top with no unlocks" guard now reads seeds 1 to 2,000 (one win no longer decides it), the same 2 % cap.
+
 ## [2.10.449+1531]
 
 - **No more FAST button in Tower and Descent fights** (the user's call). The FAST pill and the rounds it played by themselves are gone, with Vica's line about them on floor 3: a tap on the board still shortens the foes' turn, beat by beat, as before. A climb saved with FAST on simply plays normally.

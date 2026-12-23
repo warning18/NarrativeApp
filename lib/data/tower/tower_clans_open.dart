@@ -19,6 +19,7 @@ import '../clan_affinity.dart' show buildAffinityMatrix;
 import 'tower_clan_rank.dart' show towerClanRanksFor, towerClanStartOathsOf;
 import 'tower_hero.dart' show TowerData;
 import 'tower_progress.dart';
+import 'tower_run.dart' show towerClanOathPaceOn;
 import 'tower_tables.dart';
 
 const bool towerClansOpenLive =
@@ -42,10 +43,24 @@ Set<String> towerOpenCallingsFor(
         {bool? on}) =>
     (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
 
+/// The four heroes the matrix gives only three clans, each courted by a
+/// fourth (v2.10.447, the user's go on the clans study; Narrative's lore
+/// picks, docs/proposals/tower-complexity-by-floor.md section 5). A climb
+/// keeps the pool it began with (TowerRun.clanPool), so a climb under way
+/// keeps its three.
+const Map<String, String> towerFourthClans = {
+  'dwarf:warrior': 'crows',
+  'elf:rogue': 'vigil',
+  'human:cleric': 'crows',
+  'human:mage': 'mire',
+};
+
 /// The clans the story's matrix puts behind [raceId] or [professionId]
-/// (ChoiceBook.firstCourtiers' set), in the Tower's clan order.
-List<String> towerClanPoolOf(
-    String raceId, String professionId, TowerData data) {
+/// (ChoiceBook.firstCourtiers' set), with [towerFourthClans]' (unless
+/// [fourth] is false; on with the oath's own pace, new climbs only), in the
+/// Tower's clan order.
+List<String> towerClanPoolOf(String raceId, String professionId, TowerData data,
+    {bool fourth = towerClanOathPaceOn}) {
   final matrix = buildAffinityMatrix(
       data: data.clanData,
       skillTrees: data.skillTrees,
@@ -54,6 +69,8 @@ List<String> towerClanPoolOf(
   final backed = {
     ...matrix.clansOfRace(raceId),
     ...matrix.clansOfProfession(professionId),
+    if (fourth && towerFourthClans['$raceId:$professionId'] != null)
+      towerFourthClans['$raceId:$professionId']!,
   };
   return [
     for (final c in towerClans)

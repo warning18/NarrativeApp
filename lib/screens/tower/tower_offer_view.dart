@@ -30,6 +30,7 @@ import '../../data/tower/tower_rules4.dart'
 import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
+import 'tower_oath_line.dart';
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
@@ -227,11 +228,27 @@ List<String> _towerStandingToast(
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
 
-/// The standing line of a clan's card: "Standing 4/6".
-String towerStandingLabel(WidgetRef ref, int n) =>
+/// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
+/// step of the run when the line is about the oath: 4 on a climb whose oath
+/// moves at its own pace, v2.10.447).
+String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
     tr(ref, 'tower_standing_line')
         .replaceAll('{n}', '$n')
-        .replaceAll('{max}', '$towerOathStep');
+        .replaceAll('{max}', '$max');
+
+/// The pips of a gift card of [clan] (tower_oath_line.dart), null after an oath.
+({String word, int now, int gain, int max})? _oathPipsOf(
+    WidgetRef ref, TowerRun run, TowerData data, String clan) {
+  final p = towerOathPipsFor(run, data, clan);
+  return p == null
+      ? null
+      : (
+          word: tr(ref, 'tower_oath_word'),
+          now: p.now,
+          gain: p.gain,
+          max: p.max
+        );
+}
 
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
@@ -439,14 +456,14 @@ Widget _styledCardFor(
         : null,
     note: gift
         ? [
-            towerStandingLabel(
-                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
+            towerClanLine(ref, run, data, reward.clan),
             // Rules 11: a weak branch's gift adds max health (the share is
             // Core's, towerGiftHealthOf).
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
               tr(ref, towerKeyFor('tower_gift_health', descent: run.isDescent)),
           ].join('\n')
         : null,
+    notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
@@ -798,8 +815,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     ? tr(ref, 'tower_oath_late_${reward.id}')
                     : faction?.mottoFor(lang) ?? '',
                 clanName: clan,
-                standing: towerStandingLabel(
-                    ref, _standing[reward.id] ?? towerOathStep),
+                standing: towerOathLabel(
+                    ref, _oathStanding[reward.id] ?? _oathStep, _oathStep),
                 selected: _held == i,
                 onTap: () => setState(() => _held = i),
               ));
@@ -855,7 +872,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   ripple: _towerRippleLine(ref, reward.clan, widget.data,
                       heat: widget.run.heat),
                   standing:
-                      towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+                      towerClanLine(ref, widget.run, widget.data, reward.clan),
                   backdropId: reward.clan,
                   lit: _held == i,
                 );
@@ -986,19 +1003,24 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         const {};
   }
 
-  /// The clans' standing in the run (docs/simulation/tower-clan-offers.md).
-  Map<String, int> get _standing => towerStandingOf(widget.run, widget.data);
+  /// The clans' way to their oath (v2.10.447): the skills' standing on an older climb;
+  /// on a newer one gifts count double towards it and it is due at 4.
+  Map<String, int> get _oathStanding =>
+      towerOathStandingOf(widget.run, widget.data);
+
+  /// The standing at which the run's oath is dealt.
+  int get _oathStep => towerOathStepOf(widget.run);
 
   /// A clan's oath card's words: at the oath's step its banner and standing,
   /// its own oath line and "One oath a climb" (the clans' offers), else the
   /// plain oath text.
   List<String> _oathLines(String clanId) {
     if (!towerClans.contains(clanId)) return [tr(ref, 'tower_oath_text')];
-    final n = _standing[clanId] ?? 0;
+    final n = _oathStanding[clanId] ?? 0;
     return [
       if (_late(clanId)) tr(ref, 'tower_oath_late_$clanId'),
-      if (n >= towerOathStep)
-        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerStandingLabel(ref, n)}.',
+      if (n >= _oathStep)
+        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerOathLabel(ref, n, _oathStep)}.',
       tr(ref, 'tower_oath_line_$clanId'),
       tr(ref, 'tower_one_oath'),
     ];
@@ -1007,7 +1029,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// Whether [clanId]'s oath is offered early (v2.8.0): the clan is below the
   /// oath's step.
   bool _late(String clanId) =>
-      towerClans.contains(clanId) && (_standing[clanId] ?? 0) < towerOathStep;
+      towerClans.contains(clanId) && (_oathStanding[clanId] ?? 0) < _oathStep;
 
   /// A clan's gift's words: what it moves and the clan's standing now.
   String _withClan(TowerReward reward, String text) => reward.clan.isEmpty
@@ -1016,7 +1038,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           if (text.isNotEmpty) text,
           _towerRippleLine(ref, reward.clan, widget.data,
               heat: widget.run.heat),
-          towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+          towerClanLine(ref, widget.run, widget.data, reward.clan),
         ].join('\n');
 
   void _pick(int? index) {
@@ -1110,7 +1132,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             _towerRippleLine(ref, reward.clan, widget.data,
                 heat: widget.run.heat),
             style: theme.textTheme.bodySmall),
-        Text(towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+        Text(towerClanLine(ref, widget.run, widget.data, reward.clan),
             style: theme.textTheme.bodySmall),
       ],
     ];
@@ -1240,9 +1262,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       return KeyedSubtree(
         key: const Key('tower_pouch_step'),
         child: TowerPantheon(
+            standingLine: (clan) => towerClanLine(ref, run, widget.data, clan),
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       );
     }
@@ -1255,9 +1279,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             'tower_pouch_pick'),
         const SizedBox(height: 14),
         TowerPouchStep(
+            standingLine: (clan) => towerClanLine(ref, run, widget.data, clan),
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );

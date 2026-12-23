@@ -64,16 +64,17 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
 /// The line under a pouch: a loot pouch's hint, or a clan's standing and the
 /// stats its stat card can give this calling.
 String towerPouchHint(
-    WidgetRef ref, TowerPouch p, String professionId, String preferredStat) {
+    WidgetRef ref, TowerPouch p, String professionId, String preferredStat,
+    {String? standingLine, bool pace = false}) {
   if (p.kind != TowerPouchKind.clan) {
     return tr(ref, 'tower_pouch_${p.id}_hint');
   }
   final stats = [
     for (final s in p.spec?.stats ?? const <String>[])
-      if (towerStatCardGives(professionId, preferredStat, s))
+      if (towerStatCardGives(professionId, preferredStat, s, pace: pace))
         tr(ref, abilityAbbrevKey(s)),
   ];
-  final standing = towerStandingLabel(ref, p.standing);
+  final standing = standingLine ?? towerStandingLabel(ref, p.standing);
   return stats.isEmpty ? standing : '$standing\n${stats.join(' · ')}';
 }
 
@@ -167,7 +168,9 @@ class TowerPouchStep extends ConsumerStatefulWidget {
       required this.pouches,
       required this.onOpen,
       this.professionId = '',
-      this.preferredStat = ''});
+      this.preferredStat = '',
+      this.standingLine,
+      this.statPace = false});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
@@ -177,6 +180,14 @@ class TowerPouchStep extends ConsumerStatefulWidget {
   /// hint names only the stats it can give.
   final String professionId;
   final String preferredStat;
+
+  /// The climb deals the clans' stat cards as v2.10.450 does
+  /// (TowerRun.clanOathPace: towerStatCardGives's pace).
+  final bool statPace;
+
+  /// A clan's line under its pouch (tower_oath_line.dart): the oath's way
+  /// before an oath, the rank after it; null: the pouch's own standing.
+  final String Function(String clanId)? standingLine;
 
   @override
   ConsumerState<TowerPouchStep> createState() => _TowerPouchStepState();
@@ -223,7 +234,11 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   }
 
   String _hint(WidgetRef ref, TowerPouch p) =>
-      towerPouchHint(ref, p, widget.professionId, widget.preferredStat);
+      towerPouchHint(ref, p, widget.professionId, widget.preferredStat,
+          pace: widget.statPace,
+          standingLine: p.kind == TowerPouchKind.clan
+              ? widget.standingLine?.call(p.id)
+              : null);
 
   @override
   Widget build(BuildContext context) {
