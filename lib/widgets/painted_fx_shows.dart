@@ -185,27 +185,28 @@ PaintedPlan showPlanOf(String effect, int step, int of, String element,
         hard: true,
       );
     case 'show_stonefall_cry':
-      // Stonefall Cry (Rallying Shout + Rockfall, 2.10.455): the shout leaves
-      // the hero in rings, and the rocks it shakes loose fall on the foe; the
-      // ground erupts and the foe reels, stunned.
+      // Stonefall Cry (Rallying Shout + Rockfall, 2.10.455): one shock wave.
+      // The cry leaves the hero as a ring, and its front carries the stones
+      // it tore loose; they strike the foe once, with the blow: the ground
+      // erupts and the foe reels, stunned, all at that moment.
       return const PaintedPlan(
-        1500,
-        620,
+        1150,
+        300,
         [
-          PaintedLayer('fx_aura_shout_rings', 0, 560,
-              onSource: true, scale: 1.3, fadeFrom: 420),
-          PaintedLayer('fx_shout', 0, 420, onSource: true, scale: 1.0),
-          PaintedLayer('fx_aura_stone_slabs_lit', 240, 760,
-              move: PaintedMove.fall, f0: 0, f1: 1, scale: 1.1),
-          PaintedLayer('fx_aura_stone_ring_lit', 300, 760,
-              move: PaintedMove.fall, f0: 0, f1: 1, scale: 1.3),
-          PaintedLayer('fx_quake', 620, 1200, scale: 1.1, fadeFrom: 1000),
-          PaintedLayer('fx_dust', 620, 1250,
-              move: PaintedMove.feet, scale: 0.8, fadeFrom: 1050),
-          PaintedLayer('vfx_stun', 760, 1500,
-              dy: -0.62, scale: 1.2, fadeFrom: 1300),
+          PaintedLayer('fx_aura_shout_rings', 0, 220,
+              onSource: true, scale: 0.9, fadeFrom: 120),
+          PaintedLayer('fx_wind', 40, 300, move: PaintedMove.comet, scale: 1.2),
+          PaintedLayer('fx_aura_stone_slabs_lit', 40, 300,
+              move: PaintedMove.comet, f0: 0, f1: 1, scale: 1.0),
+          PaintedLayer('fx_quake', 300, 900, scale: 1.15, fadeFrom: 720),
+          PaintedLayer('fx_aura_stone_ring_lit', 300, 820,
+              f0: 6, f1: 9, scale: 1.3, fadeFrom: 640),
+          PaintedLayer('fx_dust', 300, 950,
+              move: PaintedMove.feet, scale: 0.8, fadeFrom: 760),
+          PaintedLayer('vfx_stun', 330, 1150,
+              dy: -0.62, scale: 1.2, fadeFrom: 950),
         ],
-        flashes: [(620, 700, 0.5)],
+        flashes: [(300, 370, 0.55)],
         hard: true,
         crack: true,
       );
