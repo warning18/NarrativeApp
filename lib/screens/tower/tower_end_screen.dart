@@ -25,6 +25,7 @@ import 'tower_marks_text.dart';
 import 'tower_clan_rank_view.dart' show TowerClanEndCard;
 import 'tower_mastery_view.dart';
 import 'tower_start_screen.dart';
+import 'tower_close_line.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
@@ -90,7 +91,8 @@ class _TowerEndBody extends ConsumerWidget {
   final bool fightLeft;
   final bool oldRules;
 
-  /// A new climb with the hero and the Heat that just ended, started at once.
+  /// A new climb with the hero and the Heat that just ended, started at once
+  /// (a new descent after a descent).
   Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
     final data = await ref.read(towerDataProvider.future);
     // A second tap while the first climb is begun: the first one opens.
@@ -99,7 +101,9 @@ class _TowerEndBody extends ConsumerWidget {
         data: data,
         raceId: run.raceId,
         professionId: run.professionId,
-        heat: run.heat);
+        heat: run.heat,
+        // After a Green Descent, a new descent (#1759).
+        descent: run.isDescent);
     if (!context.mounted) return;
     await Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
@@ -169,11 +173,28 @@ class _TowerEndBody extends ConsumerWidget {
                       : fightLeft
                           ? Padding(
                               padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(tr(ref, 'tower_fight_left'),
+                              // With restarts on, only a third close ends a
+                              // fight this way (towerFightRestartsMax).
+                              child: Text(
+                                  tr(
+                                      ref,
+                                      towerResumeFightOn
+                                          ? 'tower_fight_closed_third'
+                                          : 'tower_fight_left'),
                                   key: const Key('tower_end_fight_left'),
                                   style: paper.bodyLarge
                                       ?.copyWith(fontWeight: FontWeight.w700)))
-                          : null,
+                          // How close the fall was, only when truly close
+                          // (2.10.437).
+                          : switch (towerCloseLine(ref, run)) {
+                              final close? => Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(close,
+                                      key: const Key('tower_end_close'),
+                                      style: paper.bodyLarge?.copyWith(
+                                          fontStyle: FontStyle.italic))),
+                              null => null,
+                            },
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -238,7 +259,11 @@ class _TowerEndBody extends ConsumerWidget {
                           buttonKey: const Key('tower_end_again_same'),
                           primary: true,
                           height: 46,
-                          label: tr(ref, 'tower_climb_same'),
+                          label: tr(
+                              ref,
+                              run.isDescent
+                                  ? 'descent_again_same'
+                                  : 'tower_climb_same'),
                           onPressed: () => _climbSame(context, ref),
                         ),
                         const SizedBox(height: 8),

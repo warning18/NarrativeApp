@@ -91,7 +91,8 @@ class TowerState {
       this.run,
       this.fightLeft,
       this.leftMidway = false,
-      this.oldRules = false});
+      this.oldRules = false,
+      this.fightResumed = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -107,6 +108,12 @@ class TowerState {
   /// Whether [fightLeft] was left mid-way (lost by leaving), not ended by
   /// its fight: the end screen then says why.
   final bool leftMidway;
+
+  /// Whether [run] loaded with its fight begun and never finished (the app
+  /// closed mid-fight) and was set back before that fight
+  /// (towerResumeFight, v2.10.436): the floor screen says so once
+  /// ('tower_fight_resumed'), then [TowerController.fightResumedSeen].
+  final bool fightResumed;
 
   /// Whether [fightLeft] is a climb begun under the Tower's first rules,
   /// closed as it loaded (towerRetireOldRules): the end screen says why.
@@ -234,6 +241,21 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         return;
       }
     }
+    // A fight begun and never finished (the app closed mid-fight) starts
+    // again as it began, with the same foes and dice (towerResumeFight,
+    // v2.10.436); with the switch off it counts as lost, as before.
+    // Two restarts at most (towerFightRestartsMax): a third close counts as
+    // lost, below, as before.
+    if (run != null &&
+        towerFightMayRestart(run) &&
+        !run.isOver &&
+        towerResumeFightOn) {
+      final resumed = towerResumeFight(run);
+      await save.saveRun(resumed);
+      state = AsyncValue.data(TowerState(
+          progress: save.loadProgress(), run: resumed, fightResumed: true));
+      return;
+    }
     // A fight begun and never finished counts as lost: the run ends there.
     // A run saved already over (its fight's result saved as the fight
     // ended, [fightOver], and the app closed before its end screen): it
@@ -267,6 +289,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (_now.run == null) return;
     final save = await _opened();
     await save.saveFightResult(next);
+  }
+
+  /// The line of [TowerState.fightResumed] shown: it is not shown again.
+  void fightResumedSeen() {
+    if (!_now.fightResumed) return;
+    state = AsyncValue.data(TowerState(progress: _now.progress, run: _now.run));
   }
 
   /// The end screen of [TowerState.fightLeft] shown: it is not shown again.
