@@ -127,3 +127,30 @@ leaves them out or uses "A Hex is marked." with no promise.
 | `tower_fight_closed_third` | `descent_fight_closed_third` | The app was closed mid-fight a third time: the fight is lost, and the descent ends. | L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et la descente s’achève. |
 
 `tower_fight_resumed` (first close) names no climb and needs no copy.
+
+## D. Merchant, trade and Bargain texts (the real screens)
+
+Section A already had the merchant body and leave button; here they are in
+full, with every Bargain and market line that names the stair, a floor or the
+climb. Keys read `<key>_descent` when `run.isDescent` (the camp’s "Trade" and
+the pool’s "Speak to it" open these same screens).
+
+| Tower key | Descent EN | Descent FR |
+|---|---|---|
+| `tower_merchant_title` | The Root-Chandler | Le Marchand de lumière (unchanged: no stair) |
+| `tower_merchant_body` | Salves, potions, the odd boon: by candlelight, for coins. Nothing here leaves the Descent. | Onguents, potions, parfois une faveur\u00a0: à la chandelle, contre des pièces. Rien ne quitte la Descente. |
+| `tower_merchant_leave` | Back to the way down | Retour au chemin |
+| `tower_market_smith_later` | Closed until depth {n} | Fermé jusqu’à la profondeur {n} |
+| `tower_bargain_broker_body` | A Crow factor with a ladle and a long ledger. He prices blood by the cup and swears it is the only honest coin on the way down.\nPrice: {cost}. In return: {gain}. | Un facteur des Corneilles de Sel, une louche à la main, un long registre sous le bras. Il compte le sang à la coupe et jure que c’est la seule monnaie honnête du chemin vers le bas.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}. |
+| `tower_bargain_broker_cost_text` | {n} less maximum health, for the descent | {n} de santé maximale en moins, pour la descente |
+| `tower_bargain_croupier_gain_text` | +1 {stat}, for the descent | +1 {stat}, pour la descente |
+| `tower_bargain_courtier_body` | A courtier of the Mire waits on the landing, perfectly polite. He will lend you strength now, and write down, in a very fine hand, what the way down will want back.\nPrice: {cost}. In return: {gain}. | Un courtisan des Cours du Marais attend sur le palier, d’une politesse parfaite. Il vous prête de la force dès maintenant et note, d’une écriture très fine, ce que le chemin voudra en retour.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}. |
+| `tower_bargain_courtier_gain_text` | {n} more maximum health, for the descent | {n} de santé maximale en plus, pour la descente |
+| `tower_bargain_courtier_cost_text` | a Hex on the next depth: its foes grow stronger | un mauvais sort sur la profondeur suivante\u00a0: ses adversaires se renforcent |
+| `tower_bargain_body` | He enters some of your health in his ledger, and a point where you strike, until the descent ends. | Il inscrit dans son registre un peu de votre santé, et un point là où vous frappez, jusqu’à la fin de la descente. |
+| `tower_bargain_gain_text` | +1 {stat}, for the descent | +1 {stat}, pour la descente |
+| `tower_bargain_cost_text` | {n} less maximum health, for the descent | {n} de santé maximale en moins, pour la descente |
+
+The Courtier’s Hex cost line stays held until #1757 (a Hex does nothing in a
+Descent today). The Ember Sister, the Deaf Smith and the refuse lines name no
+stair and need no copy.
