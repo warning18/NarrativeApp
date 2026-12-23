@@ -672,12 +672,18 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 band: towerGroundKeyOf(run.floor),
                 raceId: run.raceId,
                 professionId: run.professionId,
+                dog: true,
                 guest: stem == 'shop'
                     ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
                     : null)
             : null,
         child: SafeArea(
           child: DescentStopScreen(
+            health: () {
+              final max = towerHeroOf(run, data).maxHealth;
+              return max <= 0 ? 0.0 : (run.health / max).clamp(0.0, 1.0);
+            }(),
+            healthText: '${run.health} / ${towerHeroOf(run, data).maxHealth}',
             stem: stem,
             depth: shown?.depth ?? run.floor,
             options: shown?.options ?? view!.options,

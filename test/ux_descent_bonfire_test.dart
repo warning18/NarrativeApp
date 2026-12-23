@@ -97,6 +97,18 @@ void main() {
           reason: '${entry.key}: the depth');
       expect(find.text('Entrer au combat'), findsNothing,
           reason: '${entry.key}: no old Fight button');
+      // A trader's or rest stop shows the hero's health under the depth, and
+      // Vica sits by him.
+      if (entry.key != 'fight') {
+        expect(find.byKey(const Key('tower_descent_health')), findsOneWidget,
+            reason: '${entry.key}: the health band');
+        expect(
+            tester
+                .widget<TowerBonfireStage>(find.byType(TowerBonfireStage))
+                .dog,
+            isTrue,
+            reason: '${entry.key}: Vica by the fire');
+      }
       await tester.pumpWidget(const SizedBox());
     }
   });

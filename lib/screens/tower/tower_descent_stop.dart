@@ -13,6 +13,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_kit.dart';
+import 'tower_bonfire.dart' show TowerBonfireInfo;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 
@@ -49,6 +50,8 @@ class DescentStopScreen extends ConsumerWidget {
     this.resultKey,
     this.onChoose,
     this.onContinue,
+    this.health,
+    this.healthText = '',
   });
 
   final String stem;
@@ -63,6 +66,11 @@ class DescentStopScreen extends ConsumerWidget {
   final ValueChanged<int>? onChoose;
   final VoidCallback? onContinue;
 
+  /// The hero's health (0 to 1) and its words, under the depth: a rest is
+  /// where one needs it (v2.10.452). Null: no band.
+  final double? health;
+  final String healthText;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -76,6 +84,14 @@ class DescentStopScreen extends ConsumerWidget {
                 .replaceAll('{max}', '$descentDepths'),
             style: theme.textTheme.labelMedium
                 ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+        if (health != null) ...[
+          const SizedBox(height: 8),
+          TowerBonfireInfo(
+              health: health!,
+              healthText: healthText,
+              healthKey: const Key('tower_descent_health'),
+              foes: const []),
+        ],
         const SizedBox(height: 6),
         _behind(Text(tr(ref, 'descent_${stem}_title'),
             key: const Key('tower_descent_stop_title'),
