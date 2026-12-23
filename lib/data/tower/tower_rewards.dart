@@ -262,6 +262,8 @@ List<TowerReward> towerOfferFor({
   required TowerHeroView hero,
   List<String> clanPool = const [],
   Map<String, int> standing = const {},
+  Map<String, int>? oathStanding,
+  int oathStep = towerOathStep,
   bool oathOpen = true,
   bool clansDue = false,
   int heat = 0,
@@ -420,7 +422,8 @@ List<TowerReward> towerOfferFor({
   List<TowerReward> oathsDue() => towerOathCardsFor(
       hero: hero,
       clanPool: clanPool,
-      standing: standing,
+      standing: oathStanding ?? standing,
+      oathStep: oathStep,
       oathOpen: oathOpen,
       floor: floor,
       heat: heat,
@@ -625,11 +628,12 @@ List<TowerReward> towerOathCardsFor({
   required int floor,
   int heat = 0,
   int oathSooner = 0,
+  int oathStep = towerOathStep,
 }) {
   final oaths = [
     if (oathOpen && hero.clanIds.isEmpty)
       for (final clan in clanPool)
-        if ((standing[clan] ?? 0) >= towerOathStep)
+        if ((standing[clan] ?? 0) >= oathStep)
           TowerReward(TowerRewardKind.clanOath, id: clan),
   ];
   // From [towerPityOathFloor] (#1153, the user's call): a climb with no
