@@ -176,7 +176,7 @@ const Map<String, double> towerProfessionPeakScale = {
 /// 23 (22 is the switch back).
 ///
 /// 24, the Kindler's spells (towerKindlerSpellRules, v2.10.427, the user's
-/// go): a spell the Kindler casts feeds the Watchfire (kindler_core.dart's
+/// go, v2.10.443): a spell the Kindler casts feeds the Watchfire (kindler_core.dart's
 /// kindlerSpellKindle), and the Kindler's foes are scaled by
 /// towerR24ProfessionScale instead of rules 11's. A climb begun on rules 23
 /// keeps its Kindler. Live: a new climb plays rules 24 (23 is the switch
@@ -187,10 +187,12 @@ const int towerRulesLive = 24;
 const int towerKindlerSpellRules = 24;
 
 /// Rules 24: the callings whose foes' scale replaces rules 11's
-/// ([towerR11ProfessionScale]). The Kindler: 1.10 → 1.13, its counterweight
-/// for the spells it now takes (1,000 seeds, Heat 0, every unlock: 11.3 % on
-/// rules 23; 18.3 % with the spells at 1.10; 14.6 % at 1.13).
-const Map<String, double> towerR24ProfessionScale = {'cleric': 1.13};
+/// ([towerR11ProfessionScale]). The Kindler: 1.10 → 1.11, its counterweight
+/// for the spells it now takes (the user's option A, v2.10.443): 1,000
+/// seeds, Heat 0, every unlock, a Kindler who casts its spells 17.0 % and
+/// one who also overheals on purpose 20.8 % (20.6 % on rules 23 with the
+/// same bot); new climbs with no unlocks lose fewer heroes on floor 10.
+const Map<String, double> towerR24ProfessionScale = {'cleric': 1.11};
 
 /// The first rules with no ambush on floors 1 to [towerEarlyFloors] (rules
 /// 22): the early floors keep their numbers (towerEarlyScale, the unlock
