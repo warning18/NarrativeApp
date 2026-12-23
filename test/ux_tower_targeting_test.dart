@@ -24,6 +24,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart' show trFor;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show towerTagsUnderH;
 import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
@@ -216,7 +218,9 @@ void main() {
     await shot('targeting-dropped-412');
 
     // 360, and French at 360 and 320: the odds plates fit between the hero
-    // and the panel's edge.
+    // and the panel's edge. On a board under towerTagsUnderH tall (320 x 640)
+    // the slim panels drop them (2.10.432, the user's go on the short-board
+    // picture): none to fit there.
     for (final (name, lang, size) in [
       ('pack-360', AppLanguage.en, const Size(360, 800)),
       ('pack-fr-360', AppLanguage.fr, const Size(360, 800)),
@@ -225,12 +229,18 @@ void main() {
       await boot(3, 23, size, lang: lang);
       await tester.tap(tile.first);
       await settleRounds(tester, rounds: 12, realMs: 40);
-      final plates = tester.getRect(find.byKey(const Key('tower_odds_dodge')));
-      final last = find.byKey(const Key('tower_odds_crit'));
-      expect(plates.left, greaterThan(60),
-          reason: '$name: the plates clear the hero');
-      expect(tester.getRect(last).right, lessThan(size.width - 8),
-          reason: '$name: the plates end inside the panel');
+      if (size.height < towerTagsUnderH) {
+        expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
+            reason: '$name: a short board shows no odds plates');
+      } else {
+        final plates =
+            tester.getRect(find.byKey(const Key('tower_odds_dodge')));
+        final last = find.byKey(const Key('tower_odds_crit'));
+        expect(plates.left, greaterThan(60),
+            reason: '$name: the plates clear the hero');
+        expect(tester.getRect(last).right, lessThan(size.width - 8),
+            reason: '$name: the plates end inside the panel');
+      }
       noRawKeys(name);
       if (size.width < 340) {
         // A board too short for the hint and the dice: no word of the die
