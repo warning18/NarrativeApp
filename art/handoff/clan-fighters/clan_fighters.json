@@ -21,5 +21,12 @@
  "stills": {
   "east": "<id>_east.png (faces right, for joining and leaving)",
   "north": "<id>_north.png (seen from behind, for the party in the vertical fight page)"
+ },
+ "idle_north": {
+  "file": "<id>_idle_north_8f.png",
+  "frames": 8,
+  "fps": 6,
+  "loop": "ping-pong (0..7 then 6..1)",
+  "frame0": "the north still"
  }
 }
