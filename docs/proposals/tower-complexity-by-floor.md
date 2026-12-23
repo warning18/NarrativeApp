@@ -350,4 +350,30 @@ the bot.
 The sim switches for all of this are on the measurement branch (`TOWER_SWEEP_PLACE`,
 `TOWER_SWEEP_FACEPICK`, `TOWER_SWEEP_PLACETRACE`); nothing is on main.
 
+### QA's three ladder items (measured 23 December)
+
+Same method: greedy bot, every unlock, 1,000 seeds per calling. Order: Carver,
+Drawer, Inker, Kindler, Tracker. Change vs live today at Heat 0, with Heat 3 in
+brackets.
+
+- **The Carver's self-kept Guard.** The sim never applied it. With the live rule on,
+  the Carver goes from 10.4 % to 3.9 % (2.7 % to 0.9 %); the others don't move. The
+  fix is prepared as 2.10.439 (a Guard of 2 that doesn't keep itself), waiting for
+  the user.
+- **A wind-up always shown.** The bot strikes a foe winding up when it can read it.
+  Whether the wind-up is read by Perception or always shown, every calling stays
+  within ±0.8: information only. Proposed as 2.10.441: a flag in the fight, dark
+  ground included, an ambush's first round left blind. UX draws it first.
+- **Two of three pack foes act.** Packs of three exist only from floor 16.
+
+| Pack health | Carver | Drawer | Inker | Kindler | Tracker | Average |
+|---|---|---|---|---|---|---|
+| ×1.0 | +4.8 | +9.0 | +3.7 | +7.1 | +4.2 | +5.8 (+3.2) |
+| ×1.2 | +2.5 | +4.4 | +1.6 | +4.6 | +0.3 | +2.7 (+1.7) |
+| ×1.4 | −0.2 | +3.0 | −1.9 | +1.1 | −0.9 | +0.2 (+0.4) |
+| ×1.5 | −1.0 | 0.0 | −3.6 | −0.1 | −1.9 | −1.3 (−0.2) |
+| ×1.6 | −1.5 | −1.5 | −4.9 | −0.7 | −3.0 | −2.3 (−0.7) |
+
+  The rule moves power towards the Drawer, whose spells hit the pack. Not as is.
+
 *(Sections 5-6, the two versions and the shippable steps, follow.)*
