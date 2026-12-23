@@ -273,8 +273,13 @@ void main() {
   // the chance merchants in his band, out of the Stranger's half): these
   // were 5 / 90 / 6952 and 71 / 363 / 11562. On 3,000 seeds a calling,
   // Heats 0 and 3, every cell within 0.2 of rules 22 (the PR's table).
-  const none = (top: 4, floor20: 90, floorSum: 6937);
-  const all = (top: 72, floor20: 361, floorSum: 11545);
+  // v2.10.440 (the preselected face rates a skill on a plain face as the
+  // fight plays it, so the bot sets new skills on a plain Guard or Strike
+  // instead of overwriting one it holds; the sweep: +3.2 at Heat 0 and +1.7
+  // at Heat 3 on average, docs/proposals/tower-complexity-by-floor.md
+  // section 4): these were 4 / 90 / 6937 and 72 / 361 / 11545.
+  const none = (top: 9, floor20: 106, floorSum: 7260);
+  const all = (top: 91, floor20: 385, floorSum: 11965);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
