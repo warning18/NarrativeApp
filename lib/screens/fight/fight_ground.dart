@@ -726,6 +726,35 @@ extension _FightGround on _FightScreenState {
                 .replaceAll('{n}', '${tower.floor}');
   }
 
+  /// The Tower's one-row header on a phone under [towerCompactHeaderH]: the
+  /// foe's name, and the floor (or the depth) alone under it, with no
+  /// "La Tour de Cendre" in front that the width would cut before the number.
+  Widget _buildCompactTitle() {
+    final lang = ref.watch(appLanguageProvider);
+    final tower = FightPlateOverride.maybeOf(context);
+    final descent = ref.read(towerProvider).value?.run?.isDescent ?? false;
+    final floor = tower?.floor ?? 0;
+    final style = Theme.of(context).textTheme.labelSmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FitTitle(_battleTitle()),
+        Text(
+            trFor(
+                    lang,
+                    descent
+                        ? 'descent_fight_depth_only'
+                        : 'tower_fight_floor_only')
+                .replaceAll('{n}', '$floor'),
+            key: const Key('fight_ground_strip'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style),
+      ],
+    );
+  }
+
   Widget _buildTitle() {
     final lang = ref.watch(appLanguageProvider);
     final sky = _sky.kind == WeatherKind.clear

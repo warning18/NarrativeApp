@@ -846,6 +846,11 @@ extension _TowerPanels on _FightScreenState {
 /// face tip's words and the hint go in the Kept strip, not over the die).
 const double towerTagsUnderH = 700;
 
+/// Under this height the Tower's fight has one header row: the foe's name and
+/// the floor on the left, the icon tiles beside them, the way a short phone
+/// keeps about 100 px for the fight (P3b, 2.10.457).
+const double towerCompactHeaderH = 700;
+
 double towerPanelSpare(double screenHeight) =>
     (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
 

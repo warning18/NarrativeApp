@@ -722,7 +722,9 @@ extension _FightView on _FightScreenState {
           // still lands on it and nothing is moved.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: TutorialTarget(id: 'fight.top', child: _buildTopStrip()),
+            child: _compactHeader
+                ? const SizedBox.shrink()
+                : TutorialTarget(id: 'fight.top', child: _buildTopStrip()),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -910,6 +912,13 @@ extension _FightView on _FightScreenState {
 
   /// The battlefield condition, the momentum meter and the round counter --
   /// the fight-wide state, above the fighters.
+  /// The Tower's one-row header is on: a short phone, the battle begun. The
+  /// strip then sits in the app bar and the body leaves its row out.
+  bool get _compactHeader =>
+      widget.modifiers.tower &&
+      _started &&
+      MediaQuery.sizeOf(context).height < towerCompactHeaderH;
+
   Widget _buildTopStrip() {
     final play = ref.watch(appModeProvider) == AppMode.inGame;
     return Row(

@@ -1354,7 +1354,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
       },
       child: Scaffold(
         appBar: AppBar(
-          title: _buildTitle(),
+          // The Tower on a short phone: one row, the name and the floor on the
+          // left, the icon tiles beside them (the top strip leaves the body).
+          titleSpacing: _compactHeader ? 0 : null,
+          leadingWidth: _compactHeader ? 44 : null,
+          title: _compactHeader
+              ? Row(children: [
+                  Expanded(flex: 5, child: _buildCompactTitle()),
+                  const SizedBox(width: 6),
+                  Expanded(flex: 6, child: _buildTopStrip()),
+                ])
+              : _buildTitle(),
           actions: [
             if (_canRetreat)
               IconButton(

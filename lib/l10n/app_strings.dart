@@ -1494,6 +1494,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
     AppLanguage.fr: 'La Tour de Cendre · étage {n}',
   },
+  // The one-row header's second line on a short phone: the number alone.
+  'tower_fight_floor_only': {
+    AppLanguage.en: 'Floor {n}',
+    AppLanguage.fr: 'Étage {n}',
+  },
+  'descent_fight_depth_only': {
+    AppLanguage.en: 'Depth {n}',
+    AppLanguage.fr: 'Profondeur {n}',
+  },
   // The same line in the Green Descent (2.10.438, QA #1728).
   'descent_fight_ground': {
     AppLanguage.en: 'The Green Descent · Depth {n}',
