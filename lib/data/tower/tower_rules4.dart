@@ -29,6 +29,7 @@ import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart' show towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -369,7 +370,8 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
 TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
     SimCharacter hero, TowerData data, List<TowerReward?> level) {
   void give(TowerReward card) {
-    towerApplyReward(hero, card, data, bag: run.dieChoice != null);
+    towerApplyReward(hero, card, data,
+        bag: run.dieChoice != null, merge: run.mergeRules);
     towerNudgeOn(hero, card, data, rules: run.rules);
   }
 
@@ -390,6 +392,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
         levelUpOaths: false,
         rules: run.rules,
         rarityBonus: _towerGambleBrightSteps,
+        halves: towerMergePartnersOf(data, merge: run.mergeRules),
       );
       final skills = drawn.where((c) =>
           c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp);

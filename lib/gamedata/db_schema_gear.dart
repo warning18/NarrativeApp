@@ -446,6 +446,12 @@ final DbSchema skillsSchema = DbSchema(
       defaultValue: false,
     ),
     FieldSchema(
+      key: 'towerOf',
+      label:
+          'Tower copy of (the Tower numbers for this merged skill, v2.10.449)',
+      type: FieldType.text,
+    ),
+    FieldSchema(
       key: 'fusionOf',
       label: 'Fusion Of (two skills known; offered by the clans behind them)',
       type: FieldType.stringList,

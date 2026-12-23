@@ -178,9 +178,11 @@ Random _rareRandom(TowerRun run, int floor, int n) =>
 
 /// The skill seller's fuse: one card per recipe [hero] can fuse, at most
 /// [towerRareChoiceCards], in id order. Empty when it can fuse none.
-List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data) => [
-      for (final r
-          in towerFuseRecipesFor(hero, data).take(towerRareChoiceCards))
+List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data,
+        {bool merge = false}) =>
+    [
+      for (final r in towerFuseRecipesFor(hero, data, merge: merge)
+          .take(towerRareChoiceCards))
         TowerReward(TowerRewardKind.fuse, id: r.id),
     ];
 

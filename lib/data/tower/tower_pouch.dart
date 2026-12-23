@@ -37,7 +37,8 @@ import 'tower_rare_cards.dart'
         towerDealRareCards,
         towerFillerDeadBundles,
         towerFillerGearOf,
-        towerIsRareCard;
+        towerIsRareCard,
+        towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -905,10 +906,18 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
             towerRarityStep(run.floor, random) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in data.skills.entries)
           if (towerSkillInPool(view, key, value, step)) key,
-      ]);
+      ];
+      // The merges' rules (v2.10.449): a second half on a quarter of the
+      // draws.
+      final half = towerSecondHalfPick(stepPool, view, random,
+          towerMergePartnersOf(data, merge: run.mergeRules));
+      if (half != null && !given.contains(half) && !avoid.contains(half)) {
+        return half;
+      }
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;

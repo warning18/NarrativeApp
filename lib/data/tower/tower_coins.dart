@@ -21,6 +21,7 @@ import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart' show towerRedrawPouch;
+import 'tower_rare_cards.dart' show towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -318,6 +319,7 @@ List<TowerReward> towerRunOfferFor(
       hero: towerHeroView(run, hero),
       clanPool: boon ? const [] : run.clanPool,
       standing: towerStandingOf(run, data),
+      halves: towerMergePartnersOf(data, merge: run.mergeRules),
       oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       heat: run.heat,
       clans: data.clans,
@@ -349,6 +351,7 @@ List<TowerReward> towerRunOfferFor(
     hero: towerHeroView(run, hero),
     clanPool: run.clanPool,
     standing: towerStandingOf(run, data),
+    halves: towerMergePartnersOf(data, merge: run.mergeRules),
     oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
     clansDue: clansDue,
     heat: run.heat,
