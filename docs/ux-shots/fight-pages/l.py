@@ -78,5 +78,5 @@ def aim(page,frm,to):
     d.ellipse((x1-14,y1-14,x1+14,y1+14),outline=GOLD,width=5)
 def build(layout,state):
     pg=Page(); info=layout(pg,state); 
-    if state=='held' and info: aim(pg,info['die'],info['foe'])
+    if state=='held' and info: aim(pg,(info['die'][0],my(info['die'][1])),(info['foe'][0],my(info['foe'][1])))
     return pg.im
