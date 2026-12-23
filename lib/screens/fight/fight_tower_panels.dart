@@ -692,16 +692,9 @@ extension _TowerPanels on _FightScreenState {
   /// its faces ([_showFaceSheet]).
   /// [hint]: on a short board (under 700 px tall) the board's hint, said here
   /// in place of "No die kept" so it never lies over the die (2.10.432).
-  /// Whether the Kept strip says the board's hint (a short board, no die
-  /// kept, no face tip in the strip): the board then leaves it out, so it
-  /// is said once, and never lost while the face tip holds the strip.
-  bool _towerHintInStrip(List<_PartyMember> acting) =>
-      false &&
-      TowerPanelStyle.of(context) &&
-      _towerTipInStrip &&
-      towerShows(ref, 'kept') &&
-      !acting.any((a) => _lockedActorIds.contains(a.id)) &&
-      !(_faceTipBox() != null && _faceTip != null);
+  /// The Kept strip no longer says the board's hint (zones): the hint is
+  /// said once, on the board.
+  bool _towerHintInStrip(List<_PartyMember> acting) => false;
 
   Widget _buildTowerKeptStrip(List<_PartyMember> acting, {String? hint}) {
     final kept = [

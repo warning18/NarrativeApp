@@ -955,7 +955,14 @@ extension _FightBoardView on _FightScreenState {
                               left: pos.dx - tileW / 2,
                               top: widget.modifiers.tower && !_rolling
                                   ? restTop.clamp(
-                                      0.0, max(0.0, size.height - tileH))
+                                      // A kept die's ring needs its room
+                                      // above the cube.
+                                      min(
+                                          _lockedActorIds.contains(actor.id)
+                                              ? square * 0.22
+                                              : 0.0,
+                                          max(0.0, size.height - tileH)),
+                                      max(0.0, size.height - tileH))
                                   : restTop,
                               width: tileW,
                               height: tileH,
