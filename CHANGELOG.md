@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.444+1526]
+
+- **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). When a die's big hit lands, the word of the face (Strike, Guard...) and its number burst on the foe it hit, and the Fureur or Core bar flares. When a card's fuse is paid, a moment shows it done. When a boss falls, it crumbles and a red or gold ribbon reads "Boss beaten". The story's fights are unchanged.
+  - `PayoffFlare`, `FoeCrumble`, `BossRibbon` (`lib/widgets/`), `tower_fuse_moment.dart`; the Tower gate in `_markPayoff` (`fight_dice_rules.dart`) and `_finishFight` (`fight_rewards.dart`) keeps the story's number as it was. Guards: `ux_payoff_flare`, `ux_boss_moment`, `ux_tower_fuse_moment`, `ux_story_payoff_unchanged`, `ux_story_boss_unchanged`.
+
 ## [2.10.443+1525]
 
 - **The Kindler's spells feed the Watchfire** (Core; rules 24, the user's option A). In the Tower and the Green Descent, a spell the Kindler casts now adds to the Watchfire, and the Kindler's foes are a little stronger to match (×1.11, was ×1.10). A climb begun before keeps its old rules.
