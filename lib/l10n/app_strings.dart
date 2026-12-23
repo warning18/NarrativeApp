@@ -2913,14 +2913,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous perdez {n}\u00a0% de santé.',
   },
   'descent_inscription_effect_0': {
-    AppLanguage.en:
-        'An Intelligence check: pass and +1 to a stat; fail and you are Hexed.',
-    AppLanguage.fr:
-        'Une épreuve d’Intelligence\u00a0: réussie, +1 à une caractéristique\u00a0; ratée, un mauvais sort.',
+    AppLanguage.en: 'A test of Intelligence.',
+    AppLanguage.fr: 'Une épreuve d’Intelligence.',
   },
   'descent_inscription_outcome_pass_0': {
-    AppLanguage.en: '+1 {stat}.',
-    AppLanguage.fr: '+1 {stat}.',
+    AppLanguage.en: 'You learn something: +1 {stat}.',
+    AppLanguage.fr: 'Vous apprenez quelque chose\u00a0: +1 {stat}.',
   },
   'descent_inscription_outcome_fail_0': {
     AppLanguage.en: 'You are Hexed: the next foes are tougher.',
@@ -2936,9 +2934,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Rien ne change.',
   },
   'descent_fig_fruit_effect_0': {
-    AppLanguage.en: 'Most likely heals {n}% of your health; it may Hex you.',
-    AppLanguage.fr:
-        'Rend le plus souvent {n}\u00a0% de santé\u00a0; peut vous jeter un mauvais sort.',
+    AppLanguage.en: 'It may feed you.',
+    AppLanguage.fr: 'Il peut vous nourrir.',
   },
   'descent_fig_fruit_outcome_fed_0': {
     AppLanguage.en: 'You heal {n}%.',
@@ -2954,8 +2951,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '+1 potion.',
   },
   'descent_fig_fruit_outcome_1': {
-    AppLanguage.en: 'You carry +1 potion.',
-    AppLanguage.fr: 'Vous gardez +1 potion.',
+    AppLanguage.en: 'You keep 1 potion.',
+    AppLanguage.fr: 'Vous gardez 1 potion.',
   },
   'descent_fig_fruit_effect_2': {
     AppLanguage.en: 'Nothing happens.',
@@ -2996,29 +2993,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Une potion vous attend plus bas.',
   },
   'descent_den_effect_1': {
-    AppLanguage.en: '+{n} coins, then the mother’s fight.',
-    AppLanguage.fr: '+{n} pièces, puis le combat contre la mère.',
+    AppLanguage.en: '{n} coins, then the mother’s fight.',
+    AppLanguage.fr: '{n} pièces, puis le combat contre la mère.',
   },
   'descent_den_outcome_1': {
-    AppLanguage.en: 'You take +{n} coins; the mother comes.',
-    AppLanguage.fr: 'Vous prenez +{n} pièces\u00a0; la mère arrive.',
+    AppLanguage.en: 'You take {n} coins; the mother comes.',
+    AppLanguage.fr: 'Vous prenez {n} pièces\u00a0; la mère arrive.',
   },
   'descent_camp_effect_0': {
-    AppLanguage.en: 'A small shop on the depth below.',
-    AppLanguage.fr: 'Une petite échoppe à la profondeur du dessous.',
+    AppLanguage.en: 'A small shop opens at once.',
+    AppLanguage.fr: 'Une petite échoppe s’ouvre aussitôt.',
   },
   'descent_camp_outcome_0': {
-    AppLanguage.en: 'A trader waits below.',
-    AppLanguage.fr: 'Un marchand vous attend plus bas.',
+    AppLanguage.en: 'A trader sets out his goods.',
+    AppLanguage.fr: 'Un marchand étale ses articles.',
   },
   'descent_camp_effect_1': {
-    AppLanguage.en: '+{n} potions, then their owners’ fight.',
-    AppLanguage.fr: '+{n} potions, puis le combat contre leurs propriétaires.',
+    AppLanguage.en: '{n} potions, then their owners’ fight.',
+    AppLanguage.fr: '{n} potions, puis le combat contre leurs propriétaires.',
   },
   'descent_camp_outcome_1': {
-    AppLanguage.en: 'You take +{n} potions; their owners come.',
+    AppLanguage.en: 'You take {n} potions; their owners come.',
     AppLanguage.fr:
-        'Vous prenez +{n} potions\u00a0; leurs propriétaires arrivent.',
+        'Vous prenez {n} potions\u00a0; leurs propriétaires arrivent.',
   },
   'descent_pool_effect_0': {
     AppLanguage.en: 'Heals {n}% of your health.',
@@ -3029,14 +3026,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
   },
   'descent_pool_effect_1': {
-    AppLanguage.en:
-        'A Bargain on the depth below. (Terms unseen: it keeps its mystery.)',
-    AppLanguage.fr:
-        'Un marché à la profondeur du dessous. (Les termes restent cachés\u00a0: le mystère demeure.)',
+    AppLanguage.en: 'A Bargain is offered at once.',
+    AppLanguage.fr: 'Un marché vous est proposé aussitôt.',
   },
   'descent_pool_outcome_1': {
-    AppLanguage.en: 'A Bargain waits below.',
-    AppLanguage.fr: 'Un marché vous attend plus bas.',
+    AppLanguage.en: 'Someone names a price.',
+    AppLanguage.fr: 'Quelqu’un annonce un prix.',
   },
   'descent_pool_effect_2': {
     AppLanguage.en: 'Nothing happens.',
@@ -3047,20 +3042,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Rien ne change.',
   },
   'descent_seed_effect_0': {
-    AppLanguage.en: '+{n} coins, {d} depths below.',
-    AppLanguage.fr: '+{n} pièces, {d} profondeurs plus bas.',
+    AppLanguage.en: '{n} coins, {d} depths below.',
+    AppLanguage.fr: '{n} pièces, {d} profondeurs plus bas.',
   },
   'descent_seed_outcome_0': {
-    AppLanguage.en: 'You will find +{n} coins {d} depths down.',
-    AppLanguage.fr: 'Vous trouverez +{n} pièces {d} profondeurs plus bas.',
+    AppLanguage.en: 'You will find {n} coins, {d} depths down.',
+    AppLanguage.fr: 'Vous trouverez {n} pièces, {d} profondeurs plus bas.',
   },
   'descent_seed_effect_1': {
-    AppLanguage.en: '+1 antidote.',
-    AppLanguage.fr: '+1 antidote.',
+    AppLanguage.en: '1 antidote.',
+    AppLanguage.fr: '1 antidote.',
   },
   'descent_seed_outcome_1': {
-    AppLanguage.en: 'You carry +1 antidote.',
-    AppLanguage.fr: 'Vous gardez +1 antidote.',
+    AppLanguage.en: 'You keep 1 antidote.',
+    AppLanguage.fr: 'Vous gardez 1 antidote.',
   },
   'descent_diary_effect_0': {
     AppLanguage.en: 'Heals {n}% of your health.',
@@ -3071,12 +3066,188 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
   },
   'descent_diary_effect_1': {
-    AppLanguage.en: '+{n} coins, sold below.',
-    AppLanguage.fr: '+{n} pièces, vendu plus bas.',
+    AppLanguage.en: '{n} coins, sold below.',
+    AppLanguage.fr: '{n} pièces, vendu plus bas.',
   },
   'descent_diary_outcome_1': {
-    AppLanguage.en: 'You gain +{n} coins.',
-    AppLanguage.fr: 'Vous gagnez +{n} pièces.',
+    AppLanguage.en: 'You gain {n} coins.',
+    AppLanguage.fr: 'Vous gagnez {n} pièces.',
+  },
+  // The Tower's words a Green Descent says its own way (2.10.451, #1760,
+  // Narrative's words; read through descent_words.dart).
+  'descent_hint_people': {
+    AppLanguage.en: 'Who goes down?',
+    AppLanguage.fr: 'Qui descend\u00a0?',
+  },
+  'descent_heat_plain': {
+    AppLanguage.en: 'The plain descent',
+    AppLanguage.fr: 'La descente simple',
+  },
+  'descent_heat_plain_line': {
+    AppLanguage.en: 'Today’s descent, as the green made it.',
+    AppLanguage.fr: 'La descente du jour, telle que la verdure l’a faite.',
+  },
+  'descent_heat_locked': {
+    AppLanguage.en: 'Reach the bottom at {heat} to open',
+    AppLanguage.fr: 'Atteignez le fond à {heat} pour ouvrir',
+  },
+  'descent_carte_locked': {
+    AppLanguage.en: 'Win the Descent at {heat} to open this.',
+    AppLanguage.fr: 'Gagnez la Descente à {heat} pour l’ouvrir.',
+  },
+  'descent_heat_flame_line': {
+    AppLanguage.en:
+        'You recover less after a depth, and Elites turn up more often in the lower depths.',
+    AppLanguage.fr:
+        'Vous récupérez moins après une profondeur, et les Élites se montrent plus souvent dans les profondeurs basses.',
+  },
+  'descent_heat_pyre_line': {
+    AppLanguage.en: 'Some depths give nothing now, and foes are tougher below.',
+    AppLanguage.fr:
+        'Certaines profondeurs ne donnent plus rien, et les adversaires sont plus coriaces en bas.',
+  },
+  'descent_heat_ash_line': {
+    AppLanguage.en:
+        'The lower depths are fiercer still, and a gift turns the rival clans harder against you.',
+    AppLanguage.fr:
+        'Les profondeurs basses sont plus féroces encore, et un don braque plus fort les clans rivaux contre vous.',
+  },
+  'descent_best': {
+    AppLanguage.en: 'Best depth {n}',
+    AppLanguage.fr: 'Meilleure profondeur {n}',
+  },
+  'descent_runs_line': {
+    AppLanguage.en: '{r} descents, {w} won',
+    AppLanguage.fr: '{r} descentes, {w} victoires',
+  },
+  'descent_cleared': {
+    AppLanguage.en: 'Depth {n} cleared',
+    AppLanguage.fr: 'Profondeur {n} franchie',
+  },
+  'descent_next_loot': {
+    AppLanguage.en: 'Next loot: depth {n}',
+    AppLanguage.fr: 'Prochain butin\u00a0: profondeur {n}',
+  },
+  'descent_place_lost': {
+    AppLanguage.en: '{what} is lost for the rest of the descent.',
+    AppLanguage.fr: 'Vous perdez {what} pour le reste de la descente.',
+  },
+  'descent_gift_health': {
+    AppLanguage.en: 'More health for the rest of the descent.',
+    AppLanguage.fr: 'Plus de santé pour le reste de la descente.',
+  },
+  'descent_recap_place': {
+    AppLanguage.en: 'Depth {floor} · round {round}',
+    AppLanguage.fr: 'Profondeur {floor} · tour {round}',
+  },
+  'descent_recap_floor': {
+    AppLanguage.en: 'Depth {floor}',
+    AppLanguage.fr: 'Profondeur {floor}',
+  },
+  'descent_end_depths': {
+    AppLanguage.en: 'Depths',
+    AppLanguage.fr: 'Profondeurs',
+  },
+  'descent_death': {
+    AppLanguage.en:
+        'The green keeps what you could not carry. You reached depth {n}.',
+    AppLanguage.fr:
+        'La verdure garde ce que vous n’avez pu porter. Vous avez atteint la profondeur {n}.',
+  },
+  'descent_victory': {
+    AppLanguage.en:
+        'The Heart. Nothing below it, and the whole way down behind you.',
+    AppLanguage.fr:
+        'Le Cœur. Rien en dessous, et toute la descente derrière vous.',
+  },
+  'descent_left': {
+    AppLanguage.en: 'You left the Descent at depth {n}.',
+    AppLanguage.fr: 'Vous avez quitté la Descente à la profondeur {n}.',
+  },
+  'descent_again_other': {
+    AppLanguage.en: 'Go down again, other hero',
+    AppLanguage.fr: 'Redescendre, autre héros',
+  },
+  'descent_leave': {
+    AppLanguage.en: 'Leave the Descent',
+    AppLanguage.fr: 'Quitter la Descente',
+  },
+  'descent_leave_confirm': {
+    AppLanguage.en: 'Leave the Descent? It ends and earns its marks.',
+    AppLanguage.fr:
+        'Quitter la Descente\u00a0? Elle s’arrête et rapporte ses marques.',
+  },
+  'descent_no_retreat': {
+    AppLanguage.en: 'No retreat in the Descent.',
+    AppLanguage.fr: 'Pas de retraite dans la Descente.',
+  },
+  'descent_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed again: the fight starts over, with the same dice. One more close, and the descent is lost.',
+    AppLanguage.fr:
+        'L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et la descente est perdue.',
+  },
+  'descent_fight_closed_third': {
+    AppLanguage.en:
+        'The app was closed mid-fight a third time: the fight is lost, and the descent ends.',
+    AppLanguage.fr:
+        'L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et la descente s’achève.',
+  },
+  'tower_merchant_title_descent': {
+    AppLanguage.en: 'The Root-Chandler',
+    AppLanguage.fr: 'Le Marchand de lumière',
+  },
+  'tower_merchant_body_descent': {
+    AppLanguage.en:
+        'Salves, potions, the odd boon: by candlelight, for coins. Nothing here leaves the Descent.',
+    AppLanguage.fr:
+        'Onguents, potions, parfois une faveur\u00a0: à la chandelle, contre des pièces. Rien ne quitte la Descente.',
+  },
+  'tower_merchant_leave_descent': {
+    AppLanguage.en: 'Back to the way down',
+    AppLanguage.fr: 'Retour au chemin',
+  },
+  'tower_market_smith_later_descent': {
+    AppLanguage.en: 'Closed until depth {n}',
+    AppLanguage.fr: 'Fermé jusqu’à la profondeur {n}',
+  },
+  'tower_bargain_broker_body_descent': {
+    AppLanguage.en:
+        'A Crow factor with a ladle and a long ledger. He prices blood by the cup and swears it is the only honest coin on the way down.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un facteur des Corneilles de Sel, une louche à la main, un long registre sous le bras. Il compte le sang à la coupe et jure que c’est la seule monnaie honnête du chemin vers le bas.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_broker_cost_text_descent': {
+    AppLanguage.en: '{n} less maximum health, for the descent',
+    AppLanguage.fr: '{n} de santé maximale en moins, pour la descente',
+  },
+  'tower_bargain_croupier_gain_text_descent': {
+    AppLanguage.en: '+1 {stat}, for the descent',
+    AppLanguage.fr: '+1 {stat}, pour la descente',
+  },
+  'tower_bargain_courtier_body_descent': {
+    AppLanguage.en:
+        'A courtier of the Mire waits on the landing, perfectly polite. He will lend you strength now, and write down, in a very fine hand, what the way down will want back.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un courtisan des Cours du Marais attend sur le palier, d’une politesse parfaite. Il vous prête de la force dès maintenant et note, d’une écriture très fine, ce que le chemin voudra en retour.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_courtier_gain_text_descent': {
+    AppLanguage.en: '{n} more maximum health, for the descent',
+    AppLanguage.fr: '{n} de santé maximale en plus, pour la descente',
+  },
+  'tower_bargain_body_descent': {
+    AppLanguage.en:
+        'He enters some of your health in his ledger, and a point where you strike, until the descent ends.',
+    AppLanguage.fr:
+        'Il inscrit dans son registre un peu de votre santé, et un point là où vous frappez, jusqu’à la fin de la descente.',
+  },
+  'tower_bargain_gain_text_descent': {
+    AppLanguage.en: '+1 {stat}, for the descent',
+    AppLanguage.fr: '+1 {stat}, pour la descente',
+  },
+  'tower_bargain_cost_text_descent': {
+    AppLanguage.en: '{n} less maximum health, for the descent',
+    AppLanguage.fr: '{n} de santé maximale en moins, pour la descente',
   },
   'descent_stop_continue': {
     AppLanguage.en: 'Go on down',

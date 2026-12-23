@@ -4,6 +4,8 @@
 // one (the ones not bought yet lie locked), then Climb.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
+
 import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
@@ -130,7 +132,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     _heat = 0;
     if (progress != null && progress.heatOpen > 0) {
       final heat = await Navigator.of(context).push<int>(MaterialPageRoute(
-          builder: (_) => TowerHeatStepScreen(progress: progress)));
+          builder: (_) =>
+              TowerHeatStepScreen(progress: progress, descent: _descent)));
       if (heat == null || !mounted) {
         if (mounted) _entry.value = 0;
         return;
@@ -152,6 +155,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: RaceProfessionScreen(
           locks: locks,
           onChosen: _begin,
+          descent: _descent,
         ),
       ),
     ));
@@ -230,7 +234,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
             content: Text(tr(
                 ref,
                 state.run != null && towerFightLastRestart(state.run!)
-                    ? 'tower_fight_resumed_last'
+                    ? towerKeyFor('tower_fight_resumed_last',
+                        descent: state.run!.isDescent)
                     : 'tower_fight_resumed'))));
       });
     }

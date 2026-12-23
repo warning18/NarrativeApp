@@ -18,16 +18,14 @@ import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 
 /// Whether the lines that promise a Hex's effect show (the inscription's
-/// and the fig's effect, their hexed outcomes). A Hex does nothing in a
+/// failed reading, the fig's hex). A Hex does nothing in a
 /// descent until #1757 is fixed: until then those lines are left out, and
 /// only this switch turns them on.
 const bool descentHexWordsOn = false;
 
 /// The lines that speak of a Hex (left out while [descentHexWordsOn] is off).
 const Set<String> _hexKeys = {
-  'descent_inscription_effect_0',
   'descent_inscription_outcome_fail_0',
-  'descent_fig_fruit_effect_0',
   'descent_fig_fruit_outcome_hexed_0',
 };
 

@@ -3,6 +3,7 @@
 // and the way to fight it; once it is won, its cards (take one, or none).
 // A run is moved only through lib/data/tower/ and the controller; the fight
 // itself is played by the launcher (tower_providers.dart).
+import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
 import 'dart:async';
 import 'dart:math';
@@ -614,9 +615,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   Future<void> _leave(TowerRun run) async {
     final yes = await showInkConfirm(
       context,
-      body: tr(ref, 'tower_leave_confirm'),
+      body: tr(ref, towerKeyFor('tower_leave_confirm', descent: run.isDescent)),
       cancel: MaterialLocalizations.of(context).cancelButtonLabel,
-      confirm: tr(ref, 'tower_leave'),
+      confirm: tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
       confirmKey: const Key('tower_leave_yes'),
     );
     if (!yes || !mounted) return;
@@ -887,7 +888,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             actions: [
               IconButton(
                 key: const Key('tower_leave'),
-                tooltip: tr(ref, 'tower_leave'),
+                tooltip:
+                    tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
                 icon: const PixelGlyph(PixelGlyphs.towerLeave,
                     size: IconSize.s24),
                 onPressed: _busy ? null : () => _leave(run),

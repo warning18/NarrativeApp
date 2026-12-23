@@ -201,6 +201,7 @@ import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
 import '../data/tower/tower_fast_rounds.dart';
+import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
@@ -1348,7 +1349,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
           message: tr(
               ref,
               widget.modifiers.tower
-                  ? 'tower_no_retreat'
+                  ? towerKeyFor('tower_no_retreat',
+                      descent: ref.read(towerProvider).value?.run?.isDescent ??
+                          false)
                   : 'fight_not_over_notice'),
         );
       },
