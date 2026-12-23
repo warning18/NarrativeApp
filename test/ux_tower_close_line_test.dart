@@ -14,7 +14,8 @@ import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-TowerRun _dead({TowerKiller? killer}) => TowerRun(
+TowerRun _dead({TowerKiller? killer, bool descent = false}) => TowerRun(
+    mode: descent ? TowerMode.descent : TowerMode.tower,
     seed: 1,
     raceId: 'human',
     professionId: 'warrior',
@@ -70,6 +71,21 @@ void main() {
             home: TowerEndScreen(
                 run: _dead(killer: _k([6], [44])),
                 progress: const TowerProgress(bestFloor: 14)))));
+    await settleRounds(tester, rounds: 10, realMs: 30);
+    expect(find.byKey(const Key('tower_end_close')), findsOneWidget);
+    expect(find.textContaining('had 6 health left'), findsOneWidget);
+  });
+
+  testWidgets('a Green Descent\'s end says it too', (tester) async {
+    mockTts();
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(360, 780));
+    final run = _dead(killer: _k([6], [44]), descent: true);
+    expect(run.isDescent, isTrue);
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: TowerEndScreen(
+                run: run, progress: const TowerProgress(bestFloor: 14)))));
     await settleRounds(tester, rounds: 10, realMs: 30);
     expect(find.byKey(const Key('tower_end_close')), findsOneWidget);
     expect(find.textContaining('had 6 health left'), findsOneWidget);
