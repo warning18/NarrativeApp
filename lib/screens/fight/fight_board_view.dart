@@ -813,9 +813,12 @@ extension _FightBoardView on _FightScreenState {
     final colorScheme = Theme.of(context).colorScheme;
     final canLock = _awaitingDecision && !_rolling && _rollCount < _rollCap;
     final disable = MediaQuery.of(context).disableAnimations;
+    // A lone die (the Tower's usual fight) stays on its board when kept,
+    // under its gold ring; a party of several sends the kept ones to the strip.
+    final loneKept = TowerPanelStyle.of(context) && acting.length == 1;
     final onBoard = [
       for (final a in acting)
-        if (!_lockedActorIds.contains(a.id)) a,
+        if (loneKept || !_lockedActorIds.contains(a.id)) a,
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'

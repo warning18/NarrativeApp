@@ -45,7 +45,13 @@ extension _TowerPanels on _FightScreenState {
     final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     final foeH = (figures
             ? (foeLone
-                ? (roomy ? 128.0 : 110.0)
+                // A lone foe on a tall phone: the spare board height goes
+                // back to the scene (the zones round).
+                ? (tall
+                    ? 172.0
+                    : roomy
+                        ? 150.0
+                        : 110.0)
                 : (tall
                     ? (_enemies.length >= 3 ? 166.0 : 184.0)
                     // Two foes' plates grow with the text size.
@@ -71,7 +77,13 @@ extension _TowerPanels on _FightScreenState {
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
     final partyH = (figures
-            ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
+            ? (partyLone
+                ? (tall
+                    ? 166.0
+                    : roomy
+                        ? 150.0
+                        : 108.0)
+                : (tall ? 192.0 : 132.0))
             // Slim: the hero's card whole, its armour row too (2.10.432).
             // (and a hand more under 700 px, where the armour box and the
             // flame must not meet the frame)
@@ -706,6 +718,8 @@ extension _TowerPanels on _FightScreenState {
       });
     }
     if (!towerShows(ref, 'kept')) return const SizedBox.shrink();
+    // One die: it stays on the board under its gold ring; no strip.
+    if (acting.length == 1) return const SizedBox.shrink();
     // ZONES (picture): no strip while nothing is kept and no face tip speaks.
     if (!any && !(_faceTipBox() != null && _faceTip != null)) {
       return const SizedBox.shrink();
