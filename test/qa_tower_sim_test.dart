@@ -130,7 +130,11 @@ const _floor20Pouches = (min: 0.14, max: 0.24);
 // v2.10.256, the armour meter live: with the floor events off, floor 20 on
 // the guard seeds 0.116, over the band's edge. Re-centred, as wide as before
 // (it was 0.05 to 0.11).
-const _floor20 = (min: 0.09, max: 0.15);
+// v2.10.440, the preselected face rates a plain face (the bot sets new skills
+// on a plain Guard or Strike instead of overwriting one it holds): with the
+// floor events off, floor 20 on the guard seeds 0.152, over the band's edge.
+// Re-centred, as wide as before (it was 0.09 to 0.15).
+const _floor20 = (min: 0.12, max: 0.18);
 // v2.10.250 (rules 17, the loot every 3 floors, the user's "fewer,
 // richer"): the top with none 0.014 on the guard seeds (1.72% on 1,000 seeds
 // a calling, under the 2% cap); floor 20 0.190 and the top with all 0.202
@@ -186,7 +190,11 @@ const _topNone = (min: 0.0, max: 0.02);
 // +8 % damage from floor 11, +8 % health from floor 21; Smite the Wicked 4
 // mana ×1.25): every unlock's top on the guard seeds 0.106, under the band's
 // edge. Re-centred, as wide as before (it was 0.18 to 0.28).
-const _topAllPouches = (min: 0.06, max: 0.16);
+// v2.10.440, the preselected face rates a plain face: every unlock's top on
+// the guard seeds 0.182, over the band's edge (the sweep: +3.2 points at
+// Heat 0, docs/proposals/tower-complexity-by-floor.md section 4).
+// Re-centred, as wide as before (it was 0.06 to 0.16).
+const _topAllPouches = (min: 0.13, max: 0.23);
 // v2.10.238, every calling open for good (the cleric's and the ranger's
 // foes and health an unlock retuned for the 2% cap): with the floor events
 // off, every unlock's top on the guard seeds 0.054, under the band's edge.
