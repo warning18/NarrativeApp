@@ -551,9 +551,19 @@ extension _TowerPanels on _FightScreenState {
     }
 
     return Column(children: [
-      SizedBox(height: foeH, child: panel(foeH, true, foeCards)),
+      // A lone foe fills its panel, and a lone hero stands tall in its own.
+      SizedBox(
+          height: foeH,
+          child: panel(foeH, true, foeCards,
+              figScale:
+                  foeLone && figures ? max(1.0, foeH * 1.0 / figureH) : 1.0)),
       const SizedBox(height: _panelGap),
-      SizedBox(height: partyH, child: panel(partyH, false, partyCards)),
+      SizedBox(
+          height: partyH,
+          child: panel(partyH, false, partyCards,
+              figScale: partyLone && figures
+                  ? max(1.0, partyH * 0.8 / figureH)
+                  : 1.0)),
     ]);
   }
 
