@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.422+1504]
+
+- The Inker's practice step no longer tells the Inker to reroll for Edge: it says to keep the striking faces, because the Edge fills as you strike (rerolling for it cost the Inker about seven points of wins in the Tower's sweeps). Text only; the step still waits for a full Edge.
+
 ## [2.10.420+1502]
 
 - **The Tower names a die face in the player's language** (#1730). In the French game the smith, the place-a-skill ring and its "you lose…" line, the Dice tab and the face tips said "Slash 1", "Guard 1", "Attack 1" in English; they now read "Attaque 1", "Garde 1" as the fight does, and a Skill face reads "Compétence". A Skill face, or one worth nothing, has no number any more ("Skill 0" read oddly, in English too). In English a face keeps its own name where it had one ("Slash 1"). Text only; no rule, number or id changes.
