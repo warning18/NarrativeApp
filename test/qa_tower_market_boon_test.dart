@@ -36,5 +36,5 @@ void main() {
       await rig.settle(30);
     }
     expect(cards, findsOneWidget, reason: 'the three cards were never shown');
-  }, skip: true); // waits for #1741
+  });
 }
