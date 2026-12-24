@@ -131,10 +131,9 @@ List<Still> _stills() => [
       Still('0-three', (s) async {
         await s.roll();
         await s.shot('rolled');
-        // By its name: the middle of a plate is its next blow, which speaks.
         await s.page.press(find.descendant(
             of: keyed((k) => k == 'enemy_slot_enemy_2'),
-            matching: keyed((k) => k == 'fight_plate_name')));
+            matching: keyed((k) => k == 'fight_plate_next_tap')));
         await s.tick(8);
         await s.shot('aimed');
         await s.confirm();
