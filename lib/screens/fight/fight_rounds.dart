@@ -317,7 +317,9 @@ extension _FightRounds on _FightScreenState {
   /// separate sequential turn. The first roll of a round just shows its
   /// results and waits for a keep/reroll decision (see [_confirmRoll]); the
   /// 3rd roll is forced — there's no more choice left, so it locks in and
-  /// resolves automatically after a beat.
+  /// resolves automatically after a beat. In the Tower and the Descent it
+  /// waits for Confirm too, as its line says: a nudge, an aim, a spell or a
+  /// potion may still come first (the December players).
   Future<void> _rollDice(
     Map<String, dynamic> diceDb,
     Map<String, dynamic> skills,
@@ -457,7 +459,7 @@ extension _FightRounds on _FightScreenState {
     }
     _update(() {
       _landing = false;
-      _awaitingDecision = !forced;
+      _awaitingDecision = !forced || widget.modifiers.tower;
       _autoAssignTargets();
     });
     // A Hex laid last round takes the best die of this first roll.
@@ -473,7 +475,7 @@ extension _FightRounds on _FightScreenState {
       }
     }
 
-    if (forced) {
+    if (forced && !widget.modifiers.tower) {
       // No choice left — give the player a beat to see the 3rd faces land
       // before they resolve on their own.
       await Future.delayed(PaceNow.actionTime(diceTimeFor(

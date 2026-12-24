@@ -341,7 +341,11 @@ String _gearChoiceKey(TowerRun run, int floor) =>
       true => '=k',
       false => '=d',
       null => '',
-    }}${run.pendingGear?.floor == floor ? '=?' : ''}';
+    }}${switch (run.twinGearKept[floor]) {
+      true => '=tk',
+      false => '=td',
+      null => '',
+    }}${run.pendingGear?.floor == floor ? run.pendingGear!.twin ? '=t?' : '=?' : ''}';
 
 void _wear(SimCharacter hero, String itemId, TowerData data) {
   final item = data.items[itemId] as Map<String, dynamic>?;
@@ -495,7 +499,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       // table bought).
       // The gear choice (tower_gear_choice.dart): a piece waiting is not
       // worn yet; one equipped is worn, one discarded never is.
-      final waits = run.pendingGear?.floor == floor;
+      final asked = run.pendingGear?.floor == floor ? run.pendingGear : null;
+      final waits = asked != null && !asked.twin;
       if (run.loot[floor] case final card?) {
         final kept = run.gearKept[floor];
         if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
@@ -523,10 +528,19 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       }
       // Rules 4: a gamble's Twin card (with its nudge); Hex's mark gives
       // nothing.
+      var twin = run.twinGearKept[floor];
       for (final card in run.gambles[floor] ?? const <TowerReward>[]) {
         // A Twin's second gear waits behind the loot card's choice, so the
         // choice compares with what was worn before the floor's loot.
-        if (waits && card.kind == TowerRewardKind.gear) continue;
+        // Then it is asked for itself (#1822).
+        if (card.kind == TowerRewardKind.gear) {
+          if (asked != null) continue;
+          if (twin != null) {
+            _towerWearChosen(hero, card.id, data, twin);
+            twin = null;
+            continue;
+          }
+        }
         towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, card, data, rules: run.rules);
       }
