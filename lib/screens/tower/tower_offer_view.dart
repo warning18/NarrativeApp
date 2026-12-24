@@ -920,6 +920,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               }),
           ],
           keys: [for (final i in gifts) Key('tower_card_$i')],
+          names: [
+            for (final i in gifts)
+              towerCardText(ref, offer[i], tier: _tierOf(offer[i])).name,
+          ],
           lit: _has ? gifts.indexOf(_held) : -1,
           // The middle card is in front, none chosen.
           front: gifts.length ~/ 2,
@@ -1147,9 +1151,20 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       towerStyledCardFor(ref, widget.run, widget.data, widget.run.offer[i],
           key: Key('tower_styled_$i'), nudge: _nudgeOf(widget.run.offer[i]));
 
+  /// A card's name as its words under the fan say it (a clan's stat card
+  /// names its stat).
+  String _cardName(int i) {
+    final reward = widget.run.offer[i];
+    return _towerStatCardWords(ref, widget.run, widget.data, reward)?.name ??
+        towerCardText(ref, reward, tier: _tierOf(reward)).name;
+  }
+
   /// The held card's words under the fan (a gift adds what it moves).
   List<Widget> _styledWords(BuildContext context) {
     final theme = Theme.of(context);
+    // A short phone drops the hint: the names under the fan are tappable
+    // and the three choices must show without scrolling (#1882).
+    if (!_has && MediaQuery.sizeOf(context).height < 700) return const [];
     if (!_has) {
       return [
         Text(tr(ref, 'tower_swipe_hint'),
@@ -1420,12 +1435,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           const SizedBox(height: 8),
           TowerShortcutWonLine(widget.event!),
         ],
-        const SizedBox(height: 12),
+        SizedBox(height: MediaQuery.sizeOf(context).height < 700 ? 4 : 12),
         ClanHandFan(
           cards: [
             for (var i = 0; i < offer.length; i++) _styledCard(i),
           ],
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
+          // The three names whole before any tap (#1882).
+          names: [for (var i = 0; i < offer.length; i++) _cardName(i)],
+          rest: MediaQuery.sizeOf(context).height < 700 ? 0.6 : 0.66,
           lit: _has ? _held : -1,
           // Rules 10: a rule or fuse card, dealt last, is drawn in front;
           // a merge dealt beside a rule (#1779) comes in front of it, and
@@ -1437,14 +1455,16 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           onSwipeUp: _choose,
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: EdgeInsets.only(
+              top: MediaQuery.sizeOf(context).height < 700 ? 2 : 6),
           // The words under the hand: the fall goes behind them too.
           child: InkSeasonBehind(minWidth: 0, child: words),
         ),
         // The radar (a Level Up) on the left, the buttons on its right:
         // Take, Reroll (and Banish), and Not now on the loot.
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: EdgeInsets.only(
+              top: MediaQuery.sizeOf(context).height < 700 ? 2 : 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             if (radar != null) Expanded(child: radar),
             if (radar == null) const Spacer(),
@@ -1481,15 +1501,21 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     // keeps its mark.
                     if (!levelUp && !widget.boon)
                       Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: EdgeInsets.only(
+                            top: MediaQuery.sizeOf(context).height < 700
+                                ? 0
+                                : 8),
                         child: TextButton(
                           key: const Key('tower_refuse'),
                           onPressed: _done ? null : () => _pick(null),
-                          // One line: the label shrinks to the column.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_not_now'), maxLines: 1),
-                          ),
+                          style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 4, vertical: 2)),
+                          // Its normal size, on two lines when it must (the
+                          // French « Pas maintenant (+2 pièces) »), never
+                          // shrunk to a whisper.
+                          child: Text(tr(ref, 'tower_not_now'),
+                              maxLines: 2, textAlign: TextAlign.center),
                         ),
                       ),
                   ]),
