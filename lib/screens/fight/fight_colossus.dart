@@ -604,10 +604,31 @@ extension _FightColossus on _FightScreenState {
                     // The gauge on its own line at the top of the strip, as on
                     // the Tower's page (on a short screen it stands on the
                     // ledge instead, just above).
+                    // On the same soft dark backing as on a short screen:
+                    // the gauge reads on the snow and the stone.
                     if (!tight)
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(height: 44, child: strip.top)),
+                          child: SizedBox(
+                              height: 44,
+                              child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: backed(ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 36),
+                                      child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: _carver
+                                              ? SizedBox(
+                                                  width: 200,
+                                                  child: _buildFuryRow(
+                                                      part: 'meter'))
+                                              : _oldCoreLine(ts) ??
+                                                  SizedBox(
+                                                      width: box.width - 36,
+                                                      height: 36,
+                                                      child: strip.top))))))),
                     const Spacer(),
                     SizedBox(
                         height: rowArea,
