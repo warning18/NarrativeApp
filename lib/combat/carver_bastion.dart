@@ -133,7 +133,10 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
   }
   if (kit.contains(BastionSkill.bastionSlam)) {
     for (var i = 0; i < out.length; i++) {
-      if (out[i]['linkedSkillID'] != 'heavy_attack' ||
+      // Heavy Blow's face, or the die's Empty Face where Heavy Blow was
+      // (the one-blank dice), while no skill is set on it.
+      final linked = out[i]['linkedSkillID'];
+      if ((linked != 'heavy_attack' && linked != 'tower_blank') ||
           assignments.containsKey('$i')) {
         continue;
       }
