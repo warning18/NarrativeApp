@@ -163,6 +163,16 @@ void main() {
         final r = tester.getRect(find.byWidget(e.widget).first);
         expect(r.left >= 0 && r.right <= 360 && r.bottom <= height, isTrue,
             reason: '${e.widget.key} at $r runs off the screen');
+        // Its words never drawn under 10 dp (QA: shrunk past reading).
+        final words = find.descendant(
+            of: find.byWidget(e.widget), matching: find.byType(Text));
+        final text = words.evaluate().first;
+        final drawn = tester.getRect(words.first).height;
+        final laid = (text.renderObject! as RenderBox).size.height;
+        final size = (text.widget as Text).style?.fontSize ?? 14;
+        expect(size * drawn / laid, greaterThanOrEqualTo(9.99),
+            reason: '${e.widget.key} words drawn at '
+                '${(size * drawn / laid).toStringAsFixed(1)} dp');
       }
       await tester.pumpWidget(const SizedBox());
     });

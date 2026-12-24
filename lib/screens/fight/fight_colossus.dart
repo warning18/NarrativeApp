@@ -143,7 +143,14 @@ extension _FightColossus on _FightScreenState {
     const wordH = 24.0;
     const rowH = 70.0;
     final dieBox = tight ? 80.0 : 84.0;
-    final buttonsH = strip.buttons == null ? 0.0 : (tight ? 42.0 : 50.0);
+    // The Carver's arts stand at their own size: one row (50), or two where
+    // four chips would not fit a narrow phone (66); other callings' buttons
+    // keep their strip.
+    final buttonsH = strip.buttons == null
+        ? 0.0
+        : _carver
+            ? (_colossusArtRows ? 66.0 : 50.0)
+            : (tight ? 42.0 : 50.0);
     final gaugeH = tight ? 0.0 : 46.0;
     final rowArea = tight ? rowH : max(rowH, dieBox + 4);
     final zoneH = max(dieZone, gaugeH + 4 + rowArea + wordH + buttonsH + 2);
@@ -664,7 +671,13 @@ extension _FightColossus on _FightScreenState {
                                 child:
                                     _wordLine(acting, preview, heroBlow, ts) ??
                                         const SizedBox.shrink()))),
-                    if (strip.buttons case final b?)
+                    if (strip.buttons != null && _carver)
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                          child: SizedBox(
+                              height: buttonsH - 2,
+                              child: _buildFuryRow(part: 'arts')))
+                    else if (strip.buttons case final b?)
                       Padding(
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
                           child: SizedBox(
