@@ -133,6 +133,7 @@ class TowerRun {
     this.startGear,
     this.pendingGear,
     this.gearKept = const {},
+    this.twinGearKept = const {},
     this.pouches = false,
     this.lootPouches = false,
     this.pouch,
@@ -181,6 +182,7 @@ class TowerRun {
     this.clanRanks = const {},
     this.slain = const {},
     this.antagonised = const {},
+    this.parleyClans = const {},
     this.pastKills = const {},
     this.pastAntagonised = const {},
     this.bargainDeals = const {},
@@ -385,6 +387,13 @@ class TowerRun {
             in ((json['gearKept'] as Map?) ?? const {}).entries)
           if (_floorKey(key) case final f?) f: value == true,
       },
+      // A Twin's second piece (#1822): absent in a run saved before, worn by
+      // the automatic rule.
+      twinGearKept: {
+        for (final MapEntry(:key, :value)
+            in ((json['twinGearKept'] as Map?) ?? const {}).entries)
+          if (_floorKey(key) case final f?) f: value == true,
+      },
       // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
       // before, none.
       pouches: json['pouches'] == true,
@@ -489,6 +498,11 @@ class TowerRun {
       pastKills: {
         for (final MapEntry(:key, :value)
             in ((json['pastKills'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
+      parleyClans: {
+        for (final MapEntry(:key, :value)
+            in ((json['parleyClans'] as Map?) ?? const {}).entries)
           if (value is num) key.toString(): value.toInt(),
       },
       pastAntagonised: {
@@ -808,6 +822,10 @@ class TowerRun {
   /// saved before).
   final Map<int, bool> gearKept;
 
+  /// The same for a Twin gamble's second piece (TowerRun.gambles), asked for
+  /// after the first (#1822).
+  final Map<int, bool> twinGearKept;
+
   /// Rules 7 (tower_pouch.dart): the climb deals its tables as pouches
   /// (towerPouchOn when it began, kept for the climb). False on a run saved
   /// before and on rules 1 to 6.
@@ -1030,6 +1048,10 @@ class TowerRun {
   final Map<String, int> pastKills;
   final Set<String> pastAntagonised;
 
+  /// The guardians talked past this climb, by their clan (towerFavourOf's,
+  /// #1817): empty on a run saved before.
+  final Map<String, int> parleyClans;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -1189,6 +1211,7 @@ class TowerRun {
     TowerPendingGear? pendingGear,
     bool clearPendingGear = false,
     Map<int, bool>? gearKept,
+    Map<int, bool>? twinGearKept,
     String? pouch,
     bool clearPouch = false,
     List<TowerGambleOutcome>? gambleOutcomes,
@@ -1238,6 +1261,7 @@ class TowerRun {
     Set<String>? antagonised,
     Map<String, int>? pastKills,
     Set<String>? pastAntagonised,
+    Map<String, int>? parleyClans,
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
@@ -1303,6 +1327,7 @@ class TowerRun {
         startGear: startGear,
         pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
         gearKept: gearKept ?? this.gearKept,
+        twinGearKept: twinGearKept ?? this.twinGearKept,
         pouches: pouches,
         lootPouches: lootPouches,
         pouch: clearPouch ? null : pouch ?? this.pouch,
@@ -1353,6 +1378,7 @@ class TowerRun {
         antagonised: antagonised ?? this.antagonised,
         pastKills: pastKills ?? this.pastKills,
         pastAntagonised: pastAntagonised ?? this.pastAntagonised,
+        parleyClans: parleyClans ?? this.parleyClans,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
@@ -1468,6 +1494,11 @@ class TowerRun {
             for (final MapEntry(:key, :value) in gearKept.entries)
               '$key': value,
           },
+        if (twinGearKept.isNotEmpty)
+          'twinGearKept': {
+            for (final MapEntry(:key, :value) in twinGearKept.entries)
+              '$key': value,
+          },
         if (pouches) 'pouches': true,
         if (lootPouches) 'lootPouches': true,
         if (pouch != null) 'pouch': pouch,
@@ -1530,6 +1561,7 @@ class TowerRun {
           'pastKills': {
             for (final k in pastKills.keys.toList()..sort()) k: pastKills[k],
           },
+        if (parleyClans.isNotEmpty) 'parleyClans': parleyClans,
         if (pastAntagonised.isNotEmpty)
           'pastAntagonised': (pastAntagonised.toList()..sort()),
         if (bargainDeals.isNotEmpty)
@@ -1580,9 +1612,11 @@ List<int> _skippedFloorsFrom(Object? json) => json is List
     : const [];
 
 /// The piece of gear a loot card gave, waiting for the player's choice
-/// (TowerRun.pendingGear): the floor it was taken on and its item id.
+/// (TowerRun.pendingGear): the floor it was taken on and its item id, and
+/// whether it is a Twin gamble's second piece ([twin], #1822).
 class TowerPendingGear {
-  const TowerPendingGear({required this.floor, required this.itemId});
+  const TowerPendingGear(
+      {required this.floor, required this.itemId, this.twin = false});
 
   /// A saved one; null when [json] holds none.
   static TowerPendingGear? fromJson(Object? json) {
@@ -1590,22 +1624,26 @@ class TowerPendingGear {
     final floor = (json['floor'] as num?)?.toInt();
     final item = json['item']?.toString();
     if (floor == null || item == null || item.isEmpty) return null;
-    return TowerPendingGear(floor: floor, itemId: item);
+    return TowerPendingGear(
+        floor: floor, itemId: item, twin: json['twin'] == true);
   }
 
   final int floor;
   final String itemId;
+  final bool twin;
 
-  Map<String, dynamic> toJson() => {'floor': floor, 'item': itemId};
+  Map<String, dynamic> toJson() =>
+      {'floor': floor, 'item': itemId, if (twin) 'twin': true};
 
   @override
   bool operator ==(Object other) =>
       other is TowerPendingGear &&
       other.floor == floor &&
-      other.itemId == itemId;
+      other.itemId == itemId &&
+      other.twin == twin;
 
   @override
-  int get hashCode => Object.hash(floor, itemId);
+  int get hashCode => Object.hash(floor, itemId, twin);
 }
 
 /// The marks of a run that cleared [floorsCleared] floors and refused
@@ -1870,7 +1908,9 @@ TowerRun towerAfterFight(
   }
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
-  // A floor skipped and fought after a fall was played: it leaves the list.
+  // A floor skipped and fought after a fall was played: it leaves the list,
+  // its win paid (#1838).
+  final revisit = towerIsRevisit(run);
   if (run.skippedFloors.contains(run.floor)) {
     run =
         run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
@@ -1898,7 +1938,7 @@ TowerRun towerAfterFight(
     lastEvent: rival,
     clearLastEvent: rival == null,
   );
-  if (towerIsRevisit(run)) {
+  if (revisit) {
     final hero = towerHeroOf(leveled, data);
     // Nothing to choose (the Player's playtest of 4 December: an empty
     // "Choose one reward" screen): the climb goes on to the next floor at

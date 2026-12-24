@@ -10367,6 +10367,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Failed to load achievements',
     AppLanguage.fr: 'Échec du chargement des hauts faits',
   },
+  'potion_full_health': {
+    AppLanguage.en: 'You are at full health: the potion stays in the bag.',
+    AppLanguage.fr:
+        'Votre santé est au plus haut\u00a0: la potion reste dans le sac.',
+  },
   'drink_potion_prefix': {
     AppLanguage.en: 'You drink a potion and recover',
     AppLanguage.fr: 'Vous buvez une potion et récupérez',
