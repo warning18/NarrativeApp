@@ -164,3 +164,19 @@ examples, not measured.
 
 The bonfire frame is a floor-1 still retitled "Floor 6": its route marker
 still stands on floor 1.
+
+## Pop-ups in pixel art (asked 24 December)
+
+- `popups.md`: everything that opens over a page, with its frame (code or
+  pixel), where it is built, how it closes and how often it is seen.
+- `mockup-popup-frames-1.png`: the event and the gear pop-up in six columns:
+  today, Art's A, B and C (`art/pixellab-popups/` on `claude/art`), and D, the
+  game's own dialog frame in wood and in iron, with Art's buttons.
+- `mockup-popup-frames-2.png`: a skill's info as a bottom sheet, a notice,
+  the gear pop-up in French at 360x640 and the notice at 360x640, in the same
+  six columns.
+
+Mock-ups over stills, nothing built. On the first sheet the old content is
+laid back from the real still; on the second the sheet and the notice are
+drawn by hand, since the game has neither in pixel art, and the skill's text
+is typed again (the still drew it as blocks).
