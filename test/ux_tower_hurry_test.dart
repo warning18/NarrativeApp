@@ -37,18 +37,15 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
     // Every 0.4 s: the last tap is always inside the 0.45 s guard when Roll
     // lights, so the press after it tests the carry-over.
     if (tapKey != null && ms - lastTap >= 400) {
-      // The board's layer, whichever is up; or the greyed row.
-      final keys = tapKey == 'board'
-          ? ['tower_tap_skip', 'foe_turn_skip', 'foe_dice_tray']
-          : [tapKey, 'foe_dice_tray'];
-      for (final k in keys) {
-        final f = find.byKey(Key(k));
-        if (f.evaluate().isNotEmpty && fight.reachable(f.first) ||
-            (f.evaluate().isNotEmpty && k == 'fight_grey_row')) {
-          await tester.tap(f.first, warnIfMissed: false);
-          lastTap = ms;
-          break;
-        }
+      // The board's layer, whichever is up; or the greyed row (the throw has
+      // its own layer over it).
+      if (tapKey == 'fight_grey_row') {
+        final row = fight.page.greyedRoll,
+            tray = find.byKey(const Key('foe_dice_tray'));
+        final on = row.evaluate().isNotEmpty ? row : tray;
+        if (await fight.page.press(on)) lastTap = ms;
+      } else if (await fight.page.hurry()) {
+        lastTap = ms;
       }
     }
     await tester.pump(const Duration(milliseconds: 50));

@@ -57,13 +57,13 @@ void main() {
           'professionId': 'warrior',
           'ownedDiceIds': ['starter_die'],
           'equippedDiceId': 'starter_die',
-          'maxHealth': 9000,
-          'currentHealth': 9000,
+          'maxHealth': 900,
+          'currentHealth': 900,
         })));
     final enemy = {
       ...jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
           'slum_thug'] as Map<String, dynamic>,
-      'maxHealth': 90000,
+      'maxHealth': 900,
     };
     final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
     navigator.push(MaterialPageRoute<bool>(

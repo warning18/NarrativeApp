@@ -115,6 +115,10 @@ abstract class FightPageDriver {
   bool get canReroll;
   bool get canConfirm;
 
+  /// Where Roll stands, greyed, while the blows play: a tap there hurries
+  /// them too.
+  Finder get greyedRoll;
+
   /// Each does it as a player would and says whether it was there to do.
   Future<bool> roll();
   Future<bool> reroll();
@@ -302,6 +306,9 @@ class TodayFightPage extends FightPageDriver {
   bool get canConfirm => _button('confirm_roll_button') != null;
 
   @override
+  Finder get greyedRoll => keyed((k) => k == 'fight_grey_row');
+
+  @override
   Future<bool> roll() => press(_button('roll_dice_button'));
   @override
   Future<bool> reroll() => press(_button('reroll_button'));
@@ -355,6 +362,9 @@ class SwipeFightPage extends FightPageDriver {
   /// there exactly while the swipe is taken.
   @override
   bool get canConfirm => _swipeTaken;
+
+  @override
+  Finder get greyedRoll => keyed((k) => k == 'colossus_dice_zone');
 
   @override
   Future<bool> roll() => press(_live('colossus_roll'));

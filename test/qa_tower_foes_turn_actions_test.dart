@@ -289,7 +289,7 @@ Future<void> _guard(
   required int minActing,
   bool between = false,
   required List<String> controls,
-  bool sheetFirst = false,
+  bool Function()? sheetFirst,
   String? untouchedAs,
   required Future<FoesPlay> Function(FoesFight fight, bool poking) scene,
 }) async {
@@ -389,7 +389,7 @@ Future<void> _guard(
         '$at): ${_courseText(had)}; untouched: ${_courseText(wanted)}. '
         '$by');
   }
-  if (sheetFirst) {
+  if (sheetFirst?.call() ?? false) {
     // The sheet was opened before the foes' turn: its answer is what counts.
     expect(bar.sheetSteps, greaterThan(0),
         reason: '$name: the target sheet was not up during the foes\' turn: '
@@ -517,6 +517,9 @@ void runCases({required bool real}) {
   testWidgets(
       '4. a target asked before the foes\' turn and picked during it: the '
       'spell is not cast', (tester) async {
+    // A page where a tap while the hand plays only hurries it: the spells are
+    // under its layer, no sheet opens, and nothing may be cast all the same.
+    var refused = false;
     await _guard(
       tester,
       name: 'Plain floor, the Bolt\'s target sheet opened as the hand is '
@@ -525,7 +528,7 @@ void runCases({required bool real}) {
       minBanner: 20,
       minActing: 20,
       between: true,
-      sheetFirst: true,
+      sheetFirst: () => !refused,
       // Untouched, this is case 2's play.
       untouchedAs: 'after Confirm',
       controls: const [_bolt],
@@ -550,7 +553,10 @@ void runCases({required bool real}) {
           for (var i = 0; i < 12 && sheet.evaluate().isEmpty; i++) {
             await fight.step();
           }
-          expect(sheet.evaluate().isNotEmpty && !fight.look().foesTurn, isTrue,
+          refused = fight.page is SwipeFightPage && sheet.evaluate().isEmpty;
+          expect(
+              refused || sheet.evaluate().isNotEmpty && !fight.look().foesTurn,
+              isTrue,
               reason: 'the Bolt\'s target sheet did not open while the hand '
                   'was played, before the foes\' turn. If spells are now '
                   'refused there too, this case has nothing left to check: '
