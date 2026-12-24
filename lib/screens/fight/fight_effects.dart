@@ -121,7 +121,7 @@ extension _FightEffects on _FightScreenState {
 
   /// A status the hit just published set or triggered, in the fight's order
   /// (hit, then its status, then its trigger): Burning!, Frozen!, Shatter!,
-  /// Shocked!, Chain!. The stacks that only count up (Chill, Charge) say
+  /// Shocked!, Chain!, Resists! (a freeze a boss shrugs off). The stacks that only count up (Chill, Charge) say
   /// nothing: their chip on the plate does.
   void _onWordStatus(FightStatusEvent e) {
     final kind = switch (e.kind) {
@@ -130,6 +130,8 @@ extension _FightEffects on _FightScreenState {
       FightStatusKind.shattered => EffectWordKind.shatter,
       FightStatusKind.shocked => EffectWordKind.shocked,
       FightStatusKind.chained => EffectWordKind.chain,
+      // A boss at full Frost holds: it says so (#1842).
+      FightStatusKind.freezeResisted => EffectWordKind.resists,
       _ => null,
     };
     if (kind == null) return;
