@@ -68,12 +68,22 @@ Resonance resonanceOf(
 /// [faces] as they roll with Resonance lit: each face of value 1 to
 /// [resonanceMaxFace] is worth [resonanceBonus] more; the others as they
 /// are.
-List<Map<String, dynamic>> resonantFaces(List<Map<String, dynamic>> faces) => [
-      for (final f in faces)
-        if (_resonates(f))
-          {...f, 'value': (f['value'] as num).toInt() + resonanceBonus}
+///
+/// [raw], when given, is the die's own faces before the smith's work (the
+/// Tower's fight, the December review): a face resonates by its own number,
+/// so a recut 3 still counts one more, and a 1 cut to 0 keeps its point.
+List<Map<String, dynamic>> resonantFaces(List<Map<String, dynamic>> faces,
+        {List<Map<String, dynamic>>? raw}) =>
+    [
+      for (var i = 0; i < faces.length; i++)
+        if (_resonates(raw != null && i < raw.length ? raw[i] : faces[i]))
+          {
+            ...faces[i],
+            'value':
+                ((faces[i]['value'] as num?)?.toInt() ?? 0) + resonanceBonus
+          }
         else
-          f,
+          faces[i],
     ];
 
 bool _resonates(Map<String, dynamic> face) {

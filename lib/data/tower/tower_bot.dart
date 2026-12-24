@@ -137,7 +137,7 @@ SimFightOutcome towerBotFight({
   final ownFaces = hero.diceFaces;
   hero.diceFaces = resonatingFaces(
           ownFaces, data.dice[hero.diceId] as Map<String, dynamic>?,
-          politics: politics, clans: clanData)
+          politics: politics, clans: clanData, raw: data.facesOf(hero.diceId))
       .faces;
   // The die's signature skills, lent for the fight (fight_setup.dart): the
   // headless fight casts only the skills learned.
