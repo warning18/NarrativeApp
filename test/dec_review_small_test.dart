@@ -22,8 +22,10 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'dec_fight_harness.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final data = towerDataFromAssets();
 
   /// The map's edges down to [node], from the top.

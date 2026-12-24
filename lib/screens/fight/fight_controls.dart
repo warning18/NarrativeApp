@@ -971,6 +971,33 @@ extension _FightControls on _FightScreenState {
     ];
   }
 
+  /// How many chips the Fury row shows now (Blood Price and the arts), as
+  /// [_buildFuryRow] builds them.
+  int _furyChipCount() {
+    final api = _furyApi;
+    if (api == null) return 0;
+    return (_carverPriceOn && api.canPayPrice() ? 1 : 0) +
+        [
+          'brace',
+          'shoulderIn',
+          'ram',
+        ].where(api.isArtUnlocked).length;
+  }
+
+  /// Whether the giants' page draws the arts on two rows: four chips on a
+  /// phone narrower than 400 dp (QA's last giants' sheets).
+  bool get _colossusArtRows =>
+      _colossus != null &&
+      _carver &&
+      MediaQuery.sizeOf(context).width < 400 &&
+      _furyChipCount() >= 4;
+
+  /// [child], scaled down to its slot's width when [fit] (never up).
+  Widget _fitIf(bool fit, Widget child) => fit
+      ? FittedBox(
+          fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+      : child;
+
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
   /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
   /// [part]: on the simple page the meter line and the arts row are placed
@@ -1041,9 +1068,29 @@ extension _FightControls on _FightScreenState {
           // The split row (the Tower's page, the giants'): Blood Price is a
           // chip among the arts, never a second line under the meter (it
           // broke the 44 dp gauge line by 6 px).
-          return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [if (price != null) price, ...arts]));
+          // Every chip whole (QA's last giants' sheets: "Ram" ran off at
+          // 800 in English, four chips at 640 in French): the row draws a
+          // little smaller where it would not fit, never past the edge.
+          final row = [if (price != null) price, ...arts];
+          if (_colossus != null) {
+            // The giants' page: never under 10 dp of text (a chip's 11 drawn
+            // at 10/11 at least); what would need more goes to a second row.
+            return LayoutBuilder(
+                builder: (context, box) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(maxWidth: box.maxWidth * 11 / 10),
+                        child: Wrap(
+                            key: const Key('fury_arts_rows'),
+                            runSpacing: 2,
+                            children: row))));
+          }
+          return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(children: row));
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -1056,18 +1103,23 @@ extension _FightControls on _FightScreenState {
                 PayoffFlare(
                     trigger: _payoffFlare,
                     enabled: _effectsOn,
-                    child: FuryMeter(
-                      onDark: TowerPanelStyle.of(context),
-                      fury: fury,
-                      overflow: _carverOverflow,
-                      spend: spend,
-                      gain: _furyGainPreview ? furyMax - fury : 0,
-                      title: tr(ref, 'fury_label').toUpperCase(),
-                      heavyLabel: tr(ref, 'fury_heavy'),
-                      overLabel: tr(ref, 'fury_over'),
-                      line: line,
-                      lineHot: hot,
-                    )),
+                    // The meter alone in its slot (the Tower's and giants'
+                    // pages): a long word after the notches ("LOURD…") draws
+                    // it a little smaller rather than past the slot.
+                    child: _fitIf(
+                        part == 'meter',
+                        FuryMeter(
+                          onDark: TowerPanelStyle.of(context),
+                          fury: fury,
+                          overflow: _carverOverflow,
+                          spend: spend,
+                          gain: _furyGainPreview ? furyMax - fury : 0,
+                          title: tr(ref, 'fury_label').toUpperCase(),
+                          heavyLabel: tr(ref, 'fury_heavy'),
+                          overLabel: tr(ref, 'fury_over'),
+                          line: line,
+                          lineHot: hot,
+                        ))),
                 const SizedBox(width: 8),
                 if (price != null && part == null) price,
               ],
@@ -1103,7 +1155,10 @@ extension _FightControls on _FightScreenState {
   }) {
     return FuryChip(
       onDark: TowerPanelStyle.of(context),
-      tapPad: _colossus != null ? 9 : (_simple ? 7 : 0),
+      // Two rows of arts on the giants' page: a thin tap margin, so both
+      // rows stand whole in the strip (each chip as tall as on the page).
+      tapPad:
+          _colossus != null ? (_colossusArtRows ? 3 : 9) : (_simple ? 7 : 0),
       compact: (_simple || _colossus != null) &&
           MediaQuery.sizeOf(context).width < 400,
       key: Key('fury_chip_$keyName'),

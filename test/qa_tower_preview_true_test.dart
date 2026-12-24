@@ -20,11 +20,11 @@ import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/fight_bars.dart';
 
 class _Reached implements Exception {}
 
@@ -118,8 +118,8 @@ void main() {
       final confirm = trFor(AppLanguage.en, 'confirm_roll_button');
       final roll = trFor(AppLanguage.en, 'roll_dice_button');
       final own = towerHeroOf(run, data152).maxHealth;
-      List<InkHpBar> foes() => [
-            for (final b in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
+      List<FightBar> foes() => [
+            for (final b in fightBars(tester))
               if (b.max != own) b,
           ];
       var rounds = 0;

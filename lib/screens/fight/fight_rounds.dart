@@ -1104,7 +1104,20 @@ extension _FightRounds on _FightScreenState {
         _party.where((m) => !m.isKnockedOut).length > 1 ? guardianId : null;
     _checkChargeBreaks(newEntries, lang);
     _applyEnemyResponses(played, results, newEntries, lang);
-    _advanceBossPhases(newEntries, lang, skills);
+    // A phase the round's blows crossed is said once the last has landed, as
+    // the giant's bar takes the phase's heal (_holdHpSteps' last step): the
+    // name and its "+4" come together, after the blow's number.
+    _advanceBossPhases(newEntries, lang, skills,
+        afterMs: !_effectsOn || _quick || fxIndex == 0
+            ? 0
+            : _hpLag
+                ? _foeTime((fxIndex - 1) * playerActMs +
+                        playerActGlowMs +
+                        playerFlightMs +
+                        playerNumberMs +
+                        playerBarMs)
+                    .inMilliseconds
+                : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round());
 
     if (hitsLanded > 0) {
       final before = _momentum;

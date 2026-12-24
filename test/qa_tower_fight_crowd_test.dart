@@ -3,6 +3,7 @@
 // no figure and no plate lies over another, and all stand on the screen, as
 // the hand waits, as it is aimed and as the foes strike.
 //
+// QA_CROWD_ONLY=<text>: only the scenes whose name holds it.
 // QA_CROWD_ALL=1 plays every scene the bot meets (each floor's plate with each
 // number of foes) at 360x640, 360x800 and 412x860; QA_CROWD_SHOTS=<folder>
 // keeps the pictures.
@@ -127,6 +128,9 @@ void main() {
       if (_all) ...[const Size(360, 800), const Size(412, 860)],
     ]) {
       for (final MapEntry(key: name, value: saved) in scenes.entries) {
+        if (!name.contains(Platform.environment['QA_CROWD_ONLY'] ?? '')) {
+          continue;
+        }
         final title = '$name, ${size.width.round()}x${size.height.round()} FR';
         wrong.addAll([
           for (final w in await _crowded(tester, title, saved, size))
@@ -153,16 +157,20 @@ Future<Set<String>> _crowded(
   for (final k in ['tower_event_intro', 'tower_ambush_banner']) {
     if (rig.has(k)) await rig.tapKey(k);
   }
+  FightPageDriver page() => FightPageDriver.of(tester, AppLanguage.fr);
   final fight =
       keyed((k) => k.startsWith('tower_fight') && !k.contains('faces'));
-  if (fight.evaluate().isNotEmpty) {
-    await tester.ensureVisible(fight.first);
-    await tester.pump();
-    await tester.tap(fight.first, warnIfMissed: false);
+  // A floor that is still scrolling may let the first tap by.
+  for (var i = 0; i < 4 && !page().canRoll; i++) {
+    if (fight.evaluate().isNotEmpty) {
+      await tester.ensureVisible(fight.first);
+      await tester.pump();
+      await tester.tap(fight.first, warnIfMissed: false);
+      await rig.settle(12);
+    }
+    await page().enter();
     await rig.settle(12);
   }
-  FightPageDriver page() => FightPageDriver.of(tester, AppLanguage.fr);
-  await page().enter();
 
   final wrong = <String>{};
   var looked = 0;
@@ -235,7 +243,8 @@ Future<Set<String>> _crowded(
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
   FlutterError.onError = onError;
-  expect(giant || looked > 1, isTrue,
-      reason: '$title: the page was not seen (${rig.errors})');
+  if (!giant && looked < 2) {
+    wrong.add('the page was not seen ($looked looks, ${rig.errors})');
+  }
   return wrong..addAll(rig.errors.where((e) => e.contains('overflowed')));
 }

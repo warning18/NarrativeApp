@@ -143,13 +143,23 @@ extension _FightColossus on _FightScreenState {
     const wordH = 24.0;
     const rowH = 70.0;
     final dieBox = tight ? 80.0 : 84.0;
-    final buttonsH = strip.buttons == null ? 0.0 : (tight ? 42.0 : 50.0);
+    // The Carver's arts stand at their own size: one row (50), or two where
+    // four chips would not fit a narrow phone (66); other callings' buttons
+    // keep their strip.
+    final buttonsH = strip.buttons == null
+        ? 0.0
+        : _carver
+            ? (_colossusArtRows ? 66.0 : 50.0)
+            : (tight ? 42.0 : 50.0);
     final gaugeH = tight ? 0.0 : 46.0;
     final rowArea = tight ? rowH : max(rowH, dieBox + 4);
     final zoneH = max(dieZone, gaugeH + 4 + rowArea + wordH + buttonsH + 2);
     final heroLeft = zoneH > dieZone + 2 ? 14.0 : 52.0;
     // Above the die where it stands up over the ledge (short screens).
     final dieTop = pad.bottom + 2 + buttonsH + wordH + max(rowArea, dieBox);
+    // The hero stands on the ledge; where the strip rises over it (short
+    // screens) he stands on the strip's row, never behind Reroll.
+    final heroFeet = min(feet, box.height - dieTop);
     final gaugeBottom = dieTop + 4;
     final plateBottom = gaugeBottom + (_carver ? 30 : 56);
 
@@ -223,7 +233,7 @@ extension _FightColossus on _FightScreenState {
               heroHealth: hero.currentHealth,
               foeTurn: _foeTurn,
               striking: _foeActing == foe.key,
-              hero: Offset(60 + 18, feet),
+              hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
@@ -304,7 +314,13 @@ extension _FightColossus on _FightScreenState {
                               FightHpText(
                                   hp: foeShown,
                                   maxHp: foe.maxHealth,
-                                  preview: min(heroBlow, foeShown)),
+                                  preview: min(
+                                      preview != null && preview.mayFell
+                                          ? preview.sureDamage ?? heroBlow
+                                          : heroBlow,
+                                      foeShown),
+                                  ko: heroBlow > 0 &&
+                                      (preview?.lethal ?? false)),
                               GestureDetector(
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
@@ -323,7 +339,7 @@ extension _FightColossus on _FightScreenState {
                               for (final m in elements)
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(m.icon,
-                                      size: 13,
+                                      size: 12,
                                       color: m.weak
                                           ? inkGold
                                           : fxPaper.withValues(alpha: .8)),
@@ -347,7 +363,7 @@ extension _FightColossus on _FightScreenState {
       // line, then his guard and statuses on one row.
       Positioned(
           left: heroLeft,
-          top: feet - 150,
+          top: heroFeet - 150,
           height: 150,
           child: GestureDetector(
               key: const Key('colossus_hero'),
@@ -426,7 +442,9 @@ extension _FightColossus on _FightScreenState {
                             key: const Key('colossus_floor_tag'),
                             style: ts(12, c: fxPaper)),
                       ]),
-                    if (_sky.effectKey != null || _anomalyChip() != null)
+                    if (_sky.effectKey != null ||
+                        _anomalyChip() != null ||
+                        _ruleTags().isNotEmpty)
                       Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: FightCornerMarks(marks: [
@@ -441,13 +459,15 @@ extension _FightColossus on _FightScreenState {
                                       tr(ref, 'weather_${_sky.kind.name}'),
                                       style: ts(12, c: fxSkyText))),
                             if (_anomalyChip() case final chip?) chip,
+                            // A waiting Hex or Silence, the Tide.
+                            for (final t in _ruleTags()) _ruleTagMark(t, ts),
                           ])),
                     const SizedBox(height: 6),
                     IgnorePointer(
                         child: MediaQuery.withClampedTextScaling(
                             maxScaleFactor: 1.0,
                             child: foesTurn
-                                ? Text(tr(ref, 'foe_turn_banner'),
+                                ? Text(tr(ref, 'simple_foe_turn'),
                                     key: const Key('colossus_foe_turn'),
                                     style: ts(14, c: fxWindUp))
                                 : (!_over && !_settlingRound && !_rolling)
@@ -456,11 +476,12 @@ extension _FightColossus on _FightScreenState {
                                         style: ts(14))
                                     : const SizedBox.shrink())),
                   ]))),
+      if (_editWinButton(skills, items, pad) case final w?) w,
       // Allies stand beside the hero, each with its thin line.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         Positioned(
             left: 60 + 52.0 * (i + 1) + 24,
-            top: feet - 84,
+            top: heroFeet - 84,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               line(
                   40,
@@ -661,7 +682,13 @@ extension _FightColossus on _FightScreenState {
                                 child:
                                     _wordLine(acting, preview, heroBlow, ts) ??
                                         const SizedBox.shrink()))),
-                    if (strip.buttons case final b?)
+                    if (strip.buttons != null && _carver)
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                          child: SizedBox(
+                              height: buttonsH - 2,
+                              child: _buildFuryRow(part: 'arts')))
+                    else if (strip.buttons case final b?)
                       Padding(
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
                           child: SizedBox(
@@ -888,7 +915,7 @@ extension _FightColossus on _FightScreenState {
                                   color: inkBlack,
                                   shape: BoxShape.circle,
                                   border: Border.all(color: fxPaper, width: 2)),
-                              child: Icon(ic, color: fxPaper, size: 26)),
+                              child: Icon(ic, color: fxPaper, size: 32)),
                           SizedBox(height: tight ? 0 : 2),
                           MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.0,

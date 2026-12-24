@@ -1,19 +1,21 @@
 part of '../fight_screen.dart';
 
 /// The simple fight page for every ordinary Tower and Descent fight (the
-/// user's layout, 24 Dec 2026): a side-view duel on the fight's plate, the hero
-/// and the allies on the left facing the foes on the right, everyone on their
-/// idle loop, one thin line over each, and the dark strip under the ground for
-/// the die. Look only: the rules, the numbers, the dice and the foes' turns are
-/// the fight's own, this page calls the same handlers as today's page.
+/// user's layout, 24 Dec 2026): the hero seen from behind at the bottom, the
+/// foes facing us on the fight's plate, one plate of name, health and next
+/// blow per foe, and the dark strip under the ground for the die. Look only:
+/// the rules, the numbers, the dice and the foes' turns are the fight's own,
+/// this page calls the same handlers as today's page.
 ///
-/// The one switch: false keeps today's page. The giants keep their own page
-/// (fight_colossus.dart).
+/// The one switch: on by default (build with `--dart-define=SIMPLE_FIGHT=false`
+/// for today's page). Story fights and the practice fight keep today's page
+/// whatever it says; the giants keep their own page (fight_colossus.dart).
 /// The colours of the fight pages' thin lines, tags and text (the simple page
 /// and the giants' page share them).
 // (They live in fight_page_style.dart, imported by fight_screen.dart.)
 
-bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
+bool simpleFightPage =
+    const bool.fromEnvironment('SIMPLE_FIGHT', defaultValue: true);
 
 /// How big the scene's figures stand (1: hero about 4.5 px per image pixel on
 /// a tall phone; less is a smaller, less crowded scene).
@@ -45,9 +47,11 @@ double simpleDieZoneOf(double screenHeight) =>
     screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27);
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
-/// (their modifiers), and never against a giant alone.
-bool simpleFightPageOf({required bool tower, required bool giant}) =>
-    simpleFightPage && tower && !giant;
+/// (their modifiers), never against a giant alone and never the practice
+/// fight (it sets `tutorial`; it keeps today's page).
+bool simpleFightPageOf(
+        {required bool tower, required bool giant, bool tutorial = false}) =>
+    simpleFightPage && tower && !giant && !tutorial;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as
@@ -174,7 +178,9 @@ Future<BossFrame> _plainFrameOf(String asset) =>
 
 extension _FightSimple on _FightScreenState {
   bool get _simple => simpleFightPageOf(
-      tower: widget.modifiers.tower, giant: _colossus != null);
+      tower: widget.modifiers.tower,
+      giant: _colossus != null,
+      tutorial: widget.modifiers.tutorial);
 
   Widget _buildSimpleBattle(
     Map<String, dynamic> dice,
@@ -316,7 +322,10 @@ extension _FightSimple on _FightScreenState {
                                 padding: EdgeInsets.only(
                                     top: _floorWord() == null ? 0 : 4),
                                 child: FightCornerMarks(marks: [
-                                  if (_sky.effectKey != null)
+                                  // A first climb sees the weather when Vica presents it.
+                                  if (_sky.effectKey != null &&
+                                      (!_towerNewcomer ||
+                                          towerShows(ref, 'weather')))
                                     GestureDetector(
                                         key: const Key('simple_sky_tag'),
                                         behavior: HitTestBehavior.opaque,
@@ -480,6 +489,24 @@ extension _FightSimple on _FightScreenState {
                                   key: const Key('simple_your_turn'),
                                   style: ts(14))
                               : const SizedBox.shrink())))),
+      // The rules at work (a waiting Hex or Silence, the Tide), small tags
+      // after the turn word: the Tide gives way first when the line is short.
+      Positioned(
+          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
+          left: 10 + _turnWordWidth(ts) + 8,
+          right: 60,
+          child: Material(
+              type: MaterialType.transparency,
+              child: Builder(builder: (_) {
+                final tags = _ruleTagsFit(
+                    box.width - 10 - _turnWordWidth(ts) - 8 - 60, ts);
+                return tags.isEmpty
+                    ? const SizedBox.shrink()
+                    : FightCornerMarks(
+                        key: const Key('simple_rule_tags'),
+                        marks: [for (final t in tags) _ruleTagMark(t, ts)]);
+              }))),
+      if (_editWinButton(skills, items, pad) case final w?) w,
       // The dice zone: the dark strip under the ground.
       Positioned(
           left: 0,
@@ -641,7 +668,7 @@ extension _FightSimple on _FightScreenState {
                 amplitude: foePlaceOf(spots[i].stance).hover,
                 phase: i * .37,
                 child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 500),
+                    duration: Motion.slow,
                     // A foe that falls stays until the blow's effect has played.
                     opacity: e.fled
                         ? .4
@@ -735,6 +762,148 @@ extension _FightSimple on _FightScreenState {
             equipmentBonusFor(hero.equippedItemIds, items, 'attackDamage') +
             scaling.damageBonus,
         _partyEffectIcons(hero));
+  }
+
+  /// What a splash takes off [e] as its plate tells it: the loss, or only the
+  /// sure part of it when an element not tried on it yet may be resisted and
+  /// the foe would fall on the full loss alone.
+  int _splashLoss(_FacePreview? p, _EnemyMember e) {
+    final shown = p?.shownOn(e) ?? 0;
+    if (shown <= 0) return 0;
+    final sure = p!.sureLanded[e.key] ?? shown;
+    return shown >= e.currentHealth && !_splashFells(p, e) ? sure : shown;
+  }
+
+  /// Whether the splash surely fells [e] (the KO rule included).
+  bool _splashFells(_FacePreview? p, _EnemyMember e) {
+    final sure = p?.sureLanded[e.key] ?? p?.shownOn(e) ?? 0;
+    return sure > 0 &&
+        (sure >= e.currentHealth ||
+            executes(
+                health: e.currentHealth - sure,
+                maxHealth: e.maxHealth,
+                boss: isBossEnemy(e.enemyId, e.data)));
+  }
+
+  /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
+  /// tags after it never move.
+  double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
+        for (final k in const ['simple_foe_turn', 'fight_your_turn'])
+          (TextPainter(
+                  text: TextSpan(text: tr(ref, k), style: ts(14)),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1)
+                ..layout())
+              .width
+      ].reduce(max);
+
+  /// The rules at work that the old page shows as chips, said as small tags on
+  /// the new pages: a waiting Hex (the best die is thrown again), Silence (the
+  /// skills go quiet), and the Tide (from round 8 the blows grow, with its
+  /// warning three rounds before). In the order they give way when the line is
+  /// short: the last goes first (the Tide, then Silence, then the Hex).
+  List<({String label, Color color, IconData icon, String tip})> _ruleTags() {
+    final tags = <({String label, Color color, IconData icon, String tip})>[];
+    if (_hexPending) {
+      tags.add((
+        label: tr(ref, 'tamper_hex'),
+        color: Colors.deepPurple.shade200,
+        icon: Icons.auto_fix_off,
+        tip: tr(ref, 'tamper_hex_desc'),
+      ));
+    }
+    if (_silenced || _silencePending) {
+      tags.add((
+        label: tr(ref, 'tamper_silence'),
+        color: Colors.red.shade200,
+        icon: Icons.volume_off,
+        tip: tr(ref, 'tamper_silence_desc'),
+      ));
+    }
+    final rs = _roundsStarted;
+    final level = tideLevel(rs);
+    final boss = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
+    String pct(double step, int n) => '${(step * n * 100).round()}';
+    if (level > 0) {
+      tags.add((
+        label: tr(ref, 'tide_mark').replaceAll('{n}', '$level'),
+        color: Colors.cyan.shade600,
+        icon: Icons.waves,
+        tip: tr(ref, 'tide_mark_tip')
+            .replaceAll('{party}', pct(tidePartyStep, level))
+            .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
+      ));
+    } else if (tideStartRound - rs <= 3 && rs > 0) {
+      tags.add((
+        label: tr(ref, 'tide_soon_mark')
+            .replaceAll('{n}', '${tideStartRound - rs}'),
+        color: Colors.blueGrey.shade300,
+        icon: Icons.waves,
+        tip: tr(ref, 'tide_soon_tip')
+            .replaceAll('{round}', '$tideStartRound')
+            .replaceAll('{party}', pct(tidePartyStep, 1))
+            .replaceAll(
+                '{enemies}', pct(boss ? tideBossEnemyStep : tideEnemyStep, 1)),
+      ));
+    }
+    return tags;
+  }
+
+  /// One rule tag as a mark: its words in its colour, a tap says what it is.
+  Widget _ruleTagMark(
+          ({String label, Color color, IconData icon, String tip}) t,
+          TextStyle Function(double, {Color c}) ts) =>
+      GestureDetector(
+          key: Key('rule_tag_${t.icon.codePoint}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              showImmersiveNotice(context, icon: t.icon, message: t.tip),
+          child: Text(t.label, style: ts(12, c: t.color)));
+
+  /// The rule tags that fit in [room] dp (the Tide gives way first).
+  List<({String label, Color color, IconData icon, String tip})> _ruleTagsFit(
+      double room, TextStyle Function(double, {Color c}) ts) {
+    final tags = _ruleTags();
+    // A corner mark is its 12 dp text drawn 11/9 larger (FightCornerMarks: the
+    // words read at 11 dp or more), on its own chip, 4 dp between.
+    double width(({String label, Color color, IconData icon, String tip}) t) =>
+        (TextPainter(
+                    text: TextSpan(text: t.label, style: ts(12)),
+                    textDirection: TextDirection.ltr,
+                    textScaler: MediaQuery.textScalerOf(context))
+                  ..layout())
+                .width *
+            11 /
+            9 +
+        8;
+    while (tags.isNotEmpty &&
+        tags.fold<double>(0, (a, t) => a + width(t)) > room) {
+      tags.removeLast();
+    }
+    return tags;
+  }
+
+  /// Edit mode only: the button that wins the fight, as the old page's bar
+  /// has it (in the Tower and the Descent only when edit mode was chosen).
+  Widget? _editWinButton(
+      Map<String, dynamic> skills, Map<String, dynamic> items, EdgeInsets pad) {
+    if (ref.watch(appModeProvider) != AppMode.edit ||
+        (widget.modifiers.tower && !ref.watch(appEditChosenProvider)) ||
+        _over) {
+      return null;
+    }
+    return Positioned(
+        right: 8,
+        top: pad.top + 6,
+        child: Material(
+            type: MaterialType.transparency,
+            child: IconButton(
+                key: const Key('simple_edit_win'),
+                icon: const Icon(Icons.emoji_events_outlined,
+                    size: 16, color: fxPaper),
+                tooltip: tr(ref, 'edit_auto_win_tooltip'),
+                visualDensity: VisualDensity.compact,
+                onPressed: _rolling ? null : () => _autoWin(skills, items))));
   }
 
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
@@ -869,11 +1038,31 @@ extension _FightSimple on _FightScreenState {
                       '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
                   hp: _shownHp('e:${e.key}', e.currentHealth),
                   maxHp: e.maxHealth,
-                  preview:
-                      heroBlow > 0 && (foes.length == 1 || foeAimedKey == e.key)
-                          ? min(heroBlow, e.currentHealth)
-                          : 0,
-                  next: _plateNext(e),
+                  // The aimed foe loses the blow (a resistance not yet met may
+                  // halve it: only what it surely loses is told then); the
+                  // others lose their splash (a Cleave on two foes), told the
+                  // same way.
+                  preview: heroBlow <= 0
+                      ? 0
+                      : (foes.length == 1 || foeAimedKey == e.key)
+                          ? min(
+                              heroPreview != null && heroPreview.mayFell
+                                  ? heroPreview.sureDamage ?? heroBlow
+                                  : heroBlow,
+                              e.currentHealth)
+                          : min(_splashLoss(heroPreview, e), e.currentHealth),
+                  // A blow that surely fells it says KO after the arrow.
+                  ko: heroBlow > 0 &&
+                      e.isAlive &&
+                      ((foes.length == 1 || foeAimedKey == e.key)
+                          ? (heroPreview?.lethal ?? false)
+                          : _splashFells(heroPreview, e)),
+                  // A first climb's floors 1 and 2: an unread blow ("?") is not
+                  // shown yet (a big hit always is), as on today's page.
+                  next:
+                      _towerNewcomer && _plateNext(e).icon == Icons.help_outline
+                          ? null
+                          : _plateNext(e),
                   statuses: _plateStatuses(e.statusEffects),
                   guard: e.guard,
                   guardTip: tr(ref, 'effect_block_label'),
@@ -903,8 +1092,8 @@ extension _FightSimple on _FightScreenState {
                   maxHp: hero.maxHealth,
                   // The forecast drops the blow of a lone foe the strike kills.
                   incoming: foes.length == 1 &&
-                          heroBlow >= foes.first.currentHealth &&
-                          heroBlow > 0
+                          heroBlow > 0 &&
+                          (heroPreview?.lethal ?? false)
                       ? 0
                       : _incomingBreakdown(hero, items).net,
                   // The armour meter where the fight plays it (full at the
@@ -1515,7 +1704,8 @@ extension _FightSimple on _FightScreenState {
         if (_spells[id] != null) _spells[id]!,
     ];
     Widget gauge(String title, ValueNotifier<int> tick, int Function() count,
-        int top, Color color, String core, String infoTitleKey) {
+        int top, Color color, String core, String infoTitleKey,
+        {String? Function()? note}) {
       return ValueListenableBuilder<int>(
           valueListenable: tick,
           builder: (context, _, __) => FittedBox(
@@ -1536,10 +1726,18 @@ extension _FightSimple on _FightScreenState {
                             i < count()
                                 ? Icons.diamond
                                 : Icons.diamond_outlined,
-                            size: 14,
+                            size: 12,
                             color: i < count()
                                 ? color
                                 : fxPaper.withValues(alpha: .22))),
+                // What the face on the table does with a full bar, or the
+                // warning that the next strike scatters it.
+                if (note?.call() case final n?) ...[
+                  const SizedBox(width: 8),
+                  Text(n,
+                      key: const Key('simple_gauge_note'),
+                      style: ts(12, c: color)),
+                ],
               ])));
     }
 
@@ -1562,7 +1760,12 @@ extension _FightSimple on _FightScreenState {
     } else if (_tracker) {
       core = 'ranger';
       line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
-          trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
+          trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label',
+          note: () => (_aimApi?.nextScatters() ?? false)
+              ? tr(ref, 'aim_scatter_warn')
+              : _trackerShotOnTable()
+                  ? tr(ref, 'aim_called_shot')
+                  : null);
     }
     // An Inker's Edge or a Tracker's Aim asleep in the Green Descent: one
     // quiet line in the gauge's place (core_sleeps_line).
@@ -1670,7 +1873,9 @@ extension _FightSimple on _FightScreenState {
             : null;
     // What the face does, in order: damage, heal, guard, mana.
     final bits = <({String kind, int n})>[
-      if (heroBlow > 0 && _carver && (p?.payoff ?? false))
+      if (heroBlow > 0 &&
+          (_carver || _tracker || _inker) &&
+          (p?.payoff ?? false))
         (kind: 'heavy', n: heroBlow)
       else if (heroBlow > 0)
         (kind: 'hit', n: heroBlow),
@@ -1690,9 +1895,18 @@ extension _FightSimple on _FightScreenState {
       if (face.faceName.isEmpty) return tr(ref, 'simple_word_empty');
       return face.faceName;
     }
+    // A blow that fells its foe for certain says so (the KO rule included).
+    final ko =
+        (p?.lethal ?? false) ? ' ${tr(ref, 'preview_lethal_label')}' : '';
+    // A full bar says its calling's word: HEAVY, AIM (the Called Shot), EDGE.
+    final payoffWord = _tracker
+        ? tr(ref, 'aim_label').toUpperCase()
+        : _inker
+            ? tr(ref, 'edge_label').toUpperCase()
+            : tr(ref, 'fury_heavy');
     String plain(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
-          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}',
+          'heavy' => '$payoffWord ${b.n}$ko',
+          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
           'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
           'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
           _ => '${_manaWord()} +${b.n}',
@@ -1709,8 +1923,9 @@ extension _FightSimple on _FightScreenState {
     }
     // Several things: each named, short ("Stoneskin: hits 42, heals 6").
     String each(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}',
-          'hit' => tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}'),
+          'heavy' => '${payoffWord.toLowerCase()} ${b.n}$ko',
+          'hit' =>
+            '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
           'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
           'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
           _ => '${_manaWord().toLowerCase()} +${b.n}',
@@ -1857,7 +2072,7 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                                 border: Border.all(color: fxPaper, width: 2)),
                             child:
                                 Stack(alignment: Alignment.center, children: [
-                              Icon(ic, size: 20, color: fxPaper),
+                              Icon(ic, size: IconSize.s24, color: fxPaper),
                               Positioned(
                                   right: 4,
                                   bottom: 2,

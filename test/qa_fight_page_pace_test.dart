@@ -4,6 +4,7 @@
 // the picture drawn). Not played in CI: a debug build on a shared machine, so
 // only the two pages' ratio means anything.
 //
+// QA_PACE_ROUND=1: the seconds of a plain round against 1, 2 and 3 foes.
 //   QA_PACE=1 QA_PACE_RUN=<prefs.json> flutter test \
 //       test/qa_fight_page_pace_test.dart
 import 'dart:convert';
@@ -27,7 +28,72 @@ import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart' show data152;
 
+/// The seconds of a plain round against [foes] foes: your blow, their turn.
+Future<String> _round(WidgetTester tester, int foes,
+    {bool taps = false}) async {
+  final s = await openStill(
+      tester,
+      Still('pace', (_) async {}, faces: [
+        attack()
+      ], foes: [
+        for (final id
+            in ['street_bandit', 'white_soldier', 'demon_imp'].take(foes))
+          (id, foe(id, health: 300)),
+      ], session: const {
+        'maxHealth': 300,
+        'currentHealth': 300
+      }),
+      AppLanguage.en,
+      '');
+  final blow = <int>[], turn = <int>[];
+  for (var round = 0; round < 3; round++) {
+    await s.roll();
+    await s.page.confirm();
+    var ms = 0, mine = -1;
+    while (ms < 60000 && !(mine >= 0 && s.page.canRoll)) {
+      if (taps && ms % 320 == 0) await s.page.hurry();
+      await tester.pump(const Duration(milliseconds: 16));
+      ms += 16;
+      if (ms % 160 == 0) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 1)));
+      }
+      if (mine < 0 && s.page.foesTurn) mine = ms;
+    }
+    blow.add(mine);
+    turn.add(ms - mine);
+  }
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
+  String each(List<int> l) =>
+      [for (final v in l) (v / 1000).toStringAsFixed(1)].join(' ');
+  return '$foes foes${taps ? ', tapping' : ''}: your blow ${each(blow)} s, '
+      'the foes\' turn ${each(turn)} s';
+}
+
 void main() {
+  if (Platform.environment['QA_PACE_ROUND'] == '1') {
+    testWidgets('a plain round against one, two and three foes',
+        (tester) async {
+      await tester.runAsync(loadAppFonts);
+      rootBundle.clear();
+      InkSprites.reset();
+      for (final page in [false, true]) {
+        simpleFightPage = page;
+        for (final (foes, taps) in [
+          (1, false),
+          (2, false),
+          (3, false),
+          (3, true)
+        ]) {
+          // ignore: avoid_print
+          print('${page ? 'NEW  ' : 'TODAY'} '
+              '${await _round(tester, foes, taps: taps)}');
+        }
+      }
+    }, timeout: const Timeout(Duration(minutes: 20)));
+    return;
+  }
   if (Platform.environment['QA_PACE'] != '1') {
     test('the pace is measured only with QA_PACE=1', () {});
     return;

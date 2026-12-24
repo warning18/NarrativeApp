@@ -142,8 +142,12 @@ class _HpNumber extends StatelessWidget {
       required this.maxHp,
       this.preview = 0,
       this.showLoss = false,
+      this.ko = false,
       this.gain = 0});
   final int hp, maxHp, preview, gain;
+
+  /// The blow fells it for certain: "KO" where the health after it stands.
+  final bool ko;
 
   /// Says what is about to be lost, small and red ("−8"), after the numbers.
   final bool showLoss;
@@ -179,7 +183,13 @@ class _HpNumber extends StatelessWidget {
           softWrap: false,
           style: style),
       Icon(Icons.arrow_forward, size: 12, color: style.color),
-      Text('$after', maxLines: 1, softWrap: false, style: style),
+      Text(ko ? 'KO' : '$after',
+          key: ko ? const Key('fight_plate_ko') : null,
+          maxLines: 1,
+          softWrap: false,
+          style: ko
+              ? fightPlateText(11, color: fxRedPale, weight: FontWeight.w800)
+              : style),
       if (showLoss && preview > 0)
         Padding(
             padding: const EdgeInsets.only(left: 4),
@@ -214,7 +224,7 @@ class _Status extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(s.icon, size: 14, color: s.color),
+              Icon(s.icon, size: 12, color: s.color),
               if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
             ]),
           ),
@@ -253,7 +263,7 @@ class _RollingTileState extends State<_RollingTile>
             borderRadius: BorderRadius.circular(3)),
         child: RotationTransition(
             turns: _c,
-            child: const Icon(Icons.casino, size: 14, color: fxPaper)),
+            child: const Icon(Icons.casino, size: 12, color: fxPaper)),
       );
 }
 
@@ -275,7 +285,7 @@ class _NextBlow extends StatelessWidget {
           border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
           borderRadius: BorderRadius.circular(3)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(next.icon, size: 14, color: c),
+        Icon(next.icon, size: 12, color: c),
         if (next.text != null) ...[
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
@@ -313,6 +323,7 @@ class FightFoePlate extends StatelessWidget {
     required this.hp,
     required this.maxHp,
     this.preview = 0,
+    this.ko = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -361,6 +372,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
   final int preview;
+
+  /// The blow fells it for certain: its number says "KO" after the arrow.
+  final bool ko;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -394,7 +408,7 @@ class FightFoePlate extends StatelessWidget {
             padding: const EdgeInsets.only(right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(m.icon,
-                  size: 13,
+                  size: 12,
                   color: m.weak ? inkGold : fxPaper.withValues(alpha: .8)),
               Text(m.text,
                   maxLines: 1,
@@ -426,7 +440,7 @@ class FightFoePlate extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: fightPlateText(12));
-    final hpText = _HpNumber(hp: hp, maxHp: maxHp, preview: preview);
+    final hpText = _HpNumber(hp: hp, maxHp: maxHp, preview: preview, ko: ko);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: dead ? null : onTap,
@@ -757,13 +771,17 @@ class FightHpText extends StatelessWidget {
       required this.hp,
       required this.maxHp,
       this.preview = 0,
+      this.ko = false,
       this.showLoss = false});
   final int hp, maxHp, preview;
   final bool showLoss;
 
+  /// The blow fells it for certain: "KO" after the arrow.
+  final bool ko;
+
   @override
-  Widget build(BuildContext context) =>
-      _HpNumber(hp: hp, maxHp: maxHp, preview: preview, showLoss: showLoss);
+  Widget build(BuildContext context) => _HpNumber(
+      hp: hp, maxHp: maxHp, preview: preview, showLoss: showLoss, ko: ko);
 }
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
@@ -795,7 +813,7 @@ class FightArmourChip extends StatelessWidget {
       child: Padding(
           padding: const EdgeInsets.only(right: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
+            const Icon(Icons.shield_outlined, size: 12, color: fxPaper),
             // The pixel font has no arrow: an icon between the two numbers,
             // as on the health line.
             if (max > 0 && after >= 0 && after != armour) ...[

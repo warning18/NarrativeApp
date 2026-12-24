@@ -6860,6 +6860,8 @@
   "tower_lantern_giant": {
     "enemyName": "The Caged Flame",
     "enemyName_fr": "La Flamme en cage",
+    "description": "A robed giant with a flame caged for a head and small lanterns hung down its clothes, all kept lit for someone who never came.",
+    "description_fr": "Un géant en robe, dont la tête est une flamme en cage, et de petites lanternes pendues à ses habits, toutes tenues allumées pour quelqu’un qui n’est pas venu.",
     "maxHealth": 47,
     "damage": 5,
     "guile": 7,
@@ -6958,6 +6960,8 @@
   "tower_banner_shroud": {
     "enemyName": "The Empty Hood",
     "enemyName_fr": "Le Capuchon vide",
+    "description": "A giant in torn banners and snow, with a hood and nothing in it, that still turns to face whoever climbs.",
+    "description_fr": "Un géant en bannières déchirées, sous la neige, avec un capuchon et rien dedans, qui se tourne pourtant vers qui monte.",
     "maxHealth": 64,
     "damage": 5,
     "guile": 7,

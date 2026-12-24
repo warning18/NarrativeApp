@@ -2,6 +2,8 @@
 // all six giants, in English and French, and each calling's row, with the die
 // rolled (the buttons, the word under the die and the calling's chips on
 // screen), throw no overflow. The armour stands by the hero's health.
+// QA's last sheets: the hero is never behind Reroll, and every arts chip is
+// whole on screen (Blood Price, Brace, Shoulder In, Ram), at 640 and 800.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -24,18 +26,20 @@ import 'support/tower_data.dart';
 
 void main() {
   pinTodaysFightPage();
-  final cases = <(int, bool, String, String)>[
+  final cases = <(int, bool, String, String, double)>[
     for (final lang in ['en', 'fr']) ...[
-      for (final floor in [10, 15, 20, 25, 30]) (floor, false, lang, 'warrior'),
-      (18, true, lang, 'warrior'),
+      for (final floor in [10, 15, 20, 25, 30])
+        (floor, false, lang, 'warrior', 640.0),
+      (18, true, lang, 'warrior', 640.0),
+      (20, false, lang, 'warrior', 800.0),
     ],
     for (final calling in ['mage', 'rogue', 'cleric', 'ranger'])
-      (15, false, 'fr', calling),
+      (15, false, 'fr', calling, 640.0),
   ];
-  for (final (floor, descent, lang, calling) in cases) {
+  for (final (floor, descent, lang, calling, height) in cases) {
     testWidgets(
-        '${descent ? 'depth' : 'floor'} $floor, $lang, $calling: fits 360x640',
-        (tester) async {
+        '${descent ? 'depth' : 'floor'} $floor, $lang, $calling: '
+        'fits 360x${height.round()}', (tester) async {
       rootBundle.clear();
       InkSprites.reset();
       await tester.runAsync(loadAppFonts);
@@ -67,7 +71,7 @@ void main() {
         'tower_auto_first_roll': false,
         'app_language': lang,
       });
-      usePhone(tester, const Size(360, 640));
+      usePhone(tester, Size(360, height));
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
@@ -136,6 +140,40 @@ void main() {
       }
       expect(find.byKey(const Key('colossus_keep')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'the die rolled');
+      // The hero stands clear of Reroll.
+      final heroFig = find.byWidgetPredicate((w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName ==
+              'assets/visuals/colossus/hero_back.png');
+      final reroll = find.byKey(const Key('colossus_reroll'));
+      if (heroFig.evaluate().isNotEmpty && reroll.evaluate().isNotEmpty) {
+        final h = tester.getRect(heroFig.first);
+        final r = tester.getRect(reroll.first);
+        expect(h.overlaps(r), isFalse,
+            reason: 'the hero $h stands behind Reroll $r');
+      }
+      // Every arts chip whole on screen.
+      final chips = find.byWidgetPredicate((w) => switch (w.key) {
+            ValueKey<String>(:final value) =>
+              value.startsWith('fury_chip_') && value != 'fury_chip_sheet',
+            _ => false,
+          });
+      for (final e in chips.evaluate()) {
+        final r = tester.getRect(find.byWidget(e.widget).first);
+        expect(r.left >= 0 && r.right <= 360 && r.bottom <= height, isTrue,
+            reason: '${e.widget.key} at $r runs off the screen');
+        // Its words never drawn under 10 dp (QA: shrunk past reading).
+        final words = find.descendant(
+            of: find.byWidget(e.widget), matching: find.byType(Text));
+        final text = words.evaluate().first;
+        final drawn = tester.getRect(words.first).height;
+        final laid = (text.renderObject! as RenderBox).size.height;
+        final size = (text.widget as Text).style?.fontSize ?? 14;
+        expect(size * drawn / laid, greaterThanOrEqualTo(9.99),
+            reason: '${e.widget.key} words drawn at '
+                '${(size * drawn / laid).toStringAsFixed(1)} dp');
+      }
       await tester.pumpWidget(const SizedBox());
     });
   }

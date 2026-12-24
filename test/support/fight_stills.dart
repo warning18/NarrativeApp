@@ -62,6 +62,9 @@ Map<String, dynamic> foe(String id,
       ..._enemies[id] as Map<String, dynamic>,
       if (_env['QA_STILLS_LANG'] == 'fr')
         'enemyName': (_enemies[id] as Map)['enemyName_fr'],
+      if (_env['QA_STILLS_LANG'] == 'fr' &&
+          (_enemies[id] as Map).containsKey('towerName_fr'))
+        'towerName': (_enemies[id] as Map)['towerName_fr'],
       'maxHealth': health,
       'reaction': '',
       'skillMoves': [
@@ -166,6 +169,7 @@ class Still {
       this.affixes = const [],
       this.elite = false,
       this.session = const {},
+      this.armourMeter = false,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -177,6 +181,9 @@ class Still {
   /// The Perception the foes' dice are read with.
   final int read;
   final bool descent, elite;
+
+  /// The Tower's armour, a meter the blows drain.
+  final bool armourMeter;
   final List<EnemyAffix> affixes;
   final Map<String, dynamic> session;
 }
@@ -261,6 +268,7 @@ Future<Scene> openStill(
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
+                      armourMeter: still.armourMeter,
                       calmOpening: !still.elite,
                       noAmbush: true,
                       forcedGoal: FightGoal.slay,
@@ -342,7 +350,13 @@ Future<void> reopenStill(Scene scene) async {
   if (!await scene.page.enter()) {
     await tap(
         keyed((k) => k.startsWith('tower_fight') && !k.contains('faces')));
+    final enter = trFor(scene.lang, 'enter_battle_button');
     await scene.page.enter();
+    // A giant's entrance may swallow the first press.
+    for (var i = 0; i < 6 && find.text(enter).evaluate().isNotEmpty; i++) {
+      await scene.tick(10);
+      await scene.page.enter();
+    }
   }
   await scene.until(() => scene.page.canRoll);
   await settleRounds(tester, rounds: 6, realMs: 60);
