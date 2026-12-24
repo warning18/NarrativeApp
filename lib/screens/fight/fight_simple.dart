@@ -295,7 +295,7 @@ extension _FightSimple on _FightScreenState {
                                   key: const Key('simple_floor_tag'),
                                   style: ts(12, c: fxPaper)),
                             ]),
-                          if (_sky.effectKey != null || _anomalyChip() != null)
+                          if (_sky.effectKey != null)
                             Padding(
                                 padding: EdgeInsets.only(
                                     top: _floorWord() == null ? 0 : 4),
@@ -312,9 +312,27 @@ extension _FightSimple on _FightScreenState {
                                             tr(ref,
                                                 'weather_${_sky.kind.name}'),
                                             style: ts(12, c: fxSkyText))),
-                                  if (_anomalyChip() case final chip?) chip,
                                 ])),
                         ])))),
+      // The ground's anomaly: its square at full size, top right under the
+      // log, big enough to read and to tap (the tap names it and says what
+      // it does).
+      if (_anomalyChip() case final chip?)
+        Positioned(
+            right: 8,
+            top: pad.top + 46,
+            child: Material(
+                type: MaterialType.transparency,
+                child: DecoratedBox(
+                    decoration: BoxDecoration(
+                        color: fxBacking,
+                        borderRadius: BorderRadius.circular(6)),
+                    child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                                minWidth: 48, minHeight: 48),
+                            child: chip))))),
       // The Tower: one line when a pack breaks (#1849), at the foot of the
       // scene, clear of the dice strip.
       if (widget.modifiers.tower)
@@ -972,15 +990,32 @@ extension _FightSimple on _FightScreenState {
     }
   }
 
-  /// What the ground did as this round opened: only this round's.
-  List<String> _notesNow() => [
-        for (final n in _notes)
-          if (n.round == _roundsStarted) n.text
-      ];
+  /// What the ground did as this round opened, in one line:
+  /// "Wellspring: Caged Flame +5, You +2" (several foes in one total).
+  List<String> _notesNow() {
+    final now = [
+      for (final n in _notes)
+        if (n.round == _roundsStarted) n
+    ];
+    if (now.isEmpty) return const [];
+    String sign(bool mend, int n) => '${mend ? '+' : '\u2212'}$n';
+    final foes = now.where((n) => n.foe).toList();
+    final party = now.where((n) => !n.foe).toList();
+    final parts = <String>[
+      if (foes.length == 1)
+        '${foes.first.who} ${sign(foes.first.mend, foes.first.change)}'
+      else if (foes.length > 1)
+        '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${foes.length}')} '
+            '${sign(foes.first.mend, foes.fold(0, (a, n) => a + n.change))}',
+      for (final n in party)
+        '${n.you ? tr(ref, 'you_label') : n.who} ${sign(n.mend, n.change)}',
+    ];
+    return ['${now.first.name}: ${parts.join(', ')}'];
+  }
 
   /// What struck the party since the last roll, one short line a foe (two at
   /// most; three or more foes in one total): "Jaguar: 7, blocked 3".
-  List<String> _strikeLines() {
+  List<String> _strikeLines({bool compact = false}) {
     // Only the last foes' turn: an older round's blows are not shown again.
     final last = _strikes.last.round;
     final strikes = _strikes.where((s) => s.round == last).toList();
@@ -1007,7 +1042,10 @@ extension _FightSimple on _FightScreenState {
       return named ? '${s.name}: ${parts.join(', ')}' : parts.join(', ');
     }
 
-    if (strikes.length <= 2) return [for (final s in strikes) one(s)];
+    // Two lines at most with the ground's line above: blows in one total.
+    if (strikes.length <= (compact ? 1 : 2)) {
+      return [for (final s in strikes) one(s)];
+    }
     final dealt = strikes.fold(0, (a, s) => a + s.dealt);
     final stopped = strikes.fold(0, (a, s) => a + s.stopped);
     return [

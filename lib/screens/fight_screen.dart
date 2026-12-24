@@ -982,7 +982,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// What the ground did at a round's start ("Wellspring: Caged Flame +5"),
   /// told once on the new pages.
-  final List<({String text, int round})> _notes = [];
+  final List<
+      ({
+        String name,
+        String who,
+        bool foe,
+        bool you,
+        int change,
+        bool mend,
+        int round
+      })> _notes = [];
 
   bool _potionArmed = false;
   Timer? _potionArm;

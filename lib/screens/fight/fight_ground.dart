@@ -302,8 +302,12 @@ extension _FightGround on _FightScreenState {
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
           _notes.add((
-            text: '$name: ${member.displayName} '
-                '${hit.mend ? '+' : '\u2212'}$change',
+            name: name,
+            who: member.displayName,
+            foe: false,
+            you: member.isPlayer,
+            change: change,
+            mend: hit.mend,
             round: _roundsStarted
           ));
           _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
@@ -327,12 +331,18 @@ extension _FightGround on _FightScreenState {
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
           _notes.add((
-            text: '$name: ${enemy.displayName} '
-                '${hit.mend ? '+' : '\u2212'}$change',
+            name: name,
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: change,
+            mend: hit.mend,
             round: _roundsStarted
           ));
           _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
-              delayMs: delay += 140,
+              // Never over a wind-up's ring: a foe holding a blow takes its
+              // heal a beat later.
+              delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
           entries.add(_tickEntry(lang, hit.mend, name, enemy.displayName,
