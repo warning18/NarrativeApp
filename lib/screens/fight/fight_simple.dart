@@ -343,9 +343,9 @@ extension _FightSimple on _FightScreenState {
                             child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  for (final l in _strikeLines())
+                                  for (final (i, l) in _strikeLines().indexed)
                                     Text(l,
-                                        key: const Key('simple_struck_line'),
+                                        key: Key('simple_struck_line_$i'),
                                         textAlign: TextAlign.center,
                                         style: ts(13)),
                                 ])))))),
@@ -749,10 +749,18 @@ extension _FightSimple on _FightScreenState {
     final squeezed = foes.length >= 3 && box.height < 700;
     // The middle plate of three stands a row higher; a row with a tag or an
     // affix line is a little taller.
-    final midRaise =
-        foes.any((e) => e.affixes.isNotEmpty || _plateTag(e) != null)
+    final midRaise = squeezed
+        ? 0.0
+        : foes.any((e) => e.affixes.isNotEmpty || _plateTag(e) != null)
             ? 90.0
             : 76.0;
+    if (squeezed && plateX.length == 3) {
+      // Three plates side by side across the width (113 dp each): none is
+      // raised, so none leaves the screen's top, and each keeps its name.
+      plateX[0] = 6 + plateW / 2;
+      plateX[1] = box.width / 2;
+      plateX[2] = box.width - 6 - plateW / 2;
+    }
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
     final heroFeet = box.height - pad.bottom - _dieZoneOf(box) - 14;
@@ -775,7 +783,10 @@ extension _FightSimple on _FightScreenState {
                   // below the corner marks and the turn word.
                   max(min(plateBottom, spots[i].feetY - 54 * sc.kf - 4),
                       pad.top + 134) +
-                  (foes.length >= 3 && i == 1 ? midRaise : 0),
+                  (foes.length >= 3 && i == 1 ? midRaise : 0) -
+                  // The short screen's row of three sits a little lower, clear
+                  // of the turn word.
+                  (squeezed ? 8 : 0),
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
                   name: e.plateName.isNotEmpty ? e.plateName : e.displayName,
@@ -804,7 +815,13 @@ extension _FightSimple on _FightScreenState {
                   aimed: foeAimedKey == e.key,
                   dead: !e.isAlive,
                   narrow: narrow,
-                  onNextTap: () => _nextBlowLine(e),
+                  onNextTap: () => foes.length >= 2 &&
+                          _awaitingDecision &&
+                          !_rolling &&
+                          !_over &&
+                          e.isAlive
+                      ? _simpleTapFoe(i)
+                      : _nextBlowLine(e),
                   onTap: () => _simpleTapFoe(i),
                   onLongPress: () => _showEnemySheet(e))),
       Positioned(
@@ -1026,6 +1043,22 @@ extension _FightSimple on _FightScreenState {
 
   FightNextBlow _plateNext(_EnemyMember e) {
     final m = _foeIntentMark(e);
+    // A foe about to wind up shows it a turn ahead ("HEAVY next turn") with
+    // the blow it will release.
+    final pending = e.pendingMove;
+    if (!m.orange &&
+        pending != null &&
+        !e.pendingSpent &&
+        !pending.release &&
+        categoryFor(pending.move) == MoveCategory.charge &&
+        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) !=
+            TelegraphTier.none) {
+      return (
+        icon: Icons.hourglass_top,
+        text: '${pending.move.damage}',
+        windUp: true
+      );
+    }
     // An unreadable blow is one "?" (the icon), never two.
     return (
       icon: m.icon,
@@ -1157,6 +1190,7 @@ extension _FightSimple on _FightScreenState {
                               _confirmRoll(skills, items);
                             },
                       onRoll: (!anyDie ||
+                              _over ||
                               _rolling ||
                               _settlingRound ||
                               _landing ||
