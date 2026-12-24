@@ -32,6 +32,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/combat_engine.dart' show applySkillTier;
+import '../../combat/dice_faces.dart' show isOpenSkillFace;
 import '../../combat/fight_numbers.dart' show potionHealAmount;
 import '../sim_combat.dart' show SimCharacter;
 import '../sim_policy.dart' show simDieValue, simSkillAssignments;
@@ -42,6 +43,8 @@ import 'tower_levelup_loot.dart' show towerLevelUpsTaken;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexedOf, towerRoundTwoOf;
 import 'tower_run.dart';
+import 'tower_skill_face.dart'
+    show towerBotSkillFace, towerSkillFaceIndexes, towerSkillKeptOff;
 import 'tower_tables.dart';
 
 // ---------------------------------------------------------------------------
@@ -311,7 +314,12 @@ String _towerFusedKey(String skillId) => 'tower_fused:$skillId';
 /// [hero] with the merges' rules' faces (v2.10.449, last in towerHeroOf on
 /// a TowerRun.mergeRules climb): each face its fused halves hold as the
 /// player placed them holds the merged skill instead ("two skills become
-/// one, on both faces"). A half that sat on no face adds none.
+/// one, on both faces"). A half that sat on no face adds none. When
+/// neither half sat on a face of the die in play (or the halves were on
+/// other dice), the merged skill still takes one: the bot's face for it
+/// (towerBotSkillFace), else the first face that can take it, an open one
+/// first. A merged skill is never on no face the player can roll (#1794:
+/// 68 of 345 checks of the bot's climbs had it on none).
 void towerApplyFuseBothFaces(SimCharacter hero, TowerData data) {
   for (final id in data.merges.keys) {
     final r = towerFuseRecipeOf(id, data, merge: true);
@@ -323,7 +331,12 @@ void towerApplyFuseBothFaces(SimCharacter hero, TowerData data) {
       for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
         if (r.inputs.contains(value)) key,
     ];
-    if (faces.isEmpty) continue;
+    if (faces.isEmpty) {
+      if (!hero.diceSkillAssignments.values.contains(r.result)) {
+        _towerLandMerged(hero, r.result, data);
+      }
+      continue;
+    }
     final next = {
       for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
         if (value != r.result || faces.length < 2) key: value,
@@ -333,6 +346,24 @@ void towerApplyFuseBothFaces(SimCharacter hero, TowerData data) {
     }
     hero.diceSkillAssignments = next;
   }
+}
+
+/// [hero]'s merged skill [result] set on a face of the die in play: the
+/// bot's pick, else the first face able to take it (an open one first);
+/// as it is when no face can.
+void _towerLandMerged(SimCharacter hero, String result, TowerData data) {
+  var face = towerBotSkillFace(hero, result, data);
+  if (face == towerSkillKeptOff) {
+    final able = towerSkillFaceIndexes(
+        hero.diceFaces, hero.diceSkillAssignments, result, data.skills);
+    if (able.isEmpty) return;
+    face = able.firstWhere(
+        (i) =>
+            isOpenSkillFace(hero.diceFaces[i]) &&
+            (hero.diceSkillAssignments['$i'] ?? '').isEmpty,
+        orElse: () => able.first);
+  }
+  hero.diceSkillAssignments = {...hero.diceSkillAssignments, '$face': result};
 }
 
 /// The skills [hero] fused away (never dealt again).
