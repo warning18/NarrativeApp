@@ -664,7 +664,7 @@ class _ColossusSceneState extends State<_ColossusScene>
                     child: ColoredBox(color: top)),
                 // The plate's own top row, carried up to the screen's edge
                 // (one native row stretched, so the sky has no hard edge).
-                if (skyH > 0)
+                if (skyH > 0 && kind != _Colossus.titan)
                   Positioned(
                       left: (size.width - 360) / 2,
                       top: 0,
