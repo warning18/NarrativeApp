@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
 import 'package:narrative_data_app/combat/clan_dice.dart';
-import 'package:narrative_data_app/combat/dice_faces.dart'
-    show isBasicFace, isOpenSkillFace;
+import 'package:narrative_data_app/combat/dice_faces.dart' show isOpenSkillFace;
 import 'package:narrative_data_app/combat/face_smithing.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart';
+import 'package:narrative_data_app/data/sim_policy.dart' show simDieValue;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
@@ -208,9 +208,10 @@ void main() {
     }
   });
 
-  test("(c) the preselected face: an empty Skill face before a learnt skill",
-      () {
-    var cases = 0;
+  test(
+      "(c) the preselected face: an empty Skill face first when the skill "
+      "is worth more there; never a weaker die", () {
+    var cases = 0, empty = 0;
     for (final MapEntry(key: die, value: record) in data.dice.entries) {
       final faces = [
         for (final f in (record as Map)['faces'] as List? ?? const [])
@@ -228,32 +229,27 @@ void main() {
           continue;
         }
         cases++;
+        double worth(Map<String, String> a) =>
+            simDieValue(faces, a, data.skills, damage: 6, maxHealth: 40);
+        final base = worth(held);
+        final onEmpty = worth({...held, '${open[1]}': skill}) - base;
         final pick = towerBestSkillFace(faces, held, skill, data.skills,
             damage: 6, maxHealth: 40);
-        expect(held.containsKey('$pick'), isFalse,
-            reason: '$die $skill: face $pick overwrites Power Strike');
-        expect(isOpenSkillFace(faces[pick]), isTrue, reason: '$die $skill');
+        if (onEmpty > 1e-9) {
+          empty++;
+          expect(open.skip(1), contains(pick),
+              reason: '$die $skill: an empty face, worth more there');
+        }
+        // Never a weaker die than the empty face would give.
+        if (pick >= 0) {
+          expect(worth({...held, '$pick': skill}) - base,
+              greaterThanOrEqualTo(onEmpty - 1e-9),
+              reason: '$die $skill face $pick');
+        }
       }
     }
     expect(cases, greaterThan(50));
-    // No empty Skill face: a plain face before a learnt skill.
-    final plain = [
-      for (final f in (data.dice['starter_die'] as Map)['faces'] as List)
-        Map<String, dynamic>.from(f as Map),
-    ];
-    final skillFaces = [
-      for (var i = 0; i < plain.length; i++)
-        if (isOpenSkillFace(plain[i])) i,
-    ];
-    final full = {for (final i in skillFaces) '$i': 'warrior_power_strike'};
-    if (skillFaces.length == 1) {
-      final pick = towerBestSkillFace(
-          plain, full, 'warrior_rockfall', data.skills,
-          damage: 6, maxHealth: 40);
-      if (pick >= 0 && !full.containsKey('$pick')) {
-        expect(isBasicFace(plain[pick]), isTrue);
-      }
-    }
+    expect(empty, greaterThan(10));
   });
 
   test('the Gear pouch deals its count, never short; its line says it', () {
