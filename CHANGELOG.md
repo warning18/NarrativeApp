@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.463+1545]
+
+- **The Tower and the Green Descent say what just happened** (Maps, #1849, #1850, #1855, #1729, one line of #1842). Look and words only: no rule or number changes.
+  - A foe that flees shows "Flees!", runs off and keeps a "Fled" tag on its plate, so it no longer reads as a foe struck down. One line appears on the board when a pack breaks.
+  - A foe that freezes reads "FROZEN" where it read "FROST MELTED". A boss at full Frost that does not freeze shows "Resists".
+  - The Chill and Shock pop-in no longer says "1048576 turns left" (story fights too).
+  - A race won against a rival is told above the three doors it lands on.
+  - A Warden beaten gets one line with its coins and marks.
+  - A stall that refuses a good says why: coins short, health full, bag full, nothing to fuse or to rank. The price is red only when coins are short.
+
 ## [2.10.462+1544]
 
 - **Two rules of the Tower and the Green Descent change** (Core-2, #1842).
