@@ -77,7 +77,7 @@ void main() {
     expect(
         fightEffectImpact(AppLanguage.en, FightEffect.chill,
             n: 1, max: 3, cutting: 0),
-        '1/3 chill: it fades before the next hit; at 3 it freezes.');
+        '1/3 chill: one point fades before its next hit; at 3 it freezes.');
     expect(fightEffectImpact(AppLanguage.en, FightEffect.shock, n: 2, max: 3),
         '2/3 charge: at 3 it discharges and loses its next turn.');
     expect(fightEffectImpact(AppLanguage.en, FightEffect.frozen, turns: 1),

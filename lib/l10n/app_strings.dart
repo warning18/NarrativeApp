@@ -15957,9 +15957,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'ground_strike_note': {
     AppLanguage.en:
-        'On your strikes, the percentage counts on your base damage alone, not on the die’s number or a skill’s own damage. On your spells and the enemy’s blows, it counts in full.',
+        'On your strikes, the percentage counts on your base damage only, not on the die or a skill. On spells and the enemy’s blows, it counts in full.',
     AppLanguage.fr:
-        'Sur vos frappes, le pourcentage compte sur vos dégâts de base seuls, pas sur le chiffre du dé ni sur les dégâts propres d’une compétence. Sur vos sorts et les coups de l’ennemi, il compte en entier.',
+        'Sur vos frappes, le pourcentage ne joue que sur vos dégâts de base, pas sur le dé ni sur une compétence. Sur vos sorts et les coups de l’ennemi, il joue en entier.',
   },
   'anomaly_health_round': {
     AppLanguage.en: 'health each round',
@@ -16173,9 +16173,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'impact_chill_fades': {
     AppLanguage.en:
-        '{n}/{max} chill: it fades before the next hit; at {max} it freezes.',
+        '{n}/{max} chill: one point fades before its next hit; at {max} it freezes.',
     AppLanguage.fr:
-        '{n}/{max} de froid\u00a0: il se dissipe avant le prochain coup\u00a0; à {max} il gèle.',
+        '{n}/{max} de froid\u00a0: un point s’efface avant son prochain coup\u00a0; à {max} il gèle.',
   },
   'impact_shock': {
     AppLanguage.en:
