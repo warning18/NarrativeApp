@@ -1,0 +1,164 @@
+{
+ "angel_sentinel": {
+  "file": "art/handoff/foes-front/angel_sentinel_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 3
+ },
+ "bone_sexton": {
+  "file": "art/handoff/foes-front/bone_sexton_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 2
+ },
+ "brine_jack": {
+  "file": "art/handoff/foes-front/brine_jack_south.png",
+  "canvas": [
+   64,
+   64
+  ],
+  "feet_row": 56,
+  "head_top_row": 3
+ },
+ "catacomb_ghoul": {
+  "file": "art/handoff/foes-front/catacomb_ghoul_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 46,
+  "head_top_row": 1
+ },
+ "cultist_acolyte": {
+  "file": "art/handoff/foes-front/cultist_acolyte_south.png",
+  "canvas": [
+   60,
+   60
+  ],
+  "feet_row": 58,
+  "head_top_row": 1
+ },
+ "demon_imp": {
+  "file": "art/handoff/foes-front/demon_imp_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 3
+ },
+ "descent_gardener": {
+  "file": "art/handoff/foes-front/descent_gardener_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 44,
+  "head_top_row": 3
+ },
+ "drowned_pilgrim": {
+  "file": "art/handoff/foes-front/drowned_pilgrim_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 2
+ },
+ "harbor_rat": {
+  "file": "art/handoff/foes-front/harbor_rat_south.png",
+  "canvas": [
+   60,
+   60
+  ],
+  "feet_row": 58,
+  "head_top_row": 4
+ },
+ "hollow_reflection": {
+  "file": "art/handoff/foes-front/hollow_reflection_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 1
+ },
+ "inquisition_auxiliary": {
+  "file": "art/handoff/foes-front/inquisition_auxiliary_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 3
+ },
+ "inquisition_soldier": {
+  "file": "art/handoff/foes-front/inquisition_soldier_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 4
+ },
+ "inquisition_warden": {
+  "file": "art/handoff/foes-front/inquisition_warden_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 3
+ },
+ "slum_thug": {
+  "file": "art/handoff/foes-front/slum_thug_south.png",
+  "canvas": [
+   64,
+   64
+  ],
+  "feet_row": 56,
+  "head_top_row": 11
+ },
+ "street_bandit": {
+  "file": "art/handoff/foes-front/street_bandit_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 2
+ },
+ "unmade_knight": {
+  "file": "art/handoff/foes-front/unmade_knight_south.png",
+  "canvas": [
+   64,
+   64
+  ],
+  "feet_row": 57,
+  "head_top_row": 12
+ },
+ "void_hound": {
+  "file": "art/handoff/foes-front/void_hound_south.png",
+  "canvas": [
+   60,
+   60
+  ],
+  "feet_row": 57,
+  "head_top_row": 5
+ },
+ "void_wisp": {
+  "file": "art/handoff/foes-front/void_wisp_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 3
+ }
+}

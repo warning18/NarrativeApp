@@ -3,8 +3,13 @@ import sys, random, numpy as np
 from PIL import Image
 src,dst,seed=sys.argv[1],sys.argv[2],int(sys.argv[3]);random.seed(seed)
 im=np.array(Image.open(src).convert('RGB'));H,W=320,180
-OUT=(18,14,26);LIT=(196,120,96);MID=(140,76,70);FACE=(92,48,56);DARK=(50,28,40);BASE=(20,12,22)
-D1=(170,98,82);D2=(120,64,64);D3=(214,140,110)
+import os
+if os.environ.get('LEDGE')=='cool':
+    OUT=(14,18,28);LIT=(138,158,168);MID=(88,106,118);FACE=(56,70,84);DARK=(32,40,54);BASE=(13,17,26)
+    D1=(110,130,142);D2=(74,90,104);D3=(160,180,190)
+else:
+    OUT=(18,14,26);LIT=(196,120,96);MID=(140,76,70);FACE=(92,48,56);DARK=(50,28,40);BASE=(20,12,22)
+    D1=(170,98,82);D2=(120,64,64);D3=(214,140,110)
 def put(x,y,c):
     if 0<=x<W and 0<=y<H: im[y,x]=c
 ctrl=[random.choice((271,273,275,277)) for _ in range(9)]
