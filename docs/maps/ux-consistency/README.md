@@ -80,9 +80,8 @@ Not a fault of the game. Every die has its picture
 (`assets/visuals/dice/die_d4|6|8|10|12_bone_44.png`, and the game's 36 dice
 have 4, 6, 8, 10 or 12 faces). The walk took its still on the page's first
 frame, before the pictures were decoded: the foe's niche is missing on the
-same still. A picture taken on a settled page shows the die
-(`mockup-rules.png` is not concerned; see the note in the report to the
-manager). The die icon seen on the giants' branch is the opposite case: QA's
+same still. A picture taken on a settled page, with a six-faced die, shows the bone
+die in its slot. The die icon seen on the giants' branch is the opposite case: QA's
 test die has one face, no picture exists for it, and the row falls back to a
 Material die. No real die can do that today; a die of another size would.
 
