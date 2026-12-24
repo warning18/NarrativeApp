@@ -42,17 +42,17 @@ bool simpleFightPageOf({required bool tower, required bool giant}) =>
 typedef FarFloor = ({double y, double left, double right});
 const FarFloor _farDefault = (y: .66, left: .25, right: .75);
 const Map<String, FarFloor> _farFloor = {
-  'plate_c6': (y: 198 / 320, left: 50 / 180, right: 130 / 180),
+  'plate_c6': (y: 203 / 320, left: 50 / 180, right: 130 / 180),
   'tower_band1': (y: .60, left: .3, right: .8),
-  'tower_band2': (y: 205 / 320, left: 42 / 180, right: 138 / 180),
-  'tower_band3': (y: 160 / 320, left: 52 / 180, right: 128 / 180),
-  'tower_ward5': (y: 190 / 320, left: 25 / 180, right: 155 / 180),
-  'plate_x3': (y: 200 / 320, left: 45 / 180, right: 135 / 180),
-  'plate_r14': (y: 190 / 320, left: 60 / 180, right: 120 / 180),
+  'tower_band2': (y: 192 / 320, left: 42 / 180, right: 138 / 180),
+  'tower_band3': (y: 172 / 320, left: 52 / 180, right: 128 / 180),
+  'tower_ward5': (y: 198 / 320, left: 25 / 180, right: 155 / 180),
+  'plate_x3': (y: 208 / 320, left: 45 / 180, right: 135 / 180),
+  'plate_r14': (y: 200 / 320, left: 60 / 180, right: 120 / 180),
   'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180),
   'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
   'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180),
-  'descent_hall': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
+  'descent_hall': (y: 200 / 320, left: 55 / 180, right: 125 / 180),
   'descent_nave': (y: 205 / 320, left: 50 / 180, right: 130 / 180),
 };
 
