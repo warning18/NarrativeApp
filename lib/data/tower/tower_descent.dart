@@ -106,6 +106,17 @@ TowerRun descentStart({
   );
 }
 
+/// Whether a high Heat empties [floor] of [run], the one it stands on by
+/// default (towerHeatEmptyFloorsOf): never a cache of the Descent, a branch
+/// chosen for its table (#1830).
+bool towerFloorEmptiedOf(TowerRun run, [int? floor]) {
+  final at = floor ?? run.floor;
+  return towerHeatEmptyFloorsOf(run.heat).contains(at) &&
+      !(run.isDescent &&
+          at == run.floor &&
+          descentNodeOf(run)?.kind == DescentNodeKind.treasure);
+}
+
 /// The node [run] stands on (a descent; null on a Tower climb, or before a
 /// way down is chosen).
 DescentNode? descentNodeOf(TowerRun run) {

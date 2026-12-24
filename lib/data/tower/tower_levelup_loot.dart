@@ -29,7 +29,8 @@ import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
-import 'tower_doors.dart' show towerDoorCoinsOf;
+import 'tower_descent.dart' show towerFloorEmptiedOf;
+import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerGearChoiceOn, towerTwinGearWaiting;
@@ -481,8 +482,7 @@ List<TowerReward> towerRunLootFor(
       items: data.items,
       random: random,
       avoid: avoid,
-      tierBonus:
-          tierBonus + towerLootTierBonusOf(run) + towerHexbornTiersOf(run),
+      tierBonus: tierBonus + towerLootTierBonusOf(run),
       cardCount: towerLootCardsOf(run),
       fillerCut: run.fillerCut,
     );
@@ -578,7 +578,10 @@ int? towerNextLootFloor(TowerRun run) {
 TowerRun towerDealTable(
     TowerRun run, TowerData data, SimCharacter hero, TowerTableKind from,
     {bool oathShown = false}) {
-  final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
+  // A door's finer chest on a floor with no loot table waits for the next
+  // one (towerKeepDoorTiers, the December review).
+  if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
+  final empty = towerFloorEmptiedOf(run);
   final ownStep = towerOathOwnStepOf(run.rules);
   // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.

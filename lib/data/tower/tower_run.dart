@@ -189,6 +189,7 @@ class TowerRun {
     this.bargainDeals = const {},
     this.descentStops = const {},
     this.bargainTaken = const {},
+    this.doorTiers = const {},
     this.coinSink = false,
     this.refusalCoins = false,
     this.stallExtra = const {},
@@ -525,6 +526,13 @@ class TowerRun {
       bargainTaken: {
         for (final f in (json['bargainTaken'] as List?) ?? const [])
           if (f is num) f.toInt(),
+      },
+      doorTiers: {
+        for (final MapEntry(:key, :value)
+            in ((json['doorTiers'] as Map?) ?? const {}).entries)
+          if ((int.tryParse(key.toString()), value)
+              case (final int f, final num t))
+            f: t.toInt(),
       },
       coinSink: json['coinSink'] == true,
       refusalCoins: json['refusalCoins'] == true,
@@ -1074,6 +1082,13 @@ class TowerRun {
   final Map<int, String> descentStops;
   final Set<int> bargainTaken;
 
+  /// The chest tiers the doors earned, by the floor won that earned them
+  /// (an Elite door's floor, the floor after a skill test passed; the
+  /// December review; a hexed floor's with Hexborn): the next loot table
+  /// pays them (towerDoorTiersOf),
+  /// on that floor or a later one.
+  final Map<int, int> doorTiers;
+
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
   /// stores' Smith a face. Saved with it.
@@ -1274,6 +1289,7 @@ class TowerRun {
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
+    Map<int, int>? doorTiers,
     bool? coinSink,
     bool? refusalCoins,
     Map<int, List<TowerReward>>? stallExtra,
@@ -1392,6 +1408,7 @@ class TowerRun {
         bargainDeals: bargainDeals ?? this.bargainDeals,
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
+        doorTiers: doorTiers ?? this.doorTiers,
         coinSink: coinSink ?? this.coinSink,
         refusalCoins: refusalCoins ?? this.refusalCoins,
         stallExtra: stallExtra ?? this.stallExtra,
@@ -1587,6 +1604,10 @@ class TowerRun {
           },
         if (bargainTaken.isNotEmpty)
           'bargainTaken': (bargainTaken.toList()..sort()),
+        if (doorTiers.isNotEmpty)
+          'doorTiers': {
+            for (final f in doorTiers.keys.toList()..sort()) '$f': doorTiers[f],
+          },
         if (coinSink) 'coinSink': true,
         if (refusalCoins) 'refusalCoins': true,
         if (stallExtra.isNotEmpty)
