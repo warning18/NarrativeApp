@@ -58,3 +58,25 @@ gifts move standing: +2 to the clan, +1 to each ally, −1 to each rival (−2 a
 Ash). At Ash, the temple's "Standing down" is stronger; if wanted, a short
 tag `tower_cost_ash`: "Harder at Ash." / « Plus rude avec Cendre. » (the game's
 word for that Heat is to be matched).
+
+## What each clan leans to (from Core's facts, main 2.10.456)
+
+One more short line per clan on the temple, saying what its gifts are mostly
+made of (its gear slots, whether its skill cards may be spells, its two stats).
+Suggested key `tower_clan_leans_<clan>`. Core's pouch weights and the
+resulting "Dominion gives mostly gear" are left out: only the kind of thing.
+
+| Clan | EN | FR |
+|---|---|---|
+| Dominion | Weapons and spells; Strength, Intelligence. | Armes et sorts\u00a0; Force, Intelligence. |
+| Vigil | Armour; Constitution, Perception. | Armures\u00a0; Constitution, Perception. |
+| Compact | Gear for every slot; Strength, Constitution. | Équipement de toute pièce\u00a0; Force, Constitution. |
+| Mire | Footwear; Dexterity, Wisdom. | Chaussures\u00a0; Dextérité, Sagesse. |
+| Crows | Weapons and spells; Dexterity, Luck. | Armes et sorts\u00a0; Dextérité, Chance. |
+| Penitents | Headgear and spells; Wisdom, Constitution. | Coiffes et sorts\u00a0; Sagesse, Constitution. |
+
+(The Drawer reads "lines" in place of "spells": the same key with a `_mage`
+variant if the board is shown to one.) The four clan dice with no Ink face are
+the Dominion's, the Compact's, the Crows' and the Penitents'; the card line
+`die_no_ink_face` already covers them. A clan's die can also turn up in its
+packet from standing 5, if the hero does not own it.
