@@ -9,6 +9,19 @@ part of '../fight_screen.dart';
 ///
 /// The one switch: false keeps today's page. The giants keep their own page
 /// (fight_colossus.dart).
+/// The colours of the fight pages' thin lines, tags and text (the simple page
+/// and the giants' page share them).
+const fxBlood = Color(0xFF461014);
+const fxOutline = Color(0xFF08080C);
+const fxRed = Color(0xFFCD2828);
+const fxRedPale = Color(0xFFE79090);
+const fxPaper = Color(0xFFECE4D0);
+const fxShadow = Color(0xFF0A0A0E);
+const fxGuard = Color(0xFF468CEB);
+const fxAffliction = Color(0xFFEE8C28);
+const fxWindUp = Color(0xFFFFB36B);
+const fxSkyText = Color(0xFFB6DCF2);
+
 bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
@@ -46,7 +59,7 @@ extension _FightSimple on _FightScreenState {
     final pad = MediaQuery.paddingOf(context);
     final tight = box.height < 700;
     final dieZone = tight ? 86.0 : max(150.0, box.height * 0.22);
-    final ground = box.height - pad.bottom - dieZone - (tight ? 12 : 50);
+    final ground = box.height - pad.bottom - dieZone - (tight ? 12 : 34);
     final foes = _enemies;
     final crowd = foes.length >= 3 || _party.length >= 3;
     final figureH =
@@ -56,8 +69,7 @@ extension _FightSimple on _FightScreenState {
     final foeActing = _foeActing;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
 
-    TextStyle ts(double s, {Color c = const Color(0xFFECE4D0)}) =>
-        _simpleText(s, c);
+    TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
 
     final stage = Stack(clipBehavior: Clip.hardEdge, children: [
       Positioned.fill(child: _buildBackdrop(veil: .1)),
@@ -164,7 +176,7 @@ extension _FightSimple on _FightScreenState {
                             icon: Icons.cloud_outlined,
                             message: _skyTip() ?? ''),
                         child: Text(tr(ref, 'weather_${_sky.kind.name}'),
-                            style: ts(12, c: const Color(0xFFB6DCF2)))),
+                            style: ts(12, c: fxSkyText))),
                   if (_anomalyChip() case final chip?) chip,
                 ]))),
       // Whose turn: the foes' turn is named, the die strip dims under it.
@@ -177,7 +189,7 @@ extension _FightSimple on _FightScreenState {
                 child: Center(
                     child: Text(tr(ref, 'foe_turn_banner'),
                         key: const Key('simple_foe_turn'),
-                        style: ts(15, c: const Color(0xFFFFB36B)))))),
+                        style: ts(15, c: fxWindUp))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           left: 6,
@@ -282,12 +294,12 @@ extension _FightSimple on _FightScreenState {
       _EnemyMember foe, TextStyle Function(double, {Color c}) ts) {
     final mark = _foeIntentMark(foe);
     const outline = [
-      Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
-      Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
-      Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
-      Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+      Shadow(color: fxShadow, offset: Offset(1, 0)),
+      Shadow(color: fxShadow, offset: Offset(-1, 0)),
+      Shadow(color: fxShadow, offset: Offset(0, 1)),
+      Shadow(color: fxShadow, offset: Offset(0, -1)),
     ];
-    final c = mark.orange ? const Color(0xFFFFB36B) : const Color(0xFFECE4D0);
+    final c = mark.orange ? fxWindUp : fxPaper;
     return Semantics(
         label: mark.orange
             ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
@@ -296,7 +308,7 @@ extension _FightSimple on _FightScreenState {
           Icon(mark.icon,
               size: 13,
               shadows: outline,
-              color: mark.orange ? const Color(0xFFEE8C28) : c),
+              color: mark.orange ? fxAffliction : c),
           if (mark.text != null) Text(' ${mark.text}', style: ts(12, c: c)),
         ]));
   }
@@ -308,10 +320,10 @@ TextStyle _simpleText(double s, Color c) => TextStyle(
         color: c,
         fontWeight: FontWeight.w600,
         shadows: const [
-          Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
-          Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
-          Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
-          Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+          Shadow(color: fxShadow, offset: Offset(1, 0)),
+          Shadow(color: fxShadow, offset: Offset(-1, 0)),
+          Shadow(color: fxShadow, offset: Offset(0, 1)),
+          Shadow(color: fxShadow, offset: Offset(0, -1)),
         ]);
 
 /// [child] centred over [rect]'s top edge, [gap] above it.
@@ -344,28 +356,27 @@ Widget _simpleLine(
       decoration: BoxDecoration(
           color: c,
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF08080C), width: 1)));
+          border: Border.all(color: fxOutline, width: 1)));
   final bar = SizedBox(
       width: w,
       height: 5,
       child: DecoratedBox(
         decoration: BoxDecoration(
-            color: const Color(0xFF461014),
-            border: Border.all(color: const Color(0xFF08080C), width: 1)),
+            color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
         child: Stack(children: [
           Align(
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                   widthFactor: frac,
                   heightFactor: 1,
-                  child: const ColoredBox(color: Color(0xFFCD2828)))),
+                  child: const ColoredBox(color: fxRed))),
           if (pale > 0)
             Positioned(
                 left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
                 width: min(pale, frac) * (w - 2),
                 top: 0,
                 bottom: 0,
-                child: const ColoredBox(color: Color(0xFFE79090))),
+                child: const ColoredBox(color: fxRedPale)),
         ]),
       ));
   return Opacity(
@@ -381,9 +392,8 @@ Widget _simpleLine(
               bar,
               const SizedBox(height: 3),
               Row(children: [
-                for (var i = 0; i < guard; i++) dot(const Color(0xFF468CEB)),
-                for (var i = 0; i < afflictions; i++)
-                  dot(const Color(0xFFEE8C28)),
+                for (var i = 0; i < guard; i++) dot(fxGuard),
+                for (var i = 0; i < afflictions; i++) dot(fxAffliction),
               ]),
             ]),
           ])));
@@ -412,12 +422,10 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                             decoration: BoxDecoration(
                                 color: inkBlack,
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: const Color(0xFFECE4D0), width: 2)),
+                                border: Border.all(color: fxPaper, width: 2)),
                             child:
                                 Stack(alignment: Alignment.center, children: [
-                              Icon(ic,
-                                  size: 20, color: const Color(0xFFECE4D0)),
+                              Icon(ic, size: 20, color: fxPaper),
                               Positioned(
                                   right: 4,
                                   bottom: 2,

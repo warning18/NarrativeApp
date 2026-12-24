@@ -82,35 +82,34 @@ extension _FightColossus on _FightScreenState {
         height: 5,
         child: DecoratedBox(
           decoration: BoxDecoration(
-              color: const Color(0xFF461014),
-              border: Border.all(color: const Color(0xFF08080C), width: 1)),
+              color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
           child: Stack(children: [
             Align(
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                     widthFactor: frac.clamp(0.0, 1.0),
                     heightFactor: 1,
-                    child: const ColoredBox(color: Color(0xFFCD2828)))),
+                    child: const ColoredBox(color: fxRed))),
             if (pale > 0)
               Positioned(
                   left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
                   width: min(pale, frac) * (w - 2),
                   top: 0,
                   bottom: 0,
-                  child: const ColoredBox(color: Color(0xFFE79090))),
+                  child: const ColoredBox(color: fxRedPale)),
           ]),
         ));
 
-    TextStyle ts(double s, {Color c = const Color(0xFFECE4D0)}) => TextStyle(
+    TextStyle ts(double s, {Color c = fxPaper}) => TextStyle(
             fontFamily: 'PixelifySans',
             fontSize: s,
             color: c,
             fontWeight: FontWeight.w600,
             shadows: const [
-              Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
-              Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
-              Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
-              Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+              Shadow(color: fxShadow, offset: Offset(1, 0)),
+              Shadow(color: fxShadow, offset: Offset(-1, 0)),
+              Shadow(color: fxShadow, offset: Offset(0, 1)),
+              Shadow(color: fxShadow, offset: Offset(0, -1)),
             ]);
 
     Widget dot(Color c) => Container(
@@ -120,10 +119,10 @@ extension _FightColossus on _FightScreenState {
         decoration: BoxDecoration(
             color: c,
             shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFF08080C), width: 1)));
+            border: Border.all(color: fxOutline, width: 1)));
     Widget dots(int blue, int orange) => Row(children: [
-          for (var i = 0; i < blue; i++) dot(const Color(0xFF468CEB)),
-          for (var i = 0; i < orange; i++) dot(const Color(0xFFEE8C28)),
+          for (var i = 0; i < blue; i++) dot(fxGuard),
+          for (var i = 0; i < orange; i++) dot(fxAffliction),
         ]);
     Widget ring(IconData ic, int count, bool enabled, VoidCallback onTap,
             String label, Key key) =>
@@ -148,15 +147,12 @@ extension _FightColossus on _FightScreenState {
                                 decoration: BoxDecoration(
                                     color: inkBlack,
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: const Color(0xFFECE4D0),
-                                        width: 2)),
+                                    border:
+                                        Border.all(color: fxPaper, width: 2)),
                                 child: Stack(
                                     alignment: Alignment.center,
                                     children: [
-                                      Icon(ic,
-                                          size: 20,
-                                          color: const Color(0xFFECE4D0)),
+                                      Icon(ic, size: 20, color: fxPaper),
                                       Positioned(
                                           right: 4,
                                           bottom: 2,
@@ -226,25 +222,14 @@ extension _FightColossus on _FightScreenState {
                       Icon(mark.icon,
                           size: 14,
                           shadows: const [
-                            Shadow(
-                                color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
-                            Shadow(
-                                color: Color(0xFF0A0A0E),
-                                offset: Offset(-1, 0)),
-                            Shadow(
-                                color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
-                            Shadow(
-                                color: Color(0xFF0A0A0E),
-                                offset: Offset(0, -1)),
+                            Shadow(color: fxShadow, offset: Offset(1, 0)),
+                            Shadow(color: fxShadow, offset: Offset(-1, 0)),
+                            Shadow(color: fxShadow, offset: Offset(0, 1)),
+                            Shadow(color: fxShadow, offset: Offset(0, -1)),
                           ],
-                          color: windingUp
-                              ? const Color(0xFFEE8C28)
-                              : const Color(0xFFECE4D0)),
+                          color: windingUp ? fxAffliction : fxPaper),
                       Text(mark.text == null ? '' : ' ${mark.text}',
-                          style: ts(13,
-                              c: windingUp
-                                  ? const Color(0xFFFFB36B)
-                                  : const Color(0xFFECE4D0))),
+                          style: ts(13, c: windingUp ? fxWindUp : fxPaper)),
                     ]))),
           ])),
       // The hero: small, on the ledge at the left; one thin line over him.
@@ -321,7 +306,7 @@ extension _FightColossus on _FightScreenState {
                             icon: Icons.cloud_outlined,
                             message: _skyTip() ?? ''),
                         child: Text(tr(ref, 'weather_${_sky.kind.name}'),
-                            style: ts(12, c: const Color(0xFFB6DCF2)))),
+                            style: ts(12, c: fxSkyText))),
                   if (_anomalyChip() case final chip?) chip,
                 ]))),
       // Allies stand beside the hero, each with its thin line.
@@ -537,11 +522,8 @@ extension _FightColossus on _FightScreenState {
                               decoration: BoxDecoration(
                                   color: inkBlack,
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: const Color(0xFFECE4D0),
-                                      width: 2)),
-                              child: Icon(ic,
-                                  color: const Color(0xFFECE4D0), size: 26)),
+                                  border: Border.all(color: fxPaper, width: 2)),
+                              child: Icon(ic, color: fxPaper, size: 26)),
                           if (sub != null) Text(sub, style: ts(12)),
                         ])))));
     // Nobody left to roll (the fight is over): an empty strip.
