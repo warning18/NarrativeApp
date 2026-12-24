@@ -176,9 +176,18 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
 /// [assignments] set on it, -1 when none is free: Heavy Blow's face, else the
 /// Empty Face (the one-blank dice), else the second plain Slash (the last of
 /// two or more Attack faces with no skill set on them).
+/// Sim only: false plays Slam as before rules 27 (Heavy Blow's face only).
+bool bastionSlamFallbackOn = true;
+
 int bastionSlamFace(
     List<Map<String, dynamic>> faces, Map<String, String> assignments) {
   bool free(int i) => !assignments.containsKey('$i');
+  if (!bastionSlamFallbackOn) {
+    for (var i = 0; i < faces.length; i++) {
+      if (faces[i]['linkedSkillID'] == 'heavy_attack' && free(i)) return i;
+    }
+    return -1;
+  }
   for (final id in const ['heavy_attack', 'tower_blank']) {
     for (var i = 0; i < faces.length; i++) {
       if (faces[i]['linkedSkillID'] == id && free(i)) return i;
