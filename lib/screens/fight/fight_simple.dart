@@ -1162,9 +1162,14 @@ extension _FightSimple on _FightScreenState {
             tr(ref, 'simple_struck_blocked').replaceAll('{n}', '${s.stopped}'),
         ],
       ];
+      // With one foe the name gives way to the word "Blow" ("Blow: 5").
       return named && _enemies.length > 1
           ? '${s.name}: ${parts.join(', ')}'
-          : parts.join(', ');
+          : s.heavy
+              ? parts.join(', ')
+              : '${tr(ref, 'simple_struck_blow')}'
+                  '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00a0: ' : ': '}'
+                  '${parts.join(', ')}';
     }
 
     // Two lines at most with the ground's line above: blows in one total.

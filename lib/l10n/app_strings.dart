@@ -2311,7 +2311,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Change',
     AppLanguage.fr: 'Changer',
   },
-  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Stats'},
+  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Carac.'},
   'tower_bm_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équip.'},
   'tower_bm_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
   'tower_bm_title_stats': {
@@ -3992,9 +3992,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_grudge_text': {
     AppLanguage.en:
-        'Every setback and every bargain sharpens your blows, before and after.',
+        'Every setback, and any bargain with the Tally-Clerk or the Cup-Factor, sharpens your blows, before and after.',
     AppLanguage.fr:
-        'Chaque revers et chaque marché aiguise vos coups, avant comme après.',
+        'Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après.',
   },
   'tower_rare_hexborn_name': {
     AppLanguage.en: 'Hexborn',
@@ -4486,7 +4486,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en atouts, en apparences et en clans.',
   },
   'discover_odds': {
     AppLanguage.en:
@@ -10504,6 +10504,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'You dodged {name}',
     AppLanguage.fr: 'Vous avez esquivé {name}',
   },
+  'simple_struck_blow': {AppLanguage.en: 'Blow', AppLanguage.fr: 'Coup'},
   'simple_struck_heavy': {
     AppLanguage.en: 'Heavy blow',
     AppLanguage.fr: 'Coup lourd',
@@ -10534,11 +10535,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'simple_part_weak': {
     AppLanguage.en: 'Foe\u2019s weakness',
-    AppLanguage.fr: 'Faiblesse adverse',
+    AppLanguage.fr: 'Faiblesse ennemie',
   },
   'simple_part_armour': {
     AppLanguage.en: 'Foe\u2019s armour',
-    AppLanguage.fr: 'Armure adverse',
+    AppLanguage.fr: 'Armure ennemie',
   },
   'simple_sum_line': {
     AppLanguage.en:
@@ -10556,7 +10557,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'simple_struck_many': {
     AppLanguage.en: '{n} foes',
-    AppLanguage.fr: '{n} adversaires',
+    AppLanguage.fr: '{n} ennemis',
   },
   // The foes' turn in words (the new page's block).
   'simple_ev_guards': {
@@ -10595,7 +10596,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'The foe\u2019s next blow: its mark and its damage. Tap it to see what it is.',
     AppLanguage.fr:
-        'Le prochain coup de l\u2019adversaire\u00a0: sa marque et ses dégâts. Touchez-le pour voir ce que c\u2019est.',
+        'Le prochain coup de l\u2019ennemi\u00a0: sa marque et ses dégâts. Touchez-le pour voir ce que c\u2019est.',
   },
   'simple_hurry_hint': {
     AppLanguage.en: 'Tap to hurry',
