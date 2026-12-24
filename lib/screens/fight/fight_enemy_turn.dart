@@ -772,6 +772,13 @@ extension _FightEnemyTurn on _FightScreenState {
               delayMs: fxDelay + 250);
         }
         _lastDamageTaken = damageTaken;
+        _strikes.add((
+          name: enemy.displayName,
+          dealt: damageTaken,
+          stopped: wasDodged ? 0 : max(0, moveDamage - damageTaken),
+          dodged: wasDodged,
+          crit: foeBlow.crit,
+        ));
         _lastDamagedMemberId = target.id;
         // A blow that got through feeds the warrior's Fury; with the
         // armour meter, so does a blow the meter stopped whole.

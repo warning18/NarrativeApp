@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
+import '../../widgets/immersive_notice.dart';
 import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
 import 'fight_page_style.dart';
 
@@ -25,12 +26,16 @@ class FightPlateStatus {
       {required this.icon,
       required this.count,
       required this.color,
-      required this.tip});
+      required this.tip,
+      this.body = ''});
 
   final IconData icon;
   final int count;
   final Color color;
   final String tip;
+
+  /// What it does, said with its name at the first tap ('' for none).
+  final String body;
 }
 
 // --- The look ---------------------------------------------------------------
@@ -184,15 +189,24 @@ class _Status extends StatelessWidget {
   final FightPlateStatus s;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-        message: s.tip,
-        triggerMode: TooltipTriggerMode.longPress,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(s.icon, size: 14, color: s.color),
-            if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
-          ]),
+  Widget build(BuildContext context) => GestureDetector(
+        // The first tap says what it is and what it does.
+        behavior: HitTestBehavior.opaque,
+        onTap: s.body.isEmpty
+            ? null
+            : () => showImmersiveNotice(context,
+                icon: s.icon,
+                message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
+        child: Tooltip(
+          message: s.tip,
+          triggerMode: TooltipTriggerMode.longPress,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(s.icon, size: 14, color: s.color),
+              if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
+            ]),
+          ),
         ),
       );
 }

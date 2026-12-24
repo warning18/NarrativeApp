@@ -712,7 +712,21 @@ extension _FightCards on _FightScreenState {
               children: [
                 Row(
                   children: [
-                    EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
+                    // The new page shows the same front picture as the scene.
+                    if (_simple &&
+                        (bossSouthAsset(enemy.enemyId) ??
+                                _frontAssetOf(enemy.enemyId)) !=
+                            null)
+                      Image.asset(
+                          bossSouthAsset(enemy.enemyId) ??
+                              _frontAssetOf(enemy.enemyId)!,
+                          key: const Key('enemy_sheet_front'),
+                          width: IconSize.s64,
+                          height: IconSize.s64,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none)
+                    else
+                      EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(enemy.displayName,
