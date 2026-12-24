@@ -4577,9 +4577,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
   'tower_pouch_pick': {
-    AppLanguage.en: 'Choose a pouch',
-    AppLanguage.fr: 'Choisissez une sacoche',
+    AppLanguage.en: 'Choose a packet',
+    AppLanguage.fr: 'Choisissez un paquet',
   },
+
   // The clan choice of a Level Up as a pantheon.
   'tower_pantheon_title': {
     AppLanguage.en: 'Choose a clan',
@@ -4590,9 +4591,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Ouvrir',
   },
   'tower_pouch_opened': {
-    AppLanguage.en: '{name} pouch opened',
-    AppLanguage.fr: 'Sacoche {name} ouverte',
+    AppLanguage.en: '{name} packet opened',
+    AppLanguage.fr: 'Paquet {name} ouvert',
   },
+
   'tower_pouch_gear': {
     AppLanguage.en: 'Gear',
     AppLanguage.fr: 'Équipement',
@@ -4610,8 +4612,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: 'Three pieces of gear',
-    AppLanguage.fr: 'Trois pièces d’équipement',
+    AppLanguage.en: '{n} pieces of gear',
+    AppLanguage.fr: '{n} pièces d’équipement',
   },
   'tower_pouch_supplies_hint': {
     AppLanguage.en: 'Potions and one piece of gear',
@@ -16999,9 +17001,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_motion_setting_desc': {
     AppLanguage.en:
-        'Doors that open, pouches that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
+        'Doors that open, packets that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
     AppLanguage.fr:
-        'Portes qui s’ouvrent, bourses qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
+        'Portes qui s’ouvrent, paquets qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
   },
   'tower_door_rest_fills': {
     AppLanguage.en: 'Health fills to {n} / {max}',
