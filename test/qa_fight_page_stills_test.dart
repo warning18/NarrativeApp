@@ -228,6 +228,17 @@ List<Still> _stills() => [
       },
           faces: [attack()],
           foes: [('slum_thug', foe('slum_thug', health: 40))]),
+      Still('p-nib', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+        await s.page.press(keyed((k) => k == 'simple_strike_word'));
+        await s.tick(8);
+        await s.shot('word-tapped');
+      }, calling: 'mage', faces: [
+        skillFace('mage_channel')
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 40))
+      ]),
       Still('p-heal', (s) async {
         await s.roll();
         await s.shot('rolled');
