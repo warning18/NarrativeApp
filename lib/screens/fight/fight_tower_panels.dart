@@ -829,7 +829,8 @@ extension _TowerPanels on _FightScreenState {
                             child: Row(children: [
                               const Icon(Icons.history,
                                   size: IconSize.s16, color: inkPaper),
-                              Text('  ${tr(ref, 'battle_log_title')}',
+                              const SizedBox(width: 8),
+                              Text(tr(ref, 'battle_log_title'),
                                   style: theme.textTheme.titleMedium
                                       ?.copyWith(color: inkPaper)),
                             ]))),

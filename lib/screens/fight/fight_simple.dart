@@ -177,6 +177,12 @@ Future<BossFrame> _plainFrameOf(String asset) =>
     });
 
 extension _FightSimple on _FightScreenState {
+  /// A first climb before Vica has shown the odds (floors 1 and 2): the weather
+  /// and the unread blows wait, as on today's page (the Tower's modifiers, not
+  /// the panel style: this page is built above it).
+  bool get _simpleNewcomer =>
+      widget.modifiers.tower && !towerShows(ref, 'odds');
+
   bool get _simple => simpleFightPageOf(
       tower: widget.modifiers.tower,
       giant: _colossus != null,
@@ -324,7 +330,7 @@ extension _FightSimple on _FightScreenState {
                                 child: FightCornerMarks(marks: [
                                   // A first climb sees the weather when Vica presents it.
                                   if (_sky.effectKey != null &&
-                                      (!_towerNewcomer ||
+                                      (!_simpleNewcomer ||
                                           towerShows(ref, 'weather')))
                                     GestureDetector(
                                         key: const Key('simple_sky_tag'),
@@ -1059,10 +1065,10 @@ extension _FightSimple on _FightScreenState {
                           : _splashFells(heroPreview, e)),
                   // A first climb's floors 1 and 2: an unread blow ("?") is not
                   // shown yet (a big hit always is), as on today's page.
-                  next:
-                      _towerNewcomer && _plateNext(e).icon == Icons.help_outline
-                          ? null
-                          : _plateNext(e),
+                  next: _simpleNewcomer &&
+                          _plateNext(e).icon == Icons.help_outline
+                      ? null
+                      : _plateNext(e),
                   statuses: _plateStatuses(e.statusEffects),
                   guard: e.guard,
                   guardTip: tr(ref, 'effect_block_label'),
