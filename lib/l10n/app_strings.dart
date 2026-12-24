@@ -2621,7 +2621,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_runs_line': {
     AppLanguage.en: '{r} climbs, {w} won',
-    AppLanguage.fr: '{r} ascensions, {w} victoires',
+    AppLanguage.fr: 'Ascensions\u00a0: {r}, victoires\u00a0: {w}',
   },
   'tower_group_peoples': {
     AppLanguage.en: 'Callings and peoples',
@@ -2802,15 +2802,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_boss_line_20': {
     AppLanguage.en:
-        'He keeps the Great Hall, and asks only that you do not stop.',
+        'It keeps the Great Hall under sand, one eye still lit, and asks only that you do not stop.',
     AppLanguage.fr:
-        'Il garde la Grande Salle et ne demande qu’une chose : que vous ne vous arrêtiez pas.',
+        'Il garde la Grande Salle sous le sable, un œil encore allumé, et ne demande qu’une chose\u00a0: que vous ne vous arrêtiez pas.',
   },
   'tower_boss_line_30': {
     AppLanguage.en:
-        'He waits where the stair runs out, under a crown the tear wore first.',
+        'The stair climbs through its empty chest, and the sand has not stopped pouring.',
     AppLanguage.fr:
-        'Il attend là où l’escalier s’arrête, sous une couronne que la déchirure a portée la première.',
+        'L’escalier monte dans sa poitrine vide, et le sable n’a pas cessé de couler.',
   },
   'tower_band_1': {
     AppLanguage.en: 'The Lower Stairs',
@@ -3744,6 +3744,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas.',
   },
+  // The depth-18 giant, the Root-Crowned (a gate, so the pop-in may read
+  // this line in place of the shared warden line).
+  'descent_boss_line_18': {
+    AppLanguage.en:
+        'Stone under a crown of roots, gold in every crack, only now remembering what it was.',
+    AppLanguage.fr:
+        'De la pierre sous une couronne de racines, de l’or dans chaque fissure, qui se souvient à peine de ce qu’il fut.',
+  },
   'descent_boss_line_24': {
     AppLanguage.en:
         'He tends the roots where the way down ends, and asks only that you do not tread on them.',
@@ -4063,11 +4071,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_figure_parley': {
     AppLanguage.en: 'Guardian ({clan}), {chance}%: skip a floor.',
     AppLanguage.fr:
-        'Gardien ({clan}), {chance}\u00a0%\u00a0: un étage de moins.',
+        'Gardien ({clan}), {chance}\u00a0%\u00a0: l’étage sans combattre.',
   },
   'tower_door_figure_rival': {
-    AppLanguage.en: 'Win to land on floor {to}.',
-    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
+    AppLanguage.en: 'Win within {rounds} rounds to land on floor {to}.',
+    AppLanguage.fr:
+        'Gagnez en {rounds} tours au plus et montez à l’étage {to}.',
   },
   'tower_door_figure_shortcut': {
     AppLanguage.en: 'Win to land on floor {to}.',
@@ -4928,8 +4937,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Fumée',
   },
   'tower_heat_smoke_line': {
-    AppLanguage.en: 'Wardens and bosses carry one affix more.',
-    AppLanguage.fr: 'Les gardiens et les boss portent un affixe de plus.',
+    AppLanguage.en: 'Wardens and bosses carry more affixes.',
+    AppLanguage.fr: 'Les gardiens et les boss portent plus d’affixes.',
   },
   'tower_heat_flame': {
     AppLanguage.en: 'Flame',
@@ -5113,9 +5122,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_fourth_card_line_r4': {
     AppLanguage.en:
-        'Loot tables show a fourth card on the lower and middle floors.',
+        'One more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.',
     AppLanguage.fr:
-        'Les tables de butin montrent une quatrième carte dans les étages bas et moyens.',
+        'Une pièce de plus dans la bourse d’Équipement aux étages bas et moyens, et une carte de plus à vos premières montées de niveau.',
   },
   // Rules 4: what lies under the gamble card (a name for the Perception hint
   // that reads the kind, a line when it is turned over) and the hints.
@@ -14443,9 +14452,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'reaction_conduct_desc': {
     AppLanguage.en:
-        'Water and Electricity: the hit does half again, and arcs to the others.',
+        'Water and Lightning: the hit does half again, and arcs to the others.',
     AppLanguage.fr:
-        'Eau et Électricité : le coup fait moitié plus et se propage aux autres.',
+        'Eau et Foudre : le coup fait moitié plus et se propage aux autres.',
   },
   'reaction_shatter': {
     AppLanguage.en: 'Shatter',
@@ -14930,6 +14939,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Under a quarter of its health: it may flee each round.',
     AppLanguage.fr:
         'Sous le quart de sa santé\u00a0: il peut fuir à chaque manche.',
+  },
+  'wavering_tip_tower': {
+    AppLanguage.en:
+        'Low on health: it may flee each round. Charisma raises the line.',
+    AppLanguage.fr:
+        'Peu de santé\u00a0: il peut fuir à chaque manche. Le Charisme relève ce seuil.',
+  },
+  'chill_tip_mage': {
+    AppLanguage.en:
+        'Chilled ({n}): its hits are weaker. Enough chill freezes it, and it loses a turn. The chill holds (a boss\u2019s fades); a blot, or Fire, melts it.',
+    AppLanguage.fr:
+        'Transi ({n})\u00a0: ses coups sont plus faibles. Assez de froid le gèle et lui fait perdre un tour. Le froid tient (celui d\u2019un boss s\u2019atténue)\u00a0; un pâté, ou le Feu, le fait fondre.',
+  },
+  'frozen_tip_mage': {
+    AppLanguage.en:
+        'Frozen: it loses its next turn. A physical blow lands as a critical, and the ice holds.',
+    AppLanguage.fr:
+        'Gelé\u00a0: il perd son prochain tour. Un coup physique frappe en critique, et la glace tient.',
   },
   'heal_fatigue_tip': {
     AppLanguage.en: 'Healing fatigue: this heal gives {pct}% of its worth.',
@@ -15810,7 +15837,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'anomaly_omen_storm': {
     AppLanguage.en: 'The air turns heavy: {name} is coming.',
-    AppLanguage.fr: 'L’air s’alourdit : {name} approche.',
+    AppLanguage.fr: 'L’air s’alourdit\u00a0: {name} en vue.',
   },
   'anomaly_omen_ground': {
     AppLanguage.en: 'The ground shudders underfoot: {name} is near.',
@@ -20754,6 +20781,8 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 /// read in place of `<key>` for a hero of that calling. Every other calling
 /// keeps `<key>`.
 const Set<String> callingLabelKeys = {
+  'chill_tip',
+  'frozen_tip',
   'ash_well_tip',
   'combo_wellspring_desc',
   'discover_spells',
@@ -20825,6 +20854,7 @@ const Set<String> towerRuleKeys = {
   'gloss_defend',
   'impact_block',
   'watchfire_tip',
+  'wavering_tip',
 };
 
 /// Whether a Tower fight is open (fight_screen.dart sets it as the fight

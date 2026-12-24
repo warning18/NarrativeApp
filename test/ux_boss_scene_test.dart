@@ -90,12 +90,12 @@ void main() {
       for (final pool in towerWardens.values) ...pool,
     };
     expect(ids.length, 20);
-    // The Green Descent's guardians (2.10.438); the Gardener, its heart, has
-    // its own figure.
+    // The Green Descent's guardians (2.10.438), the Gardener, its heart, too
+    // (2.10.454).
     ids.addAll({
       for (final pool in descentGuardians.values) ...pool,
-    }..remove('descent_gardener'));
-    expect(ids.length, 24);
+    });
+    expect(ids.length, 25);
     for (final id in ids) {
       expect(bossSouthAsset(id), isNotNull, reason: id);
       expect(File(bossSouthAsset(id)!).existsSync(), isTrue, reason: id);
