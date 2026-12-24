@@ -3866,6 +3866,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Healing {from} to {to}',
     AppLanguage.fr: 'Soin {from} \u00e0 {to}',
   },
+  'tower_rank_die_block': {
+    AppLanguage.en: 'Block {from} to {to}',
+    AppLanguage.fr: 'Blocage {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
@@ -15973,6 +15977,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'damage',
     AppLanguage.fr: 'dégâts',
   },
+  'ground_strike_note': {
+    AppLanguage.en:
+        'On your strikes, the percentage counts on your base damage only, not on the die or a skill. On spells and the enemy’s blows, it counts in full.',
+    AppLanguage.fr:
+        'Sur vos frappes, le pourcentage ne joue que sur vos dégâts de base, pas sur le dé ni sur une compétence. Sur vos sorts et les coups de l’ennemi, il joue en entier.',
+  },
   'anomaly_health_round': {
     AppLanguage.en: 'health each round',
     AppLanguage.fr: 'de santé par manche',
@@ -16182,6 +16192,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         '{n}/{max} chill: its hits do −{cut}%; at {max} it freezes.',
     AppLanguage.fr:
         '{n}/{max} de froid\u00a0: ses coups font −{cut}\u00a0%\u00a0; à {max} il gèle.',
+  },
+  'impact_chill_fades': {
+    AppLanguage.en:
+        '{n}/{max} chill: one point fades before its next hit; at {max} it freezes.',
+    AppLanguage.fr:
+        '{n}/{max} de froid\u00a0: un point s’efface avant son prochain coup\u00a0; à {max} il gèle.',
   },
   'impact_shock': {
     AppLanguage.en:

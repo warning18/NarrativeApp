@@ -74,6 +74,8 @@ bool towerFeatureUnlocked(TowerFeature feature, TowerProgress progress,
 bool towerOathsLateFor(TowerProgress progress) =>
     towerDiscoveryOn &&
     progress.bestFloor <= towerOathsOpenFloor &&
+    // The floor-10 boss beaten and the climb left at its table (#1842).
+    !progress.embersOpen &&
     progress.wins == 0;
 
 /// Whether [run] deals the clans' oaths now: always, but on a climb begun

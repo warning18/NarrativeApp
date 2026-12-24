@@ -424,7 +424,7 @@ extension _FightColossus on _FightScreenState {
                 child: GestureDetector(
                     key: const Key('colossus_foe_tap'),
                     behavior: HitTestBehavior.opaque,
-                    onTap: _closeFoePhase)),
+                    onTap: _foeTrayTap)),
           if (_foeActing != null)
             Positioned.fill(
                 child: GestureDetector(

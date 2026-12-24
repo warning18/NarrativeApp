@@ -392,7 +392,7 @@ extension _FightSimple on _FightScreenState {
                 child: GestureDetector(
                     key: const Key('colossus_foe_tap'),
                     behavior: HitTestBehavior.opaque,
-                    onTap: _closeFoePhase)),
+                    onTap: _foeTrayTap)),
           if (_foeActing != null)
             Positioned.fill(
                 child: GestureDetector(
@@ -845,6 +845,7 @@ extension _FightSimple on _FightScreenState {
                       dieSize: dieSize,
                       deciding: rolled,
                       rerollLabel: '${tr(ref, 'reroll_button')} ($rollsLeft)',
+                      onGreyTap: _greyRowTap,
                       confirmLabel: tr(ref, 'confirm_roll_button'),
                       rollLabel: tr(ref, 'roll_dice_button'),
                       onReroll:

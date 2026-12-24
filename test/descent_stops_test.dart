@@ -179,7 +179,9 @@ void main() {
         };
     var switched = 0, twice = 0;
     for (final (seed, node) in stops(20, DescentNodeKind.event)) {
-      final run = on(seed, node, health: 5);
+      // A descent begun before the December fixes: a new one draws no such
+      // event where the depth has no other branch (dec_review_core_lines).
+      final run = on(seed, node, health: 5).copyWith(decFixes: false);
       final first = switchOf(descentStopOf(run)!.event);
       if (first == null) continue;
       final after = descentChooseStop(run, data, first);

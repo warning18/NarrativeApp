@@ -965,7 +965,7 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // Low Blow (an Inker starter): an Edge strike Weakens its target.
       if (edgeCrit && inkSt('lowblow') && target.isAlive) {
-        target.statusEffects = applyStatusEffect(
+        target.statusEffects = applyWeakenOver(
             target.statusEffects,
             StatusEffect(
                 type: StatusEffectType.weaken,
@@ -985,8 +985,7 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // Hobble (a Tracker starter): a Called Shot slows its target.
       if (called && aimSt('hobble') && target.isAlive) {
-        target.statusEffects =
-            applyStatusEffect(target.statusEffects, pitchSlow);
+        target.statusEffects = applyWeakenOver(target.statusEffects, pitchSlow);
       }
       if (pitched && target.isAlive) {
         target.statusEffects =

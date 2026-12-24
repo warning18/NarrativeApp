@@ -426,7 +426,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // The oath's own pace and the fourth clans (v2.10.447): new climbs only.
     started = started.copyWith(clanOathPace: towerClanOathPaceOn);
     // The December review's rule fixes: new climbs only.
-    started = started.copyWith(decFixes: towerDecFixesOn);
+    started = started.copyWith(
+        decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {
