@@ -182,6 +182,17 @@ void main() {
           ignoresWeather: true)
     ];
     expect(stormDouse(legend, storm), same(legend));
+    // The tip does not promise turns the storm will not give (QA #1826): one
+    // tick is all that is left under a storm, all the turns under plain rain.
+    expect(
+        nextTickFor(burning, StatusEffectType.burn, sky: storm).turnsLeft, 1);
+    expect(
+        nextTickFor(burning, StatusEffectType.burn,
+                sky: WeatherEffects.of(WeatherKind.rain))
+            .turnsLeft,
+        2);
+    expect(nextTickFor(legend, StatusEffectType.burn, sky: storm).turnsLeft, 2,
+        reason: 'a burn that ignores the weather keeps its turns');
     burnSkyOverride = false;
     expect(stormDouse(burning, storm), same(burning));
   });

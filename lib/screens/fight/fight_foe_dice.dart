@@ -298,6 +298,18 @@ extension _FightFoeDice on _FightScreenState {
   /// order: each read at the party's tier now (foeDieViewOf strips what the
   /// eye doesn't read), with what the round changed since the throw (a
   /// wind-up broken, a stun, a foe fallen).
+  /// [face] as the fight deals it: the sky's and the anomaly's factor on its
+  /// damage, so the die says the number the hero's bar and the hit use
+  /// (QA #1827; the raw face is kept for matching the rolled move).
+  FoeDieFace _groundedFoeFace(FoeDieFace face) => face.damage <= 0
+      ? face
+      : FoeDieFace(
+          skillId: face.skillId,
+          intent: face.intent,
+          category: face.category,
+          damage: _groundDamage(face.damage, face.element, byParty: false),
+          element: face.element);
+
   List<FoeDieView> get _foeDiceViews => [
         for (final enemy in _enemies)
           if (_foeDieFaces[enemy.key] case final faces?)
@@ -308,14 +320,14 @@ extension _FightFoeDice on _FightScreenState {
               // only, not the telegraph badges.
               tier:
                   _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
-              faces: faces,
+              faces: [for (final f in faces) _groundedFoeFace(f)],
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
               locked: _foeDieLocked.contains(enemy.key),
               live: faces.isEmpty,
               next: enemy.nextMove == null
                   ? null
-                  : foeDieFaceOfMove(enemy.nextMove!.move),
+                  : _groundedFoeFace(foeDieFaceOfMove(enemy.nextMove!.move)),
               broken: _foeDieLocked.contains(enemy.key) &&
                   enemy.isAlive &&
                   enemy.chargedBlow == null,

@@ -451,6 +451,25 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
       .fold(0, (most, e) => max(most, e.remainingTurns));
   final shielded =
       effects.any((e) => e.type == StatusEffectType.burn && e.ignoresWeather);
+  // A rain storm puts the Burn out as the round turns (stormDouse): one tick
+  // is all it has left (QA #1826: the tip promised every turn).
+  final doused = type == StatusEffectType.burn &&
+      base > 0 &&
+      sky != null &&
+      !shielded &&
+      burnOn &&
+      burnSkyOn &&
+      sky.storm &&
+      sky.kind == WeatherKind.rain;
+  if (doused) {
+    return StatusTick(
+      type: type,
+      base: base,
+      amount: max(1, sky.damage(base, 'Fire')),
+      turnsLeft: min(1, turns),
+      reasons: ['weather_${sky.kind.name}'],
+    );
+  }
   if (base <= 0 ||
       type != StatusEffectType.burn ||
       sky == null ||
