@@ -269,12 +269,14 @@ TowerSkillFace _faceOf(SimCharacter hero, int i, bool recommended) {
 /// The bot's face for [skillId] on [hero]'s die ("Let the die decide"):
 /// [towerBestSkillFace].
 int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
-    towerBestSkillFace(
-        hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
-        tiers: hero.skillTiers,
-        damage: hero.baseDamage,
-        caster: hero.knownSpells.isNotEmpty,
-        maxHealth: hero.maxHealth);
+    towerBotTakesOfferOverride
+        ? towerOfferedSkillFace(hero, skillId, data)
+        : towerBestSkillFace(
+            hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
+            tiers: hero.skillTiers,
+            damage: hero.baseDamage,
+            caster: hero.knownSpells.isNotEmpty,
+            maxHealth: hero.maxHealth);
 
 /// The face the player is offered first for [skillId] on [hero]'s die
 /// (#1852), so that confirming without a look never weakens the die: an empty
@@ -323,6 +325,14 @@ int towerOfferedSkillFace(SimCharacter hero, String skillId, TowerData data) {
           : a);
 }
 
+/// Study only (the dice study): the bot places as the player's "Let the
+/// die decide" does (towerOfferedSkillFace), never keeping a skill off.
+bool towerBotTakesOfferOverride = false;
+
+/// Study only (the dice study): the pick sets a new skill on the face it
+/// costs least, never keeping it off for want of a gain.
+bool towerPickKeepsAllOverride = false;
+
 /// The face of a die of [faces] (its skills [assigned]) whose change to
 /// [skillId] raises the die's worth most (simDieValue, [tiers] applied), an
 /// open face first when one is as good, a caster's Mana face never;
@@ -363,7 +373,9 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
   }
 
   var best = towerSkillKeptOff;
-  var bestGain = 0.0;
+  // The dice study's pick (towerPickKeepsAllOverride): the face that loses
+  // least, never the skill thrown away.
+  var bestGain = towerPickKeepsAllOverride ? double.negativeInfinity : 0.0;
   // An open face still free takes the new skill rather than losing it,
   // even when the face's generic technique rates higher (Batch A's sweep:
   // without this the mage lost about half its new skills).
@@ -388,7 +400,8 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     final gain = worth({...current, '$i': skillId}) - base;
     final open = isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty);
-    if (gain > bestGain + 1e-9 || (open && gain >= bestGain && gain > 0)) {
+    if (gain > bestGain + 1e-9 ||
+        (open && gain >= bestGain && (gain > 0 || towerPickKeepsAllOverride))) {
       best = i;
       bestGain = gain;
     }

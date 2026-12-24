@@ -303,6 +303,10 @@ const double _simHealthWorth = 0.7;
 /// ([simCleaveOthers]); a Pierce strike what a guard would have taken
 /// ([simPierceKept]); Steady its +[steadyBonus]; Growth the mean of what
 /// it gains over a fight ([simFightRounds]). Echo counts as the face.
+/// Study only (the dice study): a caster's plain Attack face rated at this
+/// share of its value (simFaceValue); null rates it as any strike.
+double? simCasterAttackWorth;
+
 double simFaceValue(
   List<Map<String, dynamic>> faces,
   int i,
@@ -339,6 +343,13 @@ double simFaceValue(
     return worth;
   }
 
+  // A caster's plain Attack face (the apprentice die's Arcane Jab), with
+  // simCasterAttackWorth set: worth that share of its value, under a
+  // Defend face of the same value, so a new skill takes it first (the
+  // dice study, 24 December 2026). Null: rated as any strike.
+  final casterJab =
+      caster && simCasterAttackWorth != null ? v * simCasterAttackWorth! : null;
+
   // A skill set on a basic face, as the fight plays it (resolvePlayerFace):
   // the skill at channeled power, an Attack face still striking at least
   // its own blow and a Heal face still healing at least its own amount.
@@ -352,7 +363,7 @@ double simFaceValue(
           type == 'Heal' ||
           type == 'Mana')) {
     final own = switch (type) {
-      'Attack' => strike(damage + v),
+      'Attack' => casterJab ?? strike(damage + v),
       'Defend' => v * 0.8,
       'Heal' => v * 0.7,
       _ => caster ? v * 1.5 : 0.0,
@@ -364,7 +375,7 @@ double simFaceValue(
     return type == 'Attack' || type == 'Heal' ? max(cast, own) : cast;
   }
   return switch (type) {
-    'Attack' => strike(damage + v),
+    'Attack' => casterJab ?? strike(damage + v),
     'Defend' => v * 0.8,
     'Heal' => v * 0.7,
     'Mana' => caster ? v * 1.5 : 0.0,

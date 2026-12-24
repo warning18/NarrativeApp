@@ -64,6 +64,8 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
         drawerStartersOnly,
         drawerStartersOverride,
         drawerVeinHealthOverride;
+import 'package:narrative_data_app/data/sim_policy.dart'
+    show simCasterAttackWorth;
 import 'package:narrative_data_app/data/tower/tower_rare_merchants.dart'
     show towerRareKeeperOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
@@ -162,11 +164,6 @@ import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_sweep.dart';
 import 'support/tower_data.dart';
-import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
-    show
-        towerCarverLateScaleOverride,
-        towerEarly3ScaleOverride,
-        towerNoneLateScaleOverride;
 
 void main() {
   final out = Platform.environment['TOWER_SWEEP_OUT'];
@@ -381,6 +378,17 @@ void main() {
   towerDescentLateHeat3ScaleOverride = scales('TOWER_SWEEP_DLATE3');
   towerDescentLateFrom =
       int.tryParse(sweepEnv('TOWER_SWEEP_DLATEFROM', '')) ?? 5;
+  // TOWER_SWEEP_CASTERJAB=0.5: a caster's plain Attack face rated at half
+  // its value (the face pick gives it up first).
+  simCasterAttackWorth = double.tryParse(sweepEnv('TOWER_SWEEP_CASTERJAB', ''));
+  // TOWER_SWEEP_KEEPALL=1: the pick never throws a new skill away.
+  // TOWER_SWEEP_OFFER=1: the bot takes the app's offered face.
+  if (sweepEnv('TOWER_SWEEP_OFFER', '') == '1') {
+    towerBotTakesOfferOverride = true;
+  }
+  if (sweepEnv('TOWER_SWEEP_KEEPALL', '') == '1') {
+    towerPickKeepsAllOverride = true;
+  }
   if (sweepEnv('TOWER_SWEEP_PEOPLE', '') == 'keep') {
     towerKeepPeopleOverride = true;
   }
