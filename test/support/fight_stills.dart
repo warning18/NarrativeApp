@@ -350,7 +350,13 @@ Future<void> reopenStill(Scene scene) async {
   if (!await scene.page.enter()) {
     await tap(
         keyed((k) => k.startsWith('tower_fight') && !k.contains('faces')));
+    final enter = trFor(scene.lang, 'enter_battle_button');
+  await scene.page.enter();
+  // A giant's entrance may swallow the first press.
+  for (var i = 0; i < 6 && find.text(enter).evaluate().isNotEmpty; i++) {
+    await scene.tick(10);
     await scene.page.enter();
+  }
   }
   await scene.until(() => scene.page.canRoll);
   await settleRounds(tester, rounds: 6, realMs: 60);

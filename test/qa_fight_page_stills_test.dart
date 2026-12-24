@@ -16,6 +16,7 @@ import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -339,7 +340,6 @@ List<Still> _stills() => [
       ]),
       // The giants (QA_STILLS_ONLY=^g-).
       for (final (floor, descent, id) in [
-        (10, false, 'inquisition_legate'),
         (15, false, 'tower_lantern_giant'),
         (20, false, 'claimant_morrow'),
         (25, false, 'tower_banner_shroud'),
@@ -629,7 +629,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     }
-    for (final MapEntry(key: name, value: run) in _skies().entries) {
+    // Floor 10's giant is one in a climb only (fight_colossus.dart).
+    final judge = towerStart(
+            seed: 9,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data152,
+            events: 0)
+        .copyWith(floor: 10);
+    for (final MapEntry(key: name, value: run) in {
+      'g-10-inquisition_legate':
+          judge.copyWith(health: towerHeroOf(judge, data152).maxHealth),
+      ..._skies(),
+    }.entries) {
       if (!RegExp(_env['QA_STILLS_ONLY'] ?? '').hasMatch(name)) continue;
       on = name;
       final scene = await openStillRun(tester, name, run, lang, folder);
