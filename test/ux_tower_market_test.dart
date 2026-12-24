@@ -21,7 +21,7 @@ void main() {
       'the trader sits by the fire and sells; a closed stall has no merchant',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    // Hurt: a salve is not sold at full health (#1817).
+    // Hurt: a salve is not sold at full health (#1805).
     final run =
         climb152(5).copyWith(floor: 11, store: 10, coins: 40, health: 20);
     final rig = Rig152(tester, '/tmp/ux_market', AppLanguage.en);
