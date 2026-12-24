@@ -4329,6 +4329,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
   },
+  'tower_arrival_elite_plain_line': {
+    AppLanguage.en: 'A tougher foe leads this fight: more health.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie.',
+  },
   'tower_arrival_warden_line': {
     AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
     AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
@@ -10480,6 +10485,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   // The new fight page's potion: the first tap names it, the second drinks.
+  // The new fight page's line after the foes' turn: "Jaguar: 7, blocked 3".
+  'simple_struck_blocked': {
+    AppLanguage.en: 'blocked {n}',
+    AppLanguage.fr: 'paré {n}',
+  },
+  'simple_struck_dodged': {
+    AppLanguage.en: 'dodged',
+    AppLanguage.fr: 'esquivé',
+  },
+  'simple_struck_crit': {
+    AppLanguage.en: 'critical',
+    AppLanguage.fr: 'critique',
+  },
+  'simple_struck_many': {
+    AppLanguage.en: '{n} foes',
+    AppLanguage.fr: '{n} ennemis',
+  },
   'simple_aim_hint': {
     AppLanguage.en: 'Tap a foe to aim',
     AppLanguage.fr: 'Touchez un ennemi pour viser',

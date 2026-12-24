@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
+import '../../widgets/immersive_notice.dart';
 import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
 import 'fight_page_style.dart';
 
@@ -25,12 +26,16 @@ class FightPlateStatus {
       {required this.icon,
       required this.count,
       required this.color,
-      required this.tip});
+      required this.tip,
+      this.body = ''});
 
   final IconData icon;
   final int count;
   final Color color;
   final String tip;
+
+  /// What it does, said with its name at the first tap ('' for none).
+  final String body;
 }
 
 // --- The look ---------------------------------------------------------------
@@ -184,16 +189,60 @@ class _Status extends StatelessWidget {
   final FightPlateStatus s;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-        message: s.tip,
-        triggerMode: TooltipTriggerMode.longPress,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(s.icon, size: 14, color: s.color),
-            if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
-          ]),
+  Widget build(BuildContext context) => GestureDetector(
+        // The first tap says what it is and what it does.
+        behavior: HitTestBehavior.opaque,
+        onTap: s.body.isEmpty
+            ? null
+            : () => showImmersiveNotice(context,
+                icon: s.icon,
+                message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
+        child: Tooltip(
+          message: s.tip,
+          triggerMode: TooltipTriggerMode.longPress,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(s.icon, size: 14, color: s.color),
+              if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
+            ]),
+          ),
         ),
+      );
+}
+
+/// The tile while the foes' dice turn over: a small die spinning in the
+/// tile's frame.
+class _RollingTile extends StatefulWidget {
+  const _RollingTile();
+
+  @override
+  State<_RollingTile> createState() => _RollingTileState();
+}
+
+class _RollingTileState extends State<_RollingTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 420))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const Key('fight_plate_rolling'),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(
+            color: inkBlack.withValues(alpha: 0.5),
+            border: Border.all(color: fxPaper.withValues(alpha: 0.8)),
+            borderRadius: BorderRadius.circular(3)),
+        child: RotationTransition(
+            turns: _c,
+            child: const Icon(Icons.casino, size: 14, color: fxPaper)),
       );
 }
 
@@ -266,6 +315,7 @@ class FightFoePlate extends StatelessWidget {
     this.heavyLabel = '',
     this.elements = const [],
     this.inlineElements = false,
+    this.rolling = false,
     this.onNextTap,
     this.onTap,
     this.onLongPress,
@@ -292,6 +342,10 @@ class FightFoePlate extends StatelessWidget {
   /// The marks sit beside the health number (a crowded short screen) rather
   /// than on a line of their own.
   final bool inlineElements;
+
+  /// The foes' dice are being thrown: the next-blow tile turns over (a small
+  /// die flickers in it) before it shows the result.
+  final bool rolling;
   final int hp, maxHp;
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
@@ -323,8 +377,9 @@ class FightFoePlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final elementWidgets = [
-      for (final m in elements)
+      for (final (i, m) in elements.indexed)
         Padding(
+            key: Key('fight_plate_element_$i'),
             padding: const EdgeInsets.only(right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(m.icon,
@@ -400,7 +455,9 @@ class FightFoePlate extends StatelessWidget {
                           key: const Key('fight_plate_next_tap'),
                           behavior: HitTestBehavior.opaque,
                           onTap: onNextTap ?? onTap,
-                          child: _NextBlow(next!)),
+                          child: rolling
+                              ? const _RollingTile()
+                              : _NextBlow(next!)),
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
