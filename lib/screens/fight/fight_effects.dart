@@ -403,6 +403,7 @@ extension _FightEffects on _FightScreenState {
         actor,
         target);
     var paintedUsed = false;
+    final fit = _paintedFit(painted);
     final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
     final rarity =
@@ -520,6 +521,7 @@ extension _FightEffects on _FightScreenState {
                 accent: vfxAccentOf(skill),
                 timeScale: pace,
                 painted: painted.forHit(i, parts.length),
+                scale: fit,
               );
             }
           } else {
@@ -538,6 +540,7 @@ extension _FightEffects on _FightScreenState {
               // shorten the blow's new moves with it.
               timeScale: pace,
               painted: painted,
+              scale: fit,
             );
           }
           paintedUsed = painted != null;
@@ -548,7 +551,9 @@ extension _FightEffects on _FightScreenState {
                 delayMs: delayMs + 250);
           }
         }
-      } else {
+      } else if (result.damageDealt > 0) {
+        // A blow the foe's guard took whole. A face that deals no damage by
+        // nature (a prayer, a ward, a hush) draws nothing on the foe.
         _vfx.play(style: VfxStyle.miss, target: targetKey, delayMs: delayMs);
       }
       final inflicted = result.inflictedStatus;
@@ -560,6 +565,17 @@ extension _FightEffects on _FightScreenState {
         );
         if (inflicted.type == StatusEffectType.stun) {
           _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
+        // A status laid on every foe (Winter Hush) shows on each.
+        for (final other in _alsoStruck(skill, target)) {
+          final key = _enemyAimKey(other.key);
+          _vfx.play(
+              style: styleForStatus(inflicted.type),
+              target: key,
+              delayMs: delayMs + 350);
+          if (inflicted.type == StatusEffectType.stun) {
+            _word(EffectWordKind.stun, key, delayMs: delayMs + 350);
+          }
         }
       }
       if (drained > 0) {
@@ -634,18 +650,43 @@ extension _FightEffects on _FightScreenState {
     // A skill with no number of its own (a shout, a stance) still plays its
     // painted effect: on the hero, or on the foe it was aimed at.
     if (painted != null && !paintedUsed && face.type != 'Empty') {
+      // A face that only mends or guards and gave nothing this time (health
+      // already full) still plays on the hero, never on the foe.
+      final own = result.damageDealt <= 0 &&
+          result.inflictedStatus == null &&
+          skill != null &&
+          (((skill['healAmount'] as num?) ?? 0) > 0 ||
+              ((skill['blockAmount'] as num?) ?? 0) > 0 ||
+              ((skill['manaGain'] as num?) ?? 0) > 0);
+      final onFoe = !(painted.onHero || target == null || own);
       _vfx.play(
         style: style,
-        target: painted.onHero || target == null
-            ? actorKey
-            : _enemyAimKey(target.key),
+        target: onFoe ? _enemyAimKey(target.key) : actorKey,
         source: actorKey,
         element: element,
         delayMs: delayMs,
         hit: false,
         timeScale: pace,
         painted: painted,
+        scale: fit,
       );
+      // An effect with no number that reaches every foe draws on each.
+      if (onFoe) {
+        for (final other in _alsoStruck(skill, target)) {
+          _mixedFx(painted, actor, other);
+          _vfx.play(
+            style: style,
+            target: _enemyAimKey(other.key),
+            source: actorKey,
+            element: element,
+            delayMs: delayMs,
+            hit: false,
+            timeScale: pace,
+            painted: painted,
+            scale: fit,
+          );
+        }
+      }
     }
     if (face.type == 'Empty') {
       _vfx.play(style: VfxStyle.miss, target: actorKey, delayMs: delayMs);
@@ -671,10 +712,60 @@ extension _FightEffects on _FightScreenState {
       source: source,
       element: element,
       delayMs: delayMs,
-      text: text,
+      // A heal that mends nothing (a foe at full health) says no "+0".
+      text: text == '+0' ? null : text,
       textKind: textKind,
       big: big,
       power: power,
+    );
+  }
+
+  /// How big [fx] is drawn beside its usual size: the serpent of Venomous
+  /// Ambush stood taller than the foe and over the plates, so it is brought
+  /// down to its target.
+  double _paintedFit(PaintedFx? fx) =>
+      fx?.effect == 'show_serpent' ? vfxSerpentFit : 1.0;
+
+  /// The other living foes a skill that lays its status on all of them
+  /// (statusAll) reaches beside [target].
+  Iterable<_EnemyMember> _alsoStruck(
+          Map<String, dynamic>? skill, _EnemyMember target) =>
+      skill?['statusAll'] == true
+          ? _enemies.where((e) => e.isAlive && e.key != target.key)
+          : const [];
+
+  /// A blow's share on a neighbour (a chain, a cleave, a volley): the skill's
+  /// own effect, smaller, with its number; never a round target.
+  void _splashFx(_EnemyMember other, int landed,
+      {DiceFaceResult? face,
+      Map<String, dynamic> skills = const {},
+      String element = 'None'}) {
+    if (!_effectsOn) return;
+    final skill = face?.type == 'Skill'
+        ? skills[_effectiveSkillId(face!)] as Map<String, dynamic>?
+        : null;
+    final painted = face == null
+        ? null
+        : paintedFxFor(face.type == 'Skill'
+            ? _effectiveSkillId(face)
+            : face.type == 'Attack'
+                ? 'basic_strike'
+                : null);
+    _vfx.play(
+      style: face == null
+          ? VfxStyle.slash
+          : isSupportSkill(skill)
+              ? VfxStyle.slash
+              : styleForFace(face.type, skill),
+      target: _enemyAimKey(other.key),
+      element: element,
+      delayMs: 200,
+      text: '-$landed',
+      textKind: VfxTextKind.damage,
+      power: vfxSplashPower,
+      timeScale: _foeTime(1000).inMilliseconds / 1000,
+      painted: painted,
+      scale: vfxSplashScale * _paintedFit(painted),
     );
   }
 
@@ -735,6 +826,7 @@ extension _FightEffects on _FightScreenState {
       // The foe's skill plays the closest painted effect (v2.10.281, Art's
       // table of the foe-only skills); a move with none keeps its drawn one.
       painted: paintedFxFor(skillId),
+      scale: _paintedFit(paintedFxFor(skillId)),
     );
     if (damage <= 0 || warded) {
       _vfx.play(
