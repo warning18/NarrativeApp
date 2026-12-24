@@ -1,0 +1,115 @@
+# One blank face on the dice: 5,000 climbs a line
+
+24 December 2026, on `claude/core-dice-study2` 1937b7700, with Core's own
+settings for each column ("today": the Tower as it is; "one blank": S=2;A=2 with
+the late, early and Descent scales Core sent). Seeds 5001 to 10000, the greedy
+bot, spells first, the peoples crossed. 40 runs, 400,000 climbs, none with a
+reported problem.
+
+**How to read it.** Between two shares of one line, the difference is chance
+below about 1.6 points near 20%, 1.0 near 7%, 0.6 near 2%; on the "Together"
+lines below about 0.7, 0.5 and 0.2. "Median end": the floor or depth where half
+the climbs had ended. "Rounds a fight": floors 6 and up, all fights.
+
+**What it says**
+
+- Together, one blank holds the difficulty: the largest gap is 1.5 points
+  (Tower with every unlock, Heat 0: 19.8% to 21.3%).
+- **The Drawer gains more than the others**: 21.4% to 26.9% in the Tower (the
+  only calling well above 20%), 9.7% to 12.5% at Heat 3, 26.5% to 31.9% in the
+  Descent at Heat 3. Its late scale (1.09) is too weak. The other callings stay
+  within chance or 2 points.
+- Fights get a little longer: 0.15 round in the Tower, 0.27 in the Descent; most
+  for the Carver (0.41) and the Tracker (0.24 and 0.70). The Drawer's do not.
+- The first floors: the same in the Tower (Tracker at Heat 3 without unlocks:
+  10.9% to 13.6% dead by floor 5), safer in the Descent (Tracker 9.4% to 4.8%).
+- Already so today: the Tracker is behind everywhere, and wins no climb to speak
+  of without unlocks.
+
+### Tower, every unlock, Heat 0
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 20.2% | 20.7% | 0.0% | 0.1% | 25 | 25 | 5.44 | 5.85 |
+| Drawer | 21.4% | 26.9% | 0.0% | 0.1% | 25 | 26 | 4.17 | 4.09 |
+| Inker | 24.1% | 22.3% | 0.0% | 0.0% | 26 | 25 | 5.34 | 5.56 |
+| Kindler | 19.4% | 21.2% | 0.0% | 0.2% | 26 | 26 | 4.12 | 4.15 |
+| Tracker | 13.8% | 15.6% | 0.2% | 0.3% | 24 | 24 | 5.92 | 6.16 |
+| **Together** | 19.8% | 21.3% | 0.0% | 0.1% | 25 | 25 | 4.99 | 5.14 |
+
+### Tower, every unlock, Heat 3
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 6.5% | 7.4% | 0.1% | 0.1% | 20 | 20 | 5.43 | 5.88 |
+| Drawer | 9.7% | 12.5% | 0.0% | 0.2% | 22 | 23 | 4.09 | 4.04 |
+| Inker | 7.2% | 6.8% | 0.0% | 0.1% | 20 | 18 | 5.28 | 5.53 |
+| Kindler | 9.0% | 9.1% | 0.0% | 0.3% | 22 | 22 | 4.32 | 4.35 |
+| Tracker | 4.7% | 5.6% | 0.4% | 0.6% | 19 | 19 | 5.89 | 6.18 |
+| **Together** | 7.4% | 8.3% | 0.1% | 0.3% | 21 | 21 | 4.97 | 5.14 |
+
+### Tower, no unlock, Heat 0
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 2.1% | 2.0% | 1.7% | 2.3% | 15 | 14 | 4.95 | 5.55 |
+| Drawer | 2.9% | 3.1% | 1.2% | 1.3% | 16 | 16 | 3.62 | 3.68 |
+| Inker | 2.1% | 1.9% | 1.4% | 0.9% | 14 | 13 | 4.80 | 5.04 |
+| Kindler | 1.1% | 1.4% | 0.3% | 0.7% | 17 | 17 | 4.06 | 4.18 |
+| Tracker | 0.8% | 0.7% | 6.8% | 7.8% | 11 | 11 | 5.19 | 5.63 |
+| **Together** | 1.8% | 1.8% | 2.3% | 2.6% | 15 | 14 | 4.45 | 4.70 |
+
+### Tower, no unlock, Heat 3
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 0.4% | 0.2% | 4.1% | 5.6% | 10 | 10 | 4.90 | 5.53 |
+| Drawer | 0.9% | 0.9% | 1.9% | 2.0% | 14 | 14 | 3.50 | 3.59 |
+| Inker | 0.3% | 0.2% | 4.4% | 2.5% | 10 | 10 | 4.64 | 4.92 |
+| Kindler | 0.3% | 0.4% | 0.7% | 1.2% | 13 | 14 | 4.14 | 4.30 |
+| Tracker | 0.1% | 0.2% | 10.9% | 13.6% | 10 | 10 | 5.10 | 5.59 |
+| **Together** | 0.4% | 0.4% | 4.4% | 5.0% | 12 | 11 | 4.34 | 4.62 |
+
+### Descent, every unlock, Heat 0
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 32.6% | 32.3% | 0.0% | 0.0% | 20 | 20 | 7.69 | 8.10 |
+| Drawer | 42.8% | 44.3% | 0.0% | 0.2% | 21 | 22 | 6.04 | 6.01 |
+| Inker | 22.2% | 21.7% | 0.0% | 0.0% | 16 | 17 | 7.62 | 7.87 |
+| Kindler | 24.9% | 24.4% | 0.6% | 0.4% | 17 | 16 | 7.10 | 7.22 |
+| Tracker | 16.8% | 16.7% | 1.2% | 0.2% | 16 | 15 | 8.48 | 9.18 |
+| **Together** | 27.8% | 27.9% | 0.4% | 0.2% | 19 | 19 | 7.32 | 7.59 |
+
+### Descent, every unlock, Heat 3
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 17.8% | 16.6% | 0.0% | 0.0% | 16 | 16 | 7.45 | 7.80 |
+| Drawer | 26.5% | 31.9% | 0.0% | 0.3% | 19 | 19 | 5.79 | 5.82 |
+| Inker | 11.0% | 11.0% | 0.0% | 0.0% | 15 | 15 | 7.34 | 7.57 |
+| Kindler | 13.6% | 15.0% | 0.7% | 0.6% | 15 | 15 | 6.90 | 7.14 |
+| Tracker | 7.3% | 8.2% | 1.9% | 0.3% | 14 | 14 | 8.16 | 8.89 |
+| **Together** | 15.3% | 16.5% | 0.5% | 0.2% | 15 | 15 | 7.06 | 7.34 |
+
+### Descent, no unlock, Heat 0
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 2.2% | 1.3% | 2.0% | 1.4% | 11 | 10 | 7.30 | 7.77 |
+| Drawer | 7.3% | 7.1% | 0.7% | 0.9% | 14 | 14 | 5.89 | 6.04 |
+| Inker | 1.3% | 1.6% | 1.7% | 0.4% | 11 | 11 | 7.17 | 7.41 |
+| Kindler | 3.1% | 3.9% | 0.2% | 0.1% | 13 | 13 | 6.01 | 6.26 |
+| Tracker | 0.3% | 0.3% | 9.4% | 4.8% | 9 | 9 | 7.87 | 8.63 |
+| **Together** | 2.8% | 2.8% | 2.8% | 1.5% | 12 | 12 | 6.67 | 6.98 |
+
+### Descent, no unlock, Heat 3
+
+| | Won, today | Won, one blank | Dead by 5, today | one blank | Median end, today | one blank | Rounds a fight after 5, today | one blank |
+|---|---|---|---|---|---|---|---|---|
+| Carver | 0.6% | 0.4% | 2.3% | 1.6% | 10 | 9 | 7.08 | 7.42 |
+| Drawer | 3.1% | 4.1% | 0.7% | 1.0% | 13 | 13 | 5.64 | 5.82 |
+| Inker | 0.4% | 0.7% | 2.1% | 0.5% | 10 | 10 | 6.89 | 7.12 |
+| Kindler | 1.6% | 1.9% | 0.2% | 0.1% | 13 | 13 | 5.86 | 6.14 |
+| Tracker | 0.1% | 0.0% | 11.3% | 6.0% | 9 | 9 | 7.54 | 8.21 |
+| **Together** | 1.2% | 1.4% | 3.3% | 1.8% | 12 | 11 | 6.40 | 6.69 |
