@@ -66,6 +66,9 @@ void main() {
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 40);
     expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+    // A held face chosen (the step offers a plain one first, #1852).
+    await tester.tap(find.byKey(Key('tower_place_face_${held.first.index}')));
+    await tester.pump();
     // Every held skill is named on the wheel (the one chosen shows the new
     // skill, and the strip names what it loses).
     final strip =

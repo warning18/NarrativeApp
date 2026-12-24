@@ -60,13 +60,15 @@ class _FacePreview {
     this.payoffDamage,
     this.payoff = false,
     this.pierces = false,
+    this.landed = const {},
   });
 
   /// The same preview with a full meter's payoff counted in, for what is
   /// shown only (#1745): [damage] stays what the rules around the preview
   /// (the Hex, a mirror) read.
-  _FacePreview withPayoff(
-          ({int damage, bool pierces, bool knockOut, bool payoff}) p) =>
+  /// [landed]: what each foe reached loses to it (#1848).
+  _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
+          Map<String, int> landed) =>
       _FacePreview(
         result: result,
         target: target,
@@ -74,9 +76,10 @@ class _FacePreview {
         healing: healing,
         block: block,
         surge: surge,
-        payoffDamage: p.damage,
+        payoffDamage: landed[target?.key] ?? p.damage,
         payoff: p.payoff,
         pierces: p.pierces,
+        landed: landed,
       );
 
   /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
@@ -88,6 +91,14 @@ class _FacePreview {
 
   /// The blow ignores armour (a Called Shot, a Carver's True Edge).
   final bool pierces;
+
+  /// What each foe this blow reaches would lose, by foe key, its splash
+  /// included; empty in the story's fights, which show [damage] alone.
+  final Map<String, int> landed;
+
+  /// What [enemy] would lose to this blow, as its bar shows it.
+  int shownOn(_EnemyMember enemy) =>
+      landed[enemy.key] ?? (target?.key == enemy.key ? shown : 0);
 
   /// The face resolved with no random critical.
   final PlayerActionResult result;

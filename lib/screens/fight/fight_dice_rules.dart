@@ -341,7 +341,7 @@ extension _FightDiceRules on _FightScreenState {
 
   /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
   /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
-  /// the sure minimum). The rules around the preview (the Hex, a mirror)
+  /// and what the foe makes of it, the sure minimum). The rules around the preview (the Hex, a mirror)
   /// keep reading [_roundPlan]'s plain numbers.
   _RoundPlan _shownPlan(
     Map<String, dynamic> skills,
@@ -352,15 +352,49 @@ extension _FightDiceRules on _FightScreenState {
     // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
     // tower: true) show the payoff: the story's fights keep the plain number.
     if (!widget.modifiers.tower) return plan;
+    if (plan.previews.isEmpty) return plan;
     final payoff = _heroPayoffPreview(skills, items, lang);
-    if (payoff == null) return plan;
-    final heroes = _actingParty.where((m) => m.isPlayer);
-    if (heroes.isEmpty) return plan;
-    final hero = heroes.first;
-    final base = plan.previews[hero.id];
-    if (base == null || base.target == null) return plan;
+    final played = _playedFaces();
+    // Each strike as it will land, in the round's order (#1848).
+    final health = {for (final e in _enemies) e.key: e.currentHealth};
+    final guards = {for (final e in _enemies) e.key: e.guard};
+    final edges = [_edgeCharges];
+    final previews = {...plan.previews};
+    for (final actor in _actingParty) {
+      final base = previews[actor.id];
+      final face = played[actor.id];
+      final target = base?.target;
+      if (base == null || face == null || target == null) continue;
+      final blow = (actor.isPlayer ? payoff : null) ??
+          (
+            damage: base.damage,
+            pierces: base.result.extras.pierces,
+            payoff: false
+          );
+      final vanguard = actor.isPlayer &&
+          blow.payoff &&
+          _core.core == ProfessionCore.fury &&
+          _core.has(Spec.lanternVanguard);
+      previews[actor.id] = base.withPayoff(
+          blow,
+          _blowsLanding(
+            target,
+            blow.damage,
+            vanguard
+                ? vanguardElement
+                : _elementFor(face, _skillsForFace(actor, face, skills)),
+            face: face,
+            extras: base.result.extras,
+            combos: plan.combos,
+            pierce: blow.pierces || face.hasKeyword(FaceKeyword.pierce),
+            edge: actor.isPlayer,
+            health: health,
+            guards: guards,
+            edges: edges,
+          ));
+    }
     return _RoundPlan(
-      previews: {...plan.previews, hero.id: base.withPayoff(payoff)},
+      previews: previews,
       combos: plan.combos,
       duos: plan.duos,
     );

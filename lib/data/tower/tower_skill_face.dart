@@ -20,6 +20,8 @@
 // towerHeroOf at the end (towerApplySkillPlacements): the die in play's
 // faces as the player set them, the others filled as before.
 
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/combat_engine.dart' show applySkillTier;
@@ -95,7 +97,7 @@ class TowerSkillFace {
   /// That skill's tier (0 none), lost with it.
   final int tier;
 
-  /// The bot's pick ("Let the die decide").
+  /// The face offered first ([towerOfferedSkillFace]).
   final bool recommended;
 }
 
@@ -219,14 +221,14 @@ List<int> _candidates(SimCharacter hero, String skillId, TowerData data) =>
         hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills);
 
 /// The faces of the die in play the waiting skill [skillId] of [run] may go
-/// on, each with what it holds now, the bot's pick marked; empty when
-/// nothing waits.
+/// on, each with what it holds now, the one offered first marked; empty
+/// when nothing waits.
 List<TowerSkillFace> towerSkillFacesOf(TowerRun run, TowerData data,
     {SimCharacter? hero}) {
   final skillId = towerPendingSkillOf(run, data, hero: hero);
   if (skillId == null) return const [];
   final built = hero ?? towerHeroOf(run, data);
-  final pick = towerBotSkillFace(built, skillId, data);
+  final pick = towerOfferedSkillFace(built, skillId, data);
   final offered = _candidates(built, skillId, data).toSet();
   return [
     for (var i = 0; i < built.diceFaces.length; i++)
@@ -274,6 +276,44 @@ int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
         damage: hero.baseDamage,
         caster: hero.knownSpells.isNotEmpty,
         maxHealth: hero.maxHealth);
+
+/// The face the player is offered first for [skillId] on [hero]'s die
+/// (#1852): an empty Skill face, then a plain numbered one, a face holding a
+/// learned skill only when nothing else is left, so that confirming without
+/// a look loses as little as it can. A caster's mana comes after even that:
+/// its spells live on it. Among equals, the one worth most
+/// ([towerBestSkillFace]'s measure). The bot keeps its own pick.
+int towerOfferedSkillFace(SimCharacter hero, String skillId, TowerData data) {
+  final caster = hero.knownSpells.isNotEmpty;
+  bool feedsMana(int i) {
+    if (hero.diceFaces[i]['type'] == 'Mana') return true;
+    final held = data.skills[hero.diceSkillAssignments['$i']];
+    return held is Map &&
+        ((held['damageMultiplier'] as num?)?.toDouble() ?? 1) <= 0;
+  }
+
+  int cost(int i) => caster && feedsMana(i)
+      ? 3
+      : switch (_faceOf(hero, i, false).kind) {
+          TowerSkillFaceKind.open => 0,
+          TowerSkillFaceKind.number => 1,
+          TowerSkillFaceKind.skill => 2,
+        };
+  final open = _candidates(hero, skillId, data);
+  if (open.isEmpty) return towerSkillKeptOff;
+  final least = open.map(cost).reduce(min);
+  final tiered = {
+    ...data.skills,
+    for (final MapEntry(:key, :value) in hero.skillTiers.entries)
+      if (data.skills[key] is Map<String, dynamic> && value > 0)
+        key: applySkillTier(data.skills[key] as Map<String, dynamic>, value),
+  };
+  double worth(int i) => simDieValue(
+      hero.diceFaces, {...hero.diceSkillAssignments, '$i': skillId}, tiered,
+      damage: hero.baseDamage, caster: caster, maxHealth: hero.maxHealth);
+  final equals = open.where((i) => cost(i) == least).toList();
+  return equals.reduce((a, b) => worth(b) > worth(a) + 1e-9 ? b : a);
+}
 
 /// The face of a die of [faces] (its skills [assigned]) whose change to
 /// [skillId] raises the die's worth most (simDieValue, [tiers] applied), an
