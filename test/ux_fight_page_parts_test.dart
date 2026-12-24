@@ -258,6 +258,21 @@ void main() {
         reason: 'the mark sits on the health number\'s line');
   });
 
+  testWidgets('a blow that surely fells says KO after the arrow',
+      (tester) async {
+    usePhone(tester, const Size(360, 640));
+    await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body: Column(children: [
+      FightFoePlate(name: 'A', hp: 5, maxHp: 30, preview: 5, ko: true),
+      FightFoePlate(name: 'B', hp: 30, maxHp: 30, preview: 4),
+    ]))));
+    expect(find.byKey(const Key('fight_plate_ko')), findsOneWidget);
+    expect(find.text('KO'), findsOneWidget);
+    expect(find.text('26'), findsOneWidget,
+        reason: 'a foe that stands: its number');
+  });
+
   test('the page never drops the marks on a crowded short screen', () {
     final src = File('lib/screens/fight/fight_simple.dart').readAsStringSync();
     expect(src, contains('inlineElements: squeezed'));

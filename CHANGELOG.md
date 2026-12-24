@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.478+1560]
+
+- **The reward cards' names, all three, before any tap.** In the Tower's hand of reward cards the fan hid two names of three; each card's name now sits whole in a label under the fan, and a tap on it takes that card. A name never breaks a word (French on a small phone draws it a little smaller instead). On a short phone, with a card in hand, the names fade out: the card's own words name it.
+- **Take, Change the hand and Not now always on screen.** On the reward cards the three buttons stay fixed at the bottom, always whole: Take on its own line, Change the hand and Not now under it, side by side, or one above the other when a word would not fit. The cards scroll above them on a short phone. Before, on a 640-tall phone Not now fell under the screen's edge once a card was taken.
+- Look only: no rule or number changes.
+
 ## [2.10.477+1559]
 
 - **Two blows the number before Confirm left out** (Core-2). Only the number shown changes, not the damage.

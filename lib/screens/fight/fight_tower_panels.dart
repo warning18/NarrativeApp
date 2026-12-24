@@ -814,6 +814,25 @@ extension _TowerPanels on _FightScreenState {
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: inkPaper)),
                   ]),
+                  // The new pages have no log button: it is one line here.
+                  if (newPage)
+                    GestureDetector(
+                        key: const Key('hero_sheet_log'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          Navigator.pop(sheet);
+                          _update(() => _logSeen = _log.length);
+                          _showFullLog();
+                        },
+                        child: Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Row(children: [
+                              const Icon(Icons.history,
+                                  size: IconSize.s16, color: inkPaper),
+                              Text('  ${tr(ref, 'battle_log_title')}',
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(color: inkPaper)),
+                            ]))),
                   if (icons.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
