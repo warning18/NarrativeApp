@@ -10558,6 +10558,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{status}: {name} \u2212{n}',
     AppLanguage.fr: '{status}\u00a0: {name} \u2212{n}',
   },
+  'simple_ev_guards_one': {
+    AppLanguage.en: 'Guards ({n})',
+    AppLanguage.fr: 'Se garde ({n})',
+  },
+  'simple_ev_broken_one': {
+    AppLanguage.en: 'Its heavy blow is broken',
+    AppLanguage.fr: 'Son coup lourd est brisé',
+  },
+  'simple_ev_stunned_one': {
+    AppLanguage.en: 'Stunned: its blow is lost',
+    AppLanguage.fr: 'Étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick_one': {
+    AppLanguage.en: '{status}: \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: \u2212{n}',
+  },
   'simple_legend_next': {
     AppLanguage.en:
         'The foe\u2019s next blow: its mark and its damage. A tap on it says what it is.',

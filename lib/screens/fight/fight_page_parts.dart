@@ -141,8 +141,9 @@ class _HpNumber extends StatelessWidget {
       {required this.hp,
       required this.maxHp,
       this.preview = 0,
-      this.showLoss = false});
-  final int hp, maxHp, preview;
+      this.showLoss = false,
+      this.gain = 0});
+  final int hp, maxHp, preview, gain;
 
   /// Says what is about to be lost, small and red ("−8"), after the numbers.
   final bool showLoss;
@@ -154,12 +155,23 @@ class _HpNumber extends StatelessWidget {
     // rest the plain "23/23".
     final style = fightPlateText(11,
         weight: preview > 0 ? FontWeight.w800 : FontWeight.w700);
+    Widget plus() => Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Text('+$gain',
+            key: const Key('fight_plate_gain'),
+            maxLines: 1,
+            softWrap: false,
+            style: fightPlateText(11,
+                color: const Color(0xFF8FD694), weight: FontWeight.w800)));
     if (preview <= 0) {
-      return Text('$hp/$maxHp',
+      final plain = Text('$hp/$maxHp',
           key: const Key('fight_plate_hp'),
           maxLines: 1,
           softWrap: false,
           style: style);
+      return gain > 0
+          ? Row(mainAxisSize: MainAxisSize.min, children: [plain, plus()])
+          : plain;
     }
     // The pixel font has no arrow: an icon between the two numbers.
     return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -179,6 +191,7 @@ class _HpNumber extends StatelessWidget {
                 softWrap: false,
                 style: fightPlateText(11,
                     color: fxRedPale, weight: FontWeight.w800))),
+      if (gain > 0) plus(),
     ]);
   }
 }
@@ -493,6 +506,7 @@ class FightHeroPlate extends StatelessWidget {
     this.armourTip = '',
     this.block = 0,
     this.blockTip = '',
+    this.gain = 0,
     this.statuses = const [],
     this.parry,
     this.picked = false,
@@ -502,6 +516,9 @@ class FightHeroPlate extends StatelessWidget {
   });
 
   final int hp, maxHp, incoming, armour, block;
+
+  /// The heal the picked face will give him ("+4", green).
+  final int gain;
   final String blockTip;
   final String armourTip;
   final List<FightPlateStatus> statuses;
@@ -543,7 +560,11 @@ class FightHeroPlate extends StatelessWidget {
             Align(
                 alignment: Alignment.centerRight,
                 child: _HpNumber(
-                    hp: hp, maxHp: maxHp, preview: incoming, showLoss: true)),
+                    hp: hp,
+                    maxHp: maxHp,
+                    preview: incoming,
+                    showLoss: true,
+                    gain: gain)),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[
