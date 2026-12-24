@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.481+1563]
+
+- **The iron pop-up kit is in the game, unused for now.** The frame, the bottom sheet, the one-line notice, the tooltip and its tail, the buttons (Take, a second choice, disabled) and the close mark, from Art's dark iron set, drawn sharp at whole pixels. Nothing on screen changes yet: the next versions put the Tower's dialogs and pop-ups in it, one by one.
+
 ## [2.10.479+1561]
 
 - **A new fight page for the Tower and the Descent.** The hero is seen from behind, the foes face you, each with one plate: its name, its health, its next blow, its marks. One die strip holds the gauge, the die, Reroll, Confirm and the calling's arts. A word under the die says what the face does ("Strike 9 KO", "Stoneskin: hits 42, heals 6"); a tap on it shows where the number comes from.
