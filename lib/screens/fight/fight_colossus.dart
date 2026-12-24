@@ -216,9 +216,11 @@ extension _FightColossus on _FightScreenState {
       // "Heavy" with its turn), the weakness marks, then one row of statuses.
       Positioned(
           right: 8,
-          // Low at the right, over the giant's body above the ledge and the
-          // potion: never over a head, whatever the giant or the screen.
-          bottom: pad.bottom + dieZone + 58 + (tight ? 28 : 0),
+          // At the top right over the sky (the user's place); on a short
+          // screen, where the head comes up there, low at the right over the
+          // giant's body above the ledge and the potion.
+          top: tight ? null : pad.top + 30,
+          bottom: tight ? pad.bottom + dieZone + 86 : null,
           width: plateW,
           child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.15,
@@ -562,20 +564,30 @@ extension _FightColossus on _FightScreenState {
                                       height: 48,
                                       child: b)))),
                   ])))),
-      // A short screen: the gauge stands on the ledge, between the hero and
-      // the potion.
+      // On its soft backing, on one line, above the die (which stands on the
+      // ledge there).
       if (tight)
         Positioned(
-            left: 140,
+            left: 136,
             right: 60,
-            bottom: pad.bottom + dieZone + 2,
-            height: 30,
+            bottom: pad.bottom + dieZone + 36,
+            height: 28,
             child: Material(
                 type: MaterialType.transparency,
                 child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.0,
                     child: Align(
-                        alignment: Alignment.bottomLeft, child: strip.top)))),
+                        alignment: Alignment.bottomLeft,
+                        child: backed(ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 22),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                    width: _carver ? 180 : 220,
+                                    child: _carver
+                                        ? _buildFuryRow(part: 'meter')
+                                        : strip.top)))))))),
     ]);
 
     return PanelFxKeysScope(
@@ -708,8 +720,12 @@ extension _FightColossus on _FightScreenState {
     final players = acting;
     // The die takes what the strip leaves under its word (the Titan's, on
     // a 640 dp phone, leaves the least).
-    final dieBox = (area - (tight ? 18 : 26)).clamp(44.0, tight ? 80.0 : 100.0);
+    // The die keeps 80 dp on a short screen (the thing the player reads):
+    // where the strip is shorter, it stands up over the ledge in front of the
+    // giant instead of shrinking; the buttons keep their row.
+    final dieBox = tight ? 80.0 : (area - 26).clamp(64.0, 100.0);
     final cube = dieBox * .8;
+    final rowH = min(area - (tight ? 2 : 6), dieBox + 18);
     Widget circle(IconData ic, VoidCallback? onTap, Key key,
             {required String sub, required String label}) =>
         Semantics(
@@ -812,69 +828,92 @@ extension _FightColossus on _FightScreenState {
                                                 preview,
                                                 cube: cube,
                                                 hideName: true))))))
-                        : Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            circle(
-                                Icons.refresh,
-                                (_rolling ||
-                                        _foePhase ||
-                                        _foeTurn ||
-                                        rollsLeft <= 0 ||
-                                        allLocked)
-                                    ? null
-                                    : () => _rollDice(dice, skills, items),
-                                const Key('colossus_reroll'),
-                                sub: '${tr(ref, 'reroll_button')} '
-                                    '$rollsLeft',
-                                label: '${tr(ref, 'reroll_button')} '
-                                    '($rollsLeft)'),
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                              SizedBox(
-                                  height: dieBox,
-                                  child: FittedBox(
-                                      fit: BoxFit.contain,
-                                      child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            for (final a in players)
-                                              Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(horizontal: 2),
-                                                  child: _buildDieTile(
-                                                      a,
-                                                      dice,
-                                                      skills,
-                                                      items,
-                                                      canLock,
-                                                      _previewShown(
-                                                          skills,
-                                                          items,
-                                                          ref.read(
-                                                              appLanguageProvider))[a
-                                                          .id],
-                                                      cube: players.length > 1
-                                                          ? cube * .7
-                                                          : cube,
-                                                      hideName: true)),
-                                          ]))),
-                              if (word != null)
-                                MediaQuery.withClampedTextScaling(
-                                    maxScaleFactor: 1.0,
-                                    child: SizedBox(
-                                        width: 150,
-                                        height: tight ? 16 : 18,
-                                        child: Text(word,
-                                            key: const Key(
-                                                'colossus_strike_word'),
-                                            textAlign: TextAlign.center,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: ts(tight ? 13 : 15)))),
-                            ]),
-                            circle(Icons.check, canConfirm ? confirm : null,
-                                const Key('colossus_keep'),
-                                sub: tr(ref, 'confirm_roll_button'),
-                                label: tr(ref, 'confirm_roll_button')),
-                          ])))));
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                                circle(
+                                    Icons.refresh,
+                                    (_rolling ||
+                                            _foePhase ||
+                                            _foeTurn ||
+                                            rollsLeft <= 0 ||
+                                            allLocked)
+                                        ? null
+                                        : () => _rollDice(dice, skills, items),
+                                    const Key('colossus_reroll'),
+                                    sub: '${tr(ref, 'reroll_button')} '
+                                        '$rollsLeft',
+                                    label: '${tr(ref, 'reroll_button')} '
+                                        '($rollsLeft)'),
+                                SizedBox(
+                                    width: 150,
+                                    height: rowH,
+                                    child: OverflowBox(
+                                        alignment: Alignment.bottomCenter,
+                                        maxHeight: dieBox + 18,
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              SizedBox(
+                                                  height: dieBox,
+                                                  child: FittedBox(
+                                                      fit: BoxFit.contain,
+                                                      child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            for (final a
+                                                                in players)
+                                                              Padding(
+                                                                  padding: const EdgeInsets
+                                                                      .symmetric(
+                                                                      horizontal:
+                                                                          2),
+                                                                  child: _buildDieTile(
+                                                                      a,
+                                                                      dice,
+                                                                      skills,
+                                                                      items,
+                                                                      canLock,
+                                                                      _previewShown(
+                                                                          skills,
+                                                                          items,
+                                                                          ref
+                                                                              .read(appLanguageProvider))[a
+                                                                          .id],
+                                                                      cube: players.length >
+                                                                              1
+                                                                          ? cube *
+                                                                              .7
+                                                                          : cube,
+                                                                      hideName:
+                                                                          true)),
+                                                          ]))),
+                                              if (word != null)
+                                                MediaQuery.withClampedTextScaling(
+                                                    maxScaleFactor: 1.0,
+                                                    child: SizedBox(
+                                                        width: 150,
+                                                        height: tight ? 16 : 18,
+                                                        child: Text(word,
+                                                            key: const Key(
+                                                                'colossus_strike_word'),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: ts(tight
+                                                                ? 13
+                                                                : 15)))),
+                                            ]))),
+                                circle(Icons.check, canConfirm ? confirm : null,
+                                    const Key('colossus_keep'),
+                                    sub: tr(ref, 'confirm_roll_button'),
+                                    label: tr(ref, 'confirm_roll_button')),
+                              ])))));
   }
 }
 
