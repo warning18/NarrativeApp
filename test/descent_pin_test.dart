@@ -47,12 +47,14 @@ void main() {
     // Main 2.10.462 (the Hex, wards, the Descent's events): was warrior
     // (3, 338), mage (4, 373), rogue (4, 354), cleric (5, 328), ranger
     // (7, 376).
+    // Option A (Edge and Aim asleep in a gated descent): was rogue
+    // (3, 365), ranger (6, 371).
     expect(play(), const {
       'warrior': (3, 352),
       'mage': (2, 364),
-      'rogue': (3, 365),
+      'rogue': (2, 335),
       'cleric': (3, 331),
-      'ranger': (6, 371),
+      'ranger': (5, 369),
     });
   });
 
