@@ -14,7 +14,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
 import '../../combat/fight_recap.dart' show FightRecap;
+import '../../combat/inker_core.dart' show inkerCallingId;
 import '../../combat/stat_rules.dart' show levelStatPicks;
+import '../../combat/tracker_core.dart' show trackerCallingId;
 import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
@@ -147,6 +149,7 @@ class TowerRun {
     this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
+    this.descentGate = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -424,6 +427,8 @@ class TowerRun {
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
+      // The Descent's gate (v2.10.452): absent, off.
+      descentGate: json['descentGate'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -893,6 +898,13 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// The Green Descent's gate (v2.10.452, the user's option A): a descent
+  /// begun with it plays the callings' cores (Fury, Edge, Fire, Aim, the
+  /// Bastion; [towerCoresOf]) and quiet first depths (no forced ambush,
+  /// TowerFloor.quietEarly) whatever its rules (the Descent keeps rules 16).
+  /// False on a Tower climb and on a descent begun before.
+  final bool descentGate;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1084,7 +1096,8 @@ class TowerRun {
 
   /// The chest tiers the doors earned, by the floor won that earned them
   /// (an Elite door's floor, the floor after a skill test passed; the
-  /// December review): the next loot table pays them (towerDoorTiersOf),
+  /// December review; a hexed floor's with Hexborn): the next loot table
+  /// pays them (towerDoorTiersOf),
   /// on that floor or a later one.
   final Map<int, int> doorTiers;
 
@@ -1365,6 +1378,7 @@ class TowerRun {
         descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
+        descentGate: descentGate,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1541,6 +1555,7 @@ class TowerRun {
         },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
+        if (descentGate) 'descentGate': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -2429,3 +2444,26 @@ bool towerAmbushFloor(TowerRun run) =>
 /// to refuse; none otherwise (a climb saved before earns its mark instead).
 int towerRefusalCoinsOf(TowerRun run) =>
     run.refusalCoins && run.offer.isNotEmpty ? towerCoinsPerRefusal : 0;
+
+/// Whether [run] plays the callings' cores (the Carver's Fury, the Inker's
+/// Edge, the Kindler's Fire, the Tracker's Aim, the Bastion): a climb from
+/// rules 22 (towerCarverRules), a Green Descent begun with its gate
+/// ([TowerRun.descentGate], v2.10.452).
+bool towerCoresOf(TowerRun run) =>
+    run.rules >= towerCarverRules || run.descentGate;
+
+/// Whether [run]'s hero's core sleeps (the user's option A of 24 December
+/// 2026, v2.10.470): in a Green Descent begun with its gate the Inker's Edge
+/// and the Tracker's Aim are off (they alone lifted the descent ten points
+/// with every unlock); the Carver's Fury, the Kindler's Fire, the Drawer's
+/// and the Bastion stay. False on a climb and on a descent begun before.
+bool towerCoreSleepsOf(TowerRun run) =>
+    run.isDescent &&
+    run.descentGate &&
+    (run.professionId == inkerCallingId ||
+        run.professionId == trackerCallingId);
+
+/// Whether [run]'s hero plays its calling's core: [towerCoresOf], unless it
+/// sleeps ([towerCoreSleepsOf]).
+bool towerCoreAwakeOf(TowerRun run) =>
+    towerCoresOf(run) && !towerCoreSleepsOf(run);

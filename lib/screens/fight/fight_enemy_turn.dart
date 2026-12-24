@@ -164,6 +164,11 @@ extension _FightEnemyTurn on _FightScreenState {
       enemy.pendingMove = null;
       _chargesBroken++;
       _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: 250, big: true);
+      _events.windupLost(FightWindupLostEvent(
+          target: _foeTarget(enemy),
+          name: enemy.displayName,
+          why: FightWindupEnd.broken,
+          round: _roundsStarted));
       entries.add(_LogEntry(
         '${enemy.displayName} ${trFor(lang, 'charge_broken_suffix')}',
         _LogKind.playerDamage,
@@ -187,6 +192,17 @@ extension _FightEnemyTurn on _FightScreenState {
             maxHealth: enemy.maxHealth, baseMaxHealth: enemy.baseMaxHealth);
         final healed = min(amount, enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) enemy.noteHeal(skills);
+        if (healed > 0) {
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
         _fx(VfxStyle.heal, key,
             delayMs: delay, text: '+$healed', textKind: VfxTextKind.heal);
         _update(() {
@@ -203,6 +219,11 @@ extension _FightEnemyTurn on _FightScreenState {
             delayMs: delay,
             text: '+${move.guardAmount}',
             textKind: VfxTextKind.block);
+        _events.foeGuard(FightFoeGuardEvent(
+            target: _foeTarget(enemy),
+            name: enemy.displayName,
+            amount: move.guardAmount,
+            round: _roundsStarted));
         _update(() {
           enemy.guard = move.guardAmount;
           _log.add(_LogEntry(
@@ -272,6 +293,18 @@ extension _FightEnemyTurn on _FightScreenState {
         enemy.damage = (enemy.damage * phase.damageMultiplier).round();
         enemy.data = enemyDataInPhase(enemy.data, phase);
         if (healed > 0 || enemy.healBlocked) enemy.noteHeal(skills);
+        if (healed > 0) {
+          // "White Out: +23": a phase's heal, told by the phase's own name.
+          _notes.add((
+            name: phase.nameFor(lang),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
         final details = <String>[
           if (healed > 0)
             '${trFor(lang, 'phase_heals_prefix')} $healed ${trFor(lang, 'hp_label')}',
@@ -442,11 +475,11 @@ extension _FightEnemyTurn on _FightScreenState {
             _foeActed.add(lastActed!);
             _foeActing = null;
           });
-          await _foeBeat(foeActPauseMs);
+          await _foeBeat(_simple ? foeActPauseMs - 300 : foeActPauseMs);
           if (!mounted || _over) return;
         }
         _update(() => _foeActing = enemy.key);
-        await _foeBeat(foeActGlowMs);
+        await _foeBeat(_simple ? foeActGlowMs - 300 : foeActGlowMs);
         if (!mounted || _over) return;
         lastActed = enemy.key;
       }
@@ -520,6 +553,13 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          if (enemy.chargedBlow != null) {
+            _events.windupLost(FightWindupLostEvent(
+                target: _foeTarget(enemy),
+                name: enemy.displayName,
+                why: FightWindupEnd.stunned,
+                round: _roundsStarted));
+          }
           enemy.chargedBlow = null;
           enemy.staggered = false;
           // The lost turn's blow does not come back on the hero's bar.
@@ -687,6 +727,16 @@ extension _FightEnemyTurn on _FightScreenState {
       final briar = target.isPlayer && _core.has(Spec.briarGuard) && stopped > 0
           ? _core.mods.briarBack(stopped)
           : 0;
+      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
+      // most a share of the player's max health on the first floors;
+      // before the Watchfire, so its fire is never spent on what the cap stops
+      // (#1815).
+      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
+        damageTaken = min(
+            damageTaken,
+            max(1,
+                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
+      }
       // The Watchfire takes the blow first.
       if (target.isPlayer && _core.fire > 0 && damageTaken > 0) {
         final soaked = min(_core.fire, damageTaken);
@@ -700,14 +750,6 @@ extension _FightEnemyTurn on _FightScreenState {
         _wardingCharges--;
         damageTaken = 0;
         warded = true;
-      }
-      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
-      // most a share of the player's max health on the first floors.
-      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
-        damageTaken = min(
-            damageTaken,
-            max(1,
-                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
       }
       // A Phoenix Sigil (see UniqueEffect.secondWind) turns one lethal
       // blow per fight into a 1 HP survival.
@@ -778,6 +820,7 @@ extension _FightEnemyTurn on _FightScreenState {
           stopped: wasDodged ? 0 : max(0, moveDamage - damageTaken),
           dodged: wasDodged,
           crit: foeBlow.crit,
+          heavy: pending.release,
           round: _roundsStarted,
         ));
         _lastDamagedMemberId = target.id;
@@ -985,6 +1028,15 @@ extension _FightEnemyTurn on _FightScreenState {
             enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) {
           enemy.noteHeal(skills);
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
           _fx(VfxStyle.heal, _enemyAimKey(enemy.key),
               delayMs: fxDelay + 300,
               text: '+$healed',

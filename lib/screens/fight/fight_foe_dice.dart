@@ -345,6 +345,30 @@ extension _FightFoeDice on _FightScreenState {
     });
   }
 
+  /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
+  /// face says (enemyDieFacesOf); null without one, and in the story. Only
+  /// once the foe's die is fully read; '?' while the board announces its big
+  /// hit unread ([_foeWindingUp]), as the board gives no number then.
+  String? _bigHitOf(_EnemyMember enemy) {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+    if (!widget.modifiers.tower || skills == null) return null;
+    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+        TelegraphTier.full) {
+      return _foeWindingUp(enemy) ? '?' : null;
+    }
+    final faces = enemyDieFacesOf(
+        {...enemy.data, 'damage': enemy.damage}, skills,
+        healthPercent: enemy.maxHealth <= 0
+            ? 100
+            : enemy.currentHealth / enemy.maxHealth * 100,
+        elementsHit: enemy.elementsHitThisRound);
+    final hits = [
+      for (final f in faces)
+        if (f.category == MoveCategory.charge) f.damage,
+    ];
+    return hits.isEmpty ? null : '${hits.reduce(max)}';
+  }
+
   /// [enemy]'s die built from its moves and set on the one it rolled; face
   /// down when it rolls at its own turn (a reactive foe).
   void _setFoeDie(_EnemyMember enemy, Map<String, dynamic>? skills) {

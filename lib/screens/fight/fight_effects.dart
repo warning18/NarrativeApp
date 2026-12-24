@@ -52,6 +52,30 @@ extension _FightEffects on _FightScreenState {
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
     _fxBurnSub = events.burns.listen(_onFxBurn);
+    // The foes' turn, in words (the new pages' block under the foes).
+    void note(String text) =>
+        _foeNotes.add((text: text, round: _roundsStarted + 1));
+    _foeEventSubs
+      ..add(events.guards.listen((e) => note(tr(ref, 'simple_ev_guards')
+          .replaceAll('{name}', e.name)
+          .replaceAll('{n}', '${e.amount}'))))
+      ..add(events.windupsLost.listen((e) => note(tr(
+              ref,
+              e.why == FightWindupEnd.broken
+                  ? 'simple_ev_broken'
+                  : 'simple_ev_stunned')
+          .replaceAll('{name}', e.name))))
+      ..add(events.ticks.listen((e) {
+        if (!e.target.isFoe ||
+            e.target.index >= _enemies.length ||
+            e.amount <= 0) {
+          return;
+        }
+        note(tr(ref, 'simple_ev_tick')
+            .replaceAll('{status}', tr(ref, 'status_${e.status.name}_label'))
+            .replaceAll('{name}', _enemies[e.target.index].displayName)
+            .replaceAll('{n}', '${e.amount}'));
+      }));
     _wordHitSub = events.hits.listen(_onWordHit);
     _wordStatusSub = events.statuses.listen(_onWordStatus);
     _wordDouseSub = events.douses.listen(_onWordDouse);
@@ -66,6 +90,10 @@ extension _FightEffects on _FightScreenState {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
     _fxBurnSub?.cancel();
+    for (final sub in _foeEventSubs) {
+      sub.cancel();
+    }
+    _foeEventSubs.clear();
     _wordHitSub?.cancel();
     _wordStatusSub?.cancel();
     _wordDouseSub?.cancel();

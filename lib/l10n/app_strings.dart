@@ -4886,6 +4886,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A foe winding up a big hit, always shown in the Tower (2.10.441): its
   // chip’s two words, and the sentence a tap opens.
+  'foe_sheet_big_hit': {
+    AppLanguage.en: 'Big hit: {n}, unless you break it',
+    AppLanguage.fr: 'Gros coup\u00a0: {n}, sauf si vous le brisez',
+  },
   'foe_windup_title': {
     AppLanguage.en: 'Big hit!',
     AppLanguage.fr: 'Gros coup\u00a0!',
@@ -8669,6 +8673,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'no_label': {AppLanguage.en: 'No', AppLanguage.fr: 'Non'},
   'equipped_prefix': {AppLanguage.en: 'Equipped', AppLanguage.fr: 'Équipé'},
   'atk_abbrev': {AppLanguage.en: 'ATK', AppLanguage.fr: 'ATQ'},
+  // The short word of a die face's kind on the Tower's die lists (the
+  // attack's is atk_abbrev).
+  'face_kind_def_abbr': {AppLanguage.en: 'DEF', AppLanguage.fr: 'DÉF'},
+  'face_kind_skill_abbr': {AppLanguage.en: 'SKL', AppLanguage.fr: 'COMP'},
+  'face_kind_heal_abbr': {AppLanguage.en: 'HEAL', AppLanguage.fr: 'SOIN'},
+  'face_kind_mana_abbr': {AppLanguage.en: 'MANA', AppLanguage.fr: 'MANA'},
   'arm_abbrev': {AppLanguage.en: 'ARM', AppLanguage.fr: 'ARM'},
   'str_abbrev': {AppLanguage.en: 'STR', AppLanguage.fr: 'FOR'},
   'dex_abbrev': {AppLanguage.en: 'DEX', AppLanguage.fr: 'DEX'},
@@ -10491,8 +10501,37 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'paré {n}',
   },
   'simple_struck_dodged': {
-    AppLanguage.en: 'dodged',
-    AppLanguage.fr: 'esquivé',
+    AppLanguage.en: 'You dodged {name}',
+    AppLanguage.fr: 'Vous esquivez {name}',
+  },
+  'simple_struck_heavy': {
+    AppLanguage.en: 'Heavy blow',
+    AppLanguage.fr: 'Coup lourd',
+  },
+  // The word under the die when a face does several things.
+  'simple_word_hits': {
+    AppLanguage.en: 'hits {n}',
+    AppLanguage.fr: 'frappe {n}'
+  },
+  'simple_word_heals': {
+    AppLanguage.en: 'heals {n}',
+    AppLanguage.fr: 'soigne {n}',
+  },
+  'simple_word_guards': {
+    AppLanguage.en: 'guards {n}',
+    AppLanguage.fr: 'garde {n}',
+  },
+  // The sum behind the word: a tap on it.
+  'simple_sum_line': {
+    AppLanguage.en:
+        '{face} on the face + {rest} from your rank, gear and bonuses',
+    AppLanguage.fr:
+        '{face} sur la face + {rest} de votre rang, équipement et bonus',
+  },
+  'simple_cannot_read': {
+    AppLanguage.en: 'Your Perception is too low to read its next blow',
+    AppLanguage.fr:
+        'Votre Perception est trop faible pour lire son prochain coup',
   },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
@@ -10501,6 +10540,33 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'simple_struck_many': {
     AppLanguage.en: '{n} foes',
     AppLanguage.fr: '{n} ennemis',
+  },
+  // The foes' turn in words (the new page's block).
+  'simple_ev_guards': {
+    AppLanguage.en: '{name} guards ({n})',
+    AppLanguage.fr: '{name} se garde ({n})',
+  },
+  'simple_ev_broken': {
+    AppLanguage.en: '{name}\u2019s heavy blow is broken',
+    AppLanguage.fr: 'Le coup lourd de {name} est brisé',
+  },
+  'simple_ev_stunned': {
+    AppLanguage.en: '{name} is stunned: its blow is lost',
+    AppLanguage.fr: '{name} est étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick': {
+    AppLanguage.en: '{status}: {name} \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: {name} \u2212{n}',
+  },
+  'simple_legend_next': {
+    AppLanguage.en:
+        'The foe\u2019s next blow: its mark and its damage. A tap on it says what it is.',
+    AppLanguage.fr:
+        'Le prochain coup de l\u2019ennemi\u00a0: sa marque et ses dégâts. Un toucher dit ce que c\u2019est.',
+  },
+  'simple_hurry_hint': {
+    AppLanguage.en: 'Tap to hurry',
+    AppLanguage.fr: 'Touchez pour accélérer',
   },
   'simple_aim_hint': {
     AppLanguage.en: 'Tap a foe to aim',
@@ -15486,6 +15552,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
   'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.470):
+  // the slot takes the Edge's or the Aim's label (Narrative's words).
+  'core_sleeps_line': {
+    AppLanguage.en: 'Your {core} has no effect in the Descent.',
+    AppLanguage.fr: 'Votre {core} ne sert à rien dans la Descente.',
+  },
   'aim_called_shot': {
     AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
     AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',

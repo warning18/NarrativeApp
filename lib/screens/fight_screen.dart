@@ -977,10 +977,25 @@ class _FightScreenState extends ConsumerState<FightScreen>
         int stopped,
         bool dodged,
         bool crit,
+        bool heavy,
         int round
       })> _strikes = [];
 
+  /// What the ground did at a round's start ("Wellspring: Caged Flame +5"),
+  /// told once on the new pages.
+  final List<
+      ({
+        String name,
+        String who,
+        bool foe,
+        bool you,
+        int change,
+        bool mend,
+        int round
+      })> _notes = [];
+
   bool _potionArmed = false;
+  Timer? _hurryHintTimer;
   Timer? _potionArm;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
@@ -1015,6 +1030,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   StreamSubscription<FightHitEvent>? _fxHitSub;
   StreamSubscription<FightStatusTickEvent>? _fxTickSub;
   StreamSubscription<FightWatchfireBurnEvent>? _fxBurnSub;
+  final List<StreamSubscription<Object?>> _foeEventSubs = [];
+
+  /// What the foes' turn did that no number tells (a guard, a broken or
+  /// stunned wind-up, a burn or poison biting), told in the new page's block.
+  final List<({String text, int round})> _foeNotes = [];
 
   /// The words that pop over a fighter (effect_word.dart), and the events
   /// they are told by (fight_effects.dart).
@@ -1205,6 +1225,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
     _potionArm?.cancel();
+    _hurryHintTimer?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();

@@ -1862,7 +1862,10 @@ extension _FightView on _FightScreenState {
                     children: [
                       Icon(elementIcon(element), size: IconSize.s16),
                       const SizedBox(width: 4),
-                      Text('${trFor(lang, 'element_label')}: $element',
+                      Text(
+                          '${trFor(lang, 'element_label')}'
+                          '${lang == AppLanguage.fr ? '\u00A0' : ''}'
+                          ': ${elementLabel(element, lang)}',
                           style: theme.textTheme.bodySmall),
                     ],
                   ),

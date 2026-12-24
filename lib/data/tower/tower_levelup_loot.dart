@@ -28,7 +28,9 @@ import 'dart:math';
 import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
+import 'descent_stops.dart' show descentTrainingsOf;
 import 'tower_coins.dart';
+import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
@@ -114,8 +116,13 @@ int towerXpOf(TowerRun run) =>
 
 /// The Level Ups [run] has been dealt (each a card taken, refused, or an
 /// oath in its place).
+///
+/// A descent's trainings (a rest's Train, an inscription read; #1771) sit in
+/// TowerRun.levelUps too and are no Level Up: left out
+/// (descentTrainingsOf).
 int towerLevelUpsTaken(TowerRun run) =>
-    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length);
+    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length) -
+    descentTrainingsOf(run);
 
 /// The Level Ups [run] has earned and not yet been dealt: on rules 2 only.
 int towerLevelUpsPending(TowerRun run) => run.rules < 2 || run.isOver
@@ -481,8 +488,7 @@ List<TowerReward> towerRunLootFor(
       items: data.items,
       random: random,
       avoid: avoid,
-      tierBonus:
-          tierBonus + towerLootTierBonusOf(run) + towerHexbornTiersOf(run),
+      tierBonus: tierBonus + towerLootTierBonusOf(run),
       cardCount: towerLootCardsOf(run),
       fillerCut: run.fillerCut,
     );
@@ -581,7 +587,7 @@ TowerRun towerDealTable(
   // A door's finer chest on a floor with no loot table waits for the next
   // one (towerKeepDoorTiers, the December review).
   if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
-  final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
+  final empty = towerFloorEmptiedOf(run);
   final ownStep = towerOathOwnStepOf(run.rules);
   // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.
