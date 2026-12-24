@@ -284,11 +284,13 @@ extension _FightSimple on _FightScreenState {
                     ])))),
       // Whose turn: the foes' turn is named, the die strip dims under it.
       Positioned(
-          top: pad.top + 28,
-          left: 0,
-          right: 0,
+          // At the left, under the corner marks: the plates stand in the middle.
+          top: pad.top + 32,
+          left: 10,
+          right: 60,
           child: IgnorePointer(
-              child: Center(
+              child: Align(
+                  alignment: Alignment.centerLeft,
                   child: foesTurn
                       ? Text(tr(ref, 'foe_turn_banner'),
                           key: const Key('simple_foe_turn'),
