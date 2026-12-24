@@ -136,16 +136,16 @@ class TowerTableCoinRow extends ConsumerWidget {
             style:
                 Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper)),
         actions: [
+          // Cancel in gold, Banish flat red beside it, right-aligned in the
+          // frame like the fight's Retreat (consistency PR 2).
           TextButton(
               key: const Key('tower_banish_no'),
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(tr(ref, 'tower_back'))),
-          InkButton(
-              buttonKey: const Key('tower_banish_yes'),
-              primary: true,
-              intrinsicSafe: true,
-              label: tr(ref, 'tower_banish'),
-              onPressed: () => Navigator.of(ctx).pop(true)),
+              child: Text(tr(ref, 'cancel'))),
+          FilledButton(
+              key: const Key('tower_banish_yes'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(tr(ref, 'tower_banish'))),
         ],
       ),
     );

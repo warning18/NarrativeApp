@@ -5348,6 +5348,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Slot {n}: choose',
     AppLanguage.fr: 'Emplacement {n}\u00a0: choisir',
   },
+  // The title of the pick a slot opens (UX-3's draft, for Narrative).
+  'tower_door_pick_title': {
+    AppLanguage.en: 'A perk for slot {n}',
+    AppLanguage.fr: 'Un atout pour l’emplacement {n}',
+  },
   // Doors (ruleset 12): a fork's three doors, named and told in a line.
   'tower_door_title': {
     AppLanguage.en: 'Three doors',

@@ -286,8 +286,17 @@ class TowerDoorPerks extends ConsumerWidget {
       builder: (ctx) => SimpleDialog(
         backgroundColor: inkPopupFill,
         shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
-        // Clear of the frame's rivets at the top and foot.
-        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        // What one picks, then the perks, then Cancel; clear of the frame's
+        // rivets at the top and foot.
+        title: Text(
+            tr(ref, 'tower_door_pick_title').replaceAll('{n}', '${slot + 1}'),
+            key: const Key('tower_door_pick_title'),
+            style: Theme.of(ctx)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+        titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
         children: [
           for (final id in progress.perks)
             SimpleDialogOption(
@@ -304,7 +313,7 @@ class TowerDoorPerks extends ConsumerWidget {
             // "Back to the menu" leaves the slot as it was (it took the
             // worn perk off, the December review).
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(tr(ref, 'tower_back'),
+            child: Text(tr(ref, 'cancel'),
                 style: Theme.of(ctx)
                     .textTheme
                     .titleSmall

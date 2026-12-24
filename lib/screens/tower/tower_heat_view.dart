@@ -367,11 +367,13 @@ Future<void> _showTowerHeatCurses(
                     ),
                   ),
                 ),
+                // It only closes: a flat line, clear of the frame.
                 Align(
                   alignment: Alignment.centerRight,
-                  child: InkButton(
-                    label: tr(ref, 'tower_continue'),
+                  child: TextButton(
+                    key: const Key('tower_heat_curses_close'),
                     onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(tr(ref, 'tower_continue')),
                   ),
                 ),
               ],
