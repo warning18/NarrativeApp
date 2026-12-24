@@ -1069,7 +1069,8 @@ extension _FightControls on _FightScreenState {
     return FuryChip(
       onDark: TowerPanelStyle.of(context),
       tapPad: _colossus != null ? 9 : (_simple ? 7 : 0),
-      compact: _simple && MediaQuery.sizeOf(context).width < 400,
+      compact: (_simple || _colossus != null) &&
+          MediaQuery.sizeOf(context).width < 400,
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,

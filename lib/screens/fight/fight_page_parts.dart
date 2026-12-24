@@ -432,9 +432,8 @@ class FightFoePlate extends StatelessWidget {
               if (affixes != null && affixes!.isNotEmpty)
                 Text(affixes!,
                     key: const Key('fight_plate_affixes'),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    softWrap: false,
                     style: fightPlateText(11,
                         color: fxPaper.withValues(alpha: 0.75),
                         weight: FontWeight.w400)),
