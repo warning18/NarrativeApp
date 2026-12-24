@@ -16,6 +16,7 @@ import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -128,6 +129,31 @@ List<Still> _stills() => [
       },
           faces: [skillFace('heavy_attack')],
           foes: [('slum_thug', foe('slum_thug', health: 24))]),
+      Still('0-two', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+      }, faces: [attack()], foes: _pack(24).take(2).toList()),
+      for (final (floor, id) in [
+        (15, 'tower_lantern_giant'),
+        (25, 'tower_banner_shroud')
+      ])
+        Still('h-$floor-phase', (s) async {
+          for (var round = 0; round < 5; round++) {
+            await s.roll();
+            await s.confirm();
+            for (var k = 0; k < 5; k++) {
+              await s.tick(6);
+              await s.shot('r$round-$k');
+            }
+            await s.until(() => s.page.canRoll || s.won != null);
+            if (s.won != null) return;
+            await s.tick(4);
+            await s.shot('r$round-next');
+          }
+        },
+            faces: [attack('None', 6)],
+            floor: floor,
+            foes: [(id, foe(id, health: 20))]),
       Still('0-three', (s) async {
         await s.roll();
         await s.shot('rolled');
@@ -228,6 +254,31 @@ List<Still> _stills() => [
       },
           faces: [attack()],
           foes: [('slum_thug', foe('slum_thug', health: 40))]),
+      Still('p-nib', (s) async {
+        // Ink spent first: a full well has nothing to gain.
+        await s.until(() => s.page.canRoll);
+        await s.tick(12);
+        await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
+        await s.tick(12);
+        await s.page.press(keyed((k) => k == 'spell_row_spell_arcane_bolt'));
+        await s.tick(40);
+        s.notes.add('before ${s.now['mana']}');
+        await s.roll();
+        await s.shot('rolled');
+        await s.page.press(keyed((k) => k == 'simple_strike_word'));
+        await s.tick(8);
+        await s.shot('word-tapped');
+        await s.tick(100);
+        await s.confirm();
+        await s.until(() => s.page.canRoll);
+        s.notes.add('after ${s.now['mana']}');
+      }, calling: 'mage', faces: [
+        skillFace('mage_channel')
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 200))
+      ], session: const {
+        'knownSpellIds': ['spell_arcane_bolt']
+      }),
       Still('p-heal', (s) async {
         await s.roll();
         await s.shot('rolled');
@@ -289,7 +340,6 @@ List<Still> _stills() => [
       ]),
       // The giants (QA_STILLS_ONLY=^g-).
       for (final (floor, descent, id) in [
-        (10, false, 'inquisition_legate'),
         (15, false, 'tower_lantern_giant'),
         (20, false, 'claimant_morrow'),
         (25, false, 'tower_banner_shroud'),
@@ -579,7 +629,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     }
-    for (final MapEntry(key: name, value: run) in _skies().entries) {
+    // Floor 10's giant is one in a climb only (fight_colossus.dart).
+    final judge = towerStart(
+            seed: 9,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data152,
+            events: 0)
+        .copyWith(floor: 10);
+    for (final MapEntry(key: name, value: run) in {
+      'g-10-inquisition_legate':
+          judge.copyWith(health: towerHeroOf(judge, data152).maxHealth),
+      ..._skies(),
+    }.entries) {
       if (!RegExp(_env['QA_STILLS_ONLY'] ?? '').hasMatch(name)) continue;
       on = name;
       final scene = await openStillRun(tester, name, run, lang, folder);
