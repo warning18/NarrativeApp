@@ -37,7 +37,8 @@ const double _tileH = 138;
 /// 19 December feedback: the bigger die of v2.10.381 was too big there).
 double _dieSquareFor(int faces,
     {int count = 1, double boardWidth = 0, bool tower = false}) {
-  final scale = tower ? _towerDieScale : 1.0;
+  final scale =
+      tower ? (towerFramedFight ? _framedDieScale : _towerDieScale) : 1.0;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -812,6 +813,7 @@ extension _FightBoardView on _FightScreenState {
         _roundsStarted > 1 &&
         (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
     final hintText = hushed ? '' : tr(ref, hintKey);
+    _framedHint = hintText;
     return Column(
       children: [
         Expanded(
@@ -951,33 +953,35 @@ extension _FightBoardView on _FightScreenState {
                                           : (u) => throwPlan.squash(k, u)),
                             );
                           }(),
-                        Positioned(
-                          left: 8,
-                          right: 8,
-                          bottom: 6,
-                          child: IgnorePointer(
-                            child: (TowerPanelStyle.of(context) &&
-                                        !_towerTipInStrip
-                                    ? _faceTipBox()
-                                    : null) ??
-                                Text(
-                                  _towerHintInStrip(acting) ? '' : hintText,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelSmall
-                                      ?.copyWith(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.9),
-                                          shadows: const [
-                                        Shadow(
-                                            blurRadius: 4, color: Colors.black)
-                                      ]),
-                                ),
+                        if (!_framed)
+                          Positioned(
+                            left: 8,
+                            right: 8,
+                            bottom: 6,
+                            child: IgnorePointer(
+                              child: (TowerPanelStyle.of(context) &&
+                                          !_towerTipInStrip
+                                      ? _faceTipBox()
+                                      : null) ??
+                                  Text(
+                                    _towerHintInStrip(acting) ? '' : hintText,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.9),
+                                            shadows: const [
+                                          Shadow(
+                                              blurRadius: 4,
+                                              color: Colors.black)
+                                        ]),
+                                  ),
+                            ),
                           ),
-                        ),
                       ],
                     );
                   },
@@ -986,7 +990,7 @@ extension _FightBoardView on _FightScreenState {
             ),
           ),
         ),
-        if (TowerPanelStyle.of(context) && acting.isNotEmpty)
+        if (TowerPanelStyle.of(context) && acting.isNotEmpty && !_framed)
           KeyedSubtree(
               key: _faceStripKey,
               // A short board: the hint is said in the strip, under the die.
@@ -996,7 +1000,7 @@ extension _FightBoardView on _FightScreenState {
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
           _buildComboChips(plan),
-        const SizedBox(height: 6),
+        if (!_framed) const SizedBox(height: 6),
         // The Tower's ink has its own kept strip (above), in place of the
         // old row of faces.
         if (!TowerPanelStyle.of(context))

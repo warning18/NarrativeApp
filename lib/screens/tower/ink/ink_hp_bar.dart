@@ -29,6 +29,7 @@ class InkHpBar extends StatelessWidget {
     this.weakened = false,
     this.height = 15,
     this.executeShare,
+    this.showText = true,
   });
 
   final int current, max;
@@ -46,6 +47,9 @@ class InkHpBar extends StatelessWidget {
 
   /// Where a struck foe falls (a share of its health), or null.
   final double? executeShare;
+
+  /// The numbers inside the bar (a thin line says them beside it).
+  final bool showText;
 
   @override
   Widget build(BuildContext context) {
@@ -156,16 +160,17 @@ class InkHpBar extends StatelessWidget {
                 ),
             ]);
           }),
-          Text(
-            inkBarText(current, math.max(0, after - tick), max, ghost: ghost),
-            style: const TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: 10.5,
-              height: 1,
-              shadows: [Shadow(color: inkBlack, blurRadius: 2)],
-              color: inkPaper,
+          if (showText)
+            Text(
+              inkBarText(current, math.max(0, after - tick), max, ghost: ghost),
+              style: const TextStyle(
+                fontFamily: InkFonts.display,
+                fontSize: 10.5,
+                height: 1,
+                shadows: [Shadow(color: inkBlack, blurRadius: 2)],
+                color: inkPaper,
+              ),
             ),
-          ),
         ]),
       ),
     );

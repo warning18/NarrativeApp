@@ -715,6 +715,111 @@ extension _FightView on _FightScreenState {
     final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
     final previews = plan.previews;
 
+    final boardStack = Stack(
+      key: _battleSpaceKey,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: TutorialTarget(
+              id: 'fight.dice',
+              child: _buildDiceBoard(acting, dice, skills, items, plan),
+            ),
+          ),
+        ),
+        // The foes' phase: their dice thrown together in the tray.
+        if (_foePhase)
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: GestureDetector(
+                key: const Key('foe_dice_tray'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _foeTrayTap,
+                // The foes' dice are thrown across the board (the
+                // player's own throw, v2.10.184); Reduce Motion keeps
+                // the quiet tray.
+                child: _still
+                    ? FoeDieTray(
+                        views: _foeDiceViews,
+                        ambush: _isAmbushRound,
+                        tumble: Duration.zero,
+                        trayKeys: {
+                            for (final v in _foeDiceViews)
+                              v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                  v.enemyKey, GlobalKey.new),
+                          })
+                    : widget.modifiers.foeRealDice
+                        ? FoeRealDieThrow(
+                            views: _foeDiceViews,
+                            throws: {
+                              for (final t in _foeThrows()) t.enemyKey: t,
+                            },
+                            fullFaces: {
+                              for (final e in _enemies)
+                                if (e.isAlive && e.pendingMove != null)
+                                  e.key: FoeDieFaceView.of(
+                                      foeDieFaceOfMove(e.pendingMove!.move),
+                                      TelegraphTier.full),
+                            },
+                            ambush: _isAmbushRound,
+                            seed: _roundsStarted,
+                            lead: _foeTime(foeThrowBannerMs),
+                            tumble: _foeTime(foeThrowTumbleMs),
+                            stagger: _foeTime(foeRealStaggerMs),
+                            trayKeys: {
+                              for (final v in _foeDiceViews)
+                                v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                    v.enemyKey, GlobalKey.new),
+                            })
+                        : FoeDieThrow(
+                            views: _foeDiceViews,
+                            ambush: _isAmbushRound,
+                            seed: _roundsStarted,
+                            lead: _foeTime(foeThrowBannerMs),
+                            tumble: _foeTime(foeThrowTumbleMs),
+                            trayKeys: {
+                                for (final v in _foeDiceViews)
+                                  v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                      v.enemyKey, GlobalKey.new),
+                              }),
+              ),
+            ),
+          ),
+        // A tap on the board while the foes take their turns ends the
+        // beat in progress (the Tower's tap-skip rule).
+        if (_foeActing != null)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('foe_turn_skip'),
+              behavior: HitTestBehavior.opaque,
+              // The Tower's tap hurries the rest of the turn
+              // (v2.10.460); elsewhere it ends the beat.
+              onTap: widget.modifiers.tower ? _hurryTower : _skipFoeBeat,
+            ),
+          ),
+        // The Tower's tap also lands the hero's dice and plays the
+        // party's blows to their numbers (fight_foe_dice.dart).
+        if (_towerTapSkips)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('tower_tap_skip'),
+              behavior: HitTestBehavior.opaque,
+              onTap: _towerTap,
+            ),
+          ),
+        // No arrows in the Tower: the bars say what will happen (the
+        // blow your die lands on the foe's bar, the blow read on yours).
+        if (!TowerPanelStyle.of(context))
+          Positioned.fill(child: _buildAimLine(plan)),
+        Positioned.fill(child: _buildFaceTip()),
+        if (widget.modifiers.autoFirstRoll)
+          Positioned.fill(child: _buildAutoRollStamp()),
+        if (TowerPanelStyle.of(context)) _buildTowerVica(),
+      ],
+    );
+
     final battle = AnimatedBuilder(
       animation: _shakeController,
       builder: (context, child) {
@@ -723,154 +828,66 @@ extension _FightView on _FightScreenState {
         final dx = sin(t * pi * 8) * decay * 8;
         return Transform.translate(offset: Offset(dx, 0), child: child);
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The strip's 8 px above and 6 px below are the tiles' own reach (see
-          // FightStatusTile.reachTop), so a tap a little above or below one
-          // still lands on it and nothing is moved.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: TutorialTarget(id: 'fight.top', child: _buildTopStrip()),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            // The Tower's ink: the slanted picture panels (fight_tower_panels).
-            child: TowerPanelStyle.of(context)
-                ? _buildTowerPanels(items, previews)
-                : _buildSlots(items, previews),
-          ),
-          const SizedBox(height: 8),
-          // The dice board takes what is left; the aim line is drawn over the
-          // cards and the board together.
-          Expanded(
-            child: Stack(
-              key: _battleSpaceKey,
-              clipBehavior: Clip.none,
+      child: _framed
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Positioned.fill(
+                Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: TutorialTarget(
-                      id: 'fight.dice',
-                      child: _buildDiceBoard(acting, dice, skills, items, plan),
-                    ),
+                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+                    child: _buildFramedPanels(items, previews),
                   ),
                 ),
-                // The foes' phase: their dice thrown together in the tray.
-                if (_foePhase)
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: GestureDetector(
-                        key: const Key('foe_dice_tray'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _foeTrayTap,
-                        // The foes' dice are thrown across the board (the
-                        // player's own throw, v2.10.184); Reduce Motion keeps
-                        // the quiet tray.
-                        child: _still
-                            ? FoeDieTray(
-                                views: _foeDiceViews,
-                                ambush: _isAmbushRound,
-                                tumble: Duration.zero,
-                                trayKeys: {
-                                    for (final v in _foeDiceViews)
-                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                          v.enemyKey, GlobalKey.new),
-                                  })
-                            : widget.modifiers.foeRealDice
-                                ? FoeRealDieThrow(
-                                    views: _foeDiceViews,
-                                    throws: {
-                                      for (final t in _foeThrows())
-                                        t.enemyKey: t,
-                                    },
-                                    fullFaces: {
-                                      for (final e in _enemies)
-                                        if (e.isAlive && e.pendingMove != null)
-                                          e.key: FoeDieFaceView.of(
-                                              foeDieFaceOfMove(
-                                                  e.pendingMove!.move),
-                                              TelegraphTier.full),
-                                    },
-                                    ambush: _isAmbushRound,
-                                    seed: _roundsStarted,
-                                    lead: _foeTime(foeThrowBannerMs),
-                                    tumble: _foeTime(foeThrowTumbleMs),
-                                    stagger: _foeTime(foeRealStaggerMs),
-                                    trayKeys: {
-                                      for (final v in _foeDiceViews)
-                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                            v.enemyKey, GlobalKey.new),
-                                    })
-                                : FoeDieThrow(
-                                    views: _foeDiceViews,
-                                    ambush: _isAmbushRound,
-                                    seed: _roundsStarted,
-                                    lead: _foeTime(foeThrowBannerMs),
-                                    tumble: _foeTime(foeThrowTumbleMs),
-                                    trayKeys: {
-                                        for (final v in _foeDiceViews)
-                                          v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                              v.enemyKey, GlobalKey.new),
-                                      }),
-                      ),
-                    ),
+                Builder(builder: (_) => _framedHintLine(_framedHint)),
+                _framedDiceRow(
+                    boardStack, acting, anyDieAvailable, dice, skills, items),
+                KeyedSubtree(
+                  key: _actionsKey,
+                  child: _framedBottomRow(session, skills, items),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The strip's 8 px above and 6 px below are the tiles' own reach (see
+                // FightStatusTile.reachTop), so a tap a little above or below one
+                // still lands on it and nothing is moved.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child:
+                      TutorialTarget(id: 'fight.top', child: _buildTopStrip()),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  // The Tower's ink: the slanted picture panels (fight_tower_panels).
+                  child: TowerPanelStyle.of(context)
+                      ? _buildTowerPanels(items, previews)
+                      : _buildSlots(items, previews),
+                ),
+                const SizedBox(height: 8),
+                // The dice board takes what is left; the aim line is drawn over the
+                // cards and the board together.
+                Expanded(child: boardStack),
+                const SizedBox(height: 6),
+                if (_spoils != null)
+                  FightSpoilsStrip(
+                      spoils: _spoils!, goldLabel: tr(ref, 'gold_label')),
+                if (ref.watch(appModeProvider) != AppMode.inGame &&
+                    !_shortPhone &&
+                    !TowerPanelStyle.of(context))
+                  _buildLogTicker(),
+                const SizedBox(height: 4),
+                KeyedSubtree(
+                  key: _actionsKey,
+                  child: TutorialTarget(
+                    id: 'fight.actions',
+                    child: _buildBottomBar(
+                        acting, anyDieAvailable, dice, skills, items, session),
                   ),
-                // A tap on the board while the foes take their turns ends the
-                // beat in progress (the Tower's tap-skip rule).
-                if (_foeActing != null)
-                  Positioned.fill(
-                    child: GestureDetector(
-                      key: const Key('foe_turn_skip'),
-                      behavior: HitTestBehavior.opaque,
-                      // The Tower's tap hurries the rest of the turn
-                      // (v2.10.460); elsewhere it ends the beat.
-                      onTap:
-                          widget.modifiers.tower ? _hurryTower : _skipFoeBeat,
-                    ),
-                  ),
-                // The Tower's tap also lands the hero's dice and plays the
-                // party's blows to their numbers (fight_foe_dice.dart).
-                if (_towerTapSkips)
-                  Positioned.fill(
-                    child: GestureDetector(
-                      key: const Key('tower_tap_skip'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _towerTap,
-                    ),
-                  ),
-                // No arrows in the Tower: the bars say what will happen (the
-                // blow your die lands on the foe's bar, the blow read on yours).
-                if (!TowerPanelStyle.of(context))
-                  Positioned.fill(child: _buildAimLine(plan)),
-                Positioned.fill(child: _buildFaceTip()),
-                if (widget.modifiers.autoFirstRoll)
-                  Positioned.fill(child: _buildAutoRollStamp()),
-                if (TowerPanelStyle.of(context)) _buildTowerVica(),
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: 6),
-          if (_spoils != null)
-            FightSpoilsStrip(
-                spoils: _spoils!, goldLabel: tr(ref, 'gold_label')),
-          if (ref.watch(appModeProvider) != AppMode.inGame &&
-              !_shortPhone &&
-              !TowerPanelStyle.of(context))
-            _buildLogTicker(),
-          const SizedBox(height: 4),
-          KeyedSubtree(
-            key: _actionsKey,
-            child: TutorialTarget(
-              id: 'fight.actions',
-              child: _buildBottomBar(
-                  acting, anyDieAvailable, dice, skills, items, session),
-            ),
-          ),
-        ],
-      ),
     );
     // Effects draw over the whole battle and never take a touch. The
     // fight's tour plays the first time a battle is on screen.

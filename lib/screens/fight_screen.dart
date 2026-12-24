@@ -228,6 +228,7 @@ part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
 part 'fight/fight_auto_roll.dart';
 part 'fight/fight_foe_dice.dart';
+part 'fight/fight_framed.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
@@ -414,6 +415,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Resolve and the camp's works, resolved once at party build (see
   /// party_bonus.dart).
   PartyBonus _partyBonus = PartyBonus.none;
+
+  /// The board's hint, said above the framed fight's dice row.
+  String _framedHint = '';
 
   /// The Host beside the party in one of the last battles (v1.196, see
   /// throne.dart), fixed at party build; [Host.none] in any other fight.
@@ -1392,29 +1396,37 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: _buildTitle(),
-          actions: [
-            if (_canRetreat)
-              IconButton(
-                icon: const Icon(Icons.directions_run),
-                tooltip: tr(ref, 'retreat_button'),
-                onPressed: _rolling ? null : _retreat,
+        // The framed fight (fight_framed.dart): no header.
+        appBar: _framed && _started
+            ? null
+            : AppBar(
+                title: _buildTitle(),
+                actions: [
+                  if (_canRetreat)
+                    IconButton(
+                      icon: const Icon(Icons.directions_run),
+                      tooltip: tr(ref, 'retreat_button'),
+                      onPressed: _rolling ? null : _retreat,
+                    ),
+                  // Edit mode only: skip a fight while testing the story.
+                  if (ref.watch(appModeProvider) == AppMode.edit && !_over)
+                    IconButton(
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      tooltip: tr(ref, 'edit_auto_win_tooltip'),
+                      onPressed:
+                          _rolling ? null : () => _autoWin(skills, items),
+                    ),
+                  // The Tower's fight keeps the feedback button in its header.
+                  if (widget.modifiers.tower) const FeedbackSlot(),
+                ],
               ),
-            // Edit mode only: skip a fight while testing the story.
-            if (ref.watch(appModeProvider) == AppMode.edit && !_over)
-              IconButton(
-                icon: const Icon(Icons.emoji_events_outlined),
-                tooltip: tr(ref, 'edit_auto_win_tooltip'),
-                onPressed: _rolling ? null : () => _autoWin(skills, items),
-              ),
-            // The Tower's fight keeps the feedback button in its header.
-            if (widget.modifiers.tower) const FeedbackSlot(),
-          ],
-        ),
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
-            : _buildBattle(dice, skills, items, session))),
+            : _framed
+                ? SafeArea(
+                    bottom: false,
+                    child: _buildBattle(dice, skills, items, session))
+                : _buildBattle(dice, skills, items, session))),
       ),
     );
   }
