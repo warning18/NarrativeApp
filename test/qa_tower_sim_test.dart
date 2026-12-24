@@ -156,8 +156,11 @@ const _floor20 = (min: 0.12, max: 0.18);
 // v2.10.335, rules 22 (no ambush on floors 1 to 3, the calm first floor
 // played by the bot, rivals with a reason, more merchants): 0.004 on the
 // guard seeds, the band re-centred at its width (was 0.01 to 0.03).
-const _topNonePouches = (min: 0.0, max: 0.02);
-const _topNone = (min: 0.0, max: 0.02);
+// The new-player cap 2% -> 4%: the user's decision of 24 December 2026,
+// read with the honest bot (the simulator places a new skill on the face
+// the app offers, and plays the four fight conditions); it was 0.0 to 0.02.
+const _topNonePouches = (min: 0.0, max: 0.04);
+const _topNone = (min: 0.0, max: 0.04);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
 // rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).
