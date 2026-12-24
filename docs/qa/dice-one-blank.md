@@ -178,3 +178,34 @@ With run D, every cell for the Drawer:
 
 All at or under today; a new Drawer (no unlock) wins a fifth to two fifths fewer
 climbs, on shares that were already small.
+
+# The one-blank dice alone, with no scale for any calling
+
+The same day, on `claude/core-dice-study2` 91858db1e, so that Core can refit from
+zero. 5,000 climbs a line, seeds 5001 to 10000, the same bot, 40 runs, no problem
+reported. Neither column has a scale, a skill splash or the Carver's late 1.035.
+
+| Won, today → one blank | Carver | Drawer | Inker | Kindler | Tracker | Together |
+|---|---|---|---|---|---|---|
+| Tower, every unlock, Heat 0 | 28.9 → 31.9 | 21.3 → 37.4 | 24.1 → 22.2 | 19.4 → 31.2 | 13.8 → 16.7 | 21.5 → 27.9 |
+| Tower, every unlock, Heat 3 | 10.6 → 13.9 | 9.7 → 19.7 | 7.2 → 6.8 | 9.0 → 16.5 | 4.7 → 6.3 | 8.2 → 12.6 |
+| Tower, no unlock, Heat 0 | 3.0 → 5.3 | 2.9 → 8.4 | 2.1 → 1.9 | 1.1 → 3.6 | 0.8 → 1.4 | 2.0 → 4.1 |
+| Tower, no unlock, Heat 3 | 0.5 → 1.3 | 0.9 → 3.0 | 0.3 → 0.2 | 0.3 → 1.0 | 0.1 → 0.4 | 0.4 → 1.2 |
+| Descent, every unlock, Heat 0 | 32.6 → 28.3 | 42.7 → 56.3 | 22.2 → 16.0 | 24.9 → 31.4 | 16.7 → 16.2 | 27.8 → 29.6 |
+| Descent, every unlock, Heat 3 | 17.8 → 15.1 | 26.5 → 40.9 | 11.0 → 8.0 | 13.6 → 21.2 | 7.3 → 7.6 | 15.3 → 18.6 |
+| Descent, no unlock, Heat 0 | 2.2 → 1.8 | 7.4 → 14.9 | 1.3 → 0.8 | 3.1 → 5.6 | 0.3 → 0.3 | 2.9 → 4.7 |
+| Descent, no unlock, Heat 3 | 0.6 → 0.6 | 3.1 → 8.3 | 0.4 → 0.4 | 1.6 → 3.1 | 0.1 → 0.1 | 1.2 → 2.5 |
+
+| No unlock, Heat 0, today → one blank | Carver | Drawer | Inker | Kindler | Tracker | Together |
+|---|---|---|---|---|---|---|
+| Tower, dead by floor 3 (%) | 0.4 → 1.2 | 0.5 → 0.9 | 0.4 → 0.9 | 0.1 → 0.2 | 2.6 → 3.3 | 0.8 → 1.3 |
+| Tower, dead by floor 5 (%) | 1.7 → 3.0 | 1.2 → 1.3 | 1.4 → 3.4 | 0.3 → 0.7 | 6.8 → 7.8 | 2.3 → 3.2 |
+| Tower, rounds of the first fight | 3.34 → 3.68 | 1.23 → 1.30 | 2.61 → 2.94 | 1.02 → 1.08 | 3.25 → 3.46 | 2.29 → 2.49 |
+| Descent, dead by depth 3 (%) | 0.9 → 2.4 | 0.5 → 0.7 | 0.9 → 2.7 | 0.0 → 0.1 | 6.3 → 8.9 | 1.7 → 3.0 |
+| Descent, dead by depth 5 (%) | 2.0 → 4.4 | 0.7 → 0.9 | 1.7 → 4.6 | 0.2 → 0.3 | 9.4 → 12.5 | 2.8 → 4.6 |
+| Descent, rounds of the first fight | 4.54 → 4.78 | 2.03 → 2.15 | 3.70 → 4.14 | 1.68 → 1.83 | 4.41 → 4.76 | 3.27 → 3.53 |
+
+Bare, one blank makes the game easier for a good player and harder on the first
+floors. The Drawer and the Kindler take most of it (Tower, every unlock: 21.3 to
+37.4% and 19.4 to 31.2%); the Inker loses (24.1 to 22.2%, 22.2 to 16.0% in the
+Descent); the Carver gains in the Tower and loses in the Descent.
