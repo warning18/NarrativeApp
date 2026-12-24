@@ -85,6 +85,11 @@ void main() {
         final armour = _numbers(tester, 'party_slot_', 'fight_plate_armour');
         final health = _numbers(tester, 'party_slot_', 'fight_plate_hp');
         final foe = _numbers(tester, 'enemy_slot_', 'fight_plate_hp');
+        // "23 -> 6": told only when the blows will change it.
+        final after = keyed((k) => k == 'fight_plate_armour_after');
+        final armourSaid = after.evaluate().isEmpty
+            ? null
+            : int.parse((after.evaluate().first.widget as Text).data!);
         final hitsBefore = scene.hits.length;
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);
@@ -103,10 +108,15 @@ void main() {
         final said = {
           'the strike': foe[0] - foe[1],
           'the health left': health[1],
+          'the armour left': armourSaid ?? armour.first,
         };
         expect(armourLeft, lessThanOrEqualTo(armour.first ~/ 2),
             reason: 'the meter halves');
-        expect(said, {'the strike': landed, 'the health left': left});
+        expect(said, {
+          'the strike': landed,
+          'the health left': left,
+          'the armour left': armourLeft,
+        });
       }
       expect(played, isTrue, reason: 'Ram was never lit');
       await tester.pumpWidget(const SizedBox());
