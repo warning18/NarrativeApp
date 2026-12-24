@@ -206,6 +206,7 @@ import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
+import '../data/tower/tower_enemy_name.dart';
 
 part 'fight/fight_actions.dart';
 part 'fight/fight_board_view.dart';

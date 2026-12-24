@@ -19,6 +19,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_providers.dart' show towerDataProvider;
+import '../../data/tower/tower_enemy_name.dart';
 
 /// Whether [run] holds a scrap that still shows a floor ahead.
 bool towerHasMapScrap(TowerRun run) => run.mapUntil >= run.floor;
@@ -78,7 +79,7 @@ class TowerMapScrapSheet extends ConsumerWidget {
         ref.watch(localizedDbProvider(enemiesSchema)).value ?? const {};
     final lines = towerMapScrapOf(run, data);
     String foes(List<String> ids) => {
-          for (final id in ids) '${(enemies[id] as Map?)?['enemyName'] ?? id}',
+          for (final id in ids) towerEnemyName(enemies[id], id),
         }.join(', ');
     return SafeArea(
       key: const Key('tower_map_scrap'),

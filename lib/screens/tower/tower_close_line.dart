@@ -13,6 +13,7 @@ import '../../gamedata/db_schema.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import 'descent_words.dart';
+import '../../data/tower/tower_enemy_name.dart';
 
 /// At most this share of a boss's health left counts as close.
 const double towerCloseBossShare = 0.10;
@@ -59,7 +60,7 @@ String? towerCloseLine(WidgetRef ref, TowerRun run) {
   if (close == null) return null;
   final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
-  final name = '${(enemies[close.foeId] as Map?)?['enemyName'] ?? close.foeId}';
+  final name = towerEnemyName(enemies[close.foeId], close.foeId);
   final key = switch (close.kind) {
     TowerCloseKind.oneMoreHit => 'tower_close_one_more',
     TowerCloseKind.boss => 'tower_close_boss',

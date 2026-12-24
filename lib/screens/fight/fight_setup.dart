@@ -19,9 +19,16 @@ extension _FightSetup on _FightScreenState {
   /// every enemy's affixes (see [rollEncounterAffixes]) and this fight's
   /// battlefield condition (see [rollBattlefieldCondition]).
   void _ensureEnemiesBuilt() {
-    final entries = widget._allEnemyEntries;
-    final lang = ref.read(appLanguageProvider);
     final modifiers = widget.modifiers;
+    // A Tower or Descent fight names a foe by its towerName when set (the
+    // three giants, tower_enemy_name.dart); a story fight, by its own.
+    final entries = modifiers.tower
+        ? [
+            for (final e in widget._allEnemyEntries)
+              MapEntry(e.key, towerEnemyData(e.value)),
+          ]
+        : widget._allEnemyEntries;
+    final lang = ref.read(appLanguageProvider);
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
