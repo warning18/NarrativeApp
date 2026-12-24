@@ -316,6 +316,12 @@ List<String> towerClanStatChoices(
 int towerGearPouchFewerOf(String professionId) =>
     _towerGearPouchFewerByCalling[professionId] ?? towerGearPouchFewer;
 
+/// The cards [run]'s Gear pouch deals ([towerLootCardsOf] less
+/// [towerGearPouchFewerOf]): what its line says (the December review: a
+/// Kindler's and a Tracker's pouch said three and dealt two).
+int towerGearPouchCountOf(TowerRun run) =>
+    towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId);
+
 /// The chest tiers under the table's a climb of [professionId]'s first
 /// Gear pouch piece is drawn.
 int towerGearPouchFirstDropOf(String professionId) =>
@@ -661,8 +667,7 @@ int _pouchDraw(TowerRun run) =>
     case TowerPouchKind.gear:
       return (
         offer: _gearCards(run, data, hero, tier, random, avoid,
-            count:
-                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
+            count: towerGearPouchCountOf(run),
             firstDrop: towerGearPouchFirstDropOf(run.professionId)),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
