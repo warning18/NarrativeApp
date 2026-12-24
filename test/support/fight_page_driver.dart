@@ -448,6 +448,18 @@ class SceneFightPage extends TodayFightPage {
   @override
   Finder get greyedRoll => keyed((k) => k == 'colossus_dice_zone');
 
+  /// A tap on the foe's figure aims the die; its plate has signs that speak
+  /// when they are tapped, and may stand partly above a short screen.
+  @override
+  Future<bool> aimAt(int foe) async {
+    final figure = keyed((k) => k == 'simple_foe_enemy_$foe');
+    if (figure.evaluate().isEmpty) return super.aimAt(foe);
+    await press(figure);
+    await tester.pump(const Duration(milliseconds: 400));
+    await closeSheet();
+    return true;
+  }
+
   /// The first tap says what the potion gives, the second drinks it.
   @override
   Future<bool> potion() async {
