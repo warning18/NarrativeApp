@@ -141,7 +141,7 @@ List<Still> _stills() => [
           for (var round = 0; round < 5; round++) {
             await s.roll();
             await s.confirm();
-            for (var k = 0; k < 5; k++) {
+            for (var k = 0; k < 12; k++) {
               await s.tick(6);
               await s.shot('r$round-$k');
             }
