@@ -72,9 +72,11 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
 /// stats its stat card can give this calling.
 String towerPouchHint(
     WidgetRef ref, TowerPouch p, String professionId, String preferredStat,
-    {String? standingLine, bool pace = false}) {
+    {String? standingLine, bool pace = false, int gearPieces = 3}) {
   if (p.kind != TowerPouchKind.clan) {
-    return tr(ref, 'tower_pouch_${p.id}_hint');
+    // The Gear packet says how many pieces it really deals (2 for most
+    // callings, 3 for a rogue or a warrior: towerDealPouch).
+    return tr(ref, 'tower_pouch_${p.id}_hint').replaceAll('{n}', '$gearPieces');
   }
   final stats = [
     for (final s in p.spec?.stats ?? const <String>[])
@@ -184,7 +186,8 @@ class TowerPouchStep extends ConsumerStatefulWidget {
       this.professionId = '',
       this.preferredStat = '',
       this.standingLine,
-      this.statPace = false});
+      this.statPace = false,
+      this.gearPieces = 3});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
@@ -198,6 +201,9 @@ class TowerPouchStep extends ConsumerStatefulWidget {
   /// The climb deals the clans' stat cards as v2.10.450 does
   /// (TowerRun.clanOathPace: towerStatCardGives's pace).
   final bool statPace;
+
+  /// The pieces the Gear packet deals (its hint says the number).
+  final int gearPieces;
 
   /// A clan's line under its pouch (tower_oath_line.dart): the oath's way
   /// before an oath, the rank after it; null: the pouch's own standing.
@@ -259,6 +265,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     final hint = towerPouchHint(
         ref, p, widget.professionId, widget.preferredStat,
         pace: widget.statPace,
+        gearPieces: widget.gearPieces,
         standingLine: p.kind == TowerPouchKind.clan
             ? widget.standingLine?.call(p.id)
             : null);

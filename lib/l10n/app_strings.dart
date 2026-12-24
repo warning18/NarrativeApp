@@ -4612,8 +4612,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: 'Three pieces of gear',
-    AppLanguage.fr: 'Trois pièces d’équipement',
+    AppLanguage.en: '{n} pieces of gear',
+    AppLanguage.fr: '{n} pièces d’équipement',
   },
   'tower_pouch_supplies_hint': {
     AppLanguage.en: 'Potions and one piece of gear',
