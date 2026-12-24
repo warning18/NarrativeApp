@@ -1,7 +1,7 @@
 {
  "T1": {
   "zone": "floors 1-9 street to the Tower door",
-  "file": "art/handoff/fight-view-generated/T1.png",
+  "file": "art/handoff/fight-view-generated/T1_floors1-9.png",
   "generated": true,
   "seed": 3,
   "floor_start_note": "far standing place at 55-62% (y176-198)",
@@ -22,11 +22,12 @@
     "floor_right_x": 140
    }
   ],
-  "today_plate": "tower_ink/tower_band1.png"
+  "today_plate": "tower_ink/tower_band1.png",
+  "today": "art/handoff/tower-full/plate_c6.png"
  },
  "T2": {
   "zone": "floors 11-14 inner hall",
-  "file": "art/handoff/fight-view-generated/T2.png",
+  "file": "art/handoff/fight-view-generated/T2_floors11-14.png",
   "generated": true,
   "seed": 3,
   "floor_start_note": "far standing place at 55-62% (y176-198)",
@@ -47,11 +48,12 @@
     "floor_right_x": 141
    }
   ],
-  "today_plate": "tower_ink/tower_band2.png"
+  "today_plate": "tower_ink/tower_band2.png",
+  "today": "assets/visuals/tower_ink/tower_band2.png"
  },
  "T3": {
   "zone": "floors 16-19 gallery",
-  "file": "art/handoff/fight-view-generated/T3.png",
+  "file": "art/handoff/fight-view-generated/T3_floors16-19.png",
   "generated": true,
   "seed": 3,
   "floor_start_note": "far standing place at 55-62% (y176-198)",
@@ -72,31 +74,173 @@
     "floor_right_x": 138
    }
   ],
-  "today_plate": "tower_ink/tower_band2.png"
+  "today_plate": "tower_ink/tower_band2.png",
+  "today": "assets/visuals/tower_ink/tower_band3.png"
  },
  "T4": {
   "zone": "floors 21-29 snowy ramparts",
-  "file": "art/handoff/fight-view-generated/T4.png",
+  "file": "art/handoff/fight-view-generated/T4_floors21-29.png",
   "generated": true,
   "seed": 3,
   "floor_start_note": "far standing place at 55-62% (y176-198)",
   "foe_slots": [
    {
     "feet_y": 184,
-    "floor_left_x": 60,
-    "floor_right_x": 122
+    "floor_left_x": 37,
+    "floor_right_x": 135
    },
    {
     "feet_y": 190,
-    "floor_left_x": 58,
-    "floor_right_x": 124
+    "floor_left_x": 35,
+    "floor_right_x": 137
    },
    {
     "feet_y": 196,
-    "floor_left_x": 56,
-    "floor_right_x": 126
+    "floor_left_x": 33,
+    "floor_right_x": 139
    }
   ],
-  "today_plate": "tower_ink/tower_band3.png"
+  "today_plate": "tower_ink/tower_band3.png",
+  "source": "T4B retry (broader terrace), gate tower with red banners and flag",
+  "today": "assets/visuals/tower_ink/tower_band3.png"
+ },
+ "T15": {
+  "zone": "floor 15 (candle nave)",
+  "file": "art/handoff/fight-view-generated/T15_floor15.png",
+  "seed": 3,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 52,
+    "floor_right_x": 128
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 51,
+    "floor_right_x": 129
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 50,
+    "floor_right_x": 130
+   }
+  ],
+  "note": "candle stands stand at x44 and x135 near the foe line; free floor between them",
+  "today": "assets/visuals/tower_ink/tower_band2.png"
+ },
+ "T25": {
+  "zone": "floor 25 (snowy hall with spiral stair)",
+  "file": "art/handoff/fight-view-generated/T25_floor25.png",
+  "seed": 3,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 48,
+    "floor_right_x": 128
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 46,
+    "floor_right_x": 130
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 44,
+    "floor_right_x": 132
+   }
+  ],
+  "today": "assets/visuals/tower_ink/tower_band3.png"
+ },
+ "D1": {
+  "zone": "Descent D1",
+  "file": "art/handoff/fight-view-generated/D1_descent.png",
+  "seed": 3,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 40,
+    "floor_right_x": 140
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 38,
+    "floor_right_x": 142
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 36,
+    "floor_right_x": 144
+   }
+  ],
+  "today": "art/handoff/fight-view-plates/descent_green/descent_woods_green.png"
+ },
+ "D2": {
+  "zone": "Descent D2",
+  "file": "art/handoff/fight-view-generated/D2_descent.png",
+  "seed": 3,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 35,
+    "floor_right_x": 145
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 33,
+    "floor_right_x": 147
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 31,
+    "floor_right_x": 149
+   }
+  ],
+  "today": "art/handoff/fight-view-plates/descent_green/descent_ruins_green.png"
+ },
+ "D3": {
+  "zone": "Descent D3",
+  "file": "art/handoff/fight-view-generated/D3_descent.png",
+  "seed": 4,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 40,
+    "floor_right_x": 140
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 38,
+    "floor_right_x": 142
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 36,
+    "floor_right_x": 144
+   }
+  ],
+  "today": "art/handoff/fight-view-plates/descent_green/descent_hall_green.png"
+ },
+ "D4": {
+  "zone": "Descent D4",
+  "file": "art/handoff/fight-view-generated/D4_descent.png",
+  "seed": 3,
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 50,
+    "floor_right_x": 125
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 48,
+    "floor_right_x": 127
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 46,
+    "floor_right_x": 129
+   }
+  ],
+  "today": "art/handoff/fight-view-plates/descent_green/descent_quay_green.png"
  }
 }
