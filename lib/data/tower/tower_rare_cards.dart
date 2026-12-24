@@ -94,10 +94,12 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
       : null;
   var f = scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
   // The Carver's counterweight to #1854 (its spell slots now better cards):
-  // its foes past floor 5 scaled, a climb where it casts no spell only.
+  // its foes past floor 5 scaled, a climb where it casts no spell and holds
+  // unlocks only (with none, the fix moved nothing: 1.9 -> 2.1%).
   final late = towerCarverLateScaleOverride ?? towerCarverLateScale;
   if (late != 1.0 &&
       run.floor > 5 &&
+      run.unlocksOwned > 0 &&
       !towerCastsSpells(run.professionId, run.rules)) {
     f = f.scaledBy(late);
   }
