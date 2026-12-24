@@ -6,6 +6,8 @@
 // Nothing uses it yet: the screens take it one by one (the consistency plan).
 import 'package:flutter/material.dart';
 
+import '../theme/frame_style.dart' show FrameImages;
+
 const String _dir = 'assets/ui/frames/popup_iron';
 
 /// The text on the iron's dark centre, and on a disabled button.
@@ -19,6 +21,106 @@ double inkPopupPixel(BuildContext context, {int times = 2}) {
   final device = (times * ratio).roundToDouble();
   return (device < 1 ? 1.0 : device) / ratio;
 }
+
+/// The iron frame's dark centre, which a dialog wearing [InkPopupBorder]
+/// fills with.
+const Color inkPopupFill = Color(0xFF10141F);
+
+/// The iron pop-up frame (frame_9slice_24) as a shape, for a [Dialog] or any
+/// [Material]: the nine-slice drawn [pixel] logical pixels per art pixel
+/// (pass [inkPopupPixel]), its centre the fill. The text inside keeps
+/// [inset] clear of the edge, the width of the corner rivets.
+class InkPopupBorder extends OutlinedBorder {
+  const InkPopupBorder({this.pixel = 2}) : super(side: BorderSide.none);
+
+  final double pixel;
+
+  static const String _file = 'frame_9slice_24';
+
+  /// Starts loading the picture, so the first dialog is framed.
+  static void preload() => FrameImages.image('popup_iron', _file);
+
+  /// The ring's width, corners included.
+  double get inset => 8 * pixel;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(5 * pixel);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRect(rect.deflate(5 * pixel));
+
+  /// The box with its four corners cut by one art pixel, as the art's are.
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final c = pixel;
+    return Path()
+      ..moveTo(rect.left + c, rect.top)
+      ..lineTo(rect.right - c, rect.top)
+      ..lineTo(rect.right, rect.top + c)
+      ..lineTo(rect.right, rect.bottom - c)
+      ..lineTo(rect.right - c, rect.bottom)
+      ..lineTo(rect.left + c, rect.bottom)
+      ..lineTo(rect.left, rect.bottom - c)
+      ..lineTo(rect.left, rect.top + c)
+      ..close();
+  }
+
+  @override
+  InkPopupBorder copyWith({BorderSide? side}) => this;
+
+  @override
+  InkPopupBorder scale(double t) => this;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final img = FrameImages.image('popup_iron', _file);
+    if (img == null) return;
+    // Drawn in art pixels, then scaled: the corners keep their pixels, the
+    // edges (one colour along their run) stretch. A Material paints its
+    // border over its child, so only the ring is drawn: the centre is the
+    // dialog's own fill.
+    canvas.save();
+    canvas.clipPath(Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(rect)
+      ..addRect(rect.deflate(inset)));
+    canvas.translate(rect.left, rect.top);
+    canvas.scale(pixel);
+    canvas.drawImageNine(
+        img,
+        const Rect.fromLTRB(8, 8, 16, 16),
+        Rect.fromLTWH(0, 0, rect.width / pixel, rect.height / pixel),
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false);
+    canvas.restore();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is InkPopupBorder && other.pixel == pixel;
+
+  @override
+  int get hashCode => pixel.hashCode;
+}
+
+/// [theme] with its dialogs in the iron pop-up frame: the frame, its dark
+/// centre and the kit's light text.
+ThemeData inkPopupDialogs(ThemeData theme, {required double pixel}) =>
+    theme.copyWith(
+      dialogTheme: theme.dialogTheme.copyWith(
+        backgroundColor: inkPopupFill,
+        surfaceTintColor: Colors.transparent,
+        shape: InkPopupBorder(pixel: pixel),
+        titleTextStyle:
+            (theme.dialogTheme.titleTextStyle ?? theme.textTheme.headlineSmall)
+                ?.copyWith(color: inkPopupText),
+        contentTextStyle:
+            (theme.dialogTheme.contentTextStyle ?? theme.textTheme.bodyMedium)
+                ?.copyWith(color: inkPopupText),
+      ),
+    );
 
 /// [child] inside the nine-slice picture [asset] ([size] art pixels, its
 /// [insets] in art pixels), with [pad] dp more around the child.

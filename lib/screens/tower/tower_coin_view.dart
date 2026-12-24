@@ -19,6 +19,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_heat_view.dart' show towerSeamRadius;
+import '../../widgets/ink_popup.dart';
 
 /// The coin: the fate coin's pixel picture (assets/icons/items/fate_coin.png).
 class TowerCoinDisc extends StatelessWidget {
@@ -129,10 +130,8 @@ class TowerTableCoinRow extends ConsumerWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: inkBlack,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2)),
+        backgroundColor: inkPopupFill,
+        shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
         content: Text(tr(ref, 'tower_banish_confirm'),
             style:
                 Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper)),

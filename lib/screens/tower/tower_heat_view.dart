@@ -18,6 +18,7 @@ import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../data/tower/tower_calling_name.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Ashen Ink's `ember` (the picked level's ring and the chip's line, levels 1
 /// to 4) and `ash` (the last level); the plain climb stays grey. Never red.
@@ -306,14 +307,14 @@ Future<void> _showTowerHeatCurses(
       builder: (ctx) {
         final theme = Theme.of(ctx);
         final rows = towerHeatCursesOf(heat);
+        final frame = InkPopupBorder(pixel: inkPopupPixel(ctx));
         return Dialog(
-          backgroundColor: inkBlack,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2),
-          ),
+          backgroundColor: inkPopupFill,
+          shape: frame,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            // The text keeps clear of the frame's ring.
+            padding: EdgeInsets.symmetric(
+                horizontal: frame.inset + 6, vertical: frame.inset + 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

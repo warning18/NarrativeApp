@@ -17,6 +17,7 @@ import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Unlocks | Perks | Looks.
 class TowerMarksTabs extends ConsumerWidget {
@@ -283,10 +284,10 @@ class TowerDoorPerks extends ConsumerWidget {
     final chosen = await showDialog<String?>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: inkBlack,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2)),
+        backgroundColor: inkPopupFill,
+        shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
+        // Clear of the frame's rivets at the top and foot.
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
         children: [
           for (final id in progress.perks)
             SimpleDialogOption(

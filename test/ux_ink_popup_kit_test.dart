@@ -2,9 +2,16 @@
 // drawn at a whole number of device pixels per art pixel, with no smoothing,
 // and every piece lays out without an overflow on 320, 360 and 412 dp wide
 // phones at ×2, ×2.625 and ×3.
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:narrative_data_app/screens/tower/tower_look.dart';
+import 'package:narrative_data_app/theme/frame_style.dart' show FrameImages;
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   const widths = [320.0, 360.0, 412.0];
@@ -87,5 +94,77 @@ void main() {
     await hold.up();
     await tester.pump();
     expect(take(), endsWith('btn_take.png'));
+  });
+
+  // Consistency PR 2: the Tower's fight and the practice fight (TowerNight
+  // without frames) give their dialogs the iron frame; the framed Tower
+  // screens keep their own.
+  for (final frames in [false, true]) {
+    testWidgets('a Tower page with frames: $frames', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      ShapeBorder? shape;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          home: TowerNight(
+            floor: 1,
+            frames: frames,
+            child: Builder(builder: (ctx) {
+              shape = Theme.of(ctx).dialogTheme.shape;
+              return const SizedBox();
+            }),
+          ),
+        ),
+      ));
+      expect(shape is InkPopupBorder, !frames);
+    });
+  }
+
+  testWidgets('a framed dialog shows its words, the ring drawn round them',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Center(
+        child: Material(
+          color: inkPopupFill,
+          shape: InkPopupBorder(),
+          child: SizedBox(
+              width: 200,
+              height: 100,
+              child: Center(child: Text('Words', key: Key('words')))),
+        ),
+      ),
+    ));
+    final border = const InkPopupBorder();
+    final box = tester.getRect(find.byType(Material).last);
+    final words = tester.getRect(find.byKey(const Key('words')));
+    // The words stand inside the ring, where nothing of the frame is drawn.
+    expect(box.deflate(border.inset).contains(words.topLeft), isTrue);
+    expect(box.deflate(border.inset).contains(words.bottomRight), isTrue);
+  });
+
+  testWidgets('the frame paints its ring, never over the middle',
+      (tester) async {
+    InkPopupBorder.preload();
+    await tester.runAsync(() async {
+      for (var i = 0;
+          i < 100 && FrameImages.image('popup_iron', 'frame_9slice_24') == null;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(FrameImages.image('popup_iron', 'frame_9slice_24'), isNotNull);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      const rect = Rect.fromLTWH(0, 0, 120, 80);
+      canvas.drawRect(rect, Paint()..color = const Color(0xFFFF0000));
+      const InkPopupBorder().paint(canvas, rect);
+      final image = await recorder.endRecording().toImage(120, 80);
+      final data = (await image.toByteData())!;
+      int red(int x, int y) => data.getUint8((y * 120 + x) * 4);
+      int green(int x, int y) => data.getUint8((y * 120 + x) * 4 + 1);
+      // The middle keeps what was under it: the words of the dialog.
+      expect(red(60, 40), 255);
+      expect(green(60, 40), 0);
+      // The edge is the iron's.
+      expect(red(1, 40), isNot(255));
+    });
   });
 }
