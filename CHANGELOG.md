@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.475+1557]
+
+- **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with "Opens after your first win of the Tower."; a tap says "Win the Tower once, and another way opens.". Before, it was missing until then.
+- **Gear in the Tower's bag shows its rarity.** Each slot and bag tile is framed in its rarity's colour (green, blue, purple, gold), with a soft glow from rare up; common gear keeps a thin grey frame.
+- **Wrath of Dawn** no longer draws a second effect on the hero when it strikes a foe.
+- Look only: no rule or number changes.
+
 ## [2.10.474+1556]
 
 - **A Fury art is never spent for nothing** (the Carver's Bastion arts, from QA's round two). Shoulder In with under 4 armour and Brace with the armour already full are dimmed; the art's (i) says why ("Not enough armour to lean on.", "Your armour is already full."). Ram is unchanged: it is paid at the strike, after the round's faces may have filled the meter.

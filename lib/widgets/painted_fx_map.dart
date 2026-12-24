@@ -163,6 +163,6 @@ const Map<String, PaintedFx> skillFxMap = {
   'warrior_unbroken_stance': PaintedFx('ruined_foot', 'Earth', onHero: true),
   'warrior_whirlwind': PaintedFx('whirl', 'None'),
   'warrior_writ_banner': PaintedFx('shout', 'Fire', onHero: true),
-  'wrath_of_dawn': PaintedFx('radiance', 'Fire', onHero: true, warm: true),
+  'wrath_of_dawn': PaintedFx('radiance', 'Fire', warm: true),
   'zealous_conviction': PaintedFx('radiance', 'None', warm: true),
 };
