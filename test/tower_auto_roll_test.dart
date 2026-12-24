@@ -19,6 +19,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
@@ -163,23 +164,34 @@ void main() {
     expect(confirm(), isTrue);
     expect(FightPageDriver.of(tester).canReroll, isTrue);
     expect(FightPageDriver.of(tester).canRoll, isFalse);
-    expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
-    // The stamp goes by itself.
-    await settle(tester, 12);
+    // The Tower's own page has no stamp (the manager's decision of 24 December
+    // 2026): today's says it, and the stamp goes by itself.
+    final stamped = FightPageDriver.of(tester) is! SceneFightPage;
     expect(
-        tester
-            .widget<AnimatedOpacity>(
-                find.byKey(const Key('fight_auto_roll_stamp')))
-            .opacity,
-        0);
+        find.text('ROUND 1 · ROLLED'), stamped ? findsOneWidget : findsNothing);
+    await settle(tester, 12);
+    if (stamped) {
+      expect(
+          tester
+              .widget<AnimatedOpacity>(
+                  find.byKey(const Key('fight_auto_roll_stamp')))
+              .opacity,
+          0);
+    }
     // Confirmed: the enemies answer, and round 2 opens rolled too.
     expect(await FightPageDriver.of(tester).confirm(), isTrue);
     await settle(tester, 4);
     final stamp2 = find.text('ROUND 2 · ROLLED');
-    for (var i = 0; i < 60 && stamp2.evaluate().isEmpty; i++) {
+    bool second() => stamped
+        ? stamp2.evaluate().isNotEmpty
+        : ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+                .read(fightSnapshotProvider)
+                .read()?['round'] ==
+            '2';
+    for (var i = 0; i < 60 && !second(); i++) {
       await settle(tester, 1);
     }
-    expect(stamp2, findsOneWidget);
+    expect(second(), isTrue);
     for (var i = 0; i < 40 && !confirm(); i++) {
       await settle(tester, 1);
     }
@@ -200,7 +212,11 @@ void main() {
       await settle(tester, 1);
     }
     expect(confirm(), isTrue);
-    expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
+    expect(
+        find.text('ROUND 1 · ROLLED'),
+        FightPageDriver.of(tester) is SceneFightPage
+            ? findsNothing
+            : findsOneWidget);
     await settle(tester, 12);
   });
 
