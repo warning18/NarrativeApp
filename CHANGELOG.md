@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.477+1559]
+
+- **Two blows the number before Confirm left out** (Core-2). Only the number shown changes, not the damage.
+  - Tower and Green Descent: a Carver's Ram counts the armour meter as soon as you arm it.
+  - Story: with the Corsair's Eye, a ranger's Verdict shows its full blow.
+
 ## [2.10.476+1558]
 
 - **Skill texts in the Tower show their numbers** (found by Maps). Tapping Dip the Nib (mage) or Prayer (cleric) said "gain {mana} ink"; the skill pop-up and the die sheet now fill in the number, in English and French. No rule or number changes.
