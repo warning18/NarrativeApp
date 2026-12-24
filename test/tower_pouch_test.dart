@@ -165,7 +165,12 @@ void main() {
           if (at < 0) continue;
           final tier = towerPouchesOf(run, data)[at].tier;
           final lower = (tier - towerGearPouchTierDrop).clamp(0, tier);
-          final offer = towerOpenPouch(run, data, at).offer;
+          // The gear dealt (a pouch with no piece left fills with supplies,
+          // the December review: those read as supplies, not gear).
+          final offer = [
+            for (final c in towerOpenPouch(run, data, at).offer)
+              if (c.kind == TowerRewardKind.gear) c,
+          ];
           // An iron table up high may have no common left to deal (as
           // built too: the chest's age-out); nothing to read then.
           if (offer.isEmpty) continue;
@@ -548,7 +553,12 @@ void main() {
           if (at < 0) continue;
           final tier = towerPouchesOf(run, data)[at].tier;
           final lower = (tier - 1).clamp(0, tier);
-          final offer = towerOpenPouch(run, data, at).offer;
+          // The gear dealt (a pouch with no piece left fills with supplies,
+          // the December review: those read as supplies, not gear).
+          final offer = [
+            for (final c in towerOpenPouch(run, data, at).offer)
+              if (c.kind == TowerRewardKind.gear) c,
+          ];
           for (final c in offer) {
             expect(gearRaritiesFor(ChestTier.values[lower]),
                 contains(rarity(c.id)),

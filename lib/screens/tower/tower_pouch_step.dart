@@ -65,7 +65,12 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
 /// stats its stat card can give this calling.
 String towerPouchHint(
     WidgetRef ref, TowerPouch p, String professionId, String preferredStat,
-    {String? standingLine, bool pace = false}) {
+    {String? standingLine, bool pace = false, int gearCount = 3}) {
+  if (p.kind == TowerPouchKind.gear && gearCount != 3) {
+    // The true count (towerGearPouchCountOf): two for a Kindler, a Drawer
+    // or a Tracker.
+    return tr(ref, 'tower_pouch_gear_hint_$gearCount');
+  }
   if (p.kind != TowerPouchKind.clan) {
     return tr(ref, 'tower_pouch_${p.id}_hint');
   }
@@ -170,9 +175,13 @@ class TowerPouchStep extends ConsumerStatefulWidget {
       this.professionId = '',
       this.preferredStat = '',
       this.standingLine,
-      this.statPace = false});
+      this.statPace = false,
+      this.gearCount = 3});
 
   final List<TowerPouch> pouches;
+
+  /// The cards the Gear pouch deals (towerGearPouchCountOf), its line's.
+  final int gearCount;
   final void Function(int index) onOpen;
 
   /// The hero's calling and its damage stat: a clan's stat card never gives
@@ -236,6 +245,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   String _hint(WidgetRef ref, TowerPouch p) =>
       towerPouchHint(ref, p, widget.professionId, widget.preferredStat,
           pace: widget.statPace,
+          gearCount: widget.gearCount,
           standingLine: p.kind == TowerPouchKind.clan
               ? widget.standingLine?.call(p.id)
               : null);

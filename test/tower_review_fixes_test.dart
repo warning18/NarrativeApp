@@ -1,5 +1,7 @@
 // The December review's group 1 (the user's "yes to all the review groups",
 // v2.10.45x): each fix with the case that showed it.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
@@ -11,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -250,6 +253,31 @@ void main() {
       if (pick >= 0 && !full.containsKey('$pick')) {
         expect(isBasicFace(plain[pick]), isTrue);
       }
+    }
+  });
+
+  test('the Gear pouch deals its count, never short; its line says it', () {
+    for (final calling in ['warrior', 'rogue', 'cleric', 'mage', 'ranger']) {
+      final run = towerStart(
+              seed: 3, raceId: 'human', professionId: calling, data: data)
+          .copyWith(floor: 19);
+      final count = towerGearPouchCountOf(run);
+      expect(count, calling == 'warrior' || calling == 'rogue' ? 3 : 2,
+          reason: calling);
+      const pouch = TowerPouch(kind: TowerPouchKind.gear, id: 'gear', tier: 2);
+      final hero = towerHeroOf(run, data);
+      expect(
+          towerDealPouch(run, data, hero, pouch, random: Random(1))
+              .offer
+              .length,
+          count,
+          reason: calling);
+      // Every piece owned: the supplies fill it to its count.
+      hero.ownedItemIds.addAll(data.items.keys);
+      final full = towerDealPouch(run, data, hero, pouch, random: Random(1));
+      expect(full.offer.length, count, reason: '$calling, all owned');
+      expect(
+          full.offer.map((c) => c.kind), everyElement(TowerRewardKind.bundle));
     }
   });
 }
