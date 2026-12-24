@@ -9,12 +9,14 @@ import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
+import 'support/todays_fight_page.dart';
 
 InkHpBar _bar(WidgetTester tester) => tester
     .widgetList<InkHpBar>(find.byType(InkHpBar))
     .singleWhere((b) => b.max != 400);
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('the bar counts the Ram, and that is what lands', (tester) async {
     carverCoreOverride = true;
     addTearDown(() => carverCoreOverride = null);

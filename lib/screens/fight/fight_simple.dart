@@ -1,19 +1,21 @@
 part of '../fight_screen.dart';
 
 /// The simple fight page for every ordinary Tower and Descent fight (the
-/// user's layout, 24 Dec 2026): a side-view duel on the fight's plate, the hero
-/// and the allies on the left facing the foes on the right, everyone on their
-/// idle loop, one thin line over each, and the dark strip under the ground for
-/// the die. Look only: the rules, the numbers, the dice and the foes' turns are
-/// the fight's own, this page calls the same handlers as today's page.
+/// user's layout, 24 Dec 2026): the hero seen from behind at the bottom, the
+/// foes facing us on the fight's plate, one plate of name, health and next
+/// blow per foe, and the dark strip under the ground for the die. Look only:
+/// the rules, the numbers, the dice and the foes' turns are the fight's own,
+/// this page calls the same handlers as today's page.
 ///
-/// The one switch: false keeps today's page. The giants keep their own page
-/// (fight_colossus.dart).
+/// The one switch: on by default (build with `--dart-define=SIMPLE_FIGHT=false`
+/// for today's page). Story fights and the practice fight keep today's page
+/// whatever it says; the giants keep their own page (fight_colossus.dart).
 /// The colours of the fight pages' thin lines, tags and text (the simple page
 /// and the giants' page share them).
 // (They live in fight_page_style.dart, imported by fight_screen.dart.)
 
-bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
+bool simpleFightPage =
+    const bool.fromEnvironment('SIMPLE_FIGHT', defaultValue: true);
 
 /// How big the scene's figures stand (1: hero about 4.5 px per image pixel on
 /// a tall phone; less is a smaller, less crowded scene).
@@ -45,9 +47,11 @@ double simpleDieZoneOf(double screenHeight) =>
     screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27);
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
-/// (their modifiers), and never against a giant alone.
-bool simpleFightPageOf({required bool tower, required bool giant}) =>
-    simpleFightPage && tower && !giant;
+/// (their modifiers), never against a giant alone and never the practice
+/// fight (it sets `tutorial`; it keeps today's page).
+bool simpleFightPageOf(
+        {required bool tower, required bool giant, bool tutorial = false}) =>
+    simpleFightPage && tower && !giant && !tutorial;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as
@@ -174,7 +178,9 @@ Future<BossFrame> _plainFrameOf(String asset) =>
 
 extension _FightSimple on _FightScreenState {
   bool get _simple => simpleFightPageOf(
-      tower: widget.modifiers.tower, giant: _colossus != null);
+      tower: widget.modifiers.tower,
+      giant: _colossus != null,
+      tutorial: widget.modifiers.tutorial);
 
   Widget _buildSimpleBattle(
     Map<String, dynamic> dice,
