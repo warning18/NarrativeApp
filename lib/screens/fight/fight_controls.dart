@@ -828,6 +828,27 @@ extension _FightControls on _FightScreenState {
   /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
   /// only while its calling's core is live in this fight.
   List<Widget> _buildCoreBar() {
+    // An Inker's Edge or a Tracker's Aim asleep in the Green Descent
+    // (EncounterModifiers.towerCoreSleeps): one line in the bar's place.
+    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
+      return [
+        Padding(
+          key: const Key('fight_core_sleeps'),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            tr(
+                ref,
+                ref.read(playerSessionProvider).professionId == inkerCallingId
+                    ? 'core_sleeps_edge'
+                    : 'core_sleeps_aim'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ];
+    }
     if (!_inker && !_kindler && !_tracker) return const [];
     final tick = _inker
         ? _inkerTick

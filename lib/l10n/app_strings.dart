@@ -15437,6 +15437,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
   'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.469).
+  'core_sleeps_edge': {
+    AppLanguage.en: 'Your Edge sleeps in the Descent.',
+    AppLanguage.fr: 'Votre Fil dort dans la Descente.',
+  },
+  'core_sleeps_aim': {
+    AppLanguage.en: 'Your Aim sleeps in the Descent.',
+    AppLanguage.fr: 'Votre Visée dort dans la Descente.',
+  },
   'aim_called_shot': {
     AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
     AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',
