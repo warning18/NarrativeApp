@@ -339,6 +339,7 @@ class FightFoePlate extends StatelessWidget {
     final elementWidgets = [
       for (final m in elements)
         Padding(
+            key: const Key('fight_plate_element'),
             padding: const EdgeInsets.only(right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(m.icon,
