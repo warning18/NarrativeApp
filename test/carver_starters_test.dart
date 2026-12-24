@@ -62,7 +62,8 @@ void main() {
     await tapWhenEnabled(tester, 'Reroll (1)');
     await pumpUntil(tester, () => !shows('Reroll (1)'));
     await settle(tester);
-    // The third roll confirms itself; the foes' turn may add one.
+    // The third roll waits for Confirm (#1842); the foes' turn may add one.
+    await tapWhenEnabled(tester, 'Confirm');
     await pumpUntil(tester, () => shows('Roll Dice'));
     await settle(tester);
     await tester.pump(const Duration(seconds: 3));

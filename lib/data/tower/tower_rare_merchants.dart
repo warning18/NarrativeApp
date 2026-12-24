@@ -208,15 +208,19 @@ List<TowerReward> towerRareFreshCards(
   final random = _rareRandom(run, floor, 1);
   final step = min(maxRarityStep, towerRarityStep(floor, random) + 1);
   final view = towerHeroView(run, hero);
+  // Banished or fused away: gone for the climb (#1835).
+  bool gone(String id) => view.takenIds.contains(id);
   final pool = [
     for (final MapEntry(:key, :value) in data.skills.entries)
-      if (towerSkillInPool(view, key, value, step)) key,
+      if (!gone(key) && towerSkillInPool(view, key, value, step)) key,
   ]..sort();
   // The pool a step lower when the step's is too thin.
   if (pool.length < towerRareChoiceCards && step > 0) {
     pool.addAll([
       for (final MapEntry(:key, :value) in data.skills.entries)
-        if (!pool.contains(key) && towerSkillInPool(view, key, value, step - 1))
+        if (!gone(key) &&
+            !pool.contains(key) &&
+            towerSkillInPool(view, key, value, step - 1))
           key,
     ]..sort());
   }
@@ -248,7 +252,10 @@ List<TowerReward> towerRareClanDiceCards(
         fourth: run.clanOathPace))
       if (!run.clanIds.contains(clan))
         if (towerClanDieOf(clan, data.dice) case final die?)
-          if (!hero.ownedDice.containsKey(die) && hero.diceId != die) die,
+          if (!hero.ownedDice.containsKey(die) &&
+              hero.diceId != die &&
+              !run.banishedIds.contains(die))
+            die,
   }.toList()
     ..sort();
   final random = _rareRandom(run, floor, 2);

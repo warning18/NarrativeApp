@@ -916,7 +916,10 @@ extension _FightControls on _FightScreenState {
                 count: _trackerAim,
                 top: trackerAimTop,
                 color: Palette.aimGreen,
-                readyLabel: tr(ref, 'aim_called_shot'),
+                // Only while the face on the table would fire it (#1814): the
+                // next strike to land scatters a full Aim.
+                readyLabel:
+                    _trackerShotOnTable() ? tr(ref, 'aim_called_shot') : null,
                 warn: (_aimApi?.nextScatters() ?? false)
                     ? tr(ref, 'aim_scatter_warn')
                     : null,

@@ -215,6 +215,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       _fightLeftShown = true;
       final midway = state.leftMidway;
       final oldRules = state.oldRules;
+      final heatBefore = state.heatBefore;
+      final firstWin = state.firstWinBonus;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
@@ -223,7 +225,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 run: lost,
                 progress: progress,
                 fightLeft: midway,
-                oldRules: oldRules)));
+                oldRules: oldRules,
+                heatBefore: heatBefore,
+                firstWinBonus: firstWin)));
       });
     }
     // A fight the app closed in starts over (towerResumeFight, v2.10.436):
