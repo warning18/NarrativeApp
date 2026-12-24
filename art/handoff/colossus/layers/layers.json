@@ -11,5 +11,12 @@
   "crumb_eye_lit.png": "the lit eye, alpha 0..1 for dim/bright",
   "crumb_trickle_4f.png": "720x320, 4 frames of 180x320, sand trickle from the broken half, ~8 fps loop",
   "crumb_hand.png": "the hand/fingers, press down 1-2 px for the blow"
+ },
+ "hollow_one": {
+  "hollow_base.png": "whole plate (with ledge), static, no hero",
+  "hollow_mask.png": "the pale mask; slow turn/tilt: shift +-1 px x or rotate +-3 deg about its chin (88,56), 6-8 s cycle",
+  "hollow_stairs.png + hollow_stairs_glow.png": "the broken spiral-stair steps; crossfade the glow layer's alpha 0..1 slowly to light the stairs",
+  "hollow_sand_column_4f.png": "720x320, 4 frames of 180x320, the rust sand column from the waist running down; ~6 fps loop",
+  "hollow_arm.png": "the long arm on the viewer's right; for the blow move it (-4,+8) or scale ~1.08 about (104,64)"
  }
 }
