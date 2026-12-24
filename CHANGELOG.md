@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.461+1543]
+
+- **A failed test sends you back one floor, not two or three, and the replayed floor rolls new dice** (Core; the user's go; QA's #1858). When a skill test on a floor fails, the hero now goes back to replay that one floor, the one failed. Before, a drawn fall sent them back up to three floors, which players met four times out of five and called the worst waste. And a floor met again after a setback rolls fresh dice: before, the replayed fight rolled exactly the same dice as the first time.
+  - Rules 25 for new climbs (`towerReplayOneRules`; `towerSetbackFallOf` reads it for the landing floor, the event's line and the door's skill-test line). A climb begun on rules 24 keeps its fall.
+  - The fresh dice are for every climb (`towerFightSeedOf` counts the setbacks on a floor met again). The simulator already drew fresh dice there, so no number moves for it.
+  - The Green Descent has no skill tests, so it is unchanged.
+  - Measured (1,000 seeds a calling, Heat 0 and 3, with and without unlocks): every average within 0.3 points of 2.10.456, no calling more than 0.8; no counterweight. Live pins re-pinned (the old values in the comment); the guard, the careful pins and the new player's pins are unchanged. Tests: `tower_rules25_test`, the rules tests follow the live rules.
+
 ## [2.10.458+1540]
 
 - **Three fixes from the December review** (Core; QA's issues #1793, #1799, #1841). New climbs and Descents only where a climb is concerned; no number changes (the simulator's pins and guard read the same).
