@@ -114,8 +114,7 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
-import '../../combat/battlefield_condition.dart'
-    show BattlefieldCondition, conditionLabelKey;
+import '../../combat/battlefield_condition.dart' show BattlefieldCondition;
 import '../../data/tower/tower_condition.dart' show towerConditionOf;
 import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
 import 'tower_sky_view.dart';
@@ -1909,7 +1908,7 @@ class _FloorIntro extends ConsumerWidget {
               if (towerSkiesAhead(run).isEmpty)
                 TowerWeatherTags(run: run, data: data)
               else
-                TowerSkyBox(run: run),
+                TowerSkyBox(run: run, fire: bonfire),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
               // Elite pack (the shortcut's tougher fight) its own.
@@ -1934,7 +1933,7 @@ class _FloorIntro extends ConsumerWidget {
                       if (towerConditionOf(run, floor) case final c?
                           when !(c == BattlefieldCondition.ambush &&
                               towerAmbushFloor(run)))
-                        towerTagBehind(InkTag(tr(ref, conditionLabelKey(c)),
+                        towerTagBehind(InkTag(towerConditionTag(ref, c),
                             key: Key('tower_condition_${c.name}'), red: true)),
                       // The Hex of a gamble card: this floor's foes 15% stronger.
                       if (towerHexedOf(run))

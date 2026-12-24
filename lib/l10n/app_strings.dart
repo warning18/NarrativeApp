@@ -525,35 +525,55 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'les ennemis frappent {good}\u00a0% moins fort\u00a0; vos faces Attaque et Compétence aussi, de {bad}\u00a0%',
   },
-  // The sky as the floor's sheet foretells it (UX-3, rules 28, Maps'
-  // mock-up): drafts for Narrative to reword.
-  'tower_sky_until': {
+  // The sky as the floor's sheet foretells it (rules 28, Maps' mock-up;
+  // Narrative's words, docs/proposals/tower-weather-words.md): the line, then
+  // one row of what each sky gives and takes, good first.
+  'tower_forecast_until': {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
   },
-  'tower_sky_to_top': {
-    AppLanguage.en: '{sky} up to the top',
+  'tower_forecast_last': {
+    AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
   },
-  'tower_sky_lever_healing': {
-    AppLanguage.en: 'Healing',
-    AppLanguage.fr: 'Soins',
+  'tower_forecast_rain_effect': {
+    AppLanguage.en: 'Healing +{n}% · Fire and Burn −{n}%',
+    AppLanguage.fr: 'Soins +{n}\u00a0% · Feu et Brûlure −{n}\u00a0%',
   },
-  'tower_sky_lever_strikes': {
-    AppLanguage.en: 'Your blows',
-    AppLanguage.fr: 'Vos coups',
+  'tower_forecast_fog_effect': {
+    AppLanguage.en: 'Foes’ blows −{n}% · their next move hidden',
+    AppLanguage.fr: 'Coups ennemis −{n}\u00a0% · leur prochain coup caché',
   },
-  'tower_sky_lever_foes': {
-    AppLanguage.en: 'Foes’ blows',
-    AppLanguage.fr: 'Coups ennemis',
+  'tower_forecast_dust_effect': {
+    AppLanguage.en: 'Your blows +{n}% · foes’ blows +{n}%',
+    AppLanguage.fr: 'Vos coups +{n}\u00a0% · coups ennemis +{n}\u00a0%',
   },
-  'tower_sky_lever_fire': {
-    AppLanguage.en: 'Fire',
-    AppLanguage.fr: 'Feu',
+  'tower_forecast_ash_effect': {
+    AppLanguage.en: 'Your blows +{n}% · Healing −{n}%',
+    AppLanguage.fr: 'Vos coups +{n}\u00a0% · Soins −{n}\u00a0%',
   },
-  'tower_sky_lever_hidden': {
-    AppLanguage.en: 'Foes’ moves hidden',
-    AppLanguage.fr: 'Coups ennemis cachés',
+  'tower_forecast_snow_effect': {
+    AppLanguage.en: 'Foes’ blows −{n}% · your blows −{n}%',
+    AppLanguage.fr: 'Coups ennemis −{n}\u00a0% · vos coups −{n}\u00a0%',
+  },
+  // Vica by the fire, when the next sky is a hard one (fog, ash, snow).
+  'vica_weather_fog': {
+    AppLanguage.en:
+        'Woof! Fog ahead: neither of us will see their next move. Come in with health to spare.',
+    AppLanguage.fr:
+        'Wouf\u00a0! Du brouillard devant\u00a0: ni vous ni moi ne verrons leur prochain coup. Entrez avec de la santé en réserve.',
+  },
+  'vica_weather_ash': {
+    AppLanguage.en:
+        'Woof! Ash ahead: healing is weaker there. Mend before it falls, not in it.',
+    AppLanguage.fr:
+        'Wouf\u00a0! De la cendre devant\u00a0: on y soigne moins. Soignez-vous avant qu’elle tombe, pas dedans.',
+  },
+  'vica_weather_snow': {
+    AppLanguage.en:
+        'Woof! Snow ahead: your blows are weaker in it, so the fights run long. Bring your health and your patience.',
+    AppLanguage.fr:
+        'Wouf\u00a0! De la neige devant\u00a0: vos coups y sont plus faibles, les combats s’allongent. Gardez votre santé, et votre patience.',
   },
   'weather_clear': {AppLanguage.en: 'Clear', AppLanguage.fr: 'Ciel dégagé'},
   'weather_cloud': {AppLanguage.en: 'Overcast', AppLanguage.fr: 'Couvert'},
@@ -15806,6 +15826,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'condition_shrine_desc': {
     AppLanguage.en: 'Every Heal face and potion restores half again as much.',
     AppLanguage.fr: 'Chaque face Soin et chaque potion soigne moitié plus.',
+  },
+  // The conditions as the Tower's red tags tell them before the fight
+  // (rules 28; Narrative's words, under 30 characters).
+  'condition_ambush_tag': {
+    AppLanguage.en: 'Foes strike first',
+    AppLanguage.fr: 'Les ennemis frappent d’abord',
+  },
+  'condition_dark_tag': {
+    AppLanguage.en: 'Foes harder to read',
+    AppLanguage.fr: 'Ennemis plus durs à lire',
+  },
+  'condition_high_ground_tag': {
+    AppLanguage.en: 'Your blocks +{n}%',
+    AppLanguage.fr: 'Vos blocages +{n}\u00a0%',
+  },
+  'condition_shrine_tag': {
+    AppLanguage.en: 'Your heals +{n}%',
+    AppLanguage.fr: 'Vos soins +{n}\u00a0%',
+  },
+  'condition_cramped_tag': {
+    AppLanguage.en: 'Only {n} foes reach you',
+    AppLanguage.fr: '{n} ennemis vous atteignent',
   },
   // The eight newer stages' own anomalies (v1.688; Narrative may reword).
   'anomaly_crumbling_walls': {

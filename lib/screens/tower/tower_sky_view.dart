@@ -6,12 +6,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../combat/battlefield_condition.dart';
 import '../../data/climate.dart' show WeatherKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_sky_news.dart';
 import '../../data/weather_effects.dart' show TowerSkyLever;
 import '../../l10n/app_strings.dart';
+import '../../providers/player_session_provider.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../tutorial/guide_tour.dart' show guidePortraitAsset;
 import 'ink/ink_palette.dart';
 
 /// Art's 16 px sign of [kind] (storm for a guardian's storm floor).
@@ -48,15 +51,55 @@ List<(WeatherKind, int, bool)> towerSkySigns(TowerRun run) {
   return [(spans[1].kind, spans[1].from, false)];
 }
 
+/// The skies with a row of effects and Narrative's key for it.
+const Set<WeatherKind> _skiesTold = {
+  WeatherKind.rain,
+  WeatherKind.fog,
+  WeatherKind.dust,
+  WeatherKind.ash,
+  WeatherKind.snow,
+};
+
+/// The hard skies Vica warns of by the fire (Narrative's pick, approved).
+const Set<WeatherKind> towerSkiesVicaWarns = {
+  WeatherKind.fog,
+  WeatherKind.ash,
+  WeatherKind.snow,
+};
+
+/// [template]'s `{n}` slots filled in turn with [values], the figures with
+/// their sign and % in [figure]'s colour.
+List<InlineSpan> _figures(String template, List<int> values, Color figure) {
+  final slot = RegExp('[+\u2212]?\\{n\\}(\u00a0?%)?');
+  final spans = <InlineSpan>[];
+  var at = 0, used = 0;
+  for (final m in slot.allMatches(template)) {
+    if (m.start > at) {
+      spans.add(TextSpan(text: template.substring(at, m.start)));
+    }
+    final n = used < values.length ? values[used++] : 0;
+    spans.add(TextSpan(
+        text: m.group(0)!.replaceFirst('{n}', '$n'),
+        style: TextStyle(color: figure)));
+    at = m.end;
+  }
+  if (at < template.length) spans.add(TextSpan(text: template.substring(at)));
+  return spans;
+}
+
 /// The sheet's sky box: the sky's sign, "Rain until floor 5, then clear" and
-/// what it gives and takes ("Healing +15% · Fire −30%"). Under a clear sky
-/// the second line tells the next harsh sky ahead ("Ash: …"), so the player
-/// can prepare. A long press reads Narrative's whole sentence. Nothing on a
-/// climb that foretells no sky.
+/// what it gives and takes ("Healing +15% · Fire and Burn −30%"). Under a
+/// clear sky the second line tells the next harsh sky ahead ("Ash: …"), so
+/// the player can prepare; by the fire ([fire]) Vica warns of a hard one. A
+/// long press reads the whole sentence. Nothing on a climb that foretells no
+/// sky.
 class TowerSkyBox extends ConsumerWidget {
-  const TowerSkyBox({super.key, required this.run});
+  const TowerSkyBox({super.key, required this.run, this.fire = false});
 
   final TowerRun run;
+
+  /// A rest by the fire: Vica speaks when the next sky is a hard one.
+  final bool fire;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,13 +108,15 @@ class TowerSkyBox extends ConsumerWidget {
     final now = spans.first;
     final next = spans.length > 1 ? spans[1] : null;
     String sky(WeatherKind k) => tr(ref, 'weather_${k.name}');
+    String lower(String w) =>
+        w.isEmpty ? w : w[0].toLowerCase() + w.substring(1);
     final head = next == null
-        ? tr(ref, 'tower_sky_to_top').replaceAll('{sky}', sky(now.kind))
-        : tr(ref, 'tower_sky_until')
+        ? tr(ref, 'tower_forecast_last').replaceAll('{sky}', sky(now.kind))
+        : tr(ref, 'tower_forecast_until')
             .replaceAll('{sky}', sky(now.kind))
             .replaceAll('{n}', '${now.until}')
-            .replaceAll('{next}', sky(next.kind).toLowerCase());
-    // The line of effects: the sky in force, else the next one when a clear
+            .replaceAll('{next}', lower(sky(next.kind)));
+    // The row of effects: the sky in force, else the next one when a clear
     // sky gives way to a harsh one.
     final told = now.pair != null ? now : next;
     final pair = told?.pair;
@@ -80,21 +125,25 @@ class TowerSkyBox extends ConsumerWidget {
         fontSize: 12,
         color: inkPaper,
         height: 1.3);
-    Widget lever((TowerSkyLever, int) l, {required bool good}) {
-      final name = tr(ref, 'tower_sky_lever_${l.$1.name}');
-      final n = l.$2;
-      return Text.rich(TextSpan(children: [
-        TextSpan(text: name),
-        if (l.$1 != TowerSkyLever.hidden)
-          TextSpan(
-              text: ' ${n > 0 ? '+' : '\u2212'}${n.abs()}\u00a0%',
-              style: TextStyle(
-                  color: good
-                      ? const Color(0xFF8FD694)
-                      : const Color(0xFFFF7A6E))),
-      ]));
+    InlineSpan? effects;
+    if (pair != null && _skiesTold.contains(told!.kind)) {
+      // Good first, bad second, as Narrative's row reads; a half with no
+      // figure (Fog's hidden move) takes none.
+      final halves =
+          tr(ref, 'tower_forecast_${told.kind.name}_effect').split(' \u00b7 ');
+      List<int> of((TowerSkyLever, int) l) =>
+          l.$1 == TowerSkyLever.hidden ? const [] : [l.$2.abs()];
+      effects = TextSpan(children: [
+        if (!identical(told, now)) TextSpan(text: '${sky(told.kind)}: '),
+        ..._figures(halves.first, of(pair.good), const Color(0xFF8FD694)),
+        if (halves.length > 1) ...[
+          const TextSpan(text: ' \u00b7 '),
+          ..._figures(halves[1], of(pair.bad), const Color(0xFFFF7A6E)),
+        ],
+      ]);
     }
-
+    final warns =
+        fire && next != null && towerSkiesVicaWarns.contains(next.kind);
     final sentence = pair == null
         ? null
         : tr(ref, 'tower_weather_${told!.kind.name}')
@@ -108,30 +157,28 @@ class TowerSkyBox extends ConsumerWidget {
           color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
       child: DefaultTextStyle.merge(
         style: style,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // The route's sign, so the box and the rail read as one sky.
-          TowerSkySign(now.kind, now: true),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(head, key: const Key('tower_sky_head')),
-                  if (pair != null)
-                    Wrap(
-                        key: const Key('tower_sky_effects'),
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (!identical(told, now))
-                            Text('${sky(told!.kind)}: '),
-                          lever(pair.good, good: true),
-                          const Text(' \u00b7 '),
-                          lever(pair.bad, good: false),
-                        ]),
-                ]),
-          ),
-        ]),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // The route's sign, so the box and the rail read as one sky.
+                TowerSkySign(now.kind, now: true),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(head, key: const Key('tower_sky_head')),
+                        if (effects != null)
+                          Text.rich(effects,
+                              key: const Key('tower_sky_effects')),
+                      ]),
+                ),
+              ]),
+              if (warns) TowerSkyVicaLine(kind: next.kind),
+            ]),
       ),
     );
     if (sentence == null) return box;
@@ -140,4 +187,54 @@ class TowerSkyBox extends ConsumerWidget {
         triggerMode: TooltipTriggerMode.longPress,
         child: box);
   }
+}
+
+/// Vica by the fire, warning of the hard sky ahead: her sitting picture and
+/// her line, in the box under the forecast.
+class TowerSkyVicaLine extends ConsumerWidget {
+  const TowerSkyVicaLine({super.key, required this.kind});
+
+  final WeatherKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+        key: Key('tower_sky_vica_${kind.name}'),
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: Image.asset(
+                guidePortraitAsset(
+                    ref.watch(playerSessionProvider).alignmentLabel),
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.none),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(tr(ref, 'vica_weather_${kind.name}'),
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13,
+                    height: 1.3,
+                    color: inkPaper)),
+          ),
+        ]),
+      );
+}
+
+/// The red tag of a fight's [condition] on the floor's sheet, before it
+/// (Narrative's short words; the figures are the condition's own).
+String towerConditionTag(WidgetRef ref, BattlefieldCondition condition) {
+  final words = tr(ref, '${conditionLabelKey(condition)}_tag');
+  return switch (condition) {
+    BattlefieldCondition.highGround => words.replaceAll(
+        '{n}', '${((highGroundBlockMultiplier - 1) * 100).round()}'),
+    BattlefieldCondition.shrine =>
+      words.replaceAll('{n}', '${((shrineHealMultiplier - 1) * 100).round()}'),
+    BattlefieldCondition.cramped =>
+      words.replaceAll('{n}', '$crampedMaxActingEnemies'),
+    _ => words,
+  };
 }
