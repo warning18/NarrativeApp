@@ -226,13 +226,15 @@ Future<Set<String>> _crowded(
   if (_shots != null) {
     await rig.shot(title.replaceAll(RegExp('[ ,]+'), '-'), audit: false);
   }
+  // A giant fills the screen: a page of its own, with nothing to crowd.
+  final giant =
+      keyed((k) => k.startsWith('colossus_scene_')).evaluate().isNotEmpty;
   await page().confirm();
   await until(() => page().foesTurn, 'the blow');
   await until(() => page().canRoll, 'the foes\' turn');
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
   FlutterError.onError = onError;
-  final giant = run.floor >= 18 && looked == 0;
   expect(giant || looked > 1, isTrue,
       reason: '$title: the page was not seen (${rig.errors})');
   return wrong..addAll(rig.errors.where((e) => e.contains('overflowed')));
