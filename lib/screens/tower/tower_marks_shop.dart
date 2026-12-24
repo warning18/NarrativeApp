@@ -313,11 +313,12 @@ class TowerDoorPerks extends ConsumerWidget {
             // "Back to the menu" leaves the slot as it was (it took the
             // worn perk off, the December review).
             onPressed: () => Navigator.of(ctx).pop(),
+            // Gold, as every Cancel of the Tower's pop-ups (a TextButton's).
             child: Text(tr(ref, 'cancel'),
                 style: Theme.of(ctx)
                     .textTheme
                     .titleSmall
-                    ?.copyWith(color: inkGrey)),
+                    ?.copyWith(color: Theme.of(ctx).colorScheme.primary)),
           ),
         ],
       ),
