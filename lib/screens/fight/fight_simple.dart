@@ -20,6 +20,14 @@ bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 double simpleSceneScale =
     const int.fromEnvironment('SIMPLE_SCALE_PCT', defaultValue: 100) / 100;
 
+/// The die strip's height on this screen (the weather stops above it).
+double simpleStripHeightOf(BuildContext context) {
+  final box = MediaQuery.sizeOf(context);
+  final pad = MediaQuery.paddingOf(context);
+  return pad.bottom +
+      (box.height < 700 ? 196.0 : max(212.0, box.height * 0.26));
+}
+
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), and never against a giant alone.
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
