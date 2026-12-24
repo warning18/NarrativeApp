@@ -995,6 +995,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
         int round
       })> _notes = [];
 
+  /// A boss's change of phase, said across the giants' page for a moment
+  /// ("White Out: +23"), as Victory is.
+  ({String name, int healed, int seq})? _phaseBanner;
+  int _phaseBannerSeq = 0;
+
   bool _potionArmed = false;
   Timer? _hurryHintTimer;
   Timer? _potionArm;

@@ -1037,8 +1037,12 @@ extension _FightControls on _FightScreenState {
             : null;
         final arts = price == null ? chips : chips.sublist(1);
         if (part == 'arts') {
+          // The split row (the Tower's page, the giants'): Blood Price is a
+          // chip among the arts, never a second line under the meter (it
+          // broke the 44 dp gauge line by 6 px).
           return SingleChildScrollView(
-              scrollDirection: Axis.horizontal, child: Row(children: arts));
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [if (price != null) price, ...arts]));
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -1064,7 +1068,7 @@ extension _FightControls on _FightScreenState {
                       lineHot: hot,
                     )),
                 const SizedBox(width: 8),
-                if (price != null) price,
+                if (price != null && part == null) price,
               ],
             ),
             if (arts.isNotEmpty && part == null) ...[
