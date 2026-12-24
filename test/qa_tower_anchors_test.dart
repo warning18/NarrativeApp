@@ -28,10 +28,8 @@ import 'package:narrative_data_app/widgets/figure_anchors.dart';
 import 'support/bundle.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
-import 'support/todays_fight_page.dart';
 
 void main() {
-  pinTodaysFightPage();
   freshBundlePerTest();
   setUp(() {
     // The sprites' cache is per test (the 320 rival's foe stayed unloaded

@@ -6,10 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/squad.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
-import 'support/todays_fight_page.dart';
+import 'support/fight_bars.dart';
 
 /// Light leaves nothing behind it (a Burn's tick would blur the count).
 const _light = {
@@ -27,14 +26,12 @@ const _armed = {
 
 /// What each foe's bar says it would lose, by its full health.
 Map<int, int> _shown(WidgetTester tester) => {
-      for (final bar in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-        bar.max: bar.pending,
+      for (final bar in fightBars(tester)) bar.max: bar.pending,
     };
 
 /// Each foe's health now, by its full health.
 Map<int, int> _left(WidgetTester tester) => {
-      for (final bar in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-        bar.max: bar.current,
+      for (final bar in fightBars(tester)) bar.max: bar.current,
     };
 
 /// Plays a round and returns what was shown and what was dealt, foe by foe,
@@ -60,7 +57,6 @@ Future<({List<int> shown, List<int> dealt})> _round(
 }
 
 void main() {
-  pinTodaysFightPage();
   testWidgets('a weakness is counted, a resistance once it is known',
       (tester) async {
     for (final (key, factor) in [
