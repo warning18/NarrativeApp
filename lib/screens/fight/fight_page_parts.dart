@@ -490,8 +490,6 @@ class FightFoePlate extends StatelessWidget {
   }
 }
 
-/// The hero's plate, a foe's width: no name (he is the one seen from behind),
-/// the exact health with the blow on its way pale, armour, statuses, and the
 /// Parry chip when there is one; a gold rim when his die is picked, pink when
 /// a heal is aimed at him.
 class FightHeroPlate extends StatelessWidget {
@@ -798,14 +796,20 @@ class FightArmourChip extends StatelessWidget {
           padding: const EdgeInsets.only(right: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
-            Text(
-                key: const Key('fight_plate_armour'),
-                max > 0
-                    ? (after >= 0 && after != armour
-                        ? '$armour \u2192 $after'
-                        : '$armour/$max')
-                    : '$armour',
-                style: fightPlateText(11)),
+            // The pixel font has no arrow: an icon between the two numbers,
+            // as on the health line.
+            if (max > 0 && after >= 0 && after != armour) ...[
+              Text('$armour',
+                  key: const Key('fight_plate_armour'),
+                  style: fightPlateText(11)),
+              const Icon(Icons.arrow_forward, size: 12, color: fxPaper),
+              Text('$after',
+                  key: const Key('fight_plate_armour_after'),
+                  style: fightPlateText(11)),
+            ] else
+              Text(max > 0 ? '$armour/$max' : '$armour',
+                  key: const Key('fight_plate_armour'),
+                  style: fightPlateText(11)),
           ])));
 }
 
