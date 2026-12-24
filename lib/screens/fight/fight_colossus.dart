@@ -7,6 +7,11 @@ part of '../fight_screen.dart';
 /// handlers as the bottom bar).
 enum _Colossus { titan, statue, hollow, judge, lantern, shroud }
 
+/// PICTURE ONLY (the giants' page sheet, 24 Dec): which version draws, A or
+/// B; [colossusPictureDemo] adds statuses and a guard to show them.
+bool colossusVersionB = false;
+bool colossusPictureDemo = false;
+
 /// The sky above a colossus plate (360 x 640 dp, never stretched) on a screen
 /// [height] dp tall: two fifths of the spare height, at most 100 dp.
 double _colossusSkyH(double height) => min(max(0.0, height - 640) * .4, 100.0);
@@ -166,6 +171,33 @@ extension _FightColossus on _FightScreenState {
                                           child: Text('$count', style: ts(10))),
                                     ])))))));
     final heroAfflictions = hero.statusEffects.length;
+    final demo = colossusPictureDemo;
+    final foeStatuses = [
+      ..._plateStatuses(foe.statusEffects),
+      if (demo) ...[
+        FightPlateStatus(
+            icon: Icons.local_fire_department,
+            count: 2,
+            color: Colors.deepOrangeAccent,
+            tip: tr(ref, 'status_burn_label')),
+        FightPlateStatus(
+            icon: Icons.trending_down,
+            count: 1,
+            color: Colors.purpleAccent,
+            tip: tr(ref, 'status_weaken_label')),
+      ],
+    ];
+    final heroStatuses = [
+      ..._plateStatuses(hero.statusEffects),
+      if (demo)
+        FightPlateStatus(
+            icon: Icons.science_outlined,
+            count: 3,
+            color: Colors.lightGreenAccent,
+            tip: tr(ref, 'status_poison_label')),
+    ];
+    final heroBlock = demo ? 4 : hero.block;
+    final heroHp = demo ? hero.currentHealth - 5 : hero.currentHealth;
     final foeAfflictions = foe.statusEffects.length;
     final heroGuard = hero.block > 0 ? 1 : 0;
 
@@ -199,50 +231,66 @@ extension _FightColossus on _FightScreenState {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => _showEnemySheet(foe),
                       child: const SizedBox.expand())))),
-      // Its line: at the crown, right of the head, over the sky.
+      // Its line, small, top right over the sky (never over the face): the
+      // name, the thin line with the aimed blow pale on it, "120 → 113",
+      // the next blow's tile and the statuses with their counts.
       Positioned(
-          left: min(box.width * .56, box.width - box.width * .27 - 40),
-          top: pad.top + box.height * (kind == _Colossus.titan ? .105 : .085),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(
-                  label:
-                      '${foe.displayName} ${foe.currentHealth} / ${foe.maxHealth}',
-                  child: line(box.width * .27, foeFrac, pale: pale)),
-              const SizedBox(height: 3),
-              dots(foeAfflictions > 0 ? 0 : 0, foeAfflictions),
-            ]),
-            const SizedBox(width: 5),
-            // A wind-up (a blow being charged) shows an hourglass in orange and
-            // the damage it will release; a plain blow, its mark.
-            Semantics(
-                label: windingUp
-                    ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
-                    : null,
-                child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                        color: fxBacking,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(mark.icon,
-                          size: 14,
-                          shadows: const [
-                            Shadow(color: fxShadow, offset: Offset(1, 0)),
-                            Shadow(color: fxShadow, offset: Offset(-1, 0)),
-                            Shadow(color: fxShadow, offset: Offset(0, 1)),
-                            Shadow(color: fxShadow, offset: Offset(0, -1)),
-                          ],
-                          color: windingUp ? fxAffliction : fxPaper),
-                      Text(mark.text == null ? '' : ' ${mark.text}',
-                          style: ts(13, c: windingUp ? fxWindUp : fxPaper)),
-                    ]))),
-          ])),
+          right: 8,
+          top: pad.top + 30,
+          width: box.width * .44,
+          child: IgnorePointer(
+              ignoring: false,
+              child: GestureDetector(
+                  key: const Key('colossus_foe_line'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _showEnemySheet(foe),
+                  child: Container(
+                      padding: const EdgeInsets.fromLTRB(6, 3, 6, 4),
+                      decoration: BoxDecoration(
+                          color: fightPlateBacking.withValues(alpha: .62),
+                          borderRadius: BorderRadius.circular(4)),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(foe.displayName,
+                                key: const Key('colossus_foe_name'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: fightPlateText(12)),
+                            const SizedBox(height: 3),
+                            Semantics(
+                                label:
+                                    '${foe.displayName} ${foe.currentHealth} / ${foe.maxHealth}',
+                                child: line(box.width * .44 - 12, foeFrac,
+                                    pale: pale)),
+                            const SizedBox(height: 3),
+                            Wrap(
+                                spacing: 4,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  FightHpText(
+                                      hp: foe.currentHealth,
+                                      maxHp: foe.maxHealth,
+                                      preview:
+                                          min(heroBlow, foe.currentHealth)),
+                                  FightNextBlowTile(demo
+                                      ? (
+                                          icon: Icons.bolt,
+                                          text: '9',
+                                          windUp: false
+                                        )
+                                      : _plateNext(foe)),
+                                  for (final st in foeStatuses)
+                                    FightStatusChip(st),
+                                ]),
+                          ]))))),
       // The hero: small, on the ledge at the left; one thin line over him.
       Positioned(
           left: 60,
-          top: _colossusSkyH(box.height) + 554 - 96,
+          top: _colossusSkyH(box.height) + 554 - 134,
+          height: 134,
           child: GestureDetector(
               key: const Key('colossus_hero'),
               behavior: HitTestBehavior.opaque,
@@ -267,34 +315,48 @@ extension _FightColossus on _FightScreenState {
                         scaling.damageBonus,
                     _partyEffectIcons(hero));
               },
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${hero.currentHealth}', style: ts(12)),
-                  const SizedBox(width: 4),
-                  Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                            label:
-                                '${hero.displayName} ${hero.currentHealth} / ${hero.maxHealth}',
-                            child: line(52, heroFrac)),
-                        const SizedBox(height: 3),
-                        dots(heroGuard, heroAfflictions),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // "24/29", the thin line, then the guard and the statuses.
+                    FightHpText(hp: heroHp, maxHp: hero.maxHealth),
+                    const SizedBox(height: 2),
+                    Semantics(
+                        label:
+                            '${hero.displayName} $heroHp / ${hero.maxHealth}',
+                        child: line(56,
+                            hero.maxHealth <= 0 ? 0 : heroHp / hero.maxHealth,
+                            pale: hero.maxHealth <= 0
+                                ? 0
+                                : min(_incomingBreakdown(hero, items).net,
+                                        heroHp) /
+                                    hero.maxHealth)),
+                    if (heroBlock > 0 || heroStatuses.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (heroBlock > 0)
+                          FightStatusChip(FightPlateStatus(
+                              icon: Icons.shield,
+                              count: heroBlock,
+                              color: fxGuard,
+                              tip: tr(ref, 'effect_block_label'))),
+                        for (final st in heroStatuses) FightStatusChip(st),
                       ]),
-                ]),
-                const SizedBox(height: 4),
-                FigureAnchorMark(
-                    figure: _figureKey(hero.id),
-                    ally: true,
-                    child: KeyedSubtree(
-                        key: _memberCardKey(hero.id),
-                        child: Image.asset(
-                            'assets/visuals/colossus/hero_back.png',
-                            width: 36,
-                            height: 68,
-                            fit: BoxFit.fill,
-                            filterQuality: FilterQuality.none))),
-              ]))),
+                    ],
+                    const SizedBox(height: 4),
+                    FigureAnchorMark(
+                        figure: _figureKey(hero.id),
+                        ally: true,
+                        child: KeyedSubtree(
+                            key: _memberCardKey(hero.id),
+                            child: Image.asset(
+                                'assets/visuals/colossus/hero_back.png',
+                                width: 36,
+                                height: 68,
+                                fit: BoxFit.fill,
+                                filterQuality: FilterQuality.none))),
+                  ]))),
       // The sky and the anomaly: one line of tags at the top left (an anomaly
       // changes the rules, so it is never silent); a tap explains each.
       if (_sky.effectKey != null || _anomalyChip() != null)
@@ -316,6 +378,20 @@ extension _FightColossus on _FightScreenState {
                             style: ts(12, c: fxSkyText))),
                   if (_anomalyChip() case final chip?) chip,
                 ]))),
+      // Whose turn, small at the top left, under the sky's tag.
+      Positioned(
+          left: 8,
+          top: pad.top + 24,
+          child: IgnorePointer(
+              child: _foeTurn || _foePhase || _foeActing != null
+                  ? Text(tr(ref, 'foe_turn_banner'),
+                      key: const Key('colossus_foe_turn'),
+                      style: fightPlateText(13, color: fxWindUp))
+                  : (!_over && !_settlingRound && !_rolling)
+                      ? Text(tr(ref, 'fight_your_turn'),
+                          key: const Key('colossus_your_turn'),
+                          style: fightPlateText(13))
+                      : const SizedBox.shrink())),
       // Allies stand beside the hero, each with its thin line.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         Positioned(
@@ -502,6 +578,9 @@ extension _FightColossus on _FightScreenState {
     bool tight,
   ) {
     final rolled = _awaitingDecision || _rolling;
+    // The swipe is said on the first giant only (the Blank Judge, floor 10).
+    final run = ref.read(towerProvider).value?.run;
+    final firstGiant = run != null && !run.isDescent && run.floor <= 10;
     // On a tight screen the dice row is scaled down into the 56 dp the plate
     // leaves above the calling's bar.
     Widget fit(Widget w) => tight
@@ -528,7 +607,7 @@ extension _FightColossus on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: onTap,
                     child: SizedBox(
-                        width: 64,
+                        width: 76,
                         height: 76,
                         child: Column(children: [
                           Container(
@@ -540,7 +619,11 @@ extension _FightColossus on _FightScreenState {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: fxPaper, width: 2)),
                               child: Icon(ic, color: fxPaper, size: 26)),
-                          if (sub != null) Text(sub, style: ts(12)),
+                          if (sub != null && !tight)
+                            FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(sub,
+                                    maxLines: 1, style: fightPlateText(12))),
                         ])))));
     // Nobody left to roll (the fight is over): an empty strip.
     if (players.isEmpty) return const SizedBox.shrink();
@@ -563,7 +646,8 @@ extension _FightColossus on _FightScreenState {
             // A swipe up throws the kept dice (Confirm); a second tap on the
             // glowing die does the same for those who cannot swipe.
             onVerticalDragEnd: (d) {
-              if ((d.primaryVelocity ?? 0) < -250 &&
+              if (!colossusVersionB &&
+                  (d.primaryVelocity ?? 0) < -250 &&
                   _awaitingDecision &&
                   !_rolling &&
                   !_foesBusy &&
@@ -611,7 +695,7 @@ extension _FightColossus on _FightScreenState {
                                   ? null
                                   : () => _rollDice(dice, skills, items),
                               const Key('colossus_reroll'),
-                              sub: '$rollsLeft',
+                              sub: '${tr(ref, 'reroll_button')} $rollsLeft',
                               label:
                                   '${tr(ref, 'reroll_button')} ($rollsLeft)'),
                           SizedBox(
@@ -647,30 +731,62 @@ extension _FightColossus on _FightScreenState {
                                 Icons.check,
                                 (!canLock || allLocked)
                                     ? null
-                                    : () => _update(() {
+                                    : () {
+                                        _update(() {
                                           if (_dieLocks.selected !=
                                               firstLockable.id) {
                                             _tapDie(firstLockable.id);
                                           }
                                           _tapDie(firstLockable.id);
-                                        }),
+                                        });
+                                        // Version B: the tick throws at once,
+                                        // as Confirm does in the other fights.
+                                        if (colossusVersionB && canConfirm) {
+                                          _confirmRoll(skills, items);
+                                        }
+                                      },
                                 const Key('colossus_keep'),
-                                label: tr(ref, 'dice_kept_label'))
+                                sub: tr(ref, 'confirm_roll_button'),
+                                label: tr(ref, 'confirm_roll_button'))
                           else
-                            const SizedBox(width: 64),
+                            const SizedBox(width: 76),
                         ])),
                   // A kept die leaves only the swipe: say so.
-                  if (rolled && allLocked && !_rolling && !_foesBusy)
+                  if (!colossusVersionB &&
+                      firstGiant &&
+                      rolled &&
+                      allLocked &&
+                      !_rolling &&
+                      !_foesBusy)
                     Positioned(
                         top: tight ? 0 : 4,
                         child: Text(tr(ref, 'fight_throw_hint'),
                             key: const Key('colossus_throw_hint'),
                             style: ts(12, c: fxWindUp))),
+                  if (rolled && tight && players.length == 1) ...[
+                    Positioned(
+                        top: 12,
+                        right: MediaQuery.sizeOf(context).width / 2 +
+                            (56 / 2 + 14 + 76) * .64 +
+                            2,
+                        child: IgnorePointer(
+                            child: Text(
+                                '${tr(ref, 'reroll_button')} $rollsLeft',
+                                style: fightPlateText(11)))),
+                    Positioned(
+                        top: 12,
+                        left: MediaQuery.sizeOf(context).width / 2 +
+                            (56 / 2 + 14 + 76) * .64 +
+                            2,
+                        child: IgnorePointer(
+                            child: Text(tr(ref, 'confirm_roll_button'),
+                                style: fightPlateText(11)))),
+                  ],
                   if (rolled && heroBlow > 0 && !_rolling)
                     Positioned(
                         // On a tight screen it sits beside the die, not under it.
                         bottom: tight ? null : 46,
-                        top: tight ? 24 : null,
+                        top: tight ? 32 : null,
                         right: tight ? 6 : null,
                         child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
                             style: ts(14))),
