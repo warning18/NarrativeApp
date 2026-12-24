@@ -43,7 +43,7 @@ Whorl", and so on: nothing below depends on it.)
 | | Name (EN) | Nom (FR) | Who they are |
 |---|---|---|---|
 | 3a spear hunter | Kestrel Strawhand | Kestrel Main-de-paille | A hunter who takes only what she can carry out of the Descent, and never the last of anything. EN: "She takes only what she can carry out, and never the last of anything." FR: « Elle ne prend que ce qu’elle peut emporter, et jamais le dernier de rien. » |
-| 3b mini-boss, tall crown | The Sheaf-Queen | La Reine-Gerbe | Wears a crown of straw as tall as she is: the Gleaners’ oldest keeper of the harvest the stair left behind. EN: "Her straw crown is as tall as she is, and older than the stair’s oldest rule." FR: « Sa couronne de paille est aussi haute qu’elle, et plus vieille que la plus ancienne règle de l’escalier. » |
+| 3b mini-boss, tall crown | The Sheaf-King | Le Roi-Gerbe | Wears a crown of straw as tall as he is and cuts with two harvest sickles: the Gleaners’ oldest keeper of the harvest the stair left behind. EN: "His straw crown is as tall as he is, and older than the stair’s oldest rule." FR: « Sa couronne de paille est aussi haute que lui, et plus vieille que la plus ancienne règle de l’escalier. » |
 | 3c young healer or guide (NPC) | Pell, the Gold-Dotted | Pell, le Pointillé d’or | A young healer who paints gold dots on the hurt, one for each night they will sleep safely. EN: "He paints a gold dot on the hurt, one for each night they will sleep safe." FR: « Il pose un point d’or sur les blessés, un pour chaque nuit de sommeil sûr. » |
 
 ## Notes
