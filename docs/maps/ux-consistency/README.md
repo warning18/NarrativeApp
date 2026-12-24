@@ -1,6 +1,6 @@
 # Does the Tower look like one game? A look audit
 
-25 December 2026, on main 2.10.473. Asked by the user ("check consistency
+24 December 2026, on main 2.10.473. Asked by the user ("check consistency
 across the different UX"); this is the look half, Cleanup has the words and
 the behaviour. Pictures only: no code changed.
 
