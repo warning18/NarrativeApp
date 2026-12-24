@@ -113,3 +113,34 @@ the climbs had ended. "Rounds a fight": floors 6 and up, all fights.
 | Kindler | 1.6% | 1.9% | 0.2% | 0.1% | 13 | 13 | 5.86 | 6.14 |
 | Tracker | 0.1% | 0.0% | 11.3% | 6.0% | 9 | 9 | 7.54 | 8.21 |
 | **Together** | 1.2% | 1.4% | 3.3% | 1.8% | 12 | 11 | 6.40 | 6.69 |
+
+## The Drawer again, with stronger late foes
+
+Core's two re-runs of the same day: the "one blank" column with the Drawer's late
+scale (`LATE`, and `DLATE` in the Descent) at 1.15 and 1.18; same seeds, 5,000
+climbs a line. Target: today's level or just under, never more than 0.5 above.
+
+| Drawer, every unlock | | Won | Dead by 5 | Median end | Rounds a fight after 5 |
+|---|---|---|---|---|---|
+| Tower, Heat 0 | today | 21.4% | 0.0% | 25 | 4.17 |
+| Tower, Heat 0 | one blank, 1.09 | 26.9% | 0.1% | 26 | 4.09 |
+| Tower, Heat 0 | A, 1.15 | 19.2% | 0.1% | 25 | 4.16 |
+| Tower, Heat 0 | B, 1.18 | 16.7% | 0.1% | 24 | 4.20 |
+| Tower, Heat 3 | today | 9.7% | 0.0% | 22 | 4.09 |
+| Tower, Heat 3 | one blank, 1.09 | 12.5% | 0.2% | 23 | 4.04 |
+| Tower, Heat 3 | A, 1.15 | 8.8% | 0.2% | 21 | 4.11 |
+| Tower, Heat 3 | B, 1.18 | 7.1% | 0.2% | 21 | 4.14 |
+| Descent, Heat 0 | today | 42.8% | 0.0% | 21 | 6.04 |
+| Descent, Heat 0 | one blank, 1.09 | 44.3% | 0.2% | 22 | 6.01 |
+| Descent, Heat 0 | A, 1.15 | 38.8% | 0.2% | 20 | 6.19 |
+| Descent, Heat 0 | B, 1.18 | 35.5% | 0.2% | 20 | 6.27 |
+| Descent, Heat 3 | today | 26.5% | 0.0% | 19 | 5.79 |
+| Descent, Heat 3 | one blank, 1.09 | 31.9% | 0.3% | 19 | 5.82 |
+| Descent, Heat 3 | A, 1.15 | 27.0% | 0.3% | 19 | 5.98 |
+| Descent, Heat 3 | B, 1.18 | 23.9% | 0.3% | 18 | 6.04 |
+
+**1.15 meets the target on all four lines** (27.0% against 26.5% is on the limit,
+and within chance: about 1.7 points there); 1.18 goes too far. In a straight line
+between 1.09 and 1.15, the Tower would stand at today's level at about 1.135 for
+both Heats. The Descent pulls two ways: Heat 0 would want about 1.105, Heat 3
+about 1.155; at 1.15 its Heat 0 is 4 points harder than today.
