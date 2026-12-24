@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 import 'package:narrative_data_app/screens/tower/tower_rank_die.dart';
 
 import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show gamedata;
 import 'support/tower_data.dart';
+import 'support/fight_bars.dart';
 
 void main() {
   final skills = gamedata('skills.json');
@@ -80,10 +80,7 @@ void main() {
           },
           modifiers: EncounterModifiers(
               tower: true, calmOpening: true, towerWardRanks: wardRanks));
-      int foe() => tester
-          .widgetList<InkHpBar>(find.byType(InkHpBar))
-          .firstWhere((b) => b.max != 400)
-          .current;
+      int foe() => fightBars(tester).firstWhere((b) => b.max != 400).current;
       final full = foe();
       await fight.roll();
       await fight.confirm();

@@ -133,7 +133,7 @@ void main() {
         ),
       ),
     ));
-    final border = const InkPopupBorder();
+    const border = InkPopupBorder();
     final box = tester.getRect(find.byType(Material).last);
     final words = tester.getRect(find.byKey(const Key('words')));
     // The words stand inside the ring, where nothing of the frame is drawn.

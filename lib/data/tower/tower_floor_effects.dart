@@ -93,7 +93,9 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           kind: TowerFloorEffectKind.warden,
           nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
           lineKey: descent
-              ? 'descent_arrival_warden_line'
+              ? (run.floor == 18
+                  ? 'descent_boss_line_18'
+                  : 'descent_arrival_warden_line')
               : towerArrivalWardenLineKey,
           red: true,
           args: n),

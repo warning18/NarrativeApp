@@ -28,9 +28,11 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();

@@ -57,7 +57,9 @@ class TowerNight extends ConsumerWidget {
       this.floor,
       this.frames = true,
       this.sky = false,
-      this.drift = true});
+      this.drift = true,
+      this.snow = true,
+      this.skyBottom = 0});
 
   final Widget child;
   final int? floor;
@@ -70,6 +72,14 @@ class TowerNight extends ConsumerWidget {
   /// Whether a sky with no storm adds the light fall layer (the fight's
   /// backdrop draws its own particles).
   final bool drift;
+
+  /// Whether the scope's snow falls over everything under it (the simple
+  /// fight pages draw their own weather and stop it at the die strip).
+  final bool snow;
+
+  /// How far above the bottom the floor's sky stops (the simple fight page's
+  /// die strip is never rained on).
+  final double skyBottom;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -132,7 +142,8 @@ class TowerNight extends ConsumerWidget {
         child: WeatherScope(
             id: 'tower',
             season: seasonOnFloor,
-            kind: floorSky?.kind ?? WeatherKind.snow,
+            kind:
+                snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
             fall: floorSky?.fall ??
                 (floorNow <= 10
                     ? 0.4
@@ -148,13 +159,18 @@ class TowerNight extends ConsumerWidget {
               // drifting and building (tower_sky_overlay.dart).
               // The weather and the embers move all the time: each on its
               // own layer, so they never repaint the page under them.
-              Positioned.fill(
-                  child: RepaintBoundary(
-                      child: TowerSkyOverlay(
-                          sky: floorSky,
-                          seed: runSeed,
-                          floor: floorNow,
-                          drift: drift))),
+              Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: skyBottom,
+                  child: ClipRect(
+                      child: RepaintBoundary(
+                          child: TowerSkyOverlay(
+                              sky: floorSky,
+                              seed: runSeed,
+                              floor: floorNow,
+                              drift: drift)))),
               if (embers > 0)
                 Positioned.fill(
                     child:

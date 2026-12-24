@@ -9,8 +9,10 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   // The first tap on a die shows one line about its face (v2.10.269), once.
   testWidgets('the first tap on a die says what its face does', (tester) async {
     await tester.runAsync(loadAppFonts);

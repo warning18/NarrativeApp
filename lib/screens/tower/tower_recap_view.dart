@@ -17,6 +17,7 @@ import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
 import 'tower_card_art.dart';
 import 'tower_end_style.dart';
+import '../../data/tower/tower_enemy_name.dart';
 
 /// The words of a recap: the killer's name and place, its blows and the hint.
 class TowerRecapWords {
@@ -56,7 +57,7 @@ TowerRecapWords towerRecapWordsOf(
   final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
   String foeName(String id) =>
-      id.isEmpty ? '' : '${(enemies[id] as Map?)?['enemyName'] ?? id}';
+      id.isEmpty ? '' : towerEnemyName(enemies[id], id);
   String skillName(String id) => id == 'hit'
       ? tr(ref, 'tower_recap_plain_hit')
       : foeSkillDisplayName(id, language: lang);

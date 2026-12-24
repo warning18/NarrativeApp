@@ -7,12 +7,13 @@
 import 'package:flutter/material.dart';
 
 import '../theme/frame_style.dart' show FrameImages;
+import '../theme/palette.dart' show Palette;
 
 const String _dir = 'assets/ui/frames/popup_iron';
 
 /// The text on the iron's dark centre, and on a disabled button.
-const Color inkPopupText = Color(0xFFEBEDE9);
-const Color inkPopupTextOff = Color(0xFF577277);
+const Color inkPopupText = Palette.apolloCream;
+const Color inkPopupTextOff = Palette.apolloSteel;
 
 /// The logical size of one art pixel at about [times] dp, rounded to whole
 /// device pixels (a 2.625 phone draws ×2 as 5 device pixels, not 5.25).
@@ -24,7 +25,7 @@ double inkPopupPixel(BuildContext context, {int times = 2}) {
 
 /// The iron frame's dark centre, which a dialog wearing [InkPopupBorder]
 /// fills with.
-const Color inkPopupFill = Color(0xFF10141F);
+const Color inkPopupFill = Palette.apolloNight;
 
 /// The iron pop-up frame (frame_9slice_24) as a shape, for a [Dialog] or any
 /// [Material]: the nine-slice drawn [pixel] logical pixels per art pixel
