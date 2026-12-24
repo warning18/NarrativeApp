@@ -25,8 +25,12 @@ bool towerFramedFight = false;
 /// The die's size in the framed fight (today's Tower: 0.75 of the plain one).
 const double _framedDieScale = 0.55;
 
-/// The figures' height in the framed fight: two thirds of today's (84 plus a tall phone's share, about 120).
-const double _framedFigureH = 80;
+/// The figures' height in the framed fight: about 80% of today's (84 plus a
+/// tall phone's share, about 120).
+const double _framedFigureH = 96;
+
+/// The help line under the frames has been seen (it shows once).
+bool _framedHelpSeen = false;
 
 /// The height of the row of Reroll, the die and Confirm.
 const double _framedDiceRowH = 104;
@@ -50,33 +54,52 @@ extension _FramedFight on _FightScreenState {
     }
     _bossSceneOn = false;
 
-    Widget figures(bool foes) => FightFigures(
-          allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
-          foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
-          height: _framedFigureH,
-          allyKeys: foes ? null : [for (final m in _party) _figureKey(m.id)],
-          foeKeys: foes ? [for (final e in _enemies) _figureKey(e.key)] : null,
-          aimedAlly: aimedFigure != null && !aimedFigure.foe && !foes
-              ? aimedFigure.index
-              : null,
-          aimedFoe: aimedFigure != null && aimedFigure.foe && foes
-              ? aimedFigure.index
-              : null,
-          hitAllies: foes ? const {} : hitAllies,
-          onTap: aimedFigure == null ? null : _towerTapFigure,
-          dragging: _draggingDie != null,
-          felled: foes
-              ? {
-                  for (var i = 0; i < _enemies.length; i++)
-                    if (_felledBosses.contains(_enemies[i].key)) i,
-                }
-              : const {},
-          canDrop: _towerCanDrop,
-          onDrop: _towerDrop,
-        );
+    // One fighter's figure, alone, so its plate can stand right above it.
+    Widget foeFigure(int i) {
+      final e = _enemies[i];
+      return FightFigures(
+        allies: const [],
+        foes: [e.enemyId],
+        height: _framedFigureH,
+        foeKeys: [_figureKey(e.key)],
+        aimedFoe:
+            aimedFigure != null && aimedFigure.foe && aimedFigure.index == i
+                ? 0
+                : null,
+        onTap: aimedFigure == null ? null : (foe, _) => _towerTapFigure(foe, i),
+        dragging: _draggingDie != null,
+        felled: _felledBosses.contains(e.key) ? const {0} : const {},
+        canDrop: (foe, _) => _towerCanDrop(foe, i),
+        onDrop: (foe, _, id) => _towerDrop(foe, i, id),
+      );
+    }
+
+    Widget heroFigure(int i) {
+      final m = _party[i];
+      return FightFigures(
+        allies: [_headIdFor(m)],
+        foes: const [],
+        height: _framedFigureH,
+        allyKeys: [_figureKey(m.id)],
+        aimedAlly:
+            aimedFigure != null && !aimedFigure.foe && aimedFigure.index == i
+                ? 0
+                : null,
+        hitAllies: hitAllies.contains(i) ? const {0} : const {},
+        onTap: aimedFigure == null ? null : (foe, _) => _towerTapFigure(foe, i),
+        dragging: _draggingDie != null,
+        canDrop: (foe, _) => _towerCanDrop(foe, i),
+        onDrop: (foe, _, id) => _towerDrop(foe, i, id),
+      );
+    }
 
     Widget frame(bool foes, List<Widget> layers) {
       final snow = inkSnowFieldOf(context);
+      final scene = Image.asset(plate,
+          fit: BoxFit.cover,
+          alignment: foes ? const Alignment(0, 0.25) : Alignment.bottomCenter,
+          filterQuality: FilterQuality.none,
+          errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep));
       return SnowFlakesHandOff(
         child: PanelFxShake(
           foe: foes,
@@ -90,19 +113,20 @@ extension _FramedFight on _FightScreenState {
                 boxShadow: const [
                   BoxShadow(color: Color(0x66000000), blurRadius: 6)
                 ]),
-            child: Container(
+            child: DecoratedBox(
               decoration:
                   BoxDecoration(border: Border.all(color: inkIron, width: 1)),
               child: ClipRect(
                 child: Stack(fit: StackFit.expand, children: [
-                  Image.asset(plate,
-                      fit: BoxFit.cover,
-                      alignment: foes
-                          ? const Alignment(0, 0.25)
-                          : Alignment.bottomCenter,
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (c, e, s) =>
-                          const ColoredBox(color: inkDeep)),
+                  // The hero's frame shows the floor only: the same scene,
+                  // drawn twice as large from its foot.
+                  if (foes)
+                    scene
+                  else
+                    Transform.scale(
+                        scale: 2,
+                        alignment: Alignment.bottomCenter,
+                        child: scene),
                   if (snow != null)
                     Positioned.fill(
                         child:
@@ -116,45 +140,57 @@ extension _FramedFight on _FightScreenState {
       );
     }
 
-    final foeFrame = frame(true, [
-      // The plates along the top, under the corner's marks.
-      Positioned(
-        left: 6,
-        right: 6,
-        top: 32,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var i = 0; i < _enemies.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: KeyedSubtree(
-                key: _enemyCardKey(_enemies[i].key),
-                child: TutorialTarget(
-                  id: i == 0 ? 'fight.foe' : 'fight.foe.more',
-                  child: VfxRecoil(
-                    controller: _vfx,
-                    anchor: _enemyCardKey(_enemies[i].key),
-                    flash: false,
-                    child: _framedFoePlate(_enemies[i], previews),
+    Widget foeColumn(int i) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KeyedSubtree(
+              key: _enemyCardKey(_enemies[i].key),
+              child: TutorialTarget(
+                id: i == 0 ? 'fight.foe' : 'fight.foe.more',
+                child: VfxRecoil(
+                  controller: _vfx,
+                  anchor: _enemyCardKey(_enemies[i].key),
+                  flash: false,
+                  child: _framedFoePlate(_enemies[i], previews),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            // FightFigures splits its width between the allies' side (empty
+            // here) and the foes': it is drawn twice as wide and moved left
+            // by half, so the foe stands centred under its plate.
+            SizedBox(
+              width: _framedFigureH,
+              height: _framedFigureH,
+              child: OverflowBox(
+                maxWidth: _framedFigureH * 2 + 8,
+                child: Transform.translate(
+                  offset: const Offset(-(_framedFigureH + 8) / 2, 0),
+                  child: SizedBox(
+                    width: _framedFigureH * 2 + 8,
+                    child: IgnorePointer(
+                        ignoring: aimedFigure == null, child: foeFigure(i)),
                   ),
                 ),
               ),
             ),
           ],
-        ]),
-      ),
-      // The foes on the floor, small, the scene round them.
+        );
+
+    final n = _enemies.length;
+    final foeFrame = frame(true, [
+      // Each foe on the floor, its plate right above it.
       Positioned(
-        left: 8,
-        right: 8,
+        left: 6,
+        right: 6,
         bottom: 10,
-        child: IgnorePointer(
-          ignoring: aimedFigure == null,
-          child: Align(
-              alignment: _enemies.length == 1
-                  ? const Alignment(0.55, 1)
-                  : Alignment.bottomCenter,
-              child: figures(true)),
-        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          if (n == 1) const Spacer(flex: 2),
+          for (var i = 0; i < n; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(flex: 3, child: foeColumn(i)),
+          ],
+        ]),
       ),
       // The fight-wide marks, small in the corner.
       Positioned(
@@ -176,49 +212,39 @@ extension _FramedFight on _FightScreenState {
       const Positioned(top: 0, right: 0, child: FeedbackSlot()),
     ]);
 
-    final hero = _party.isEmpty
-        ? null
-        : _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
     final partyFrame = frame(false, [
       Positioned(
-        left: 8,
-        bottom: 8,
-        width: 140.0 * _party.length,
-        child:
-            IgnorePointer(ignoring: aimedFigure == null, child: figures(false)),
-      ),
-      Positioned(
-        left: _party.length == 1 ? 110 : 8,
+        left: 6,
         right: 6,
-        top: 6,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        bottom: 6,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (var i = 0; i < _party.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: KeyedSubtree(
-                key: _memberCardKey(_party[i].id),
-                child: VfxRecoil(
-                  controller: _vfx,
-                  anchor: _memberCardKey(_party[i].id),
-                  child: _framedHeroPlate(_party[i], items),
+            if (i > 0) const SizedBox(width: 6),
+            SizedBox(
+              width: _party.length == 1 ? 200 : 160,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                KeyedSubtree(
+                  key: _memberCardKey(_party[i].id),
+                  child: VfxRecoil(
+                    controller: _vfx,
+                    anchor: _memberCardKey(_party[i].id),
+                    child: _framedHeroPlate(_party[i], items),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                IgnorePointer(
+                    ignoring: aimedFigure == null, child: heroFigure(i)),
+              ]),
             ),
           ],
         ]),
       ),
-      if (hero != null)
-        Positioned(
-          right: 6,
-          bottom: 6,
-          child: _towerOddsPips(),
-        ),
     ]);
 
     return Column(children: [
-      Expanded(flex: 11, child: foeFrame),
+      Expanded(flex: 60, child: foeFrame),
       const SizedBox(height: 4),
-      Expanded(flex: 7, child: partyFrame),
+      Expanded(flex: 25, child: partyFrame),
     ]);
   }
 
@@ -360,7 +386,13 @@ extension _FramedFight on _FightScreenState {
           ),
         ),
     ];
-    final intent = enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null;
+    // A move not read (the die's "?") says nothing more: no "Unknown".
+    final intent = enemy.isAlive &&
+            enemy.pendingMove != null &&
+            _effectiveTierFor(enemy) != TelegraphTier.none &&
+            !unreadDie
+        ? _buildIntentBox(enemy, compact: true)
+        : null;
     final plate = GestureDetector(
       key: Key('enemy_slot_${enemy.key}'),
       behavior: HitTestBehavior.opaque,
@@ -542,7 +574,7 @@ extension _FramedFight on _FightScreenState {
         padding:
             const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)));
     Widget side(Widget child) => SizedBox(
-        width: 92, child: Center(child: SizedBox(height: 44, child: child)));
+        width: 88, child: Center(child: SizedBox(height: 44, child: child)));
     final Widget left = _awaitingDecision
         ? side(OutlinedButton.icon(
             style: tight(OutlinedButtonTheme.of(context).style),
@@ -558,7 +590,7 @@ extension _FramedFight on _FightScreenState {
                     _rollDice(dice, skills, items);
                   },
             label: _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)')))
-        : const SizedBox(width: 92);
+        : const SizedBox(width: 88);
     final Widget right = _awaitingDecision
         ? side(ElevatedButton.icon(
             style: tight(ElevatedButtonTheme.of(context).style),
@@ -585,8 +617,9 @@ extension _FramedFight on _FightScreenState {
                     _rollDice(dice, skills, items);
                   },
             label: _oneLine(tr(ref, 'roll_dice_button'))));
-    return SizedBox(
+    return Container(
       height: _framedDiceRowH,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GestureDetector(
             key: const Key('fight_grey_row'),
@@ -606,7 +639,9 @@ extension _FramedFight on _FightScreenState {
   Widget _framedHintLine(String hint) {
     final tip = _faceTipBox();
     if (tip != null) return tip;
-    if (hint.isEmpty) return const SizedBox(height: 4);
+    // The help line only the first time (the first round seen).
+    if (_roundsStarted > 1) _framedHelpSeen = true;
+    if (hint.isEmpty || _framedHelpSeen) return const SizedBox(height: 4);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(hint,

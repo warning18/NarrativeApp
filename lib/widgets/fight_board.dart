@@ -469,7 +469,11 @@ class FightBoardSurface extends StatelessWidget {
       required this.stage,
       required this.child,
       this.event,
-      this.plate});
+      this.plate,
+      this.plain = false});
+
+  /// A plain dark strip: no frame, no plate (the framed fight's dice row).
+  final bool plain;
 
   final FightStage stage;
 
@@ -486,6 +490,14 @@ class FightBoardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     // The Tower's ink (v1.1006): a square frame, the floor in dark greys.
     final inked = TowerPanelStyle.of(context);
+    if (plain) {
+      return ColoredBox(
+          color: inkDeep,
+          child: Stack(fit: StackFit.expand, children: [
+            if (event != null) Positioned.fill(child: event!),
+            child,
+          ]));
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(inked ? 0 : 18),

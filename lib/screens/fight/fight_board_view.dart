@@ -818,6 +818,7 @@ extension _FightBoardView on _FightScreenState {
       children: [
         Expanded(
           child: FightBoardSurface(
+            plain: _framed,
             stage: _boardStage(),
             plate: _plateHere(),
             event: _buildBoardEvent(),

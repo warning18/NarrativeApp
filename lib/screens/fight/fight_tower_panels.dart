@@ -817,6 +817,11 @@ extension _TowerPanels on _FightScreenState {
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  // The framed fight keeps the odds here, off its frame.
+                  if (_framed) ...[
+                    const SizedBox(height: 12),
+                    _towerOddsPips(),
+                  ],
                   // Every mark the panel shows, said once (v2.10.311).
                   FightMarkLegend(
                     title: tr(ref, 'mark_legend_title'),
