@@ -6,13 +6,12 @@ import 'package:narrative_data_app/combat/battlefield_condition.dart';
 import 'package:narrative_data_app/combat/carver_core.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
+import 'support/fight_bars.dart';
 
-InkHpBar _bar(WidgetTester tester) => tester
-    .widgetList<InkHpBar>(find.byType(InkHpBar))
-    .singleWhere((b) => b.max != 400);
+FightBar _bar(WidgetTester tester) =>
+    fightBars(tester).singleWhere((b) => b.max != 400);
 
 void main() {
   testWidgets('the bar counts the Ram, and that is what lands', (tester) async {

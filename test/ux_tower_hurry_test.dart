@@ -18,14 +18,6 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/tower_foes_turn.dart';
 
-/// Every "n / max" health line on screen, in order.
-List<String> _bars() => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t
-            when RegExp(r'^\d+ / \d+$').hasMatch(t))
-          t,
-    ];
-
 /// Plays one hand and returns (Confirm -> Roll lit in ms, the health lines,
 /// whether Roll took a press made right as it lit).
 Future<(int, List<String>, bool)> _turn(WidgetTester tester,
@@ -36,7 +28,7 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
   await tester.tap(fight.rollButton.first);
   await tester.pump();
   await fight.stepUntil((l) => l.decision, 'Reroll and Confirm');
-  await tester.tap(fight.confirmButton.first);
+  await fight.confirm();
   await tester.pump();
   var ms = 0, lastTap = -1000;
   for (; ms < 30000; ms += 50) {
@@ -45,18 +37,15 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
     // Every 0.4 s: the last tap is always inside the 0.45 s guard when Roll
     // lights, so the press after it tests the carry-over.
     if (tapKey != null && ms - lastTap >= 400) {
-      // The board's layer, whichever is up; or the greyed row.
-      final keys = tapKey == 'board'
-          ? ['tower_tap_skip', 'foe_turn_skip', 'foe_dice_tray']
-          : [tapKey, 'foe_dice_tray'];
-      for (final k in keys) {
-        final f = find.byKey(Key(k));
-        if (f.evaluate().isNotEmpty && fight.reachable(f.first) ||
-            (f.evaluate().isNotEmpty && k == 'fight_grey_row')) {
-          await tester.tap(f.first, warnIfMissed: false);
-          lastTap = ms;
-          break;
-        }
+      // The board's layer, whichever is up; or the greyed row (the throw has
+      // its own layer over it).
+      if (tapKey == 'fight_grey_row') {
+        final row = fight.page.greyedRoll,
+            tray = find.byKey(const Key('foe_dice_tray'));
+        final on = row.evaluate().isNotEmpty ? row : tray;
+        if (await fight.page.press(on)) lastTap = ms;
+      } else if (await fight.page.hurry()) {
+        lastTap = ms;
       }
     }
     await tester.pump(const Duration(milliseconds: 50));
@@ -69,7 +58,7 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
     carried = fight.look().inAir;
   }
   await tester.pump(const Duration(milliseconds: 600));
-  final bars = _bars();
+  final bars = fight.page.healthLines();
   await closeFoesApp(tester);
   return (ms, bars, carried);
 }

@@ -160,12 +160,17 @@ Future<TowerFightResult?> towerFightFor(
       return TowerNight(
         floor: run.floor,
         frames: false,
+        // The simple pages draw their own weather, stopped at the die strip.
         sky: true,
+        snow: !simpleFightPage,
+        skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
         drift: false,
         child: FightPlateOverride(
             asset: run.isDescent
-                ? descentPlate(run.floor)
-                : towerFloorPlate(run.floor) ??
+                ? simpleFightPlate(floor: run.floor, descent: true) ??
+                    descentPlate(run.floor)
+                : simpleFightPlate(floor: run.floor, descent: false) ??
+                    towerFloorPlate(run.floor) ??
                     towerBackdropAsset(towerPlateBandOf(run.floor)),
             boardStage: FightStage.hall,
             floor: run.floor,
