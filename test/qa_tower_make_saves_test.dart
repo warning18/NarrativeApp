@@ -6,6 +6,12 @@
 // QA_SAVES=<folder> [QA_SAVES_CALLINGS=warrior,mage] [QA_SAVES_SEEDS=60]
 //   flutter test test/qa_tower_make_saves_test.dart
 //
+// QA_SAVES_PLAN=<file>: only the saves it lists, one a line, "<calling>
+// <what> <seed>" (as an index.txt names them: "mage tower_boss15 1"). The
+// climb of that seed first; when the bot no longer gets there (the rules have
+// changed), the next seeds, up to 200 more, and the index says so. The five
+// players' second round: docs/qa/players-round-two.txt.
+//
 // It writes <folder>/<name>/prefs.json, which qa_tower_hand_test.dart opens
 // as it is (QA_HAND=<folder>/<name>), and <folder>/index.txt.
 import 'dart:convert';
@@ -37,11 +43,36 @@ void main() {
         (env['QA_SAVES_CALLINGS'] ?? 'warrior,mage,rogue,cleric,ranger')
             .split(',');
     final seeds = int.parse(env['QA_SAVES_SEEDS'] ?? '60');
+    final planFile = env['QA_SAVES_PLAN'];
+    final plan = planFile == null
+        ? null
+        : [
+            for (final line in File(planFile).readAsLinesSync())
+              if (line.trim().isNotEmpty && !line.startsWith('#'))
+                line.trim().split(RegExp(r'\s+')),
+          ];
     final index = File('$out/index.txt')..createSync(recursive: true);
     index.writeAsStringSync('');
-    for (final calling in callings) {
+    // What is played: every calling in both modes over the seeds, or one job
+    // a line of the plan.
+    final jobs = [
+      if (plan == null)
+        for (final calling in callings)
+          (calling: calling, what: null as String?, first: 1, last: seeds)
+      else
+        for (final [calling, what, seed, ...] in plan)
+          (
+            calling: calling,
+            what: what as String?,
+            first: int.parse(seed),
+            last: int.parse(seed) + 200
+          ),
+    ];
+    for (final job in jobs) {
+      final calling = job.calling;
       final kept = <String>{};
       void keep(String what, TowerRun run, String why) {
+        if (job.what != null && what != job.what) return;
         final name = '${calling}_$what';
         if (!kept.add(name)) return;
         final prefs = File('$out/$name/prefs.json')
@@ -55,12 +86,14 @@ void main() {
         }));
         index.writeAsStringSync(
             '$name seed ${run.seed} ${run.isDescent ? 'depth' : 'floor'} '
-            '${run.floor}: $why\n',
+            '${run.floor}: $why'
+            '${job.what != null && run.seed != job.first ? ' (seed ${job.first} asked: not reached)' : ''}\n',
             mode: FileMode.append);
       }
 
       for (final descent in [false, true]) {
         final mode = descent ? 'descent' : 'tower';
+        if (job.what != null && !job.what!.startsWith(mode)) continue;
         // [run] when a fight is its next step (a descent takes the bot's way).
         void fightAhead(TowerRun run) {
           if (descentNeedsRoute(run)) {
@@ -81,7 +114,8 @@ void main() {
           }
         }
 
-        for (var seed = 1; seed <= seeds; seed++) {
+        for (var seed = job.first; seed <= job.last; seed++) {
+          if (job.what != null && kept.isNotEmpty) break;
           playTowerRun(
             seed: seed,
             data: data,
@@ -110,6 +144,9 @@ void main() {
             onFight: (run, _) => fightAhead(run),
           );
         }
+      }
+      if (job.what != null && kept.isEmpty) {
+        fail('${job.calling} ${job.what}: not reached by 200 seeds');
       }
     }
   }, skip: out == null ? 'a tool: QA_SAVES=<folder>' : null);
