@@ -1,0 +1,93 @@
+{
+ "Tower band 1": {
+  "plate": "assets/visuals/tower_plates/plate_c6.png",
+  "far_line_y": 178,
+  "left_x": 50,
+  "right_x": 130,
+  "note": "corridor to a lit door, floor from 58% (alt: h1, c1)"
+ },
+ "Tower band 2": {
+  "plate": "assets/visuals/tower_ink/tower_band2.png",
+  "far_line_y": 188,
+  "left_x": 42,
+  "right_x": 138,
+  "note": "kept"
+ },
+ "Tower band 3": {
+  "plate": "assets/visuals/tower_ink/tower_band3.png",
+  "far_line_y": 160,
+  "left_x": 52,
+  "right_x": 128,
+  "note": "kept"
+ },
+ "Ward 5": {
+  "plate": "assets/visuals/tower_ink/tower_ward5.png",
+  "far_line_y": 190,
+  "left_x": 25,
+  "right_x": 155,
+  "note": "kept"
+ },
+ "Ward 15": {
+  "plate": "assets/visuals/tower_plates/plate_x3.png",
+  "far_line_y": 200,
+  "left_x": 45,
+  "right_x": 135,
+  "note": "a hall with a lit floor receding to a dais (alt: c1)"
+ },
+ "Ward 25": {
+  "plate": "assets/visuals/tower_plates/plate_r14.png",
+  "far_line_y": 190,
+  "left_x": 60,
+  "right_x": 120,
+  "note": "a great hall with a stair at the far end (alt: h1)"
+ },
+ "Boss 10": {
+  "plate": "assets/visuals/tower_ink/tower_boss10.png",
+  "far_line_y": 205,
+  "left_x": 48,
+  "right_x": 132,
+  "note": "kept"
+ },
+ "Boss 20": {
+  "plate": "assets/visuals/tower_plates/plate_x1.png",
+  "far_line_y": 190,
+  "left_x": 55,
+  "right_x": 125,
+  "note": "castle gate with a stair (alt: boss20 as is, partial)"
+ },
+ "Boss 30": {
+  "plate": "assets/visuals/tower_plates/plate_x2.png",
+  "far_line_y": 205,
+  "left_x": 45,
+  "right_x": 135,
+  "note": "round courtyard before a lit tower (alt: x4, partial)"
+ },
+ "Descent hall": {
+  "plate": "assets/visuals/descent/descent_hall.png",
+  "far_line_y": 190,
+  "left_x": 55,
+  "right_x": 125,
+  "note": "kept"
+ },
+ "Descent nave": {
+  "plate": "assets/visuals/descent/descent_nave.png",
+  "far_line_y": 205,
+  "left_x": 50,
+  "right_x": 130,
+  "note": "kept (partial)"
+ },
+ "Descent cistern (new: ruins, green)": {
+  "plate": "art/handoff/fight-view-plates/descent_green/descent_ruins_green.png",
+  "far_line_y": 150,
+  "left_x": 55,
+  "right_x": 125,
+  "note": "the world \"ruins\" arches in the Descent ramp"
+ },
+ "Descent deep (new: woods, green)": {
+  "plate": "art/handoff/fight-view-plates/descent_green/descent_woods_green.png",
+  "far_line_y": 165,
+  "left_x": 70,
+  "right_x": 110,
+  "note": "the world \"woods\" path in the Descent ramp"
+ }
+}
