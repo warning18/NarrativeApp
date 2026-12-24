@@ -1148,7 +1148,7 @@ extension _FightRounds on _FightScreenState {
     });
 
     // Give the round's effects time to land before the enemy answers.
-    await Future.delayed(Duration(
+    await _settleBeat(Duration(
         milliseconds: _quick
             ? 60
             : _effectsOn

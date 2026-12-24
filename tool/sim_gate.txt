@@ -16,13 +16,15 @@
 # trigger covers it (a folder inside a broad trigger that the group's tests
 # do not read: qa_sim_gate_test.dart checks that they do not).
 
-# The four statistical simulator tests: whole simulated runs (about 160 s
-# together).
+# The six statistical simulator tests: whole simulated runs, four of the story
+# (about 160 s together) and two of the Tower (about 50 s).
 group simulator
 gated boss_balance_test.dart
 gated clash_balance_test.dart
 gated sim_coverage_test.dart
 gated adapt_gap_test.dart
+gated qa_tower_sim_test.dart
+gated tower_careful_pin_test.dart
 
 trigger lib/combat/
 trigger lib/data/
@@ -38,6 +40,8 @@ trigger test/support/
 trigger test/boss_balance_test.dart
 trigger test/clash_balance_test.dart
 trigger test/adapt_gap_test.dart
+trigger test/qa_tower_sim_test.dart
+trigger test/tower_careful_pin_test.dart
 trigger tool/shard_tests.py
 trigger tool/sim_gate.txt
 trigger .github/

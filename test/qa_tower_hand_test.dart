@@ -6,7 +6,9 @@
 //
 // One command a line: tap <key> | text <words> | at <x> <y> | long <key> |
 // dbl <key> | longat <x> <y> | drag <x1> <y1> <x2> <y2> | wait <tenths> | turn |
-// shot <name> | back | restart | quit
+// shot <name> | back | restart | seed <n> | quit
+// seed <n>: a climb just begun (floor 1, nothing taken) becomes the climb of
+// that seed, to play one again; the app starts again, then Continue.
 // QA_HAND_LANG (en), QA_HAND_WIDTH (412), QA_HAND_HEIGHT (860).
 import 'dart:convert';
 import 'dart:io';
@@ -24,6 +26,8 @@ import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart'
+    show towerRunPrefsKey;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart'
     show towerArrivalWeatherStays;
@@ -232,6 +236,24 @@ void main() {
           await picture(arg);
         case 'back':
           await tester.binding.handlePopRoute();
+        case 'seed':
+          await save();
+          final saved =
+              jsonDecode(prefsFile.readAsStringSync()) as Map<String, dynamic>;
+          final raw = saved[towerRunPrefsKey];
+          final run = raw is String
+              ? jsonDecode(raw) as Map<String, dynamic>
+              : const <String, dynamic>{};
+          if (run['floor'] != 1 || (run['taken'] as Map? ?? {}).isNotEmpty) {
+            return 'no climb just begun to give a seed to';
+          }
+          // Nothing else of a climb's start is drawn from its seed.
+          saved[towerRunPrefsKey] =
+              jsonEncode({...run, 'seed': int.parse(arg)});
+          prefsFile.writeAsStringSync(jsonEncode(saved));
+          SharedPreferences.setMockInitialValues(read());
+          await boot();
+          await settle(10);
         case 'restart':
           await save();
           SharedPreferences.setMockInitialValues(read());

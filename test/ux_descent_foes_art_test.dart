@@ -29,6 +29,9 @@ void main() {
       'descent_stone_sentinel',
       'descent_bone_keeper',
       'descent_waking_finger',
+      // The last boss, the Gardener, stands in his fight like the others (QA
+      // group 2): a boss with no figure would hide the hero.
+      'descent_gardener',
     ]) {
       expect(File(bossSouthAsset(id)!).existsSync(), isTrue, reason: id);
       for (final clip in ['idle', 'attack']) {

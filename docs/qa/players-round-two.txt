@@ -1,0 +1,31 @@
+# The saves of the five test players' second round, those of the first
+# (docs/reviews/players-december-2026/seeds.md on the manager's branch), for
+# test/qa_tower_make_saves_test.dart: calling, save, seed. To be made on the
+# released version, so that the climbs play its rules:
+#   QA_SAVES=<folder> QA_SAVES_PLAN=docs/qa/players-round-two.txt \
+#     flutter test test/qa_tower_make_saves_test.dart
+#
+# The new climbs need no save. Begin the climb in the app as a player does,
+# then give it its seed of round one (qa_tower_hand_test.dart's `seed <n>`):
+#   p1 Carver (dwarf) 1054392983, then Inker (elf) 405222306
+#   p2 Drawer (elf) 2061199757
+#   p3 Tracker (dwarf) 1309793269 (the third climb; the first two were lost)
+#   p4 Inker 1539431835
+#   p5 Kindler (human), Green Descent 331518948
+#
+# p2, the mage on a small phone
+mage tower_boss15 1
+mage tower_boss20 1
+mage tower_3foes 1
+mage tower_oath 1
+mage tower_merge 3
+# p4, the regular (the Drawer from floor 16 is p2's merge)
+cleric tower_1foes 1
+warrior tower_boss25 1
+warrior tower_boss30 1
+# p5, the Descent
+warrior descent_1foes 1
+ranger descent_3foes 16
+mage descent_3foes 3
+warrior descent_boss24 23
+rogue descent_boss24 14
