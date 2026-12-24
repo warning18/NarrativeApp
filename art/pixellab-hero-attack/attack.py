@@ -91,3 +91,57 @@ if __name__=='__main__':
     for i in (0,1,2,3,4,5,0):
         t=Image.new('RGBA',(48,48),(40,50,50,255));t.alpha_composite(fr[i]);g.append(t.resize((192,192),Image.NEAREST).convert('P'))
     g[0].save(f'docs/art/boards/hero-attack-{people}-{calling}.gif',save_all=True,append_images=g[1:],duration=[160,120,90,160,120,140,300],loop=0)
+
+def sp(im,xy,c):
+    if 0<=xy[0]<im.width and 0<=xy[1]<im.height:im.putpixel(xy,c)
+def ranger(people):
+    """Bow held out in front, string drawn, release, the arrow flies (frames 3-4 carry it; arrow.png is the same arrow for the stage)."""
+    src=figure(people,'ranger');ys,xs=np.where(src[...,3]>0);feet=int(ys.max())
+    row=src[feet-20];fx=int(np.where(row[:,3]>0)[0].max());hx_,hy_=fx+1,feet-20
+    spec=[(0,0,0),(0,0,1),(-1,0,2),(-2,0,5),(1,0,0),(0,0,0)]   # lean, ., pull; frame 3 = full draw, 4 = release
+    frames=[]
+    for i,(lean,_,pull) in enumerate([(0,0,0),(-1,0,1),(-2,0,3),(-3,0,5),(1,0,0),(0,0,0)]):
+        f=deform(src,lean,0,0,feet);im=Image.fromarray(f)
+        bx=hx_+4+(0 if i<5 else -1);cy=hy_ if i>0 else hy_+2
+        h=10 if i>0 else 8                          # the bow, raised for the draw
+        for k in range(-h,h+1):
+            x=bx+int(round(3*math.cos(k/h*math.pi/2)))-3+ (0)
+            xx=bx+3-int(round(4*(1-abs(k)/h)**0.8))*0 + int(round(3*(1-(k/h)**2)))
+            for dx,c in ((0,BR2),(1,BR1)):
+                px_=bx+int(round(3*(1-(k/h)**2)))+dx
+                if 0<=px_<48 and 0<=cy+k<48:sp(im,(px_,cy+k),c)
+            ox=bx+int(round(3*(1-(k/h)**2)))-1
+            if 0<=ox<48 and 0<=cy+k<48:sp(im,(ox,cy+k),INK)
+        tipx=bx;strx=bx-pull       # the string from tip to tip, pulled back in the middle
+        for k in range(-h,h+1):
+            sx=int(round(tipx-pull*(1-abs(k)/h)))
+            if 0<=sx<48 and 0<=cy+k<48:sp(im,(sx,cy+k),S2)
+        if i in (1,2,3):                              # the nocked arrow
+            for x in range(strx,strx+13):
+                if 0<=x<48:im.putpixel((x,cy),BR1 if x<strx+9 else S1)
+            sp(im,(min(47,strx+13),cy),S1);sp(im,(strx,cy-1),CREAM);sp(im,(strx,cy+1),CREAM)
+        if i==4:                                       # released: the arrow in flight, leaving the frame
+            for x in range(bx+14,min(48,bx+27)):im.putpixel((x,cy),BR1 if x<bx+22 else S1)
+            for x in range(bx+8,bx+13):sp(im,(x,cy),S3)      # speed trail
+        frames.append(im)
+    return frames
+def arrow_sprite():
+    im=Image.new('RGBA',(16,5),(0,0,0,0))
+    for x in range(3,12):im.putpixel((x,2),BR1)
+    for x in range(12,15):im.putpixel((x,2),S1)
+    im.putpixel((15,2),S1);im.putpixel((11,1),S1);im.putpixel((11,3),S1)
+    for (x,y) in ((2,1),(2,3),(3,1),(3,3)):im.putpixel((x,y),CREAM)
+    return im
+if __name__=='__main__' and len(sys.argv)>2 and sys.argv[2]=='ranger':
+    fr=ranger(sys.argv[1])
+    S=Image.new('RGBA',(48*len(fr),48),(0,0,0,0))
+    for i,f in enumerate(fr):S.alpha_composite(f,(48*i,0))
+    S.save(f'art/proposals/hero-attack/{sys.argv[1]}_ranger_attack_east_6f.png');arrow_sprite().save('art/proposals/hero-attack/arrow.png')
+    big=Image.new('RGBA',(48*4*len(fr),192),(40,50,50,255))
+    for i,f in enumerate(fr):
+        t=Image.new('RGBA',(48,48),(40,50,50,255));t.alpha_composite(f);big.paste(t.resize((192,192),Image.NEAREST),(i*192,0))
+    big.convert('RGB').save('/tmp/atk_ranger.png')
+    g=[]
+    for i in (0,1,2,3,4,5,0):
+        t=Image.new('RGBA',(48,48),(40,50,50,255));t.alpha_composite(fr[i]);g.append(t.resize((192,192),Image.NEAREST).convert('P'))
+    g[0].save(f'docs/art/boards/hero-attack-{sys.argv[1]}-ranger.gif',save_all=True,append_images=g[1:],duration=[160,140,140,200,140,300,300],loop=0)
