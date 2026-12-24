@@ -73,32 +73,7 @@ extension _FightSimple on _FightScreenState {
 
     final stage = Stack(clipBehavior: Clip.hardEdge, children: [
       Positioned.fill(child: _buildBackdrop(veil: .1)),
-      // The duel: the party on the left, the foes on the right.
-      Positioned(
-          left: 6,
-          right: 6,
-          top: ground - figureH,
-          height: figureH,
-          child: FightFigures(
-            allies: [for (final m in _party) _headIdFor(m)],
-            foes: [for (final e in foes) e.enemyId],
-            height: figureH,
-            allyFlex: 2,
-            foeFlex: foes.length >= 2 ? 3 : 2,
-            allyKeys: [for (final m in _party) _figureKey(m.id)],
-            foeKeys: [for (final e in foes) _figureKey(e.key)],
-            aimedAlly: aimed != null && !aimed.foe ? aimed.index : null,
-            aimedFoe: aimed != null && aimed.foe ? aimed.index : null,
-            hitAllies: hitAllies,
-            onTap: aimed == null ? null : _towerTapFigure,
-            dragging: _draggingDie != null,
-            felled: {
-              for (var i = 0; i < foes.length; i++)
-                if (_felledBosses.contains(foes[i].key)) i,
-            },
-            canDrop: _towerCanDrop,
-            onDrop: _towerDrop,
-          )),
+      ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // One thin line over each figure, following it wherever it stands.
       for (final (i, m) in _party.indexed)
         _SimpleFollow(
@@ -147,6 +122,19 @@ extension _FightSimple on _FightScreenState {
                             _simpleNextBlow(e, ts),
                           ]))),
                   gap: 0)),
+      // The foe the picked die is aimed at: a gold frame.
+      if (aimed != null && aimed.foe && aimed.index < foes.length)
+        _SimpleFollow(
+            key: ValueKey('simple_aimed_${foes[aimed.index].key}'),
+            figure: _figureKey(foes[aimed.index].key),
+            builder: (rect) => Positioned.fromRect(
+                rect: rect.inflate(4),
+                child: const IgnorePointer(
+                    child: DecoratedBox(
+                        key: Key('simple_aimed_mark'),
+                        decoration: BoxDecoration(
+                            border: Border.fromBorderSide(
+                                BorderSide(color: fxWindUp, width: 2))))))),
       // Whose blow it is: gold corners round the foe that acts.
       if (foeActing != null)
         for (final e in foes.where((e) => e.key == foeActing))
@@ -280,6 +268,125 @@ extension _FightSimple on _FightScreenState {
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
         ]));
+  }
+
+  /// Version C: the hero seen from behind, big, in the foreground at the
+  /// bottom left; the foes facing us, smaller, up the scene in the distance;
+  /// the allies small beside the hero.
+  List<Widget> _sceneFigures(
+      Size box,
+      EdgeInsets pad,
+      double ground,
+      ({bool foe, int index})? aimed,
+      Map<String, dynamic> items,
+      TextStyle Function(double, {Color c}) ts) {
+    final foes = _enemies;
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final heroH = min(box.height * .25, 200.0);
+    final k = heroH / 44;
+    final crowd = foes.length >= 3;
+    final kf = k *
+        (crowd
+            ? .38
+            : foes.length == 2
+                ? .46
+                : .55);
+    final feet = ground + 22;
+    final ids = heroIdsOf(context);
+    final name = heroWalkName(ids.race, ids.calling);
+    final heroAsset =
+        heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
+    final xs = switch (foes.length) {
+      1 => [.66],
+      2 => [.46, .78],
+      _ => [.28, .54, .8],
+    };
+    final far = ground - box.height * (crowd ? .3 : .27);
+    Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
+        Positioned(
+            left: cx - w / 2,
+            width: w,
+            top: feetY - box.height,
+            height: box.height,
+            child: Align(alignment: Alignment.bottomCenter, child: child));
+    return [
+      for (final (i, e) in foes.indexed)
+        at(
+            xs[min(i, xs.length - 1)] * box.width,
+            far + (i.isOdd ? 16 : 0),
+            AnimatedOpacity(
+                duration: const Duration(milliseconds: 400),
+                opacity: e.isAlive ? 1 : 0,
+                child: GestureDetector(
+                    key: Key('simple_foe_${e.key}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap:
+                        aimed == null ? null : () => _towerTapFigure(true, i),
+                    child: FigureAnchorMark(
+                        figure: _figureKey(e.key),
+                        ally: false,
+                        child: KeyedSubtree(
+                            key: _enemyCardKey(e.key),
+                            child: _SceneFigure(
+                                asset: bossSouthAsset(e.enemyId) ??
+                                    enemyFightSprite(e.enemyId)?.idleAsset ??
+                                    heroAsset,
+                                k: kf)))))),
+      // Allies stand small beside the hero.
+      for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
+        at(
+            box.width * .26 + heroH * .6 + 44.0 * i,
+            feet,
+            Opacity(
+                opacity: ally.isKnockedOut ? .35 : 1,
+                child: FigureAnchorMark(
+                    figure: _figureKey(ally.id),
+                    ally: true,
+                    child: KeyedSubtree(
+                        key: _memberCardKey(ally.id),
+                        child: SizedBox(
+                            width: 56,
+                            height: heroH * .55,
+                            child: FightFigures(
+                                allies: [_headIdFor(ally)],
+                                foes: const [],
+                                height: heroH * .55))))),
+            w: 80),
+      at(
+          box.width * .26,
+          feet,
+          GestureDetector(
+              key: const Key('simple_hero'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                final scaling = equipmentScalingBonusFor(
+                  hero.equippedItemIds,
+                  items,
+                  strength: hero.strength,
+                  dexterity: hero.dexterity,
+                  constitution: hero.constitution,
+                  intelligence: hero.intelligence,
+                );
+                _showTowerHeroSheet(
+                    hero,
+                    hero.armor +
+                        equipmentBonusFor(
+                            hero.equippedItemIds, items, 'armor') +
+                        scaling.armorBonus,
+                    hero.baseDamage +
+                        equipmentBonusFor(
+                            hero.equippedItemIds, items, 'attackDamage') +
+                        scaling.damageBonus,
+                    _partyEffectIcons(hero));
+              },
+              child: FigureAnchorMark(
+                  figure: _figureKey(hero.id),
+                  ally: true,
+                  child: KeyedSubtree(
+                      key: _memberCardKey(hero.id),
+                      child: _SceneFigure(asset: heroAsset, k: k)))),
+          w: heroH * 1.2),
+    ];
   }
 
   /// The key of the foe the picked die is aimed at, or null.
@@ -485,4 +592,44 @@ class _SimpleFollowState extends State<_SimpleFollow> {
         ? const SizedBox.shrink()
         : Stack(clipBehavior: Clip.none, children: [widget.builder(r)]);
   }
+}
+
+/// One figure of the scene, drawn from its own ink box at [k] screen pixels
+/// per image pixel, standing on the bottom edge of its box, centred (the same
+/// scale for every figure of the scene, so a far figure is a smaller [k]).
+class _SceneFigure extends StatelessWidget {
+  const _SceneFigure({required this.asset, required this.k});
+
+  final String asset;
+  final double k;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<BossFrame>(
+      future: bossFrameOf(asset),
+      builder: (context, snap) {
+        final f = snap.data;
+        if (f == null) return const SizedBox.shrink();
+        return SizedBox(
+            width: f.box.width * k,
+            height: f.box.height * k,
+            child: CustomPaint(painter: _SceneFigurePainter(f)));
+      });
+}
+
+class _SceneFigurePainter extends CustomPainter {
+  _SceneFigurePainter(this.frame);
+
+  final BossFrame frame;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
+      frame.image,
+      frame.box,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false);
+
+  @override
+  bool shouldRepaint(_SceneFigurePainter old) => old.frame != frame;
 }
