@@ -141,3 +141,26 @@ fight page ships, in small steps; UX-3 takes the four screens of
 `mockup-descent-go-down.png`: "Go down" as the slanted plate, slate grey
 until a way is chosen (rule 12), red once one is. A picture over a still; no
 code until the manager calls for it.
+
+## Weather you can foresee (a mock-up for the user)
+
+`mockup-weather.png`, asked by the manager for Core-2's weather review
+(`docs/simulation/weather-and-events.md` on `claude/core-weather-review`):
+rule A, one weather per stretch of five floors, changing after each
+guardian. Drawn over real stills at 360x800 and 360x640 in English, with one
+frame in French. Nothing is built; the effects and their numbers are Core's
+examples, not measured.
+
+1. The route: a small sign per stretch, the current one with a gold line,
+   the next with a white one, no others.
+2. The floor sheet's weather line: "Rain until floor 5, then clear", with
+   one good and one bad effect.
+3. The bonfire after a guardian: the new weather and the next, on the line
+   and in Vica's voice.
+4. A fight's special condition on the sheet before the fight, as a red tag:
+   "Ambush: foes strike first" (the game's own `tower_ambush_tag`). In
+   French the mock-up says « les ennemis », the word kept for the new fight
+   page; the string on main still says « les adversaires ».
+
+The bonfire frame is a floor-1 still retitled "Floor 6": its route marker
+still stands on floor 1.
