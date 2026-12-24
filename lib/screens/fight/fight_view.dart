@@ -1151,7 +1151,10 @@ extension _FightView on _FightScreenState {
       squashAt: squashAt,
       glowScale: _foeTime(1000).inMilliseconds / 1000,
       rolling: spinning,
-      fx: face == null ? null : dieFxOf(_faceKindOf(face)),
+      // The simple pages add no burst round the die (fewer added lines).
+      fx: face == null || _colossus != null || _simple
+          ? null
+          : dieFxOf(_faceKindOf(face)),
       big: face != null && (face.type == 'Skill' || face.value >= 8),
       dim: face == null && !spinning,
       still: MediaQuery.of(context).disableAnimations,
@@ -1380,7 +1383,20 @@ extension _FightView on _FightScreenState {
         _dieLocks.selected = actor.id;
         _draggingDie = actor.id;
       }),
-      onDragEnd: (_) => _update(() => _draggingDie = null),
+      onDragEnd: (d) {
+        _update(() => _draggingDie = null);
+        // The simple pages confirm the throw with a swipe up: one that starts
+        // on the die (this drag) and is dropped on no figure counts too.
+        if ((_colossus != null || _simple) &&
+            !d.wasAccepted &&
+            d.velocity.pixelsPerSecond.dy < -250 &&
+            _awaitingDecision &&
+            !_rolling &&
+            !_foesBusy &&
+            _allTargetsPicked) {
+          _confirmRoll(skills, items);
+        }
+      },
       feedback: IgnorePointer(
         child: Transform.translate(
           // Up and to the left of the finger, so the figure it is over stays

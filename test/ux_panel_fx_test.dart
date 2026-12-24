@@ -30,6 +30,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
@@ -86,6 +87,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
 }
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();

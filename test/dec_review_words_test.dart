@@ -24,8 +24,10 @@ import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows;
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   group('the app closed on the victory screen', () {
     final data = towerDataFromAssets();
     final won = towerStart(

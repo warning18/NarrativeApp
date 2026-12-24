@@ -31,11 +31,14 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
 
+import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The test font is far wider: a health of three figures leaves its line.
+  setUpAll(loadAppFonts);
   test('a story fight still reads its place and plays its rule', () {
     const story = EncounterModifiers.none;
     expect(readsStoryPlace(story), isTrue);
@@ -181,7 +184,8 @@ void main() {
       await tester.tap(enter, warnIfMissed: false);
       await settleRounds(tester, rounds: 4, realMs: 20);
       final shown =
-          find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty;
+          find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty ||
+              find.byKey(const Key('fight_anomaly_chip')).evaluate().isNotEmpty;
       navigator.pop();
       await settleRounds(tester, rounds: 3, realMs: 20);
       return shown;

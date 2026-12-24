@@ -570,6 +570,12 @@ void main() {
   final policies = sweepEnv('TOWER_SWEEP_POLICIES',
           'greedy,random,first,last,refuse,die,spell,gamble')
       .split(',');
+  // TOWER_SWEEP_OLDWARDEN=0.8: the old wardens' Elite fights scaled (rules
+  // 26's floors 11-14 and 21-24).
+  final oldWarden = double.tryParse(sweepEnv('TOWER_SWEEP_OLDWARDEN', ''));
+  if (oldWarden != null) towerOldWardenEliteScaleOverride = oldWarden;
+  final oldLate = double.tryParse(sweepEnv('TOWER_SWEEP_OLDWARDEN_LATE', ''));
+  if (oldLate != null) towerOldWardenLateScaleOverride = oldLate;
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
   final veteran = sweepEnv('TOWER_SWEEP_VETERAN', '') == '1';

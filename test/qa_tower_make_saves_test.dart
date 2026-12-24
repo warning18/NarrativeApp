@@ -111,6 +111,8 @@ void main() {
             keep('${mode}_boss${run.floor}', run, who);
           } else if (run.floor > 6) {
             keep('${mode}_${foes.length}foes', run, who);
+            // The late floors' ordinary fights, seldom reached by hand.
+            if (run.floor >= 16) keep('${mode}_late', run, who);
           }
         }
 
