@@ -138,33 +138,40 @@ def compose(kind,state='closed',tall=0,emb=None,baseimg=None,wide=False):
             k=zig[yy%len(zig)]
             if L.getpixel((18+k,yy))[3]>0:im.putpixel((sx-18+18+k,sy-18+yy),INK)
         im.alpha_composite(A,(sx-18-1,sy-18));im.alpha_composite(B,(sx-18+1,sy-18+1));return im
-    # open
-    EXTRA=62;H=b.height
+    # open: flat front panel, a wide flap folded up behind the cards, cards rise from inside (their feet hidden by the front)
+    EXTRA=58;H=b.height
     im=Image.new('RGBA',(W2,H+EXTRA),(0,0,0,0));ft=top+EXTRA
     body=b.copy();bp=body.load()
-    # notch: carve the flap triangle out of the front
-    for y in range(top+1,sy+8):
-        t=(y-top)/(sy+8-top);hh=int((W2-4)/2*(1-t))
-        for x in range(sx-hh,sx+hh+1):bp[x,y]=BLK if (y<top+3 or x<sx-hh+2 or x>sx+hh-2) else P5
-    line(body,2,top+1,sx,sy+8,P4);line(body,W2-3,top+1,sx,sy+8,P4)
-    ribbon(body,sx,sy+14,kind,wide)   # the ribbon now round the lower body
+    # the front panel: paint the flap triangle and the card edges over with plain parchment so the top edge is flat
+    for y in range(top-9,sy+9):
+        t=(y-top)/(sy+8-top);hh=int((W2-4)/2*(1-t)) if y>=top else 0
+        for x in range(1,W2-1):
+            if y<top:
+                bp[x,y]=(0,0,0,0)
+            elif abs(x-sx)<=hh:bp[x,y]=P0 if (x+y)%7 else P1
+    for x in range(2,W2-2):bp[x,top]=P5
+    line(body,3,top+2,sx-4,sy+4,P1);line(body,W2-4,top+2,sx+4,sy+4,P1)
+    ribbon(body,sx,sy+14,kind,wide)
     px=im.load();apex=2
-    for y in range(apex,ft):  # flap folded up behind the cards
-        t=(y-apex)/(ft-apex);hh=int((W2-4)/2*t*0.95)
+    # the flap folded up: a wide triangle, as wide as the packet's top, point upward
+    for y in range(apex,ft):
+        t=(y-apex)/(ft-apex);hh=int((W2-4)/2*(0.12+0.88*t))
         for x in range(sx-hh,sx+hh+1):
-            c=P1 if abs(x-sx)<hh-3 else (P3 if abs(x-sx)<hh-1 else P4)
-            if y==apex:c=P4
+            e=hh-abs(x-sx)
+            c=P2 if e>3 else (P3 if e>1 else P4)
+            if y==apex+0:c=P4
+            if (x+y)%9==0 and e>3:c=P1
             px[x,y]=c
     L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=14);A,B=split2(L)
-    im.alpha_composite(A,(sx-18-3,apex+1));im.alpha_composite(B,(sx-18+3,apex+4))
-    im.alpha_composite(body.crop((0,top,W2,H)),(0,ft))
-    px=im.load()
-    for dx,rise in ((-14,16),(14,12),(0,30)):
+    im.alpha_composite(A,(sx-18-1,apex+2));im.alpha_composite(B,(sx-18+1,apex+3))
+    # cards behind the front panel, rising out of the mouth
+    for dx,rise in ((-13,20),(13,15),(0,30)):
         cb=card_back2(22,34)
         for y in range(cb.height):
             for x in range(cb.width):
                 X=sx-11+dx+x;Y=ft-rise+y
-                if 0<=X<W2 and 0<=Y<im.height and (px[X,Y][3]==0 or px[X,Y] in (BLK,P5) or (Y<ft and px[X,Y] in (P1,P2,P3,P4))):px[X,Y]=cb.getpixel((x,y))
+                if 0<=X<W2 and 0<=Y<im.height:px[X,Y]=cb.getpixel((x,y))
+    im.alpha_composite(body.crop((0,top,W2,H)),(0,ft))
     return im
 ZIG=[0,1,0,-1,-1,0,1,1,0,-1,0,1,0,-1,0,1,0,-1,0,0,1,0,-1,0,0,1,0,-1,0,1,0,0,-1,0,1,0]
 def split2(L):
@@ -176,6 +183,26 @@ def split2(L):
             if p[3]==0:continue
             (A if x<18+k else B).putpixel((x,y),p)
     return A,B
+
+def clan_emblem_auto(cid,w=16):
+    b=Image.open(f'assets/visuals/banners/clan_{cid}.png').convert('RGBA').crop((8,20,56,56))
+    out=Image.new('RGBA',b.size,(0,0,0,0))
+    for y in range(b.height):
+        for x in range(b.width):
+            r,g,bb,a=b.getpixel((x,y))
+            if a>0 and (r+g+bb)/3>=185:out.putpixel((x,y),(0,0,0,255))
+    out=out.crop(out.getbbox());h=max(1,round(out.height*w/out.width));return out.resize((w,h),Image.NEAREST)
+
+COMPACT=["...XXXXXXXXXX...","..XXXXXXXXXXXX..","..XXXXXXXXXXXX..","................","XXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXX","................","..XXXXXXXXXXXX..","..XXXXXXXXXXXX.."]
+def clan_emblem(cid,w=16):
+    if cid=='compact':
+        im=Image.new('RGBA',(16,len(COMPACT)),(0,0,0,0))
+        for y,r in enumerate(COMPACT):
+            for x,c in enumerate(r):
+                if c=='X':im.putpixel((x,y),(0,0,0,255))
+        return im
+    return clan_emblem_auto(cid,w)
+
 if __name__=='__main__' and sys.argv[1]=='final':
     O='art/handoff/booster-packets/';os.makedirs(O,exist_ok=True)
     for f in os.listdir(O):
@@ -197,3 +224,17 @@ if __name__=='__main__' and sys.argv[1]=='final':
     row([f'packet_{k}_closed' for k in kinds],0);row([f'packet_clan_{c}_closed' for c in clans],ROWH)
     row(['packet_gear_cracked','packet_supplies_open','packet_purse_cracked','packet_clan_vigil_open'],ROWH*2)
     B.convert('RGB').save('docs/art/boards/booster-packets-b.png')
+
+if __name__=='__main__' and sys.argv[1]=='parts':
+    O='art/handoff/booster-packets/parts/';os.makedirs(O,exist_ok=True)
+    RAMPS['neutral']=[hx(c) for c in ['341C27','602C2C','752438','A53030','CF573C']]
+    for nm,tall in (('loot',0),('clan',16)):
+        b=Image.open('art/pixellab-packets/raw/b1.png').convert('RGBA')
+        if tall:
+            a=b.crop((0,0,b.width,62));m=b.crop((0,62,b.width,62+tall));c=b.crop((0,62,b.width,b.height))
+            nb=Image.new('RGBA',(b.width,b.height+tall),(0,0,0,0));nb.alpha_composite(a,(0,0));nb.alpha_composite(m,(0,62));nb.alpha_composite(c,(0,62+tall));b=nb
+        b.save(O+f'body_{nm}_closed_no_seal.png')
+    L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,'neutral',None,r=14)
+    bb=L.getbbox();L.crop(bb).save(O+'seal_blank.png')
+    A,B=split2(L);A.crop(bb).save(O+'seal_blank_left_half.png');B.crop(bb).save(O+'seal_blank_right_half.png')
+    print(bb)
