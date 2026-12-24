@@ -72,6 +72,11 @@ enum TowerStream {
   /// towerRandom(seed, floor x 4 + n, rareMerchant) draws a stall's cards.
   /// Appended last, so every other stream keeps its draws.
   rareMerchant,
+
+  /// The bot's battlefield condition (tower_bot.dart), as the played fight
+  /// rolls one: towerRandom(seed, towerBotFightDraw, condition). Appended
+  /// last, so every other stream keeps its draws.
+  condition,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
