@@ -764,6 +764,27 @@ extension _FightSimple on _FightScreenState {
         _partyEffectIcons(hero));
   }
 
+  /// What a splash takes off [e] as its plate tells it: the loss, or only the
+  /// sure part of it when an element not tried on it yet may be resisted and
+  /// the foe would fall on the full loss alone.
+  int _splashLoss(_FacePreview? p, _EnemyMember e) {
+    final shown = p?.shownOn(e) ?? 0;
+    if (shown <= 0) return 0;
+    final sure = p!.sureLanded[e.key] ?? shown;
+    return shown >= e.currentHealth && !_splashFells(p, e) ? sure : shown;
+  }
+
+  /// Whether the splash surely fells [e] (the KO rule included).
+  bool _splashFells(_FacePreview? p, _EnemyMember e) {
+    final sure = p?.sureLanded[e.key] ?? p?.shownOn(e) ?? 0;
+    return sure > 0 &&
+        (sure >= e.currentHealth ||
+            executes(
+                health: e.currentHealth - sure,
+                maxHealth: e.maxHealth,
+                boss: isBossEnemy(e.enemyId, e.data)));
+  }
+
   /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
   /// tags after it never move.
   double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
@@ -1019,7 +1040,8 @@ extension _FightSimple on _FightScreenState {
                   maxHp: e.maxHealth,
                   // The aimed foe loses the blow (a resistance not yet met may
                   // halve it: only what it surely loses is told then); the
-                  // others lose their splash (a Cleave on two foes).
+                  // others lose their splash (a Cleave on two foes), told the
+                  // same way.
                   preview: heroBlow <= 0
                       ? 0
                       : (foes.length == 1 || foeAimedKey == e.key)
@@ -1028,19 +1050,13 @@ extension _FightSimple on _FightScreenState {
                                   ? heroPreview.sureDamage ?? heroBlow
                                   : heroBlow,
                               e.currentHealth)
-                          : min(heroPreview?.shownOn(e) ?? 0, e.currentHealth),
+                          : min(_splashLoss(heroPreview, e), e.currentHealth),
                   // A blow that surely fells it says KO after the arrow.
                   ko: heroBlow > 0 &&
                       e.isAlive &&
                       ((foes.length == 1 || foeAimedKey == e.key)
                           ? (heroPreview?.lethal ?? false)
-                          : (heroPreview?.shownOn(e) ?? 0) > 0 &&
-                              (heroPreview!.shownOn(e) >= e.currentHealth ||
-                                  executes(
-                                      health: e.currentHealth -
-                                          heroPreview.shownOn(e),
-                                      maxHealth: e.maxHealth,
-                                      boss: isBossEnemy(e.enemyId, e.data)))),
+                          : _splashFells(heroPreview, e)),
                   // A first climb's floors 1 and 2: an unread blow ("?") is not
                   // shown yet (a big hit always is), as on today's page.
                   next:
@@ -1688,7 +1704,8 @@ extension _FightSimple on _FightScreenState {
         if (_spells[id] != null) _spells[id]!,
     ];
     Widget gauge(String title, ValueNotifier<int> tick, int Function() count,
-        int top, Color color, String core, String infoTitleKey) {
+        int top, Color color, String core, String infoTitleKey,
+        {String? Function()? note}) {
       return ValueListenableBuilder<int>(
           valueListenable: tick,
           builder: (context, _, __) => FittedBox(
@@ -1713,6 +1730,14 @@ extension _FightSimple on _FightScreenState {
                             color: i < count()
                                 ? color
                                 : fxPaper.withValues(alpha: .22))),
+                // What the face on the table does with a full bar, or the
+                // warning that the next strike scatters it.
+                if (note?.call() case final n?) ...[
+                  const SizedBox(width: 8),
+                  Text(n,
+                      key: const Key('simple_gauge_note'),
+                      style: ts(12, c: color)),
+                ],
               ])));
     }
 
@@ -1735,7 +1760,12 @@ extension _FightSimple on _FightScreenState {
     } else if (_tracker) {
       core = 'ranger';
       line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
-          trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
+          trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label',
+          note: () => (_aimApi?.nextScatters() ?? false)
+              ? tr(ref, 'aim_scatter_warn')
+              : _trackerShotOnTable()
+                  ? tr(ref, 'aim_called_shot')
+                  : null);
     }
     // An Inker's Edge or a Tracker's Aim asleep in the Green Descent: one
     // quiet line in the gauge's place (core_sleeps_line).
@@ -1843,7 +1873,9 @@ extension _FightSimple on _FightScreenState {
             : null;
     // What the face does, in order: damage, heal, guard, mana.
     final bits = <({String kind, int n})>[
-      if (heroBlow > 0 && _carver && (p?.payoff ?? false))
+      if (heroBlow > 0 &&
+          (_carver || _tracker || _inker) &&
+          (p?.payoff ?? false))
         (kind: 'heavy', n: heroBlow)
       else if (heroBlow > 0)
         (kind: 'hit', n: heroBlow),
@@ -1866,8 +1898,14 @@ extension _FightSimple on _FightScreenState {
     // A blow that fells its foe for certain says so (the KO rule included).
     final ko =
         (p?.lethal ?? false) ? ' ${tr(ref, 'preview_lethal_label')}' : '';
+    // A full bar says its calling's word: HEAVY, AIM (the Called Shot), EDGE.
+    final payoffWord = _tracker
+        ? tr(ref, 'aim_label').toUpperCase()
+        : _inker
+            ? tr(ref, 'edge_label').toUpperCase()
+            : tr(ref, 'fury_heavy');
     String plain(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}$ko',
+          'heavy' => '$payoffWord ${b.n}$ko',
           'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
           'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
           'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
@@ -1885,7 +1923,7 @@ extension _FightSimple on _FightScreenState {
     }
     // Several things: each named, short ("Stoneskin: hits 42, heals 6").
     String each(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}$ko',
+          'heavy' => '${payoffWord.toLowerCase()} ${b.n}$ko',
           'hit' =>
             '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
           'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),

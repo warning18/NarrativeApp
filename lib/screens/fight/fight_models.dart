@@ -62,6 +62,7 @@ class _FacePreview {
     this.pierces = false,
     this.landed = const {},
     this.sureDamage,
+    this.sureLanded = const {},
     this.parts,
   });
 
@@ -84,6 +85,7 @@ class _FacePreview {
         pierces: p.pierces,
         landed: landed,
         sureDamage: sure[target?.key],
+        sureLanded: sure,
         parts: parts,
       );
 
@@ -109,6 +111,10 @@ class _FacePreview {
   /// element the party has not tried on it. A KO is promised on it alone.
   /// Null in the plain plan, which is not shown.
   final int? sureDamage;
+
+  /// What each foe this blow reaches surely loses (an element not tried on
+  /// it yet counted as resisted): a KO on a splashed foe is promised on it.
+  final Map<String, int> sureLanded;
 
   /// What [enemy] would lose to this blow, as its bar shows it.
   int shownOn(_EnemyMember enemy) =>
