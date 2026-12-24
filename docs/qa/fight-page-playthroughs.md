@@ -238,11 +238,13 @@ giant's own sheet. "The giant itself: instantly, this is a boss."
 
 To correct, in order (pictures: `fight-page-playthroughs/giants-round-two.png`):
 
-1. **At half health a giant changes phase and heals a tenth, and the page does not
-   say it. 3 of 3 met it, none understood**: 40 to 48 of 132, "-19" and only 11
-   lost, 72 to 95 of 233. The only sign is a red ring without a word; "The Cage
-   Opens", "White Out" and "Sanction" are in the sheet. Fix: the phase's name
-   across the scene, its "+23", then the next turn.
+1. **A giant's change of phase is not said, nor the tenth of its health some win
+   back.** Three of three changed phase unseen ("Sanction", "The Cage Opens",
+   "White Out" stand only in the sheet). The two that heal by it did so without a
+   number: "-19" and only 11 lost, 72 to 95 of 233; none understood. The only sign
+   is a red ring without a word. Fix: the phase's name across the scene, its "+23",
+   then the next turn. (The Judge's 40 to 48 is a move of its own, Second Wind; its
+   "+8" may have played between two of the player's pictures, but no word stays.)
 2. **Blood Price breaks the Carver's row**: an overflow of 6 pixels
    (`fight_controls.dart:1013`) each time it is offered; cut on a phone, striped
    in a test build.
@@ -256,6 +258,6 @@ To correct, in order (pictures: `fight-page-playthroughs/giants-round-two.png`):
 6. The health price not drawn, and the gauge's rule: as above.
 
 The questions: heavy blow a turn ahead: none met one in the fight. Who struck: the
-only foe there is, so yes; how much, from the bar. The healing: seen by 2, a wrong
-preview for the third, understood by none. Pace: the giant's turn a bit slow, the
+only foe there is, so yes; how much, from the bar. The healing: seen by 2, taken
+for a wrong number by the third, understood by none. Pace: the giant's turn a bit slow, the
 figure stands still. Taps to hurry: none.
