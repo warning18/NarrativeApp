@@ -948,13 +948,15 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
   }
 
   // A spell of the hero's calling it does not know.
-  String? spell() => pick([
-        for (final MapEntry(:key, :value) in data.spells.entries)
-          if (value is Map &&
-              value['professionID']?.toString() == view.professionId &&
-              !view.knownSpellIds.contains(key))
-            key,
-      ]);
+  String? spell() => !view.castsSpells
+      ? null
+      : pick([
+          for (final MapEntry(:key, :value) in data.spells.entries)
+            if (value is Map &&
+                value['professionID']?.toString() == view.professionId &&
+                !view.knownSpellIds.contains(key))
+              key,
+        ]);
 
   // The card skill [id] makes (a rank-up with no face for it), none twice.
   TowerReward? cardOf(String id) =>

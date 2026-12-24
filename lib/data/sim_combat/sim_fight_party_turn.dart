@@ -1058,6 +1058,35 @@ extension _SimFightPartyTurn on _SimFight {
           }
         }
       }
+      // A skill's splash (skills.json's splashShare, splashTargets): the
+      // other foes standing take its share of the blow, as the fight's
+      // _splashFrom does. Sim switch (simSkillSplashOn), off until measured.
+      if (simSkillSplashOn && face.type == 'Skill') {
+        final skill = availableSkills[skillId];
+        final share = simSkillSplashPatch[skillId] ??
+            (skill is Map
+                ? (skill['splashShare'] as num?)?.toDouble()
+                : null) ??
+            0;
+        final most =
+            skill is Map ? (skill['splashTargets'] as num?)?.toInt() ?? 0 : 0;
+        if (share > 0) {
+          var hit = 0;
+          for (final other in ens) {
+            if (identical(other, target) || !other.isAlive) continue;
+            if (most > 0 && hit >= most) break;
+            hit++;
+            final splash = (dealt * share).round();
+            if (splash <= 0) continue;
+            if (clash) {
+              other.landHit(splash, element, rounds, react: on('reaction'));
+            } else {
+              other.health =
+                  max(0, other.health - other.takeHit(splash, element));
+            }
+          }
+        }
+      }
       if (attack && landed > 0) rollStatuses(s.strikeStatuses, target);
     }
     final inflicted = result.inflictedStatus;

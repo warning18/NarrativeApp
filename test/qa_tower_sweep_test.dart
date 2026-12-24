@@ -121,6 +121,8 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simRimeLine,
         simRimeSaves,
         simRimeSpendDown,
+        simSkillSplashOn,
+        simSkillSplashPatch,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -157,6 +159,8 @@ import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_sweep.dart';
 import 'support/tower_data.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
+    show towerCarverLateScaleOverride;
 
 void main() {
   final out = Platform.environment['TOWER_SWEEP_OUT'];
@@ -563,6 +567,17 @@ void main() {
   final policies = sweepEnv('TOWER_SWEEP_POLICIES',
           'greedy,random,first,last,refuse,die,spell,gamble')
       .split(',');
+  // TOWER_SWEEP_CARVERLATE=1.04: the Carver's foes past floor 5 (#1854);
+  // TOWER_SWEEP_SKILLSPLASH=1: a skill's splash played (#1798);
+  // TOWER_SWEEP_SPLASHPATCH=warrior_whirlwind:0.5: a skill's share in its
+  // place.
+  final carverLate = double.tryParse(sweepEnv('TOWER_SWEEP_CARVERLATE', ''));
+  if (carverLate != null) towerCarverLateScaleOverride = carverLate;
+  if (sweepEnv('TOWER_SWEEP_SKILLSPLASH', '') == '1') simSkillSplashOn = true;
+  for (final part in sweepEnv('TOWER_SWEEP_SPLASHPATCH', '').split(',')) {
+    final kv = part.split(':');
+    if (kv.length == 2) simSkillSplashPatch[kv[0]] = double.parse(kv[1]);
+  }
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
   final veteran = sweepEnv('TOWER_SWEEP_VETERAN', '') == '1';
