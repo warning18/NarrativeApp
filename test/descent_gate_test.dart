@@ -107,7 +107,7 @@ void main() {
   });
 
   test(
-      "option A (v2.10.468): an Inker's Edge and a Tracker's Aim sleep in a "
+      "option A (v2.10.470): an Inker's Edge and a Tracker's Aim sleep in a "
       'gated descent; every other core plays, and a climb keeps them', () {
     TowerRun start(String calling) => descentStart(
         seed: 6, raceId: 'human', professionId: calling, data: data);

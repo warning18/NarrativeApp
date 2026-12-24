@@ -1,4 +1,4 @@
-// The Green Descent's option A (v2.10.469): an Inker whose Edge sleeps sees
+// The Green Descent's option A (v2.10.470): an Inker whose Edge sleeps sees
 // one line in the core bar's place, and no Edge bar.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

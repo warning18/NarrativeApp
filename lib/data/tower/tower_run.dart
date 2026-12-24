@@ -2453,7 +2453,7 @@ bool towerCoresOf(TowerRun run) =>
     run.rules >= towerCarverRules || run.descentGate;
 
 /// Whether [run]'s hero's core sleeps (the user's option A of 24 December
-/// 2026, v2.10.468): in a Green Descent begun with its gate the Inker's Edge
+/// 2026, v2.10.470): in a Green Descent begun with its gate the Inker's Edge
 /// and the Tracker's Aim are off (they alone lifted the descent ten points
 /// with every unlock); the Carver's Fury, the Kindler's Fire, the Drawer's
 /// and the Bastion stay. False on a climb and on a descent begun before.
