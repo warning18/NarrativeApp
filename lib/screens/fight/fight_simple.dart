@@ -35,34 +35,42 @@ double simpleSceneScale =
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
     simpleFightPage && tower && !giant;
 
-/// Where the far floor of each fight plate is, as a fraction of the plate's
-/// height: the line the foes stand on in version C, read by hand. The three
-/// band plates are the ordinary floors': the spiral (band 1) on the step at
-/// the pillar's foot, the arch (band 2) on the top steps before the red chair,
-/// the snow stairs (band 3) on the top step. Plates not listed get
-/// [_farFloorDefault].
-const double _farFloorDefault = .66;
-const Map<String, double> _farFloor = {
-  'tower_band1': .60,
-  'tower_band2': .60,
-  'tower_band3': .52,
-  'tower_ward5': .70,
-  'tower_ward15': .68,
-  'tower_ward25': .66,
-  'tower_boss10': .68,
-  'tower_boss20': .66,
-  'tower_boss30': .66,
-  'descent_hall': .64,
-  'descent_rootstair': .66,
-  'descent_nave': .68,
-  'descent_hand': .66,
-  'descent_cistern': .66,
+/// Where the far floor of each fight plate is: its height as a fraction of the
+/// plate's, and the left and right limits of where a foe may stand, as
+/// fractions of its width (Art's fight-view-plates table, read by eye, plus
+/// the three band plates by hand). A plate not listed gets [_farDefault].
+typedef FarFloor = ({double y, double left, double right});
+const FarFloor _farDefault = (y: .66, left: .25, right: .75);
+const Map<String, FarFloor> _farFloor = {
+  'plate_c6': (y: 178 / 320, left: 50 / 180, right: 130 / 180),
+  'tower_band1': (y: .60, left: .3, right: .8),
+  'tower_band2': (y: 188 / 320, left: 42 / 180, right: 138 / 180),
+  'tower_band3': (y: 160 / 320, left: 52 / 180, right: 128 / 180),
+  'tower_ward5': (y: 190 / 320, left: 25 / 180, right: 155 / 180),
+  'plate_x3': (y: 200 / 320, left: 45 / 180, right: 135 / 180),
+  'plate_r14': (y: 190 / 320, left: 60 / 180, right: 120 / 180),
+  'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180),
+  'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
+  'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180),
+  'descent_hall': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
+  'descent_nave': (y: 205 / 320, left: 50 / 180, right: 130 / 180),
 };
 
-/// The far-floor line of the plate at [asset] (its file name, no extension).
-double farFloorOf(String asset) {
-  final name = asset.split('/').last.replaceAll('.png', '');
-  return _farFloor[name] ?? _farFloorDefault;
+/// The far floor of the plate at [asset] (its file name, no extension).
+FarFloor farFloorOf(String asset) =>
+    _farFloor[asset.split('/').last.replaceAll('.png', '')] ?? _farDefault;
+
+/// The plate version C fights on, where it is not today's: Art's best plate
+/// per zone (art/handoff/fight-view-plates); null keeps today's.
+String? simpleFightPlate({required int floor, required bool descent}) {
+  if (!simpleFightPage || descent) return null;
+  return switch (floor) {
+    15 => 'assets/visuals/tower_plates/plate_x3.png',
+    25 => 'assets/visuals/tower_plates/plate_r14.png',
+    _ when floor < 5 || (floor > 5 && floor < 10) =>
+      'assets/visuals/tower_plates/plate_c6.png',
+    _ => null,
+  };
 }
 
 /// The figures' own colours, never the Tower ink's grey: loaded plain, with the
@@ -347,11 +355,14 @@ extension _FightSimple on _FightScreenState {
       TextStyle Function(double, {Color c}) ts) {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
-    final k = max(2.0,
-        (min(box.height * .19, 150.0) * simpleSceneScale / 44).floorToDouble());
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Whole device pixels per image pixel (nearest neighbour stays crisp):
+    // the hero 0.8 and the foes 0.6 of version C4's three.
+    double snap(double v) => max(1, (v * dpr).round()) / dpr;
+    final k = snap(2.4 * simpleSceneScale);
     final heroH = 44 * k;
     final crowd = foes.length >= 3;
-    final kf = crowd ? max(1.0, k - 1) : k;
+    final kf = snap(1.8 * simpleSceneScale);
     final feet = box.height -
         pad.bottom -
         (box.height < 700 ? 86.0 : max(150.0, box.height * 0.22)) -
@@ -360,12 +371,13 @@ extension _FightSimple on _FightScreenState {
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
         heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
-    final xs = switch (foes.length) {
-      1 => [.66],
-      2 => [.5, .8],
-      _ => [.42, .62, .84],
-    };
-    final far = box.height * farFloorOf(_plateHere());
+    final floorLine = farFloorOf(_plateHere());
+    final xs = [
+      for (var i = 0; i < foes.length; i++)
+        floorLine.left +
+            (floorLine.right - floorLine.left) * (i + .5) / foes.length,
+    ];
+    final far = box.height * floorLine.y;
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
         Positioned(
             left: cx - w / 2,
