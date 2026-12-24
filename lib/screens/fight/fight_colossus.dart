@@ -508,6 +508,8 @@ extension _FightColossus on _FightScreenState {
                                   color: const Color(0xFFECE4D0), size: 26)),
                           if (sub != null) Text(sub, style: ts(12)),
                         ])))));
+    // Nobody left to roll (the fight is over): an empty strip.
+    if (players.isEmpty) return const SizedBox.shrink();
     final firstLockable = players.firstWhere(
         (a) => !_lockedActorIds.contains(a.id),
         orElse: () => players.first);

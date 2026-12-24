@@ -209,6 +209,7 @@ import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 
 part 'fight/fight_actions.dart';
 part 'fight/fight_colossus.dart';
+part 'fight/fight_simple.dart';
 part 'fight/fight_board_view.dart';
 part 'fight/fight_cards.dart';
 part 'fight/fight_controls.dart';
@@ -1375,7 +1376,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: _colossus != null && _started
+        appBar: (_colossus != null || _simple) && _started
             ? null
             : AppBar(
                 title: _buildTitle(),
@@ -1398,12 +1399,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
                   if (widget.modifiers.tower) const FeedbackSlot(),
                 ],
               ),
-        extendBodyBehindAppBar: _colossus != null && _started,
+        extendBodyBehindAppBar: (_colossus != null || _simple) && _started,
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
             : _colossus != null
                 ? _buildColossusBattle(dice, skills, items, session)
-                : _buildBattle(dice, skills, items, session))),
+                : _simple
+                    ? _buildSimpleBattle(dice, skills, items, session)
+                    : _buildBattle(dice, skills, items, session))),
       ),
     );
   }

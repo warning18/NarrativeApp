@@ -1,0 +1,476 @@
+part of '../fight_screen.dart';
+
+/// The simple fight page for every ordinary Tower and Descent fight (the
+/// user's layout, 24 Dec 2026): a side-view duel on the fight's plate, the hero
+/// and the allies on the left facing the foes on the right, everyone on their
+/// idle loop, one thin line over each, and the dark strip under the ground for
+/// the die. Look only: the rules, the numbers, the dice and the foes' turns are
+/// the fight's own, this page calls the same handlers as today's page.
+///
+/// The one switch: false keeps today's page. The giants keep their own page
+/// (fight_colossus.dart).
+bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
+
+/// Whether a fight uses the simple page: only the Tower's and the Descent's
+/// (their modifiers), and never against a giant alone.
+bool simpleFightPageOf({required bool tower, required bool giant}) =>
+    simpleFightPage && tower && !giant;
+
+extension _FightSimple on _FightScreenState {
+  bool get _simple => simpleFightPageOf(
+      tower: widget.modifiers.tower, giant: _colossus != null);
+
+  Widget _buildSimpleBattle(
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    PlayerSession session,
+  ) {
+    _vfx.powerScale = 1.8;
+    final acting = _actingParty;
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
+    final preview = plan.previews[hero.id];
+    final canLock = _awaitingDecision && !_rolling && _rollCount < _rollCap;
+    final anyDie = acting.any((m) =>
+        m.equippedDiceId != null &&
+        (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
+                ?.isNotEmpty ??
+            false));
+    final rollsLeft = max(0, _rollCap - _rollCount);
+    final allLocked = acting.isNotEmpty &&
+        acting.every((a) => _lockedActorIds.contains(a.id));
+    final heroBlow =
+        _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
+    final box = MediaQuery.sizeOf(context);
+    final pad = MediaQuery.paddingOf(context);
+    final tight = box.height < 700;
+    final dieZone = tight ? 86.0 : max(150.0, box.height * 0.22);
+    final ground = box.height - pad.bottom - dieZone - (tight ? 12 : 50);
+    final foes = _enemies;
+    final crowd = foes.length >= 3 || _party.length >= 3;
+    final figureH =
+        min(crowd ? 120.0 : 168.0, max(90.0, ground - 120 - pad.top));
+    final aimed = _towerAimedFigure();
+    final hitAllies = _towerHitAllies(items);
+    final foeActing = _foeActing;
+    final foesTurn = _foePhase || _foeTurn || _foesBusy;
+
+    TextStyle ts(double s, {Color c = const Color(0xFFECE4D0)}) =>
+        _simpleText(s, c);
+
+    final stage = Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned.fill(child: _buildBackdrop(veil: .1)),
+      // The duel: the party on the left, the foes on the right.
+      Positioned(
+          left: 6,
+          right: 6,
+          top: ground - figureH,
+          height: figureH,
+          child: FightFigures(
+            allies: [for (final m in _party) _headIdFor(m)],
+            foes: [for (final e in foes) e.enemyId],
+            height: figureH,
+            allyKeys: [for (final m in _party) _figureKey(m.id)],
+            foeKeys: [for (final e in foes) _figureKey(e.key)],
+            aimedAlly: aimed != null && !aimed.foe ? aimed.index : null,
+            aimedFoe: aimed != null && aimed.foe ? aimed.index : null,
+            hitAllies: hitAllies,
+            onTap: aimed == null ? null : _towerTapFigure,
+            dragging: _draggingDie != null,
+            felled: {
+              for (var i = 0; i < foes.length; i++)
+                if (_felledBosses.contains(foes[i].key)) i,
+            },
+            canDrop: _towerCanDrop,
+            onDrop: _towerDrop,
+          )),
+      // One thin line over each figure, following it wherever it stands.
+      for (final (i, m) in _party.indexed)
+        _SimpleFollow(
+            key: ValueKey('simple_line_ally_${m.id}'),
+            figure: _figureKey(m.id),
+            builder: (rect) => _simpleLabel(
+                rect,
+                _simpleLine(m.currentHealth, m.maxHealth,
+                    w: m.isPlayer ? 56 : 44,
+                    guard: m.block > 0 ? 1 : 0,
+                    afflictions: m.statusEffects.length,
+                    number: m.isPlayer || aimed?.index == i && !aimed!.foe,
+                    ts: ts,
+                    dim: m.isKnockedOut),
+                gap: 6)),
+      for (final (i, e) in foes.indexed)
+        if (e.isAlive || _felledBosses.contains(e.key))
+          _SimpleFollow(
+              key: ValueKey('simple_line_foe_${e.key}'),
+              figure: _figureKey(e.key),
+              builder: (rect) => _simpleLabel(
+                  rect,
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    _simpleLine(e.currentHealth, e.maxHealth,
+                        w: 56,
+                        afflictions: e.statusEffects.length,
+                        number: foes.length == 1 ||
+                            (aimed != null && aimed.foe && aimed.index == i),
+                        ts: ts,
+                        pale: heroBlow > 0 &&
+                                _towerAimedFoeKey() == e.key &&
+                                e.maxHealth > 0
+                            ? min(heroBlow, e.currentHealth) / e.maxHealth
+                            : 0),
+                    const SizedBox(height: 2),
+                    _simpleNextBlow(e, ts),
+                  ]),
+                  gap: 6)),
+      // Whose blow it is: gold corners round the foe that acts.
+      if (foeActing != null)
+        for (final e in foes.where((e) => e.key == foeActing))
+          _SimpleFollow(
+              key: ValueKey('simple_acting_${e.key}'),
+              figure: _figureKey(e.key),
+              builder: (rect) => Positioned.fromRect(
+                  rect: rect.inflate(6),
+                  child: const IgnorePointer(
+                      child: DecoratedBox(
+                          key: Key('simple_acting_mark'),
+                          decoration: BoxDecoration(
+                              border: Border.fromBorderSide(BorderSide(
+                                  color: Color(0xFFE0B84C), width: 2))))))),
+      // The sky and the anomaly: one line of tags at the top left.
+      if (_sky.effectKey != null || _anomalyChip() != null)
+        Positioned(
+            left: 8,
+            top: pad.top + 4,
+            right: 64,
+            child: Material(
+                type: MaterialType.transparency,
+                child: Wrap(spacing: 6, runSpacing: 2, children: [
+                  if (_sky.effectKey != null)
+                    GestureDetector(
+                        key: const Key('simple_sky_tag'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => showImmersiveNotice(context,
+                            icon: Icons.cloud_outlined,
+                            message: _skyTip() ?? ''),
+                        child: Text(tr(ref, 'weather_${_sky.kind.name}'),
+                            style: ts(12, c: const Color(0xFFB6DCF2)))),
+                  if (_anomalyChip() case final chip?) chip,
+                ]))),
+      // Whose turn: the foes' turn is named, the die strip dims under it.
+      if (foesTurn)
+        Positioned(
+            top: pad.top + 28,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+                child: Center(
+                    child: Text(tr(ref, 'foe_turn_banner'),
+                        key: const Key('simple_foe_turn'),
+                        style: ts(15, c: const Color(0xFFFFB36B)))))),
+      // Potions and the like: rings, 44 dp to tap.
+      Positioned(
+          left: 6,
+          bottom: pad.bottom + dieZone - (tight ? 4 : 46),
+          child: Row(children: [
+            if (session.potionCount > 0)
+              _simpleRing(
+                  Icons.local_drink,
+                  session.potionCount,
+                  !_rolling && !_foesBusy,
+                  _usePotion,
+                  tr(ref, 'potion_button_prefix'),
+                  const Key('simple_potion'),
+                  ts),
+            if (_party.first.statusEffects.isNotEmpty &&
+                session.antidoteCount > 0) ...[
+              const SizedBox(width: 4),
+              _simpleRing(
+                  Icons.healing,
+                  session.antidoteCount,
+                  !_rolling && !_foesBusy,
+                  _useAntidote,
+                  tr(ref, 'antidote_button_prefix'),
+                  const Key('simple_antidote'),
+                  ts),
+            ],
+          ])),
+      // The calling's gauge and the spells, as small as they go.
+      Positioned(
+          left: 6,
+          right: 6,
+          bottom: pad.bottom + 2,
+          height: tight ? 46 : 52,
+          child: Material(
+              type: MaterialType.transparency,
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                      width: 340,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        ..._buildCoreBar(),
+                        _buildManaRow(session, skills, items),
+                      ]))))),
+      // The dice zone: the dark strip under the ground.
+      Positioned(
+          left: 0,
+          right: 0,
+          bottom: pad.bottom,
+          height: dieZone,
+          child: ColoredBox(
+              color: const Color(0xCC0E0E14),
+              child: _buildColossusDice(acting, dice, skills, items, canLock,
+                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
+    ]);
+
+    return PanelFxKeysScope(
+        keys: _panelFxKeys,
+        child: Stack(children: [
+          Positioned.fill(child: stage),
+          Positioned.fill(child: _buildAnomalyAtmosphere()),
+          Positioned.fill(child: _buildWeatherOverlay()),
+          Positioned.fill(
+              child: IgnorePointer(
+                  child: CombatVfxLayer(
+                      controller: _vfx,
+                      reducedMotion:
+                          MediaQuery.of(context).disableAnimations))),
+          Positioned.fill(child: EffectWords(controller: _words)),
+          if (_foePhase)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('colossus_foe_tap'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _closeFoePhase)),
+          if (_foeActing != null)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('foe_turn_skip'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _skipFoeBeat)),
+          if (_towerTapSkips)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('tower_tap_skip'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _towerTap)),
+          if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+        ]));
+  }
+
+  /// The key of the foe the picked die is aimed at, or null.
+  String? _towerAimedFoeKey() {
+    final a = _towerAimedFigure();
+    if (a == null || !a.foe || a.index >= _enemies.length) return null;
+    return _enemies[a.index].key;
+  }
+
+  /// A foe's next blow, one mark and one number: what its die shows (read at
+  /// the party's tier); a wind-up shows the orange hourglass and the damage it
+  /// will release.
+  Widget _simpleNextBlow(
+      _EnemyMember foe, TextStyle Function(double, {Color c}) ts) {
+    final windingUp = _foeWindingUp(foe);
+    final next = _colossusNextBlow(foe);
+    final text =
+        windingUp ? '${foe.chargedBlow?.damage ?? next ?? '?'}' : (next ?? '?');
+    const outline = [
+      Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
+      Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
+      Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
+      Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+    ];
+    return Semantics(
+        label: windingUp
+            ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
+            : null,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
+              size: 13,
+              shadows: outline,
+              color: windingUp
+                  ? const Color(0xFFEE8C28)
+                  : const Color(0xFFECE4D0)),
+          Text(' $text',
+              style: ts(12,
+                  c: windingUp
+                      ? const Color(0xFFFFB36B)
+                      : const Color(0xFFECE4D0))),
+        ]));
+  }
+}
+
+TextStyle _simpleText(double s, Color c) => TextStyle(
+        fontFamily: 'PixelifySans',
+        fontSize: s,
+        color: c,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
+          Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
+          Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
+          Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+        ]);
+
+/// [child] centred over [rect]'s top edge, [gap] above it.
+Widget _simpleLabel(Rect rect, Widget child, {double gap = 4}) => Positioned(
+    left: rect.center.dx - 60,
+    width: 120,
+    bottom: null,
+    top: rect.top - gap,
+    child: FractionalTranslation(
+        translation: const Offset(0, -1), child: Center(child: child)));
+
+/// One thin line: the health bar, blue dots for guard and orange for
+/// afflictions under it, the number beside it when asked.
+Widget _simpleLine(
+  int hp,
+  int maxHp, {
+  required double w,
+  int guard = 0,
+  int afflictions = 0,
+  bool number = false,
+  double pale = 0,
+  bool dim = false,
+  required TextStyle Function(double, {Color c}) ts,
+}) {
+  final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);
+  Widget dot(Color c) => Container(
+      width: 7,
+      height: 7,
+      margin: const EdgeInsets.only(right: 3),
+      decoration: BoxDecoration(
+          color: c,
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFF08080C), width: 1)));
+  final bar = SizedBox(
+      width: w,
+      height: 5,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+            color: const Color(0xFF461014),
+            border: Border.all(color: const Color(0xFF08080C), width: 1)),
+        child: Stack(children: [
+          Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                  widthFactor: frac,
+                  heightFactor: 1,
+                  child: const ColoredBox(color: Color(0xFFCD2828)))),
+          if (pale > 0)
+            Positioned(
+                left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
+                width: min(pale, frac) * (w - 2),
+                top: 0,
+                bottom: 0,
+                child: const ColoredBox(color: Color(0xFFE79090))),
+        ]),
+      ));
+  return Opacity(
+      opacity: dim ? .4 : 1,
+      child: Semantics(
+          label: '$hp / $maxHp',
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (number) ...[
+              Text('$hp', style: ts(12)),
+              const SizedBox(width: 3),
+            ],
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              bar,
+              const SizedBox(height: 3),
+              Row(children: [
+                for (var i = 0; i < guard; i++) dot(const Color(0xFF468CEB)),
+                for (var i = 0; i < afflictions; i++)
+                  dot(const Color(0xFFEE8C28)),
+              ]),
+            ]),
+          ])));
+}
+
+Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
+        String label, Key key, TextStyle Function(double, {Color c}) ts) =>
+    Semantics(
+        button: true,
+        enabled: enabled,
+        label: '$label ($count)',
+        excludeSemantics: true,
+        child: Opacity(
+            opacity: enabled ? 1 : .45,
+            child: GestureDetector(
+                key: key,
+                behavior: HitTestBehavior.opaque,
+                onTap: enabled ? onTap : null,
+                child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                        child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                                color: inkBlack,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: const Color(0xFFECE4D0), width: 2)),
+                            child:
+                                Stack(alignment: Alignment.center, children: [
+                              Icon(ic,
+                                  size: 20, color: const Color(0xFFECE4D0)),
+                              Positioned(
+                                  right: 4,
+                                  bottom: 2,
+                                  child: Text('$count', style: ts(10))),
+                            ])))))));
+
+/// Builds [builder] over the sprite of [figure] (the box FigureAnchors reads),
+/// in this widget's own coordinates, and follows it while it moves (a figure's
+/// picture loads after the first frame, a fight's foes come and go). It looks
+/// again for a few frames after each build and then rests, so a settled page
+/// schedules nothing.
+class _SimpleFollow extends StatefulWidget {
+  const _SimpleFollow({super.key, required this.figure, required this.builder});
+
+  final GlobalKey figure;
+  final Widget Function(Rect rect) builder;
+
+  @override
+  State<_SimpleFollow> createState() => _SimpleFollowState();
+}
+
+class _SimpleFollowState extends State<_SimpleFollow> {
+  Rect? _rect;
+  int _calm = 0;
+
+  void _look() {
+    if (!mounted) return;
+    final global = FigureAnchors.boxOf(widget.figure);
+    final me = context.findRenderObject();
+    if (global != null && me is RenderBox && me.attached && me.hasSize) {
+      final local = MatrixUtils.transformRect(
+          Matrix4.tryInvert(me.getTransformTo(null)) ?? Matrix4.identity(),
+          global);
+      if (_rect == null ||
+          (local.topLeft - _rect!.topLeft).distance > .5 ||
+          (local.width - _rect!.width).abs() > .5) {
+        _calm = 0;
+        setState(() => _rect = local);
+        return;
+      }
+    }
+    if (++_calm < 12) _again();
+  }
+
+  void _again() => WidgetsBinding.instance
+    ..scheduleFrame()
+    ..addPostFrameCallback((_) => _look());
+
+  @override
+  Widget build(BuildContext context) {
+    _calm = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+    final r = _rect;
+    return r == null
+        ? const SizedBox.shrink()
+        : Stack(clipBehavior: Clip.none, children: [widget.builder(r)]);
+  }
+}
