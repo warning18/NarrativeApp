@@ -24,7 +24,8 @@
 // - no target sheet opens, and health ends as untouched;
 // - a target sheet opened before the foes' turn (while the player's hand is
 //   played) and answered during it casts nothing either (case 4);
-// - the foes' turn lasts as long as untouched;
+// - the foes' turn may be hurried by the taps (2.10.460), but the same foes
+//   strike in the same order and each blow stays 0.6 s, long enough to read;
 // - once the foes' turn is over, the same taps do go through (the finders
 //   are the real controls, and the hero could cast);
 // - untouched, the foes' turn is seen for long enough, each control is on
@@ -402,14 +403,7 @@ Future<void> _guard(
     wrong.add('health at the end of the watch is ${bar.means.last.health}; '
         'untouched it is ${control.bar.means.last.health}');
   }
-  final wantedTurns = control.play.turns;
-  final turns = tapped.play.turns;
-  for (var k = 0; k < wantedTurns.length; k++) {
-    if (k < turns.length && turns[k].steps >= wantedTurns[k].steps) continue;
-    wrong.add('foes\' turn ${k + 1} of the watch was cut short: on for '
-        '${k < turns.length ? turns[k].steps : 0} step(s) of 50 ms, '
-        '${wantedTurns[k].steps} untouched');
-  }
+  wrong.addAll(foesBlowsLost(control.play, tapped.play));
   if (wrong.isNotEmpty) {
     fail('$name: the player acted during the foes\' turn. Tapped only while '
         'the foes\' turn was on screen '
