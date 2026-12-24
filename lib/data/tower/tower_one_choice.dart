@@ -145,6 +145,7 @@ class TowerStoreGood {
     required this.amount,
     required this.soldOut,
     required this.affordable,
+    this.noUse = false,
     this.cardId,
     this.healthCost = 0,
   });
@@ -168,6 +169,9 @@ class TowerStoreGood {
   /// Can be bought now: not sold out, of use (room in the bag), within the
   /// coins.
   final bool affordable;
+
+  /// Of no use now whatever the coins (TowerStockView.noUse).
+  final bool noUse;
 
   /// The Stranger's rare card: the card it is (tower_rare_cards.dart).
   final String? cardId;
@@ -207,6 +211,7 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
         amount: stock.amount,
         soldOut: stock.bought,
         affordable: stock.affordable,
+        noUse: stock.noUse,
         cardId: stock.cardId,
         healthCost: stock.healthCost,
       ),

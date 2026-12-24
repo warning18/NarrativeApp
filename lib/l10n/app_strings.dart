@@ -5892,6 +5892,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The stall wants more coin than you have.',
     AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',
   },
+  'tower_merchant_unhurt': {
+    AppLanguage.en: 'You are at full health: it would heal nothing.',
+    AppLanguage.fr: 'Votre santé est au plus haut : il ne soignerait rien.',
+  },
+  'tower_merchant_bag_full': {
+    AppLanguage.en: 'Your bag holds no more potions.',
+    AppLanguage.fr: 'Votre sac ne peut plus contenir de potions.',
+  },
   'tower_merchant_back': {
     AppLanguage.en: 'Back',
     AppLanguage.fr: 'Retour',

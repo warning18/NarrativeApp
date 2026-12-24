@@ -1853,7 +1853,9 @@ TowerRun towerAfterFight(
   }
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
-  // A floor skipped and fought after a fall was played: it leaves the list.
+  // A floor skipped and fought after a fall was played: it leaves the list,
+  // its win paid (#1838).
+  final revisit = towerIsRevisit(run);
   if (run.skippedFloors.contains(run.floor)) {
     run =
         run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
@@ -1881,7 +1883,7 @@ TowerRun towerAfterFight(
     lastEvent: rival,
     clearLastEvent: rival == null,
   );
-  if (towerIsRevisit(run)) {
+  if (revisit) {
     final hero = towerHeroOf(leveled, data);
     // Nothing to choose (the Player's playtest of 4 December: an empty
     // "Choose one reward" screen): the climb goes on to the next floor at

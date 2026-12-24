@@ -195,7 +195,7 @@ class TowerStoreMenu extends ConsumerWidget {
       title: '${_name(ref, g)} · ${_cost(ref, g)}',
       body: g.affordable
           ? _text(ref, g)
-          : '${_text(ref, g)}\n\n${tr(ref, 'tower_merchant_poor')}',
+          : '${_text(ref, g)}\n\n${tr(ref, !g.noUse ? 'tower_merchant_poor' : g.kind == TowerStoreGoodKind.salve ? 'tower_merchant_unhurt' : 'tower_merchant_bag_full')}',
       back: tr(ref, 'tower_merchant_back'),
       choices: [
         InkChoice(
