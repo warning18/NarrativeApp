@@ -40,15 +40,17 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  TowerRun climb(int seed, int floor) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          clanId: 'vigil',
-          unlocksOwned: 0,
-          events: towerEventsLive,
-          data: data)
-      .copyWith(floor: floor);
+  TowerRun climb(int seed, int floor, {int rules = towerRulesLive}) =>
+      towerStart(
+              seed: seed,
+              raceId: 'human',
+              professionId: 'warrior',
+              clanId: 'vigil',
+              unlocksOwned: 0,
+              events: towerEventsLive,
+              rules: rules,
+              data: data)
+          .copyWith(floor: floor);
 
   /// The first climb whose [floor] holds [kind] as it stands.
   TowerRun withEvent(int floor, TowerEventKind kind,
@@ -104,23 +106,30 @@ void main() {
       expect(stores, greaterThan(10));
     });
 
-    test('the pedlar asks again on the landings climbed again', () {
-      for (var seed = 1; seed < 4000; seed++) {
-        final run = climb(seed, 9).copyWith(pedlarAsked: {3, 7, 8, 9});
-        if (towerEventOf(run, data)?.kind != TowerEventKind.test) continue;
-        final next = towerAfterEvent(
-            run, run.copyWith(status: TowerStatus.climbing, floor: 10), data);
-        final landed = next.checkPending ? towerResolveCheck(next, data) : next;
-        if (landed.floor >= 9) continue;
-        expect(landed.pedlarAsked, {
-          for (final f in run.pedlarAsked)
-            if (f < landed.floor) f
-        });
-        expect(landed.pedlarAsked, contains(3));
-        return;
-      }
-      fail('no fall from floor 9');
-    });
+    // One floor on rules 25, up to three on a climb begun before.
+    for (final rules in [towerReplayOneRules, towerReplayOneRules - 1]) {
+      test('the pedlar asks again on the landings climbed again, rules $rules',
+          () {
+        for (var seed = 1; seed < 4000; seed++) {
+          final run =
+              climb(seed, 9, rules: rules).copyWith(pedlarAsked: {3, 7, 8, 9});
+          if (towerEventOf(run, data)?.kind != TowerEventKind.test) continue;
+          final next = towerAfterEvent(
+              run, run.copyWith(status: TowerStatus.climbing, floor: 10), data);
+          final landed =
+              next.checkPending ? towerResolveCheck(next, data) : next;
+          if (landed.floor > (rules < towerReplayOneRules ? 8 : 9)) continue;
+          expect(landed.pedlarAsked, {
+            for (final f in run.pedlarAsked)
+              if (f < landed.floor) f
+          });
+          expect(landed.pedlarAsked, contains(3));
+          expect(landed.pedlarAsked, isNot(contains(9)));
+          return;
+        }
+        fail('no fall from floor 9');
+      });
+    }
   });
 
   test('a Level Up earned by the talk of floor 29 is dealt before the top', () {
