@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/widgets/fight_block.dart' show FightMark;
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
 
 import 'support/fonts.dart';
@@ -219,5 +220,49 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('mark_a'))).width, 40);
     await tester.tap(find.byKey(const Key('mark_a')));
     expect(taps, 1);
+  });
+
+  // Three foes on a short screen (360x640): a known weakness still shows, as
+  // a mark beside the health number, on a narrow plate, nothing cut.
+  testWidgets('a narrow plate keeps its x3 mark beside the health number',
+      (tester) async {
+    usePhone(tester, const Size(360, 640));
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Row(children: [
+      for (var i = 0; i < 3; i++)
+        SizedBox(
+            width: FightFoePlate.widthFor(3, 360),
+            child: FightFoePlate(
+                key: Key('p$i'),
+                name: 'Void Hound #$i',
+                hp: 34,
+                maxHp: 34,
+                narrow: true,
+                inlineElements: true,
+                elements: i == 0
+                    ? const [
+                        FightMark(
+                            icon: Icons.local_fire_department,
+                            text: '\u00d73',
+                            weak: true)
+                      ]
+                    : const [])),
+    ]))));
+    expect(tester.takeException(), isNull);
+    final mark = find.byKey(const Key('fight_plate_element_0'));
+    expect(mark, findsOneWidget);
+    final hp = find.byKey(const Key('fight_plate_hp')).first;
+    expect((tester.getTopLeft(mark).dy - tester.getTopLeft(hp).dy).abs(),
+        lessThan(8),
+        reason: 'the mark sits on the health number\'s line');
+  });
+
+  test('the page never drops the marks on a crowded short screen', () {
+    final src = File('lib/screens/fight/fight_simple.dart').readAsStringSync();
+    expect(src, contains('inlineElements: squeezed'));
+    expect(src, isNot(contains('!squeezed ? _elementMarks')));
+    expect(src,
+        isNot(contains('!squeezed\n                      ? _elementMarks')));
   });
 }

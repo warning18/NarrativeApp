@@ -325,6 +325,30 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
+      // After the foes' turn: what struck you, until the next roll.
+      if (_strikes.isNotEmpty && !_rolling && !_awaitingDecision && !_foesBusy)
+        Positioned(
+            left: 12,
+            right: 12,
+            bottom: pad.bottom + dieZone + 4,
+            child: IgnorePointer(
+                child: Center(
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: fxBacking,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 3),
+                            child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final l in _strikeLines())
+                                    Text(l,
+                                        key: const Key('simple_struck_line'),
+                                        textAlign: TextAlign.center,
+                                        style: ts(13)),
+                                ])))))),
       // A first fight against two foes or more: how to aim, once.
       if (foes.length >= 2 &&
           _awaitingDecision &&
@@ -566,14 +590,7 @@ extension _FightSimple on _FightScreenState {
                     child: GestureDetector(
                         key: Key('simple_foe_${e.key}'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: aimed == null
-                            ? null
-                            : () {
-                                ref
-                                    .read(aimHintSeenProvider.notifier)
-                                    .setEnabled(true);
-                                _towerTapFigure(true, i);
-                              },
+                        onTap: () => _simpleTapFoe(i),
                         child: KeyedSubtree(
                             key: _figureKey(e.key),
                             child: FigureAnchorMark(
@@ -684,7 +701,20 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.stun => Colors.amberAccent,
                 StatusEffectType.weaken => Colors.purpleAccent,
               },
-              tip: tr(ref, 'status_${s.type.name}_label')),
+              tip: tr(ref, 'status_${s.type.name}_label'),
+              body: fightEffectBody(
+                  ref.read(appLanguageProvider),
+                  switch (s.type) {
+                    StatusEffectType.poison => FightEffect.poison,
+                    StatusEffectType.burn => FightEffect.burn,
+                    StatusEffectType.chill => FightEffect.chill,
+                    StatusEffectType.shock => FightEffect.shock,
+                    StatusEffectType.frozen => FightEffect.frozen,
+                    StatusEffectType.stun => stunChipOf(s),
+                    StatusEffectType.weaken => FightEffect.weaken,
+                  },
+                  n: s.magnitude,
+                  turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns)),
       ];
 
   /// The foes' plates in one row above the group, never touching, and the
@@ -755,8 +785,9 @@ extension _FightSimple on _FightScreenState {
                       : e.affixes
                           .map((a) => tr(ref, affixLabelKey(a)))
                           .join(', '),
-                  elements:
-                      e.isAlive && !squeezed ? _elementMarks(e) : const [],
+                  elements: e.isAlive ? _elementMarks(e) : const [],
+                  inlineElements: squeezed,
+                  rolling: _foePhase,
                   heavy: _plateNext(e).windUp,
                   heavyLabel: '${tr(ref, 'fury_heavy')} '
                       '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
@@ -774,12 +805,7 @@ extension _FightSimple on _FightScreenState {
                   dead: !e.isAlive,
                   narrow: narrow,
                   onNextTap: () => _nextBlowLine(e),
-                  onTap: () {
-                    ref.read(aimHintSeenProvider.notifier).setEnabled(true);
-                    aimed != null
-                        ? _towerTapFigure(true, i)
-                        : _showEnemySheet(e);
-                  },
+                  onTap: () => _simpleTapFoe(i),
                   onLongPress: () => _showEnemySheet(e))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
@@ -908,6 +934,60 @@ extension _FightSimple on _FightScreenState {
       text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
     }
     showImmersiveNotice(context, icon: icon, message: text);
+  }
+
+  /// A tap on a foe (its figure or its plate) aims the die outright, with no
+  /// tap on the die first: the picked die, else the hero's. Before a throw
+  /// it opens the foe's sheet; a long press always does.
+  void _simpleTapFoe(int i) {
+    if (i >= _enemies.length) return;
+    final e = _enemies[i];
+    ref.read(aimHintSeenProvider.notifier).setEnabled(true);
+    if (_awaitingDecision && !_rolling && !_over && e.isAlive) {
+      final hero =
+          _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+      _towerAim(_dieLocks.selected ?? hero.id, true, i);
+    } else {
+      _showEnemySheet(e);
+    }
+  }
+
+  /// What struck the party since the last roll, one short line a foe (two at
+  /// most; three or more foes in one total): "Jaguar: 7, blocked 3".
+  List<String> _strikeLines() {
+    // Only the last foes' turn: an older round's blows are not shown again.
+    final last = _strikes.last.round;
+    final strikes = _strikes.where((s) => s.round == last).toList();
+    String one(
+        ({
+          String name,
+          int dealt,
+          int stopped,
+          bool dodged,
+          bool crit,
+          int round
+        }) s,
+        {bool named = true}) {
+      final parts = <String>[
+        if (s.dodged)
+          tr(ref, 'simple_struck_dodged')
+        else ...[
+          '${s.dealt}',
+          if (s.crit) tr(ref, 'simple_struck_crit'),
+          if (s.stopped > 0)
+            tr(ref, 'simple_struck_blocked').replaceAll('{n}', '${s.stopped}'),
+        ],
+      ];
+      return named ? '${s.name}: ${parts.join(', ')}' : parts.join(', ');
+    }
+
+    if (strikes.length <= 2) return [for (final s in strikes) one(s)];
+    final dealt = strikes.fold(0, (a, s) => a + s.dealt);
+    final stopped = strikes.fold(0, (a, s) => a + s.stopped);
+    return [
+      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
+          '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
+    ];
   }
 
   /// The potion's first tap says what it is and gives; the second drinks.
@@ -1085,6 +1165,7 @@ extension _FightSimple on _FightScreenState {
                           ? null
                           : () {
                               if (_justHurried) return;
+                              _strikes.clear();
                               _rollDice(dice, skills, items);
                             })),
             ])));
