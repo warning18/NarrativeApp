@@ -34,7 +34,7 @@ void main() {
                 ally: false,
                 child: const SizedBox(width: 60, height: 90))),
         Positioned(
-            left: 30,
+            left: 5,
             top: 400,
             child: FigureAnchorMark(
                 figure: hero,
@@ -69,11 +69,12 @@ void main() {
     expect(spots[0].left, greaterThan(230));
     expect(spots[1].right, lessThan(230));
     // The hero's is beside the head too, off the face, a row lower each.
-    const heroFace = Rect.fromLTWH(45, 400, 30, 36);
+    const heroFace = Rect.fromLTWH(20, 400, 30, 36);
     final h0 = vfxTextOffset(_number(hero, '+2'), Rect.zero, text, 0);
     final h1 = vfxTextOffset(_number(hero, '+4', slot: 1), Rect.zero, text, 0);
     expect((h0 & text).overlaps(heroFace), isFalse);
-    expect(h0.dx, greaterThan(60));
+    // Behind the hero when there is room; at the screen's edge, in front.
+    expect(h0.dx, greaterThan(35));
     expect(h1.dy, greaterThanOrEqualTo(h0.dy + text.height));
   });
 
