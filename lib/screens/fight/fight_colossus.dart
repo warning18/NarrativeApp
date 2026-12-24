@@ -531,108 +531,127 @@ extension _FightColossus on _FightScreenState {
     final firstLockable = players.firstWhere(
         (a) => !_lockedActorIds.contains(a.id),
         orElse: () => players.first);
-    return GestureDetector(
-        key: const Key('colossus_dice_zone'),
-        behavior: HitTestBehavior.translucent,
-        // A swipe up throws the kept dice (Confirm); a second tap on the
-        // glowing die does the same for those who cannot swipe.
-        onVerticalDragEnd: (d) {
-          if ((d.primaryVelocity ?? 0) < -250 &&
-              _awaitingDecision &&
-              !_rolling &&
-              !_foesBusy &&
-              _allTargetsPicked) {
-            _confirmRoll(skills, items);
-          }
+    final canConfirm =
+        _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
+    return Semantics(
+        // The swipe's twin for a screen reader or a hand that cannot swipe.
+        customSemanticsActions: {
+          if (canConfirm)
+            CustomSemanticsAction(label: tr(ref, 'confirm_roll_button')): () =>
+                _confirmRoll(skills, items),
         },
-        child: Stack(
-            alignment: tight ? Alignment.topCenter : Alignment.center,
-            children: [
-              if (!rolled)
-                fit(Semantics(
-                    button: true,
-                    label: tr(ref, 'roll_dice_button'),
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                        key: const Key('colossus_roll'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: (!anyDie ||
-                                _rolling ||
-                                _settlingRound ||
-                                _landing ||
-                                _foePhase ||
-                                _foeTurn)
-                            ? null
-                            : () => _rollDice(dice, skills, items),
-                        child: Opacity(
-                            opacity:
-                                (_foePhase || _foeTurn || _foesBusy) ? .45 : 1,
-                            child: _buildDieTile(players.first, dice, skills,
-                                items, false, preview,
-                                cube: 76, hideName: true))))),
-              if (rolled)
-                fit(Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  circle(
-                      Icons.refresh,
-                      (_rolling ||
-                              _foePhase ||
-                              _foeTurn ||
-                              rollsLeft <= 0 ||
-                              allLocked)
-                          ? null
-                          : () => _rollDice(dice, skills, items),
-                      const Key('colossus_reroll'),
-                      sub: '$rollsLeft',
-                      label: '${tr(ref, 'reroll_button')} ($rollsLeft)'),
-                  SizedBox(
-                      width: players.length > 1
-                          ? (tight ? 120 : 168)
-                          : (tight ? 84 : 112),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (final a in players)
-                              Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 2),
-                                  child: _buildDieTile(
-                                      a,
-                                      dice,
-                                      skills,
-                                      items,
-                                      canLock,
-                                      _previewShown(skills, items,
-                                          ref.read(appLanguageProvider))[a.id],
-                                      cube: players.length > 1
-                                          ? (tight ? 40 : 52)
-                                          : (tight ? 56 : 76),
-                                      hideName: true)),
-                          ])),
-                  if (players.length == 1)
-                    circle(
-                        Icons.check,
-                        (!canLock || allLocked)
-                            ? null
-                            : () => _update(() {
-                                  if (_dieLocks.selected != firstLockable.id) {
-                                    _tapDie(firstLockable.id);
-                                  }
-                                  _tapDie(firstLockable.id);
-                                }),
-                        const Key('colossus_keep'),
-                        label: tr(ref, 'dice_kept_label'))
-                  else
-                    const SizedBox(width: 64),
-                ])),
-              if (rolled && heroBlow > 0 && !_rolling)
-                Positioned(
-                    // On a tight screen it sits beside the die, not under it.
-                    bottom: tight ? null : 46,
-                    top: tight ? 24 : null,
-                    right: tight ? 6 : null,
-                    child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
-                        style: ts(14))),
-            ]));
+        container: false,
+        child: GestureDetector(
+            key: const Key('colossus_dice_zone'),
+            behavior: HitTestBehavior.translucent,
+            // A swipe up throws the kept dice (Confirm); a second tap on the
+            // glowing die does the same for those who cannot swipe.
+            onVerticalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) < -250 &&
+                  _awaitingDecision &&
+                  !_rolling &&
+                  !_foesBusy &&
+                  _allTargetsPicked) {
+                _confirmRoll(skills, items);
+              }
+            },
+            child: Stack(
+                alignment: tight ? Alignment.topCenter : Alignment.center,
+                children: [
+                  if (!rolled)
+                    fit(Semantics(
+                        button: true,
+                        label: tr(ref, 'roll_dice_button'),
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                            key: const Key('colossus_roll'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: (!anyDie ||
+                                    _rolling ||
+                                    _settlingRound ||
+                                    _landing ||
+                                    _foePhase ||
+                                    _foeTurn)
+                                ? null
+                                : () => _rollDice(dice, skills, items),
+                            child: Opacity(
+                                opacity: (_foePhase || _foeTurn || _foesBusy)
+                                    ? .45
+                                    : 1,
+                                child: _buildDieTile(players.first, dice,
+                                    skills, items, false, preview,
+                                    cube: 76, hideName: true))))),
+                  if (rolled)
+                    fit(Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          circle(
+                              Icons.refresh,
+                              (_rolling ||
+                                      _foePhase ||
+                                      _foeTurn ||
+                                      rollsLeft <= 0 ||
+                                      allLocked)
+                                  ? null
+                                  : () => _rollDice(dice, skills, items),
+                              const Key('colossus_reroll'),
+                              sub: '$rollsLeft',
+                              label:
+                                  '${tr(ref, 'reroll_button')} ($rollsLeft)'),
+                          SizedBox(
+                              width: players.length > 1
+                                  ? (tight ? 120 : 168)
+                                  : (tight ? 84 : 112),
+                              child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    for (final a in players)
+                                      Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 2),
+                                          child: _buildDieTile(
+                                              a,
+                                              dice,
+                                              skills,
+                                              items,
+                                              canLock,
+                                              _previewShown(
+                                                      skills,
+                                                      items,
+                                                      ref.read(
+                                                          appLanguageProvider))[
+                                                  a.id],
+                                              cube: players.length > 1
+                                                  ? (tight ? 40 : 52)
+                                                  : (tight ? 56 : 76),
+                                              hideName: true)),
+                                  ])),
+                          if (players.length == 1)
+                            circle(
+                                Icons.check,
+                                (!canLock || allLocked)
+                                    ? null
+                                    : () => _update(() {
+                                          if (_dieLocks.selected !=
+                                              firstLockable.id) {
+                                            _tapDie(firstLockable.id);
+                                          }
+                                          _tapDie(firstLockable.id);
+                                        }),
+                                const Key('colossus_keep'),
+                                label: tr(ref, 'dice_kept_label'))
+                          else
+                            const SizedBox(width: 64),
+                        ])),
+                  if (rolled && heroBlow > 0 && !_rolling)
+                    Positioned(
+                        // On a tight screen it sits beside the die, not under it.
+                        bottom: tight ? null : 46,
+                        top: tight ? 24 : null,
+                        right: tight ? 6 : null,
+                        child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
+                            style: ts(14))),
+                ])));
   }
 }
 

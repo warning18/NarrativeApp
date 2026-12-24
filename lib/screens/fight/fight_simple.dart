@@ -34,6 +34,108 @@ double simpleSceneScale =
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
     simpleFightPage && tower && !giant;
 
+/// Where the far floor of each plate is, as a fraction of the plate's height:
+/// the line the foes stand on in version C (read by eye from Art's plates; the
+/// stairs' top landing, the carpet's steps, the spiral's lower landing). A
+/// plate not listed gets [_farFloorDefault]. Plates with no believable far
+/// floor use the lowest step visible, and are listed for Art and Maps in
+/// docs/ux-shots/version-c3.
+const double _farFloorDefault = .72;
+const Map<String, double> _farFloor = {
+  'plate_c1': .74,
+  'plate_c2': .67,
+  'plate_c3': .86,
+  'plate_c4': .70,
+  'plate_c5': .68,
+  'plate_c6': .66,
+  'plate_h1': .66,
+  'plate_h10': .76,
+  'plate_h11': .87,
+  'plate_h12': .72,
+  'plate_h13': .73,
+  'plate_h14': .83,
+  'plate_h2': .79,
+  'plate_h3': .72,
+  'plate_h4': .76,
+  'plate_h5': .72,
+  'plate_h6': .78,
+  'plate_h7': .82,
+  'plate_h8': .76,
+  'plate_h9': .80,
+  'plate_r1': .73,
+  'plate_r10': .80,
+  'plate_r11': .80,
+  'plate_r12': .76,
+  'plate_r13': .86,
+  'plate_r14': .80,
+  'plate_r2': .80,
+  'plate_r3': .80,
+  'plate_r4': .72,
+  'plate_r5': .80,
+  'plate_r6': .72,
+  'plate_r7': .72,
+  'plate_r8': .82,
+  'plate_r9': .72,
+  'plate_s1': .80,
+  'plate_s2': .74,
+  'plate_s3': .70,
+  'plate_s4': .80,
+  'plate_s5': .86,
+  'plate_s6': .80,
+  'plate_s7': .75,
+  'plate_s8': .78,
+  'plate_v1': .78,
+  'plate_v2': .78,
+  'plate_v3': .78,
+  'plate_v4': .78,
+  'plate_v5': .74,
+  'plate_v6': .80,
+  'plate_x1': .66,
+  'plate_x2': .70,
+  'plate_x3': .80,
+  'plate_x4': .80,
+  'descent_cistern': .73,
+  'descent_gardener': .70,
+  'descent_hall': .74,
+  'descent_hand': .72,
+  'descent_nave': .76,
+  'descent_rootstair': .75,
+};
+
+/// The far-floor line of the plate at [asset] (its file name, no extension).
+double farFloorOf(String asset) {
+  final name = asset.split('/').last.replaceAll('.png', '');
+  return _farFloor[name] ?? _farFloorDefault;
+}
+
+/// The figures' own colours, never the Tower ink's grey: loaded plain, with the
+/// rectangle the figure fills.
+final Map<String, Future<BossFrame>> _plainFrames = {};
+
+Future<BossFrame> _plainFrameOf(String asset) =>
+    _plainFrames.putIfAbsent(asset, () async {
+      final data = await rootBundle.load(asset);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final image = (await codec.getNextFrame()).image;
+      final bytes = (await image.toByteData())!.buffer.asUint8List();
+      var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
+      for (var y = 0; y < image.height; y++) {
+        for (var x = 0; x < image.width; x++) {
+          if (bytes[(y * image.width + x) * 4 + 3] > 8) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      final box = maxX < 0
+          ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
+          : Rect.fromLTRB(
+              minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+      return BossFrame(image, box);
+    });
+
 extension _FightSimple on _FightScreenState {
   bool get _simple => simpleFightPageOf(
       tower: widget.modifiers.tower, giant: _colossus != null);
@@ -149,10 +251,10 @@ extension _FightSimple on _FightScreenState {
               figure: _figureKey(e.key),
               builder: (rect) => Positioned.fromRect(
                   rect: rect.inflate(2),
-                  child: const IgnorePointer(
+                  child: IgnorePointer(
                       child: CustomPaint(
-                          key: Key('simple_acting_mark'),
-                          painter: _CornersPainter(Color(0xFFE0B84C)))))),
+                          key: Key('foe_die_acting_${e.key}'),
+                          painter: const _CornersPainter(Color(0xFFE0B84C)))))),
       // The sky and the anomaly: one line of tags at the top left.
       if (_sky.effectKey != null || _anomalyChip() != null)
         Positioned(
@@ -222,7 +324,7 @@ extension _FightSimple on _FightScreenState {
           bottom: pad.bottom,
           height: dieZone,
           child: ColoredBox(
-              color: const Color(0xCC0E0E14),
+              color: const Color(0xF20E0E14),
               child: _buildColossusDice(acting, dice, skills, items, canLock,
                   anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
       // The calling's gauge and the spells, as small as they go.
@@ -288,26 +390,25 @@ extension _FightSimple on _FightScreenState {
       TextStyle Function(double, {Color c}) ts) {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
-    final heroH = min(box.height * .25, 200.0) * simpleSceneScale;
-    final k = heroH / 44;
+    final k = max(2.0,
+        (min(box.height * .19, 150.0) * simpleSceneScale / 44).floorToDouble());
+    final heroH = 44 * k;
     final crowd = foes.length >= 3;
-    final kf = k *
-        (crowd
-            ? .38
-            : foes.length == 2
-                ? .46
-                : .55);
-    final feet = ground + 22;
+    final kf = max(1.0, (k * .66).roundToDouble());
+    final feet = box.height -
+        pad.bottom -
+        (box.height < 700 ? 86.0 : max(150.0, box.height * 0.22)) -
+        2;
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
         heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
     final xs = switch (foes.length) {
       1 => [.66],
-      2 => [.46, .78],
-      _ => [.28, .54, .8],
+      2 => [.5, .8],
+      _ => [.38, .6, .82],
     };
-    final far = ground - box.height * (crowd ? .3 : .27);
+    final far = box.height * farFloorOf(_plateHere());
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
         Positioned(
             left: cx - w / 2,
@@ -319,7 +420,7 @@ extension _FightSimple on _FightScreenState {
       for (final (i, e) in foes.indexed)
         at(
             xs[min(i, xs.length - 1)] * box.width,
-            far + (i.isOdd ? 16 : 0),
+            far + (i.isOdd ? 8 : 0),
             AnimatedOpacity(
                 duration: const Duration(milliseconds: 400),
                 opacity: e.isAlive ? 1 : 0,
@@ -341,7 +442,7 @@ extension _FightSimple on _FightScreenState {
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
-            box.width * .26 + heroH * .6 + 44.0 * i,
+            box.width * .22 + heroH * .6 + 44.0 * i,
             feet,
             Opacity(
                 opacity: ally.isKnockedOut ? .35 : 1,
@@ -359,7 +460,7 @@ extension _FightSimple on _FightScreenState {
                                 height: heroH * .55))))),
             w: 80),
       at(
-          box.width * .26,
+          box.width * .22,
           feet,
           GestureDetector(
               key: const Key('simple_hero'),
@@ -421,10 +522,10 @@ extension _FightSimple on _FightScreenState {
             : null,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(mark.icon,
-              size: 13,
+              size: 16,
               shadows: outline,
               color: mark.orange ? fxAffliction : c),
-          if (mark.text != null) Text(' ${mark.text}', style: ts(12, c: c)),
+          if (mark.text != null) Text(' ${mark.text}', style: ts(14, c: c)),
         ]));
   }
 }
@@ -611,14 +712,29 @@ class _SceneFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<BossFrame>(
-      future: bossFrameOf(asset),
+      future: _plainFrameOf(asset),
       builder: (context, snap) {
         final f = snap.data;
         if (f == null) return const SizedBox.shrink();
+        final w = f.box.width * k, h = f.box.height * k;
         return SizedBox(
-            width: f.box.width * k,
-            height: f.box.height * k,
-            child: CustomPaint(painter: _SceneFigurePainter(f)));
+            width: w,
+            height: h,
+            child: Stack(clipBehavior: Clip.none, children: [
+              // A soft shadow under the feet.
+              Positioned(
+                  left: w * .1,
+                  width: w * .8,
+                  bottom: -3 * k / 2,
+                  height: 3 * k,
+                  child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: Color(0x55000000),
+                          borderRadius:
+                              BorderRadius.all(Radius.elliptical(60, 20))))),
+              Positioned.fill(
+                  child: CustomPaint(painter: _SceneFigurePainter(f))),
+            ]));
       });
 }
 
