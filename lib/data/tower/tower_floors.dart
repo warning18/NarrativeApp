@@ -525,8 +525,9 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           budget.minFoes > 1 &&
           rules >= towerGiantWardensRules &&
           towerOldWardenPoolOf(floor) != null &&
-          random.nextDouble() <
-              towerEliteChanceOf(heat, floor, budget.eliteChance, rules: rules);
+          // The floor's own Elite chance, without Heat's: the old warden
+          // comes about as often at every Heat, as floor 25's did.
+          random.nextDouble() < budget.eliteChance;
       final oldPool = (elite || packElite) && rules >= towerGiantWardensRules
           ? towerOldWardenPoolOf(floor)
           : null;

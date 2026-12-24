@@ -72,7 +72,7 @@ typedef FoePlace = ({double dx, double lift, bool shadow, double hover});
 
 /// The winged foes' height, in figure heights above the floor line (two to
 /// compare: 1.1 and 1.5).
-double foeWingedLift = 1.1;
+double foeWingedLift = 1.5;
 
 /// Pictures only: false puts every foe back on its plain spot (to compare).
 bool foePlacesOn = true;

@@ -226,8 +226,9 @@ const double towerOldWardenEliteScale = 1.0;
 double? towerOldWardenEliteScaleOverride;
 
 /// The same on floors 21-24, where the lone warden takes a pack's place
-/// (fitted on 1,000 climbs a calling: every average within 0.5 of rules 25,
-/// no calling moved by more than 1.2; 1.0 cost up to 1.8, 0.7 gave +0.9).
+/// (fitted on 1,000 climbs a calling against main 2.10.462: every average
+/// within 0.2, no calling moved by more than 0.8; 1.0 cost up to 1.8, 0.7
+/// gave +0.9). Rolled at the floor's own Elite chance, without Heat's.
 const double towerOldWardenLateScale = 0.8;
 
 /// Tests and the simulator only: in place of [towerOldWardenLateScale].
