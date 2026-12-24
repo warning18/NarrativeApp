@@ -148,14 +148,15 @@ class _HpNumber extends StatelessWidget {
           style: style);
     }
     // The pixel font has no arrow: an icon between the two numbers.
-    return Row(
-        key: const Key('fight_plate_hp'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$hp', maxLines: 1, softWrap: false, style: style),
-          Icon(Icons.arrow_forward, size: 12, color: style.color),
-          Text('$after', maxLines: 1, softWrap: false, style: style),
-        ]);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text('$hp',
+          key: const Key('fight_plate_hp'),
+          maxLines: 1,
+          softWrap: false,
+          style: style),
+      Icon(Icons.arrow_forward, size: 12, color: style.color),
+      Text('$after', maxLines: 1, softWrap: false, style: style),
+    ]);
   }
 }
 
