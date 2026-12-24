@@ -191,10 +191,13 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
                 const [])
           skillDisplayName('$id', language: lang),
       ];
+      // The merges' rules (v2.10.449): the merged skill takes every face its
+      // halves held.
+      final both = ref.read(towerProvider).value?.run?.mergeRules ?? false;
       return TowerCardText(
           tr(ref, 'tower_kind_fuse'),
           skillDisplayName(reward.id, language: lang),
-          tr(ref, 'tower_fuse_text')
+          tr(ref, both ? 'tower_fuse_text_both' : 'tower_fuse_text')
               .replaceAll('{a}', inputs.isEmpty ? '' : inputs.first)
               .replaceAll('{b}', inputs.length < 2 ? '' : inputs[1]));
   }
@@ -1362,12 +1365,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           ],
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
           lit: _has ? _held : -1,
-          // Rules 10: a rule or fuse card, dealt last, is drawn in front.
-          front: [
-                for (var i = 0; i < offer.length; i++)
-                  if (towerIsRareCard(offer[i])) i,
-              ].firstOrNull ??
-              offer.length ~/ 2,
+          // Rules 10: a rule or fuse card, dealt last, is drawn in front;
+          // a merge dealt beside a rule (#1779) comes in front of it, and
+          // the rule under it keeps a wider strip.
+          front: towerHandFrontOf(offer),
+          roomy: towerHandRoomyOf(offer),
           onTap: (k) => setState(() => _held = k),
           onLift: (k) => setState(() => _held = k),
           onSwipeUp: _choose,
@@ -1740,4 +1742,25 @@ List<({Widget icon, int count, bool always})>? towerCardContentsOf(
     default:
       return null;
   }
+}
+
+/// The card a hand draws in front while none is lifted.
+int towerHandFrontOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  if (rare.isEmpty) return offer.length ~/ 2;
+  // The last one: a merge, dealt after a rule (#1779, the user's pick).
+  return rare.last;
+}
+
+/// With two rare cards (a rule and a merge), the last one: the gap before it
+/// widens so the card under it reads. -1 otherwise.
+int towerHandRoomyOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  return rare.length >= 2 ? rare.last : -1;
 }

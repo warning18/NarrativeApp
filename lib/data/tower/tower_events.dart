@@ -1216,7 +1216,8 @@ TowerRun _strangerBuy(TowerRun run, TowerData data, String id,
 bool _rareUsable(TowerRun run, TowerData data, SimCharacter hero, int floor,
         TowerStockKind kind) =>
     switch (kind) {
-      TowerStockKind.fuseSkills => towerRareFuseCards(hero, data).isNotEmpty,
+      TowerStockKind.fuseSkills =>
+        towerRareFuseCards(hero, data, merge: run.mergeRules).isNotEmpty,
       TowerStockKind.chosenRank =>
         towerRareRankCards(run, hero, data).isNotEmpty,
       TowerStockKind.freshSkills =>
@@ -1310,7 +1311,7 @@ TowerRun _rareBuy(TowerRun run, TowerData data, String id,
   var healed = 0;
   switch (kind) {
     case TowerStockKind.fuseSkills:
-      final cards = towerRareFuseCards(built, data);
+      final cards = towerRareFuseCards(built, data, merge: run.mergeRules);
       if (cards.isEmpty) return run;
       next = offer(cards);
     case TowerStockKind.chosenRank:

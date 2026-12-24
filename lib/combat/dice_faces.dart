@@ -39,6 +39,14 @@ bool isEnemyOnlySkill(Map<String, dynamic>? skill) =>
 final Map<String, String> _skillNames = {};
 final Map<String, String> _skillNamesFr = {};
 
+/// A Tower copy's original (skills.json `towerOf`): the copy reads as its
+/// original in every language (v2.10.452: "Tower Unbreakable Will" showed).
+final Map<String, String> _towerOf = {};
+
+/// The Tower's copies of a skill are named `tower_<original>` (the prefix
+/// read before the table loads).
+const String _towerCopyPrefix = 'tower_';
+
 /// A foe's name for the skill (`enemyName`, `enemyName_fr`: v2.10.387, the
 /// user's "foes keep their old spell names"): read by [foeSkillDisplayName].
 final Map<String, String> _foeSkillNames = {};
@@ -48,6 +56,12 @@ final Map<String, String> _foeSkillNamesFr = {};
 void registerSkillNames(Map<String, dynamic> skills) {
   for (final MapEntry(:key, :value) in skills.entries) {
     if (value is! Map) continue;
+    final original = value['towerOf'];
+    if (original is String && original.isNotEmpty && original != key) {
+      _towerOf[key] = original;
+    } else {
+      _towerOf.remove(key);
+    }
     final name = value['name'];
     if (name is String && name.trim().isNotEmpty) {
       _skillNames[key] = name.trim();
@@ -79,6 +93,14 @@ void registerSkillNames(Map<String, dynamic> skills) {
 /// [skillNamesFr]), otherwise built from its id.
 String skillDisplayName(String skillId,
     {AppLanguage language = AppLanguage.en}) {
+  // A Tower copy reads as its original (its numbers differ, not its name).
+  final original = _towerOf[skillId] ??
+      (skillId.startsWith(_towerCopyPrefix) && !_skillNames.containsKey(skillId)
+          ? skillId.substring(_towerCopyPrefix.length)
+          : null);
+  if (original != null && original.isNotEmpty) {
+    return skillDisplayName(original, language: language);
+  }
   if (language == AppLanguage.fr) {
     final french = _skillNamesFr[skillId] ?? skillNamesFr[skillId];
     if (french != null) return french;
