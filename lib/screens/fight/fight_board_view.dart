@@ -282,20 +282,18 @@ extension _FightBoardView on _FightScreenState {
 
   /// The icon of a Chill or Charge: its stacks out of the stacks that trigger
   /// it ("2/3": 2 under snow for Chill, under rain for Charge), and a pop-in
-  /// that says so with the rule under it.
+  /// that says so with the rule under it. No count of turns: stacks are kept
+  /// "with no end", and the badge already says how many there are.
   Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
       FightEffect icon, String labelKey,
       {required String who, required String tip}) {
     final lang = ref.read(appLanguageProvider);
     final stacks = stacksOf(effects, type);
     final max = stacksToTrigger(type, sky: _sky);
-    final turns = effects.where((e) => e.type == type).fold(
-        0, (most, e) => e.remainingTurns > most ? e.remainingTurns : most);
     final impact = fightEffectImpact(lang, icon, n: stacks, max: max);
     return _effectIcon(icon, tr(ref, labelKey),
         badge: '$stacks/$max',
         who: who,
-        turns: turns,
         body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}');
   }
 
@@ -646,6 +644,9 @@ extension _FightBoardView on _FightScreenState {
                   cap: rimeFreezeStacks,
                   label: tr(ref, 'frost_label'),
                   meltedLabel: tr(ref, 'frost_melted'),
+                  frozen: enemy.statusEffects
+                      .any((e) => e.type == StatusEffectType.frozen),
+                  frozenLabel: tr(ref, 'frost_frozen'),
                 ),
               ),
             ...icons,
@@ -686,7 +687,14 @@ extension _FightBoardView on _FightScreenState {
       ),
     );
     final popup = _withDamagePopup(
-      card,
+      // In the Tower a foe that flees says so: a word, a short run-off and
+      // a tag, so it never reads as one struck down (#1849).
+      FoeFlight(
+        fled: widget.modifiers.tower && enemy.fled,
+        word: tr(ref, 'foe_flees_word'),
+        tag: tr(ref, 'foe_fled_tag'),
+        child: card,
+      ),
       show: _lastDamagedEnemyKey == enemy.key &&
           _lastEnemyDamageTaken > 0 &&
           _payoffWord == null,
@@ -863,6 +871,18 @@ extension _FightBoardView on _FightScreenState {
                                         () => _dieLocks.selected = null),
                           ),
                         ),
+                        // The Tower: one line when a pack breaks (#1849).
+                        if (widget.modifiers.tower)
+                          Positioned(
+                            top: 6,
+                            left: 10,
+                            right: 10,
+                            child: PackBreakLine(
+                              broken: _length.packBroken &&
+                                  _enemies.any((e) => e.fled),
+                              text: tr(ref, 'pack_breaks_log'),
+                            ),
+                          ),
                         // The fighters stand along the top edge of the
                         // stage, under the dice (v1.911).
                         // (Under the Tower's ink they stand in the panels above.)

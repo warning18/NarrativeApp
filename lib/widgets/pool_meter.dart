@@ -212,6 +212,8 @@ class _PoolMeterState extends State<PoolMeter> {
 /// A foe's Frost under its bar in a Rime fight: diamond pips and
 /// "FROST n/cap". When the Chill falls from something to nothing (a pour
 /// went over), the pips grey and the label reads [meltedLabel] for a moment.
+/// When it falls because the foe froze ([frozen]), the pips stay full and the
+/// label reads [frozenLabel] for as long as the ice holds.
 class FrostPips extends StatefulWidget {
   const FrostPips({
     super.key,
@@ -219,12 +221,18 @@ class FrostPips extends StatefulWidget {
     required this.cap,
     this.label = 'FROST',
     this.meltedLabel = 'FROST MELTED',
+    this.frozen = false,
+    this.frozenLabel = 'FROZEN',
   });
 
   final int stacks;
   final int cap;
   final String label;
   final String meltedLabel;
+
+  /// The foe is Frozen: its Chill was spent on the freeze, not melted.
+  final bool frozen;
+  final String frozenLabel;
 
   @override
   State<FrostPips> createState() => _FrostPipsState();
@@ -243,7 +251,10 @@ class _FrostPipsState extends State<FrostPips> {
   @override
   void didUpdateWidget(FrostPips old) {
     super.didUpdateWidget(old);
-    if (old.stacks > 0 && widget.stacks == 0) {
+    if (widget.frozen) {
+      _meltTimer?.cancel();
+      _melted = false;
+    } else if (old.stacks > 0 && widget.stacks == 0) {
       _melted = true;
       _meltTimer?.cancel();
       _meltTimer = Timer(const Duration(milliseconds: 1400), () {
@@ -257,6 +268,8 @@ class _FrostPipsState extends State<FrostPips> {
   @override
   Widget build(BuildContext context) {
     const ice = Color(0xFF7FD3F0);
+    // Frozen with its Chill spent: every pip stays lit under "FROZEN".
+    final iced = widget.frozen && widget.stacks == 0;
     return Row(
       key: const Key('frost_pips'),
       mainAxisSize: MainAxisSize.min,
@@ -273,7 +286,7 @@ class _FrostPipsState extends State<FrostPips> {
                 transform:
                     Matrix4.translationValues(0, _melted && i < 2 ? 2 : 0, 0),
                 decoration: BoxDecoration(
-                  color: i < widget.stacks
+                  color: iced || i < widget.stacks
                       ? ice
                       : _melted
                           ? Palette.hot.withValues(alpha: 0.0)
@@ -285,7 +298,13 @@ class _FrostPipsState extends State<FrostPips> {
             ),
           ),
         const SizedBox(width: 3),
-        if (_melted)
+        if (iced)
+          Text(widget.frozenLabel,
+              key: const Key('frost_label'),
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: 9, fontWeight: FontWeight.bold, color: ice))
+        else if (_melted)
           Text(widget.meltedLabel,
               key: const Key('frost_label'),
               maxLines: 1,

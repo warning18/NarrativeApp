@@ -28,6 +28,7 @@ import 'ink/ink_palette.dart';
 import 'tower_blood_picker.dart';
 import 'tower_face_disc.dart' show towerFaceLine;
 import 'tower_offer_view.dart' show towerDieName;
+import 'tower_store_refusal.dart';
 
 /// A die the smith can work on: its place in the hero's dice (towerSmithDiceOf)
 /// and its name.
@@ -195,7 +196,7 @@ class TowerStoreMenu extends ConsumerWidget {
       title: '${_name(ref, g)} · ${_cost(ref, g)}',
       body: g.affordable
           ? _text(ref, g)
-          : '${_text(ref, g)}\n\n${tr(ref, 'tower_merchant_poor')}',
+          : '${_text(ref, g)}\n\n${tr(ref, towerStallRefusalKey(g, wallet))}',
       back: tr(ref, 'tower_merchant_back'),
       choices: [
         InkChoice(
@@ -323,7 +324,11 @@ class TowerStoreMenu extends ConsumerWidget {
                                         ? theme.colorScheme.onSurfaceVariant
                                         : g.affordable
                                             ? inkPaper
-                                            : inkRed)),
+                                            // Red for coins short only: a
+                                            // good of no use now is grey.
+                                            : towerStallShort(g, wallet)
+                                                ? inkRed
+                                                : inkGrey)),
                           ]),
                     ),
                     if (!g.soldOut)

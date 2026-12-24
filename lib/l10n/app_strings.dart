@@ -3766,6 +3766,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
   },
+  // A Warden beaten: what it paid (tower_warden_word.dart).
+  'tower_warden_beaten': {
+    AppLanguage.en:
+        'Warden beaten: +{coins} coins, and {marks} marks at the climb’s end.',
+    AppLanguage.fr:
+        'Gardien vaincu : +{coins} pièces, et {marks} marques à la fin de l’ascension.',
+  },
+  'tower_warden_beaten_marks': {
+    AppLanguage.en: 'Warden beaten: {marks} marks at the climb’s end.',
+    AppLanguage.fr: 'Gardien vaincu : {marks} marques à la fin de l’ascension.',
+  },
   'tower_boon_title': {
     AppLanguage.en: 'Your boon',
     AppLanguage.fr: 'Votre faveur',
@@ -5891,6 +5902,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_merchant_poor': {
     AppLanguage.en: 'The stall wants more coin than you have.',
     AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',
+  },
+  // Coins enough, and nothing in the good for the hero now (#1729).
+  'tower_merchant_no_use_health': {
+    AppLanguage.en: 'Your health is already full: nothing to mend.',
+    AppLanguage.fr: 'Votre santé est déjà pleine : rien à soigner.',
+  },
+  'tower_merchant_no_use_bag': {
+    AppLanguage.en: 'Your bag is full: no room for more.',
+    AppLanguage.fr: 'Votre sac est plein : plus de place.',
+  },
+  'tower_merchant_no_use_fuse': {
+    AppLanguage.en: 'You hold no two skills that can be fused.',
+    AppLanguage.fr: 'Vous n’avez pas deux compétences à fusionner.',
+  },
+  'tower_merchant_no_use_rank': {
+    AppLanguage.en: 'You hold no skill that can rise a rank.',
+    AppLanguage.fr: 'Aucune de vos compétences ne peut monter d’un rang.',
+  },
+  'tower_merchant_no_use': {
+    AppLanguage.en: 'You have the coin, but this holds nothing for you now.',
+    AppLanguage.fr:
+        'Vous avez les pièces, mais ceci ne vous apporte rien pour l’instant.',
   },
   'tower_merchant_back': {
     AppLanguage.en: 'Back',
@@ -10485,6 +10518,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'FROST MELTED',
     AppLanguage.fr: 'GIVRE FONDU'
   },
+  'frost_frozen': {AppLanguage.en: 'FROZEN', AppLanguage.fr: 'GELÉ'},
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   // The Drawer's own word (callingLabelKeys).
   'mana_label_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
@@ -14564,6 +14598,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'breaks and flees the fight!',
     AppLanguage.fr: 'panique et fuit le combat\u00a0!',
   },
+  // A foe that flees says so on the board (foe_flight.dart).
+  'foe_flees_word': {AppLanguage.en: 'Flees!', AppLanguage.fr: 'Fuit\u202F!'},
+  'foe_fled_tag': {AppLanguage.en: 'Fled', AppLanguage.fr: 'En fuite'},
   // The fight-length rules (fight_length.dart).
   'execute_log': {
     AppLanguage.en: '{name} is struck down where it staggers.',

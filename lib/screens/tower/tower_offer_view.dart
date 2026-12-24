@@ -69,6 +69,7 @@ import 'tower_styled_card.dart';
 import 'tower_motion.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_vica.dart';
+import 'tower_warden_word.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -1193,6 +1194,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 )),
           ),
         ),
+      // A Warden beaten: what it paid, under the floor's title (#1855).
+      if (!levelUp && !widget.boon)
+        Padding(
+            padding: const EdgeInsets.only(right: towerTabsReach),
+            child: TowerWardenWord(run: run, data: widget.data)),
       if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
         LayoutBuilder(builder: (context, box) {
           // Under the tabs on a narrow phone, unless the title above has
