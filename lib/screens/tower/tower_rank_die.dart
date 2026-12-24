@@ -27,14 +27,16 @@ import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart' show towerBasicUnitKey;
 import 'tower_skill_info.dart';
 
-/// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
-/// the skill set on it ([assigned], by index) or else linked to it.
+/// The indexes of the faces of [faces] that hold [skillId]: any face the
+/// skill is set on ([assigned], by index: a numbered face such as Guard
+/// too), or else a Skill face linked to it.
 List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
     Map<String, String> assigned, String skillId) {
   return [
     for (final (i, f) in faces.indexed)
-      if (f['type'] == 'Skill' &&
-          (assigned['$i'] ?? '${f['linkedSkillID'] ?? ''}') == skillId)
+      if (assigned.containsKey('$i')
+          ? assigned['$i'] == skillId
+          : f['type'] == 'Skill' && '${f['linkedSkillID'] ?? ''}' == skillId)
         i,
   ];
 }

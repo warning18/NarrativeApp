@@ -615,6 +615,12 @@ extension _FightControls on _FightScreenState {
                           affordable: _canPaySpell(spell),
                           needsLabel:
                               '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                          // Ink one drop short: Open Nib pays it in health,
+                          // said on the row (the December review).
+                          blood: _mana < _spellCost(spell) && _veinPays(spell)
+                              ? tr(ref, 'spell_blood_cost')
+                                  .replaceAll('{n}', '$drawerVeinHealth')
+                              : null,
                           onCast: () {
                             Navigator.of(dialogContext).pop();
                             _castSpell(spell, skills, items);

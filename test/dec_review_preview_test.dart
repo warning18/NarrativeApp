@@ -225,6 +225,19 @@ void main() {
       await fight.end();
     });
 
+    testWidgets('left under a tenth of its health, it falls', (tester) async {
+      final fight =
+          await against(tester, slashFace, {'kind': 'undead', 'maxHealth': 17});
+      await fight.roll();
+      final (health, blow) = foe(tester);
+      expect(blow, lessThan(health));
+      expect(health - blow, lessThan(health * .10));
+      expect(ko(tester), isTrue);
+      await fight.confirm();
+      expect(fight.won, isTrue);
+      await fight.end();
+    });
+
     testWidgets('its raised guard may save it', (tester) async {
       final fight = await against(tester, slashFace, {
         // A guard that leaves it far from the shares of its health under

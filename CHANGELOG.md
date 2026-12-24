@@ -8,10 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.458+1540]
+## [2.10.459+1541]
 
-- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
-- **A new skill is first offered an empty face** (#1852), then a plain numbered one, and a face holding a skill you learned only when nothing else is left. You can still pick any face.
+- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. KO also shows on a foe the blow leaves under a tenth of its health: it falls. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
+- **A new skill is first offered an empty face** when it is worth more there than the Heavy Blow that face throws (#1852); then a plain numbered one, and a face holding a skill you learned after those. You can still pick any face.
 - **The December review's fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
   - While your hand plays out after Confirm, spells, potions and the Carver's arts wait for the next round: Fury and mana are no longer spent for nothing (#1812).
   - Your health bar no longer counts last round's block twice when it says what the next blow will take (#1813).
@@ -23,6 +23,17 @@ isn't reconstructable from git history alone.
   - A face changed by a nudge pays its calling's meter. In new climbs, a face the Hex turns pays once, for the face you end with (#1824).
   - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
 - Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
+
+## [2.10.455+1537]
+
+- **The Tower says what a card costs before you take it** (UX-3, from the December review; the user's yes).
+  - The large purse shows, in red, the health it takes ("−8 health"), on its card and on the page where you confirm it.
+  - A Drawer's line one drop of ink short says "−6 health" on its row, the missing drop drawn hollow.
+  - Placing a skill on a Guard face now says it works at 70% there.
+  - A clan's stat card names the stat it gives, or the clan's stats you choose between; a free stat card is a "Stat point".
+  - Gear cards show a piece's unique effect and its set (how many pieces you'd wear, the bonus reached or the next one). The replace sheet says what a swap loses, and that a replaced piece goes to your bag for good; its buttons stay on screen on small phones.
+  - A clan gift's line shows the standing it really gives.
+- **Fixes in the Tower and the Green Descent:** the Stranger's held-back rule no longer shows a code name; "Back to the menu" in the perk picker keeps the perk you wear; a skill on a numbered face no longer reads "not on a face yet"; after a Banish the other cards show their own stat; the Dice tab no longer shows another die's skill; the hidden buttons do nothing while the Tower's door opens (a stray tap could start a Green Descent); a boon bought by the fire waits for your pick before the fight can start; Leave waits while a check's die rolls or an ambush begins; the potion pedlar no longer covers a check's die; placing a skill in the Descent keeps the jungle behind it.
 
 ## [2.10.454+1536]
 

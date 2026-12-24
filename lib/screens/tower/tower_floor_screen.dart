@@ -321,6 +321,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Go on (or a tap outside) declines; asked once a landing.
   void _maybePedlar(TowerRun run, TowerData data) {
     if (_pedlarFloor == run.floor) return;
+    // Not over a check's die, an arrival's pop-in or an ambush's banner: the
+    // rebuild when they close asks it in its turn (#1842).
+    if (_checkRolling != null || _ambushUp != null || _arrivalUp != null) {
+      return;
+    }
     if (towerLandingStepOf(run, data) != TowerLandingStep.pedlar) return;
     _pedlarFloor = run.floor;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -382,7 +387,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               // A new one on each visit: the plate never shows on arrival.
               key: ValueKey(
                   'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
-              enabled: !_busy,
+              // A boon bought by the fire waits for its pick: no fight yet.
+              enabled: !_busy && run.stallOffer.isEmpty,
               readable: !towerDiceUnreadable(ahead, data),
               // A merchant's landing: the store is left as Back to the stair did,
               // then the fight (v2.10.406).
@@ -633,7 +639,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       confirmKey: const Key('tower_leave_yes'),
     );
     if (!yes || !mounted) return;
-    await _finish(towerAbandon(run));
+    // The climb as it stands now, not as it stood when the question opened.
+    final now = ref.read(towerProvider).value?.run ?? run;
+    await _finish(towerAbandon(now));
   }
 
   /// The rail's fork marks of a door climb (rules 12): a mark for each fork
@@ -805,8 +813,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               child: Text(_towerTitleOf(ref, run))),
           actions: const [FeedbackSlot()],
         ),
+        // A descent's jungle stays behind the step (#1842: a Tower room,
+        // a warden's at depths 5 to 20).
         body: TowerBackdrop(
           floor: run.floor,
+          descent: run.isDescent,
           child: SafeArea(
             child: TowerPlaceSkill(
               run: run,
@@ -904,7 +915,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
                 icon: const PixelGlyph(PixelGlyphs.towerLeave,
                     size: IconSize.s24),
-                onPressed: _busy ? null : () => _leave(run),
+                // Not while a check's die rolls or an ambush's banner is up:
+                // a fight can open by itself over the question (#1834).
+                onPressed: _busy ||
+                        _checkRolling != null ||
+                        _ambushUp == '${run.seed}:${run.floor}'
+                    ? null
+                    : () => _leave(run),
               ),
               const FeedbackSlot(),
             ],
@@ -1261,7 +1278,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             ),
             // The next foe's banner by the bonfire: above the floor's scroll so a tap
             // reaches it.
-            if (bonfire || merchant)
+            // Not while a boon bought by the fire waits for its pick (#1818:
+            // the flag took the boon's first card).
+            if ((bonfire || merchant) && run.stallOffer.isEmpty)
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final at = towerBannerPos(Size(box.maxWidth, box.maxHeight),
@@ -1274,7 +1293,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               ),
             // The merchant across the fire (v2.10.406): a tap opens his panel;
             // until it has been opened once a plate says so.
-            if (merchant && _bookmark == null && _storeUp != storeKey)
+            if (merchant &&
+                _bookmark == null &&
+                _storeUp != storeKey &&
+                run.stallOffer.isEmpty)
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final seat = towerGuestSeatRect(
@@ -1354,7 +1376,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     setState(() => _bookmark = _bookmark == b ? null : b);
                   }),
             ),
-            if (_bookmark == null && (bonfire || merchant))
+            if (_bookmark == null &&
+                (bonfire || merchant) &&
+                run.stallOffer.isEmpty)
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final seat = towerHeroSeatRect(
@@ -2013,33 +2037,36 @@ class _FloorSkeleton extends ConsumerWidget {
       ),
       body: TowerBackdrop(
         floor: run.floor,
+        descent: run.isDescent,
         child: SafeArea(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: towerLadderWidth + 12,
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.centerLeft,
-                    minWidth: 0,
-                    maxWidth: towerLadderWidth + 12,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
-                      child: TowerLadder(
-                          floor: run.floor,
-                          forks: const [],
-                          skipped: run.skippedFloors,
-                          best: ref
-                                  .watch(towerProvider)
-                                  .value
-                                  ?.progress
-                                  .bestFloor ??
-                              0),
+              // The Tower's rail is not a descent's (#1842).
+              if (!run.isDescent)
+                SizedBox(
+                  width: towerLadderWidth + 12,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 0,
+                      maxWidth: towerLadderWidth + 12,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+                        child: TowerLadder(
+                            floor: run.floor,
+                            forks: const [],
+                            skipped: run.skippedFloors,
+                            best: ref
+                                    .watch(towerProvider)
+                                    .value
+                                    ?.progress
+                                    .bestFloor ??
+                                0),
+                      ),
                     ),
                   ),
                 ),
-              ),
               Expanded(child: TowerSkeletonHeader(run: run)),
             ],
           ),

@@ -22,8 +22,8 @@
 //   action is kept and played as the foes' turn ends fails like one played
 //   at once;
 // - no target sheet opens, and health ends as untouched;
-// - a target sheet opened before the foes' turn (while the player's hand is
-//   played) and answered during it casts nothing either (case 4);
+// - while the player's hand is played after Confirm the spells stay shut
+//   too: no target sheet opens then (case 4, #1812);
 // - the foes' turn lasts as long as untouched;
 // - once the foes' turn is over, the same taps do go through (the finders
 //   are the real controls, and the hero could cast);
