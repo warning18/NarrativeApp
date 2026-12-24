@@ -195,9 +195,15 @@ class _SpellRowState extends State<SpellRow> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         child: Row(children: [
-          Text(widget.name,
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.bold, color: c)),
+          // The name and the red price give way on a narrow phone (360 wide):
+          // they shorten rather than push the (i) off the row.
+          Flexible(
+            child: Text(widget.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.bold, color: c)),
+          ),
           const SizedBox(width: 10),
           for (var i = 0; i < widget.cost; i++)
             Container(
@@ -218,12 +224,16 @@ class _SpellRowState extends State<SpellRow> {
             ),
           if (widget.blood case final blood?) ...[
             const SizedBox(width: 6),
-            Text(blood,
-                key: const Key('spell_row_blood'),
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red.shade700)),
+            Flexible(
+              child: Text(blood,
+                  key: const Key('spell_blood_cost'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade700)),
+            ),
           ] else if (!widget.affordable) ...[
             const SizedBox(width: 6),
             Text(widget.needsLabel,

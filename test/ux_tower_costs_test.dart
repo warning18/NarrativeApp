@@ -176,7 +176,7 @@ void main() {
                 onCast: () {},
                 onHold: (_) {},
                 onInfo: () {}))));
-    expect(_text(tester, 'spell_row_blood'), '\u22126 health');
+    expect(_text(tester, 'spell_blood_cost'), '\u22126 health');
     expect(find.text('needs 2'), findsNothing);
   });
 
@@ -194,9 +194,27 @@ void main() {
         find.byKey(const Key('tower_card_0')), const Offset(0, -260), 1500,
         warnIfMissed: false);
     await rig.settle(16);
-    for (final key in ['tower_gear_replace_yes', 'tower_gear_replace_keep']) {
+    // The buttons, the red line and both pieces' numbers (down to the new
+    // piece's unique line, the tile's last) are all in sight, unscrolled.
+    for (final key in [
+      'tower_gear_replace_yes',
+      'tower_gear_replace_keep',
+      'tower_gear_lost_effect',
+      'tower_gear_effect_siphon_wand',
+    ]) {
       final r = tester.getRect(find.byKey(Key(key)));
       expect(r.bottom, lessThanOrEqualTo(small.height), reason: key);
+    }
+    // ... and not hidden under the pinned buttons.
+    final buttonsTop =
+        tester.getRect(find.byKey(const Key('tower_gear_replace_keep'))).top;
+    for (final key in [
+      'tower_gear_lost_effect',
+      'tower_gear_effect_siphon_wand'
+    ]) {
+      expect(tester.getRect(find.byKey(Key(key))).bottom,
+          lessThanOrEqualTo(buttonsTop),
+          reason: '$key under the buttons');
     }
     if (_shots.isNotEmpty) await rig.shot('replace_fr_640', audit: false);
   });

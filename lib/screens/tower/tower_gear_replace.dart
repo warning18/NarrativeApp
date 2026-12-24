@@ -85,8 +85,8 @@ class TowerGearReplace extends ConsumerWidget {
                   height: 1.25, weight: FontWeight.w800)),
           const SizedBox(height: 6),
           Container(
-            width: 64,
-            height: 64,
+            width: 46,
+            height: 46,
             alignment: Alignment.center,
             decoration: BoxDecoration(
                 border: Border.all(color: id == null ? inkSlate : inkGrey),
@@ -94,7 +94,7 @@ class TowerGearReplace extends ConsumerWidget {
             child: id == null
                 ? Text('—', style: inkDisplay(20, inkGrey))
                 : ItemPixelIcon(id, item?['itemType']?.toString(),
-                    size: IconSize.s48),
+                    size: IconSize.s32),
           ),
           const SizedBox(height: 6),
           FitWordsText(
@@ -131,7 +131,7 @@ class TowerGearReplace extends ConsumerWidget {
     return TowerSheetOverSnow(
       under: const SizedBox.expand(),
       sheet: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 64, 16, 12),
+        padding: const EdgeInsets.fromLTRB(8, 12, 16, 12),
         child: Align(
           alignment: Alignment.topCenter,
           // The words and the two pieces scroll; the buttons stay pinned under
@@ -157,7 +157,7 @@ class TowerGearReplace extends ConsumerWidget {
                                 sub(empty
                                     ? 'tower_gear_equip_title'
                                     : 'tower_gear_replace_title'),
-                                style: inkDisplay(22, inkPaper)),
+                                style: inkDisplay(18, inkPaper)),
                             const SizedBox(height: 6),
                             // An empty slot loses nothing: the "Equip" title and the
                             // empty tile say so, so the warning is only for a swap.
@@ -197,31 +197,63 @@ class TowerGearReplace extends ConsumerWidget {
                           ]),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  FilledButton(
-                      key: const Key('tower_gear_replace_yes'),
-                      style: FilledButton.styleFrom(
-                          backgroundColor: inkRed,
-                          foregroundColor: inkPaper,
-                          minimumSize: const Size.fromHeight(48)),
-                      onPressed: onReplace,
-                      child: Text(tr(ref,
-                          empty ? 'tower_gear_equip' : 'tower_gear_replace'))),
-                  TextButton(
-                      key: const Key('tower_gear_replace_keep'),
-                      onPressed: onKeep,
-                      child: Text(
-                          tr(ref,
-                              empty ? 'tower_gear_leave' : 'tower_gear_keep'),
-                          style: inkProse(14, inkGold,
-                              height: 1.25, weight: FontWeight.w700))),
+                  const SizedBox(height: 12),
+                  // Keep mine and Replace side by side (Replace red), Change a
+                  // small link under them: the two pieces' numbers stay in
+                  // sight at 360 x 640 (the manager's note on 2.10.455).
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton(
+                          key: const Key('tower_gear_replace_keep'),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor: inkGold,
+                              side: const BorderSide(color: inkGold),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              minimumSize: const Size.fromHeight(46)),
+                          onPressed: onKeep,
+                          child: FitWordsText(
+                              tr(
+                                  ref,
+                                  empty
+                                      ? 'tower_gear_leave'
+                                      : 'tower_gear_keep'),
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
+                              style: inkProse(13.5, inkGold,
+                                  height: 1.2, weight: FontWeight.w700))),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                          key: const Key('tower_gear_replace_yes'),
+                          style: FilledButton.styleFrom(
+                              backgroundColor: inkRed,
+                              foregroundColor: inkPaper,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              minimumSize: const Size.fromHeight(46)),
+                          onPressed: onReplace,
+                          child: FitWordsText(
+                              tr(
+                                  ref,
+                                  empty
+                                      ? 'tower_gear_equip'
+                                      : 'tower_gear_replace'),
+                              maxLines: 2,
+                              textAlign: TextAlign.center)),
+                    ),
+                  ]),
                   if (onChange != null)
                     TextButton(
                         key: const Key('tower_gear_replace_change'),
+                        style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 36),
+                            padding: const EdgeInsets.symmetric(vertical: 4)),
                         onPressed: onChange,
                         child: Text(tr(ref, 'tower_change'),
-                            style: inkProse(13, inkGrey,
-                                height: 1.25, weight: FontWeight.w700))),
+                            style: inkProse(12.5, inkGrey,
+                                height: 1.2, weight: FontWeight.w700))),
                 ]),
           ),
         ),
