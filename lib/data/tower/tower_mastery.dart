@@ -206,6 +206,7 @@ const int towerFavourPerGift = 1;
 const int towerFavourSwornPerBoss = 2;
 const int towerFavourSwornTop = 5;
 const int towerFavourPerBargain = 1;
+const int towerFavourPerParley = 1;
 
 /// The Bargain characters' clans (tower_bargains.dart's deals, by name).
 const Map<String, String> towerBargainClans = {
@@ -219,7 +220,7 @@ const Map<String, String> towerBargainClans = {
 /// The favour [run] earns each clan when it ends (none while it goes on):
 /// sworn to it (its oath taken, and each boss beaten and the top while
 /// sworn), each of its gift cards taken, each deal with its Bargain
-/// character accepted.
+/// character accepted, each of its guardians talked past.
 Map<String, int> towerFavourOf(TowerRun run) {
   if (!run.isOver) return const {};
   final out = <String, int>{};
@@ -246,6 +247,9 @@ Map<String, int> towerFavourOf(TowerRun run) {
             floor == towerTop ? towerFavourSwornTop : towerFavourSwornPerBoss);
       }
     }
+  }
+  for (final MapEntry(:key, :value) in run.parleyClans.entries) {
+    add(key, value * towerFavourPerParley);
   }
   for (final floor in run.bargainTaken) {
     final deal = run.bargainDeals[floor]?.split(':').first;

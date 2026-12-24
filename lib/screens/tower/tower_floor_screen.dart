@@ -14,7 +14,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/enemy_affix.dart';
 import '../../data/tower/descent_map.dart' show DescentNode, descentDepths;
 import '../../data/tower/descent_stops.dart'
-    show descentChooseStop, descentStopOf, descentStopResultOf;
+    show
+        descentChooseStop,
+        descentLeaveStore,
+        descentStopOf,
+        descentStopResultOf,
+        descentStoreWaiting;
 import '../../data/tower/tower_descent.dart'
     show descentNeedsRoute, descentStep;
 import 'descent_stop_lines.dart';
@@ -39,6 +44,7 @@ import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
+import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
@@ -108,6 +114,7 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
+import '../../data/tower/tower_enemy_name.dart';
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -395,13 +402,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               onEnter: () => resting
                   ? _climbOn(run, data)
                   : _merchantNow(run, towerEventOf(run, data))
-                      ? _fight(towerLeaveStore(run), data)
+                      ? _leaveMerchant(run, data)
                       : _fight(run, data),
               foes: [
                 for (var i = 0; i < floor.enemyIds.length; i++)
                   TowerFoeInfo(
                     floor.enemyIds[i],
-                    '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                    towerEnemyName(
+                        enemies[floor.enemyIds[i]], floor.enemyIds[i]),
                     words:
                         '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
                     windUp: i < windUps.length && windUps[i] != null
@@ -444,6 +452,17 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Each return to the fire (a fight fought or turned back): the banner
   /// starts again with its plate away.
   int _fireVisit = 0;
+
+  /// The flag of a merchant's landing: his store left, then what the landing
+  /// still holds (Purse's pedlar, #1842), else the fight.
+  Future<void> _leaveMerchant(TowerRun run, TowerData data) async {
+    final left = towerLeaveStore(run);
+    if (towerLandingStepOf(left, data) == TowerLandingStep.fight) {
+      return _fight(left, data);
+    }
+    if (_busy) return;
+    await ref.read(towerProvider.notifier).setRun(left);
+  }
 
   /// The flag of a cleared floor's rest: the floor is left as Continue did
   /// (nothing taken), then the fight above, when it is the next step.
@@ -634,7 +653,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final yes = await showInkConfirm(
       context,
       body: tr(ref, towerKeyFor('tower_leave_confirm', descent: run.isDescent)),
-      cancel: MaterialLocalizations.of(context).cancelButtonLabel,
+      cancel: tr(ref, 'cancel'),
       confirm: tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
       confirmKey: const Key('tower_leave_yes'),
     );
@@ -714,8 +733,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       body: TowerBackdrop(
         floor: run.floor,
         descent: true,
+        // A rest or a trader's stop is the bonfire scene too (v2.10.452): the
+        // hero sits by the fire, the trader across it.
+        stage: towerBonfireOn && (stem == 'rest' || stem == 'shop')
+            ? TowerBonfireStage(
+                key: ValueKey('descent_$stem${run.seed}_${run.floor}'),
+                band: towerGroundKeyOf(run.floor),
+                raceId: run.raceId,
+                professionId: run.professionId,
+                dog: true,
+                guest: stem == 'shop'
+                    ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
+                    : null)
+            : null,
         child: SafeArea(
           child: DescentStopScreen(
+            health: () {
+              final max = towerHeroOf(run, data).maxHealth;
+              return max <= 0 ? 0.0 : (run.health / max).clamp(0.0, 1.0);
+            }(),
+            healthText: '${run.health} / ${towerHeroOf(run, data).maxHealth}',
             stem: stem,
             depth: shown?.depth ?? run.floor,
             options: options,
@@ -733,10 +770,85 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     );
   }
 
+  /// The store a descent stop left waiting (descentStoreWaiting): the same
+  /// stall or bargain as the Tower's, on the stop's bonfire scene.
+  Widget _descentStore(TowerRun run, TowerData data) {
+    final view = towerEventOf(run, data);
+    final merchant = view?.kind == TowerEventKind.merchant;
+    final hero = towerHeroOf(run, data);
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        descent: true,
+        stage: towerBonfireOn
+            ? TowerBonfireStage(
+                key: ValueKey('descent_store${run.seed}_${run.floor}'),
+                band: towerGroundKeyOf(run.floor),
+                raceId: run.raceId,
+                professionId: run.professionId,
+                dog: true,
+                guest: merchant
+                    ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
+                    : null)
+            : null,
+        // The scene stays behind the open store, dimmed so the cards read.
+        child: Stack(children: [
+          const Positioned.fill(
+              child: ColoredBox(
+                  key: Key('tower_descent_store_dim'),
+                  color: Color(0xB8000000))),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TowerBonfireInfo(
+                    health: hero.maxHealth <= 0
+                        ? 0.0
+                        : (run.health / hero.maxHealth).clamp(0.0, 1.0),
+                    healthText: '${run.health} / ${hero.maxHealth}',
+                    healthKey: const Key('tower_descent_health'),
+                    foes: const [],
+                  ),
+                  const SizedBox(height: 12),
+                  if (view != null)
+                    TowerEventCard(
+                      view,
+                      onBuy: (id) => _buy(run, data, id),
+                      onLeaveStore: () => ref
+                          .read(towerProvider.notifier)
+                          .setRun(descentLeaveStore(run)),
+                      // The bargain is answered once: the store closes with
+                      // it and the way down is next.
+                      onBargain: (take) async {
+                        await _bargain(run, data, take);
+                        final now = ref.read(towerProvider).value?.run;
+                        if (now != null) {
+                          await ref
+                              .read(towerProvider.notifier)
+                              .setRun(descentLeaveStore(now));
+                        }
+                      },
+                      atFire: true,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
   void _descentGo(TowerRun run, DescentNode node) =>
-      ref.read(towerProvider.notifier).setRun(descentStep(run, node.id));
+      ref.read(towerProvider.notifier).setRun(
+          descentStep(run, node.id, data: ref.read(towerDataProvider).value));
 
   /// The whole map, read-only while the party stands on its node (no way to
   /// pick), with "Go down" while it waits for one.
@@ -746,7 +858,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         builder: (_) => TowerNight(
             child: DescentMapScreen(
                 progress: progress,
-                onGo: descentNeedsRoute(run)
+                // No way down while a stop's store waits (Leave first).
+                onGo: descentNeedsRoute(run) && !descentStoreWaiting(run)
                     ? (node) => _descentGo(run, node)
                     : null))));
   }
@@ -797,9 +910,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       }
     }
     // A descent's stop: its scene and choices, then what the choice gave.
-    if (_stopShown != null || descentStopOf(run) != null) {
-      return _descentStop(run, data);
-    }
+    if (_stopShown != null) return _descentStop(run, data);
+    // The stop's store, open at the stop itself (v2.10.452): the trader by
+    // the fire, or the pool's bargain; Leave goes on to the way down.
+    if (descentStoreWaiting(run)) return _descentStore(run, data);
+    if (descentStopOf(run) != null) return _descentStop(run, data);
     // A descent between two nodes: the map's way down comes first.
     if (descentNeedsRoute(run)) return _descentRoute(run);
     // A new skill waits for its face (the trial, tower_skill_face.dart): the
@@ -1077,7 +1192,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                           // question, no way back.
                                                           ? TowerGearReplace(
                                                               key: ValueKey(
-                                                                  'tower_gear_${run.floor}'),
+                                                                  'tower_gear_${run.floor}${run.pendingGear!.twin ? '_twin' : ''}'),
                                                               run: run,
                                                               data: data,
                                                               itemId: run
@@ -1785,8 +1900,10 @@ class _FloorIntro extends ConsumerWidget {
                   lit: danger,
                   foes: [
                     for (var i = 0; i < floor.enemyIds.length; i++)
-                      InkBandFoe(floor.enemyIds[i],
-                          '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                      InkBandFoe(
+                          floor.enemyIds[i],
+                          towerEnemyName(
+                              enemies[floor.enemyIds[i]], floor.enemyIds[i]),
                           windUpLabel: windUps[i] == null
                               ? null
                               : tr(ref, 'tower_windup_plate')
@@ -1800,7 +1917,7 @@ class _FloorIntro extends ConsumerWidget {
                   healthKey: const Key('tower_health'),
                   foes: [
                     for (final id in floor.enemyIds)
-                      '${(enemies[id] as Map?)?['enemyName'] ?? id}',
+                      towerEnemyName(enemies[id], id),
                   ],
                 ),
               ],
@@ -1888,7 +2005,7 @@ class _FloorIntro extends ConsumerWidget {
                                 side: 24,
                                 assigned: d.inPlay
                                     ? hero.diceSkillAssignments
-                                    : const {}),
+                                    : towerDieAssignmentsOf(run, data, d.id)),
                           ),
                         ]),
                   )

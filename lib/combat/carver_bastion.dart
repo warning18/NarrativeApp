@@ -85,7 +85,15 @@ const String bastionSlamSkillId = 'warrior_bastion_slam';
 /// play of 2.10.411; the sweep with the self-keep on: 10.4 to 3.9 at
 /// Heat 0). Now it rolls away like any face. Sweep 1: a Guard of 2 was +4
 /// points alone.
-const int bastionTowerFaceValue = 2;
+/// The December review (v2.10.45x): Tower Face adds
+/// [bastionTowerFaceBonus] to the face's own value (the starter die's Guard
+/// of 1 still lands at 2), no longer sets it to 2: a Guard of 3 lost a point
+/// and a paid recut bought nothing.
+const int bastionTowerFaceBonus = 1;
+
+/// What the Carved Guard is worth at least, as before the review: a Guard
+/// the Deaf Smith cut to 0 still lands at 2, so no climb loses by the change.
+const int bastionTowerFaceLeast = 2;
 
 /// Brace: 2 Fury for +3 to the meter.
 const int bastionBraceCost = 2;
@@ -96,6 +104,24 @@ const int bastionShoulderCost = 2;
 const int bastionShoulderMax = 6;
 int bastionShoulderBonus(int meter) =>
     min(bastionShoulderMax, max(0, meter) ~/ 4);
+
+/// Why Bastion's [art] would spend Fury for nothing now, as a string key
+/// (its reason, under the dimmed chip), or null when it would do something
+/// (QA's round two, 24 December 2026): Shoulder In on a [meter] under 4
+/// (its bonus is a quarter of it), Brace with the meter at its [cap], and
+/// Ram on an empty meter once the die is [rolled]: the strike comes before
+/// the round's heal and mana fill the meter, so nothing can fill it in time
+/// (QA's played check, 24 December 2026). Before the roll Ram is never
+/// refused. The bot never spends any of them so.
+String? bastionArtDud(BastionSkill art,
+        {required int meter, required int cap, bool rolled = false}) =>
+    switch (art) {
+      BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
+        'bastion_dud_shoulder',
+      BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+      BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
+      _ => null,
+    };
 
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;
@@ -112,8 +138,8 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
     ? (maxHealth * bastionBedrockCapShare).round()
     : armourMeterCap(maxHealth);
 
-/// A Bastion Carver's die for a fight holding [kit]: Tower Face makes the
-/// first Defend face a Guard of [bastionTowerFaceValue] (not Steady: it
+/// A Bastion Carver's die for a fight holding [kit]: Tower Face gives the
+/// first Defend face [bastionTowerFaceBonus] more (not Steady: it
 /// doesn't keep itself), and Bastion Slam takes the face
 /// [bastionSlamFace] picks. [faces] is not changed.
 List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
@@ -126,7 +152,8 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         ...out[i],
         // Its name and line: 'tower_face_name', 'tower_face_desc'.
         'faceName': 'Carved Guard',
-        'value': bastionTowerFaceValue,
+        'value': max(bastionTowerFaceLeast,
+            ((out[i]['value'] as num?)?.toInt() ?? 0) + bastionTowerFaceBonus),
       };
     }
   }

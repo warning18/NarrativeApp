@@ -27,10 +27,15 @@ import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
-    show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
+    show
+        towerGambleHintOf,
+        towerGambleIsGood,
+        towerGambleOutcomeShown,
+        towerLootCardsOf;
 import '../../data/tower/tower_pouch.dart'
     show
         towerClanStatChoices,
+        towerGearPouchFewerOf,
         towerPouchesOf,
         towerPurseCatchId,
         towerPurseCatchShare;
@@ -75,6 +80,7 @@ import 'tower_styled_card.dart';
 import 'tower_motion.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_vica.dart';
+import 'tower_warden_word.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -1295,6 +1301,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             ),
           );
         }),
+      // A Warden beaten: what it paid, under the header (#1855).
+      if (!levelUp && !widget.boon)
+        TowerWardenWord(run: run, data: widget.data),
     ];
   }
 
@@ -1338,6 +1347,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
             statPace: run.clanOathPace,
+            gearPieces:
+                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );
@@ -1582,6 +1593,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     child: TowerVicaTarget(
                         id: 'gold',
                         child: TowerCoinChip(coins: widget.run.coins))),
+                // A Warden beaten: what it paid, the width of the page (#1855).
+                if (!widget.boon)
+                  TowerWardenWord(run: widget.run, data: widget.data),
                 // The clans' offer: its frame over the cards.
                 if (clans) ...[
                   const SizedBox(height: 8),

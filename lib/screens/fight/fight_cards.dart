@@ -688,6 +688,7 @@ extension _FightCards on _FightScreenState {
       if (enemy.rallyStacks > 0)
         '${trFor(lang, 'rallied_label')} ×${enemy.rallyStacks}',
     ];
+    final bigHit = _bigHitOf(enemy);
     final known = _knownElementsFor(enemy);
     final elementLine = [
       if (known.weak.isNotEmpty)
@@ -712,7 +713,21 @@ extension _FightCards on _FightScreenState {
               children: [
                 Row(
                   children: [
-                    EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
+                    // The new page shows the same front picture as the scene.
+                    if (_simple &&
+                        (bossSouthAsset(enemy.enemyId) ??
+                                _frontAssetOf(enemy.enemyId)) !=
+                            null)
+                      Image.asset(
+                          bossSouthAsset(enemy.enemyId) ??
+                              _frontAssetOf(enemy.enemyId)!,
+                          key: const Key('enemy_sheet_front'),
+                          width: IconSize.s64,
+                          height: IconSize.s64,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none)
+                    else
+                      EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(enemy.displayName,
@@ -726,6 +741,11 @@ extension _FightCards on _FightScreenState {
                   ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
                   style: theme.textTheme.bodyMedium,
                 ),
+                if (bigHit != null)
+                  Text(
+                    trFor(lang, 'foe_sheet_big_hit').replaceAll('{n}', bigHit),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 if (elementLine.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(elementLine, style: theme.textTheme.bodySmall),
@@ -753,7 +773,7 @@ extension _FightCards on _FightScreenState {
                     spacing: 6,
                     children: [
                       for (final effect in enemy.statusEffects)
-                        _StatusEffectChip(effect: effect),
+                        _StatusEffectChip(effect: effect, sky: _sky),
                     ],
                   ),
                 ],
@@ -776,8 +796,40 @@ extension _FightCards on _FightScreenState {
                     style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
                 Text(intentText, style: theme.textTheme.bodySmall),
+                // The new page's plates: what their marks mean.
+                if (_simple)
+                  FightMarkLegend(
+                    title: trFor(lang, 'mark_legend_title'),
+                    rows: [
+                      if (known.weak.isNotEmpty)
+                        (
+                          mark: Icon(elementIcon(known.weak.first),
+                              size: IconSize.s24, color: Palette.alert),
+                          text: trFor(lang, 'tower_weak_tip_body')
+                              .replaceAll('{element}',
+                                  elementLabel(known.weak.first, lang))
+                              .replaceAll(
+                                  '{n}', '${weaknessMultiplier.round()}')
+                        ),
+                      (
+                        mark: const Icon(Icons.bolt,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'simple_legend_next')
+                      ),
+                      (
+                        mark: const Icon(Icons.help_outline,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'simple_cannot_read')
+                      ),
+                      (
+                        mark: const Icon(Icons.hourglass_top,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'foe_windup_line')
+                      ),
+                    ],
+                  )
                 // Every mark the foe's panel shows, said once (v2.10.311).
-                if (TowerPanelStyle.of(context))
+                else if (TowerPanelStyle.of(context))
                   FightMarkLegend(
                     title: trFor(lang, 'mark_legend_title'),
                     rows: [

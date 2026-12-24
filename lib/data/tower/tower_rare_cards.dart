@@ -44,7 +44,11 @@ import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexedOf, towerRoundTwoOf;
 import 'tower_run.dart';
 import 'tower_skill_face.dart'
-    show towerBotSkillFace, towerSkillFaceIndexes, towerSkillKeptOff;
+    show
+        towerBotSkillFace,
+        towerDieAssignmentsOf,
+        towerSkillFaceIndexes,
+        towerSkillKeptOff;
 import 'tower_tables.dart';
 
 // ---------------------------------------------------------------------------
@@ -514,8 +518,8 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
   var value = double.negativeInfinity;
   for (final id in hero.ownedDice.keys.toList()..sort()) {
     if (id == hero.diceId) continue;
-    final v = simDieValue(
-        hero.ownedDice[id]!, towerSpareDiePlaced(hero, id, data), data.skills,
+    final v = simDieValue(hero.ownedDice[id]!,
+        towerSpareDiePlaced(hero, id, data, run: run), data.skills,
         damage: hero.baseDamage,
         caster: hero.knownSpells.isNotEmpty,
         maxHealth: hero.maxHealth);
@@ -540,19 +544,23 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
   if (id == null) return null;
   return (
     faces: hero.ownedDice[id]!,
-    placed: towerSpareDiePlaced(hero, id, data),
+    placed: towerSpareDiePlaced(hero, id, data, run: run),
   );
 }
 
-/// The skills on spare die [dieId]'s faces, placed as when it is rolled.
+/// The skills on spare die [dieId]'s faces: of [run], the ones that die
+/// plays, the player's placements with them (#1832); without it, the die
+/// filled afresh.
 Map<String, String> towerSpareDiePlaced(
-        SimCharacter hero, String dieId, TowerData data) =>
-    simSkillAssignments(
-        faces: hero.ownedDice[dieId] ?? const [],
-        current: const {},
-        unlocked: hero.unlockedSkillIds,
-        skills: data.skills,
-        tiers: hero.skillTiers);
+        SimCharacter hero, String dieId, TowerData data, {TowerRun? run}) =>
+    run != null
+        ? towerDieAssignmentsOf(run, data, dieId)
+        : simSkillAssignments(
+            faces: hero.ownedDice[dieId] ?? const [],
+            current: const {},
+            unlocked: hero.unlockedSkillIds,
+            skills: data.skills,
+            tiers: hero.skillTiers);
 
 // ---------------------------------------------------------------------------
 // The filler cut.

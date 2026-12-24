@@ -19,9 +19,16 @@ extension _FightSetup on _FightScreenState {
   /// every enemy's affixes (see [rollEncounterAffixes]) and this fight's
   /// battlefield condition (see [rollBattlefieldCondition]).
   void _ensureEnemiesBuilt() {
-    final entries = widget._allEnemyEntries;
-    final lang = ref.read(appLanguageProvider);
     final modifiers = widget.modifiers;
+    // A Tower or Descent fight names a foe by its towerName when set (the
+    // three giants, tower_enemy_name.dart); a story fight, by its own.
+    final entries = modifiers.tower
+        ? [
+            for (final e in widget._allEnemyEntries)
+              MapEntry(e.key, towerEnemyData(e.value)),
+          ]
+        : widget._allEnemyEntries;
+    final lang = ref.read(appLanguageProvider);
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
@@ -395,9 +402,11 @@ extension _FightSetup on _FightScreenState {
           .over(gearEffectsFor(session.equippedItemIds, items, itemSets))),
       // A Bastion Carver's kit puts its faces on the die (carver_bastion.dart).
       dieFaces: _bastionKit.isEmpty
-          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session)
+          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+              raw: facesOf(_selectedDiceId))
           : bastionFaces(
-              _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
+              _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+                  raw: facesOf(_selectedDiceId)),
               playerDiceAssignments,
               _bastionKit),
     );
@@ -583,11 +592,17 @@ extension _FightSetup on _FightScreenState {
   /// die with its Resonance lit counts its low faces one more
   /// (clan_dice.dart); [_dieResonance] says how it stands, for the tray.
   List<Map<String, dynamic>> _resonating(
-      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
+      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session,
+      {List<Map<String, dynamic>>? raw}) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    final rolled = resonatingFaces(
-        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
-        politics: session.politics, clans: ref.read(clanDataProvider));
+    final rolled =
+        resonatingFaces(faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+            politics: session.politics,
+            clans: ref.read(clanDataProvider),
+            // The Tower's: Resonance by the die's own faces ([raw], before the
+            // smith's work), the work on top (the December review: a paid
+            // recut of a 3 bought nothing). The story's as before.
+            raw: widget.modifiers.tower ? raw : null);
     _dieResonance = rolled.resonance;
     return rolled.faces;
   }

@@ -32,6 +32,8 @@ const double towerFirstLegateHealthScale = .85;
 bool towerFirstLegateFor(TowerProgress progress) =>
     towerFirstLegateOn &&
     progress.bestFloor <= towerFirstLegateFloor &&
+    // Beaten, and the climb left at its table (#1842).
+    !progress.embersOpen &&
     progress.wins == 0;
 
 /// The health scale of the floor-[floor] foe of [kind] on a climb that

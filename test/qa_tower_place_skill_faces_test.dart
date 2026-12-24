@@ -49,6 +49,8 @@ import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/tower/tower_ink_tabs.dart'
+    show towerFaceKindAbbr;
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -63,13 +65,13 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
-/// The kind a plain face is drawn with (tower_face_disc).
-const _kindAbbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
+/// The kind a plain face is drawn with (tower_face_disc), in either language:
+/// a Defend face still can never wear another kind's word.
+Set<String> _kindAbbr(String type) => {
+      for (final lang in AppLanguage.values)
+        if (towerFaceKindAbbr(type, lang).isNotEmpty)
+          towerFaceKindAbbr(type, lang),
+    };
 
 const _skillIconDir = 'assets/icons/skills/';
 
@@ -124,7 +126,7 @@ class _Shown {
       !anySkill &&
       !star &&
       texts.contains(value) &&
-      texts.contains(_kindAbbr[type]);
+      _kindAbbr(type).any(texts.contains);
 
   /// Names the face [t]; [openStar]: an open face may be the gold star.
   bool names(_Truth t, {bool openStar = true}) {

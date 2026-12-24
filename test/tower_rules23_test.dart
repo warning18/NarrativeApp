@@ -49,8 +49,8 @@ void main() {
       start(seed).copyWith(floor: floor + 1, store: floor, coins: coins);
 
   test('rules 23 was live; 24 is now the newest', () {
-    expect(towerRulesLive, 24);
-    expect(towerRulesMax, 24);
+    expect(towerRulesLive, 26);
+    expect(towerRulesMax, 26);
     expect(towerRareMerchantRules, 23);
   });
 
@@ -148,7 +148,7 @@ void main() {
     expect(run.stallBoons, isNot(contains(floor)));
     // The true cut: two hones on one face (as many as it takes).
     final hero = towerHeroOf(run, data);
-    final open = towerSmithFacesOf(run, hero, 0)
+    final open = towerSmithFacesOf(run, hero, 0, data)
         .where((f) => f.honesLeft > 0)
         .reduce((a, b) => a.honesLeft >= b.honesLeft ? a : b);
     final face = open.face;

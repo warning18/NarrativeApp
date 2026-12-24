@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
+import 'dart:ui' as ui;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -64,6 +66,7 @@ import '../widgets/fight_effect_icons.dart';
 import '../widgets/fight_effect_info.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
+import '../widgets/foe_flight.dart';
 import '../widgets/foe_die_throw.dart';
 import '../widgets/foe_real_die_throw.dart';
 import '../widgets/head_avatar.dart';
@@ -111,6 +114,7 @@ import '../combat/specialisations.dart';
 import '../combat/fight_numbers.dart';
 import '../combat/gear_effects.dart';
 import '../combat/strike_damage.dart';
+import '../combat/strike_parts.dart';
 import '../combat/loot_box.dart';
 import '../combat/spells.dart';
 import '../combat/status_effect.dart';
@@ -173,13 +177,15 @@ import '../widgets/pixel_portrait.dart';
 import '../widgets/pixel_vfx.dart';
 import '../widgets/spoils_chest_dialog.dart';
 import 'death_screen.dart';
+import 'fight/fight_page_style.dart';
 import 'fight/fight_tips.dart';
 import '../widgets/ink_sheet.dart';
 import '../theme/palette.dart';
 import '../theme/motion.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
-import '../widgets/hero_sprite.dart' show heroWalkOf;
+import '../widgets/hero_sprite.dart' show heroIdsOf, heroWalkOf;
+import '../widgets/fight_sprites.dart' show enemyFightSprite, heroWalkName;
 import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_armour_chip.dart';
@@ -198,6 +204,8 @@ import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
     show InkButton, InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
+import 'fight/fight_foe_places.dart';
+import 'fight/fight_page_parts.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
@@ -206,8 +214,11 @@ import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
+import '../data/tower/tower_enemy_name.dart';
 
 part 'fight/fight_actions.dart';
+part 'fight/fight_colossus.dart';
+part 'fight/fight_simple.dart';
 part 'fight/fight_board_view.dart';
 part 'fight/fight_cards.dart';
 part 'fight/fight_controls.dart';
@@ -541,6 +552,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (app_strings.dart's labelCallingOverride), given back as it closes.
   String? _labelCallingBefore;
   bool _labelTowerBefore = false;
+  (bool, bool, bool, bool) _labelRulesBefore = (true, true, true, true);
 
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
@@ -923,7 +935,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// player's acts until it ends, as no roll does
   /// (the user's note: no spell while a foe die is rolling).
   bool get _foesBusy =>
-      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+      _foePhase ||
+      _foeTurn ||
+      _foeFlying ||
+      _foeActing != null ||
+      // The Tower's hand played out after Confirm (#1812).
+      (widget.modifiers.tower && _settlingRound);
 
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.
@@ -950,6 +967,47 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// press meanwhile). Timers, not the clock: the same on a phone and in a
   /// test's simulated time (QA's note).
   Timer? _tapGuard;
+
+  /// The simple page's potion: the first tap names it and says what it
+  /// gives, the second (within a few seconds) drinks it.
+  /// What struck the party in the foes' turn, until the next roll (the new
+  /// page's one line: "Jaguar: 7, blocked 3").
+  final List<
+      ({
+        String name,
+        int dealt,
+        int stopped,
+        bool dodged,
+        bool crit,
+        bool heavy,
+        int round
+      })> _strikes = [];
+
+  /// What the ground did at a round's start ("Wellspring: Caged Flame +5"),
+  /// told once on the new pages.
+  final List<
+      ({
+        String name,
+        String who,
+        bool foe,
+        bool you,
+        int change,
+        bool mend,
+        int round
+      })> _notes = [];
+
+  /// A boss's change of phase, said across the giants' page for a moment
+  /// ("White Out: +23"), as Victory is.
+  ({String name, int healed, int seq})? _phaseBanner;
+  int _phaseBannerSeq = 0;
+
+  /// When each fallen foe was first seen down (the new page draws it only
+  /// until the blow that felled it has played).
+  final Map<String, DateTime> _fellAt = {};
+
+  bool _potionArmed = false;
+  Timer? _hurryHintTimer;
+  Timer? _potionArm;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
@@ -982,6 +1040,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (fight_panel_fx.dart).
   StreamSubscription<FightHitEvent>? _fxHitSub;
   StreamSubscription<FightStatusTickEvent>? _fxTickSub;
+  StreamSubscription<FightWatchfireBurnEvent>? _fxBurnSub;
+  final List<StreamSubscription<Object?>> _foeEventSubs = [];
+
+  /// What the foes' turn did that no number tells (a guard, a broken or
+  /// stunned wind-up, a burn or poison biting), told in the new page's block.
+  final List<({String text, int round})> _foeNotes = [];
 
   /// The words that pop over a fighter (effect_word.dart), and the events
   /// they are told by (fight_effects.dart).
@@ -1042,6 +1106,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
     labelCallingOverride = session.professionId;
     _labelTowerBefore = labelTower;
     labelTower = widget.modifiers.tower;
+    // The Tower's words only for the rules this fight plays (#1876).
+    _labelRulesBefore = (
+      labelTowerCores,
+      labelTowerSpells,
+      labelTowerArmour,
+      labelTowerPresence
+    );
+    labelTowerCores = widget.modifiers.towerCarver;
+    labelTowerSpells = widget.modifiers.towerKindlerSpells;
+    labelTowerArmour = widget.modifiers.armourMeter;
+    labelTowerPresence = widget.modifiers.towerPresence > 0;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1102,6 +1177,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
           canPayPrice: _carverCanPayPrice,
           payPrice: _carverPayPrice,
           canUseArt: _bastionCanUseArt,
+          artDud: _bastionArtDudKey,
           useArt: _bastionUseArt,
           isArtUnlocked: (art) {
             final skill = _bastionArt(art);
@@ -1148,6 +1224,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
     starterTowerFloor = 0;
     labelCallingOverride = _labelCallingBefore;
     labelTower = _labelTowerBefore;
+    labelTowerCores = _labelRulesBefore.$1;
+    labelTowerSpells = _labelRulesBefore.$2;
+    labelTowerArmour = _labelRulesBefore.$3;
+    labelTowerPresence = _labelRulesBefore.$4;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;
@@ -1171,6 +1251,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeBeatTimer?.cancel();
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
+    _potionArm?.cancel();
+    _hurryHintTimer?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();
@@ -1392,29 +1474,42 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: _buildTitle(),
-          actions: [
-            if (_canRetreat)
-              IconButton(
-                icon: const Icon(Icons.directions_run),
-                tooltip: tr(ref, 'retreat_button'),
-                onPressed: _rolling ? null : _retreat,
+        appBar: (_colossus != null || _simple) && _started
+            ? null
+            : AppBar(
+                title: _buildTitle(),
+                actions: [
+                  if (_canRetreat)
+                    IconButton(
+                      icon: const Icon(Icons.directions_run),
+                      tooltip: tr(ref, 'retreat_button'),
+                      onPressed: _rolling ? null : _retreat,
+                    ),
+                  // Edit mode only: skip a fight while testing the story. In the
+                  // Tower and the Descent, only when edit mode was turned on in
+                  // Settings (appEditChosenProvider): a player never sees it.
+                  if (ref.watch(appModeProvider) == AppMode.edit &&
+                      (!widget.modifiers.tower ||
+                          ref.watch(appEditChosenProvider)) &&
+                      !_over)
+                    IconButton(
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      tooltip: tr(ref, 'edit_auto_win_tooltip'),
+                      onPressed:
+                          _rolling ? null : () => _autoWin(skills, items),
+                    ),
+                  // The Tower's fight keeps the feedback button in its header.
+                  if (widget.modifiers.tower) const FeedbackSlot(),
+                ],
               ),
-            // Edit mode only: skip a fight while testing the story.
-            if (ref.watch(appModeProvider) == AppMode.edit && !_over)
-              IconButton(
-                icon: const Icon(Icons.emoji_events_outlined),
-                tooltip: tr(ref, 'edit_auto_win_tooltip'),
-                onPressed: _rolling ? null : () => _autoWin(skills, items),
-              ),
-            // The Tower's fight keeps the feedback button in its header.
-            if (widget.modifiers.tower) const FeedbackSlot(),
-          ],
-        ),
+        extendBodyBehindAppBar: (_colossus != null || _simple) && _started,
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
-            : _buildBattle(dice, skills, items, session))),
+            : _colossus != null
+                ? _buildColossusBattle(dice, skills, items, session)
+                : _simple
+                    ? _buildSimpleBattle(dice, skills, items, session)
+                    : _buildBattle(dice, skills, items, session))),
       ),
     );
   }

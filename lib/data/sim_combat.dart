@@ -1228,7 +1228,10 @@ SimFightOutcome simulateSimFight({
   bool inkerOn = false,
   bool kindlerOn = false,
   bool kindlerSpells = false,
+  bool sigilHoldsShatter = false,
   bool kindlerOverheal = false,
+  bool towerRules = false,
+  bool wardRanks = false,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
@@ -1277,7 +1280,10 @@ SimFightOutcome simulateSimFight({
     inkerOn: inkerOn,
     kindlerOn: kindlerOn,
     kindlerSpells: kindlerSpells,
+    sigilHoldsShatter: sigilHoldsShatter,
     kindlerOverheal: kindlerOverheal,
+    towerRules: towerRules,
+    wardRanks: wardRanks,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();

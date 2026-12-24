@@ -23,6 +23,7 @@ import 'package:narrative_data_app/widgets/die_3d.dart' show DieBurstPainter;
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
@@ -136,6 +137,7 @@ Future<void> _waitForTiles(WidgetTester tester) async {
 }
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();

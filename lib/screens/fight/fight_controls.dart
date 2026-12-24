@@ -581,7 +581,10 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
-    final top = box == null ? 0.0 : box.localToGlobal(Offset.zero).dy;
+    // Without the meter on screen the list rises from the lower third.
+    final top = box == null
+        ? MediaQuery.sizeOf(context).height * 0.66
+        : box.localToGlobal(Offset.zero).dy;
     final lang = ref.read(appLanguageProvider);
     return showGeneralDialog<void>(
       context: context,
@@ -774,7 +777,8 @@ extension _FightControls on _FightScreenState {
   }
 
   /// The sheet that names a calling's three starters (its (i)).
-  Future<void> _showCoreStarters(String calling, String titleKey) {
+  Future<void> _showCoreStarters(String calling, String titleKey,
+      {String? rule}) {
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -788,6 +792,11 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The calling's rule first, when the page has it (the new page).
+                if (rule != null) ...[
+                  Text(rule, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                ],
                 Text(tr(ref, 'drawer_starters_title'),
                     style: theme.textTheme.titleMedium),
                 for (final id in starterOrder[calling] ?? const <String>[]) ...[
@@ -828,6 +837,30 @@ extension _FightControls on _FightScreenState {
   /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
   /// only while its calling's core is live in this fight.
   List<Widget> _buildCoreBar() {
+    // An Inker's Edge or a Tracker's Aim asleep in the Green Descent
+    // (EncounterModifiers.towerCoreSleeps): one line in the bar's place.
+    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
+      return [
+        Padding(
+          key: const Key('fight_core_sleeps'),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            tr(ref, 'core_sleeps_line').replaceAll(
+                '{core}',
+                tr(
+                    ref,
+                    ref.read(playerSessionProvider).professionId ==
+                            inkerCallingId
+                        ? 'edge_label'
+                        : 'aim_label')),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ];
+    }
     if (!_inker && !_kindler && !_tracker) return const [];
     final tick = _inker
         ? _inkerTick
@@ -916,7 +949,10 @@ extension _FightControls on _FightScreenState {
                 count: _trackerAim,
                 top: trackerAimTop,
                 color: Palette.aimGreen,
-                readyLabel: tr(ref, 'aim_called_shot'),
+                // Only while the face on the table would fire it (#1814): the
+                // next strike to land scatters a full Aim.
+                readyLabel:
+                    _trackerShotOnTable() ? tr(ref, 'aim_called_shot') : null,
                 warn: (_aimApi?.nextScatters() ?? false)
                     ? tr(ref, 'aim_scatter_warn')
                     : null,
@@ -937,7 +973,9 @@ extension _FightControls on _FightScreenState {
 
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
   /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
-  Widget _buildFuryRow() {
+  /// [part]: on the simple page the meter line and the arts row are placed
+  /// apart: 'meter' draws the meter (and Blood Price) alone, 'arts' the arts.
+  Widget _buildFuryRow({bool scrollArts = false, String? part}) {
     final api = _furyApi;
     return ValueListenableBuilder<int>(
       valueListenable: _carverTick,
@@ -979,7 +1017,8 @@ extension _FightControls on _FightScreenState {
                 _furyChip(
                   keyName: art.$1,
                   name: tr(ref, art.$2),
-                  tipKey: '${art.$2}_tip',
+                  // Dimmed because it would do nothing now: its reason.
+                  tipKey: api.artDud(art.$1) ?? '${art.$2}_tip',
                   cost: art.$3,
                   color: switch (art.$1) {
                     'brace' => const Color(0xFF3C6E96),
@@ -998,6 +1037,14 @@ extension _FightControls on _FightScreenState {
             ? chips.first
             : null;
         final arts = price == null ? chips : chips.sublist(1);
+        if (part == 'arts') {
+          // The split row (the Tower's page, the giants'): Blood Price is a
+          // chip among the arts, never a second line under the meter (it
+          // broke the 44 dp gauge line by 6 px).
+          return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [if (price != null) price, ...arts]));
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1022,14 +1069,20 @@ extension _FightControls on _FightScreenState {
                       lineHot: hot,
                     )),
                 const SizedBox(width: 8),
-                if (price != null) price,
+                if (price != null && part == null) price,
               ],
             ),
-            if (arts.isNotEmpty) ...[
+            if (arts.isNotEmpty && part == null) ...[
               const SizedBox(height: 6),
               // The arts stay direct chips (once a round, the decision itself):
-              // they wrap rather than hide behind a swipe.
-              Wrap(runSpacing: 6, children: arts),
+              // they wrap rather than hide behind a swipe; on the simple
+              // page they are one row that scrolls.
+              if (scrollArts)
+                SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: arts))
+              else
+                Wrap(runSpacing: 6, children: arts),
             ],
           ],
         );
@@ -1050,6 +1103,9 @@ extension _FightControls on _FightScreenState {
   }) {
     return FuryChip(
       onDark: TowerPanelStyle.of(context),
+      tapPad: _colossus != null ? 9 : (_simple ? 7 : 0),
+      compact: (_simple || _colossus != null) &&
+          MediaQuery.sizeOf(context).width < 400,
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
@@ -1058,6 +1114,13 @@ extension _FightControls on _FightScreenState {
       enabled: enabled,
       short: short,
       onUse: onUse,
+      // The new pages: a dimmed art says why at a tap (Core's artDud reason).
+      onDisabledTap: (_simple || _colossus != null) &&
+              !enabled &&
+              tipKey.startsWith('bastion_dud')
+          ? () => showImmersiveNotice(context,
+              icon: Icons.block, message: tr(ref, tipKey))
+          : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
         _furyGainPreview = held && gain;
@@ -1170,7 +1233,7 @@ extension _FightControls on _FightScreenState {
                   '${trFor(lang, spellEffectLabelKey(spell.effect))}'
                   '${amount > 0 ? ' $amount' : ''}'
                   ' · ${trFor(lang, spellTargetLabelKey(spell.target))}'
-                  '${spell.element != 'None' ? ' · ${spell.element}' : ''}',
+                  '${spell.element != 'None' ? ' · ${elementLabel(spell.element, lang)}' : ''}',
                   style: theme.textTheme.bodySmall,
                 ),
                 if (status != null)
