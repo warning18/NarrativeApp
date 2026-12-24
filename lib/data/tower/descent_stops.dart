@@ -18,9 +18,15 @@ import 'descent_map.dart';
 import 'tower_descent.dart';
 import 'tower_coins.dart' show towerBagCapOf;
 import 'tower_events.dart'
-    show towerCheckModifierOf, towerOpenStore, towerSetbackDcOf;
+    show
+        towerCheckModifierOf,
+        towerLeaveStore,
+        towerOpenStore,
+        towerSetbackDcOf,
+        towerStoreKindOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
+import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexMark;
 import 'tower_run.dart';
@@ -100,6 +106,35 @@ const int descentCampPotions = 2;
 
 /// A stop node standing in front of [run]: a descent climbing on a stop it
 /// has not played (TowerRun.descentStops has no entry for the depth).
+/// Whether [run] has the store of the stop it just left open and waiting
+/// (a trader's "Approcher", the camp's trade, the pool's bargain; v2.10.452):
+/// the stop is resolved, the run stands one depth down with its way still
+/// to pick, and the store is the stop's ([TowerRun.store], drawn by
+/// [descentStoreAt]). The screen shows it first, by the stop's fire; Leave
+/// ([descentLeaveStore]) closes it and the way down follows. Saved with the
+/// run, so a run closed here reopens on the store.
+bool descentStoreWaiting(TowerRun run) =>
+    run.isDescent &&
+    run.store != null &&
+    run.store == run.floor - 1 &&
+    descentNeedsRoute(run) &&
+    towerStoreKindOf(run) != null;
+
+/// [run] leaving the stop's store ([descentStoreWaiting]): closed, as the
+/// Tower's merchant's Leave (towerLeaveStore); the way down is next.
+TowerRun descentLeaveStore(TowerRun run) =>
+    descentStoreWaiting(run) ? towerLeaveStore(run) : run;
+
+/// The stat points [run]'s stops trained (a rest's Train, an inscription
+/// read: each one stat card in TowerRun.levelUps at its depth, #1771): read
+/// from the stops' saved choices. They are no Level Up the run earned, so
+/// towerLevelUpsTaken leaves them out.
+int descentTrainingsOf(TowerRun run) => !run.isDescent
+    ? 0
+    : run.descentStops.values
+        .where((c) => c == 'rest:1' || c == 'inscription:0:pass')
+        .length;
+
 bool descentStopPending(TowerRun run) {
   final node = descentNodeOf(run);
   return node != null &&
@@ -345,15 +380,37 @@ typedef TowerStoreDraw = ({bool bargain, String clanId});
 
 /// What the stops of [run] above [depth] leave for it as it is reached: a
 /// planted seed's coins, a spared den's potion. Applied by descentStep.
-TowerRun descentGiftsOn(TowerRun run, int depth) {
+///
+/// A seed planted too deep to ripen ([descentSeedDepths] past the last
+/// depth: depths 22 and 23) pays on the last depth (#1770). The den's
+/// potion with the bag full is drunk at once, as the Tower's loot past the
+/// cap (towerOverflowHealOf: a potion's heal, double and a coin with
+/// Overflow), up to the hero's max health; without [data] (no hero to read)
+/// it is lost, as before.
+TowerRun descentGiftsOn(TowerRun run, int depth, {TowerData? data}) {
   var next = run;
-  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') {
-    next = next.copyWith(
-        coins: next.coins + descentSeedCoins,
-        coinsEarned: next.coinsEarned + descentSeedCoins);
+  void pay() => next = next.copyWith(
+      coins: next.coins + descentSeedCoins,
+      coinsEarned: next.coinsEarned + descentSeedCoins);
+  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') pay();
+  if (depth == descentDepths) {
+    for (var d = descentDepths - descentSeedDepths + 1;
+        d < descentDepths;
+        d++) {
+      if (next.descentStops[d] == 'seed:0') pay();
+    }
   }
   if (next.descentStops[depth - 1] == 'den:0') {
-    next = next.copyWith(potions: min(towerBagCapOf(next), next.potions + 1));
+    if (next.potions < towerBagCapOf(next)) {
+      next = next.copyWith(potions: next.potions + 1);
+    } else if (data != null) {
+      final max = towerHeroOf(next, data).maxHealth;
+      final paid = towerOverflowCoinsOf(next, 1);
+      next = next.copyWith(
+          health: min(max, next.health + towerOverflowHealOf(next, 1)),
+          coins: next.coins + paid,
+          coinsEarned: next.coinsEarned + paid);
+    }
   }
   return next;
 }
@@ -385,7 +442,7 @@ TowerRun _drop(TowerRun run, TowerData data) {
   if (ways.isEmpty) return moved;
   final node = descentNodeOf(run) ?? descentMapOfRun(run).entry;
   final pick = _outcomeRandom(run, node).nextInt(ways.length);
-  return descentStep(moved, ways[pick].id);
+  return descentStep(moved, ways[pick].id, data: data);
 }
 
 /// The other nodes of [node]'s depth that [run], standing on it, can switch

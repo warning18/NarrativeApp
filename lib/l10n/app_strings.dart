@@ -4886,6 +4886,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A foe winding up a big hit, always shown in the Tower (2.10.441): its
   // chip’s two words, and the sentence a tap opens.
+  'foe_sheet_big_hit': {
+    AppLanguage.en: 'Big hit: {n}, unless you break it',
+    AppLanguage.fr: 'Gros coup\u00a0: {n}, sauf si vous le brisez',
+  },
   'foe_windup_title': {
     AppLanguage.en: 'Big hit!',
     AppLanguage.fr: 'Gros coup\u00a0!',
@@ -8669,6 +8673,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'no_label': {AppLanguage.en: 'No', AppLanguage.fr: 'Non'},
   'equipped_prefix': {AppLanguage.en: 'Equipped', AppLanguage.fr: 'Équipé'},
   'atk_abbrev': {AppLanguage.en: 'ATK', AppLanguage.fr: 'ATQ'},
+  // The short word of a die face's kind on the Tower's die lists (the
+  // attack's is atk_abbrev).
+  'face_kind_def_abbr': {AppLanguage.en: 'DEF', AppLanguage.fr: 'DÉF'},
+  'face_kind_skill_abbr': {AppLanguage.en: 'SKL', AppLanguage.fr: 'COMP'},
+  'face_kind_heal_abbr': {AppLanguage.en: 'HEAL', AppLanguage.fr: 'SOIN'},
+  'face_kind_mana_abbr': {AppLanguage.en: 'MANA', AppLanguage.fr: 'MANA'},
   'arm_abbrev': {AppLanguage.en: 'ARM', AppLanguage.fr: 'ARM'},
   'str_abbrev': {AppLanguage.en: 'STR', AppLanguage.fr: 'FOR'},
   'dex_abbrev': {AppLanguage.en: 'DEX', AppLanguage.fr: 'DEX'},
@@ -15486,6 +15496,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
   'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.470):
+  // the slot takes the Edge's or the Aim's label (Narrative's words).
+  'core_sleeps_line': {
+    AppLanguage.en: 'Your {core} has no effect in the Descent.',
+    AppLanguage.fr: 'Votre {core} ne sert à rien dans la Descente.',
+  },
   'aim_called_shot': {
     AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
     AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',

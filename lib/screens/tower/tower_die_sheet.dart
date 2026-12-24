@@ -74,7 +74,7 @@ class TowerDieSheet extends ConsumerWidget {
                         face: faces[i],
                         skillId: faceSkillId(faces[i], null),
                         kindAbbr:
-                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: false,
                         effect: towerFaceEffect(faces[i], data, lang),
                         onTap: () {}),

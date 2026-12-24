@@ -4,6 +4,7 @@
 // Read-only; it changes no rule.
 
 import '../../combat/enemy_affix.dart';
+import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorEliteOf;
 import 'tower_hero.dart';
 import 'tower_rules4.dart' show towerHexedOf;
@@ -112,7 +113,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           // waits for the next one.
           lineKey: towerDoorEliteOf(run) ||
                   (towerLootFloorOf(run.rules, run.floor) &&
-                      !towerHeatEmptyFloorsOf(run.heat).contains(run.floor))
+                      !towerFloorEmptiedOf(run))
               ? towerArrivalEliteLineKey
               : towerArrivalElitePlainLineKey,
           red: true),

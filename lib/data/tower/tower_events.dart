@@ -1027,8 +1027,8 @@ bool towerStrangerAt(TowerRun run, int floor) {
 
 /// The rare merchant (rules 23, tower_rare_merchants.dart) keeping the
 /// merchant met by chance after [floor] of [run], or null: a chance
-/// merchant the Stranger could keep (never a fixed shop, a Market or a
-/// Green Descent), whose keeper draw falls in a rare merchant's share
+/// merchant the Stranger could keep (never a fixed shop or a Market; in a
+/// Green Descent, a new one's trader's stop only), whose keeper draw falls in a rare merchant's share
 /// (towerRareKeeperOfRoll), that merchant keeping no earlier stall of the
 /// climb.
 TowerRareKeeper? towerRareKeeperAt(TowerRun run, int floor) {
@@ -1040,11 +1040,15 @@ TowerRareKeeper? towerRareKeeperAt(TowerRun run, int floor) {
   return keeper;
 }
 
-/// [towerRareKeeperAt] before the once-a-climb rule.
+/// [towerRareKeeperAt] before the once-a-climb rule. A Green Descent begun
+/// on v2.10.452's numbers (TowerRun.descentGate) meets them too at its
+/// trader's stop, on rules 23's draw; never the Hooded Stranger
+/// (towerStrangerAt), and a descent begun before keeps none.
 TowerRareKeeper? _rareKeeperDrawnAt(TowerRun run, int floor) {
-  if (run.rules < towerRareMerchantRules ||
-      run.isDescent ||
-      !towerStrangerFloorFits(floor, run.rules) ||
+  final rules = run.isDescent ? towerRareMerchantRules : run.rules;
+  if (rules < towerRareMerchantRules ||
+      (run.isDescent && !run.descentGate) ||
+      !towerStrangerFloorFits(floor, rules) ||
       towerIsMarketAt(run, floor)) {
     return null;
   }
@@ -1743,6 +1747,8 @@ TowerFloor towerShortcutFloor(TowerFloor floor) => TowerFloor(
       rules: floor.rules,
       foeScale: floor.foeScale,
       armour: floor.armour,
+      quietEarly: floor.quietEarly,
+      lateDamage: floor.lateDamage,
     );
 
 /// [run] with its shortcut taken ([accept]) or declined: only before the
