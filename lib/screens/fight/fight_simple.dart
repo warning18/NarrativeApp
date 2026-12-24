@@ -645,7 +645,7 @@ extension _FightSimple on _FightScreenState {
                     // A foe that falls stays until the blow's effect has played.
                     opacity: e.fled
                         ? .4
-                        : (e.isAlive || _vfx.busy)
+                        : _foeStillShown(e)
                             ? 1
                             : 0,
                     child: GestureDetector(
@@ -838,7 +838,7 @@ extension _FightSimple on _FightScreenState {
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
     return [
       for (final (i, e) in foes.indexed)
-        if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
+        if (_foeStillShown(e) || _felledBosses.contains(e.key))
           Positioned(
               left: (plateX[i] - plateW / 2).clamp(0.0, box.width - plateW),
               width: plateW,
@@ -907,8 +907,20 @@ extension _FightSimple on _FightScreenState {
                           heroBlow > 0
                       ? 0
                       : _incomingBreakdown(hero, items).net,
-                  armour: hero.armor +
-                      equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
+                  // The armour meter where the fight plays it (full at the
+                  // opening, drained by blows, raised by Brace, Shoulder In,
+                  // Ram), else the flat armour.
+                  armour: _armourMeterOn
+                      ? hero.armourMeter
+                      : hero.armor +
+                          equipmentBonusFor(
+                              hero.equippedItemIds, items, 'armor'),
+                  armourMax: _armourMeterOn
+                      ? max(hero.armourOpening, hero.armourMeter)
+                      : 0,
+                  armourAfter: _armourMeterOn
+                      ? _incomingBreakdown(hero, items).meterAfter
+                      : -1,
                   armourTip: tr(ref, 'armor_label'),
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
@@ -1208,6 +1220,19 @@ extension _FightSimple on _FightScreenState {
       if (mounted) ref.read(hurryHintSeenProvider.notifier).setEnabled(true);
     });
     return true;
+  }
+
+  /// Whether a foe is still drawn: a living one, and a fallen one only until
+  /// the blow that felled it has played (a short while), never again at a
+  /// later effect.
+  bool _foeStillShown(_EnemyMember e) {
+    if (e.isAlive) {
+      _fellAt.remove(e.key);
+      return true;
+    }
+    final at = _fellAt.putIfAbsent(e.key, DateTime.now);
+    return _vfx.busy &&
+        DateTime.now().difference(at) < const Duration(milliseconds: 1600);
   }
 
   /// The gauge's rule, in a few words: what the calling's meter does (the
