@@ -3768,14 +3768,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A Warden beaten: what it paid (tower_warden_word.dart).
   'tower_warden_beaten': {
-    AppLanguage.en:
-        'Warden beaten: +{coins} coins, and {marks} marks at the climb’s end.',
-    AppLanguage.fr:
-        'Gardien vaincu : +{coins} pièces, et {marks} marques à la fin de l’ascension.',
+    AppLanguage.en: 'Warden beaten: +{coins} coins, +{marks} marks',
+    AppLanguage.fr: 'Gardien vaincu\u00a0: +{coins} pièces, +{marks} marques',
   },
   'tower_warden_beaten_marks': {
-    AppLanguage.en: 'Warden beaten: {marks} marks at the climb’s end.',
-    AppLanguage.fr: 'Gardien vaincu : {marks} marques à la fin de l’ascension.',
+    AppLanguage.en: 'Warden beaten: +{marks} marks',
+    AppLanguage.fr: 'Gardien vaincu\u00a0: +{marks} marques',
   },
   'tower_boon_title': {
     AppLanguage.en: 'Your boon',
@@ -5906,11 +5904,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Coins enough, and nothing in the good for the hero now (#1729).
   'tower_merchant_no_use_health': {
     AppLanguage.en: 'Your health is already full: nothing to mend.',
-    AppLanguage.fr: 'Votre santé est déjà pleine : rien à soigner.',
+    AppLanguage.fr: 'Votre santé est déjà pleine\u00a0: rien à soigner.',
   },
   'tower_merchant_no_use_bag': {
     AppLanguage.en: 'Your bag is full: no room for more.',
-    AppLanguage.fr: 'Votre sac est plein : plus de place.',
+    AppLanguage.fr: 'Votre sac est plein\u00a0: plus de place.',
   },
   'tower_merchant_no_use_fuse': {
     AppLanguage.en: 'You hold no two skills that can be fused.',

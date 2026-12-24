@@ -235,8 +235,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
               if (widget.run.lastEvent case final r?
                   when r.to == view.floor && r.passed)
                 quiet(Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: 12, right: towerTabsReach),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: TowerEventResultLine(r, rolls: false),
                 )),
               // The fight after the doors holds an Elite: say so before the

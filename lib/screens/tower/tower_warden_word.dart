@@ -1,5 +1,5 @@
 // A Warden beaten gets its word (issue #1855): under "Floor 5 cleared", one
-// line with what the Warden paid, coins now and marks at the climb's end.
+// line with what the Warden paid: its coins, and the marks it adds to the climb's count.
 // It reads Core's numbers and sets none.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

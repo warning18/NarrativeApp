@@ -1517,6 +1517,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                     style: theme.textTheme.headlineSmall),
                               )),
                         ),
+                        // A Warden beaten: what it paid (#1855).
+                        if (!widget.boon)
+                          TowerWardenWord(run: widget.run, data: widget.data),
                         // No cards left (taken, or none rolled): nothing to
                         // choose (the user's screenshot of 9 December).
                         if (widget.run.offer.isNotEmpty)
