@@ -10,6 +10,9 @@ final Expando<Set<String>> _icedFoes = Expando<Set<String>>('iced foes');
 /// rise from its crack).
 final Expando<bool> _footStamped = Expando<bool>('foot stamped');
 
+/// Who has already been told "Burning!" this fight (by side and position).
+final Expando<Set<String>> _burnWorded = Expando<Set<String>>();
+
 extension _FightEffects on _FightScreenState {
   /// The mixes of two showpieces (v2.10.301), from what the fight already
   /// knows: the Winter Hush marks the foe it froze, and a Wrath of Dawn on that
@@ -134,7 +137,27 @@ extension _FightEffects on _FightScreenState {
     };
     if (kind == null) return;
     final key = _aimOf(e.target);
-    if (key != null) _word(kind, key);
+    if (key == null) return;
+    // "Burning!" is said when the burn is first set, not at every tick that
+    // renews it: the small number says the rest. The mark is forgotten once
+    // the fighter no longer burns.
+    if (kind == EffectWordKind.burn) {
+      final said = _burnWorded[this] ??= <String>{};
+      bool burns(String id) =>
+          (id[0] == 'f'
+                  ? _enemies
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects
+                  : _party
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects)
+              ?.any((x) => x.type == StatusEffectType.burn) ??
+          false;
+      said.removeWhere((id) => !burns(id));
+      final id = '${e.target.isFoe ? 'f' : 'p'}${e.target.index}';
+      if (!said.add(id)) return;
+    }
+    _word(kind, key);
   }
 
   /// A Burn put out (Water or Ice, or a storm at the end of the round).

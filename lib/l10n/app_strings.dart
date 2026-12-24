@@ -4804,6 +4804,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
   },
+  'fight_your_turn': {
+    AppLanguage.en: 'Your turn',
+    AppLanguage.fr: 'À votre tour',
+  },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
     AppLanguage.fr: 'Au tour des adversaires',

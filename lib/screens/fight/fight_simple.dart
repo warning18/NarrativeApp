@@ -24,6 +24,11 @@ const fxSkyText = Color(0xFFB6DCF2);
 
 bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 
+/// How big the scene's figures stand (1: hero about 4.5 px per image pixel on
+/// a tall phone; less is a smaller, less crowded scene).
+double simpleSceneScale =
+    const int.fromEnvironment('SIMPLE_SCALE_PCT', defaultValue: 100) / 100;
+
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), and never against a giant alone.
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
@@ -72,7 +77,10 @@ extension _FightSimple on _FightScreenState {
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
 
     final stage = Stack(clipBehavior: Clip.hardEdge, children: [
-      Positioned.fill(child: _buildBackdrop(veil: .1)),
+      Positioned.fill(child: _buildBackdrop(veil: 0)),
+      // The sky tints the plate only, never the figures, lines or die.
+      Positioned.fill(child: _buildAnomalyAtmosphere()),
+      Positioned.fill(child: _buildWeatherOverlay()),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // One thin line over each figure, following it wherever it stands.
       for (final (i, m) in _party.indexed)
@@ -82,7 +90,7 @@ extension _FightSimple on _FightScreenState {
             builder: (rect) => _simpleLabel(
                 rect,
                 _simpleLine(m.currentHealth, m.maxHealth,
-                    w: m.isPlayer ? 56 : 44,
+                    w: m.isPlayer ? 64 : 48,
                     guard: m.block > 0 ? 1 : 0,
                     afflictions: m.statusEffects.length,
                     number: m.isPlayer || aimed?.index == i && !aimed!.foe,
@@ -128,13 +136,11 @@ extension _FightSimple on _FightScreenState {
             key: ValueKey('simple_aimed_${foes[aimed.index].key}'),
             figure: _figureKey(foes[aimed.index].key),
             builder: (rect) => Positioned.fromRect(
-                rect: rect.inflate(4),
+                rect: rect.inflate(2),
                 child: const IgnorePointer(
-                    child: DecoratedBox(
+                    child: CustomPaint(
                         key: Key('simple_aimed_mark'),
-                        decoration: BoxDecoration(
-                            border: Border.fromBorderSide(
-                                BorderSide(color: fxWindUp, width: 2))))))),
+                        painter: _CornersPainter(fxWindUp))))),
       // Whose blow it is: gold corners round the foe that acts.
       if (foeActing != null)
         for (final e in foes.where((e) => e.key == foeActing))
@@ -142,13 +148,11 @@ extension _FightSimple on _FightScreenState {
               key: ValueKey('simple_acting_${e.key}'),
               figure: _figureKey(e.key),
               builder: (rect) => Positioned.fromRect(
-                  rect: rect.inflate(6),
+                  rect: rect.inflate(2),
                   child: const IgnorePointer(
-                      child: DecoratedBox(
+                      child: CustomPaint(
                           key: Key('simple_acting_mark'),
-                          decoration: BoxDecoration(
-                              border: Border.fromBorderSide(BorderSide(
-                                  color: Color(0xFFE0B84C), width: 2))))))),
+                          painter: _CornersPainter(Color(0xFFE0B84C)))))),
       // The sky and the anomaly: one line of tags at the top left.
       if (_sky.effectKey != null || _anomalyChip() != null)
         Positioned(
@@ -170,16 +174,20 @@ extension _FightSimple on _FightScreenState {
                   if (_anomalyChip() case final chip?) chip,
                 ]))),
       // Whose turn: the foes' turn is named, the die strip dims under it.
-      if (foesTurn)
-        Positioned(
-            top: pad.top + 28,
-            left: 0,
-            right: 0,
-            child: IgnorePointer(
-                child: Center(
-                    child: Text(tr(ref, 'foe_turn_banner'),
-                        key: const Key('simple_foe_turn'),
-                        style: ts(15, c: fxWindUp))))),
+      Positioned(
+          top: pad.top + 28,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+              child: Center(
+                  child: foesTurn
+                      ? Text(tr(ref, 'foe_turn_banner'),
+                          key: const Key('simple_foe_turn'),
+                          style: ts(15, c: fxWindUp))
+                      : (_awaitingDecision || !_started || _over)
+                          ? Text(tr(ref, 'fight_your_turn'),
+                              key: const Key('simple_your_turn'), style: ts(15))
+                          : const SizedBox.shrink()))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           left: 6,
@@ -207,6 +215,16 @@ extension _FightSimple on _FightScreenState {
                   ts),
             ],
           ])),
+      // The dice zone: the dark strip under the ground.
+      Positioned(
+          left: 0,
+          right: 0,
+          bottom: pad.bottom,
+          height: dieZone,
+          child: ColoredBox(
+              color: const Color(0xCC0E0E14),
+              child: _buildColossusDice(acting, dice, skills, items, canLock,
+                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
       // The calling's gauge and the spells, as small as they go.
       Positioned(
           left: 6,
@@ -223,24 +241,12 @@ extension _FightSimple on _FightScreenState {
                         ..._buildCoreBar(),
                         _buildManaRow(session, skills, items),
                       ]))))),
-      // The dice zone: the dark strip under the ground.
-      Positioned(
-          left: 0,
-          right: 0,
-          bottom: pad.bottom,
-          height: dieZone,
-          child: ColoredBox(
-              color: const Color(0xCC0E0E14),
-              child: _buildColossusDice(acting, dice, skills, items, canLock,
-                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
     ]);
 
     return PanelFxKeysScope(
         keys: _panelFxKeys,
         child: Stack(children: [
           Positioned.fill(child: stage),
-          Positioned.fill(child: _buildAnomalyAtmosphere()),
-          Positioned.fill(child: _buildWeatherOverlay()),
           Positioned.fill(
               child: IgnorePointer(
                   child: CombatVfxLayer(
@@ -282,7 +288,7 @@ extension _FightSimple on _FightScreenState {
       TextStyle Function(double, {Color c}) ts) {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
-    final heroH = min(box.height * .25, 200.0);
+    final heroH = min(box.height * .25, 200.0) * simpleSceneScale;
     final k = heroH / 44;
     final crowd = foes.length >= 3;
     final kf = k *
@@ -468,7 +474,7 @@ Widget _simpleLine(
           border: Border.all(color: fxOutline, width: 1)));
   final bar = SizedBox(
       width: w,
-      height: 5,
+      height: 7,
       child: DecoratedBox(
         decoration: BoxDecoration(
             color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
@@ -494,7 +500,7 @@ Widget _simpleLine(
           label: '$hp / $maxHp',
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (number) ...[
-              Text('$hp', style: ts(12)),
+              Text('$hp', style: ts(14)),
               const SizedBox(width: 3),
             ],
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -632,4 +638,34 @@ class _SceneFigurePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SceneFigurePainter old) => old.frame != frame;
+}
+
+/// Four gold corners, tight round a figure: the one it is aimed at, the one that
+/// acts.
+class _CornersPainter extends CustomPainter {
+  const _CornersPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke
+      ..isAntiAlias = false;
+    final l = min(12.0, min(size.width, size.height) / 3);
+    for (final (x, y, dx, dy) in [
+      (0.0, 0.0, 1.0, 1.0),
+      (size.width, 0.0, -1.0, 1.0),
+      (0.0, size.height, 1.0, -1.0),
+      (size.width, size.height, -1.0, -1.0),
+    ]) {
+      canvas.drawLine(Offset(x, y), Offset(x + dx * l, y), p);
+      canvas.drawLine(Offset(x, y), Offset(x, y + dy * l), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CornersPainter old) => old.color != color;
 }
