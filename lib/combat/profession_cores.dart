@@ -174,6 +174,8 @@ PlayerActionResult coreResult(PlayerActionResult r, {int? damage, int? mana}) =>
 /// (times trackerCalledShot). [flurry]: the Inker's two hits; [edge] makes
 /// both sure criticals (criticalDamage each), else both hits as rolled
 /// without a critical (the sure minimum: a critical stays a chance);
+/// [second]: the second hit when it is not worth the first (#1866: the
+/// momentum's sure critical falls on the first alone);
 /// [twist] added after. [shoulder] and [heavyMultiplier] (null: no heavy
 /// blow): the Carver's Shoulder In, then its heavy blow.
 int heroPayoffDamage(
@@ -181,6 +183,7 @@ int heroPayoffDamage(
   bool calledShot = false,
   bool flurry = false,
   bool edge = false,
+  int? second,
   int twist = 0,
   int shoulder = 0,
   double? heavyMultiplier,
@@ -190,7 +193,7 @@ int heroPayoffDamage(
   if (calledShot) damage = (damage * trackerCalledShot).round();
   if (flurry) {
     final hit = edge ? criticalDamage(damage) : damage;
-    damage = flurryDamage(hit, hit) + twist;
+    damage = flurryDamage(hit, second ?? hit) + twist;
   }
   damage += shoulder;
   if (heavyMultiplier != null) damage = (damage * heavyMultiplier).round();

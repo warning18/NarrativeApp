@@ -6,8 +6,20 @@ extension _FightActions on _FightScreenState {
     final session = ref.read(playerSessionProvider);
     if (session.potionCount <= 0 || _over || _foesBusy) return;
     final player = _party.firstWhere((m) => m.isPlayer);
-    ref.read(playerSessionProvider.notifier).consumePotion();
     final lang = ref.read(appLanguageProvider);
+    // At full health it would be lost (#1842): kept, and said. A Kindler's
+    // fire and a Stitch-Thrust still make use of it.
+    if (widget.modifiers.tower &&
+        player.currentHealth >= player.maxHealth &&
+        !_core.has(Spec.brimmingDraught) &&
+        !_core.has(Spec.stitchThrust)) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+            SnackBar(content: Text(trFor(lang, 'potion_full_health'))));
+      return;
+    }
+    ref.read(playerSessionProvider.notifier).consumePotion();
     // The heal rule (heal_rules.dart): the shrine and the ground's rule; a
     // potion never tires.
     final heal =
