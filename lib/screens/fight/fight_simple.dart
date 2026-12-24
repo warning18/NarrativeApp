@@ -399,11 +399,16 @@ extension _FightSimple on _FightScreenState {
     final heroAsset =
         heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
     final floorLine = farFloorOf(_plateHere());
-    final xs = [
-      for (var i = 0; i < foes.length; i++)
-        floorLine.left +
-            (floorLine.right - floorLine.left) * (i + .5) / foes.length,
-    ];
+    // No crowding: one foe in the middle of the plate's limits, two well
+    // apart, three spread over the whole width in a shallow triangle (the
+    // middle one a little further back).
+    final span = floorLine.right - floorLine.left;
+    final spread = switch (foes.length) {
+      1 => const [.5],
+      2 => const [.2, .8],
+      _ => const [.1, .5, .9],
+    };
+    final xs = [for (final f in spread) (floorLine.left + span * f)];
     final far = box.height * floorLine.y;
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
         Positioned(
@@ -416,7 +421,7 @@ extension _FightSimple on _FightScreenState {
       for (final (i, e) in foes.indexed)
         at(
             xs[min(i, xs.length - 1)] * box.width,
-            far + (foes.length >= 3 ? i * 12.0 : (i.isOdd ? 10.0 : 0)),
+            far + (foes.length >= 3 && i == 1 ? -14.0 : 0),
             AnimatedOpacity(
                 duration: const Duration(milliseconds: 500),
                 // A foe that falls stays until the blow's effect has played.
