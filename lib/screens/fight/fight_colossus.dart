@@ -8,12 +8,22 @@ part of '../fight_screen.dart';
 enum _Colossus { titan, statue, hollow, judge, lantern, shroud }
 
 /// The sky above a colossus plate (360 x 640 dp, never stretched) on a screen
-/// [height] dp tall: two fifths of the spare height, at most 100 dp. Under
-/// 700 dp it is negative: the plate's top (its dark vault) is cut, up to
-/// 56 dp, so the die's buttons keep their 48 dp and their words.
-double _colossusSkyH(double height) => height < 700
-    ? -min(56.0, 700 - height)
-    : min(max(0.0, height - 640) * .4, 100.0);
+/// [height] dp tall: a third of the spare height, at most 100 dp. Under
+/// 700 dp it is negative: the plate's top is cut so the die's buttons keep
+/// their 48 dp and their words, but never into the giant's head (the
+/// Root-Crowned's crown starts 4 dp from the plate's top, the Caged Flame's
+/// cage 34).
+double _colossusSkyH(double height, _Colossus kind) => height < 700
+    ? -min(
+        min(700 - height, 56.0),
+        switch (kind) {
+          _Colossus.titan => 18.0,
+          _Colossus.lantern => 30.0,
+          _Colossus.hollow => 34.0,
+          _Colossus.shroud => 46.0,
+          _Colossus.judge || _Colossus.statue => 56.0,
+        })
+    : min(max(0.0, height - 640) * .25, 100.0);
 
 /// The colossus of [enemyId] (Tower floors 20 and 30, Descent depth 18), or null.
 _Colossus? _colossusOf(String enemyId, {int floor = 0}) => switch (enemyId) {
@@ -74,7 +84,7 @@ extension _FightColossus on _FightScreenState {
         _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
     final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
-    final sky = _colossusSkyH(box.height);
+    final sky = _colossusSkyH(box.height, kind);
     final foeFrac =
         foe.maxHealth <= 0 ? 0.0 : foe.currentHealth / foe.maxHealth;
     final pale = foe.maxHealth <= 0
@@ -86,7 +96,7 @@ extension _FightColossus on _FightScreenState {
     // shrinking the buttons.
     final tight = box.height < 700;
     final feet = sky + 554;
-    final dieZone = max(tight ? 120.0 : 150.0, box.height - feet - pad.bottom);
+    final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
     Widget line(double w, double frac, {double pale = 0}) => SizedBox(
         width: w,
@@ -122,6 +132,9 @@ extension _FightColossus on _FightScreenState {
               Shadow(color: fxShadow, offset: Offset(0, 1)),
               Shadow(color: fxShadow, offset: Offset(0, -1)),
             ]);
+
+    // The calling's gauge and its buttons, as the Tower's page draws them.
+    final strip = _buildSimpleStrip(session, skills, items, ts);
 
     // A soft dark backing under small words over the picture (a sleeve, the
     // snow): they read on any giant.
@@ -203,7 +216,9 @@ extension _FightColossus on _FightScreenState {
       // "Heavy" with its turn), the weakness marks, then one row of statuses.
       Positioned(
           right: 8,
-          top: pad.top + 30,
+          // Low at the right, over the giant's body above the ledge and the
+          // potion: never over a head, whatever the giant or the screen.
+          bottom: pad.bottom + dieZone + 58 + (tight ? 28 : 0),
           width: plateW,
           child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.15,
@@ -503,38 +518,64 @@ extension _FightColossus on _FightScreenState {
           right: 0,
           bottom: pad.bottom,
           height: dieZone,
-          child: Column(children: [
-            Expanded(
-                child: _buildColossusDice(
-                    acting,
-                    dice,
-                    skills,
-                    items,
-                    canLock,
-                    anyDie,
-                    rollsLeft,
-                    allLocked,
-                    preview,
-                    heroBlow,
-                    ts,
-                    tight)),
-            SizedBox(
-                height: tight ? 44 : 52,
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
-                    child: Material(
-                        type: MaterialType.transparency,
-                        child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: SizedBox(
-                                width: 340,
-                                child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      ..._buildCoreBar(),
-                                      _buildManaRow(session, skills, items),
-                                    ])))))),
-          ])),
+          child: Material(
+              type: MaterialType.transparency,
+              child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.0,
+                  child: Column(children: [
+                    // The gauge on its own line at the top of the strip, as on
+                    // the Tower's page (on a short screen it stands on the
+                    // ledge instead, just above).
+                    if (!tight)
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: SizedBox(height: 40, child: strip.top)),
+                    Expanded(
+                        child: _buildColossusDice(
+                            acting,
+                            dice,
+                            skills,
+                            items,
+                            canLock,
+                            anyDie,
+                            rollsLeft,
+                            allLocked,
+                            preview,
+                            heroBlow,
+                            ts,
+                            tight,
+                            area: dieZone -
+                                (tight ? 2 : 46) -
+                                (strip.buttons == null
+                                    ? 0
+                                    : (tight ? 42 : 50)))),
+                    if (strip.buttons case final b?)
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                          child: SizedBox(
+                              height: tight ? 40 : 48,
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: SizedBox(
+                                      width: box.width - 24,
+                                      height: 48,
+                                      child: b)))),
+                  ])))),
+      // A short screen: the gauge stands on the ledge, between the hero and
+      // the potion.
+      if (tight)
+        Positioned(
+            left: 140,
+            right: 60,
+            bottom: pad.bottom + dieZone + 2,
+            height: 30,
+            child: Material(
+                type: MaterialType.transparency,
+                child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.0,
+                    child: Align(
+                        alignment: Alignment.bottomLeft, child: strip.top)))),
     ]);
 
     return PanelFxKeysScope(
@@ -550,7 +591,7 @@ extension _FightColossus on _FightScreenState {
               child: ClipRect(
                   child: Stack(children: [
                 Positioned.fill(child: _buildAnomalyAtmosphere()),
-                Positioned.fill(child: _buildWeatherOverlay()),
+                Positioned.fill(child: _colossusWeather()),
               ]))),
           Positioned.fill(
               child: IgnorePointer(
@@ -579,6 +620,24 @@ extension _FightColossus on _FightScreenState {
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
         ]));
+  }
+
+  /// The weather over a giant: the fight's own layer, without the holes it
+  /// cuts round the dice of the other pages (a hole stood at the top left
+  /// here, a paler rectangle with a hard edge in the fog).
+  Widget _colossusWeather() {
+    final kind = _visualSky;
+    if (kind == WeatherKind.clear) return const SizedBox.shrink();
+    return IgnorePointer(
+        child: FightBackdrop(
+            key: const Key('fight_weather'),
+            stage: FightPlateOverride.maybeOf(context) != null
+                ? FightStage.fields
+                : _stage,
+            sky: kind,
+            heavy: FightPlateOverride.maybeOf(context) != null,
+            ground: false,
+            events: false));
   }
 
   /// A foe's next blow as today's intent box reads it (pendingMove, at the
@@ -642,12 +701,15 @@ extension _FightColossus on _FightScreenState {
     _FacePreview? preview,
     int heroBlow,
     TextStyle Function(double, {Color c}) ts,
-    bool tight,
-  ) {
+    bool tight, {
+    double area = 130,
+  }) {
     final rolled = _awaitingDecision || _rolling;
     final players = acting;
-    final cube = tight ? 64.0 : 80.0;
-    final dieBox = tight ? 80.0 : 100.0;
+    // The die takes what the strip leaves under its word (the Titan's, on
+    // a 640 dp phone, leaves the least).
+    final dieBox = (area - (tight ? 18 : 26)).clamp(44.0, tight ? 80.0 : 100.0);
+    final cube = dieBox * .8;
     Widget circle(IconData ic, VoidCallback? onTap, Key key,
             {required String sub, required String label}) =>
         Semantics(
@@ -673,7 +735,7 @@ extension _FightColossus on _FightScreenState {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: fxPaper, width: 2)),
                               child: Icon(ic, color: fxPaper, size: 26)),
-                          const SizedBox(height: 2),
+                          SizedBox(height: tight ? 0 : 2),
                           MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.0,
                               child: FittedBox(
@@ -987,7 +1049,7 @@ class _ColossusSceneState extends State<_ColossusScene>
     };
     // The plate is 360 x 640 dp, never stretched: sky above it, the dark
     // ground below, the rest of the screen's height shared between them.
-    final skyH = _colossusSkyH(size.height);
+    final skyH = _colossusSkyH(size.height, kind);
     final reduced = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
         animation: Listenable.merge(
