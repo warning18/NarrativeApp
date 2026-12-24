@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
 import 'package:narrative_data_app/combat/clan_dice.dart';
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show isBasicFace, isOpenSkillFace;
 import 'package:narrative_data_app/combat/face_smithing.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
@@ -199,6 +201,54 @@ void main() {
       expect(after['${held.first}'], card, reason: calling);
       for (final f in held.skip(1)) {
         expect(after['$f'], before['$f'], reason: '$calling face $f');
+      }
+    }
+  });
+
+  test("(c) the preselected face: an empty Skill face before a learnt skill",
+      () {
+    var cases = 0;
+    for (final MapEntry(key: die, value: record) in data.dice.entries) {
+      final faces = [
+        for (final f in (record as Map)['faces'] as List? ?? const [])
+          Map<String, dynamic>.from(f as Map),
+      ];
+      final open = [
+        for (var i = 0; i < faces.length; i++)
+          if (isOpenSkillFace(faces[i])) i,
+      ];
+      if (open.length < 2) continue;
+      final held = {'${open.first}': 'warrior_power_strike'};
+      for (final skill in data.skills.keys) {
+        if (!towerSkillFaceIndexes(faces, held, skill, data.skills)
+            .contains(open[1])) {
+          continue;
+        }
+        cases++;
+        final pick = towerBestSkillFace(faces, held, skill, data.skills,
+            damage: 6, maxHealth: 40);
+        expect(held.containsKey('$pick'), isFalse,
+            reason: '$die $skill: face $pick overwrites Power Strike');
+        expect(isOpenSkillFace(faces[pick]), isTrue, reason: '$die $skill');
+      }
+    }
+    expect(cases, greaterThan(50));
+    // No empty Skill face: a plain face before a learnt skill.
+    final plain = [
+      for (final f in (data.dice['starter_die'] as Map)['faces'] as List)
+        Map<String, dynamic>.from(f as Map),
+    ];
+    final skillFaces = [
+      for (var i = 0; i < plain.length; i++)
+        if (isOpenSkillFace(plain[i])) i,
+    ];
+    final full = {for (final i in skillFaces) '$i': 'warrior_power_strike'};
+    if (skillFaces.length == 1) {
+      final pick = towerBestSkillFace(
+          plain, full, 'warrior_rockfall', data.skills,
+          damage: 6, maxHealth: 40);
+      if (pick >= 0 && !full.containsKey('$pick')) {
+        expect(isBasicFace(plain[pick]), isTrue);
       }
     }
   });

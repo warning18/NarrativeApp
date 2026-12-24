@@ -323,20 +323,30 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
       }
     }
   }
+  // An empty Skill face first, whatever another face would gain (the
+  // December review: a new player's pick overwrote Power Strike, learnt a
+  // level before, while the empty star face stayed free).
+  if (open != towerSkillKeptOff) return open;
+  // Then a plain face that gains, before a learnt skill is overwritten.
+  var plain = towerSkillKeptOff;
+  var plainGain = 0.0;
   for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
     // A caster's Mana face feeds its spells: never the pick (the player may
     // still choose it). Without this the pick took the mage's mana for a
     // skill, the mage 8 points weaker (Batch A's sweep, v2.10.197).
     if (caster && (faces[i]['type'] == 'Mana' || holdsMana(i))) continue;
     final gain = worth({...current, '$i': skillId}) - base;
-    final open = isOpenSkillFace(faces[i]) &&
-        (current['$i'] == null || current['$i']!.isEmpty);
-    if (gain > bestGain + 1e-9 || (open && gain >= bestGain && gain > 0)) {
+    final held = current['$i'] != null && current['$i']!.isNotEmpty;
+    if (!held && isBasicFace(faces[i]) && gain > plainGain + 1e-9) {
+      plain = i;
+      plainGain = gain;
+    }
+    if (gain > bestGain + 1e-9) {
       best = i;
       bestGain = gain;
     }
   }
-  return best == towerSkillKeptOff ? open : best;
+  return plain != towerSkillKeptOff ? plain : best;
 }
 
 /// [run] with its waiting skill set on face [faceIndex] of the die in play
