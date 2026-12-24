@@ -197,7 +197,7 @@ One fight, every unlock. "On you" and "on them" is a coin toss for most ground e
 1. **Weather does nothing a player can feel** except blank the foe's intent (part 1).
 2. **Five ground events do nothing** in 80 to 97% of the fights they are planned in, though each gets a warning, a chip and a full-screen effect. Whiteout is nearly the same (88%).
 3. **An Ambush is not told on the floor sheet.** From floor 4 about 1 fight in 16 rolls one, guardians included. The floor sheet and the arrival card only know the old fixed ambush of floors 1 to 3, which no longer exists. The player learns it on the page before "Enter Battle", once the fight is chosen. Dark, High Ground and Shrine are the same.
-4. **The simulator does not play those four.** It costs 4 points of win per ambushed fight above floor 20 (8 with no unlocks), so the bot's win rates are probably a little high (High Ground and Shrine help the player, and were not measured).
+4. **The simulator does not play those four.** It costs 4 points of win per ambushed fight above floor 20 (8 with no unlocks), but High Ground and Shrine help as much: taught all of them (branch `claude/core-sim-conditions`, 4,000 seeds a calling), the bot wins 19.43 → 19.79% with every unlock at heat 0 and 2.29 → 2.45% with none, no calling moving a full point. The win rates were not too high.
 5. **Ground events that never come.** About one in five planned in the Tower never breaks: the fight ends first. The warning alone shows in about 1 in 8.
 6. **Wellspring cannot come above floor 20.** It needs rain or fog, and the Crown has only snow and ash. By construction, not by bad luck.
 7. **The Descent plays the Tower's weather by depth (#1831).** Every fight at depths 15 and 20 is a sandstorm, no guardian ever has its certain storm, and 60% of depths 21 to 24 are under snow.
@@ -220,8 +220,10 @@ Core's own figures agree: Wellspring forced on every guardian takes the top from
 | 3 | Tell an Ambush, Dark, High Ground or Shrine on the floor sheet | small, with UX | none if only told | **do it** |
 | 4 | The Descent's own weather: rain and fog, storms on its guardians (#1831) | medium | the mage gains up to 4 points: needs tuning | do it after 1 |
 | 5 | Ground events that belong to their weather; drop or strengthen the five that do nothing | medium | medium: the earthquake weighs most | do it after 2 |
-| 6 | Teach the simulator the four conditions | small | none for the player, but the measured win rates may drop | do it before 2, so 2 is measured right |
+| 6 | Teach the simulator the four conditions | small | none for the player; done, the measured win rates barely move | do it before 2, so 2 is measured right |
 | 7 | The Market door's merchant share brought to rules 22 | very small | low, to measure | the user's choice |
 | 8 | Flame's Elites above floor 20: let a pack be an Elite pack there, or reword Flame | small | real if the rule changes, none if only the words do | the user's choice |
 
 1 to 5, 7 and 8 would be for new climbs only.
+
+The five-floor weather with its final pairs is in `docs/simulation/weather-stretches.md` on the branch `claude/core-weather-stretch`.
