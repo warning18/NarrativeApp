@@ -4872,6 +4872,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Your turn',
     AppLanguage.fr: 'À votre tour',
   },
+  // The new page's turn word (the word is « ennemis » everywhere on it).
+  'simple_foe_turn': {
+    AppLanguage.en: 'Foe\u2019s turn',
+    AppLanguage.fr: 'Au tour des ennemis',
+  },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
     AppLanguage.fr: 'Au tour des adversaires',
