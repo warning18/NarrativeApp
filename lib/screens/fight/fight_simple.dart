@@ -445,7 +445,7 @@ extension _FightSimple on _FightScreenState {
                           child: Text(
                               '${tr(ref, 'potion_button_prefix')} '
                               '+${_potionHealAmount + _potionBonus} '
-                              '${tr(ref, 'hp_label')} · '
+                              '${tr(ref, 'health_label').toLowerCase()} · '
                               '${tr(ref, 'simple_tap_again_drink')}',
                               key: const Key('simple_potion_hint'),
                               style: ts(11))))),
