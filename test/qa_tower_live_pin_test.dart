@@ -307,7 +307,8 @@ void main() {
   // 7 / 133 / 7833.
   // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
   // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 5 / 133 / 7820.
-  const none = (top: 5, floor20: 138, floorSum: 7913);
+  // The giants on 2.10.474 (with #1884's five Tower fixes): was 5 / 138 / 7913.
+  const none = (top: 4, floor20: 140, floorSum: 7887);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
