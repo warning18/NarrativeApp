@@ -647,7 +647,7 @@ extension _FightSimple on _FightScreenState {
                 amplitude: foePlaceOf(spots[i].stance).hover,
                 phase: i * .37,
                 child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 500),
+                    duration: Motion.slow,
                     // A foe that falls stays until the blow's effect has played.
                     opacity: e.fled
                         ? .4
@@ -1542,7 +1542,7 @@ extension _FightSimple on _FightScreenState {
                             i < count()
                                 ? Icons.diamond
                                 : Icons.diamond_outlined,
-                            size: 14,
+                            size: 12,
                             color: i < count()
                                 ? color
                                 : fxPaper.withValues(alpha: .22))),
@@ -1863,7 +1863,7 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                                 border: Border.all(color: fxPaper, width: 2)),
                             child:
                                 Stack(alignment: Alignment.center, children: [
-                              Icon(ic, size: 20, color: fxPaper),
+                              Icon(ic, size: 16, color: fxPaper),
                               Positioned(
                                   right: 4,
                                   bottom: 2,

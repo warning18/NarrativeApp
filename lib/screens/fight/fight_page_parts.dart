@@ -214,7 +214,7 @@ class _Status extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(s.icon, size: 14, color: s.color),
+              Icon(s.icon, size: 12, color: s.color),
               if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
             ]),
           ),
@@ -253,7 +253,7 @@ class _RollingTileState extends State<_RollingTile>
             borderRadius: BorderRadius.circular(3)),
         child: RotationTransition(
             turns: _c,
-            child: const Icon(Icons.casino, size: 14, color: fxPaper)),
+            child: const Icon(Icons.casino, size: 12, color: fxPaper)),
       );
 }
 
@@ -275,7 +275,7 @@ class _NextBlow extends StatelessWidget {
           border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
           borderRadius: BorderRadius.circular(3)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(next.icon, size: 14, color: c),
+        Icon(next.icon, size: 12, color: c),
         if (next.text != null) ...[
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
@@ -394,7 +394,7 @@ class FightFoePlate extends StatelessWidget {
             padding: const EdgeInsets.only(right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(m.icon,
-                  size: 13,
+                  size: 12,
                   color: m.weak ? inkGold : fxPaper.withValues(alpha: .8)),
               Text(m.text,
                   maxLines: 1,
@@ -795,7 +795,7 @@ class FightArmourChip extends StatelessWidget {
       child: Padding(
           padding: const EdgeInsets.only(right: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
+            const Icon(Icons.shield_outlined, size: 12, color: fxPaper),
             // The pixel font has no arrow: an icon between the two numbers,
             // as on the health line.
             if (max > 0 && after >= 0 && after != armour) ...[
