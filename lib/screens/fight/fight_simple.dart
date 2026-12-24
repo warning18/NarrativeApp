@@ -326,7 +326,10 @@ extension _FightSimple on _FightScreenState {
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
       // After the foes' turn: what struck you, until the next roll.
-      if (_strikes.isNotEmpty && !_rolling && !_awaitingDecision && !_foesBusy)
+      if ((_strikes.isNotEmpty || _notesNow().isNotEmpty) &&
+          !_rolling &&
+          !_awaitingDecision &&
+          !_foesBusy)
         Positioned(
             left: 12,
             right: 12,
@@ -968,6 +971,12 @@ extension _FightSimple on _FightScreenState {
       _showEnemySheet(e);
     }
   }
+
+  /// What the ground did as this round opened: only this round's.
+  List<String> _notesNow() => [
+        for (final n in _notes)
+          if (n.round == _roundsStarted) n.text
+      ];
 
   /// What struck the party since the last roll, one short line a foe (two at
   /// most; three or more foes in one total): "Jaguar: 7, blocked 3".

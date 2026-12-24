@@ -301,6 +301,11 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            text: '$name: ${member.displayName} '
+                '${hit.mend ? '+' : '\u2212'}$change',
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
@@ -321,6 +326,11 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            text: '$name: ${enemy.displayName} '
+                '${hit.mend ? '+' : '\u2212'}$change',
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
