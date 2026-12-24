@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.454+1536]
+
+- **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
+  - Once you hold both halves of a merge, its fuse card comes on every Level Up table until you take one, and a second half turns up more often (a quarter of the skill draws). The merged skill sits on every face its halves held.
+  - Venomous Ambush, Wrath of Dawn and Unbreakable Will hit and heal with the Tower's own numbers.
+  - Each merged skill shows both of the skills it came from: Venomous Ambush strikes in a venom cross, Blazing Shadow's violet slash crosses its burst, Unbreakable Will raises its stone slabs and ring.
+  - When a merge comes beside a rule card, the merge sits in front and the rule keeps a wider strip, so both read.
+
 ## [2.10.453+1535]
 - **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
   - Smoke now says wardens and bosses carry more affixes.
