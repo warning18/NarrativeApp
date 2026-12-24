@@ -618,7 +618,7 @@ extension _FightSimple on _FightScreenState {
       ],
       preferred: [
         for (final (i, s) in spots.indexed)
-          s.stance == FoeStance.standing || s.stance == FoeStance.low
+          s.stance != FoeStance.winged
               ? Offset(centres[min(i, centres.length - 1)] - plateW / 2,
                   plateBottom - plateH)
               : null,
@@ -714,7 +714,11 @@ extension _FightSimple on _FightScreenState {
       for (final (i, e) in foes.indexed)
         () {
           final look = foeLookOverride[i] ?? e.enemyId;
-          final stance = foeStanceOf(look);
+          // Keyed on the picture drawn (several foes share one).
+          final stance = foeStanceOf(bossSouthAsset(look) ??
+              _frontAssetOf(look) ??
+              enemyFightSprite(look)?.idleAsset ??
+              look);
           final floorY = far + (foes.length >= 3 && i == 1 ? -14.0 : 0);
           final spot = foeSpotOf(stance,
               cx: xs[min(i, xs.length - 1)] * box.width,
@@ -730,12 +734,20 @@ extension _FightSimple on _FightScreenState {
               g.$1 != i &&
               foeStanceOf(foeLookOverride[g.$1] ?? g.$2.enemyId) !=
                   FoeStance.winged);
+          // In a group the shift gives way: a foe never moves onto its
+          // neighbour's spot (only a flyer, who rises clear, still moves).
+          final base = xs[min(i, xs.length - 1)] * box.width;
+          final crowded = stance != FoeStance.winged &&
+              [
+                for (var j = 0; j < foes.length; j++)
+                  if (j != i) xs[min(j, xs.length - 1)] * box.width
+              ].any((x) => (x - spot.cx).abs() < 52 * kf);
           final rowTop =
               far - 54 * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
           return (
             look: look,
             stance: stance,
-            cx: spot.cx,
+            cx: crowded ? base : spot.cx,
             feetY: stance == FoeStance.winged && grounded
                 ? min(spot.feetY, rowTop)
                 : spot.feetY,

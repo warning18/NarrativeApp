@@ -21,13 +21,18 @@ enum FoeStance {
 
   /// Flies: up in the air at the top right, a small shadow on the floor.
   winged,
+
+  /// A large creature that is not a person: a little right, feet on the floor.
+  large,
 }
 
-/// The front views sorted by look (the manager's list of 24 December):
-/// every id not listed stands.
+/// The front views sorted by look (the manager's list of 24 December), keyed
+/// on the PICTURE drawn (its file name without `_south` and `.png`), not the
+/// foe's id: several foes share one picture. A picture not listed stands.
 const Map<String, FoeStance> _stances = {
   'angel_sentinel': FoeStance.winged,
-  'demon_imp': FoeStance.winged,
+  // No wings drawn: it floats (high in the air it would read as a mistake).
+  'demon_imp': FoeStance.floating,
   'void_wisp': FoeStance.floating,
   'void_manifestation': FoeStance.floating,
   'harbor_rat': FoeStance.low,
@@ -35,14 +40,28 @@ const Map<String, FoeStance> _stances = {
   'plague_hound': FoeStance.low,
   'rat_matriarch': FoeStance.low,
   'catacomb_ghoul': FoeStance.low,
+  // Not human, on their feet: a little right ("winged or less human").
+  'tear_spawn': FoeStance.large,
+  'strand_colossus': FoeStance.large,
+  'hollow_reflection': FoeStance.large,
+  'descent_moss_warden': FoeStance.large,
 };
+
+/// The picture's key: `assets/visuals/boss_south/tear_spawn.png` and
+/// `.../foes_front/void_hound_south.png` read `tear_spawn`, `void_hound`.
+String foePictureKey(String picture) =>
+    picture.split('/').last.replaceAll('.png', '').replaceAll('_south', '');
 
 /// Rooted foes keep their spot whatever their look (a hand out of the ground).
 const Set<String> _rooted = {'descent_waking_finger'};
 
-FoeStance foeStanceOf(String enemyId) => _rooted.contains(enemyId)
-    ? FoeStance.standing
-    : _stances[enemyId] ?? FoeStance.standing;
+/// The stance of the foe drawn with [picture] (its asset path, or its key).
+FoeStance foeStanceOf(String picture) {
+  final key = foePictureKey(picture);
+  return _rooted.contains(key)
+      ? FoeStance.standing
+      : _stances[key] ?? FoeStance.standing;
+}
 
 /// How far a foe of a stance moves from its spot on the floor line.
 /// [dx]: to the right, as a share of the floor's free width; [lift]: up, in
@@ -55,9 +74,14 @@ typedef FoePlace = ({double dx, double lift, bool shadow, double hover});
 /// compare: 1.1 and 1.5).
 double foeWingedLift = 1.1;
 
-FoePlace foePlaceOf(FoeStance stance) => switch (stance) {
+/// Pictures only: false puts every foe back on its plain spot (to compare).
+bool foePlacesOn = true;
+
+FoePlace foePlaceOf(FoeStance stance) =>
+    switch (foePlacesOn ? stance : FoeStance.standing) {
       FoeStance.standing => (dx: 0, lift: 0, shadow: false, hover: 0),
       FoeStance.low => (dx: .08, lift: -.08, shadow: false, hover: 0),
+      FoeStance.large => (dx: .18, lift: 0, shadow: false, hover: 0),
       FoeStance.floating => (dx: .08, lift: .25, shadow: true, hover: 3),
       FoeStance.winged => (
           dx: .42,
@@ -186,14 +210,15 @@ List<Offset> foePlateSpotsOf({
   double gap = 4,
 }) {
   final placed = <Rect>[];
-  bool free(Rect r) =>
+  bool free(Rect r, {bool figuresToo = true}) =>
       r.top >= topLimit &&
       r.left >= 0 &&
       r.right <= pageWidth &&
       !placed.any((p) => p.inflate(gap / 2).overlaps(r)) &&
       !keepOff.any((k) => k.overlaps(r)) &&
-      // Never over a figure (its own or another's).
-      !figures.any((f) => f.deflate(2).overlaps(r));
+      // Never over a figure (its own or another's); the page's own row is
+      // laid over the heads by design, so only its plates are checked.
+      (!figuresToo || !figures.any((f) => f.deflate(2).overlaps(r)));
   Rect clampX(Rect r) => r.shift(Offset(
       r.left < 0
           ? -r.left
@@ -225,7 +250,10 @@ List<Offset> foePlateSpotsOf({
       clampX(Rect.fromLTWH(f.center.dx - plate.width / 2, f.bottom + gap,
           plate.width, plate.height)),
     ];
-    final pick = options.firstWhere(free, orElse: () => options.first);
+    final row = preferred[i] == null ? null : options.first;
+    final pick = row != null && free(row, figuresToo: false)
+        ? row
+        : options.firstWhere(free, orElse: () => options.first);
     placed.add(pick);
     out[i] = pick.topLeft;
   }
