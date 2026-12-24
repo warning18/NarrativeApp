@@ -326,6 +326,9 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                           lines: [
                             (tr(ref, 'tower_pantheon_title'), _titleStyle)
                           ],
+                          // Below the tags, the band stands centred over the
+                          // temple, not stuck to the left.
+                          centreBelow: true,
                           // On a calm dark band: the temple's roof and columns
                           // are pale (the playtest read white on white).
                           builder: (shrink) => Align(
