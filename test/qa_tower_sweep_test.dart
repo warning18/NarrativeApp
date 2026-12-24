@@ -376,6 +376,9 @@ void main() {
 
   towerDescentEarlyScaleOverride = scales('TOWER_SWEEP_DEARLY');
   towerDescentLateScaleOverride = scales('TOWER_SWEEP_DLATE');
+  // TOWER_SWEEP_DLATE3 (the same form): the Descent's late scale at Heat 3
+  // and more, in place of DLATE.
+  towerDescentLateHeat3ScaleOverride = scales('TOWER_SWEEP_DLATE3');
   towerDescentLateFrom =
       int.tryParse(sweepEnv('TOWER_SWEEP_DLATEFROM', '')) ?? 5;
   if (sweepEnv('TOWER_SWEEP_PEOPLE', '') == 'keep') {

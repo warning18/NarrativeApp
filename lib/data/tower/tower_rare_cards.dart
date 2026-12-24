@@ -101,6 +101,11 @@ Map<String, double>? towerDescentEarlyScaleOverride;
 Map<String, double>? towerDescentLateScaleOverride;
 int towerDescentLateFrom = 5;
 
+/// Sim only: in a Descent at Heat 3 or more, this in place of
+/// [towerDescentLateScaleOverride] when set (the Drawer's Heats pull apart
+/// in the Descent: one scale cannot hold both, QA's re-runs).
+Map<String, double>? towerDescentLateHeat3ScaleOverride;
+
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
@@ -120,8 +125,10 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final descent = run.isDescent;
   final earlyMap = (descent ? towerDescentEarlyScaleOverride : null) ??
       towerEarlyScaleOverride;
-  final lateMap = (descent ? towerDescentLateScaleOverride : null) ??
-      towerLateScaleOverride;
+  final lateMap =
+      (descent && run.heat >= 3 ? towerDescentLateHeat3ScaleOverride : null) ??
+          (descent ? towerDescentLateScaleOverride : null) ??
+          towerLateScaleOverride;
   final lateFrom = descent ? towerDescentLateFrom : 5;
   final early = run.floor <= 5 ? earlyMap[run.professionId] : null;
   if (early != null) f = f.scaledBy(early);
