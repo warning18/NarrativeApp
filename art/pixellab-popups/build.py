@@ -4,6 +4,8 @@ from PIL import Image
 H=lambda s:tuple(int(s[i:i+2],16) for i in (0,2,4))+(255,)
 INK=H('090A14'); N0=H('10141F'); N1=H('151D28'); N2=H('202E37'); G1=H('394A50'); G2=H('577277'); G3=H('819796'); G4=H('A8B5B2'); G5=H('C7CFCC'); G6=H('EBEDE9')
 R0=H('411D31'); R1=H('752438'); R2=H('A53030'); R3=H('CF573C'); T=(0,0,0,0)
+# Take button red: the app's inkRed C1121A (documented exception to Apollo), lighter edge, darker shadow of the same red
+K2=H('C1121A'); K3=H('E2353B'); K1=H('82101A'); KP=H('9B0E15'); K0=H('5C0A10')
 def canvas(w,h,c=T): 
     a=np.zeros((h,w,4),np.uint8); a[:]=c; return a
 def put(a,x,y,c):
@@ -42,9 +44,9 @@ def frame_B():
     chamfer(a); return a
 # ---------------- buttons (16x14, slice 4): red take, white outline second, grey disabled; same for every family
 def btn_red(pressed=False):
-    a=canvas(16,14); rect(a,0,0,15,13,INK); rect(a,1,1,14,12,R2 if not pressed else R1)
-    if not pressed: a[1,1:15]=R3; a[1:13,1]=R3; a[12,1:15]=R1; a[1:13,14]=R1
-    else: a[12,1:15]=R2; a[1,1:15]=R0
+    a=canvas(16,14); rect(a,0,0,15,13,INK); rect(a,1,1,14,12,K2 if not pressed else KP)
+    if not pressed: a[1,1:15]=K3; a[1:13,1]=K3; a[12,1:15]=K1; a[1:13,14]=K1
+    else: a[12,1:15]=K2; a[1,1:15]=K0; a[1:13,1]=K0
     chamfer(a); return a
 def btn_white():
     a=canvas(16,14); rect(a,0,0,15,13,INK); rect(a,1,1,14,12,N0); outline(a,1,1,14,12,G6); chamfer(a); return a

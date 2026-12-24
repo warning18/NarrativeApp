@@ -4,3 +4,6 @@ Three families of one pop-up frame in the Apollo palette (exact colours, ink 090
 - Each folder: `frame_9slice_24.png` (24x24, slice 8: corners 8x8, edge slices tile, centre is flat 10141F), `btn_take.png`, `btn_take_pressed.png`, `btn_second.png`, `btn_disabled.png` (16x14, slice 4) and `close.png` (11x11, put it 5 px in from the top-right corner, 7 px in for C so it clears the thread).
 - Use whole-pixel scales (x2 or x3). Edges are made to TILE (panel sizes of 16 + 8n px read cleanest); if the code stretches them instead, A is the safest (its edges are plain lines).
 - Buttons are the same shape in all three; B's carry rivets. Code: `build.py` (all pieces), `sheet.py` (the board). `gen.py` and `raw/` hold the three PixelLab tries for C (a corner and an edge, 3 gens): too noisy to use as pieces, so C is drawn by code, the generations kept as reference only.
+
+## Red of the Take button: documented exception to Apollo
+The Take face is **#C1121A** (the app's `inkRed`, `lib/screens/tower/ink/ink_palette.dart`; the user approved the Tower's Confirm, Take, Equip and Fight buttons in it), with a lighter edge **#E2353B** and a darker shadow **#82101A**; pressed face #9B0E15 with #5C0A10 at the top and left. This is the one colour outside Apollo; everything else in the frames and buttons is Apollo. The ember thread of frame C stays Apollo A53030.
