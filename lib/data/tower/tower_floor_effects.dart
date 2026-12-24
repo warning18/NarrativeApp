@@ -25,7 +25,7 @@ enum TowerFloorEffectKind {
   weather,
   storm,
 
-  /// Rules 28's battlefield condition, told before the fight: an Ambush, the
+  /// Rules 29's battlefield condition, told before the fight: an Ambush, the
   /// Dark, the High Ground, a Shrine, close quarters (tower_condition.dart).
   /// Not [ambush], which skips the bonfire.
   condition,

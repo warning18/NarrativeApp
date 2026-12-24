@@ -1,7 +1,7 @@
 // The battlefield condition of a Tower floor, told before the fight (rules
 // 28, the user's go: an Ambush, and the Dark, the High Ground and the Shrine
 // the same way): drawn from the climb's seed, so the floor's sheet names the
-// one the fight plays. Before rules 28 the fight rolls its own as it opens
+// one the fight plays. Before rules 29 the fight rolls its own as it opens
 // (fight_setup.dart), and nothing tells it.
 import '../../combat/battlefield_condition.dart';
 import 'tower_floors.dart';
@@ -25,7 +25,7 @@ int towerFightDrawOf(TowerRun run) => run.floor <= run.crest
 /// The condition [run]'s fight of [floor] (towerFloorOf) is fought under, by
 /// the odds the played fight rolls with (rollBattlefieldCondition: a quarter
 /// of fights; no Ambush on floors 1 to 3; none on the calm first fight).
-/// Null for none, and before rules 28.
+/// Null for none, and before rules 29.
 BattlefieldCondition? towerConditionOf(TowerRun run, TowerFloor floor) {
   if (!towerConditionTold(run) || floor.calm) return null;
   if (floor.ambush) return BattlefieldCondition.ambush;

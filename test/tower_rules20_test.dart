@@ -24,7 +24,7 @@ void main() {
 
   test('rules 20 was live; 21 is now the newest', () {
     expect(towerRulesLive, 25);
-    expect(towerRulesMax, 28);
+    expect(towerRulesMax, 29);
     expect(towerMarketKeeperRules, 20);
   });
 

@@ -1,4 +1,4 @@
-// Rules 28's weather and told conditions (not live yet:
+// Rules 29's weather and told conditions (not live yet:
 // after the dice): one sky per five floors, one good and one bad thing each,
 // the battlefield condition known before the fight. Climbs on older rules
 // and the Descent keep theirs.
@@ -200,7 +200,7 @@ void main() {
     expect(towerSkiesAhead(charmed).first.until, greaterThanOrEqualTo(9));
   });
 
-  test('whole climbs play on rules 28 and load again', () {
+  test('whole climbs play on rules 29 and load again', () {
     for (var seed = 1; seed <= 4; seed++) {
       final run =
           playTowerRun(seed: seed, data: data, rules: towerStretchWeatherRules);

@@ -1,4 +1,4 @@
-// The Tower's weather as the player can foresee it (rules 28): the sky of the
+// The Tower's weather as the player can foresee it (rules 29): the sky of the
 // floor, the last floor it holds, what comes next, and what each gives and
 // takes. For the route, the floor's sheet and the fire. Read-only.
 import '../climate.dart' show WeatherKind;
@@ -32,7 +32,7 @@ class TowerSkySpan {
 /// The skies ahead of [run] from the floor it stands on, the present one
 /// first and the last one of the climb last (the Hooded Stranger's charm
 /// counted in). Empty when the climb foretells none: no weather, or rules
-/// before 28.
+/// before 29.
 List<TowerSkySpan> towerSkiesAhead(TowerRun run) {
   if (!run.weather || run.rules < towerStretchWeatherRules) return const [];
   final spans = <TowerSkySpan>[];
