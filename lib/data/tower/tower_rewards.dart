@@ -16,6 +16,7 @@ import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_rare_cards.dart' show towerSecondHalfChance;
 import 'tower_tables.dart';
+import '../../combat/carver_core.dart' show carverCoreFor;
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
 /// for a heal, and for a clan gift that is a stat point); [amount] is a
@@ -277,6 +278,14 @@ String? towerSecondHalfPick(Iterable<String> pool, TowerHeroView hero,
   }
   return halves[random.nextInt(halves.length)];
 }
+
+/// Whether a hero of [professionId] on a climb of [rules] can cast a spell
+/// in a Tower or Descent fight: not the Carver once its core plays
+/// ([towerCarverRules]), whose Fury row stands where the mana row and its
+/// Spells button are. The simulator's bot follows it (it casts no spell the
+/// player could not); the deal does not yet (#1854).
+bool towerCastsSpells(String professionId, int rules) =>
+    !(carverCoreFor(professionId) && rules >= towerCarverRules);
 
 List<TowerReward> towerOfferFor({
   required int seed,

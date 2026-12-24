@@ -190,6 +190,11 @@ SimFightOutcome towerBotFight({
       lent.add(bastionSlamSkillId);
     }
   }
+  // The bot casts no spell a player could not (the Carver's Fury row stands
+  // where the Spells button is): its fight knows none.
+  if (!towerCastsSpells(hero.professionId, run.rules)) {
+    hero.knownSpells.clear();
+  }
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
