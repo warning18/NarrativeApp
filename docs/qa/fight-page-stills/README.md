@@ -53,3 +53,11 @@ A resumed fight starts again as it was. A target can be chosen among three
 foes by its plate or its figure. Rain, snow, dust, ash and fog stop above the
 strip in a real climb (floor 15's own dust does not, see 9). The feet stand on the floor on every plate,
 with one foe and with three.
+
+## The final sheets
+
+24 December 2026, `claude/ux-2-round3b` 258555b31 (the frozen head), real app, no
+debug ribbon. `final-fights-*` (one, two and three foes, an Elite, a heavy blow
+announced and landing, after the foes' turn, the Descent) and `final-giants-*` (the
+six giants, a change of phase and the turn after), each in English and French, at
+360x800 and 360x640. Made with `QA_STILLS_ONLY='^0-|^2-|^3-|^g-|^h-25'`.
