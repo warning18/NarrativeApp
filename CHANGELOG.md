@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.476+1558]
+
+- **The Tower's tabs no longer sit on the words under them.** The four tabs at the top of a floor share one row with the health band, so the band, the spoils and the floor's text start below them on every phone.
+- **Skill texts in the Tower show their numbers** (found by Maps). Tapping Dip the Nib (mage) or Prayer (cleric) said "gain {mana} ink"; the skill pop-up and the die sheet now fill in the number, in English and French. No rule or number changes.
+
 ## [2.10.475+1557]
 
 - **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with "Opens after your first win of the Tower."; a tap says "Win the Tower once, and another way opens.". Before, it was missing until then.
