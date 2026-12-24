@@ -307,6 +307,14 @@ extension _FightFoeDice on _FightScreenState {
             .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
             .length
         : 0;
+    // The new page turns every next-blow tile over once, all foes together
+    // (a flicker on each plate), then reads the result: under a second.
+    if (_simple) {
+      _foePhaseTimer = Timer(_foeTime(800), () {
+        if (identical(_foePhaseDone, done)) _closeFoePhase();
+      });
+      return;
+    }
     _foePhaseTimer = Timer(
         _foeTime(foeThrowBannerMs +
             foeThrowTumbleMs +

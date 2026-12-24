@@ -250,7 +250,7 @@ void main() {
                     : const [])),
     ]))));
     expect(tester.takeException(), isNull);
-    final mark = find.byKey(const Key('fight_plate_element'));
+    final mark = find.byKey(const Key('fight_plate_element_0'));
     expect(mark, findsOneWidget);
     final hp = find.byKey(const Key('fight_plate_hp')).first;
     expect((tester.getTopLeft(mark).dy - tester.getTopLeft(hp).dy).abs(),

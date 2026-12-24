@@ -787,6 +787,7 @@ extension _FightSimple on _FightScreenState {
                           .join(', '),
                   elements: e.isAlive ? _elementMarks(e) : const [],
                   inlineElements: squeezed,
+                  rolling: _foePhase,
                   heavy: _plateNext(e).windUp,
                   heavyLabel: '${tr(ref, 'fury_heavy')} '
                       '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',

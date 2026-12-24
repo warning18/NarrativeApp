@@ -211,6 +211,41 @@ class _Status extends StatelessWidget {
       );
 }
 
+/// The tile while the foes' dice turn over: a small die spinning in the
+/// tile's frame.
+class _RollingTile extends StatefulWidget {
+  const _RollingTile();
+
+  @override
+  State<_RollingTile> createState() => _RollingTileState();
+}
+
+class _RollingTileState extends State<_RollingTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 420))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const Key('fight_plate_rolling'),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(
+            color: inkBlack.withValues(alpha: 0.5),
+            border: Border.all(color: fxPaper.withValues(alpha: 0.8)),
+            borderRadius: BorderRadius.circular(3)),
+        child: RotationTransition(
+            turns: _c,
+            child: const Icon(Icons.casino, size: 14, color: fxPaper)),
+      );
+}
+
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
   const _NextBlow(this.next);
@@ -280,6 +315,7 @@ class FightFoePlate extends StatelessWidget {
     this.heavyLabel = '',
     this.elements = const [],
     this.inlineElements = false,
+    this.rolling = false,
     this.onNextTap,
     this.onTap,
     this.onLongPress,
@@ -306,6 +342,10 @@ class FightFoePlate extends StatelessWidget {
   /// The marks sit beside the health number (a crowded short screen) rather
   /// than on a line of their own.
   final bool inlineElements;
+
+  /// The foes' dice are being thrown: the next-blow tile turns over (a small
+  /// die flickers in it) before it shows the result.
+  final bool rolling;
   final int hp, maxHp;
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
@@ -337,9 +377,9 @@ class FightFoePlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final elementWidgets = [
-      for (final m in elements)
+      for (final (i, m) in elements.indexed)
         Padding(
-            key: const Key('fight_plate_element'),
+            key: Key('fight_plate_element_$i'),
             padding: const EdgeInsets.only(right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(m.icon,
@@ -415,7 +455,9 @@ class FightFoePlate extends StatelessWidget {
                           key: const Key('fight_plate_next_tap'),
                           behavior: HitTestBehavior.opaque,
                           onTap: onNextTap ?? onTap,
-                          child: _NextBlow(next!)),
+                          child: rolling
+                              ? const _RollingTile()
+                              : _NextBlow(next!)),
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
