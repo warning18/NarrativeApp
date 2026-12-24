@@ -27,21 +27,34 @@ FR: « Ses compétences · estime en hausse\u00a0: {allies} » / « Estime en ba
 | Salt Crows | Its skills · standing up with: Dominion | Ses compétences · estime en hausse\u00a0: Domaine | Standing down with: Vigil | Estime en baisse\u00a0: Veille |
 | Ashen Penitents | Its skills · standing up with: Vigil | Ses compétences · estime en hausse\u00a0: Veille | Standing down with: Dominion, Compact, Mire | Estime en baisse\u00a0: Domaine, Pacte, Marais |
 
-## The oath page (the same gain line for all, the die named)
+## The oath page (final: Core confirmed the facts, 2.10.455)
 
-Gain, EN: "Its die ({die}), a free parley, half-price stalls, its fourth skill."
-Gain, FR: « Son dé ({die}), un pourparler offert, des étals à moitié prix, sa quatrième compétence. »
-(About 70 characters: the temple's "{die}" slot can drop the parenthesis on a small screen.)
+One list of short lines, the same for every clan; the die's name comes from the
+existing `tower_oath_die` ("Their die: {die}"). Suggested keys `tower_oath_gain_*`.
 
-Cost (draft, to confirm with Core below), EN: "Its rivals ({rivals}) cool toward you."
-FR: « Ses rivaux ({rivals}) vous estiment moins. »
+Gain:
 
-## What I could not determine, for Core
+| Key | EN | FR |
+|---|---|---|
+| (existing) `tower_oath_die` | Their die: {die} | Leur dé : {die} |
+| `tower_oath_gain_parley` | A free pass at its guardian’s parley. | Passage libre au pourparler de son gardien. |
+| `tower_oath_gain_price` | Half price at its merchants. | Moitié prix chez ses marchands. |
+| `tower_oath_gain_skill` | The clan’s fourth skill, on the paths it sponsors for you. | La quatrième compétence du clan, sur les voies qu’il parraine pour vous. |
+| `tower_oath_gain_resonance` | Its die’s low faces are worth more while it is in play. | Les petites faces de son dé valent plus tant qu’il est en jeu. |
 
-1. **What the oath itself costs.** The offers doc says a *gift* lowers its rivals' standing; it does not say the oath does. The "Cost" line above assumes the oath keeps those rivals cool, as the gift did. If the oath costs nothing, the line should say "Nothing is asked in return" rather than invent a cost.
-2. **"Held at Friend in fights" (`towerPoliticsOf`)**: what it does to the foes of the sworn clan and of its rivals (do they spare, or hit harder?). I left it out of the lines because I do not know.
-3. **"The main clan's die resonating"**: what it gives the hero (the sim doc says +1 on faces of 1 to 3). Left out; tell me if it should be said.
-4. **One oath or several?** The offers doc says several oaths are allowed (the first is the main); the Tower strings say "One oath a climb." (`tower_one_oath`) and the temple UI drew one. I need the real rule before the oath page says it.
-5. **The clan's fourth skill**: whether swearing opens it for every calling or only on branches the clan sponsors for that hero.
-6. **Rank 4, "sworn from the start"**: whether the start-sworn oath gives the same as a sworn oath on the way (die, parley, half price), and the same cost.
-7. **Heat (Ash)**: `towerRivalStandingOf(heat)` makes the rival drop bigger at the highest Heat: whether the temple's "Standing down" should say "more" there.
+Cost (what you give up):
+
+| Key | EN | FR |
+|---|---|---|
+| `tower_oath_cost_one` | Only one oath a climb: the other clans close theirs. | Un seul serment par ascension : les autres clans ferment le leur. |
+| `tower_oath_cost_none` | Nothing else is asked. | Rien d’autre n’est demandé. |
+
+Facts (Core, in the code): the oath costs no standing with any clan; "held at
+Friend in fights" changes nothing about foes, so no line says anything about
+foes; the resonance is while the main clan's die is in play; the fourth skill
+is only on the paths the clan sponsors for that hero's race and calling; a
+rank-4 oath sworn from the start gives the same and costs the same. Only
+gifts move standing: +2 to the clan, +1 to each ally, −1 to each rival (−2 at
+Ash). At Ash, the temple's "Standing down" is stronger; if wanted, a short
+tag `tower_cost_ash`: "Harder at Ash." / « Plus rude avec Cendre. » (the game's
+word for that Heat is to be matched).
