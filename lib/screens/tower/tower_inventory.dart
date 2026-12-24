@@ -25,8 +25,8 @@ import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/fight_sprites.dart' show heroWalkName;
 import '../../widgets/item_stats.dart';
 import '../../widgets/level_up_art.dart' show levelUpHeroAsset;
-import '../../widgets/ship_yard.dart' show rarityColor;
 import 'ink/ink_palette.dart';
+import 'tower_halo.dart' show towerHaloTint;
 import 'tower_ink_tabs.dart' show InkSlotToken, towerInkTabFolder;
 
 /// The slots, in the order the hero's sides take them: left column, then right.
@@ -74,7 +74,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
       final on = _piece == null && (_slot ?? '') == name;
       final tint = id == null
           ? Colors.transparent
-          : rarityColor(item?['rarity']?.toString() ?? 'Common');
+          : towerGearRarityColor(item?['rarity']?.toString());
       return GestureDetector(
         key: Key('tower_gear_$name'),
         behavior: HitTestBehavior.opaque,
@@ -256,7 +256,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
               border: Border.all(
                   color: on
                       ? inkPaper
-                      : rarityColor(item?['rarity']?.toString() ?? 'Common'),
+                      : towerGearRarityColor(item?['rarity']?.toString()),
                   width: on ? 2.4 : 1.6)),
           child: Center(
               child: ItemPixelIcon(id, item?['itemType']?.toString(),
@@ -320,3 +320,18 @@ Future<void> towerInventoryHintSpent() async {
     await p.setBool(towerInventoryHintKey, true);
   } catch (_) {}
 }
+
+/// A piece of gear's border in the Tower's bag: the Tower's own rarity tints
+/// (the reward cards' halos), read from the item's rarity as the data writes
+/// it ("Uncommon", "Rare", "Relic"; the ship's colours knew only lower-case
+/// names and no Relic, so every border was grey). A common piece keeps the
+/// ink grey.
+Color towerGearRarityColor(String? rarity) =>
+    towerHaloTint(switch (rarity?.trim().toLowerCase()) {
+      'uncommon' => 1,
+      'rare' => 2,
+      'epic' => 3,
+      'relic' || 'legendary' => 4,
+      _ => 0,
+    }) ??
+    inkGrey;
