@@ -16,6 +16,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_tabs_clear.dart'
+    show TowerTabsFade;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -80,7 +82,14 @@ void main() {
         await tester.pumpWidget(UncontrolledProviderScope(
             container: c, child: const MaterialApp(home: TowerFloorScreen())));
         await settleRounds(tester, rounds: 30, realMs: 30);
-        final fade = find.byKey(const Key('tower_tabs_fade'));
+        // The fade is always there (so the page keeps its scroll); it is
+        // drawn only once the page has scrolled.
+        if (name == 'clans') {
+          // The clans' title on its dark band, below the tags.
+          expect(find.byKey(const Key('tower_pantheon_title_band')),
+              findsOneWidget);
+        }
+        final fade = find.byWidgetPredicate((w) => w is TowerTabsFade && w.on);
         if (name.startsWith('scrolled')) {
           final sc = find.byType(Scrollable);
           for (var i = 0; i < 2; i++) {

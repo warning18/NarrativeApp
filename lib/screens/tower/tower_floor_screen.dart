@@ -196,20 +196,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// [page] with its top fading across the width once it has scrolled, so
   /// no line passes between the bookmarks' tags (#1881, the fade look).
-  Widget _tabsScrollGuard(Widget page) {
-    if (!_scrolled) return page;
-    return ShaderMask(
+  Widget _tabsScrollGuard(Widget page) => TowerTabsFade(
       key: const Key('tower_tabs_fade'),
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0, (_towerTabsHang / rect.height).clamp(0.0, 1.0)],
-        colors: const [Color(0x00000000), Color(0xFF000000)],
-      ).createShader(rect),
-      child: page,
-    );
-  }
+      on: _scrolled,
+      hang: _towerTabsHang,
+      child: page);
 
   /// The labels' hero before this climb's screen opened
   /// (app_strings.dart's labelCallingOverride), given back as it closes.
