@@ -134,7 +134,7 @@ import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
-    show descentDepthScale;
+    show descentDepthScale, descentLateFoeDamageOverride;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
@@ -308,6 +308,9 @@ void main() {
   }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).
+  // TOWER_SWEEP_DESCENTLATE=1.2: a gated descent's late foe damage.
+  final descentLate = double.tryParse(sweepEnv('TOWER_SWEEP_DESCENTLATE', ''));
+  if (descentLate != null) descentLateFoeDamageOverride = descentLate;
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
     towerBotDescentOverride = true;
   }
@@ -417,6 +420,8 @@ void main() {
   if (inkerSw.contains('shadow')) simInkerOn = true;
   // on: the Inker as it is built (inker_core.dart's live numbers).
   if (inkerSw.contains('on')) inkerCoreOverride = true;
+  // off: no Edge (a Descent's gate without the Inker's core).
+  if (inkerSw.contains('off')) inkerCoreOverride = false;
   if (inkerSw.contains('fish')) simInkerFish = 1;
   if (inkerSw.contains('fishall')) simInkerFish = 2;
   for (final part in inkerSw) {
@@ -465,6 +470,8 @@ void main() {
   final aimSw = sweepEnv('TOWER_SWEEP_AIM', '0').split(',');
   // on: the Tracker as it is built (tracker_core.dart's live numbers).
   if (aimSw.first == 'on') trackerCoreOverride = true;
+  // off: no Aim (a Descent's gate without the Tracker's core).
+  if (aimSw.first == 'off') trackerCoreOverride = false;
   simAimTop = int.tryParse(aimSw.first) ?? 0;
   for (final part in aimSw.skip(1)) {
     if (part.startsWith('x=')) simAimMult = double.parse(part.substring(2));

@@ -43,9 +43,13 @@ class TowerEventCard extends ConsumerWidget {
       this.onBargain,
       this.onFace,
       this.storeMenu,
+      this.atFire = false,
       this.foeId});
 
   final TowerEventView view;
+
+  /// A store by a bonfire (the Descent's): the keeper is the one by the fire.
+  final bool atFire;
 
   /// The potion bag is full: a pass drinks the potion at once.
   final bool bagFull;
@@ -124,6 +128,7 @@ class TowerEventCard extends ConsumerWidget {
           stranger: view.stranger,
           rare: view.rareKeeper?.name,
           keeper: view.keeper,
+          atFire: atFire,
           // The Hooded Stranger (rules 19) and the rare merchants (rules 23)
           // are no clan's: no half price, no clan's lead.
           clanId: view.stranger || view.rareKeeper != null ? null : view.clanId,

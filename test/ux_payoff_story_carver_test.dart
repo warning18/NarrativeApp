@@ -1,6 +1,6 @@
 // #1745: the payoff's word ("HEAVY 20") is the Tower's (and the Descent's,
 // both TowerFloor.modifiersFor). A story fight with a full Fury shows the
-// number alone (what the blow deals, since 2.10.468).
+// number alone (what the blow deals, since 2.10.471).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -115,7 +115,19 @@ class TowerFloor {
     this.foeScale = 1.0,
     this.calm = false,
     this.armour = false,
+    this.quietEarly = false,
+    this.lateDamage = 1.0,
   });
+
+  /// The foes' damage from floor 11 when the climb's rules give none
+  /// (towerUpperFoeRules): a gated Green Descent's counterweight
+  /// (descentLateFoeDamage, v2.10.452: its depths 13 and on). 1, none.
+  final double lateDamage;
+
+  /// A gated Green Descent's node (TowerRun.descentGate, v2.10.452): the
+  /// first floors quiet whatever its rules, as rules 22 has them (no forced
+  /// ambush, none rolled on floors 1 to towerEarlyFloors; #1772).
+  final bool quietEarly;
 
   /// The armour meter of the run it is in (TowerRun.armourMeter): with it on,
   /// the foes read the meter's retune (towerArmourPeacefulFoeScale,
@@ -139,6 +151,8 @@ class TowerFloor {
         foeScale: foeScale,
         calm: true,
         armour: armour,
+        quietEarly: quietEarly,
+        lateDamage: lateDamage,
       );
 
   /// 1..[towerTop].
@@ -214,12 +228,16 @@ class TowerFloor {
         foeScale: foeScale * scale,
         calm: calm,
         armour: armour,
+        quietEarly: quietEarly,
+        lateDamage: lateDamage,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf, until rules 22: towerForcedAmbushOf): the app's
   /// ambush, forced.
-  bool get ambush => !calm && towerForcedAmbushOf(rules, floor);
+  bool get ambush =>
+      !calm &&
+      towerForcedAmbushOf(quietEarly ? towerQuietEarlyRules : rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -235,7 +253,7 @@ class TowerFloor {
     final scaled = floor < 11
         ? 1.0
         : towerUpperDamageScale ??
-            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : 1.0);
+            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : lateDamage);
     return scaled *
         (rules >= towerKnobRules
             ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
@@ -276,6 +294,7 @@ class TowerFloor {
           bool armourMeter = false,
           bool carver = true,
           bool kindlerSpells = true,
+          bool coreSleeps = false,
           bool decFixes = false,
           bool wardRanks = false}) =>
       EncounterModifiers(
@@ -289,7 +308,8 @@ class TowerFloor {
         // The calm first fight: no Elite or affix rolled, no condition.
         calmOpening: calm,
         // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
-        noAmbush: !towerAmbushRollOf(rules, floor),
+        noAmbush: !towerAmbushRollOf(
+            quietEarly ? towerQuietEarlyRules : rules, floor),
         keepWounds: true,
         lossContinues: true,
         tower: true,
@@ -304,6 +324,7 @@ class TowerFloor {
         // The Carver, for a climb on its rules (tower_tables.dart).
         towerCarver: carver,
         towerKindlerSpells: kindlerSpells,
+        towerCoreSleeps: coreSleeps,
         // The December review's rule fixes (TowerRun.decFixes).
         towerDecFixes: decFixes,
         towerWardRanks: wardRanks,
