@@ -448,20 +448,48 @@ class SceneFightPage extends TodayFightPage {
   @override
   Finder get greyedRoll => keyed((k) => k == 'colossus_dice_zone');
 
+  /// A tap on the foe's figure aims the die; its plate has signs that speak
+  /// when they are tapped, and may stand partly above a short screen.
   @override
-  Future<bool> potion() => press(_live('simple_potion'));
+  Future<bool> aimAt(int foe) async {
+    final figure = keyed((k) => k == 'simple_foe_enemy_$foe');
+    if (figure.evaluate().isEmpty) return super.aimAt(foe);
+    await press(figure);
+    await tester.pump(const Duration(milliseconds: 400));
+    await closeSheet();
+    return true;
+  }
 
-  /// A plate writes "23/23", and "23 -> 18" while a blow is on its way.
+  /// The first tap says what the potion gives, the second drinks it.
+  @override
+  Future<bool> potion() async {
+    if (!await press(_live('simple_potion'))) return false;
+    if (keyed((k) => k == 'simple_potion_hint').evaluate().isEmpty) return true;
+    return press(_live('simple_potion'));
+  }
+
+  /// A plate writes "23/23", and "23", an arrow and "18" while a blow is on
+  /// its way.
   @override
   List<String> healthLines() => [
         for (final e in keyed((k) => k == 'fight_plate_hp').evaluate())
-          find
-              .descendant(
-                  of: find.byElementPredicate((x) => x == e),
-                  matching: find.byType(Text),
-                  matchRoot: true)
-              .evaluate()
-              .map((t) => (t.widget as Text).data)
-              .join(' -> '),
+          _line(e),
       ];
+
+  String _line(Element number) {
+    Row? around;
+    number.visitAncestorElements((e) {
+      if (e.widget case final Row row) around = row;
+      return around == null && e.widget is! Wrap && e.widget is! Column;
+    });
+    final parts = around?.children ?? const <Widget>[];
+    final texts = [
+      if (parts.any((w) => w is Icon && w.icon == Icons.arrow_forward))
+        for (final w in parts)
+          if (w is Text) w.data ?? '',
+    ];
+    return texts.length > 1
+        ? texts.join(' -> ')
+        : (number.widget as Text).data ?? '';
+  }
 }

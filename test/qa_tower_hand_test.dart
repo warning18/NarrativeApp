@@ -77,6 +77,7 @@ void main() {
     mockTts();
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(loadPhoneSerif);
     final errors = <String>[];
     final before = FlutterError.onError;
     FlutterError.onError = (d) {

@@ -212,6 +212,13 @@ class _Bar {
         reason: '$control takes no tap once the foes\' turn is over');
     expect(await fight.tapIfReachable(button(control)), isTrue,
         reason: 'a tap does not reach $control once the foes\' turn is over');
+    if (control == _potion) {
+      // The Tower's own page says first what a potion gives.
+      await tester.pump(foesStep);
+      if (find.byKey(const Key('simple_potion_hint')).evaluate().isNotEmpty) {
+        await fight.tapIfReachable(button(control));
+      }
+    }
     if (control == _bolt || control == _ward) {
       // The list opened: pick the spell's row.
       final row = find.byKey(Key(

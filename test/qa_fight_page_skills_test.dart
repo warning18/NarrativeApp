@@ -35,8 +35,10 @@ typedef _Case = ({String kind, String id, String calling, int foes});
 List<_Case> _cases() {
   final out = <_Case>[];
   var n = 0;
-  void add(String kind, String id, String calling) =>
-      out.add((kind: kind, id: id, calling: calling, foes: 1 + n++ % 3));
+  // QA_SKILLS_FOES=3 sets every case against three foes.
+  final foes = int.tryParse(_env['QA_SKILLS_FOES'] ?? '');
+  void add(String kind, String id, String calling) => out
+      .add((kind: kind, id: id, calling: calling, foes: foes ?? 1 + n++ % 3));
   gameData('skills').forEach((id, v) {
     final skill = v as Map<String, dynamic>;
     final calling = skill['restrictedProfessionID'] as String? ?? '';
@@ -77,6 +79,7 @@ void main() {
   testWidgets('every skill on the page', (tester) async {
     Directory(folder).createSync(recursive: true);
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(loadPhoneSerif);
     rootBundle.clear();
     InkSprites.reset();
     simpleFightPage = true;
@@ -93,14 +96,20 @@ void main() {
     for (final (i, c) in _cases().indexed) {
       if (i % parts != part - 1) continue;
       on = '${c.kind} ${c.id}';
-      if (!on.contains(_env['QA_SKILLS_ONLY'] ?? '')) continue;
+      if (!RegExp(_env['QA_SKILLS_ONLY'] ?? '').hasMatch(on)) continue;
       final foes = giant ? 1 : c.foes;
       final still = Still('${c.kind}-${c.id}', (_) async {},
           calling: c.calling,
           floor: giant ? 20 : 3,
           faces: [if (c.kind == 'skill') skillFace(c.id) else attack()],
           foes: giant
-              ? [('claimant_morrow', foe('claimant_morrow', health: 300))]
+              ? [
+                  (
+                    'claimant_morrow',
+                    foe('claimant_morrow',
+                        health: 300, move: c.kind == 'foe' ? c.id : null)
+                  )
+                ]
               : [
                   for (final id in _foes.take(foes))
                     (
@@ -127,7 +136,7 @@ void main() {
           if (painter == null) continue;
           for (final b in (painter as dynamic).bursts as List) {
             final burst = b as VfxBurst;
-            if (!burst.impacted || !seen.add(burst)) continue;
+            if (burst.startAt == null || !seen.add(burst)) continue;
             final at = globalRectOf(burst.target) ?? burst.targetFallback;
             shown.add('${burst.painted == null ? burst.style.name : 'painted'}'
                 '${burst.text == null ? '' : ' "${burst.text}"'}');
@@ -170,6 +179,19 @@ void main() {
         // Enough mana first: the dice of the first rounds give none here.
         await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
         await s.tick(10);
+        if (_rect(keyed((k) => k == 'spells_panel')) case final list?) {
+          if (!const Rect.fromLTWH(0, 0, 360, 800)
+                  .inflate(1)
+                  .contains(list.topLeft) ||
+              !const Rect.fromLTWH(0, 0, 360, 800)
+                  .inflate(1)
+                  .contains(list.bottomRight)) {
+            wrong.add('the spell list opens off the screen: $list');
+          }
+        } else {
+          wrong.add('no spell button, or a list that does not open');
+        }
+        await s.tick(10);
         await s.page.press(keyed((k) => k == 'spell_row_${c.id}'));
         await s.tick(10);
         final rows = find.descendant(
@@ -177,7 +199,7 @@ void main() {
         if (rows.evaluate().isNotEmpty) {
           await tester.tap(rows.last, warnIfMissed: false);
         }
-        await frames([8, 16, 24, 34]);
+        await frames([8, 16, 26, 40]);
       } else {
         await s.roll();
         if (foes > 1) await s.page.aimAt(foes - 1);
@@ -185,13 +207,14 @@ void main() {
         await s.confirm();
         if (c.kind == 'foe') {
           await s.until(
-              () => keyed((k) => k.startsWith('foe_die_acting_'))
+              () => keyed((k) =>
+                      k.startsWith('foe_die_acting_') || k == 'foe_turn_skip')
                   .evaluate()
                   .isNotEmpty,
               200);
-          await frames([8, 16, 24, 34]);
+          await frames([8, 16, 26, 40]);
         } else {
-          await frames([8, 16, 24, 34]);
+          await frames([8, 16, 26, 40]);
         }
       }
       final hits = [

@@ -60,6 +60,8 @@ Map<String, dynamic> foe(String id,
         Map<String, dynamic> also = const {}}) =>
     {
       ..._enemies[id] as Map<String, dynamic>,
+      if (_env['QA_STILLS_LANG'] == 'fr')
+        'enemyName': (_enemies[id] as Map)['enemyName_fr'],
       'maxHealth': health,
       'reaction': '',
       'skillMoves': [
@@ -181,8 +183,10 @@ class Still {
 
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
-    WidgetTester tester, Still still, AppLanguage lang, String folder) async {
-  final size = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
+    WidgetTester tester, Still still, AppLanguage lang, String folder,
+    {Size? size}) async {
+  final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
+  final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
   SharedPreferences.setMockInitialValues({
     'tutorial_enabled': false,
@@ -196,7 +200,7 @@ Future<Scene> openStill(
       },
     }),
   });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])));
+  usePhone(tester, page);
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(ProviderScope(
@@ -257,7 +261,7 @@ Future<Scene> openStill(
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
-                      calmOpening: true,
+                      calmOpening: !still.elite,
                       noAmbush: true,
                       forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,
@@ -273,7 +277,11 @@ Future<Scene> openStill(
   for (var i = 0; i < 40 && find.text(enter).evaluate().isEmpty; i++) {
     await scene.tick();
   }
-  await scene.page.enter();
+  // A giant's entrance may swallow the first press.
+  for (var i = 0; i < 6 && find.text(enter).evaluate().isNotEmpty; i++) {
+    await scene.page.enter();
+    await scene.tick(10);
+  }
   await scene.until(() => scene.page.canRoll);
   // The pictures' own time to load.
   await settleRounds(tester, rounds: 6, realMs: 60);
