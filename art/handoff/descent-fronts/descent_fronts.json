@@ -1,0 +1,32 @@
+{
+ "jaguar": {
+  "file": "art/handoff/descent-fronts/descent_jaguar_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 41,
+  "colours": 10,
+  "source": "art/pixellab-descent-fronts/raw/jaguar_1_s2_st90.png"
+ },
+ "caiman": {
+  "file": "art/handoff/descent-fronts/descent_caiman_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 42,
+  "colours": 18,
+  "source": "art/pixellab-descent-fronts/raw/caiman_0_s1_st60.png"
+ },
+ "leafcutters": {
+  "file": "art/handoff/descent-fronts/descent_leafcutters_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 43,
+  "colours": 24,
+  "source": "art/pixellab-descent-fronts/raw/leafcutters_0_s1_st60.png"
+ }
+}

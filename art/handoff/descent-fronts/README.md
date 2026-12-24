@@ -1,0 +1,2 @@
+# Head-on Descent animals (Art -> UX-2, after the Manager's go)
+`descent_jaguar_south.png`, `descent_caiman_south.png`, `descent_leafcutters_south.png`: 48x48, hard alpha, feet rows 41 / 42 / 43 (same as today's stills, see `descent_fronts.json`). Same creature and palette as the stills, image-to-image from them (`art/pixellab-descent-fronts/gen.py`), picked from the raw tries. 6 gens used of 12 (jaguar 2, caiman 1, leafcutters 3). Old | new strip: `docs/art/boards/descent-fronts-old-new.png`. Not wired until the Manager says.
