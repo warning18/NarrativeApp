@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.458+1540]
+
+- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
+- **A new skill is first offered an empty face** (#1852), then a plain numbered one, and a face holding a skill you learned only when nothing else is left. You can still pick any face.
+- **The December review's fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - While your hand plays out after Confirm, spells, potions and the Carver's arts wait for the next round: Fury and mana are no longer spent for nothing (#1812).
+  - Your health bar no longer counts last round's block twice when it says what the next blow will take (#1813).
+  - CALLED SHOT shows only when the face on the table will fire it (#1814).
+  - A boss that changes stance turns its die to its new move (#1825).
+  - The Phoenix Sigil also holds when the ice shattering on you is what would kill (#1839).
+  - The Watchfire's burn is counted in the round it happens, so a rival it burns down as round 3 closes is beaten in 3 (#1840).
+  - With Hexborn, Keen Eye reads a gamble as the Hex it will be (#1836).
+  - A face changed by a nudge pays its calling's meter. In new climbs, a face the Hex turns pays once, for the face you end with (#1824).
+  - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
+- Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
+
 ## [2.10.451+1533]
 
 - **A tap hurries the whole fight in the Tower and the Green Descent** (UX-3, the user's yes). A tap on the board now also lands your dice while they tumble, and plays your blows straight to their numbers: the numbers show at once, the bars drop just after, then the foes take their turn. The foes' own dice and turns already answered a tap. A tap never presses Roll, Reroll or Confirm, never changes a number, and the short pause with your dice at rest before Reroll and Confirm stays. Story fights are as before.
