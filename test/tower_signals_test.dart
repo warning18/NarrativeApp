@@ -17,6 +17,8 @@ import 'package:narrative_data_app/data/tower/tower_events.dart'
     show TowerEventKind, TowerEventResult;
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show towerRulesLive;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -157,6 +159,7 @@ void main() {
                   seed: seed,
                   raceId: 'human',
                   professionId: 'warrior',
+                  rules: towerRulesLive,
                   data: data)
               .copyWith(floor: 5);
           run = towerAfterFight(start, data,

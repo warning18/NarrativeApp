@@ -41,12 +41,18 @@ class TowerWardenWord extends ConsumerWidget {
             .replaceAll('{marks}', '$marks');
     return Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Text(line,
-          key: const Key('tower_warden_word'),
-          style: Theme.of(context)
-              .textTheme
-              .titleSmall
-              ?.copyWith(color: inkGold, fontWeight: FontWeight.w700)),
+      // One line at 360 dp: it shrinks before it breaks.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(line,
+            key: const Key('tower_warden_word'),
+            maxLines: 1,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(color: inkGold, fontWeight: FontWeight.w700)),
+      ),
     );
   }
 }

@@ -871,18 +871,6 @@ extension _FightBoardView on _FightScreenState {
                                         () => _dieLocks.selected = null),
                           ),
                         ),
-                        // The Tower: one line when a pack breaks (#1849).
-                        if (widget.modifiers.tower)
-                          Positioned(
-                            top: 6,
-                            left: 10,
-                            right: 10,
-                            child: PackBreakLine(
-                              broken: _length.packBroken &&
-                                  _enemies.any((e) => e.fled),
-                              text: tr(ref, 'pack_breaks_log'),
-                            ),
-                          ),
                         // The fighters stand along the top edge of the
                         // stage, under the dice (v1.911).
                         // (Under the Tower's ink they stand in the panels above.)
@@ -998,6 +986,19 @@ extension _FightBoardView on _FightScreenState {
                                 ),
                           ),
                         ),
+                        // The Tower: one line when a pack breaks (#1849), at the
+                        // board's foot, over the hint, clear of the dice.
+                        if (widget.modifiers.tower)
+                          Positioned(
+                            bottom: 4,
+                            left: 10,
+                            right: 10,
+                            child: PackBreakLine(
+                              broken: _length.packBroken &&
+                                  _enemies.any((e) => e.fled),
+                              text: tr(ref, 'pack_breaks_log'),
+                            ),
+                          ),
                       ],
                     );
                   },

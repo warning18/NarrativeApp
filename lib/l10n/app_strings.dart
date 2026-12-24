@@ -16113,6 +16113,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'word_chain': {AppLanguage.en: 'Chain!', AppLanguage.fr: 'Chaîne\u00a0!'},
   'word_putout': {AppLanguage.en: 'Put out!', AppLanguage.fr: 'Éteint\u00a0!'},
+  'word_resists': {
+    AppLanguage.en: 'Resists!',
+    AppLanguage.fr: 'Résiste\u00a0!',
+  },
   'impact_chill': {
     AppLanguage.en:
         '{n}/{max} chill: its hits do −{cut}%; at {max} it freezes.',

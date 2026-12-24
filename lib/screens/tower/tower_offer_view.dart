@@ -1194,11 +1194,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 )),
           ),
         ),
-      // A Warden beaten: what it paid, under the floor's title (#1855).
-      if (!levelUp && !widget.boon)
-        Padding(
-            padding: const EdgeInsets.only(right: towerTabsReach),
-            child: TowerWardenWord(run: run, data: widget.data)),
       if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
         LayoutBuilder(builder: (context, box) {
           // Under the tabs on a narrow phone, unless the title above has
@@ -1247,6 +1242,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             ),
           );
         }),
+      // A Warden beaten: what it paid, under the header (#1855).
+      if (!levelUp && !widget.boon)
+        TowerWardenWord(run: run, data: widget.data),
     ];
   }
 
@@ -1517,9 +1515,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                     style: theme.textTheme.headlineSmall),
                               )),
                         ),
-                        // A Warden beaten: what it paid (#1855).
-                        if (!widget.boon)
-                          TowerWardenWord(run: widget.run, data: widget.data),
                         // No cards left (taken, or none rolled): nothing to
                         // choose (the user's screenshot of 9 December).
                         if (widget.run.offer.isNotEmpty)
@@ -1538,6 +1533,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     child: TowerVicaTarget(
                         id: 'gold',
                         child: TowerCoinChip(coins: widget.run.coins))),
+                // A Warden beaten: what it paid, the width of the page (#1855).
+                if (!widget.boon)
+                  TowerWardenWord(run: widget.run, data: widget.data),
                 // The clans' offer: its frame over the cards.
                 if (clans) ...[
                   const SizedBox(height: 8),
