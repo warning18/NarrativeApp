@@ -16,8 +16,8 @@ void main() {
   final data = towerDataFromAssets();
 
   test('rules 17 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 24);
-    expect(towerRulesMax, 24);
+    expect(towerRulesLive, 26);
+    expect(towerRulesMax, 26);
     expect(towerLootEveryRules, 17);
   });
 

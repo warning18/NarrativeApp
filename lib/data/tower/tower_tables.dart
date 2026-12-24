@@ -181,7 +181,35 @@ const Map<String, double> towerProfessionPeakScale = {
 /// towerR24ProfessionScale instead of rules 11's. A climb begun on rules 23
 /// keeps its Kindler. Live: a new climb plays rules 24 (23 is the switch
 /// back).
-const int towerRulesLive = 24;
+///
+/// 25, one floor to replay (towerReplayOneRules, the user's go of 24
+/// December 2026: players met it four times out of five and called it the
+/// worst waste): a failed skill test sends the hero back ONE floor, the one
+/// it failed on, whatever the fall drawn (1 to towerSetbackMaxFall before).
+/// A climb begun on rules 24 keeps its fall. Live: a new climb plays rules
+/// 25 (24 is the switch back).
+///
+/// 26, the giants (towerGiantWardensRules, the user's go of 24 December
+/// 2026): floors 15 and 25's guardian is the floor's giant
+/// ([towerGiantWardens]) in place of the drawn warden, with the strength of
+/// the pool's average warden. A climb begun on rules 25 keeps its warden.
+/// Live: a new climb plays rules 26 (25 is the switch back).
+const int towerRulesLive = 26;
+
+/// The first rules whose floors 15 and 25 hold the giants.
+const int towerGiantWardensRules = 26;
+
+/// The giant guarding a warden floor on rules [towerGiantWardensRules] and
+/// up (enemies.json, `towerOnly`): health, damage and guile the pool's
+/// average (damage x health kept), one phase as the wardens', one
+/// signature skill.
+const Map<int, String> towerGiantWardens = {
+  15: 'tower_lantern_giant',
+  25: 'tower_banner_shroud',
+};
+
+/// The first rules on which a failed test replays one floor.
+const int towerReplayOneRules = 25;
 
 /// The first rules on which the Kindler's spells feed the Watchfire.
 const int towerKindlerSpellRules = 24;
@@ -204,7 +232,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 24;
+const int towerRulesMax = 26;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
