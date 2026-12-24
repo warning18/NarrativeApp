@@ -374,12 +374,17 @@ List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     }
   }
   final floors = <TowerFloor>[];
+  // The foes each floor drew before an old warden took a lone Elite's place
+  // (rules 26), so the no-repeat window, and every later floor, is as on 25.
+  final drawn = <List<String>>[];
   for (var floor = 1; floor <= towerTop; floor++) {
     final recent = {
-      for (final f in floors.reversed.take(towerNoRepeatFloors)) ...f.enemyIds,
+      for (final ids in drawn.reversed.take(towerNoRepeatFloors)) ...ids,
     };
-    floors.add(
-        _floorOf(seed, floor, enemies, recent, events, heat, rules, armour));
+    final out = <String>[];
+    floors.add(_floorOf(
+        seed, floor, enemies, recent, events, heat, rules, armour, out));
+    drawn.add(out.isEmpty ? floors.last.enemyIds : out);
   }
   final built = List<TowerFloor>.unmodifiable(floors);
   _floorsBuilt.insert(0, (
@@ -419,7 +424,8 @@ const int _floorsKept = 6;
 void towerForgetFloors() => _floorsBuilt.clear();
 
 TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
-    Set<String> recent, int events, int heat, int rules, bool armour) {
+    Set<String> recent, int events, int heat, int rules, bool armour,
+    [List<String>? drawnOut]) {
   final budget = towerBudgetOf(floor);
   final climb = towerClimbScale(floor) *
       (events >= towerPeacefulEvents
@@ -510,17 +516,48 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
       final elite = !pack &&
           random.nextDouble() <
               towerEliteChanceOf(heat, floor, budget.eliteChance, rules: rules);
-      return TowerFloor(
-          floor: floor,
-          kind: budget.kind,
-          chapter: budget.chapter,
-          extra: extra,
-          events: events,
-          heat: heat,
-          rules: rules,
-          armour: armour,
-          enemyIds: List.unmodifiable(ids),
-          affixes: List.unmodifiable(affixes(pack)),
-          elite: elite);
+      // Rules 26: a lone Elite on the floors leading to a giant is one of
+      // the wardens the giant replaced (towerOldWardenPoolOf), drawn last
+      // from this floor's own stream so nothing else moves.
+      // Floors 21-24 hold only packs, so the Elite roll is made there after
+      // the pack's draw, and a hit puts the old warden in the pack's place.
+      final packElite = pack &&
+          budget.minFoes > 1 &&
+          rules >= towerGiantWardensRules &&
+          towerOldWardenPoolOf(floor) != null &&
+          random.nextDouble() <
+              towerEliteChanceOf(heat, floor, budget.eliteChance, rules: rules);
+      final oldPool = (elite || packElite) && rules >= towerGiantWardensRules
+          ? towerOldWardenPoolOf(floor)
+          : null;
+      if (oldPool != null) drawnOut?.addAll(ids);
+      final fought = oldPool == null
+          ? TowerFloor(
+              floor: floor,
+              kind: budget.kind,
+              chapter: budget.chapter,
+              extra: extra,
+              events: events,
+              heat: heat,
+              rules: rules,
+              armour: armour,
+              enemyIds: List.unmodifiable(ids),
+              affixes: List.unmodifiable(affixes(pack)),
+              elite: elite)
+          : TowerFloor(
+              floor: floor,
+              kind: budget.kind,
+              chapter: budget.chapter,
+              extra: extra,
+              events: events,
+              heat: heat,
+              rules: rules,
+              armour: armour,
+              enemyIds:
+                  List.unmodifiable([oldPool[random.nextInt(oldPool.length)]]),
+              affixes: List.unmodifiable(affixes(false)),
+              elite: true);
+      final scale = towerOldWardenScaleOf(floor);
+      return oldPool == null || scale == 1.0 ? fought : fought.scaledBy(scale);
   }
 }

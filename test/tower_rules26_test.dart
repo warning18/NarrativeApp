@@ -34,6 +34,10 @@ void main() {
         if (towerGiantWardens[floor] case final giant?) {
           expect(now[i].enemyIds, [giant], reason: 'seed $seed floor $floor');
           expect(towerWardens[floor], contains(before[i].enemyIds.single));
+        } else if (towerOldWardenPoolOf(floor) != null &&
+            (now[i].elite || before[i].elite)) {
+          // A lone Elite here may be an old warden (the test below).
+          expect(now[i].elite, isTrue);
         } else {
           expect(now[i].enemyIds, before[i].enemyIds,
               reason: 'seed $seed floor $floor');
@@ -73,5 +77,51 @@ void main() {
         expect(towerPoolOf(chapter, enemies), isNot(contains(id)));
       }
     }
+  });
+
+  test(
+      "the replaced wardens: each met as a lone Elite of the floors before "
+      "its giant, never on 15 or 25, the floors' other fights as on rules 25",
+      () {
+    final met = <String, Set<int>>{};
+    for (var seed = 1; seed <= 400; seed++) {
+      final now = towerFloorsFor(seed, enemies, rules: 26);
+      final before = towerFloorsFor(seed, enemies, rules: 25);
+      for (var i = 0; i < now.length; i++) {
+        final floor = i + 1;
+        final pool = towerOldWardenPoolOf(floor);
+        for (final id in now[i].enemyIds) {
+          final old = [...towerWardens[15]!, ...towerWardens[25]!];
+          if (old.contains(id)) {
+            expect(pool, isNotNull, reason: 'seed $seed: $id on $floor');
+            expect(pool, contains(id), reason: 'seed $seed floor $floor');
+            expect(now[i].elite, isTrue);
+            expect(now[i].enemyIds, hasLength(1));
+            (met[id] ??= {}).add(floor);
+          }
+        }
+        // A floor that is no Elite on rules 26 is the same fight as on 25.
+        if (pool == null || !now[i].elite) {
+          if (towerGiantWardens[floor] == null) {
+            expect(now[i].enemyIds, before[i].enemyIds,
+                reason: 'seed $seed floor $floor');
+          }
+        }
+      }
+    }
+    for (final id in [...towerWardens[15]!, ...towerWardens[25]!]) {
+      expect(met[id], isNotNull, reason: '$id never met');
+      expect(met[id]!.any((f) => f == 15 || f == 25), isFalse);
+    }
+  });
+
+  test('the story is unchanged: the replaced wardens keep their records', () {
+    for (final id in [...towerWardens[15]!, ...towerWardens[25]!]) {
+      final e = enemies[id] as Map<String, dynamic>;
+      expect(isTowerOnlyEnemy(e), isFalse, reason: id);
+      expect(isBossEnemy(id, e), isTrue, reason: id);
+    }
+    expect(towerOldWardenEliteScale, 1.0);
+    expect(towerOldWardenLateScale, 0.8);
   });
 }

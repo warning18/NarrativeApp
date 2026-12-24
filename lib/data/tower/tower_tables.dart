@@ -208,6 +208,36 @@ const Map<int, String> towerGiantWardens = {
   25: 'tower_banner_shroud',
 };
 
+/// The wardens a giant replaced, met instead as the lone Elites of the four
+/// floors before it (rules [towerGiantWardensRules], the user's yes of 24
+/// December 2026): floor 15's pool on floors 11-14, floor 25's on 21-24.
+/// Null on any other floor.
+List<String>? towerOldWardenPoolOf(int floor) => switch (floor) {
+      >= 11 && <= 14 => towerWardens[15],
+      >= 21 && <= 24 => towerWardens[25],
+      _ => null,
+    };
+
+/// Those fights' foes scaled by this, so they play as Elites and not on the
+/// wardens' boss curve (fitted on the climbs).
+const double towerOldWardenEliteScale = 1.0;
+
+/// Tests and the simulator only: in place of [towerOldWardenEliteScale].
+double? towerOldWardenEliteScaleOverride;
+
+/// The same on floors 21-24, where the lone warden takes a pack's place
+/// (fitted on 1,000 climbs a calling: every average within 0.5 of rules 25,
+/// no calling moved by more than 1.2; 1.0 cost up to 1.8, 0.7 gave +0.9).
+const double towerOldWardenLateScale = 0.8;
+
+/// Tests and the simulator only: in place of [towerOldWardenLateScale].
+double? towerOldWardenLateScaleOverride;
+
+/// The scale of floor [floor]'s old-warden Elite.
+double towerOldWardenScaleOf(int floor) => floor >= 21
+    ? towerOldWardenLateScaleOverride ?? towerOldWardenLateScale
+    : towerOldWardenEliteScaleOverride ?? towerOldWardenEliteScale;
+
 /// The first rules on which a failed test replays one floor.
 const int towerReplayOneRules = 25;
 
