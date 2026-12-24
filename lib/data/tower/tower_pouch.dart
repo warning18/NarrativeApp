@@ -316,12 +316,6 @@ List<String> towerClanStatChoices(
 int towerGearPouchFewerOf(String professionId) =>
     _towerGearPouchFewerByCalling[professionId] ?? towerGearPouchFewer;
 
-/// The cards [run]'s Gear pouch deals ([towerLootCardsOf] less
-/// [towerGearPouchFewerOf]): what its line says (the December review: a
-/// Kindler's and a Tracker's pouch said three and dealt two).
-int towerGearPouchCountOf(TowerRun run) =>
-    towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId);
-
 /// The chest tiers under the table's a climb of [professionId]'s first
 /// Gear pouch piece is drawn.
 int towerGearPouchFirstDropOf(String professionId) =>
@@ -665,22 +659,11 @@ int _pouchDraw(TowerRun run) =>
         outcomes: const <TowerGambleOutcome>[],
       );
     case TowerPouchKind.gear:
-      final count = towerGearPouchCountOf(run);
-      final gear = _gearCards(run, data, hero, tier, random, avoid,
-          count: count, firstDrop: towerGearPouchFirstDropOf(run.professionId));
-      // No piece left to deal (deep, most gear owned): the tier's supplies
-      // fill the pouch to its count, so it never opens short or empty (the
-      // December review: a Tracker's opened with one card, then none).
-      final fill = [
-        for (final id in towerSuppliesOf(run, tier))
-          TowerReward(TowerRewardKind.bundle, id: id, amount: tier.index),
-      ];
       return (
-        offer: [
-          ...gear,
-          for (var i = 0; gear.length + i < count && fill.isNotEmpty; i++)
-            fill[i % fill.length],
-        ],
+        offer: _gearCards(run, data, hero, tier, random, avoid,
+            count:
+                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
+            firstDrop: towerGearPouchFirstDropOf(run.professionId)),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );

@@ -395,11 +395,9 @@ extension _FightSetup on _FightScreenState {
           .over(gearEffectsFor(session.equippedItemIds, items, itemSets))),
       // A Bastion Carver's kit puts its faces on the die (carver_bastion.dart).
       dieFaces: _bastionKit.isEmpty
-          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
-              raw: facesOf(_selectedDiceId))
+          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session)
           : bastionFaces(
-              _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
-                  raw: facesOf(_selectedDiceId)),
+              _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
               playerDiceAssignments,
               _bastionKit,
               atLeast:
@@ -587,17 +585,11 @@ extension _FightSetup on _FightScreenState {
   /// die with its Resonance lit counts its low faces one more
   /// (clan_dice.dart); [_dieResonance] says how it stands, for the tray.
   List<Map<String, dynamic>> _resonating(
-      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session,
-      {List<Map<String, dynamic>>? raw}) {
+      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    final rolled =
-        resonatingFaces(faces, dice[dieId ?? ''] as Map<String, dynamic>?,
-            politics: session.politics,
-            clans: ref.read(clanDataProvider),
-            // The Tower's: Resonance by the die's own faces ([raw], before the
-            // smith's work), the work on top (the December review: a paid
-            // recut of a 3 bought nothing). The story's as before.
-            raw: widget.modifiers.tower ? raw : null);
+    final rolled = resonatingFaces(
+        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+        politics: session.politics, clans: ref.read(clanDataProvider));
     _dieResonance = rolled.resonance;
     return rolled.faces;
   }
