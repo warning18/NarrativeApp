@@ -1,6 +1,8 @@
 // The hand's three names whole under the fan (#1882): each card's name in a
-// tappable label before any tap; on a 640 dp phone Take, Change the hand and
-// Not now all on screen without scrolling; English and French.
+// tappable label before any tap. Take, Change the hand and Not now stay
+// fixed at the foot, whole on screen, with no card held and with one held,
+// measured once the hand has settled: 320 wide in French at 1.3x, 360x640
+// and 360x800, English and French.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/widgets/fit_words_text.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -21,8 +24,13 @@ void main() {
   testWidgets('three names under the fan, the choices on screen',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    for (final h in [640.0, 800.0]) {
+    for (final (w, h, scale) in [
+      (360.0, 640.0, 1.0),
+      (360.0, 800.0, 1.0),
+      (320.0, 640.0, 1.3),
+    ]) {
       for (final lang in ['en', 'fr']) {
+        if (scale != 1.0 && lang == 'en') continue;
         mockTts();
         final run = landing152(climb152(3), 1);
         SharedPreferences.setMockInitialValues({
@@ -30,7 +38,8 @@ void main() {
           'app_language': lang,
           ...runPrefs152(run),
         });
-        usePhone(tester, Size(360, h));
+        usePhone(tester, Size(w, h));
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
         final c = ProviderContainer();
         addTearDown(c.dispose);
         await tester.pumpWidget(UncontrolledProviderScope(
@@ -51,29 +60,44 @@ void main() {
             await tester.pump(const Duration(milliseconds: 100));
           }
         }
-        final where = '$lang 360x$h';
+        final where = '$lang ${w.round()}x${h.round()} x$scale';
+        final screen = Offset.zero & Size(w, h);
+        Future<void> settled() async {
+          for (var i = 0; i < 20; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
+
+        void whole(String when) {
+          for (final k in ['tower_take', 'tower_hand_change', 'tower_refuse']) {
+            final f = find.byKey(Key(k));
+            expect(f, findsOneWidget, reason: '$where $when $k');
+            final r = tester.getRect(f);
+            expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+                isTrue,
+                reason: '$where $when $k at $r');
+          }
+        }
+
         for (var i = 0; i < 3; i++) {
           final name = find.byKey(ValueKey('hand_name_$i'));
           expect(name, findsOneWidget, reason: '$where name $i');
-          final text = tester.widget<Text>(
-              find.descendant(of: name, matching: find.byType(Text)));
-          expect(text.data, isNotEmpty, reason: '$where name $i');
+          final text = tester.widget<FitWordsText>(
+              find.descendant(of: name, matching: find.byType(FitWordsText)));
+          expect(text.text, isNotEmpty, reason: '$where name $i');
         }
+        await settled();
+        whole('none held');
         // A tap on a name takes that card in hand: Take lights up.
-        await tester.tap(find.byKey(const ValueKey('hand_name_2')));
-        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.byKey(const ValueKey('hand_name_2')),
+            warnIfMissed: false);
+        await settled();
         final take = find.byKey(const Key('tower_take'));
         expect(tester.widget<FilledButton>(take).onPressed, isNotNull,
             reason: where);
-        // The three choices on screen without scrolling.
-        final screen = Offset.zero & Size(360, h);
-        for (final k in ['tower_take', 'tower_refuse']) {
-          final r = tester.getRect(find.byKey(Key(k)));
-          expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
-              isTrue,
-              reason: '$where $k at $r');
-        }
+        whole('a card held');
         expect(tester.takeException(), isNull);
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
         await tester.runAsync(

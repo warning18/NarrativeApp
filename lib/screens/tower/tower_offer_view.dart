@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
+import 'tower_pinned_actions.dart';
 import 'tower_halo.dart';
 import 'tower_gear_effects.dart';
 import 'ink/ink_reward_leaves.dart';
@@ -605,6 +606,9 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
   if (lines.isNotEmpty) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         key: const Key('tower_standing_toast'),
+        // Under the app bar: the offer's buttons stay fixed at the foot
+        // (#1764), and a toast there would sit on them.
+        margin: towerToastUnderBar(context, lines.length),
         content: Text(lines.join('\n'))));
   }
 }
@@ -1417,9 +1421,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       Widget words) {
     final offer = run.offer;
     final tower = ref.read(towerProvider.notifier);
-    return ListView(
+    // Take, Change the hand and Not now stay fixed at the foot, always whole
+    // (#1764, #1882); the hand and its names scroll above them if they must.
+    final list = ListView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
       children: [
         ..._tableHeader(theme, run, levelUp,
             levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
@@ -1460,70 +1466,105 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           // The words under the hand: the fall goes behind them too.
           child: InkSeasonBehind(minWidth: 0, child: words),
         ),
-        // The radar (a Level Up) on the left, the buttons on its right:
-        // Take, Reroll (and Banish), and Not now on the loot.
-        Padding(
-          padding: EdgeInsets.only(
-              top: MediaQuery.sizeOf(context).height < 700 ? 2 : 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            if (radar != null) Expanded(child: radar),
-            if (radar == null) const Spacer(),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 132,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FilledButton(
-                      key: const Key('tower_take'),
-                      onPressed: _done || !_has ? null : () => _pick(_held),
-                      child: Text(tr(ref, 'tower_take')),
-                    ),
-                    // No Reroll, Banish or skip on a boon bought (#1741).
-                    if (!widget.boon)
-                      TowerTableCoinRow(
-                        run: run,
-                        held: _held,
-                        onReroll: () {
-                          if (mounted) setState(() => _held = -1);
-                          tower.reroll(data: widget.data);
-                        },
-                        onBanish: (i) {
-                          if (mounted) setState(() => _held = -1);
-                          tower.banish(i);
-                        },
-                        onSkip: levelUp || _done || widget.boon
-                            ? null
-                            : () => _pick(null),
-                      ),
-                    if (widget.controls != null) widget.controls!,
-                    // No skip on a Level Up, nor on a boon bought; the loot
-                    // keeps its mark.
-                    if (!levelUp && !widget.boon)
-                      Padding(
-                        padding: EdgeInsets.only(
-                            top: MediaQuery.sizeOf(context).height < 700
-                                ? 0
-                                : 8),
-                        child: TextButton(
-                          key: const Key('tower_refuse'),
-                          onPressed: _done ? null : () => _pick(null),
-                          style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 2)),
-                          // Its normal size, on two lines when it must (the
-                          // French « Pas maintenant (+2 pièces) »), never
-                          // shrunk to a whisper.
-                          child: Text(tr(ref, 'tower_not_now'),
-                              maxLines: 2, textAlign: TextAlign.center),
-                        ),
-                      ),
-                  ]),
-            ),
-          ]),
-        ),
+        // The radar (a Level Up) scrolls with the hand.
+        if (radar != null)
+          Padding(padding: const EdgeInsets.only(top: 8), child: radar),
+        if (widget.controls != null) widget.controls!,
       ],
     );
+    return TowerPinnedActions(
+      padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+      body: list,
+      actions: _offerActions(run, levelUp, tower),
+    );
+  }
+
+  /// The offer's fixed foot: Take on its own line; under it Change the hand
+  /// and Not now side by side, or one above the other when a word of either
+  /// would break in half a row (320 wide, French, 1.3x).
+  Widget _offerActions(TowerRun run, bool levelUp, TowerController tower) {
+    final take = FilledButton(
+      key: const Key('tower_take'),
+      onPressed: _done || !_has ? null : () => _pick(_held),
+      child: Text(tr(ref, 'tower_take')),
+    );
+    // No Reroll, Banish or skip on a boon bought (#1741).
+    final coins = widget.boon
+        ? null
+        : TowerTableCoinRow(
+            run: run,
+            held: _held,
+            gap: 0,
+            onReroll: () {
+              if (mounted) setState(() => _held = -1);
+              tower.reroll(data: widget.data);
+            },
+            onBanish: (i) {
+              if (mounted) setState(() => _held = -1);
+              tower.banish(i);
+            },
+            onSkip: levelUp || _done || widget.boon ? null : () => _pick(null),
+          );
+    // No skip on a Level Up, nor on a boon bought; the loot keeps its mark.
+    final notNow = tr(ref, 'tower_not_now');
+    final refuse = levelUp || widget.boon
+        ? null
+        : TextButton(
+            key: const Key('tower_refuse'),
+            onPressed: _done ? null : () => _pick(null),
+            style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+            // Its normal size, on two lines when it must, never shrunk.
+            child: Text(notNow, maxLines: 2, textAlign: TextAlign.center),
+          );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        take,
+        if (coins != null || refuse != null)
+          LayoutBuilder(builder: (context, box) {
+            final half = (box.maxWidth - 8) / 2;
+            final style = Theme.of(context).textTheme.labelLarge;
+            final scaler = MediaQuery.textScalerOf(context);
+            bool whole(String words, double room) => words
+                .split(RegExp(r'\s+'))
+                .every((w) => _wordWidth(w, style, scaler) <= room);
+            final side = coins == null ||
+                refuse == null ||
+                (whole(notNow, half - 12) &&
+                    whole(tr(ref, 'tower_hand_change'), half - 40));
+            if (side) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(children: [
+                  if (coins != null) Expanded(child: coins),
+                  if (coins != null && refuse != null) const SizedBox(width: 8),
+                  if (refuse != null) Expanded(child: refuse),
+                ]),
+              );
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [coins, const SizedBox(height: 4), refuse]),
+            );
+          }),
+      ],
+    );
+  }
+
+  /// How wide [word] draws in [style] at the reader's text size.
+  static double _wordWidth(String word, TextStyle? style, TextScaler scaler) {
+    final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1)
+      ..layout();
+    return painter.width;
   }
 
   @override

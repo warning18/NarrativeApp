@@ -12,6 +12,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'fit_words_text.dart';
+
 import '../data/offers.dart';
 import '../data/signs.dart' show SignRarity;
 import '../combat/dice_faces.dart' show SkillRarity;
@@ -514,10 +516,11 @@ class ClanHandFan extends StatelessWidget {
                                 ? Palette.goldDark
                                 : Colors.white.withValues(alpha: .18),
                             width: lit == i ? 1.5 : 1)),
-                    child: Text(names[i],
+                    // Never a word cut in two (320 wide, French, 1.3x:
+                    // "Jambières"): a little smaller only then.
+                    child: FitWordsText(names[i],
                         textAlign: TextAlign.center,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: inkProse(
                             13, lit == i ? Palette.goldDark : Colors.white,
                             weight: FontWeight.w700)),
