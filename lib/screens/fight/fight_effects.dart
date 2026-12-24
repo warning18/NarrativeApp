@@ -406,7 +406,11 @@ extension _FightEffects on _FightScreenState {
           // bar's colour, as the blow arrives.
           _vfx.play(
             style: VfxStyle.slash,
-            target: _enemyCardKey(target.key),
+            // On the simple page the word stands above the foe's head, over its
+            // line, so it never covers the face.
+            target: _simple && _foeTopKey(target.key).currentContext != null
+                ? _foeTopKey(target.key)
+                : _enemyCardKey(target.key),
             source: actorKey,
             delayMs: delayMs +
                 (_hpLag ? _foeTime(playerFlightMs).inMilliseconds : 0),
@@ -420,8 +424,13 @@ extension _FightEffects on _FightScreenState {
           // effect as well, a touch bigger than a plain blow: the heaviest
           // blow is their best moment, not only a word.
           if (_colossus != null || _simple) {
+            // A Fury heavy blow plays Art's heavy slash; any other payoff keeps
+            // its face's own effect.
+            final heavy = _payoffWord == tr(ref, 'fury_heavy').toUpperCase();
             _vfx.play(
-              style: support ? VfxStyle.slash : style,
+              style: heavy
+                  ? VfxStyle.heavySlash
+                  : (support ? VfxStyle.slash : style),
               target: targetKey,
               source: actorKey,
               element: element,
@@ -429,9 +438,9 @@ extension _FightEffects on _FightScreenState {
               power: power * 1.25,
               accent: vfxAccentOf(skill),
               timeScale: pace,
-              painted: painted,
+              painted: heavy ? null : painted,
             );
-            paintedUsed = painted != null;
+            paintedUsed = !heavy && painted != null;
           } else {
             // No painted blade either.
             paintedUsed = true;

@@ -199,6 +199,17 @@ extension _FightSimple on _FightScreenState {
                             _simpleNextBlow(e, ts),
                           ]))),
                   gap: 0)),
+      for (final e in foes)
+        _SimpleFollow(
+            key: ValueKey('simple_top_${e.key}'),
+            figure: _figureKey(e.key),
+            builder: (rect) => Positioned(
+                left: rect.center.dx - 60,
+                width: 120,
+                top: rect.top - 50,
+                height: 20,
+                child: IgnorePointer(
+                    child: SizedBox.expand(key: _foeTopKey(e.key))))),
       // The foe the picked die is aimed at: a gold frame.
       if (aimed != null && aimed.foe && aimed.index < foes.length)
         _SimpleFollow(
@@ -472,6 +483,10 @@ extension _FightSimple on _FightScreenState {
           w: heroH * 1.2),
     ];
   }
+
+  /// A box over a foe's head (above its line), where a big word lands.
+  GlobalKey _foeTopKey(String key) =>
+      _cardKeys.putIfAbsent('top:$key', GlobalKey.new);
 
   /// The names of a fighter's statuses (Burn, Chill, Frozen...), for the line's
   /// screen-reader label.
