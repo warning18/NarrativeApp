@@ -1,39 +1,77 @@
 part of '../fight_screen.dart';
 
-// The framed fight (a variant to compare, the user's ask of 24 December 2026:
+// The framed fight (a variant to compare, the user's asks of 24 December 2026:
 // "keep the frames but remove the top header, make the character smaller and
-// interface smaller to make it less crowdy"). Tower only, behind
-// [towerFramedFight]: the same fight, its rules, state and taps, drawn as
+// interface smaller to make it less crowdy", then "keeping the Manga style
+// frame but more discreet; the full player/enemy container should go up to the
+// top of the screen"). Tower only, behind [towerFramedFight]: the same fight,
+// its rules, state and taps, drawn as
 //
-// - no header: the scene goes up to the safe area; the fight-wide marks
-//   (weather, the place's rule, the round, the log) sit small in the foes'
-//   frame's top-left corner;
-// - two thin dark frames (the foes', the party's) that take the room the
-//   header and the big plates used, the figures at two thirds of today's size
-//   with more scene round them;
-// - small plates: the name, a thin health line with its number, the next
-//   blow as the foe's die chip and its intent, statuses as small icons with
-//   their count, the guard;
-// - one row for Reroll, the die and Confirm (or Roll), one for the potion,
-//   the gauge and the spells.
+// - one container, edge to edge, from the very top of the screen down to the
+//   die strip: the foes' part (about 65%) and the hero's (35%) in one scene,
+//   cut by one thin pale slanted gutter (the manga cut, quiet); only the
+//   marks and the text keep off the status bar;
+// - the figures in their own colours, about 80% of today's, each with its
+//   plate (no box, a soft dark fade) right above it;
+// - one plain dark strip for Reroll, the die and Confirm (or Roll), then the
+//   potion, the gauge and the spells.
 //
 // Looks only: every tap calls today's handlers.
 
 /// The framed fight is on (the Tower's fights only).
 bool towerFramedFight = false;
 
+/// Variant b of the frame: a hairline round the whole container too (a: the
+/// slanted gutter only).
+bool towerFramedHairline = false;
+
 /// The die's size in the framed fight (today's Tower: 0.75 of the plain one).
-const double _framedDieScale = 0.55;
+const double _framedDieScale = 0.66;
 
 /// The figures' height in the framed fight: about 80% of today's (84 plus a
-/// tall phone's share, about 120).
+/// tall phone's share, about 120); 96 is the sprites' 48 at twice their
+/// pixels.
 const double _framedFigureH = 96;
 
-/// The help line under the frames has been seen (it shows once).
-bool _framedHelpSeen = false;
+/// The foes' share of the container (the hero's is the rest).
+const double _framedFoeShare = 0.65;
+
+/// The gutter's slant, in degrees.
+const double _framedSlantDeg = 6;
 
 /// The height of the row of Reroll, the die and Confirm.
 const double _framedDiceRowH = 104;
+
+/// The gutter: one thin pale slanted line across the container, and with
+/// [hairline] a hairline round it.
+class _FramedGutterPainter extends CustomPainter {
+  const _FramedGutterPainter({required this.hairline});
+  final bool hairline;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = inkPaper.withValues(alpha: 0.6)
+      ..strokeWidth = 1.25
+      ..style = PaintingStyle.stroke;
+    final (l, r) = _framedGutterYs(size);
+    canvas.drawLine(Offset(0, l), Offset(size.width, r), line);
+    if (hairline) {
+      canvas.drawRect((Offset.zero & size).deflate(0.6), line..strokeWidth = 1);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FramedGutterPainter old) => old.hairline != hairline;
+}
+
+/// The gutter's height at the container's left and right edges (it rises to
+/// the right).
+(double, double) _framedGutterYs(Size size) {
+  final mid = size.height * _framedFoeShare;
+  final d = size.width / 2 * tan(_framedSlantDeg * pi / 180);
+  return (mid + d, mid - d);
+}
 
 extension _FramedFight on _FightScreenState {
   bool get _framed => widget.modifiers.tower && towerFramedFight;
@@ -71,6 +109,7 @@ extension _FramedFight on _FightScreenState {
         felled: _felledBosses.contains(e.key) ? const {0} : const {},
         canDrop: (foe, _) => _towerCanDrop(foe, i),
         onDrop: (foe, _, id) => _towerDrop(foe, i, id),
+        plain: true,
       );
     }
 
@@ -90,53 +129,7 @@ extension _FramedFight on _FightScreenState {
         dragging: _draggingDie != null,
         canDrop: (foe, _) => _towerCanDrop(foe, i),
         onDrop: (foe, _, id) => _towerDrop(foe, i, id),
-      );
-    }
-
-    Widget frame(bool foes, List<Widget> layers) {
-      final snow = inkSnowFieldOf(context);
-      final scene = Image.asset(plate,
-          fit: BoxFit.cover,
-          alignment: foes ? const Alignment(0, 0.25) : Alignment.bottomCenter,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep));
-      return SnowFlakesHandOff(
-        child: PanelFxShake(
-          foe: foes,
-          child: Container(
-            key: foes
-                ? PanelFxKeys.of(context).foe
-                : PanelFxKeys.of(context).party,
-            // Thin and dark: a black line, a hair of iron inside it.
-            decoration: BoxDecoration(
-                border: Border.all(color: inkBlack, width: 2),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x66000000), blurRadius: 6)
-                ]),
-            child: DecoratedBox(
-              decoration:
-                  BoxDecoration(border: Border.all(color: inkIron, width: 1)),
-              child: ClipRect(
-                child: Stack(fit: StackFit.expand, children: [
-                  // The hero's frame shows the floor only: the same scene,
-                  // drawn twice as large from its foot.
-                  if (foes)
-                    scene
-                  else
-                    Transform.scale(
-                        scale: 2,
-                        alignment: Alignment.bottomCenter,
-                        child: scene),
-                  if (snow != null)
-                    Positioned.fill(
-                        child:
-                            SnowFlakesLayer(field: snow, salt: foes ? 1 : 2)),
-                  ...layers,
-                ]),
-              ),
-            ),
-          ),
-        ),
+        plain: true,
       );
     }
 
@@ -155,7 +148,7 @@ extension _FramedFight on _FightScreenState {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             // FightFigures splits its width between the allies' side (empty
             // here) and the foes': it is drawn twice as wide and moved left
             // by half, so the foe stands centred under its plate.
@@ -178,81 +171,143 @@ extension _FramedFight on _FightScreenState {
         );
 
     final n = _enemies.length;
-    final foeFrame = frame(true, [
-      // Each foe on the floor, its plate right above it.
-      Positioned(
-        left: 6,
-        right: 6,
-        bottom: 10,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          if (n == 1) const Spacer(flex: 2),
-          for (var i = 0; i < n; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(flex: 3, child: foeColumn(i)),
-          ],
-        ]),
-      ),
-      // The fight-wide marks, small in the corner.
-      Positioned(
-          left: 4,
-          top: 4,
-          right: 40,
-          height: 30,
-          child: LayoutBuilder(
-              builder: (context, box) => OverflowBox(
-                    alignment: Alignment.topLeft,
-                    maxWidth: box.maxWidth / 0.6,
-                    maxHeight: 60,
-                    child: Transform.scale(
-                        scale: 0.6,
-                        alignment: Alignment.topLeft,
-                        child: SizedBox(
-                            width: box.maxWidth / 0.6, child: _framedMarks())),
-                  ))),
-      const Positioned(top: 0, right: 0, child: FeedbackSlot()),
-    ]);
-
-    final partyFrame = frame(false, [
-      Positioned(
-        left: 6,
-        right: 6,
-        bottom: 6,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (var i = 0; i < _party.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            SizedBox(
-              width: _party.length == 1 ? 200 : 160,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                KeyedSubtree(
-                  key: _memberCardKey(_party[i].id),
-                  child: VfxRecoil(
-                    controller: _vfx,
-                    anchor: _memberCardKey(_party[i].id),
-                    child: _framedHeroPlate(_party[i], items),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                IgnorePointer(
-                    ignoring: aimedFigure == null, child: heroFigure(i)),
+    final top = MediaQuery.paddingOf(context).top;
+    final snow = inkSnowFieldOf(context);
+    return LayoutBuilder(builder: (context, box) {
+      final size = Size(box.maxWidth, box.maxHeight);
+      final (gl, gr) = _framedGutterYs(size);
+      // The foes stand on the floor just above the gutter, the hero at the
+      // container's foot.
+      final foeFoot = size.height - (gl + gr) / 2 + 10;
+      return SnowFlakesHandOff(
+        child: Stack(fit: StackFit.expand, children: [
+          // One scene for the whole fight: the foes' part and the hero's
+          // are the same place.
+          KeyedSubtree(
+            key: PanelFxKeys.of(context).foe,
+            child: Image.asset(plate,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, 0.6),
+                filterQuality: FilterQuality.none,
+                errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep)),
+          ),
+          if (snow != null)
+            Positioned.fill(child: SnowFlakesLayer(field: snow, salt: 1)),
+          // The hero's part is a shade darker under the cut, so the two
+          // read as two panels of one page.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ClipPath(
+                clipper: _FramedLowerClip(),
+                child: ColoredBox(
+                    key: PanelFxKeys.of(context).party,
+                    color: inkBlack.withValues(alpha: 0.18)),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                  painter: _FramedGutterPainter(hairline: towerFramedHairline)),
+            ),
+          ),
+          // Each foe on the floor, its plate right above it.
+          Positioned(
+            left: 6,
+            right: 6,
+            bottom: foeFoot,
+            child: PanelFxShake(
+              foe: true,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (n == 1) const Spacer(flex: 2),
+                for (var i = 0; i < n; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(flex: 3, child: foeColumn(i)),
+                ],
               ]),
             ),
-          ],
+          ),
+          // The hero at the foot, its plate above it.
+          Positioned(
+            left: 8,
+            bottom: 4,
+            child: PanelFxShake(
+              foe: false,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                for (var i = 0; i < _party.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  SizedBox(
+                    width: _party.length == 1 ? 200 : 160,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      KeyedSubtree(
+                        key: _memberCardKey(_party[i].id),
+                        child: VfxRecoil(
+                          controller: _vfx,
+                          anchor: _memberCardKey(_party[i].id),
+                          child: _framedHeroPlate(_party[i], items),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: _framedFigureH * 2 + 8,
+                          child: IgnorePointer(
+                              ignoring: aimedFigure == null,
+                              child: heroFigure(i)),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+          // The fight-wide marks, in the corner, off the status bar.
+          Positioned(
+              left: 6,
+              top: top + 4,
+              right: 44,
+              height: 34,
+              child: _framedMarks()),
+          Positioned(top: top, right: 0, child: const FeedbackSlot()),
+          // What the die will do, over the container's foot.
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 6,
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.bottomRight,
+                    child: _faceTipBox() ?? const SizedBox.shrink())),
+          ),
         ]),
-      ),
-    ]);
-
-    return Column(children: [
-      Expanded(flex: 60, child: foeFrame),
-      const SizedBox(height: 4),
-      Expanded(flex: 25, child: partyFrame),
-    ]);
+      );
+    });
   }
 
   /// The marks of the fight (the place, the weather, the tide, the round,
-  /// the log), today's tiles drawn small.
-  Widget _framedMarks() => _buildTopStrip();
+  /// the log): today's tiles at three quarters of their size, their badges
+  /// and words scaled up so they read at 11 dp or more.
+  Widget _framedMarks() => LayoutBuilder(
+        builder: (context, box) => OverflowBox(
+          alignment: Alignment.topLeft,
+          maxWidth: box.maxWidth / 0.75,
+          maxHeight: 80,
+          child: Transform.scale(
+            scale: 0.75,
+            alignment: Alignment.topLeft,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.65)),
+              child:
+                  SizedBox(width: box.maxWidth / 0.75, child: _buildTopStrip()),
+            ),
+          ),
+        ),
+      );
 
-  /// A thin health line, the number beside it.
+  /// A thin health line (its number is on the name's row, never cut).
   Widget _framedHp(int current, int max,
       {String? holdId,
       int pending = 0,
@@ -260,35 +315,55 @@ extension _FramedFight on _FightScreenState {
       List<StatusEffect> statuses = const [],
       bool executeLine = false}) {
     if (holdId != null) current = _shownHp(holdId, current);
+    return InkHpBar(
+      current: current,
+      max: max,
+      pending: pending,
+      absorbed: absorbed,
+      poisonTick: statuses
+          .where((e) => e.type == StatusEffectType.poison)
+          .fold<int>(0, (sum, e) => sum + e.magnitude),
+      poisoned: statuses.any((e) => e.type == StatusEffectType.poison),
+      stunned: statuses.any((e) => e.type == StatusEffectType.stun),
+      weakened: statuses.any((e) => e.type == StatusEffectType.weaken),
+      height: 5,
+      showText: false,
+      executeShare: executeLine ? executeShare : null,
+    );
+  }
+
+  /// The name and the health's number on one row: the name gives way (an
+  /// ellipsis), the number never does.
+  Widget _framedNameRow(String name, int current, int max,
+      {String? holdId, int pending = 0}) {
+    if (holdId != null) current = _shownHp(holdId, current);
     final after = current - pending < 0 ? 0 : current - pending;
     return Row(children: [
       Expanded(
-        child: InkHpBar(
-          current: current,
-          max: max,
-          pending: pending,
-          absorbed: absorbed,
-          poisonTick: statuses
-              .where((e) => e.type == StatusEffectType.poison)
-              .fold<int>(0, (sum, e) => sum + e.magnitude),
-          poisoned: statuses.any((e) => e.type == StatusEffectType.poison),
-          stunned: statuses.any((e) => e.type == StatusEffectType.stun),
-          weakened: statuses.any((e) => e.type == StatusEffectType.weaken),
-          height: 6,
-          showText: false,
-          executeShare: executeLine ? executeShare : null,
-        ),
-      ),
+          child: Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _framedName)),
       const SizedBox(width: 4),
       Text(pending > 0 ? '$after/$max' : '$current/$max',
+          maxLines: 1,
           style: TextStyle(
               fontFamily: InkFonts.display,
               fontSize: 11,
-              height: 1,
-              color: pending > 0 ? inkGrey : inkPaper,
-              shadows: const [Shadow(color: inkBlack, blurRadius: 2)])),
+              height: 1.1,
+              color: pending > 0 ? inkGold : inkPaper,
+              shadows: const [Shadow(color: inkBlack, blurRadius: 3)])),
     ]);
   }
+
+  /// No box: a soft dark fade behind the plate's words; a gold rim only
+  /// on the fighter a die is aimed at.
+  BoxDecoration _framedPlateLook(Color? rim) => BoxDecoration(
+      gradient: RadialGradient(radius: 0.9, colors: [
+        inkBlack.withValues(alpha: 0.5),
+        inkBlack.withValues(alpha: 0)
+      ]),
+      border: rim == null ? null : Border.all(color: rim, width: 1.5));
 
   TextStyle get _framedName => const TextStyle(
       fontFamily: InkFonts.display,
@@ -411,22 +486,19 @@ extension _FramedFight on _FightScreenState {
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
-          decoration: BoxDecoration(
-              color: inkBlack.withValues(alpha: 0.55),
-              border: Border.all(
-                  color: aimed ? Palette.goldDark : Colors.transparent,
-                  width: 2)),
+          decoration: _framedPlateLook(aimed ? Palette.goldDark : null),
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                _framedNameRow(
                     _enemies.length >= 2 && enemy.plateName.isNotEmpty
                         ? enemy.plateName
                         : enemy.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _framedName),
+                    enemy.currentHealth,
+                    enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0),
                 const SizedBox(height: 3),
                 _framedHp(enemy.currentHealth, enemy.maxHealth,
                     holdId: 'e:${enemy.key}',
@@ -519,23 +591,18 @@ extension _FramedFight on _FightScreenState {
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.55),
-            border: Border.all(
-                color: picked
-                    ? Palette.goldDark
-                    : healed
-                        ? const Color(0xFFD9457A)
-                        : Colors.transparent,
-                width: 2)),
+        decoration: _framedPlateLook(picked
+            ? Palette.goldDark
+            : healed
+                ? const Color(0xFFD9457A)
+                : null),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(member.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _framedName),
+              _framedNameRow(
+                  member.displayName, member.currentHealth, member.maxHealth,
+                  holdId: 'p:${member.id}', pending: breakdown.net),
               const SizedBox(height: 3),
               _framedHp(member.currentHealth, member.maxHealth,
                   holdId: 'p:${member.id}',
@@ -617,8 +684,11 @@ extension _FramedFight on _FightScreenState {
                     _rollDice(dice, skills, items);
                   },
             label: _oneLine(tr(ref, 'roll_dice_button'))));
+    // One plain dark strip the whole width: the board under the die is the
+    // same dark, so no square shows behind it.
     return Container(
       height: _framedDiceRowH,
+      color: inkDeep,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GestureDetector(
@@ -632,26 +702,6 @@ extension _FramedFight on _FightScreenState {
             onTap: _greyRowTap,
             child: right),
       ]),
-    );
-  }
-
-  /// What the die will do, or the hint, on one line above the dice row.
-  Widget _framedHintLine(String hint) {
-    final tip = _faceTipBox();
-    if (tip != null) return tip;
-    // The help line only the first time (the first round seen).
-    if (_roundsStarted > 1) _framedHelpSeen = true;
-    if (hint.isEmpty || _framedHelpSeen) return const SizedBox(height: 4);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Text(hint,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontSize: 11,
-              color: inkPaper,
-              shadows: [Shadow(blurRadius: 4, color: Colors.black)])),
     );
   }
 
@@ -708,4 +758,21 @@ extension _FramedFight on _FightScreenState {
       ]),
     );
   }
+}
+
+/// The hero's part of the container: under the slanted gutter.
+class _FramedLowerClip extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final (l, r) = _framedGutterYs(size);
+    return Path()
+      ..moveTo(0, l)
+      ..lineTo(size.width, r)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_FramedLowerClip old) => false;
 }

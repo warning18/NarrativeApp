@@ -813,7 +813,6 @@ extension _FightBoardView on _FightScreenState {
         _roundsStarted > 1 &&
         (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
     final hintText = hushed ? '' : tr(ref, hintKey);
-    _framedHint = hintText;
     return Column(
       children: [
         Expanded(

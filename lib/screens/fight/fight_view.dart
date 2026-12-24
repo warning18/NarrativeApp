@@ -832,13 +832,7 @@ extension _FightView on _FightScreenState {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
-                    child: _buildFramedPanels(items, previews),
-                  ),
-                ),
-                Builder(builder: (_) => _framedHintLine(_framedHint)),
+                Expanded(child: _buildFramedPanels(items, previews)),
                 _framedDiceRow(
                     boardStack, acting, anyDieAvailable, dice, skills, items),
                 KeyedSubtree(

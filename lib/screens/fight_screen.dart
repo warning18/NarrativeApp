@@ -416,9 +416,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// party_bonus.dart).
   PartyBonus _partyBonus = PartyBonus.none;
 
-  /// The board's hint, said above the framed fight's dice row.
-  String _framedHint = '';
-
   /// The Host beside the party in one of the last battles (v1.196, see
   /// throne.dart), fixed at party build; [Host.none] in any other fight.
   Host _host = Host.none;
@@ -1423,8 +1420,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
             : _framed
+                // The container goes up behind the status bar; its marks and
+                // words keep off it (fight_framed.dart).
                 ? SafeArea(
-                    bottom: false,
+                    top: false,
                     child: _buildBattle(dice, skills, items, session))
                 : _buildBattle(dice, skills, items, session))),
       ),

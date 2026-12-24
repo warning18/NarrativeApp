@@ -113,7 +113,12 @@ class FightFigures extends StatefulWidget {
     this.dragging = false,
     this.heroFast = false,
     this.felled = const {},
+    this.plain = false,
   });
+
+  /// The figures in their own colours, never through the Tower's ink (the
+  /// framed fight: the sky tints the scene only).
+  final bool plain;
 
   /// The foes (by position) a beaten boss: their figure comes apart in the
   /// Tower's ink, once (foe_crumble.dart).
@@ -190,7 +195,7 @@ class _FightFiguresState extends State<FightFigures> {
     return ValueListenableBuilder<int>(
       valueListenable: FightSpriteImages.loaded,
       builder: (context, _, __) {
-        final inked = TowerPanelStyle.of(context);
+        final inked = TowerPanelStyle.of(context) && !widget.plain;
         final image = FightSpriteImages.idleOf(set);
         final use = FightSpriteImages.effective(set);
         final k = widget.height / 48 * use.drawScale;
