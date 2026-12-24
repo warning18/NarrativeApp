@@ -227,6 +227,27 @@ extension _FightColossus on _FightScreenState {
                             fit: BoxFit.fill,
                             filterQuality: FilterQuality.none))),
               ]))),
+      // The sky and the anomaly: one line of tags at the top left (an anomaly
+      // changes the rules, so it is never silent); a tap explains each.
+      if (_sky.effectKey != null || _anomalyChip() != null)
+        Positioned(
+            left: 8,
+            top: pad.top + 4,
+            right: 64,
+            child: Material(
+                type: MaterialType.transparency,
+                child: Wrap(spacing: 6, runSpacing: 2, children: [
+                  if (_sky.effectKey != null)
+                    GestureDetector(
+                        key: const Key('colossus_sky_tag'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => showImmersiveNotice(context,
+                            icon: Icons.cloud_outlined,
+                            message: _skyTip() ?? ''),
+                        child: Text(tr(ref, 'weather_${_sky.kind.name}'),
+                            style: ts(12, c: const Color(0xFFB6DCF2)))),
+                  if (_anomalyChip() case final chip?) chip,
+                ]))),
       // Allies stand beside the hero, each with its thin line.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         Positioned(
@@ -576,6 +597,17 @@ class _ColossusSceneState extends State<_ColossusScene>
                   filterQuality: FilterQuality.none,
                   gaplessPlayback: true)));
 
+  /// The statue's sand: irregular grains falling from the break at the skull
+  /// to the ledge, a small pile where they land (drawn in code: Art's strip
+  /// read as a dashed line).
+  Widget _sand(double t, bool still) => Positioned(
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 640,
+      child: IgnorePointer(
+          child: CustomPaint(painter: _SandPainter(still ? .37 : t * 6))));
+
   /// A strip of four 180 x 320 frames (Art's `_4f` files), frame [i] shown.
   Widget _strip(String name, int i) => Positioned(
       left: 0,
@@ -630,6 +662,34 @@ class _ColossusSceneState extends State<_ColossusScene>
                     top: 0,
                     height: skyH + 2,
                     child: ColoredBox(color: top)),
+                // The plate's own top row, carried up to the screen's edge
+                // (one native row stretched, so the sky has no hard edge).
+                if (skyH > 0)
+                  Positioned(
+                      left: (size.width - 360) / 2,
+                      top: 0,
+                      width: 360,
+                      height: skyH + 1,
+                      child: ClipRect(
+                          child: Transform(
+                              alignment: Alignment.topCenter,
+                              transform:
+                                  Matrix4.diagonal3Values(1, (skyH + 1) / 2, 1),
+                              child: ClipRect(
+                                  child: Align(
+                                      alignment: Alignment.topCenter,
+                                      heightFactor: 2 / 640,
+                                      child: Image.asset(
+                                          '${_ColossusSceneState._dir}${switch (kind) {
+                                            _Colossus.titan => 'titan_base',
+                                            _Colossus.statue => 'crumb_base',
+                                            _Colossus.hollow => 'hollow_base',
+                                          }}.png',
+                                          width: 360,
+                                          height: 640,
+                                          fit: BoxFit.fill,
+                                          filterQuality:
+                                              FilterQuality.none)))))),
                 Positioned(
                     left: (size.width - 360) / 2,
                     top: skyH,
@@ -654,7 +714,7 @@ class _ColossusSceneState extends State<_ColossusScene>
                                     shift: Offset(-2 * hk, 3 * hk)),
                               ] else if (kind == _Colossus.statue) ...[
                                 _layer('crumb_base'),
-                                _strip('crumb_trickle_4f', frame),
+                                _sand(_loop.value, reduced),
                                 _layer('crumb_eye_lit', alpha: .3 + .7 * b),
                                 _layer('crumb_hand',
                                     shift: Offset(0, 1.5 * hk)),
@@ -673,4 +733,45 @@ class _ColossusSceneState extends State<_ColossusScene>
               ]));
         });
   }
+}
+
+/// Grains falling in the dark crack of the statue (native x 106-114, from the
+/// break at y 94 to the ledge at y 272), and the pile they make there.
+class _SandPainter extends CustomPainter {
+  _SandPainter(this.phase);
+
+  final double phase;
+
+  static const _sand = Color(0xFFD9A878);
+  static const _shade = Color(0xFFA9774F);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = false;
+    const top = 94.0, ground = 272.0;
+    for (var i = 0; i < 16; i++) {
+      final seed = (i * 0.6180339) % 1.0;
+      final t = (phase * (0.8 + 0.4 * ((i * 37) % 7) / 7) + seed) % 1.0;
+      final y = top +
+          (ground - top) * t * t.clamp(0.0, 1.0) * 0.35 +
+          (ground - top) * t * 0.65;
+      final x = 106 + 8 * ((i * 53) % 11) / 11 + 1.5 * sin(t * 9 + i);
+      final big = i % 3 == 0 ? 2.0 : 1.0;
+      paint.color = i % 2 == 0 ? _sand : _shade;
+      canvas.drawRect(
+          Rect.fromLTWH(
+              x.floorToDouble() * 2, y.floorToDouble() * 2, big * 2, big * 2),
+          paint);
+    }
+    // The pile: a small mound, wider than it is high.
+    paint.color = _shade;
+    canvas.drawRect(const Rect.fromLTWH(98 * 2, 270 * 2, 24 * 2, 3 * 2), paint);
+    paint.color = _sand;
+    canvas.drawRect(
+        const Rect.fromLTWH(102 * 2, 268 * 2, 16 * 2, 2 * 2), paint);
+    canvas.drawRect(const Rect.fromLTWH(106 * 2, 266 * 2, 8 * 2, 2 * 2), paint);
+  }
+
+  @override
+  bool shouldRepaint(_SandPainter old) => old.phase != phase;
 }
