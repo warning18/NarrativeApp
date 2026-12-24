@@ -35,10 +35,6 @@ class EnemyIcons {
     'descent_bone_keeper': 'bone_warden',
     'descent_relic_hunters': 'inquisition_auxiliary',
     'descent_crow_expedition': 'smuggler_captain',
-    // The Tower's giants (Core's rules 26): drawn on their own page, not as
-    // an icon; the nearest giant for a list or a card.
-    'tower_lantern_giant': 'frost_kept_giant',
-    'tower_banner_shroud': 'frost_kept_giant',
   };
 
   static const List<String> allIds = [
