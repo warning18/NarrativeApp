@@ -8,6 +8,32 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.465+1547]
+
+- **The December review's rule fixes, in the Tower and the Green Descent** (Core and Core-2). Climbs already begun get them too, and none of them can cost a climb anything.
+  - The ranks of Strike, Guard, Mend and Focus count in the fight you play. The die's screen showed them, but the fight rolled the old numbers (#1796).
+  - A face a smith reworked still resonates by its own number (#1800).
+  - The Carver's Carved Guard adds 1 to the Guard, so a Guard of 3 becomes 4. It used to set every Guard to 2 (#1797).
+- **In the Tower:**
+  - The Rival door always brings its rival (#1791).
+  - The finer chest of an Elite door or of a passed skill test waits for the next loot table when its own floor has none. An Elite on a floor without a chest no longer speaks of one (#1792).
+
+## [2.10.464+1546]
+
+- **Skill effects land with their blow** (UX). Look only: no rule or number changes. Found by a sweep of the most used skills on a flying foe and on a giant, on the new Tower and Descent page. Both fixes also reach story fights.
+  - A blow's damage number now appears when the blow lands. Before, a fireball's or an arrow's number was already on the foe while the shot was still leaving the hero's hand.
+  - Holy Light, a beam that strikes, now plays its light on the foe it hits instead of on the hero.
+
+## [2.10.463+1545]
+
+- **The Tower and the Green Descent say what just happened** (Maps, #1849, #1850, #1855, #1729, one line of #1842). Look and words only: no rule or number changes.
+  - A foe that flees shows "Flees!", runs off and keeps a "Fled" tag on its plate, so it no longer reads as a foe struck down. One line appears on the board when a pack breaks.
+  - A foe that freezes reads "FROZEN" where it read "FROST MELTED". A boss at full Frost that does not freeze shows "Resists".
+  - The Chill and Shock pop-in no longer says "1048576 turns left" (story fights too).
+  - A race won against a rival is told above the three doors it lands on.
+  - A Warden beaten gets one line with its coins and marks.
+  - A stall that refuses a good says why: coins short, health full, bag full, nothing to fuse or to rank. The price is red only when coins are short.
+
 ## [2.10.462+1544]
 
 - **Two rules of the Tower and the Green Descent change** (Core-2, #1842).

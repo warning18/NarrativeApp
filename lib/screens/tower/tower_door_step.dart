@@ -20,6 +20,7 @@ import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_door_signs.dart';
+import 'tower_event_card.dart' show TowerEventResultLine;
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
@@ -231,6 +232,14 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                           color: theme.colorScheme.onSurfaceVariant)),
                 ),
               )),
+              // What the last event gave when it lands on a fork (a rival
+              // outrun: the floor skipped), said above the doors.
+              if (widget.run.lastEvent case final r?
+                  when r.to == view.floor && r.passed)
+                quiet(Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TowerEventResultLine(r, rolls: false),
+                )),
               // The fight after the doors holds an Elite: say so before the
               // choice (the playtest: a Cache before an Elite should warn).
               if (view.landingElite || view.landingElitePack)

@@ -74,6 +74,8 @@ void main() {
     expect(
         (wall: wall, top: top, floorSum: floorSum),
         // v2.10.454 (the merged skills' rules): was 19 / 1 / 3103.
-        (wall: 19, top: 0, floorSum: 3213));
+        // The December review's rule fixes (#1791, #1792, #1797, #1800):
+        // was 19 / 0 / 3213.
+        (wall: 19, top: 0, floorSum: 3210));
   });
 }
