@@ -743,7 +743,7 @@ extension _FightSimple on _FightScreenState {
       box.height < 700 ? 196.0 : max(212.0, box.height * 0.26);
 
   /// The rows of sky cropped off the plate on a short screen.
-  double _cropOf(Size box) => box.height < 700 ? 100.0 : 0.0;
+  double _cropOf(Size box) => box.height < 700 ? 118.0 : 0.0;
 
   /// The foes' feet line on this screen.
   double _farOf(Size box) {
@@ -779,7 +779,7 @@ extension _FightSimple on _FightScreenState {
     if (acting.isEmpty) return const SizedBox.shrink();
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
-    final dieSize = tight ? 74.0 : 96.0;
+    final dieSize = tight ? 88.0 : 96.0;
     final cube = dieSize - 20;
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
