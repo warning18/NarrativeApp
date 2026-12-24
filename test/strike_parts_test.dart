@@ -9,10 +9,9 @@ import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/combat/squad.dart';
 import 'package:narrative_data_app/combat/strike_parts.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
-import 'support/todays_fight_page.dart';
+import 'support/fight_bars.dart';
 
 const _callings = ['warrior', 'rogue', 'ranger', 'mage', 'cleric'];
 
@@ -43,8 +42,7 @@ Map<String, int> _read(String line) => {
     };
 
 /// The number on the bar of the foe aimed at.
-int _shown(WidgetTester tester) => tester
-    .widgetList<InkHpBar>(find.byType(InkHpBar))
+int _shown(WidgetTester tester) => fightBars(tester)
     .where((b) => b.max != 400)
     .first
     .pending;
@@ -65,7 +63,6 @@ Map<String, int> _check(WidgetTester tester, DecFight fight) {
 }
 
 void main() {
-  pinTodaysFightPage();
 
   test('the ledger: each step is its part\'s, the sum is the last step', () {
     final sum = StrikeLedger()
