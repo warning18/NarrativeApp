@@ -224,4 +224,30 @@ void main() {
     expect(copies, greaterThan(0));
     expect(both, greaterThan(0));
   });
+
+  test('a merged skill is always on a face of the die in play (#1794)', () {
+    var checks = 0;
+    for (final calling in ['mage', 'warrior', 'rogue', 'cleric', 'ranger']) {
+      for (var seed = 1; seed <= 60; seed++) {
+        void check(TowerRun run) {
+          final hero = towerHeroOf(run, data);
+          for (final id in hero.unlockedSkillIds) {
+            if (!isMergedSkill(id, data.merges, data.skills)) continue;
+            checks++;
+            expect(hero.diceSkillAssignments.values, contains(id),
+                reason: '$calling seed $seed floor ${run.floor}: $id');
+          }
+        }
+
+        check(playTowerRun(
+            seed: seed,
+            data: data,
+            raceId: 'human',
+            professionId: calling,
+            progress: towerAllUnlocked,
+            onTable: (run, _) => check(run)));
+      }
+    }
+    expect(checks, greaterThan(100));
+  });
 }
