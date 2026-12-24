@@ -185,18 +185,24 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _plateStatuses(foe.statusEffects)) FightStatusChip(s),
     ];
-    final heroArmour =
-        hero.armor + equipmentBonusFor(hero.equippedItemIds, items, 'armor');
+    // The armour meter where the fight plays it (drained by blows, raised
+    // by Brace, Shoulder In, Ram), else the flat armour: the hero plate's mark.
+    final heroArmour = _armourMeterOn
+        ? hero.armourMeter
+        : hero.armor + equipmentBonusFor(hero.equippedItemIds, items, 'armor');
+    final heroArmourMax =
+        _armourMeterOn ? max(hero.armourOpening, hero.armourMeter) : 0;
     final heroMarks = <Widget>[
       // The armour by the health, as on the Tower's page.
-      if (heroArmour > 0)
-        FightStatusChip(
-            FightPlateStatus(
-                icon: Icons.shield_outlined,
-                count: heroArmour,
-                color: fxPaper,
-                tip: tr(ref, 'armor_label')),
-            key: const Key('colossus_hero_armour')),
+      if (heroArmourMax > 0 || heroArmour > 0)
+        FightArmourMark(
+            key: const Key('colossus_hero_armour'),
+            armour: heroArmour,
+            armourMax: heroArmourMax,
+            armourAfter: _armourMeterOn
+                ? _incomingBreakdown(hero, items).meterAfter
+                : -1,
+            tip: tr(ref, 'armor_label')),
       if (hero.block > 0)
         FightStatusChip(FightPlateStatus(
             icon: Icons.shield,

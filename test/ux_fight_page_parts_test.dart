@@ -280,9 +280,13 @@ void main() {
                   armourMax: max,
                   armourAfter: after))));
       final t = find.byKey(const Key('fight_plate_armour'));
-      return t.evaluate().isEmpty
-          ? null
-          : (t.evaluate().first.widget as Text).data;
+      if (t.evaluate().isEmpty) return null;
+      final now0 = (t.evaluate().first.widget as Text).data;
+      // The pixel font has no arrow: an icon stands between the numbers.
+      final a = find.byKey(const Key('fight_plate_armour_after'));
+      if (a.evaluate().isEmpty) return now0;
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      return '$now0 \u2192 ${(a.evaluate().first.widget as Text).data}';
     }
 
     expect(await armour(), '12/16');
