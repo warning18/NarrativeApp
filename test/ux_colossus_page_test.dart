@@ -21,9 +21,11 @@ import 'package:flutter/services.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  pinTodaysFightPage();
   test('only a Tower or Descent fight against one giant uses the page', () {
     expect(
         colossusPageOf('descent_waking_finger', tower: true, foes: 1), 'titan');

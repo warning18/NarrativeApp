@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
+import 'support/fonts.dart';
 import 'support/pump.dart';
 
 /// A warrior with a die of [faces] (a one-face Slash die) in a fight under
@@ -43,6 +44,8 @@ Future<void> enterCarverFight(WidgetTester tester,
     }),
   });
   usePhone(tester, size);
+  // The test font is far wider: a health of three figures leaves its line.
+  await tester.runAsync(loadAppFonts);
   await tester.pumpWidget(ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
       child: const MyApp()));

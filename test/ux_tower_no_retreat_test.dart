@@ -19,6 +19,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -119,7 +120,9 @@ void main() {
       await tester.pump();
       await tester.tap(eb.first);
       await settle(14);
-      await tester.tap(find.text('Roll Dice').first);
+      expect(
+          await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+      await FightPageDriver.of(tester).roll();
       await settle(30);
       final c =
           ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
