@@ -2,6 +2,7 @@
 // gamble read by its own outcome) and the fixes' flag on a saved climb.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/sim_policy.dart' show simDieValue;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
@@ -48,7 +49,9 @@ void main() {
     expect(TowerRun.fromJson(fresh.toJson()).decFixes, isTrue);
   });
 
-  test('#1852: a new skill is offered an empty face, then a plain one', () {
+  test(
+      '#1852: a new skill is offered an empty face, then a plain one, never a '
+      'face the die loses by', () {
     var overOpen = 0, asked = 0;
     for (final calling in data.professions.keys) {
       var climb = towerStart(
@@ -80,20 +83,32 @@ void main() {
         if (faces.isEmpty) break;
         asked++;
         final caster = hero.knownSpells.isNotEmpty;
-        final kinds = {
+        // What the die gains by it on each face (a caster's mana left out).
+        double worth(Map<String, String> assigned) =>
+            simDieValue(hero.diceFaces, assigned, data.skills,
+                damage: hero.baseDamage,
+                caster: caster,
+                maxHealth: hero.maxHealth);
+        final base = worth(hero.diceSkillAssignments);
+        double gain(TowerSkillFace f) =>
+            worth({...hero.diceSkillAssignments, '${f.index}': id}) - base;
+        final better = {
           for (final f in faces)
-            if (!(caster && f.type == 'Mana')) f.kind,
+            if (!(caster && f.type == 'Mana') && gain(f) > 1e-9) f.kind,
         };
         final first = faces.singleWhere((f) => f.recommended);
         expect(first.index, towerOfferedSkillFace(hero, id, data));
-        expect(
-            first.kind,
-            kinds.contains(TowerSkillFaceKind.open)
-                ? TowerSkillFaceKind.open
-                : kinds.contains(TowerSkillFaceKind.number)
-                    ? TowerSkillFaceKind.number
-                    : TowerSkillFaceKind.skill,
-            reason: '$calling, $id: ${faces.map((f) => f.kind.name)}');
+        if (better.isNotEmpty) {
+          expect(
+              first.kind,
+              better.contains(TowerSkillFaceKind.open)
+                  ? TowerSkillFaceKind.open
+                  : better.contains(TowerSkillFaceKind.number)
+                      ? TowerSkillFaceKind.number
+                      : TowerSkillFaceKind.skill,
+              reason: '$calling, $id: ${faces.map((f) => f.kind.name)}');
+          expect(gain(first), greaterThan(0), reason: 'never a weaker die');
+        }
         final bot = towerBotSkillFace(hero, id, data);
         if (first.kind != TowerSkillFaceKind.skill &&
             faces.any(

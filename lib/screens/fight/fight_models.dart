@@ -133,13 +133,25 @@ class _FacePreview {
   int get shown => payoffDamage ?? damage;
 
   /// True when the blow drops [target] for certain ([sureDamage]).
-  bool get lethal =>
-      target != null && (sureDamage ?? shown) >= target!.currentHealth;
+  bool get lethal => _fells(sureDamage ?? shown);
+
+  /// Whether losing [damage] ends [target]: no health left or, in the Tower,
+  /// so little that a struck foe falls (fight_length.dart's [executes]).
+  bool _fells(int damage) {
+    final foe = target;
+    if (foe == null) return false;
+    return damage >= foe.currentHealth ||
+        (sureDamage != null &&
+            damage > 0 &&
+            executes(
+                health: foe.currentHealth - damage,
+                maxHealth: foe.maxHealth,
+                boss: isBossEnemy(foe.enemyId, foe.data)));
+  }
 
   /// True when what is shown would drop [target], but a resistance the party
   /// has not met yet could save it: no KO is promised, nor any health left.
-  bool get mayFell =>
-      target != null && !lethal && shown >= target!.currentHealth;
+  bool get mayFell => !lethal && _fells(shown);
 }
 
 /// The skill a rolled 'Skill' face actually resolves to — mirrors

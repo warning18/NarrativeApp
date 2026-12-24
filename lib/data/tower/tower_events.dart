@@ -368,7 +368,6 @@ class TowerStockView {
     required this.amount,
     required this.bought,
     required this.affordable,
-    this.noUse = false,
     this.cardId,
     this.healthCost = 0,
   });
@@ -391,9 +390,6 @@ class TowerStockView {
   /// Not bought yet, within the wallet (TowerEventView.wallet), and of use
   /// (a bundle needs room in the bag, a salve a wound): towerBuy takes it.
   final bool affordable;
-
-  /// Of no use now whatever the coins: the bag full, the health full.
-  final bool noUse;
 
   /// The Stranger's rare rule card: the card it is (tower_rare_cards.dart's
   /// ids); null for any other line.
@@ -2080,7 +2076,6 @@ TowerEventView _storeView(
           affordable: !sold.contains(id) &&
               _canTake(run, kind, built) &&
               towerStockPriceOf(run, kind, store.clanId) <= wallet,
-          noUse: !sold.contains(id) && !_canTake(run, kind, built),
         ),
     ],
     boon: TowerStockView(

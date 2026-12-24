@@ -82,13 +82,13 @@ void main() {
         climb(floor: 11, crest: 0)
             .copyWith(store: 10, coins: 60, potions: potions, health: health);
 
-    test('sells no salve at full health, and says so', () {
+    test('sells no salve at full health', () {
       final full = towerHeroOf(stall(health: 9, potions: 0), data).maxHealth;
       final well = stall(health: full, potions: 0);
       expect(identical(towerBuy(well, data, 'salve'), well), isTrue);
       final good =
           towerStoreGoodsOf(well, data).firstWhere((g) => g.id == 'salve');
-      expect((good.affordable, good.noUse), (false, true));
+      expect(good.affordable, isFalse);
       final hurt = stall(health: full - 1, potions: 0);
       expect(towerBuy(hurt, data, 'salve').health, full);
       expect(

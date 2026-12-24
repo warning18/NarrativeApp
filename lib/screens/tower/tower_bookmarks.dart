@@ -585,6 +585,9 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         faces, assignments, widget.data.skills.cast<String, dynamic>());
     String? placed(int i) => faceSkillId(faces[i], kept['$i']);
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
+    // The skill set on the tapped face, of the die shown (a face of another
+    // die named the skill on the same-numbered face of the die in play, the
+    // December review).
     final assigned = _face == null ? null : assignments['$_face'];
     // The die and its name stay; the rows of its faces scroll under them (a
     // column in a scroll, so every row is built, a die of twenty faces too).
