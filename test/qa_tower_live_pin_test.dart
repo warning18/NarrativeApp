@@ -300,10 +300,16 @@ void main() {
   // The December review's climb fixes (#1801 to #1838: a skipped floor pays
   // when fought, no salve at full health, a fixed shop after a talk): was
   // 5 / 132 / 7814.
-  const none = (top: 5, floor20: 131, floorSum: 7804);
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 5 / 131 / 7804. Rules 25 (a failed test replays one floor): was
+  // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
+  const none = (top: 7, floor20: 133, floorSum: 7833);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
-  const all = (top: 95, floor20: 388, floorSum: 12122);
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 95 / 388 / 12122. Rules 25: was 96 / 387 / 12112 with those,
+  // 96 / 392 / 12165 without.
+  const all = (top: 98, floor20: 391, floorSum: 12153);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

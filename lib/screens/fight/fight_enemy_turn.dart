@@ -369,8 +369,11 @@ extension _FightEnemyTurn on _FightScreenState {
     final lang = ref.read(appLanguageProvider);
     // Rime: a foe Frozen as the foes act is not frozen again next round.
     if (_rime) rimeNoteFrozen(_enemies, (e) => e.statusEffects, _roundsStarted);
-    final leaderStanding =
+    // A Pack Leader's push, as the turn opens; in the Tower read again before
+    // each blow, so a leader dead on its own turn pushes no one (#1842).
+    bool leads() =>
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
+    final leaderAtOpen = leads();
 
     // Cramped: only so many enemies can reach the party each round; the
     // rest hold back, rotating so the same one isn't always the one waiting.
@@ -484,10 +487,7 @@ extension _FightEnemyTurn on _FightScreenState {
 
       // The foe's Chill and Charge fall by one at its turn
       // (element_stacks.dart).
-      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
-      enemy.statusEffects = _rime
-          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
-          : decayStacks(enemy.statusEffects);
+      enemy.statusEffects = _foeDecay(enemy);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
@@ -567,8 +567,8 @@ extension _FightEnemyTurn on _FightScreenState {
         continue;
       }
       if (pending.release) enemy.chargedBlow = null;
-      final moveDamage =
-          _incomingDamage(enemy, move, leaderStanding: leaderStanding);
+      final moveDamage = _incomingDamage(enemy, move,
+          leaderStanding: widget.modifiers.tower ? leads() : leaderAtOpen);
       enemy.provoked = false;
       enemy.pressing = false;
 
@@ -753,8 +753,12 @@ extension _FightEnemyTurn on _FightScreenState {
         target.block = 0;
         target.reflect = null;
         if (wardBite != null && enemy.isAlive) {
-          enemy.statusEffects =
-              applyStatusEffect(enemy.statusEffects, wardBite);
+          // In the Tower it is laid once this turn's statuses have ticked
+          // (below), so it covers all its turns (#1842).
+          if (!widget.modifiers.tower) {
+            enemy.statusEffects =
+                applyStatusEffect(enemy.statusEffects, wardBite);
+          }
           _log.add(_LogEntry(
             trFor(lang, 'skill_ward_bites')
                 .replaceAll('{name}', enemy.displayName),
@@ -925,6 +929,10 @@ extension _FightEnemyTurn on _FightScreenState {
           }
         }
         enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+        if (wardBite != null && enemy.isAlive && widget.modifiers.tower) {
+          enemy.statusEffects =
+              applyStatusEffect(enemy.statusEffects, wardBite);
+        }
       });
       if (_events.hasHitListener) {
         _events.hit(FightHitEvent(

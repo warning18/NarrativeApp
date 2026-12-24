@@ -78,7 +78,10 @@ void main() {
     // v2.10.447 (the clans by oath): was 50 / 5988.
     // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
     // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
-    expect(pin, (top: 47, floorSum: 6045));
+    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+    // 47 / 6045. Rules 25 (a failed test replays one floor): was 47 / 6047
+    // with those, 49 / 6043 without.
+    expect(pin, (top: 49, floorSum: 6045));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -106,6 +109,10 @@ void main() {
     // was 51 / 5766.
     // v2.10.454: was 45 / 5589.
     // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
-    expect(pin, (top: 44, floorSum: 5587));
+    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+    // 44 / 5587 (49 of 240, under the 60 of the ceiling; the greedy
+    // Drawer's 600 seeds: 20.00 -> 19.83 %).
+    // Rules 25: was 49 / 5595 with those, 45 / 5625 without.
+    expect(pin, (top: 50, floorSum: 5633));
   });
 }

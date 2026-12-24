@@ -168,6 +168,7 @@ class TowerRun {
     this.upperSlope = false,
     this.clanOathPace = false,
     this.decFixes = false,
+    this.wardRanks = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -464,6 +465,8 @@ class TowerRun {
       clanOathPace: json['oathPace'] == true,
       // The December review's rules (towerDecFixesOn): absent, off.
       decFixes: json['decFixes'] == true,
+      // A ward's rank adds block (towerWardRanksOn): absent, off.
+      wardRanks: json['wardRanks'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -999,6 +1002,11 @@ class TowerRun {
   /// false: as before.
   final bool decFixes;
 
+  /// Whether a ward's rank-up adds a block and never a strike
+  /// ([towerWardRanksOn], combat_engine.dart's applySkillTier), as the climb
+  /// began. A climb saved before it is false: as before.
+  final bool wardRanks;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1245,6 +1253,7 @@ class TowerRun {
     bool? upperSlope,
     bool? clanOathPace,
     bool? decFixes,
+    bool? wardRanks,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1362,6 +1371,7 @@ class TowerRun {
         upperSlope: upperSlope ?? this.upperSlope,
         clanOathPace: clanOathPace ?? this.clanOathPace,
         decFixes: decFixes ?? this.decFixes,
+        wardRanks: wardRanks ?? this.wardRanks,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1536,6 +1546,7 @@ class TowerRun {
         if (upperSlope) 'upperSlope': true,
         if (clanOathPace) 'oathPace': true,
         if (decFixes) 'decFixes': true,
+        if (wardRanks) 'wardRanks': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -1826,7 +1837,11 @@ TowerRun towerStart({
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   // A descent fights its node (tower_descent.dart).
-  if (run.isDescent) return descentFloorOf(run, data);
+  // Its Hex too (#1757), for a descent begun with the December fixes.
+  if (run.isDescent) {
+    final node = descentFloorOf(run, data);
+    return run.decFixes ? towerHexFloor(run, node) : node;
+  }
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
@@ -1906,6 +1921,9 @@ TowerRun towerAfterFight(
   if (run.fightBegun || run.fightRestarts > 0) {
     run = run.copyWith(fightBegun: false, fightRestarts: 0);
   }
+  // The rival's end, read as the floor stood before this win: its own kills
+  // never bring in a rival nobody announced (#1842).
+  final rival = towerRivalResultOf(run, rounds);
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
   // A floor skipped and fought after a fall was played: it leaves the list,
@@ -1918,7 +1936,6 @@ TowerRun towerAfterFight(
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
-  final rival = towerRivalResultOf(run, rounds);
   final potions =
       potionsLeft == null ? run.potions : min(run.potions, max(0, potionsLeft));
   final antidotes = antidotesLeft == null
@@ -2073,8 +2090,16 @@ bool towerFightLastRestart(TowerRun run) =>
 /// The seed of the dice the fight of [run]'s floor rolls: the same each time
 /// that fight opens (a fight resumed after the app closed rolls the same
 /// dice, so starting it again gains nothing).
+///
+/// A floor met again after a setback (at or under [TowerRun.crest]) rolls
+/// afresh: the setbacks taken are in its seed, as the bot's fights draw
+/// (towerBotFightDraw; #1858: the replayed floor rolled the very same dice).
 int towerFightSeedOf(TowerRun run) =>
-    (run.seed * 1000003 + run.floor * 7919 + 104729) & 0x7fffffff;
+    (run.seed * 1000003 +
+        run.floor * 7919 +
+        (run.floor <= run.crest ? run.setbacks * 15485863 : 0) +
+        104729) &
+    0x7fffffff;
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
@@ -2126,6 +2151,10 @@ const bool towerClanOathPaceOn = true;
 /// Whether a climb begun now plays the December review's rule fixes
 /// ([TowerRun.decFixes]): on.
 const bool towerDecFixesOn = true;
+
+/// Whether a climb begun now ranks a ward up in block ([TowerRun.wardRanks],
+/// #1842): on.
+const bool towerWardRanksOn = true;
 
 /// The oath's step on a [TowerRun.clanOathPace] climb.
 const int towerOathStepFast = 4;

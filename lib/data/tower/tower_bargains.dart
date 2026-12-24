@@ -44,7 +44,7 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
       if (!shrineOnFork && run.coins >= towerEmberCoins[band])
         TowerBargainDeal.ember,
       if (run.potions >= 1) TowerBargainDeal.croupier,
-      if (towerSmithDealFacesOf(hero) != null) TowerBargainDeal.smith,
+      if (towerSmithDealFacesOf(hero, run) != null) TowerBargainDeal.smith,
       TowerBargainDeal.courtier,
     ],
   ];
@@ -56,21 +56,31 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
 
 /// The Smith's faces on [hero]'s die in play: its weakest face that can
 /// lose (an Attack, Defend or Heal face above 0) and its best Attack face
-/// (another one); null when there is none of either.
-({String die, int weak, int best})? towerSmithDealFacesOf(SimCharacter hero) {
+/// (another one); null when there is none of either. [run], when it is a
+/// climb begun since #1842, leaves out the faces a skill covers: a loss
+/// there costs nothing, a gain there is never rolled.
+({String die, int weak, int best})? towerSmithDealFacesOf(SimCharacter hero,
+    [TowerRun? run]) {
   final dice = towerSmithDiceOf(hero);
   if (dice.isEmpty) return null;
   final die = dice.first;
   final faces = hero.ownedDice[die] ?? const [];
+  bool covered(int i) =>
+      (run?.decFixes ?? false) &&
+      (hero.diceSkillAssignments['$i'] ?? '').isNotEmpty;
   int value(int i) => (faces[i]['value'] as num?)?.toInt() ?? 0;
   int? weak;
   for (var i = 0; i < faces.length; i++) {
-    if (!towerSmithTypes.contains(faces[i]['type']) || value(i) <= 0) continue;
+    if (!towerSmithTypes.contains(faces[i]['type']) ||
+        value(i) <= 0 ||
+        covered(i)) {
+      continue;
+    }
     if (weak == null || value(i) < value(weak)) weak = i;
   }
   int? best;
   for (var i = 0; i < faces.length; i++) {
-    if (faces[i]['type'] != 'Attack' || i == weak) continue;
+    if (faces[i]['type'] != 'Attack' || i == weak || covered(i)) continue;
     if (best == null || value(i) > value(best)) best = i;
   }
   if (weak == null || best == null) return null;
@@ -153,7 +163,7 @@ TowerRun towerTakeFreshBargain(
           bargains: {...run.bargains, floor: 0},
           bargainTaken: taken);
     case TowerBargainDeal.smith:
-      final faces = towerSmithDealFacesOf(built);
+      final faces = towerSmithDealFacesOf(built, run);
       if (faces == null) return run;
       return run.copyWith(
           bargains: {...run.bargains, floor: 0},

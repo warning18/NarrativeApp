@@ -396,7 +396,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               onEnter: () => resting
                   ? _climbOn(run, data)
                   : _merchantNow(run, towerEventOf(run, data))
-                      ? _fight(towerLeaveStore(run), data)
+                      ? _leaveMerchant(run, data)
                       : _fight(run, data),
               foes: [
                 for (var i = 0; i < floor.enemyIds.length; i++)
@@ -445,6 +445,17 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Each return to the fire (a fight fought or turned back): the banner
   /// starts again with its plate away.
   int _fireVisit = 0;
+
+  /// The flag of a merchant's landing: his store left, then what the landing
+  /// still holds (Purse's pedlar, #1842), else the fight.
+  Future<void> _leaveMerchant(TowerRun run, TowerData data) async {
+    final left = towerLeaveStore(run);
+    if (towerLandingStepOf(left, data) == TowerLandingStep.fight) {
+      return _fight(left, data);
+    }
+    if (_busy) return;
+    await ref.read(towerProvider.notifier).setRun(left);
+  }
 
   /// The flag of a cleared floor's rest: the floor is left as Continue did
   /// (nothing taken), then the fight above, when it is the next step.

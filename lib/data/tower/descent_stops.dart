@@ -131,9 +131,32 @@ Random _outcomeRandom(TowerRun run, DescentNode node) {
     ..nextInt(20);
 }
 
-/// The event drawn for [node] of [run] (the same whichever way reaches it).
-DescentEvent descentEventAt(TowerRun run, DescentNode node) => DescentEvent
-    .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+/// The events with a choice that leads to another branch of the depth.
+const Set<DescentEvent> _branchEvents = {
+  DescentEvent.lostPath,
+  DescentEvent.bridge,
+};
+
+/// The event drawn for [node] of [run], the same whichever way reaches it.
+/// A descent under the December fixes that has no other branch to take
+/// there draws one of the other events in place of a lost path or a bridge
+/// (#1842): their branch led one depth down, free, and said otherwise.
+DescentEvent descentEventAt(TowerRun run, DescentNode node) {
+  final event = DescentEvent
+      .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+  if (!run.decFixes ||
+      !_branchEvents.contains(event) ||
+      _otherBranchesOf(run, node).isNotEmpty) {
+    return event;
+  }
+  final others = [
+    for (final e in DescentEvent.values)
+      if (!_branchEvents.contains(e)) e,
+  ];
+  // Its own number, after the check's and the outcome's.
+  final random = _outcomeRandom(run, node)..nextInt(10);
+  return others[random.nextInt(others.length)];
+}
 
 /// What the screen shows of a stop waiting for its choice.
 class DescentStopView {
@@ -365,6 +388,17 @@ TowerRun _drop(TowerRun run, TowerData data) {
   return descentStep(moved, ways[pick].id);
 }
 
+/// The other nodes of [node]'s depth that [run], standing on it, can switch
+/// to: none once the depth has switched.
+List<DescentNode> _otherBranchesOf(TowerRun run, DescentNode node) =>
+    run.path.length < 2 || descentSwitchedAt(run, run.floor)
+        ? const []
+        : [
+            for (final n
+                in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
+              if (n.id != node.id) n,
+          ];
+
 /// [run] on another branch of [node]'s depth (the lost path's going on,
 /// the bridge refused): a sibling reached from the same node above, seeded,
 /// marked under the depth's negative key ([descentSwitchedAt]) so the depth
@@ -372,13 +406,7 @@ TowerRun _drop(TowerRun run, TowerData data) {
 /// cost, when the depth has switched already or has no other branch.
 TowerRun _switchBranch(
     TowerRun run, DescentNode node, TowerData data, TowerRun recorded) {
-  final others = run.path.length < 2 || descentSwitchedAt(run, run.floor)
-      ? const <DescentNode>[]
-      : [
-          for (final n
-              in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
-            if (n.id != node.id) n,
-        ];
+  final others = _otherBranchesOf(run, node);
   if (others.isEmpty) return _moveOn(recorded, data);
   final pick = _outcomeRandom(run, node).nextInt(others.length);
   return run.copyWith(
