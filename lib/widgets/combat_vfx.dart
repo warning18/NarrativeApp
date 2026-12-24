@@ -803,12 +803,12 @@ const Color vfxTextOutline = Color(0xFF14101A);
 
 /// Where a floating number is drawn: over its card, rising as it goes, a row
 /// lower for each number still floating off the same card before it
-/// ([VfxBurst.textSlot]). On a drawn figure it goes by the head and never on
-/// the face: see [_figureTextOffset].
+/// ([VfxBurst.textSlot]). On a figure of the scene it goes by the head and
+/// never on the face: see [_figureTextOffset].
 Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
     {bool reducedMotion = false}) {
   final jitter = burst.particles.first.dx * 14;
-  if (!burst.landed && FigureAnchors.hasSprite(burst.target)) {
+  if (!burst.landed && _standsOnScene(burst.target)) {
     final at = _figureTextOffset(burst, text, t, jitter, reducedMotion);
     if (at != null) return at;
   }
@@ -823,63 +823,49 @@ Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
   );
 }
 
-/// A number on a drawn figure. A foe's goes beside its head, right then left
-/// then a row lower (its plate is above the head, the next foe a gap away):
-/// several blows in one spread sideways and stay on the foe. The hero's and
-/// an ally's goes beside the head too, behind it unless the screen's edge or
-/// its own plate is there, else above the head. It rises a little, and not
-/// at all where the rise would run into the plate.
+/// Whether [figure] is drawn on the scene with its plate apart (the new
+/// fight page and the giants'): its card is the sprite itself. On today's
+/// panels the card is the plate round the figure, and the number stays where
+/// it was.
+bool _standsOnScene(GlobalKey figure) {
+  if (!FigureAnchors.hasSprite(figure)) return false;
+  final box = FigureAnchors.boxOf(figure);
+  final card = FigureAnchors.panelOf(figure);
+  if (box == null || card == null) return false;
+  final shared = box.intersect(card);
+  if (shared.width <= 0 || shared.height <= 0) return false;
+  final area = box.width * box.height;
+  return shared.width * shared.height >= area * 0.8 &&
+      card.width * card.height <= area * 1.5;
+}
+
+/// A number on a figure of the scene: beside the head, never on the face. A
+/// foe's goes right then left then a row lower (its plate is above the head,
+/// the next foe a gap away): several blows in one spread sideways and stay on
+/// the foe. The hero's and an ally's goes behind the head (its plate stands
+/// in front of it, or over it on the giants' page), in front at the screen's
+/// edge, a row lower each. It rises a little: a long rise would run into a
+/// plate.
 Offset? _figureTextOffset(
     VfxBurst burst, Size text, double t, double jitter, bool reducedMotion) {
   final box = FigureAnchors.boxOf(burst.target);
   final head = FigureAnchors.pointOf(burst.target, FigureAnchor.head);
   final hand = FigureAnchors.pointOf(burst.target, FigureAnchor.hand);
   if (box == null || head == null || hand == null) return null;
-  const lift = 12.0;
+  final rise = reducedMotion ? 0.0 : 12 * _easeOut(t);
   final slot = burst.textSlot;
   final half = box.width * 0.28;
-  // The fighter's own plate, when it stands apart from the figure.
-  final panel = FigureAnchors.panelOf(burst.target);
-  // (A card that holds the figure, as today's panels do, is no plate.)
-  final plate =
-      panel == null || panel.contains(box.center) ? null : panel.inflate(2);
-  bool free(Offset at, double rise) =>
-      at.dx >= 2 &&
-      (plate == null ||
-          !plate.overlaps(Rect.fromLTWH(
-              at.dx, at.dy - rise, text.width, text.height + rise)));
   Offset beside(bool right, int row) => Offset(
         right
             ? head.dx + half + jitter.abs() * 0.3
             : head.dx - half - text.width - jitter.abs() * 0.3,
-        head.dy - text.height / 2 + row * text.height,
+        head.dy - text.height / 2 + row * text.height - rise,
       );
   // The hand is on the side a figure faces: a foe faces left.
   final foe = hand.dx < box.center.dx;
-  final spots = foe
-      ? [beside(slot.isEven, slot ~/ 2)]
-      : [
-          // Behind the hero first: its plate stands in front of it on the
-          // Tower's page, over its head on the giants'.
-          beside(false, slot),
-          beside(true, slot),
-          Offset(head.dx - text.width / 2 + jitter * 0.4,
-              box.top - text.height - 2 - slot * text.height),
-        ];
-  for (final rise in [lift, 0.0]) {
-    for (final at in spots) {
-      if (free(at, rise)) {
-        return at.translate(0, reducedMotion ? 0 : -rise * _easeOut(t));
-      }
-    }
-  }
-  // Nowhere clear of the plate: beside the head, under the plate.
-  final at = spots.first;
-  return plate != null &&
-          at.dy < plate.bottom &&
-          at.dy + text.height > plate.top
-      ? Offset(at.dx, plate.bottom)
-      : at;
+  if (foe) return beside(slot.isEven, slot ~/ 2);
+  final behind = beside(false, slot);
+  return behind.dx >= 2 ? behind : beside(true, slot);
 }
 
 /// The row for [burst]'s number: the first (0, 1, 2...) that no number on

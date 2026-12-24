@@ -24,6 +24,11 @@ void main() {
       (tester) async {
     final foe = GlobalKey();
     final hero = GlobalKey();
+    // The new page's figures: the card is the sprite itself.
+    final foeCard = GlobalKey();
+    final heroCard = GlobalKey();
+    FigureAnchors.setCard(foe, foeCard);
+    FigureAnchors.setCard(hero, heroCard);
     await tester.pumpWidget(MaterialApp(
       home: Stack(children: [
         Positioned(
@@ -32,14 +37,14 @@ void main() {
             child: FigureAnchorMark(
                 figure: foe,
                 ally: false,
-                child: const SizedBox(width: 60, height: 90))),
+                child: SizedBox(key: foeCard, width: 60, height: 90))),
         Positioned(
             left: 5,
             top: 400,
             child: FigureAnchorMark(
                 figure: hero,
                 ally: true,
-                child: const SizedBox(width: 60, height: 90))),
+                child: SizedBox(key: heroCard, width: 60, height: 90))),
       ]),
     ));
     const text = Size(30, 20);
