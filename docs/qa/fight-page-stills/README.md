@@ -62,3 +62,7 @@ debug ribbon. `final-fights-*` (one, two and three foes, an Elite, a heavy blow
 announced and landing, after the foes' turn, the Descent) and `final-giants-*` (the
 six giants, a change of phase and the turn after), each in English and French, at
 360x800 and 360x640. Made with `QA_STILLS_ONLY='^0-|^2-|^3-|^g-|^h-25'`.
+
+`icon-sizes-*`: the icons before (4c0e5c17c) and after (4c0e5c17c + the repo's
+icon scale, b98fa1327): one fight, one giant. Every mark still reads. The cup and
+the plaster look small in their rings; the armour's icon is not in these scenes.
