@@ -1,5 +1,5 @@
 // QA guard (third pass on the new fight page, 24 December 2026): the Carver's
-// Ram as the page tells it. The strike it promises is the strike that lands,
+// Ram and Shoulder In as the page tells them. The strike it promises is the strike that lands,
 // the armour on the plate falls to half, and the health the plate foretells
 // once Ram is paid is the health left when the round is over. On the page of
 // the Tower and on the giants'.
@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/carver_core.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -51,11 +53,15 @@ void main() {
   });
   tearDown(() => simpleFightPage = was);
 
-  for (final (page, floor, id) in [
+  const pages = [
     ('the Tower\'s page', 17, 'white_soldier'),
     ('the giants\' page', 20, 'claimant_morrow'),
+  ];
+  for (final (page, floor, id, art) in [
+    for (final (page, floor, id) in pages)
+      for (final art in ['ram', 'shoulderIn']) (page, floor, id, art),
   ]) {
-    testWidgets('$page: Ram does what it says', (tester) async {
+    testWidgets('$page: $art does what it says', (tester) async {
       final scene = await openStill(
           tester,
           Still('ram', (_) async {},
@@ -72,15 +78,15 @@ void main() {
               }),
           AppLanguage.en,
           '');
-      final ram = keyed((k) => k == 'fury_chip_ram');
+      final chip = keyed((k) => k == 'fury_chip_$art');
       bool ready() =>
-          ram.evaluate().isNotEmpty &&
-          (ram.evaluate().first.widget as FuryChip).enabled;
+          chip.evaluate().isNotEmpty &&
+          (chip.evaluate().first.widget as FuryChip).enabled;
       var played = false;
       for (var round = 0; round < 8 && !played; round++) {
         await scene.roll();
         played = ready();
-        if (played) await scene.page.press(ram);
+        if (played) await scene.page.press(chip);
         await scene.tick(6);
         final armour = _numbers(tester, 'party_slot_', 'fight_plate_armour');
         final health = _numbers(tester, 'party_slot_', 'fight_plate_hp');
@@ -103,22 +109,69 @@ void main() {
         final armourLeft =
             _numbers(tester, 'party_slot_', 'fight_plate_armour').first;
         // ignore: avoid_print
-        print('$page: armour $armour then $armourLeft, health $health then '
+        print(
+            '$page, $art: armour $armour then $armourLeft, health $health then '
             '$left, foe $foe, landed $landed');
         final said = {
           'the strike': foe[0] - foe[1],
           'the health left': health[1],
           'the armour left': armourSaid ?? armour.first,
         };
-        expect(armourLeft, lessThanOrEqualTo(armour.first ~/ 2),
-            reason: 'the meter halves');
+        if (art == 'ram') {
+          expect(armourLeft, lessThanOrEqualTo(armour.first ~/ 2),
+              reason: 'the meter halves');
+        }
         expect(said, {
           'the strike': landed,
           'the health left': left,
           'the armour left': armourLeft,
         });
       }
-      expect(played, isTrue, reason: 'Ram was never lit');
+      expect(played, isTrue, reason: '$art was never lit');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
+
+  for (final (page, floor, id) in pages) {
+    testWidgets('$page: with no armour left Ram says why and costs nothing',
+        (tester) async {
+      final scene = await openStill(
+          tester,
+          Still('no-ram', (_) async {},
+              faces: [attack()],
+              armourMeter: true,
+              floor: floor,
+              foes: [
+                (id, foe(id, health: 400, also: const {'damage': 24}))
+              ],
+              session: const {
+                'maxHealth': 400,
+                'currentHealth': 400,
+                'equippedItemIds': ['shield_t8'],
+              }),
+          AppLanguage.en,
+          '');
+      final chip = keyed((k) => k == 'fury_chip_ram');
+      int fury() => carverFuryApi!.fury();
+      for (var round = 0; round < 8; round++) {
+        await scene.roll();
+        if (fury() >= 4) break;
+        await scene.confirm();
+        await scene.until(() => scene.page.canRoll);
+      }
+      expect(_numbers(tester, 'party_slot_', 'fight_plate_armour').first, 0,
+          reason: 'the blows emptied the meter');
+      final before = fury();
+      expect(before, greaterThanOrEqualTo(4));
+      expect((chip.evaluate().first.widget as FuryChip).enabled, isFalse,
+          reason: 'Ram is dimmed');
+      await scene.page.press(chip);
+      await scene.tick(8);
+      expect(
+          find.text(trFor(AppLanguage.en, 'bastion_dud_ram')), findsOneWidget,
+          reason: 'a tap says why');
+      expect(fury(), before, reason: 'no Fury is spent');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });
