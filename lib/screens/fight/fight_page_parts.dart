@@ -4,6 +4,7 @@
 // buttons round the die, the corner marks. Plain widgets: they take numbers,
 // words and callbacks, and know nothing of the fight; the page (UX-2's
 // fight_simple.dart) feeds them. Looks only.
+import '../../widgets/fight_block.dart' show FightMark;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -131,8 +132,15 @@ class _Bar extends StatelessWidget {
 
 /// The exact number: the health after the blow on its way, when one is.
 class _HpNumber extends StatelessWidget {
-  const _HpNumber({required this.hp, required this.maxHp, this.preview = 0});
+  const _HpNumber(
+      {required this.hp,
+      required this.maxHp,
+      this.preview = 0,
+      this.showLoss = false});
   final int hp, maxHp, preview;
+
+  /// Says what is about to be lost, small and red ("−8"), after the numbers.
+  final bool showLoss;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +165,15 @@ class _HpNumber extends StatelessWidget {
           style: style),
       Icon(Icons.arrow_forward, size: 12, color: style.color),
       Text('$after', maxLines: 1, softWrap: false, style: style),
+      if (showLoss)
+        Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text('\u2212${math.min(preview, hp)}',
+                key: const Key('fight_plate_loss'),
+                maxLines: 1,
+                softWrap: false,
+                style: fightPlateText(11,
+                    color: fxRedPale, weight: FontWeight.w800))),
     ]);
   }
 }
@@ -242,6 +259,7 @@ class FightFoePlate extends StatelessWidget {
     this.affixes,
     this.heavy = false,
     this.heavyLabel = '',
+    this.elements = const [],
     this.onTap,
     this.onLongPress,
   });
@@ -259,6 +277,10 @@ class FightFoePlate extends StatelessWidget {
   /// beside its damage.
   final bool heavy;
   final String heavyLabel;
+
+  /// The foe's known weakness ("×3") and resistance ("×½"): a small element
+  /// icon and its number each, on the plate's second line.
+  final List<FightMark> elements;
   final int hp, maxHp;
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
@@ -287,6 +309,20 @@ class FightFoePlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marks = [
+      for (final m in elements)
+        Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(m.icon,
+                  size: 13,
+                  color: m.weak ? inkGold : fxPaper.withValues(alpha: .8)),
+              Text(m.text,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: fightPlateText(11,
+                      color: m.weak ? inkGold : fxPaper.withValues(alpha: .8),
+                      weight: FontWeight.w800)),
+            ])),
       if (guard > 0)
         _Status(FightPlateStatus(
             icon: Icons.shield, count: guard, color: inkIce, tip: guardTip)),
@@ -419,7 +455,8 @@ class FightHeroPlate extends StatelessWidget {
           children: [
             Align(
                 alignment: Alignment.centerRight,
-                child: _HpNumber(hp: hp, maxHp: maxHp, preview: incoming)),
+                child: _HpNumber(
+                    hp: hp, maxHp: maxHp, preview: incoming, showLoss: true)),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[

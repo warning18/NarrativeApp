@@ -303,6 +303,29 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
+      // A win says so before the page leaves.
+      if (_over && _won)
+        Positioned(
+            left: 0,
+            right: 0,
+            top: box.height * .34,
+            child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 350),
+                    builder: (context, t, child) =>
+                        Opacity(opacity: t, child: child),
+                    child: Center(
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                color: fxBacking,
+                                borderRadius: BorderRadius.circular(6)),
+                            child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 6),
+                                child: Text(tr(ref, 'victory_prefix'),
+                                    key: const Key('simple_victory_word'),
+                                    style: ts(28, c: fxPaper)))))))),
       // Whose turn: the foes' turn is named, "Your turn" while Roll waits and
       // while the dice are on the table; nothing while a blow plays.
       Positioned(
@@ -623,11 +646,14 @@ extension _FightSimple on _FightScreenState {
       plateX[0] = min(plateX[0], mid - half);
       plateX[1] = max(plateX[1], mid + half);
     }
+    // Three foes on a short screen: plates keep to the name, the bar and the
+    // number (the affixes and the elements are in the sheet).
+    final squeezed = foes.length >= 3 && box.height < 700;
     // The middle plate of three stands a row higher; a row with a tag or an
     // affix line is a little taller.
     final midRaise =
         foes.any((e) => e.affixes.isNotEmpty || _plateTag(e) != null)
-            ? 96.0
+            ? 90.0
             : 76.0;
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
@@ -656,11 +682,13 @@ extension _FightSimple on _FightScreenState {
                   key: Key('enemy_slot_${e.key}'),
                   name: e.plateName.isNotEmpty ? e.plateName : e.displayName,
                   tag: _plateTag(e),
-                  affixes: e.affixes.isEmpty
+                  affixes: e.affixes.isEmpty || squeezed
                       ? null
                       : e.affixes
                           .map((a) => tr(ref, affixLabelKey(a)))
                           .join(', '),
+                  elements:
+                      e.isAlive && !squeezed ? _elementMarks(e) : const [],
                   heavy: _plateNext(e).windUp,
                   heavyLabel: tr(ref, 'fury_heavy'),
                   hp: _shownHp('e:${e.key}', e.currentHealth),
