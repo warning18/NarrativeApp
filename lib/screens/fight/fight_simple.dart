@@ -332,19 +332,24 @@ extension _FightSimple on _FightScreenState {
           !_over &&
           !ref.watch(aimHintSeenProvider))
         Positioned(
-            left: 10,
-            bottom: pad.bottom + dieZone + 8,
+            // Under the foes' feet, in the middle: where the eyes are, clear
+            // of every figure.
+            left: 112,
+            right: 8,
+            top: _farOf(box) + 6,
             child: IgnorePointer(
-                child: DecoratedBox(
-                    decoration: BoxDecoration(
-                        color: fxBacking,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 3),
-                        child: Text(tr(ref, 'simple_aim_hint'),
-                            key: const Key('simple_aim_hint'),
-                            style: ts(12)))))),
+                child: Center(
+                    child: IgnorePointer(
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                color: fxBacking,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 3),
+                                child: Text(tr(ref, 'simple_aim_hint'),
+                                    key: const Key('simple_aim_hint'),
+                                    style: ts(12)))))))),
       // A win says so before the page leaves.
       if (_over && _won)
         Positioned(
