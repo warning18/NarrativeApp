@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.453+1535]
 - **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
-  - Smoke now says wardens and bosses carry more affixes (the first boss, fewer).
+  - Smoke now says wardens and bosses carry more affixes.
   - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
   - The Rival door says the win must come within its round limit.
   - In a Tower fight, the Wavering tip says the line depends on Charisma.
