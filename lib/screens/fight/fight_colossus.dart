@@ -5,15 +5,19 @@ part of '../fight_screen.dart';
 /// dark strip under the ledge for the die. Look only: the rules, the numbers,
 /// the dice and the foes' turns are the fight's own (this page calls the same
 /// handlers as the bottom bar).
-enum _Colossus { titan, statue, hollow }
+enum _Colossus { titan, statue, hollow, judge, lantern, shroud }
 
 /// The sky above a colossus plate (360 x 640 dp, never stretched) on a screen
 /// [height] dp tall: two fifths of the spare height, at most 100 dp.
 double _colossusSkyH(double height) => min(max(0.0, height - 640) * .4, 100.0);
 
 /// The colossus of [enemyId] (Tower floors 20 and 30, Descent depth 18), or null.
-_Colossus? _colossusOf(String enemyId) => switch (enemyId) {
+_Colossus? _colossusOf(String enemyId, {int floor = 0}) => switch (enemyId) {
       'descent_waking_finger' => _Colossus.titan,
+      'tower_lantern_giant' => _Colossus.lantern,
+      'tower_banner_shroud' => _Colossus.shroud,
+      // The Blank Judge: the legate on the Tower's floor 10 only.
+      'inquisition_legate' when floor == 10 => _Colossus.judge,
       'claimant_morrow' => _Colossus.statue,
       'void_sovereign' => _Colossus.hollow,
       _ => null,
@@ -24,15 +28,25 @@ _Colossus? _colossusOf(String enemyId) => switch (enemyId) {
 /// Descent's too) against one of the three giants alone. The story has foes
 /// of the same ids (claimant_morrow, void_sovereign) and keeps its page.
 String? colossusPageOf(String enemyId,
-    {required bool tower, required int foes}) {
+    {required bool tower, required int foes, int floor = 0}) {
   if (!tower || foes != 1) return null;
-  return _colossusOf(enemyId)?.name;
+  return _colossusOf(enemyId, floor: floor)?.name;
 }
+
+/// How far to the right the less human giants (the lantern, the shroud) are
+/// drawn, in dp: 0 centres them like the others (the user's wish: "a little
+/// more to the right for winged or less human creatures").
+double giantShiftDp = const int.fromEnvironment('GIANT_SHIFT').toDouble();
+double _giantShift(_Colossus k) =>
+    k == _Colossus.lantern || k == _Colossus.shroud ? giantShiftDp : 0;
 
 extension _FightColossus on _FightScreenState {
   _Colossus? get _colossus {
+    final run = ref.read(towerProvider).value?.run;
     final name = colossusPageOf(_enemies.isEmpty ? '' : _enemies.first.enemyId,
-        tower: widget.modifiers.tower, foes: _enemies.length);
+        tower: widget.modifiers.tower,
+        foes: _enemies.length,
+        floor: run == null || run.isDescent ? 0 : run.floor);
     return name == null ? null : _Colossus.values.byName(name);
   }
 
@@ -43,6 +57,7 @@ extension _FightColossus on _FightScreenState {
     PlayerSession session,
   ) {
     final kind = _colossus!;
+    final shift = _giantShift(kind);
     // A blow on a giant: the effects play at about three times their size.
     _vfx.powerScale = 3.0;
     final acting = _actingParty;
@@ -170,15 +185,16 @@ extension _FightColossus on _FightScreenState {
           child: _ColossusScene(
               key: ValueKey('colossus_scene_$kind'),
               kind: kind,
+              shift: shift,
               foeHealth: foe.currentHealth,
               heroHealth: hero.currentHealth,
               foeTurn: _foeTurn,
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, _colossusSkyH(box.height) + 554),
-              chest: Offset(box.width * .5, box.height * .41))),
+              chest: Offset(box.width * .5 + shift, box.height * .41))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
-          left: box.width * .30,
+          left: box.width * .30 + shift,
           top: pad.top + box.height * .34,
           width: box.width * .40,
           height: box.height * .14,
@@ -194,7 +210,7 @@ extension _FightColossus on _FightScreenState {
                       child: const SizedBox.expand())))),
       // Its line: at the crown, right of the head, over the sky.
       Positioned(
-          left: box.width * .56,
+          left: min(box.width * .56 + shift, box.width - box.width * .27 - 40),
           top: pad.top + box.height * (kind == _Colossus.titan ? .105 : .085),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -668,6 +684,7 @@ class _ColossusScene extends StatefulWidget {
   const _ColossusScene(
       {super.key,
       required this.kind,
+      this.shift = 0,
       required this.foeHealth,
       required this.heroHealth,
       required this.foeTurn,
@@ -676,6 +693,7 @@ class _ColossusScene extends StatefulWidget {
       required this.chest});
 
   final _Colossus kind;
+  final double shift;
   final int foeHealth;
   final int heroHealth;
 
@@ -775,7 +793,7 @@ class _ColossusSceneState extends State<_ColossusScene>
           child: CustomPaint(painter: _SandPainter(still ? .37 : t * 6))));
 
   /// A strip of four 180 x 320 frames (Art's `_4f` files), frame [i] shown.
-  Widget _strip(String name, int i) => Positioned(
+  Widget _strip(String name, int i, {int frames = 4}) => Positioned(
       left: 0,
       top: 0,
       width: 360,
@@ -783,8 +801,8 @@ class _ColossusSceneState extends State<_ColossusScene>
       child: ClipRect(
           child: OverflowBox(
               alignment: Alignment.topLeft,
-              minWidth: 1440,
-              maxWidth: 1440,
+              minWidth: 360.0 * frames,
+              maxWidth: 360.0 * frames,
               minHeight: 640,
               maxHeight: 640,
               child: Transform.translate(
@@ -796,6 +814,29 @@ class _ColossusSceneState extends State<_ColossusScene>
                       filterQuality: FilterQuality.none,
                       gaplessPlayback: true)))));
 
+  /// The plate's layers, moved [dx] dp to the right; the strip that opens on
+  /// the left is filled with the plate's own left edge, mirrored.
+  Widget _shifted(double dx, List<Widget> Function() layers) {
+    Widget plate() => Stack(clipBehavior: Clip.hardEdge, children: layers());
+    if (dx <= 0) return plate();
+    return Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned(
+          left: 0,
+          top: 0,
+          width: dx,
+          height: 640,
+          child: ClipRect(
+              child: Transform.flip(
+                  flipX: true,
+                  child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 360,
+                      maxWidth: 360,
+                      child: plate())))),
+      Transform.translate(offset: Offset(dx, 0), child: plate()),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -805,6 +846,9 @@ class _ColossusSceneState extends State<_ColossusScene>
       _Colossus.titan => const Color(0xFFAFC2AF),
       _Colossus.statue => const Color(0xFF131023),
       _Colossus.hollow => const Color(0xFF485A67),
+      _Colossus.judge => const Color(0xFF181321),
+      _Colossus.lantern => const Color(0xFF0E040F),
+      _Colossus.shroud => const Color(0xFF2A2940),
     };
     // The plate is 360 x 640 dp, never stretched: sky above it, the dark
     // ground below, the rest of the screen's height shared between them.
@@ -822,6 +866,8 @@ class _ColossusSceneState extends State<_ColossusScene>
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
           // Frames of a running strip: about 6 fps over the 8 s loop.
           final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
+          final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
+          final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;
           final turn = reduced ? 0.0 : sin(_loop.value * 2 * pi);
           return ColoredBox(
               color: const Color(0xFF0F0B15),
@@ -854,6 +900,9 @@ class _ColossusSceneState extends State<_ColossusScene>
                                             _Colossus.titan => 'titan_base',
                                             _Colossus.statue => 'crumb_base',
                                             _Colossus.hollow => 'hollow_base',
+                                            _Colossus.judge => 'judge_base',
+                                            _Colossus.lantern => 'lantern_base',
+                                            _Colossus.shroud => 'shroud_base',
                                           }}.png',
                                           width: 360,
                                           height: 640,
@@ -871,41 +920,62 @@ class _ColossusSceneState extends State<_ColossusScene>
                             BlendMode.srcATop),
                         child: Transform.translate(
                             offset: Offset(shakeDx, recoil * 2),
-                            child:
-                                Stack(clipBehavior: Clip.hardEdge, children: [
-                              if (titan) ...[
-                                _layer('titan_base'),
-                                _layer('titan_head_shoulders',
-                                    shift: Offset(0, -b)),
-                                _layer('titan_cracks_gold'),
-                                _layer('titan_cracks_gold_bright',
-                                    alpha: .15 + .85 * b),
-                                _layer('titan_hand',
-                                    shift: Offset(-10 * hk, 24 * hk),
-                                    scale: 1 + .3 * hk,
-                                    about: const Alignment(.22, .19)),
-                              ] else if (kind == _Colossus.statue) ...[
-                                _layer('crumb_base'),
-                                _sand(_loop.value, reduced),
-                                _layer('crumb_eye_lit', alpha: .3 + .7 * b),
-                                _layer('crumb_hand',
-                                    shift: Offset(0, 14 * hk),
-                                    scale: 1 + .15 * hk,
-                                    about: const Alignment(.2, .2)),
-                              ] else ...[
-                                _layer('hollow_base'),
-                                _layer('hollow_mask',
-                                    shift: Offset(turn * .5, 0)),
-                                _layer('hollow_stairs'),
-                                _layer('hollow_stairs_glow',
-                                    alpha: .5 + .5 * turn),
-                                _strip('hollow_sand_column_4f', frame),
-                                _layer('hollow_arm',
-                                    shift: Offset(-10 * hk, 20 * hk),
-                                    scale: 1 + .2 * hk,
-                                    about: const Alignment(.2, .2)),
-                              ],
-                            ])))),
+                            child: _shifted(
+                                widget.shift,
+                                () => [
+                                      if (titan) ...[
+                                        _layer('titan_base'),
+                                        _layer('titan_head_shoulders',
+                                            shift: Offset(0, -b)),
+                                        _layer('titan_cracks_gold'),
+                                        _layer('titan_cracks_gold_bright',
+                                            alpha: .15 + .85 * b),
+                                        _layer('titan_hand',
+                                            shift: Offset(-10 * hk, 24 * hk),
+                                            scale: 1 + .3 * hk,
+                                            about: const Alignment(.22, .19)),
+                                      ] else if (kind == _Colossus.statue) ...[
+                                        _layer('crumb_base'),
+                                        _sand(_loop.value, reduced),
+                                        _layer('crumb_eye_lit',
+                                            alpha: .3 + .7 * b),
+                                        _layer('crumb_hand',
+                                            shift: Offset(0, 14 * hk),
+                                            scale: 1 + .15 * hk,
+                                            about: const Alignment(.2, .2)),
+                                      ] else if (kind == _Colossus.judge) ...[
+                                        _layer('judge_base'),
+                                        _strip('judge_chains_sway_4f', frame),
+                                        _layer('judge_head',
+                                            shift: Offset(0, -b)),
+                                      ] else if (kind == _Colossus.lantern) ...[
+                                        _layer('lantern_base'),
+                                        _layer('lantern_glow'),
+                                        _layer('lantern_glow_bright', alpha: b),
+                                        _strip('lantern_flame_6f', frame6,
+                                            frames: 6),
+                                        _layer('lantern_head',
+                                            shift: Offset(0, -b)),
+                                      ] else if (kind == _Colossus.shroud) ...[
+                                        _layer('shroud_base'),
+                                        _strip('shroud_snow_8f', frame8,
+                                            frames: 8),
+                                        _layer('shroud_head',
+                                            shift: Offset(0, -b)),
+                                      ] else ...[
+                                        _layer('hollow_base'),
+                                        _layer('hollow_mask',
+                                            shift: Offset(turn * .5, 0)),
+                                        _layer('hollow_stairs'),
+                                        _layer('hollow_stairs_glow',
+                                            alpha: .5 + .5 * turn),
+                                        _strip('hollow_sand_column_4f', frame),
+                                        _layer('hollow_arm',
+                                            shift: Offset(-10 * hk, 20 * hk),
+                                            scale: 1 + .2 * hk,
+                                            about: const Alignment(.2, .2)),
+                                      ],
+                                    ])))),
                 Positioned.fill(
                     child: IgnorePointer(
                         child: CustomPaint(
