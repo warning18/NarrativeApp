@@ -626,7 +626,10 @@ extension _FightColossus on _FightScreenState {
                 ])),
               if (rolled && heroBlow > 0 && !_rolling)
                 Positioned(
-                    bottom: 46,
+                    // On a tight screen it sits beside the die, not under it.
+                    bottom: tight ? null : 46,
+                    top: tight ? 24 : null,
+                    right: tight ? 6 : null,
                     child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
                         style: ts(14))),
             ]));
