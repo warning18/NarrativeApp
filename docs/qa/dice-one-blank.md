@@ -161,3 +161,20 @@ Runs C (Tower, `LATE` 1.14) and D (Descent, `DLATE` 1.11, 1.16 from Heat 3 by th
 
 All four lines at or under today. The Descent is on its target (42.6% and 26.0%);
 the Tower at Heat 0 is 1.9 points under today, just beyond chance (1.6).
+
+Runs E (Tower, `LATE` 1.13) and F (Descent, 1.11 and 1.16, no unlock), a8b016d05.
+With run D, every cell for the Drawer:
+
+| Drawer | Won, today | Won, new | Dead by 5, today | new | Rounds a fight, today | new |
+|---|---|---|---|---|---|---|
+| Tower, every unlock, Heat 0 | 21.4% | 20.0% | 0.0% | 0.1% | 4.17 | 4.13 |
+| Tower, every unlock, Heat 3 | 9.7% | 9.7% | 0.0% | 0.2% | 4.09 | 4.08 |
+| Tower, no unlock, Heat 0 | 2.9% | 2.2% | 1.2% | 1.3% | 3.62 | 3.72 |
+| Tower, no unlock, Heat 3 | 0.9% | 0.5% | 1.9% | 2.0% | 3.50 | 3.62 |
+| Descent, every unlock, Heat 0 | 42.8% | 42.6% | 0.0% | 0.2% | 6.04 | 6.08 |
+| Descent, every unlock, Heat 3 | 26.5% | 26.0% | 0.0% | 0.3% | 5.79 | 6.01 |
+| Descent, no unlock, Heat 0 | 7.3% | 6.3% | 0.7% | 0.9% | 5.89 | 6.10 |
+| Descent, no unlock, Heat 3 | 3.1% | 2.5% | 0.7% | 1.0% | 5.64 | 5.99 |
+
+All at or under today; a new Drawer (no unlock) wins a fifth to two fifths fewer
+climbs, on shares that were already small.
