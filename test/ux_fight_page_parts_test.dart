@@ -50,6 +50,14 @@ void main() {
                         maxHp: 374,
                         preview: i == 0 ? 12 : 0,
                         aimed: i == 0,
+                        tag: i == 0 ? (lang == 'fr' ? 'Élite' : 'Elite') : null,
+                        affixes: i == 0
+                            ? (lang == 'fr'
+                                ? 'Venimeux, Blindé, Enragé'
+                                : 'Venomous, Armoured, Frenzied')
+                            : null,
+                        heavy: i == 1,
+                        heavyLabel: lang == 'fr' ? 'Lourd' : 'Heavy',
                         narrow: FightFoePlate.narrowFor(n, width),
                         next: i == 1
                             ? (
