@@ -127,7 +127,7 @@ void main() {
           if (painter == null) continue;
           for (final b in (painter as dynamic).bursts as List) {
             final burst = b as VfxBurst;
-            if (!burst.impacted || !seen.add(burst)) continue;
+            if (burst.startAt == null || !seen.add(burst)) continue;
             final at = globalRectOf(burst.target) ?? burst.targetFallback;
             shown.add('${burst.painted == null ? burst.style.name : 'painted'}'
                 '${burst.text == null ? '' : ' "${burst.text}"'}');
@@ -170,6 +170,19 @@ void main() {
         // Enough mana first: the dice of the first rounds give none here.
         await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
         await s.tick(10);
+        if (_rect(keyed((k) => k == 'spells_panel')) case final list?) {
+          if (!const Rect.fromLTWH(0, 0, 360, 800)
+                  .inflate(1)
+                  .contains(list.topLeft) ||
+              !const Rect.fromLTWH(0, 0, 360, 800)
+                  .inflate(1)
+                  .contains(list.bottomRight)) {
+            wrong.add('the spell list opens off the screen: $list');
+          }
+        } else {
+          wrong.add('no spell button, or a list that does not open');
+        }
+        await s.tick(10);
         await s.page.press(keyed((k) => k == 'spell_row_${c.id}'));
         await s.tick(10);
         final rows = find.descendant(
@@ -177,7 +190,7 @@ void main() {
         if (rows.evaluate().isNotEmpty) {
           await tester.tap(rows.last, warnIfMissed: false);
         }
-        await frames([8, 16, 24, 34]);
+        await frames([8, 16, 26, 40]);
       } else {
         await s.roll();
         if (foes > 1) await s.page.aimAt(foes - 1);
@@ -189,9 +202,9 @@ void main() {
                   .evaluate()
                   .isNotEmpty,
               200);
-          await frames([8, 16, 24, 34]);
+          await frames([8, 16, 26, 40]);
         } else {
-          await frames([8, 16, 24, 34]);
+          await frames([8, 16, 26, 40]);
         }
       }
       final hits = [
