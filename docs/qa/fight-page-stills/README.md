@@ -56,7 +56,8 @@ with one foe and with three.
 
 ## The final sheets
 
-24 December 2026, `claude/ux-2-round3b` 258555b31 (the frozen head), real app, no
+24 December 2026, real app: the fights on 258555b31 (the frozen head), the giants on the
+release branch 20e360841 with `claude/ux-3-giants-e` d06fa7c53 (floor 10 from a real climb); no
 debug ribbon. `final-fights-*` (one, two and three foes, an Elite, a heavy blow
 announced and landing, after the foes' turn, the Descent) and `final-giants-*` (the
 six giants, a change of phase and the turn after), each in English and French, at
