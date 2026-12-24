@@ -841,7 +841,7 @@ Offset? _figureTextOffset(
   if (!foe) {
     return Offset(
       head.dx - text.width / 2 + jitter * 0.4,
-      box.top - text.height - 2 - rise - slot * text.height * 0.95,
+      box.top - text.height - 2 - rise - slot * text.height,
     );
   }
   final right = slot.isEven;
@@ -850,7 +850,7 @@ Offset? _figureTextOffset(
     right
         ? head.dx + half + jitter.abs() * 0.3
         : head.dx - half - text.width - jitter.abs() * 0.3,
-    head.dy - text.height / 2 - rise + (slot ~/ 2) * text.height * 0.95,
+    head.dy - text.height / 2 - rise + (slot ~/ 2) * text.height,
   );
 }
 
