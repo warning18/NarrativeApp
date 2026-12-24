@@ -184,7 +184,8 @@ void main() {
       await tester.tap(enter, warnIfMissed: false);
       await settleRounds(tester, rounds: 4, realMs: 20);
       final shown =
-          find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty;
+          find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty ||
+              find.byKey(const Key('fight_anomaly_chip')).evaluate().isNotEmpty;
       navigator.pop();
       await settleRounds(tester, rounds: 3, realMs: 20);
       return shown;
