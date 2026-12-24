@@ -41,7 +41,9 @@ void main() {
     expect(_burst(VfxStyle.slash, landed: true).textDelayMs, 0);
   });
 
-  test('Holy Light strikes the foe, not the hero', () {
+  test('Holy Light and Wrath of Dawn strike the foe, not the hero', () {
     expect(paintedFxFor('cleric_holy_light')!.onHero, isFalse);
+    // Wrath of Dawn burns and mends: its light is on the foe too (Art).
+    expect(paintedFxFor('wrath_of_dawn')!.onHero, isFalse);
   });
 }
