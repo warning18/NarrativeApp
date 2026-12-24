@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.475+1557]
 
-- **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with « Opens after your first victory. »; a tap says the same. Before, it was missing until then.
+- **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with "Opens after your first win of the Tower."; a tap says "Win the Tower once, and another way opens.". Before, it was missing until then.
 - **Gear in the Tower's bag shows its rarity.** Each slot and bag tile is framed in its rarity's colour (green, blue, purple, gold), with a soft glow from rare up; common gear keeps a thin grey frame.
 - **Wrath of Dawn** no longer draws a second effect on the hero when it strikes a foe.
 - Look only: no rule or number changes.
