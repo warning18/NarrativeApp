@@ -354,29 +354,7 @@ extension _FightSimple on _FightScreenState {
             left: 120,
             right: 8,
             top: _farOf(box) + 6,
-            child: IgnorePointer(
-                child: Center(
-                    child: DecoratedBox(
-                        decoration: BoxDecoration(
-                            color: fxBacking,
-                            borderRadius: BorderRadius.circular(4)),
-                        child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 3),
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (final (i, l) in [
-                                    ..._notesNow(),
-                                    if (_strikes.isNotEmpty)
-                                      ..._strikeLines(
-                                          compact: _notesNow().isNotEmpty),
-                                  ].indexed)
-                                    Text(l,
-                                        key: Key('simple_struck_line_$i'),
-                                        textAlign: TextAlign.center,
-                                        style: ts(13)),
-                                ])))))),
+            child: IgnorePointer(child: Center(child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
           !_over &&
@@ -1024,6 +1002,57 @@ extension _FightSimple on _FightScreenState {
     }
   }
 
+  /// What the ground did and what struck the party, as one small block of
+  /// at most two lines, the ground's line first; null when there is nothing
+  /// to say. Shared with the giants' page (which places it itself).
+  Widget? _struckBlock(TextStyle Function(double, {Color c}) ts) {
+    final notes = _notesNow();
+    if (_strikes.isEmpty && notes.isEmpty) return null;
+    final lines = [
+      ...notes,
+      if (_strikes.isNotEmpty) ..._strikeLines(compact: notes.isNotEmpty),
+    ];
+    return DecoratedBox(
+        decoration: BoxDecoration(
+            color: fxBacking, borderRadius: BorderRadius.circular(4)),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final (i, l) in lines.indexed)
+                Text(l,
+                    key: Key('simple_struck_line_$i'),
+                    textAlign: TextAlign.center,
+                    style: ts(13)),
+            ])));
+  }
+
+  /// What the picked die will do, in a line of its own at a readable size,
+  /// its number never cut (it scales down whole); a tap opens the sum. Null
+  /// until a throw waits. Shared with the giants' page.
+  Widget? _wordLine(List<_PartyMember> acting, _FacePreview? preview,
+      int heroBlow, TextStyle Function(double, {Color c}) ts) {
+    if (acting.length != 1 || !(_awaitingDecision || _rolling) || _rolling) {
+      return null;
+    }
+    final word = _outcomeWord(acting.first, preview, heroBlow);
+    if (word == null) return null;
+    final face = _currentFaces[acting.first.id];
+    return GestureDetector(
+        key: const Key('simple_strike_word_tap'),
+        behavior: HitTestBehavior.opaque,
+        onTap: face != null && heroBlow > face.value
+            ? () => showImmersiveNotice(context,
+                icon: Icons.calculate_outlined,
+                message: tr(ref, 'simple_sum_line')
+                    .replaceAll('{face}', '${face.value}')
+                    .replaceAll('{rest}', '${heroBlow - face.value}'))
+            : null,
+        child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(word,
+                key: const Key('simple_strike_word'), style: ts(17))));
+  }
+
   /// What the ground did as this round opened, in one line:
   /// "Wellspring: Caged Flame +5, You +2" (several foes in one total).
   List<String> _notesNow() {
@@ -1311,33 +1340,9 @@ extension _FightSimple on _FightScreenState {
                               _rollDice(dice, skills, items);
                             })),
             ])));
-    // What the die will do, in a line of its own under the buttons at a
-    // readable size; a tap on it opens the sum.
-    final word = rolled && !_rolling && acting.length == 1
-        ? _outcomeWord(acting.first, preview, heroBlow)
-        : null;
-    final face = _currentFaces[acting.first.id];
     return Column(children: [
       Expanded(child: dieZoneWidget),
-      SizedBox(
-          height: 24,
-          child: word == null
-              ? null
-              : GestureDetector(
-                  key: const Key('simple_strike_word_tap'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: face != null && heroBlow > face.value
-                      ? () => showImmersiveNotice(context,
-                          icon: Icons.calculate_outlined,
-                          message: tr(ref, 'simple_sum_line')
-                              .replaceAll('{face}', '${face.value}')
-                              .replaceAll('{rest}', '${heroBlow - face.value}'))
-                      : null,
-                  child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(word,
-                          key: const Key('simple_strike_word'),
-                          style: ts(17))))),
+      SizedBox(height: 24, child: _wordLine(acting, preview, heroBlow, ts)),
     ]);
   }
 

@@ -187,6 +187,17 @@ extension _FightEnemyTurn on _FightScreenState {
             maxHealth: enemy.maxHealth, baseMaxHealth: enemy.baseMaxHealth);
         final healed = min(amount, enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) enemy.noteHeal(skills);
+        if (healed > 0) {
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
         _fx(VfxStyle.heal, key,
             delayMs: delay, text: '+$healed', textKind: VfxTextKind.heal);
         _update(() {
@@ -272,6 +283,18 @@ extension _FightEnemyTurn on _FightScreenState {
         enemy.damage = (enemy.damage * phase.damageMultiplier).round();
         enemy.data = enemyDataInPhase(enemy.data, phase);
         if (healed > 0 || enemy.healBlocked) enemy.noteHeal(skills);
+        if (healed > 0) {
+          // "White Out: +23": a phase's heal, told by the phase's own name.
+          _notes.add((
+            name: phase.nameFor(lang),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
         final details = <String>[
           if (healed > 0)
             '${trFor(lang, 'phase_heals_prefix')} $healed ${trFor(lang, 'hp_label')}',
@@ -988,6 +1011,15 @@ extension _FightEnemyTurn on _FightScreenState {
             enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) {
           enemy.noteHeal(skills);
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
           _fx(VfxStyle.heal, _enemyAimKey(enemy.key),
               delayMs: fxDelay + 300,
               text: '+$healed',
