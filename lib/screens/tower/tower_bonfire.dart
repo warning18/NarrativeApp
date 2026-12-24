@@ -33,7 +33,7 @@ bool towerBonfireOn = true;
 /// descent): the floor that gets the bonfire. A floor with a mark such as
 /// Armoured is still ordinary: its chip stays under the words.
 bool towerBonfireFloor(TowerRun run, TowerData data) {
-  if (!towerBonfireOn || run.isDescent) return false;
+  if (!towerBonfireOn) return false;
   final floor = towerFloorOf(run, data);
   return floor.kind == TowerFloorKind.fight && !floor.elite && !floor.elitePack;
 }
@@ -252,7 +252,8 @@ class TowerBonfireStage extends StatefulWidget {
       this.guestWalksIn = false,
       this.guestWalk,
       this.guestWalkCell = 48,
-      this.guestStands = false});
+      this.guestStands = false,
+      this.dog = false});
 
   final int band;
   final String raceId, professionId;
@@ -282,6 +283,10 @@ class TowerBonfireStage extends StatefulWidget {
   final int guestWalkCell;
   final bool guestStands;
 
+  /// Vica sits beside the hero, silent (a Descent rest or trader's stop,
+  /// v2.10.452; on a fight floor the floor screen draws her with her hints).
+  final bool dog;
+
   /// A Market's stage keeps the fire in the middle (towerMerchantSpots), a
   /// merchant's landing too.
   bool get centred => merchants.isNotEmpty || guest != null;
@@ -298,7 +303,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
   DateTime _start = DateTime.now();
-  _Sheet? _fire, _hero, _walk, _guest, _guestWalk;
+  _Sheet? _fire, _hero, _walk, _guest, _guestWalk, _dog;
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
@@ -396,6 +401,12 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
           setState(() => _merchants[i] = sh);
         }
       });
+    }
+    if (widget.dog) {
+      _loadSheet(
+              'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
+              0)
+          .then((sh) => mounted ? setState(() => _dog = sh) : null);
     }
     final guest = widget.guest;
     if (guest != null) {
@@ -563,6 +574,10 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                 painter: _StagePainter(
                   fire: _fire,
                   hero: sheet,
+                  dog: widget.dog &&
+                          (still || ms >= walkMs + 150 + _sitFrames * 110)
+                      ? _dog
+                      : null,
                   stall: _stall,
                   merchants: _merchants,
                   guest: guestSheet,
@@ -604,6 +619,7 @@ class _StagePainter extends CustomPainter {
   _StagePainter({
     required this.fire,
     required this.hero,
+    this.dog,
     required this.stall,
     required this.merchants,
     this.guest,
@@ -622,7 +638,7 @@ class _StagePainter extends CustomPainter {
     required this.flicker,
   });
 
-  final _Sheet? fire, hero;
+  final _Sheet? fire, hero, dog;
 
   /// The merchants' sheets and where each sits (towerMerchantSpots).
   final List<_Sheet?> merchants;
@@ -729,6 +745,15 @@ class _StagePainter extends CustomPainter {
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
     if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
+    // Vica seated beside him, at her Tower size, silent.
+    final dg = dog;
+    if (dg != null) {
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(heroX - 50, groundY), width: 28, height: 6),
+          shade);
+      draw(dg, 0, heroX - 50, 0, _k * 0.5);
+    }
     // The merchant of a merchant's landing, across the fire, facing it.
     final g = guest;
     if (g != null && guestFrame >= 0) {
@@ -776,6 +801,7 @@ class _StagePainter extends CustomPainter {
       old.bob != bob ||
       old.fire != fire ||
       old.hero != hero ||
+      old.dog != dog ||
       old.stall != stall ||
       !listEquals(old.merchants, merchants) ||
       old.guest != guest ||
