@@ -13,7 +13,8 @@ class PaintedStroke {
   const PaintedStroke(this.from, this.to, this.a, this.b, this.width,
       {this.core = Palette.strokeCore,
       this.edge = Palette.goldDark,
-      this.tail = 0});
+      this.tail = 0,
+      this.hold = false});
   final int from;
   final int to;
   final Offset a;
@@ -24,6 +25,10 @@ class PaintedStroke {
 
   /// Ms the stroke lingers dimmed after [to] (the earlier cuts of a chain).
   final int tail;
+
+  /// Keeps its full colour through [tail] (a merged skill's mark, which must
+  /// read over its burst), fading only at the very end.
+  final bool hold;
 }
 
 /// The kinds of strike and which skills play them, with the cuts in the chain.
@@ -210,7 +215,11 @@ void paintStrokes(
     if (ms < st.from || ms > st.to + st.tail) continue;
     // Drawn on over the first third, held, dimmed in its tail.
     final grow = ((ms - st.from) / (_cutMs / 3)).clamp(0.0, 1.0);
-    final dim = ms <= st.to ? 1.0 : 1 - (ms - st.to) / st.tail * 0.7;
+    final dim = ms <= st.to
+        ? 1.0
+        : st.hold
+            ? (1 - ((ms - st.to) / st.tail - 0.75) * 4).clamp(0.0, 1.0)
+            : 1 - (ms - st.to) / st.tail * 0.7;
     final a = pt(st.a);
     final b = pt(Offset.lerp(st.a, st.b, grow)!);
     final d = b - a;
