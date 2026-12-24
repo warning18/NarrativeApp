@@ -129,6 +129,11 @@ String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
     : tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
 
 /// The Tower's floor, in the Tower's night theme (its body below).
+/// The bookmarks' tags at the top right (four tags of 42 dp, 72 dp tall,
+/// 6 dp from the edge): the row the floor keeps free for them (#1881).
+const double towerTabsRowHeight = 74;
+const double towerTabsWidth = 4 * 42.0 + 6;
+
 class TowerFloorScreen extends StatefulWidget {
   const TowerFloorScreen({super.key});
 
@@ -1128,9 +1133,27 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                       child: Column(children: [
                                     // The hero's health, read-only, over the doors,
                                     // the pouches, the cards and the confirm (F2).
-                                    if (towerDoorPending(run) ||
-                                        (choosing && !run.checkPending))
-                                      TowerHealthBand(run: run, data: data),
+                                    // The bookmarks' row (#1881): the tags hang at its
+                                    // right, the hero's health at its left; the floor's
+                                    // titles start under it, never under a tag.
+                                    SizedBox(
+                                      key: const Key('tower_tabs_row'),
+                                      height: towerTabsRowHeight,
+                                      child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                                child: towerDoorPending(run) ||
+                                                        (choosing &&
+                                                            !run.checkPending)
+                                                    ? TowerHealthBand(
+                                                        run: run, data: data)
+                                                    : const SizedBox.shrink()),
+                                            const SizedBox(
+                                                width: towerTabsWidth),
+                                          ]),
+                                    ),
                                     Expanded(
                                         // A setback's check waiting (the event modal): the
                                         // floor under a dimmed sheet, one button to roll it.
