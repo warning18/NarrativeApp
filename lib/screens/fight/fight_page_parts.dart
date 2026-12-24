@@ -136,12 +136,26 @@ class _HpNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final after = math.max(0, hp - preview);
-    return Text(preview > 0 ? '$after/$maxHp' : '$hp/$maxHp',
+    // While a blow is aimed: "23 → 18" (the health now, then after); at
+    // rest the plain "23/23".
+    final style = fightPlateText(11,
+        weight: preview > 0 ? FontWeight.w800 : FontWeight.w700);
+    if (preview <= 0) {
+      return Text('$hp/$maxHp',
+          key: const Key('fight_plate_hp'),
+          maxLines: 1,
+          softWrap: false,
+          style: style);
+    }
+    // The pixel font has no arrow: an icon between the two numbers.
+    return Row(
         key: const Key('fight_plate_hp'),
-        maxLines: 1,
-        softWrap: false,
-        style: fightPlateText(11,
-            weight: preview > 0 ? FontWeight.w800 : FontWeight.w700));
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$hp', maxLines: 1, softWrap: false, style: style),
+          Icon(Icons.arrow_forward, size: 12, color: style.color),
+          Text('$after', maxLines: 1, softWrap: false, style: style),
+        ]);
   }
 }
 
