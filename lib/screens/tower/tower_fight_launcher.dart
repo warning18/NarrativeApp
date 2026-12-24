@@ -158,7 +158,8 @@ Future<TowerFightResult?> towerFightFor(
         drift: false,
         child: FightPlateOverride(
             asset: run.isDescent
-                ? descentPlate(run.floor)
+                ? simpleFightPlate(floor: run.floor, descent: true) ??
+                    descentPlate(run.floor)
                 : simpleFightPlate(floor: run.floor, descent: false) ??
                     towerFloorPlate(run.floor) ??
                     towerBackdropAsset(towerPlateBandOf(run.floor)),

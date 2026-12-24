@@ -52,8 +52,11 @@ const Map<String, FarFloor> _farFloor = {
   'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180),
   'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
   'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180),
-  'descent_hall': (y: 200 / 320, left: 55 / 180, right: 125 / 180),
-  'descent_nave': (y: 205 / 320, left: 50 / 180, right: 130 / 180),
+  'plate_h3': (y: .72, left: .36, right: .64),
+  'descent_hall': (y: .72, left: .38, right: .62),
+  'descent_nave': (y: .75, left: .30, right: .70),
+  'descent_ruins_green': (y: .70, left: .30, right: .70),
+  'descent_woods_green': (y: .75, left: .30, right: .70),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
@@ -63,10 +66,21 @@ FarFloor farFloorOf(String asset) =>
 /// The plate version C fights on, where it is not today's: Art's best plate
 /// per zone (art/handoff/fight-view-plates); null keeps today's.
 String? simpleFightPlate({required int floor, required bool descent}) {
-  if (!simpleFightPage || descent) return null;
+  if (!simpleFightPage) return null;
+  if (descent) {
+    // Descent depths: the hall, the nave, the woods, the ruins (Art's green
+    // plates, with a real floor in them).
+    return switch (floor) {
+      >= 24 => null,
+      >= 19 => 'assets/visuals/descent/descent_ruins_green.png',
+      >= 13 => 'assets/visuals/descent/descent_woods_green.png',
+      >= 9 => 'assets/visuals/descent/descent_nave.png',
+      _ => 'assets/visuals/descent/descent_hall.png',
+    };
+  }
   return switch (floor) {
     15 => 'assets/visuals/tower_plates/plate_x3.png',
-    25 => 'assets/visuals/tower_plates/plate_r14.png',
+    25 => 'assets/visuals/tower_plates/plate_h3.png',
     _ when floor < 5 || (floor > 5 && floor < 10) =>
       'assets/visuals/tower_plates/plate_c6.png',
     _ => null,
