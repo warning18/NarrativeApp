@@ -14,6 +14,7 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
+import '../../widgets/empty_face.dart';
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
@@ -36,6 +37,8 @@ String towerFaceWord(String type, AppLanguage lang,
 /// no number ("Skill 0" read oddly).
 String towerFaceLine(Map<String, dynamic> face, AppLanguage lang,
     {bool ownName = false}) {
+  // The new dice's empty face (rules 28): "Empty".
+  if (towerFaceShowsEmpty(face)) return trFor(lang, 'die_face_empty');
   final word = towerFaceWord('${face['type']}', lang,
       faceName: face['faceName'] as String?, ownName: ownName);
   final value = (face['value'] as num?)?.toInt() ?? 0;
@@ -47,6 +50,9 @@ String towerFaceLine(Map<String, dynamic> face, AppLanguage lang,
 /// name and value.
 String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
     {String? assigned, Map<String, dynamic>? skills}) {
+  if (towerFaceShowsEmpty(face, setSkill: assigned)) {
+    return trFor(lang, 'die_face_empty');
+  }
   if (face['type'] == 'Skill') {
     final linked = face['linkedSkillID'] as String?;
     final id = assigned ?? linked;
@@ -237,6 +243,9 @@ class TowerFaceRow extends ConsumerWidget {
 /// skill step): a skill face a gold star, the others their value and kind.
 Widget towerDieGlyph(Map<String, dynamic> f,
     {String? skillId, AppLanguage lang = AppLanguage.en}) {
+  if (towerFaceShowsEmpty(f, setSkill: skillId)) {
+    return const EmptyFaceMark(size: 38);
+  }
   if (f['type'] == 'Skill' || (skillId?.isNotEmpty ?? false)) {
     return _skillMark(skillId, IconSize.s32, const Color(0xFFFFE08A));
   }
