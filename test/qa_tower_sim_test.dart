@@ -128,8 +128,9 @@ import 'support/tower_data.dart';
 const _medianFloor = (min: 8, max: 16);
 // Rules 27 (#1854, the user's go of 24 December 2026: no spell dealt to the
 // Carver, who cannot cast one): the game, not the instrument. 0.280 -> 0.306
-// on the guard seeds; mostly their draw, since on 2,000 climbs the Carver's
-// floor 20 falls, 32.9 -> 29.1% (its top 1.9 -> 2.1%). Re-centred, as wide as
+// on the guard seeds (0.264 with main's bot made unable to cast for the
+// Carver, as a player cannot); the Carver's floor 20 with no unlocks
+// 22.9 -> 29.1% on 2,000 climbs, its top 1.1 -> 2.1%. Re-centred, as wide as
 // before (it was 0.18 to 0.28).
 const _floor20Pouches = (min: 0.26, max: 0.36);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
