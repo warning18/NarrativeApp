@@ -22,7 +22,8 @@ void main() {
             towerCarver: false,
             towerCoreSleeps: true));
     expect(find.byKey(const Key('fight_core_sleeps')), findsOneWidget);
-    expect(find.text('Your Edge sleeps in the Descent.'), findsOneWidget);
+    expect(
+        find.text('Your Edge has no effect in the Descent.'), findsOneWidget);
     expect(find.byKey(const Key('edge_bar')), findsNothing);
     await tester.pump(const Duration(seconds: 2));
   });

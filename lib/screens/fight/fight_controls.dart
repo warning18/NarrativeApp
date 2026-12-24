@@ -836,11 +836,14 @@ extension _FightControls on _FightScreenState {
           key: const Key('fight_core_sleeps'),
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
-            tr(
-                ref,
-                ref.read(playerSessionProvider).professionId == inkerCallingId
-                    ? 'core_sleeps_edge'
-                    : 'core_sleeps_aim'),
+            tr(ref, 'core_sleeps_line').replaceAll(
+                '{core}',
+                tr(
+                    ref,
+                    ref.read(playerSessionProvider).professionId ==
+                            inkerCallingId
+                        ? 'edge_label'
+                        : 'aim_label')),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontStyle: FontStyle.italic,
