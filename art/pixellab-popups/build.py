@@ -117,13 +117,13 @@ def tooltip_B():
     rect(a,2,2,13,13,N0); put(a,1,1,G5); put(a,14,1,G2); put(a,1,14,G2); put(a,14,14,G1)
     chamfer(a); return a
 def tooltip_tail_B():
-    """The pointer, 9x5, points down; its top row sits on the tooltip's bottom edge."""
+    """The pointer, 9x5, points down; its top row sits on the tooltip's bottom edge. Ink outside, the frame's light edge (A8B5B2) along both slants, dark inside."""
     a=canvas(9,5)
     for y in range(5):
         x0,x1=y,8-y
         a[y,x0]=INK; a[y,x1]=INK
-        if x1-x0>1: a[y,x0+1:x1]=N0 if y>0 else G2
-    a[0,0:9]=INK; a[0,1:8]=N0; a[0,1]=G2; a[0,7]=G2
+        if x1-x0>=2: a[y,x0+1]=G4; a[y,x1-1]=G4
+        if x1-x0>=4: a[y,x0+2:x1-1]=N0
     return a
 def btn_second_pressed_B():
     a=canvas(16,14); rect(a,0,0,15,13,INK); rect(a,1,1,14,12,N2); outline(a,1,1,14,12,G4); chamfer(a)
