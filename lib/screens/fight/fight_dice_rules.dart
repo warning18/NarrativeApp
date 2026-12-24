@@ -396,8 +396,15 @@ extension _FightDiceRules on _FightScreenState {
             sure: sure,
           );
       final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      // The bar's word and colour ("HEAVY 20") are the Tower's and the
+      // Descent's: a story fight shows the number alone.
+      final said = (
+        damage: blow.damage,
+        pierces: blow.pierces,
+        payoff: blow.payoff && widget.modifiers.tower,
+      );
       previews[actor.id] =
-          base.withPayoff(blow, landing(health, guards, edges), sure);
+          base.withPayoff(said, landing(health, guards, edges), sure);
     }
     return _RoundPlan(
       previews: previews,

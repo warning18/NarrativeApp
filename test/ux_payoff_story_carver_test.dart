@@ -1,6 +1,6 @@
-// #1745: the damage preview's payoff is the Tower's (and the Descent's, both
-// TowerFloor.modifiersFor). A story fight with a full Fury still shows the
-// plain strike under the die and on the foe's bar.
+// #1745: the payoff's word ("HEAVY 20") is the Tower's (and the Descent's,
+// both TowerFloor.modifiersFor). A story fight with a full Fury shows the
+// number alone (what the blow deals, since 2.10.468).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +12,7 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('a story fight with a full Fury shows the plain strike',
+  testWidgets('a story fight with a full Fury shows no payoff word',
       (tester) async {
     await enterCarverFight(tester,
         faces: const [
