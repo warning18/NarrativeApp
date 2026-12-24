@@ -34,8 +34,9 @@ void main() {
         ]) {
           final words =
               skillDescriptionOf(row, language: lang, calling: calling);
-          if (words.contains('{'))
+          if (words.contains('{')) {
             bad.add('$key ${lang.name} $calling: $words');
+          }
         }
       }
     }
