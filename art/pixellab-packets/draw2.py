@@ -4,7 +4,10 @@ import sys,os,math,random
 sys.path.insert(0,'art/pixellab-packets')
 from draw import *
 from PIL import Image
-W2=56
+import os as _os
+W2=int(_os.environ.get('PKW','56'))
+CW=(22,34) if W2==56 else (20,32)
+CDX=13 if W2==56 else 11
 EM2={
 'gear':["XXXXXXXXXXXXXX..","XXXXXXXXXXXXXXXX","..XXXXXXXXXXXX..","....XXXXXXXX....","......XXXX......","......XXXX......",".....XXXXXX.....","...XXXXXXXXXX..."],
 'supplies':["...XX.........XXX.","...XX.........XXX.","..XXXX........XXX.","...XX........XXXXX","..XXXX.......XXXXX",".XXXXXX......XXXXX",".XXXXXXX.....XXXXX",".XXXXXXX.....XXXXX",".XXXXXXX.....XXXXX","..XXXXX......XXXXX"],
@@ -124,8 +127,8 @@ def ribbon(im,sx,sy,kind,wide=False):
                 im.putpixel((xx,y),c)
             im.putpixel((x-1 if sgn<0 else x-1,y),R[0]) if False else None
 def compose(kind,state='closed',tall=0,emb=None,baseimg=None,wide=False):
-    b=Image.open('art/pixellab-packets/raw/b1.png').convert('RGBA')
-    if tall:  # add rows: repeat a plain stretch of the middle-lower body
+    b=Image.open('art/pixellab-packets/raw/'+('b1.png' if W2==56 else ('b46c.png' if tall else 'b46.png'))).convert('RGBA')
+    if tall and W2==56:  # add rows: repeat a plain stretch of the middle-lower body
         a=b.crop((0,0,b.width,62));m=b.crop((0,62,b.width,62+tall));c=b.crop((0,62,b.width,b.height))
         nb=Image.new('RGBA',(b.width,b.height+tall),(0,0,0,0));nb.alpha_composite(a,(0,0));nb.alpha_composite(m,(0,62));nb.alpha_composite(c,(0,62+tall));b=nb
     top=11;sx=W2//2;sy=top+32
@@ -165,11 +168,11 @@ def compose(kind,state='closed',tall=0,emb=None,baseimg=None,wide=False):
     L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=14);A,B=split2(L)
     im.alpha_composite(A,(sx-18-1,apex+2));im.alpha_composite(B,(sx-18+1,apex+3))
     # cards behind the front panel, rising out of the mouth
-    for dx,rise in ((-13,20),(13,15),(0,30)):
-        cb=card_back2(22,34)
+    for dx,rise in ((-CDX,20),(CDX,15),(0,30)):
+        cb=card_back2(*CW)
         for y in range(cb.height):
             for x in range(cb.width):
-                X=sx-11+dx+x;Y=ft-rise+y
+                X=sx-CW[0]//2+dx+x;Y=ft-rise+y
                 if 0<=X<W2 and 0<=Y<im.height:px[X,Y]=cb.getpixel((x,y))
     im.alpha_composite(body.crop((0,top,W2,H)),(0,ft))
     return im
@@ -204,7 +207,7 @@ def clan_emblem(cid,w=16):
     return clan_emblem_auto(cid,w)
 
 if __name__=='__main__' and sys.argv[1]=='final':
-    O='art/handoff/booster-packets/';os.makedirs(O,exist_ok=True)
+    O='art/handoff/booster-packets/' if W2==56 else 'art/handoff/booster-packets/w46/';os.makedirs(O,exist_ok=True)
     for f in os.listdir(O):
         if f.endswith('.png'):os.remove(O+f)
     kinds=['gear','supplies','purse','gamble'];clans=['compact','crows','dominion','mire','penitents','vigil']
@@ -223,7 +226,7 @@ if __name__=='__main__' and sys.argv[1]=='final':
             im=made[n];B.alpha_composite(im.resize((im.width*2,im.height*2),Image.NEAREST),(x,y0+ROWH-im.height*2));x+=im.width*2+10
     row([f'packet_{k}_closed' for k in kinds],0);row([f'packet_clan_{c}_closed' for c in clans],ROWH)
     row(['packet_gear_cracked','packet_supplies_open','packet_purse_cracked','packet_clan_vigil_open'],ROWH*2)
-    B.convert('RGB').save('docs/art/boards/booster-packets-b.png')
+    B.convert('RGB').save('docs/art/boards/booster-packets-b.png' if W2==56 else 'docs/art/boards/booster-packets-w46.png')
 
 if __name__=='__main__' and sys.argv[1]=='parts':
     O='art/handoff/booster-packets/parts/';os.makedirs(O,exist_ok=True)
