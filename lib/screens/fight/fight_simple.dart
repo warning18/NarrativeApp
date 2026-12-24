@@ -353,7 +353,9 @@ extension _FightSimple on _FightScreenState {
         Positioned(
             left: 120,
             right: 8,
-            top: _farOf(box) + 6,
+            // At the foes' feet (a little over them), clear of the hero's
+            // plate below.
+            top: _farOf(box) - 14,
             child: IgnorePointer(child: Center(child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
@@ -1022,7 +1024,7 @@ extension _FightSimple on _FightScreenState {
                 Text(l,
                     key: Key('simple_struck_line_$i'),
                     textAlign: TextAlign.center,
-                    style: ts(13)),
+                    style: ts(12)),
             ])));
   }
 
