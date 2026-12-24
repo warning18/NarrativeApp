@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.468+1550]
+
+- **Story fights show the damage you will deal, as the Tower does** (Core-2). Before you confirm, the number under the die, the foe's bar and the KO mark now count the foe's weakness, a resistance once you know it, its armour and a raised guard. A blow that reaches other foes shows on their bars too. A resistance you have not met yet is not given away. KO also shows on a foe the blow leaves under a tenth of its health: it falls, as it already did. Only the display changes: a fight with the same dice plays out exactly as before.
+
 ## [2.10.467+1549]
 
 ### Fixed
