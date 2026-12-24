@@ -145,56 +145,84 @@ def p2a():
     cv.rect(2,2,2,2,INK)
     finish(cv,'2a')
 def p3a():
+    import random
+    rnd=random.Random(6)
     cv=Cv(load_base('kelda'))
     cv.clear(10,0,40,2)
     remap_skin(cv,SK)
-    # the hair becomes dark skin/background under the crown; below the head it is the long dark hair
+    # the hair is dark brown under the crown and down the back
     for y in range(0,25):
         for x in range(10,40):
             q=cv.g(x,y)
             if q[3]>0 and not isskin(q) and q[:3]!=(0,0,0) and q[0]>q[2]+30 and lum(q)<650 and y<22:cv.p(x,y,hx('341C27'))
-    # a shield in wood and a dark brown tunic
-    for y in range(15,40):
-        for x in range(10,36):
-            q=cv.g(x,y)
-            if q[3]>0 and not isskin(q) and q[:3]!=(0,0,0):
-                l=lum(q)
-                c=hx('884B2B') if l>720 else (hx('7A4841') if l>520 else (hx('602C2C') if l>330 else hx('341C27')))
-                if (x*7+y*3)%11==0:c=hx('E8C170')    # spotted
-                cv.p(x,y,c)
-    # woven straw crown with loose fibres, a spotted band, two shells
-    import random
-    rnd=random.Random(4)
-    for y in range(-5,4):
-        half=6 if y>-4 else 5
-        for x in range(25-half,25+half+1):
-            c=hx('DE9E41') if (x+y)%3 else hx('BE772B')
-            if (x*2+y)%5==0:c=hx('E8C170')
-            if x==25-half:c=hx('BE772B')
+    # remove the big shield: the body is rebuilt as a dark brown tunic with vertical spotted strips
+    cv.clear(10,15,31,38)
+    for y in range(16,38):
+        x0=19 if y<30 else 19
+        for x in range(20,30):
+            c=hx('4D2B32')
+            if x in (22,25,28):c=hx('7A4841')
+            if x in (22,25,28) and (y%4==0):c=hx('E8C170')
+            if x==29 or x==20:c=INK
             cv.p(x,y,c)
-        cv.p(25-half-1,y,INK);cv.p(25+half+1,y,INK)
-    for x in range(18,33):cv.p(x,-6,INK)
-    for x in range(18,33):
+    for x in range(20,30):cv.p(x,30,hx('341C27'));cv.p(x,31,hx('884B2B') if x%2 else hx('4D2B32'))   # belt
+    cv.rect(20,38,29,38,INK);cv.rect(20,36,29,37,hx('4D2B32'))
+    # arm (skin) holding the spear at the front, hand low
+    for y in range(22,29):cv.p(17,y,hx('7A4841'));cv.p(18,y,hx('4D2B32'));cv.p(16,y,INK)
+    cv.p(16,29,hx('7A4841'));cv.p(17,29,hx('7A4841'))
+    # a smaller round shield held low and to the side
+    for y in range(28,38):
+        for x in range(8,19):
+            r=math.hypot(x-13.5,y-33)
+            if r<=5.2:
+                c=hx('884B2B') if (x-13.5)+(y-33)<-1 else (hx('7A4841') if r<4 else hx('4D2B32'))
+                if r<1.5:c=hx('BE772B')
+                cv.p(x,y,c)
+            elif r<=6.2:cv.p(x,y,INK)
+    for (x,y) in ((11,31),(15,31),(10,34),(16,34),(13,36)):cv.p(x,y,hx('E8C170'))
+    # crown: woven straw, uneven, wider at the top, fibres sticking out, a spotted band, two shells
+    rows=[(-5,10),(-4,10),(-3,9),(-2,9),(-1,8),(0,8),(1,7),(2,7),(3,7)]
+    for y,hw in rows:
+        for x in range(25-hw,25+hw+1):
+            c=hx('DE9E41') if (x+y)%3 else hx('BE772B')
+            if (x*2+y*3)%7==0:c=hx('E8C170')
+            if x==25-hw:c=hx('884B2B')
+            cv.p(x,y,c)
+        cv.p(25-hw-1,y,INK);cv.p(25+hw+1,y,INK)
+    for x in range(10,41):
+        pass
+    for x in range(25-10,25+11):cv.p(x,-6,INK)
+    for x in range(25-7,25+8):
         cv.p(x,4,hx('4D2B32'));cv.p(x,5,hx('341C27'))
         if x%2:cv.p(x,4,hx('E8C170'))
-    for x in range(19,32):
+    for x in range(25-10,25+11):                       # loose fibres sticking out at the top
         if rnd.random()<0.8:
             h=rnd.randrange(1,4)
-            for k in range(h):cv.p(x,-7-k,hx('DE9E41') if k%2==0 else hx('E8C170'))
-    cv.p(21,5,CREAM);cv.p(22,5,WHITE);cv.p(27,5,CREAM);cv.p(28,5,WHITE)
-    # gold dots painted on cheeks and brow
-    for (x,y) in ((21,9),(23,8),(25,9),(22,12),(24,13),(21,13)):cv.p(x,y,hx('F2C14E'))
-    # bamboo collar
-    for x in range(20,31):
-        cv.p(x,16,hx('75A743') if x%3 else hx('468232'));cv.p(x,17,hx('A8CA58') if x%3 else hx('468232'))
+            for k in range(h):
+                xx=x+(1 if k>2 and rnd.random()<.5 else 0)
+                cv.p(xx,-7-k,hx('DE9E41') if k%2==0 else hx('E8C170'))
+    for _ in range(5):                                 # loose fibres at the sides
+        y=rnd.randrange(-5,2);cv.p(25-11,y,hx('E8C170'));cv.p(25-12,y-1,hx('DE9E41'))
+        cv.p(25+11,y,hx('E8C170'));cv.p(25+12,y-1,hx('DE9E41'))
+    for (x,y) in ((19,-1),(29,-2)):cv.p(x,y,CREAM);cv.p(x+1,y,WHITE);cv.p(x,y+1,hx('A8B5B2'))
+    # face: lighter rim so it reads, bigger eye, gold dots on cheeks and brow
+    for y in range(8,16):
+        for x in range(19,28):
+            q=cv.g(x,y)
+            if isskin(q) and q[:3]==hx('4D2B32')[:3] and cv.g(x-1,y)[3]==0:cv.p(x,y,hx('AD7757'))
+    cv.p(22,11,WHITE);cv.p(23,11,hx('090A14'))
+    for (x,y) in ((21,9),(23,8),(25,9),(22,13),(24,13),(21,12)):cv.p(x,y,hx('F2C14E'))
+    # bamboo collar, yellow-brown, segmented
+    for x in range(20,30):
+        j=(x%4==0)
+        cv.p(x,15,hx('884B2B') if j else hx('DE9E41'));cv.p(x,16,hx('884B2B') if j else hx('BE772B'));cv.p(x,17,hx('4D2B32'))
     # silver bead strap across the chest
-    for i in range(14):
-        cv.p(20+i,18+i//2,hx('C7CFCC') if i%2 else hx('A8B5B2'))
-    # a long spear with a steel tip held upright at the front
-    for y in range(-2,48):cv.p(10,y,hx('AD7757'));cv.p(11,y,hx('7A4841'))
-    for y in range(-6,2):
-        w=max(0,2-abs(y+2)//2)
-        for x in range(10-w,12+w):cv.p(x,y,hx('C7CFCC') if x<11 else hx('819796'))
+    for i in range(14):cv.p(20+i*0.8//1 if False else 20+int(i*0.75),18+i,hx('C7CFCC') if i%2 else hx('A8B5B2')) if 18+i<30 else None
+    # spear: long, steel tip, held upright at the front
+    for y in range(-4,48):cv.p(14,y,hx('AD7757'));cv.p(15,y,hx('7A4841'))
+    for y in range(-9,-2):
+        w=max(0,2-abs(y+6)//2)
+        for x in range(14-w,16+w):cv.p(x,y,hx('C7CFCC') if x<15 else hx('819796'))
     finish(cv,'3a')
 if __name__=='__main__':
     {'1a':p1a,'2a':p2a,'3a':p3a}[sys.argv[1]]()
