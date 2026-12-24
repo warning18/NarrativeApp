@@ -40,39 +40,21 @@ const Map<String, FarFloor> _farFloor = {
   'plate_x3': (y: 208 / 320, left: 45 / 180, right: 135 / 180, three: null),
   'plate_r14': (y: 200 / 320, left: 60 / 180, right: 120 / 180, three: null),
   'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180, three: null),
-  'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180, three: null),
+  'plate_x1': (y: 178 / 320, left: 55 / 180, right: 125 / 180, three: null),
   'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180, three: null),
   'plate_h3': (y: .72, left: .36, right: .64, three: null),
-  'descent_high_a': (
-    y: 196 / 320,
-    left: .139,
-    right: .861,
-    three: [40 / 180, 90 / 180, 142 / 180]
-  ),
-  'descent_high_b': (
-    y: 196 / 320,
-    left: 52 / 180,
-    right: 134 / 180,
-    three: [74 / 180, 93 / 180, 117 / 180]
-  ),
-  'descent_high_c': (
-    y: 196 / 320,
-    left: 34 / 180,
-    right: 146 / 180,
-    three: [60 / 180, 90 / 180, 120 / 180]
-  ),
-  'descent_high_d': (
-    y: 196 / 320,
-    left: 46 / 180,
-    right: 150 / 180,
-    three: [62 / 180, 95 / 180, 130 / 180]
-  ),
-  'plate_high_e': (
-    y: 196 / 320,
-    left: 62 / 180,
-    right: 132 / 180,
-    three: [74 / 180, 96 / 180, 118 / 180]
-  ),
+  // Art's generated plates for the page's camera (fight-view-generated): the
+  // far standing place at about 59% and the free floor's limits there.
+  'gen_t1': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'gen_t2': (y: 178 / 320, left: 40 / 180, right: 140 / 180, three: null),
+  'gen_t3': (y: 178 / 320, left: 44 / 180, right: 136 / 180, three: null),
+  'gen_t4': (y: 178 / 320, left: 35 / 180, right: 137 / 180, three: null),
+  'gen_t15': (y: 178 / 320, left: 50 / 180, right: 130 / 180, three: null),
+  'gen_t25': (y: 178 / 320, left: 44 / 180, right: 132 / 180, three: null),
+  'gen_d1': (y: 178 / 320, left: 36 / 180, right: 144 / 180, three: null),
+  'gen_d2': (y: 178 / 320, left: 31 / 180, right: 149 / 180, three: null),
+  'gen_d3': (y: 178 / 320, left: 36 / 180, right: 144 / 180, three: null),
+  'gen_d4': (y: 178 / 320, left: 46 / 180, right: 129 / 180, three: null),
   'descent_hall': (y: .72, left: .38, right: .62, three: null),
   'descent_nave': (y: .75, left: .30, right: .70, three: null),
 };
@@ -85,23 +67,25 @@ FarFloor farFloorOf(String asset) =>
 /// per zone (art/handoff/fight-view-plates); null keeps today's.
 String? simpleFightPlate({required int floor, required bool descent}) {
   if (!simpleFightPage) return null;
+  const t = 'assets/visuals/tower_plates';
+  const d = 'assets/visuals/descent';
   if (descent) {
-    // Art's high-floor plates (the floor starts at 57%, so a foe stands well
-    // up the scene): forest, roots, vaults, flooded.
     return switch (floor) {
       >= 24 => null,
-      >= 19 => 'assets/visuals/descent/descent_high_d.png',
-      >= 13 => 'assets/visuals/descent/descent_high_c.png',
-      >= 9 => 'assets/visuals/descent/descent_high_b.png',
-      _ => 'assets/visuals/descent/descent_high_a.png',
+      >= 19 => '$d/gen_d4.png',
+      >= 13 => '$d/gen_d3.png',
+      >= 9 => '$d/gen_d2.png',
+      _ => '$d/gen_d1.png',
     };
   }
   return switch (floor) {
-    15 => 'assets/visuals/tower_plates/plate_x3.png',
-    25 => 'assets/visuals/tower_plates/plate_high_e.png',
-    _ when floor < 5 || (floor > 5 && floor < 10) =>
-      'assets/visuals/tower_plates/plate_c6.png',
-    _ => null,
+    5 || 10 || 20 || 30 => null,
+    15 => '$t/gen_t15.png',
+    25 => '$t/gen_t25.png',
+    < 10 => '$t/gen_t1.png',
+    < 15 => '$t/gen_t2.png',
+    < 20 => '$t/gen_t3.png',
+    _ => '$t/gen_t4.png',
   };
 }
 
@@ -225,7 +209,7 @@ extension _FightSimple on _FightScreenState {
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // The slanted cut: one pale line just under the foes' feet.
       FightSlantCut(midY: _farOf(box) + 26),
-      ..._simplePlates(box, pad, dieZone, aimed, heroBlow, items),
+      ..._simplePlates(box, pad, dieZone, aimed, heroBlow, preview, items),
       // Allies keep their thin line (no plate yet).
       for (final m in _party.where((m) => !m.isPlayer))
         _SimpleFollow(
@@ -333,16 +317,20 @@ extension _FightSimple on _FightScreenState {
           child: Material(
               type: MaterialType.transparency,
               child: tight
-                  ? SingleChildScrollView(
-                      key: const Key('simple_bar_scroll'),
-                      scrollDirection: Axis.horizontal,
-                      child: SizedBox(
-                          width: 460,
-                          child:
-                              Column(mainAxisSize: MainAxisSize.min, children: [
-                            ..._buildCoreBar(),
-                            _buildManaRow(session, skills, items),
-                          ])))
+                  // The row keeps its own size whatever the text size (it scrolls).
+                  ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.0,
+                      child: SingleChildScrollView(
+                          key: const Key('simple_bar_scroll'),
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                              width: 460,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ..._buildCoreBar(),
+                                    _buildManaRow(session, skills, items),
+                                  ]))))
                   : FittedBox(
                       fit: BoxFit.scaleDown,
                       child: SizedBox(
@@ -581,6 +569,7 @@ extension _FightSimple on _FightScreenState {
       double dieZone,
       ({bool foe, int index})? aimed,
       int heroBlow,
+      _FacePreview? heroPreview,
       Map<String, dynamic> items) {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
@@ -638,7 +627,7 @@ extension _FightSimple on _FightScreenState {
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 + 12 * sc.k + 4,
           width: FightFoePlate.normalWidth,
-          bottom: box.height - (heroFeet - 18 * sc.k),
+          bottom: box.height - max(heroFeet - 18 * sc.k, far + 70),
           child: DecoratedBox(
               decoration: BoxDecoration(
                   color: fxBacking, borderRadius: BorderRadius.circular(4)),
@@ -656,6 +645,14 @@ extension _FightSimple on _FightScreenState {
                   onTap: () => _openHeroSheet(hero, items),
                   onLongPress: () => _openHeroSheet(hero, items)))),
     ];
+  }
+
+  int _plateBlow(_FacePreview? p, _EnemyMember e, bool aimOn) {
+    if (p == null || !aimOn) return 0;
+    final v = p.shownOn(e);
+    if (v <= 0) return 0;
+    if (p.target?.key == e.key && p.mayFell) return 0;
+    return min(v, e.currentHealth);
   }
 
   FightNextBlow _plateNext(_EnemyMember e) {
@@ -731,8 +728,11 @@ extension _FightSimple on _FightScreenState {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           die,
           if (rolled && heroBlow > 0 && !_rolling)
-            Text('${tr(ref, 'colossus_strike')} $heroBlow',
-                key: const Key('simple_strike_word'), style: ts(14)),
+            // Right under the die, big enough to decide the throw.
+            Transform.translate(
+                offset: const Offset(0, -10),
+                child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
+                    key: const Key('simple_strike_word'), style: ts(17))),
         ]));
     return Semantics(
         // The swipe's twin for a screen reader or a hand that cannot swipe.
