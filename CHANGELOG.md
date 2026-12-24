@@ -10,7 +10,18 @@ isn't reconstructable from git history alone.
 
 ## [2.10.481+1563]
 
-- **The iron pop-up kit is in the game, unused for now.** The frame, the bottom sheet, the one-line notice, the tooltip and its tail, the buttons (Take, a second choice, disabled) and the close mark, from Art's dark iron set, drawn sharp at whole pixels. Nothing on screen changes yet: the next versions put the Tower's dialogs and pop-ups in it, one by one.
+- **The Tower's pop-ups wear the iron frame.** The dialogs of the Tower's fights and of the practice fight (Retreat and the others), Banish, the curses in force and the perk slot's pick: Art's dark iron frame, drawn sharp at whole pixels, its words kept clear of the frame.
+- **Their buttons read the same way.** Banish is a flat red button beside a gold "Cancel" (no more "Back to the menu": nothing goes to a menu); the curses' "Continue the climb" is a flat line, no longer cut by the frame; the perk slot's pick has a title ("A perk for slot 1") and ends with a gold "Cancel".
+- **In a Green Descent, the Inker and the Tracker say what they play there.** On the hero page, the Inker: "each blow strikes twice, each with its own chance to crit"; the Tracker: "sees the die's next face before it comes" (Edge and Aim sleep in the Descent).
+- Behind it: the iron pop-up kit (frame, sheet, notice, tooltip, buttons, close mark) that the next screens will use.
+
+## [2.10.480+1562]
+
+- **The Tower's tabs no longer cover the words.** On a floor, the title, the floor number and the door's name stand beside the Stats, Gear, Dice and Spells tabs, shrinking a little if needed, or go below them when they would have to shrink too much.
+- **The floor's chips sit on one line** (coins, next loot, Heat), under the tabs at the page's full width.
+- **The door's title and the Elite warning** take the full width under the tabs; the Elite warning is brighter red on a dark ground, easier to read.
+- **The clans' title** stands centred on a dark band below the tabs.
+- **When the page scrolls**, its words fade out under the tabs instead of running beneath them.
 
 ## [2.10.479+1561]
 

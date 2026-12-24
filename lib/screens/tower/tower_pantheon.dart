@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'tower_tabs_clear.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -319,15 +320,34 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                   child: IgnorePointer(
                     child: Opacity(
                       opacity: 1 - _zoom.value,
-                      child: Text(tr(ref, 'tower_pantheon_title'),
-                          key: const Key('tower_pantheon_title'),
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 20,
-                              color: inkPaper,
-                              shadows: [
-                                Shadow(color: inkBlack, blurRadius: 4)
-                              ])),
+                      // Clear of the bookmarks' tags (#1881: « Choisissez
+                      // un » ran under them): beside, smaller, or below.
+                      child: TowerTabsClear(
+                          lines: [
+                            (tr(ref, 'tower_pantheon_title'), _titleStyle)
+                          ],
+                          // Below the tags, the band stands centred over the
+                          // temple, not stuck to the left.
+                          centreBelow: true,
+                          // On a calm dark band: the temple's roof and columns
+                          // are pale (the playtest read white on white).
+                          builder: (shrink) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: DecoratedBox(
+                                  key: const Key('tower_pantheon_title_band'),
+                                  decoration: BoxDecoration(
+                                      color: inkBlack.withValues(alpha: 0.78),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      child: _fitTitle(
+                                          shrink,
+                                          Text(tr(ref, 'tower_pantheon_title'),
+                                              key: const Key(
+                                                  'tower_pantheon_title'),
+                                              maxLines: shrink ? 1 : null,
+                                              style: _titleStyle)))))),
                     ),
                   ),
                 ),
@@ -481,3 +501,16 @@ class _BannerPainter extends CustomPainter {
   bool shouldRepaint(_BannerPainter old) =>
       old.phase != phase || old.img != img || old.px != px;
 }
+
+/// The pantheon's title.
+const TextStyle _titleStyle = TextStyle(
+    fontFamily: InkFonts.display,
+    fontSize: 20,
+    color: inkPaper,
+    shadows: [Shadow(color: inkBlack, blurRadius: 4)]);
+
+/// [title] scaled down to its room on one line when [shrink].
+Widget _fitTitle(bool shrink, Widget title) => shrink
+    ? FittedBox(
+        fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: title)
+    : title;
