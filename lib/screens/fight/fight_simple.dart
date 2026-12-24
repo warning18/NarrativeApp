@@ -1076,8 +1076,8 @@ extension _FightSimple on _FightScreenState {
                   maxHp: hero.maxHealth,
                   // The forecast drops the blow of a lone foe the strike kills.
                   incoming: foes.length == 1 &&
-                          heroBlow >= foes.first.currentHealth &&
-                          heroBlow > 0
+                          heroBlow > 0 &&
+                          (heroPreview?.lethal ?? false)
                       ? 0
                       : _incomingBreakdown(hero, items).net,
                   // The armour meter where the fight plays it (full at the
@@ -1867,7 +1867,7 @@ extension _FightSimple on _FightScreenState {
     final ko =
         (p?.lethal ?? false) ? ' ${tr(ref, 'preview_lethal_label')}' : '';
     String plain(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
+          'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}$ko',
           'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
           'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
           'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
@@ -1885,7 +1885,7 @@ extension _FightSimple on _FightScreenState {
     }
     // Several things: each named, short ("Stoneskin: hits 42, heals 6").
     String each(({String kind, int n}) b) => switch (b.kind) {
-          'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}',
+          'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}$ko',
           'hit' =>
             '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
           'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
