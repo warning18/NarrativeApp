@@ -10510,6 +10510,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Coup lourd',
   },
   // The word under the die when a face does several things.
+  'simple_word_empty': {
+    AppLanguage.en: 'Empty: nothing happens',
+    AppLanguage.fr: 'Vide\u00a0: rien ne se passe',
+  },
   'simple_word_hits': {
     AppLanguage.en: 'hits {n}',
     AppLanguage.fr: 'frappe {n}'

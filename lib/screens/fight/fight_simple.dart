@@ -24,9 +24,19 @@ double simpleSceneScale =
 double simpleStripHeightOf(BuildContext context) {
   final box = MediaQuery.sizeOf(context);
   final pad = MediaQuery.paddingOf(context);
-  return pad.bottom +
-      (box.height < 700 ? 208.0 : max(216.0, box.height * 0.26));
+  return pad.bottom + simpleDieZoneOf(box.height);
 }
+
+/// The hero's size on the simple page, in dp per image pixel: a little smaller
+/// under 700 dp high (the user, 24 Dec 2026: 0.83), today's size above.
+double simpleHeroPxOf(double screenHeight) => screenHeight < 700 ? 2.0 : 2.4;
+
+/// The die's frame (dp) on the simple page: smaller under 700 dp, today's above.
+double simpleDieSizeOf(double screenHeight) => screenHeight < 700 ? 76.0 : 96.0;
+
+/// The dice zone's height (dp) on the simple page.
+double simpleDieZoneOf(double screenHeight) =>
+    screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27);
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), and never against a giant alone.
@@ -362,7 +372,7 @@ extension _FightSimple on _FightScreenState {
                         box.height -
                             pad.bottom -
                             dieZone -
-                            14 -
+                            _heroGapOf(box) -
                             18 * _sceneScales(box).k,
                         _farOf(box) + 70) -
                     58),
@@ -596,7 +606,7 @@ extension _FightSimple on _FightScreenState {
     final k = sc.k;
     final heroH = 44 * k;
     final kf = sc.kf;
-    final feet = box.height - pad.bottom - _dieZoneOf(box) - 14;
+    final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
@@ -808,7 +818,8 @@ extension _FightSimple on _FightScreenState {
     }
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
-    final heroFeet = box.height - pad.bottom - _dieZoneOf(box) - 14;
+    final heroFeet =
+        box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     // The foe the hero's die is aimed at: the picked die's target, else the
     // target chosen for him (one foe: always that one).
     final aimOn = _awaitingDecision && !_rolling && !_over;
@@ -1279,8 +1290,12 @@ extension _FightSimple on _FightScreenState {
   }
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
-  double _dieZoneOf(Size box) =>
-      box.height < 700 ? 208.0 : max(216.0, box.height * 0.26);
+  double _dieZoneOf(Size box) => simpleDieZoneOf(box.height);
+
+  /// How far above the dice zone the hero's feet stand: a larger phone's
+  /// taller zone (room for the word line) takes it from here, so he keeps
+  /// his distance from the foes.
+  double _heroGapOf(Size box) => box.height < 700 ? 14.0 : 10.0;
 
   /// The rows of sky cropped off the plate on a short screen.
   double _cropOf(Size box) => box.height < 700 ? 118.0 : 0.0;
@@ -1298,7 +1313,7 @@ extension _FightSimple on _FightScreenState {
     double snap(double v) => max(1, (v * dpr).round()) / dpr;
     // A short screen draws the hero a little smaller: the foes keep their
     // distance from his head.
-    final heroK = box.height < 700 ? 2.0 : 2.4;
+    final heroK = simpleHeroPxOf(box.height);
     return (
       k: snap(heroK * simpleSceneScale),
       kf: snap(1.8 * simpleSceneScale)
@@ -1325,7 +1340,7 @@ extension _FightSimple on _FightScreenState {
     if (acting.isEmpty) return const SizedBox.shrink();
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
-    final dieSize = tight ? 76.0 : 84.0;
+    final dieSize = simpleDieSizeOf(MediaQuery.sizeOf(context).height);
     final cube = dieSize - 20;
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
@@ -1606,7 +1621,11 @@ extension _FightSimple on _FightScreenState {
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
       // dipped) still says what it is.
-      return face != null && face.faceName.isNotEmpty ? face.faceName : null;
+      if (face == null) return null;
+      // An empty face (a beginner's die): it says so.
+      return face.faceName.isNotEmpty
+          ? face.faceName
+          : tr(ref, 'simple_word_empty');
     }
     String plain(({String kind, int n}) b) => switch (b.kind) {
           'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
