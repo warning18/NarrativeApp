@@ -1197,7 +1197,7 @@ extension _FightControls on _FightScreenState {
                   '${trFor(lang, spellEffectLabelKey(spell.effect))}'
                   '${amount > 0 ? ' $amount' : ''}'
                   ' · ${trFor(lang, spellTargetLabelKey(spell.target))}'
-                  '${spell.element != 'None' ? ' · ${spell.element}' : ''}',
+                  '${spell.element != 'None' ? ' · ${elementLabel(spell.element, lang)}' : ''}',
                   style: theme.textTheme.bodySmall,
                 ),
                 if (status != null)

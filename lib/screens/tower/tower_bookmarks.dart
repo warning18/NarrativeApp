@@ -640,8 +640,8 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                       size: 72,
                       skin: dieSkinOf(id),
                       dieId: id,
-                      glyphOf: (i) =>
-                          towerDieGlyph(faces[i], skillId: placed(i))),
+                      glyphOf: (i) => towerDieGlyph(faces[i],
+                          skillId: placed(i), lang: lang)),
                 ),
               ),
             ),
@@ -687,7 +687,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         face: faces[i],
                         skillId: placed(i),
                         kindAbbr:
-                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),

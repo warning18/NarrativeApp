@@ -1596,8 +1596,12 @@ _Drawn? _eventOf(TowerRun run) {
       run.setbacks >= towerSetbacksPerRun) {
     return null;
   }
-  // Rules 22: a rival only from floor 4 and for a reason (tower_grudges.dart).
-  if (drawn.kind == TowerEventKind.rival && !towerRivalHolds(run)) return null;
+  // Rules 22: a rival only from floor 4 and for a reason (tower_grudges.dart);
+  // one chosen through the Rival door always holds (the December review:
+  // the door promised a skip that never came when no grudge held).
+  if (drawn.kind == TowerEventKind.rival && !quiet && !towerRivalHolds(run)) {
+    return null;
+  }
   return drawn;
 }
 

@@ -84,6 +84,7 @@ Widget _skillMark(String? skillId, double size, Color star) =>
 class TowerFaceDisc extends StatelessWidget {
   const TowerFaceDisc(
       {super.key,
+      this.lang = AppLanguage.en,
       required this.face,
       required this.side,
       this.selected = false,
@@ -94,6 +95,9 @@ class TowerFaceDisc extends StatelessWidget {
 
   final Map<String, dynamic> face;
   final double side;
+
+  /// The language of the kind's abbreviation under the mark.
+  final AppLanguage lang;
 
   /// The basic skill a numbered face plays (Strike, Guard, ...) and its rank,
   /// when the climb has basic skills: a small badge on the disc, the ring gold
@@ -178,7 +182,7 @@ class TowerFaceDisc extends StatelessWidget {
             ),
           )
         else
-          Text(towerFaceKindAbbr['${face['type']}'] ?? '',
+          Text(towerFaceKindAbbr('${face['type']}', lang),
               style: TextStyle(
                   fontFamily: InkFonts.prose,
                   fontSize: side * 0.17,
@@ -219,6 +223,7 @@ class TowerFaceRow extends ConsumerWidget {
           triggerMode: TooltipTriggerMode.tap,
           showDuration: const Duration(seconds: 4),
           child: TowerFaceDisc(
+              lang: lang,
               face: f,
               side: side,
               skillId: assigned['$i'],
@@ -230,7 +235,8 @@ class TowerFaceRow extends ConsumerWidget {
 
 /// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
 /// skill step): a skill face a gold star, the others their value and kind.
-Widget towerDieGlyph(Map<String, dynamic> f, {String? skillId}) {
+Widget towerDieGlyph(Map<String, dynamic> f,
+    {String? skillId, AppLanguage lang = AppLanguage.en}) {
   if (f['type'] == 'Skill' || (skillId?.isNotEmpty ?? false)) {
     return _skillMark(skillId, IconSize.s32, const Color(0xFFFFE08A));
   }
@@ -241,7 +247,7 @@ Widget towerDieGlyph(Map<String, dynamic> f, {String? skillId}) {
             fontWeight: FontWeight.w800,
             height: 1,
             color: Colors.white)),
-    Text(towerFaceKindAbbr['${f['type']}'] ?? '',
+    Text(towerFaceKindAbbr('${f['type']}', lang),
         style: const TextStyle(
             fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
   ]);
