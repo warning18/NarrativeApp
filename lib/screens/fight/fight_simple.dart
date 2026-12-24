@@ -104,7 +104,12 @@ String? _frontAssetOf(String enemyId) {
   return _frontIds.contains(enemyId) ? '$dir/${enemyId}_south.png' : null;
 }
 
+/// The thin slanted line across the scene between the foes and the hero.
+const bool fightSlantLine = false;
+
 const Set<String> _frontIds = {
+  'white_soldier',
+  'wreck_scavenger',
   'angel_sentinel',
   'bone_sexton',
   'catacomb_ghoul',
@@ -212,8 +217,9 @@ extension _FightSimple on _FightScreenState {
             Positioned.fill(child: _buildWeatherOverlay()),
           ]))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
-      // The slanted cut: one pale line just under the foes' feet.
-      FightSlantCut(midY: _farOf(box) + 26),
+      // The slanted cut: one pale line just under the foes' feet (off for
+      // now: the user found it split the screen; nothing else depends on it).
+      if (fightSlantLine) FightSlantCut(midY: _farOf(box) + 26),
       ..._simplePlates(box, pad, dieZone, aimed, heroBlow, preview, items),
       // Allies keep their thin line (no plate yet).
       for (final m in _party.where((m) => !m.isPlayer))
