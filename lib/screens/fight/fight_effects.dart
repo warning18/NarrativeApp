@@ -416,8 +416,26 @@ extension _FightEffects on _FightScreenState {
             hit: false,
             timeScale: pace,
           );
-          // No painted blade either.
-          paintedUsed = true;
+          // The simple pages (the giants', version C) play the die face's own
+          // effect as well, a touch bigger than a plain blow: the heaviest
+          // blow is their best moment, not only a word.
+          if (_colossus != null || _simple) {
+            _vfx.play(
+              style: support ? VfxStyle.slash : style,
+              target: targetKey,
+              source: actorKey,
+              element: element,
+              delayMs: delayMs,
+              power: power * 1.25,
+              accent: vfxAccentOf(skill),
+              timeScale: pace,
+              painted: painted,
+            );
+            paintedUsed = painted != null;
+          } else {
+            // No painted blade either.
+            paintedUsed = true;
+          }
         } else {
           final hitStyle = support ? VfxStyle.slash : style;
           // A rogue's chain (v2.10.294): one small burst and one small number
