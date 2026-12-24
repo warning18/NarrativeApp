@@ -126,7 +126,12 @@ import 'support/tower_data.dart';
 // (the cleric's climbs reach it more often; the top with none 0.020, still
 // within its own band). Re-centred, as wide as before (it was 0.14 to 0.24).
 const _medianFloor = (min: 8, max: 16);
-const _floor20Pouches = (min: 0.18, max: 0.28);
+// Rules 27 (#1854, the user's go of 24 December 2026: no spell dealt to the
+// Carver, who cannot cast one): the game, not the instrument; the Carver's
+// picks no longer go to dead spell cards, more climbs reach floor 20 (0.306
+// on the guard seeds, over the edge). Re-centred, as wide as before (it was
+// 0.18 to 0.28).
+const _floor20Pouches = (min: 0.26, max: 0.36);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
