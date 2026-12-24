@@ -31,6 +31,14 @@ Finder? _live(String key) {
 bool get _swipePage =>
     keyed((k) => k == 'colossus_dice_zone').evaluate().isNotEmpty;
 
+/// The Tower's page has its buttons written; the giants' has only signs.
+bool get _written => find
+    .descendant(
+        of: keyed((k) => k == 'colossus_dice_zone'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton))
+    .evaluate()
+    .isNotEmpty;
+
 bool get _swipeTaken => find
     .ancestor(
         of: keyed((k) => k == 'colossus_dice_zone'),
@@ -46,6 +54,21 @@ bool get _swipeTaken => find
 /// a press to be taken, not only for the sign to be there.
 bool? fightPageOffers(String words, {bool now = true}) {
   if (!_swipePage) return null;
+  if (_written) {
+    // Reroll and Confirm stand there greyed while the die tumbles.
+    final button = find.ancestor(
+        of: find.textContaining(words),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    if (button.evaluate().isEmpty) {
+      return words == 'Confirm' ||
+              words.startsWith('Reroll') ||
+              words.startsWith('Roll Dice')
+          ? false
+          : null;
+    }
+    return (!now && words.startsWith('Roll')) ||
+        (button.evaluate().first.widget as ButtonStyleButton).enabled;
+  }
   final roll = words.startsWith('Roll Dice'),
       reroll = words.startsWith('Reroll');
   if (words == 'Confirm') return _swipeTaken;
@@ -109,7 +132,11 @@ abstract class FightPageDriver {
   /// the page before the fight is the same for both.
   static FightPageDriver of(WidgetTester tester,
           [AppLanguage lang = AppLanguage.en]) =>
-      _swipePage ? SwipeFightPage(tester, lang) : TodayFightPage(tester, lang);
+      _swipePage
+          ? _written
+              ? SceneFightPage(tester, lang)
+              : SwipeFightPage(tester, lang)
+          : TodayFightPage(tester, lang);
 
   bool get canRoll;
   bool get canReroll;
@@ -406,4 +433,31 @@ class SwipeFightPage extends FightPageDriver {
   @override
   Future<bool> potion() =>
       press(_live('simple_potion') ?? _live('colossus_potion'));
+}
+
+/// The Tower's and the Descent's page (December 2026, UX-2 and UX-3): the
+/// buttons are written as on today's, the fighters stand on a scene with
+/// their plates (`enemy_slot_<foe>`), the potions are rings.
+class SceneFightPage extends TodayFightPage {
+  SceneFightPage(super.tester, super.lang);
+
+  @override
+  Finder get greyedRoll => keyed((k) => k == 'colossus_dice_zone');
+
+  @override
+  Future<bool> potion() => press(_live('simple_potion'));
+
+  /// A plate writes "23/23", and "23 -> 18" while a blow is on its way.
+  @override
+  List<String> healthLines() => [
+        for (final e in keyed((k) => k == 'fight_plate_hp').evaluate())
+          find
+              .descendant(
+                  of: find.byElementPredicate((x) => x == e),
+                  matching: find.byType(Text),
+                  matchRoot: true)
+              .evaluate()
+              .map((t) => (t.widget as Text).data)
+              .join(' -> '),
+      ];
 }

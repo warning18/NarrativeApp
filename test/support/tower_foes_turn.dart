@@ -28,7 +28,8 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
-import 'fight_page_driver.dart' show FightPageDriver, SwipeFightPage;
+import 'fight_page_driver.dart'
+    show FightPageDriver, SceneFightPage, SwipeFightPage;
 import 'fonts.dart';
 import 'mocks.dart';
 import 'pump.dart';
@@ -194,6 +195,8 @@ class FoesFight {
     ];
     final roll = rollButton.evaluate();
     final swipe = page is SwipeFightPage;
+    // Neither lays the foes' dice out: the throw has its own tap layer.
+    final scene = swipe || page is SceneFightPage;
     final acting = find
         .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
         .evaluate()
@@ -201,12 +204,12 @@ class FoesFight {
     final actor = (acting?.widget.key as ValueKey<String>?)?.value;
     return FoesLook(
       banner: find
-          .byKey(Key(swipe ? 'colossus_foe_tap' : 'foe_turn_banner'))
+          .byKey(Key(scene ? 'colossus_foe_tap' : 'foe_turn_banner'))
           .evaluate()
           .isNotEmpty,
       acting: actor != null,
       actor: actor,
-      between: swipe
+      between: scene
           ? _betweenFoes()
           : find
               .byType(FoeDieChip)
@@ -216,7 +219,7 @@ class FoesFight {
       faced: dice.any((d) => !d.rolling && !d.dim),
       // A page without words keeps Reroll's sign up, greyed, as the die
       // tumbles: the choice is there once it takes a press.
-      decision: swipe
+      decision: scene
           ? page.canConfirm || enabled(rerollButton)
           : confirmButton.evaluate().isNotEmpty ||
               rerollButton.evaluate().isNotEmpty,

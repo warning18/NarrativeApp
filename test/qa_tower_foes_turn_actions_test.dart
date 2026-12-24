@@ -83,6 +83,10 @@ class _Means {
       };
 }
 
+/// Whether the potions are rings with a spoken label, no written button.
+bool _drawn(FoesFight fight) =>
+    fight.page is SwipeFightPage || fight.page is SceneFightPage;
+
 /// The player's controls on the fight's bar, and what they show.
 class _Bar {
   _Bar(this.fight) {
@@ -110,7 +114,7 @@ class _Bar {
   Iterable<String> get _tips => {
         for (final e in find.byType(Tooltip).evaluate())
           ((e.widget as Tooltip).message ?? '').split('\n').first,
-        if (fight.page is SwipeFightPage)
+        if (_drawn(fight))
           for (final s in fight.page.said()) s.split('\n').first,
       };
 
@@ -140,7 +144,7 @@ class _Bar {
           of: find.byKey(const Key('spells_button')),
           matching: find.byType(InkWell));
     }
-    if (fight.page is SwipeFightPage) {
+    if (_drawn(fight)) {
       return find
           .byKey(Key(control == _potion ? 'simple_potion' : 'simple_antidote'));
     }
@@ -553,7 +557,7 @@ void runCases({required bool real}) {
           for (var i = 0; i < 12 && sheet.evaluate().isEmpty; i++) {
             await fight.step();
           }
-          refused = fight.page is SwipeFightPage && sheet.evaluate().isEmpty;
+          refused = _drawn(fight) && sheet.evaluate().isEmpty;
           expect(
               refused || sheet.evaluate().isNotEmpty && !fight.look().foesTurn,
               isTrue,
