@@ -10,6 +10,10 @@ bool towerStallShort(TowerStoreGood g, int wallet) => g.price > wallet;
 /// The string key of the stall's reason for refusing [g], which cannot be
 /// bought now, to a hero with [wallet] coins.
 String towerStallRefusalKey(TowerStoreGood g, int wallet) {
+  // The Stranger's rare card to a hero who already carries one (2.10.455).
+  if (g.kind == TowerStoreGoodKind.rareCard && g.cardId == null) {
+    return 'tower_ware_rare_held';
+  }
   if (towerStallShort(g, wallet)) return 'tower_merchant_poor';
   return switch (g.kind) {
     TowerStoreGoodKind.salve => 'tower_merchant_no_use_health',

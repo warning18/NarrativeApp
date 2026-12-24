@@ -98,6 +98,9 @@ class TowerStoreMenu extends ConsumerWidget {
         TowerStoreGoodKind.extraBoon =>
           tr(ref, 'tower_merchant_boon_text'),
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
+        // No card to give a hero who already carries one: the ware alone.
+        TowerStoreGoodKind.rareCard when g.cardId == null =>
+          tr(ref, 'tower_ware_rare_desc'),
         TowerStoreGoodKind.rareCard =>
           '${tr(ref, 'tower_rare_${g.cardId}_name')}'
               ' · ${tr(ref, 'tower_ware_rare_desc')}',

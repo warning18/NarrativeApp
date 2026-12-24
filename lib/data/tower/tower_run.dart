@@ -37,6 +37,7 @@ import 'tower_rare_cards.dart'
     show
         towerFillerCutOn,
         towerFuseCardOn,
+        towerMergeRulesOn,
         towerRareCardsOn,
         towerRareFloorOf,
         towerRareRules;
@@ -145,6 +146,7 @@ class TowerRun {
     this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
+    this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
     this.doors = const [],
@@ -410,6 +412,8 @@ class TowerRun {
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
+      // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
+      mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
       // Rules 12's doors (tower_doors.dart): absent in a run saved before,
       // off, none taken.
@@ -857,6 +861,14 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
+  /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
+  /// every Level Up table once both halves are held, the second half on a
+  /// quarter of the skill draws, the merged skill on every face its halves
+  /// held, and the Tower's own numbers (skills.json's towerOf rows). False
+  /// on a climb saved before: as before.
+  final bool mergeRules;
+
   /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
   /// when it began on rules 12 or more). False on a run saved before.
   final bool doorsOn;
@@ -1293,6 +1305,7 @@ class TowerRun {
         descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
+        mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
         doors: doors ?? this.doors,
@@ -1459,6 +1472,7 @@ class TowerRun {
         },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
+        if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
         if (doors.isNotEmpty) 'doors': doors,
@@ -1704,6 +1718,9 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerRareCardsOn,
     fuseCards:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
+    mergeRules: rules.clamp(1, towerRulesMax) >= towerRareRules &&
+        towerFuseCardOn &&
+        towerMergeRulesOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
     doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
