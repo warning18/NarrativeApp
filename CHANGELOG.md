@@ -8,6 +8,40 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.463+1545]
+
+- **The Tower and the Green Descent say what just happened** (Maps, #1849, #1850, #1855, #1729, one line of #1842). Look and words only: no rule or number changes.
+  - A foe that flees shows "Flees!", runs off and keeps a "Fled" tag on its plate, so it no longer reads as a foe struck down. One line appears on the board when a pack breaks.
+  - A foe that freezes reads "FROZEN" where it read "FROST MELTED". A boss at full Frost that does not freeze shows "Resists".
+  - The Chill and Shock pop-in no longer says "1048576 turns left" (story fights too).
+  - A race won against a rival is told above the three doors it lands on.
+  - A Warden beaten gets one line with its coins and marks.
+  - A stall that refuses a good says why: coins short, health full, bag full, nothing to fuse or to rank. The price is red only when coins are short.
+
+## [2.10.462+1544]
+
+- **Two rules of the Tower and the Green Descent change** (Core-2, #1842).
+  - Ranking up a ward that deals no damage adds 1 block per rank. It used to turn the ward into a 1-damage strike, which could spend a full Fury (new climbs).
+  - A first win pays its 30 marks at whatever Heat you take it, and that Heat's 20 on top. If your first win was at a Heat and your save proves the 30 were never paid, they are added once, without a message.
+- **The December review's smaller fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - The blow announced from a chilled foe is the blow that lands: its Chill falls by one before it strikes.
+  - The Weaken of Low Blow, or of the Tracker's starter, no longer replaces a stronger one.
+  - A Pack Leader that dies on its own turn stops pushing its pack at once.
+  - What a ward lays on its attacker (Frost Margin, Thornwall) lasts all its turns.
+  - The Spare die's block is kept when a fight opens on an ambush.
+  - The Tracker's next face, and its warning about scattered Aim, count a Curse, a Silence and an Echo.
+  - An Echo face feeds the meter for the face it copies (new climbs).
+  - The tips of the sky and of an anomaly say what their percentage counts on for your strikes.
+- **The review's smaller climb bugs.**
+  - Tower: your own kills on a floor no longer bring in a rival nobody announced.
+  - Tower: a Hex already fought is not paid again after a fall.
+  - Tower: leaving at floor 10's table after beating its boss opens Embers.
+  - Tower: a Level Up earned by talking past floor 29 is given before the last floor.
+  - Tower: Purse's pedlar comes to a merchant's landing too, and again on landings climbed after a fall. The map scrap no longer announces merchants that will not open.
+  - The smiths count a face's hones by the face's own number, and the Deaf Smith leaves alone the faces a skill covers (new climbs).
+  - A death by Burn has its own line, and the Descent's death lines no longer speak of the Tower's floors.
+- **In new Descents:** a Hex makes the next fight harder, as in the Tower; until now it did nothing (#1757). A lost path or a rope bridge is met only where there is another branch to take.
+
 ## [2.10.461+1543]
 
 - **A failed test sends you back one floor, not two or three, and the replayed floor rolls new dice** (Core; the user's go; QA's #1858). When a skill test on a floor fails, the hero now goes back to replay that one floor, the one failed. Before, a drawn fall sent them back up to three floors, which players met four times out of five and called the worst waste. And a floor met again after a setback rolls fresh dice: before, the replayed fight rolled exactly the same dice as the first time.

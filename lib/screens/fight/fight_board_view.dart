@@ -220,9 +220,10 @@ extension _FightBoardView on _FightScreenState {
   /// The icons of the status effects (poison, stun, weaken) on [effects]: each
   /// opens the pop-in with what it does to this fighter now ([damage]: its own
   /// blow, so a weaken says how much it cuts) and the general rule under it
-  /// (fight_effect_info.dart).
+  /// (fight_effect_info.dart). [atBlow]: a foe's effects as its next blow
+  /// will find them, its Chill then one lower.
   List<Widget> _statusIcons(List<StatusEffect> effects, String who,
-      {int damage = 0}) {
+      {int damage = 0, List<StatusEffect>? atBlow}) {
     final lang = ref.read(appLanguageProvider);
     String body(FightEffect fx, StatusEffect e) => fightEffectBody(lang, fx,
         n: e.magnitude, turns: e.remainingTurns, damage: damage);
@@ -264,7 +265,7 @@ extension _FightBoardView on _FightScreenState {
                       nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
           StatusEffectType.chill => _stackIcon(
               effects, effect.type, FightEffect.chill, 'status_chill_label',
-              who: who, tip: 'chill_tip'),
+              who: who, tip: 'chill_tip', atBlow: atBlow),
           StatusEffectType.shock => _stackIcon(
               effects, effect.type, FightEffect.shock, 'status_shock_label',
               who: who, tip: 'shock_tip'),
@@ -286,11 +287,14 @@ extension _FightBoardView on _FightScreenState {
   /// "with no end", and the badge already says how many there are.
   Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
       FightEffect icon, String labelKey,
-      {required String who, required String tip}) {
+      {required String who, required String tip, List<StatusEffect>? atBlow}) {
     final lang = ref.read(appLanguageProvider);
     final stacks = stacksOf(effects, type);
     final max = stacksToTrigger(type, sky: _sky);
-    final impact = fightEffectImpact(lang, icon, n: stacks, max: max);
+    final impact = fightEffectImpact(lang, icon,
+        n: stacks,
+        max: max,
+        cutting: atBlow == null ? null : stacksOf(atBlow, type));
     return _effectIcon(icon, tr(ref, labelKey),
         badge: '$stacks/$max',
         who: who,
@@ -550,7 +554,8 @@ extension _FightBoardView on _FightScreenState {
             child: FittedBox(fit: BoxFit.scaleDown, child: mark),
           ),
         ),
-      ..._statusIcons(enemy.statusEffects, who, damage: enemy.damage),
+      ..._statusIcons(enemy.statusEffects, who,
+          damage: enemy.damage, atBlow: _effectsAtBlow(enemy)),
       if (enemy.isAlive && enemy.guard > 0)
         _effectIcon(FightEffect.guard, tr(ref, 'effect_guard_label'),
             badge: '${enemy.guard}',

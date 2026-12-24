@@ -276,7 +276,8 @@ class TowerFloor {
           bool armourMeter = false,
           bool carver = true,
           bool kindlerSpells = true,
-          bool decFixes = false}) =>
+          bool decFixes = false,
+          bool wardRanks = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -305,6 +306,7 @@ class TowerFloor {
         towerKindlerSpells: kindlerSpells,
         // The December review's rule fixes (TowerRun.decFixes).
         towerDecFixes: decFixes,
+        towerWardRanks: wardRanks,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,
