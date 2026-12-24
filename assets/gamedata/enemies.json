@@ -6852,7 +6852,7 @@
   "tower_lantern_giant": {
     "enemyName": "Lantern Giant",
     "enemyName_fr": "Géant à la lanterne",
-    "maxHealth": 41,
+    "maxHealth": 47,
     "damage": 5,
     "guile": 7,
     "faction": "",
@@ -6867,8 +6867,44 @@
     "goldReward": 84,
     "lootTable": [
       {
+        "itemID": "dagger_t9",
+        "dropRate": 4
+      },
+      {
         "itemID": "potion_major",
-        "dropRate": 25
+        "dropRate": 19
+      },
+      {
+        "itemID": "hollow_court_blade",
+        "dropRate": 5
+      },
+      {
+        "itemID": "sword_t8",
+        "dropRate": 5
+      },
+      {
+        "itemID": "hollow_court_seal",
+        "dropRate": 8
+      },
+      {
+        "itemID": "hollow_court_mantle",
+        "dropRate": 7
+      },
+      {
+        "itemID": "helm_drowned_sallet",
+        "dropRate": 2
+      },
+      {
+        "itemID": "warden_signet",
+        "dropRate": 3
+      },
+      {
+        "itemID": "shield_t5",
+        "dropRate": 2
+      },
+      {
+        "itemID": "boots_iron_shod",
+        "dropRate": 3
       }
     ],
     "skillMoves": [
@@ -6914,7 +6950,7 @@
   "tower_banner_shroud": {
     "enemyName": "Banner Shroud",
     "enemyName_fr": "Linceul aux bannières",
-    "maxHealth": 58,
+    "maxHealth": 61,
     "damage": 5,
     "guile": 7,
     "faction": "",
@@ -6930,7 +6966,27 @@
     "lootTable": [
       {
         "itemID": "potion_major",
-        "dropRate": 25
+        "dropRate": 17
+      },
+      {
+        "itemID": "tear_glass_blade",
+        "dropRate": 4
+      },
+      {
+        "itemID": "spear_t10",
+        "dropRate": 3
+      },
+      {
+        "itemID": "staff_t10",
+        "dropRate": 2
+      },
+      {
+        "itemID": "artifact_moon_shard",
+        "dropRate": 3
+      },
+      {
+        "itemID": "staff_t9",
+        "dropRate": 3
       }
     ],
     "skillMoves": [

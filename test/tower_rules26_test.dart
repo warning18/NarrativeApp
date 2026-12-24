@@ -42,7 +42,9 @@ void main() {
     }
   });
 
-  test("a giant's strength is its pool's average warden's", () {
+  test(
+      "a giant's strength: its pool's average warden's, fitted on the "
+      "climbs", () {
     for (final MapEntry(key: floor, value: id) in towerGiantWardens.entries) {
       final giant = enemies[id] as Map<String, dynamic>;
       num avg(String k) =>
@@ -51,7 +53,9 @@ void main() {
               .reduce((a, b) => a + b) /
           towerWardens[floor]!.length;
       final power = (giant['maxHealth'] as num) * (giant['damage'] as num);
-      expect(power / (avg('maxHealth') * avg('damage')), closeTo(1, .02),
+      // Fitted on 1,000 climbs a calling (every average within 0.3 of rules
+      // 25): health x damage within a fifth of the pool's average.
+      expect(power / (avg('maxHealth') * avg('damage')), closeTo(1, .2),
           reason: id);
       expect(giant['guile'], avg('guile').round(), reason: id);
       // A boss on the boss curve as the wardens are (its phase).

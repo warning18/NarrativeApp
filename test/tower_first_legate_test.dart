@@ -74,6 +74,8 @@ void main() {
     expect(
         (wall: wall, top: top, floorSum: floorSum),
         // v2.10.454 (the merged skills' rules): was 19 / 1 / 3103.
-        (wall: 19, top: 0, floorSum: 3205));
+        // Rules 26 (the giants on floors 15 and 25; every average within
+        // 0.3): was 19 / 0 / 3205.
+        (wall: 19, top: 2, floorSum: 3170));
   });
 }
