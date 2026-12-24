@@ -962,7 +962,7 @@ extension _FightSimple on _FightScreenState {
     return (
       top: SizedBox(
           height: 44,
-          child: Row(children: [
+          child: Row(key: _manaRowKey, children: [
             // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
             // zero-size host).
             if (_buildCoreBar().firstOrNull case final pop?) pop,

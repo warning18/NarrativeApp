@@ -581,7 +581,10 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
-    final top = box == null ? 0.0 : box.localToGlobal(Offset.zero).dy;
+    // Without the meter on screen the list rises from the lower third.
+    final top = box == null
+        ? MediaQuery.sizeOf(context).height * 0.66
+        : box.localToGlobal(Offset.zero).dy;
     final lang = ref.read(appLanguageProvider);
     return showGeneralDialog<void>(
       context: context,
