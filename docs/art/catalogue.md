@@ -490,3 +490,6 @@ Method as try 3 (pixflux image-to-image on the ronin's south still, 64x64, stren
 
 ### The Gleaners (3a hunter Kestrel, 3b mini-boss Sheaf-King, 3c guide Pell): dropped by the user, 24 December
 The user's decision ("Remove the gleaners"). No animation, no hand-off, no more work. Their files left the set (they stay in the branch's history; raw tries in art/pixellab-costume/raw/ are kept as working files). Six characters remain: 1a, 1b, 1c, 2a, 2b, 2c (board docs/art/boards/costume-chars-six-names.png, files art/proposals/costume-chars/set9/). Generations used for the nine: 26 of 27.
+
+## Generated fight-view plates (new camera), approved 24 Dec 2026
+All ten approved by the user: T1, T2, T3, T4 (Tower floors 1-9, 11-14, 16-19, 21-29), T15, T25, D1-D4 (Descent). 180x320, `art/handoff/fight-view-generated/`, limits in `fight_view_generated.json`. Text-to-image (pixen, seed 3; D3 seed 4), T1 and T2 retried with real red cloth (`gen5.py` T1R/T2R), T3 clean, T4 = broader terrace retry. 27 of 28 gens (T1-T4 first pass 12, six others 7+4, T1/T2 img2img trial 2, T1R/T2R 2). Scripts `art/pixellab-colossus/gen5.py`, `gen6.py`, `finish5.py`; sheet `docs/art/boards/fight-view-generated-ten.png`.
