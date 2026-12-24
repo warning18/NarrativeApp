@@ -108,15 +108,18 @@ int bastionShoulderBonus(int meter) =>
 /// Why Bastion's [art] would spend Fury for nothing now, as a string key
 /// (its reason, under the dimmed chip), or null when it would do something
 /// (QA's round two, 24 December 2026): Shoulder In on a [meter] under 4
-/// (its bonus is a quarter of it), Brace with the meter at its [cap]. Ram
-/// is paid at the strike, after the round's faces may have filled the
-/// meter, so it is never refused here. The bot never spends either so.
+/// (its bonus is a quarter of it), Brace with the meter at its [cap], and
+/// Ram on an empty meter once the die is [rolled]: the strike comes before
+/// the round's heal and mana fill the meter, so nothing can fill it in time
+/// (QA's played check, 24 December 2026). Before the roll Ram is never
+/// refused. The bot never spends any of them so.
 String? bastionArtDud(BastionSkill art,
-        {required int meter, required int cap}) =>
+        {required int meter, required int cap, bool rolled = false}) =>
     switch (art) {
       BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
         'bastion_dud_shoulder',
       BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+      BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
       _ => null,
     };
 
