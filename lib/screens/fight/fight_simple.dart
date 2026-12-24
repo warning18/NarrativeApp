@@ -20,6 +20,14 @@ bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 double simpleSceneScale =
     const int.fromEnvironment('SIMPLE_SCALE_PCT', defaultValue: 100) / 100;
 
+/// The die strip's height on this screen (the weather stops above it).
+double simpleStripHeightOf(BuildContext context) {
+  final box = MediaQuery.sizeOf(context);
+  final pad = MediaQuery.paddingOf(context);
+  return pad.bottom +
+      (box.height < 700 ? 196.0 : max(212.0, box.height * 0.26));
+}
+
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), and never against a giant alone.
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
@@ -911,6 +919,11 @@ extension _FightSimple on _FightScreenState {
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
+    // A full Fury turns the next strike into the heavy blow: said before it
+    // lands ("Heavy 20"), as today's page says it under the die.
+    if (heroBlow > 0 && _carver && (p?.payoff ?? false)) {
+      return '${tr(ref, 'fury_heavy')} $heroBlow';
+    }
     if (heroBlow > 0) return '${tr(ref, 'colossus_strike')} $heroBlow';
     final face = _currentFaces[a.id];
     if (face == null) return null;

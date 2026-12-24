@@ -158,6 +158,7 @@ Future<TowerFightResult?> towerFightFor(
         // The simple pages draw their own weather, stopped at the die strip.
         sky: true,
         snow: !simpleFightPage,
+        skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
         drift: false,
         child: FightPlateOverride(
             asset: run.isDescent
