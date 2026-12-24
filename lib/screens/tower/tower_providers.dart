@@ -92,6 +92,8 @@ class TowerState {
       this.fightLeft,
       this.leftMidway = false,
       this.oldRules = false,
+      this.heatBefore = -1,
+      this.firstWinBonus = 0,
       this.fightResumed = false});
 
   final TowerProgress progress;
@@ -118,6 +120,12 @@ class TowerState {
   /// Whether [fightLeft] is a climb begun under the Tower's first rules,
   /// closed as it loaded (towerRetireOldRules): the end screen says why.
   final bool oldRules;
+
+  /// The record's highest Heat won before [fightLeft] ended, and the
+  /// first-win bonus it banked (TowerProgress.firstWinBonusOf): what its end
+  /// screen says, as when the climb ends with the app open (#1842).
+  final int heatBefore;
+  final int firstWinBonus;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -262,9 +270,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // ends as it was, a win kept a win, a defeat its killer.
     if (run != null && (run.fightBegun || run.isOver)) {
       final ended = run.isOver ? run : towerFightLost(run);
+      final before = save.loadProgress();
       final progress = await save.endRun(ended);
       state = AsyncValue.data(TowerState(
-          progress: progress, fightLeft: ended, leftMidway: !run.isOver));
+          progress: progress,
+          fightLeft: ended,
+          leftMidway: !run.isOver,
+          heatBefore: before.heatWon,
+          firstWinBonus: before.firstWinBonusOf(ended)));
       return;
     }
     state =
