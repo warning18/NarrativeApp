@@ -1,0 +1,142 @@
+{
+ "a_descent_1-8_forest": {
+  "file": "art/handoff/fight-view-plates/high_floor/a_descent_1-8_forest.png",
+  "source": "art/handoff/fight-view-plates/descent_green/descent_woods_green.png",
+  "floor_starts_y": 182,
+  "floor_starts_pct": 57,
+  "cropped_top_rows": 34,
+  "foe_slots": [
+   {
+    "feet_y": 196,
+    "floor_left_x": 30,
+    "floor_right_x": 150,
+    "foe_centre_x": 40
+   },
+   {
+    "feet_y": 210,
+    "floor_left_x": 25,
+    "floor_right_x": 155,
+    "foe_centre_x": 90
+   },
+   {
+    "feet_y": 202,
+    "floor_left_x": 28,
+    "floor_right_x": 152,
+    "foe_centre_x": 142
+   }
+  ],
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+ },
+ "b_descent_9-12_roots": {
+  "file": "art/handoff/fight-view-plates/high_floor/b_descent_9-12_roots.png",
+  "source": "assets/visuals/descent/descent_hall.png",
+  "floor_starts_y": 182,
+  "floor_starts_pct": 57,
+  "cropped_top_rows": 40,
+  "foe_slots": [
+   {
+    "feet_y": 196,
+    "floor_left_x": 64,
+    "floor_right_x": 120,
+    "foe_centre_x": 74
+   },
+   {
+    "feet_y": 210,
+    "floor_left_x": 52,
+    "floor_right_x": 134,
+    "foe_centre_x": 93
+   },
+   {
+    "feet_y": 202,
+    "floor_left_x": 58,
+    "floor_right_x": 127,
+    "foe_centre_x": 117
+   }
+  ],
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+ },
+ "c_descent_13-18_vaults": {
+  "file": "art/handoff/fight-view-plates/high_floor/c_descent_13-18_vaults.png",
+  "source": "art/handoff/fight-view-plates/descent_green/descent_ruins_green.png",
+  "floor_starts_y": 182,
+  "floor_starts_pct": 57,
+  "cropped_top_rows": 0,
+  "foe_slots": [
+   {
+    "feet_y": 196,
+    "floor_left_x": 42,
+    "floor_right_x": 138,
+    "foe_centre_x": 52
+   },
+   {
+    "feet_y": 210,
+    "floor_left_x": 34,
+    "floor_right_x": 146,
+    "foe_centre_x": 90
+   },
+   {
+    "feet_y": 202,
+    "floor_left_x": 38,
+    "floor_right_x": 142,
+    "foe_centre_x": 132
+   }
+  ],
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+ },
+ "d_descent_19-23_flooded": {
+  "file": "art/handoff/fight-view-plates/high_floor/d_descent_19-23_flooded.png",
+  "source": "assets/visuals/descent/descent_nave.png",
+  "floor_starts_y": 182,
+  "floor_starts_pct": 57,
+  "cropped_top_rows": 36,
+  "foe_slots": [
+   {
+    "feet_y": 196,
+    "floor_left_x": 78,
+    "floor_right_x": 138,
+    "foe_centre_x": 88
+   },
+   {
+    "feet_y": 210,
+    "floor_left_x": 76,
+    "floor_right_x": 142,
+    "foe_centre_x": 109
+   },
+   {
+    "feet_y": 202,
+    "floor_left_x": 77,
+    "floor_right_x": 140,
+    "foe_centre_x": 130
+   }
+  ],
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+ },
+ "e_tower_25_arcade": {
+  "file": "art/handoff/fight-view-plates/high_floor/e_tower_25_arcade.png",
+  "source": "assets/visuals/tower_plates/plate_h1.png",
+  "floor_starts_y": 182,
+  "floor_starts_pct": 57,
+  "cropped_top_rows": 26,
+  "foe_slots": [
+   {
+    "feet_y": 196,
+    "floor_left_x": 70,
+    "floor_right_x": 124,
+    "foe_centre_x": 80
+   },
+   {
+    "feet_y": 210,
+    "floor_left_x": 62,
+    "floor_right_x": 132,
+    "foe_centre_x": 97
+   },
+   {
+    "feet_y": 202,
+    "floor_left_x": 66,
+    "floor_right_x": 128,
+    "foe_centre_x": 118
+   }
+  ],
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+ }
+}
