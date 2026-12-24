@@ -22,11 +22,9 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
-import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
-  pinTodaysFightPage();
   testWidgets('the giant\'s shown health never goes back up between rounds',
       (tester) async {
     rootBundle.clear();

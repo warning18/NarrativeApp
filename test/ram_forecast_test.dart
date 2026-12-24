@@ -1,7 +1,6 @@
 // The armour forecast with Bastion's Ram paid (UX-3's floor-20 stills):
 // Ram halves the meter at the strike, before the foes' blow, so the
 // forecast under the health bar starts from the halved meter. Display only.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -11,11 +10,10 @@ import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
 
 import 'carver_harness.dart';
-import 'support/todays_fight_page.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
+import 'support/fight_bars.dart';
 
 void main() {
-  pinTodaysFightPage();
   testWidgets('Ram paid: the forecast is what the blow really takes',
       (tester) async {
     carverCoreOverride = true;
@@ -44,19 +42,10 @@ void main() {
           {'faceName': 'Guard', 'type': 'Defend', 'value': 6},
         ]);
     final api = carverFuryApi!;
-    // The hero's health line: "400 / 400", or "400 → 392 / 400" with the
-    // read blow's forecast.
+    // The hero's health on the page, and what the read blow would leave.
     (int, int) health() {
-      final line = find
-          .textContaining(RegExp(r'\d+ ?/ ?400'), findRichText: true)
-          .evaluate()
-          .map((e) => e.widget is RichText
-              ? (e.widget as RichText).text.toPlainText()
-              : (e.widget as Text).data ?? '')
-          .first;
-      final n = RegExp(r'\d+').allMatches(line).map((m) => int.parse(m[0]!));
-      final now = n.first;
-      return (now, line.contains('→') ? n.elementAt(1) : now);
+      final bar = fightBars(tester).firstWhere((b) => b.max == 400);
+      return (bar.current, bar.current - bar.pending);
     }
 
     var checked = false;
