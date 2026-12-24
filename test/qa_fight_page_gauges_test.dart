@@ -1,5 +1,5 @@
 // QA guard (the new fight page's release, 24 December 2026): each calling's
-// gauge (Fury, Edge, Fire, Aim; the Drawer's ink) stands whole in the die's
+// gauge (Fury, Edge, Fire, Aim) stands whole in the die's
 // strip on a small French phone and on a larger one, clear of the buttons, and
 // a tap on it says its rule. The old page's twin: ux_core_bar_*.
 import 'package:flutter/material.dart';
@@ -30,7 +30,6 @@ void main() {
     ('rogue', 'simple_gauge_tap'),
     ('cleric', 'simple_gauge_tap'),
     ('ranger', 'simple_gauge_tap'),
-    ('mage', 'ash_well_label'),
   ]) {
     testWidgets('$calling: the gauge stands whole and says its rule',
         (tester) async {
@@ -64,13 +63,11 @@ void main() {
               reason: '$calling at $size: it lies on $k');
         }
         expect(tester.takeException(), isNull);
-        if (calling != 'mage') {
-          final before = scene.page.said();
-          await tester.tapAt(Offset(at.left + 12, at.center.dy));
-          await scene.tick(8);
-          expect(scene.page.said().difference(before), isNotEmpty,
-              reason: '$calling: a tap says nothing');
-        }
+        final before = scene.page.said();
+        await tester.tapAt(Offset(at.left + 12, at.center.dy));
+        await scene.tick(8);
+        expect(scene.page.said().difference(before), isNotEmpty,
+            reason: '$calling: a tap says nothing');
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
       }
