@@ -403,6 +403,9 @@ class SwipeFightPage extends FightPageDriver {
   Future<bool> confirm() async {
     final zone = keyed((k) => k == 'colossus_dice_zone');
     if (!canConfirm) return false;
+    // The giants' page, version B (24 Dec 2026): the tick throws at once.
+    final tick = _live('colossus_keep');
+    if (tick != null) return press(tick);
     // Beside the die: one begun on the die itself is taken by its drag (told
     // to UX-2 on 24 December 2026; the check has a case for it).
     final at = tester.getRect(zone);
