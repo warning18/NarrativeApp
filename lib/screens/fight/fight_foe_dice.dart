@@ -317,10 +317,17 @@ extension _FightFoeDice on _FightScreenState {
   }
 
   /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
-  /// face says (enemyDieFacesOf); null without one, and in the story.
+  /// face says (enemyDieFacesOf); null without one, and in the story. Only
+  /// once the foe's die is fully read, or its big hit is announced on the
+  /// board ([_foeWindingUp]).
   int? _bigHitOf(_EnemyMember enemy) {
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
     if (!widget.modifiers.tower || skills == null) return null;
+    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+            TelegraphTier.full &&
+        !_foeWindingUp(enemy)) {
+      return null;
+    }
     final faces = enemyDieFacesOf(
         {...enemy.data, 'damage': enemy.damage}, skills,
         healthPercent: enemy.maxHealth <= 0

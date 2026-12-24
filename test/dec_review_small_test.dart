@@ -100,15 +100,19 @@ void main() {
 
   testWidgets('the foe\'s sheet says its big hit, as its die does',
       (tester) async {
-    Future<List<String>> sheetOf(List<Map<String, dynamic>> moves) async {
+    Future<List<String>> sheetOf(List<Map<String, dynamic>> moves,
+        {int read = 0}) async {
       final fight = await enterDecFight(tester,
           professionId: 'warrior',
           faces: [guardFace],
           foes: [
             sturdyFoe({'damage': 4, 'skillMoves': moves})
           ],
-          modifiers: const EncounterModifiers(
-              tower: true, calmOpening: true, towerFloor: 1));
+          modifiers: EncounterModifiers(
+              tower: true,
+              calmOpening: true,
+              towerFloor: 1,
+              foeDiceRead: read));
       tester
           .widgetList<GestureDetector>(find.byType(GestureDetector))
           .singleWhere((w) => '${w.key}'.contains('enemy_slot_'))
@@ -128,9 +132,18 @@ void main() {
     }
 
     // A plain blow of 5 (the 4 scaled); the big hit lands (5 + 1) x 2.
-    expect(await sheetOf([always('heavy_windup')]),
-        contains('Big hit: 12, unless you break it'));
-    expect(await sheetOf([always('brace')]),
+    const line = 'Big hit: 12, unless you break it';
+    // It winds up now: the board says so, read or not.
+    expect(await sheetOf([always('heavy_windup')]), contains(line));
+    // A big hit on its die it does not make now: only when the die is read.
+    final held = [
+      {...always('heavy_windup'), 'chance': 0.0001},
+      always('brace'),
+    ];
+    expect(await sheetOf(held, read: 100), contains(line));
+    expect(await sheetOf(held), isNot(contains(line)));
+    // No big hit on its die.
+    expect(await sheetOf([always('brace')], read: 100),
         isNot(contains(startsWith('Big hit'))));
   });
 
