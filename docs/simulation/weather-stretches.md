@@ -1,7 +1,7 @@
-# The Tower's weather in five-floor stretches (rules 28)
+# The Tower's weather in five-floor stretches (rules 29)
 
 Status: the pairs were approved on 24 December 2026. Built and switched off
-(`towerRulesLive` is under 28) until the fight page, the simulator's conditions
+(`towerRulesLive` is under 29) until the fight page, the simulator's conditions
 and the dice are merged and the weather is measured once more on top of them.
 The one table to change is `towerSkyPairs` in `lib/data/weather_effects.dart`.
 
@@ -25,7 +25,7 @@ The one table to change is `towerSkyPairs` in `lib/data/weather_effects.dart`.
 
 "Strikes" are the Attack and Skill faces, never the spells.
 
-## Win rate, today → rules 28 (%)
+## Win rate, today → rules 29 (%)
 
 4,000 seeds a calling; the bot places its skills on the face the player is
 offered, and plays the battlefield conditions; without the giants or the dice.

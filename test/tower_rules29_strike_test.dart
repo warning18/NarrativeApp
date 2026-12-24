@@ -1,4 +1,4 @@
-// Rules 28's dust (strikes +10%): the number under the die and the foe's bar
+// Rules 29's dust (strikes +10%): the number under the die and the foe's bar
 // say what Confirm deals. One fight per file (the fight screen leaves state
 // behind).
 import 'package:flutter/material.dart';

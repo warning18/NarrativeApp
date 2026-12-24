@@ -7,7 +7,7 @@
 //
 // The steps, in order:
 // 1. the Anvil-Deaf's wall takes no Heal faces ([noHealFaces], a face only);
-// 2. the Tower's sky (rules 28, [sky]), then a shrine heals more
+// 2. the Tower's sky (rules 29, [sky]), then a shrine heals more
 //    ([shrineHealMultiplier]);
 // 3. the fight's length rule (the ground: desert heat, rising water, the
 //    sanctified ground: context_rules.dart), [roundRule];

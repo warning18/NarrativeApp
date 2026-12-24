@@ -19,7 +19,7 @@ class WeatherEffects {
     this.pair,
   });
 
-  /// The Tower's sky from rules 28 (towerStretchWeatherRules): one good and
+  /// The Tower's sky from rules 29 (towerStretchWeatherRules): one good and
   /// one bad thing ([towerSkyPairs]) in place of the element factors, and
   /// nothing else: a storm adds no rule of its own there but its anomaly.
   /// A sky with no pair does nothing.
@@ -35,7 +35,7 @@ class WeatherEffects {
     );
   }
 
-  /// The Tower's pair in play (rules 28); null, the element factors alone.
+  /// The Tower's pair in play (rules 29); null, the element factors alone.
   final TowerSkyPair? pair;
 
   /// What the hero's healing is worth, in a fight (heal_rules.dart).
@@ -182,7 +182,7 @@ class WeatherEffects {
       ];
 }
 
-/// What one of the Tower's skies gives and takes (rules 28): factors on the
+/// What one of the Tower's skies gives and takes (rules 29): factors on the
 /// hero's healing, its strikes, the foes' blows, and Fire (Burn included);
 /// [hides], the foes' intents can't be read.
 class TowerSkyPair {
@@ -225,7 +225,7 @@ class TowerSkyPair {
 /// What a sky's good or bad thing touches.
 enum TowerSkyLever { healing, strikes, foes, fire, hidden }
 
-/// The Tower's pairs (rules 28), the ONE table to change: measured in
+/// The Tower's pairs (rules 29), the ONE table to change: measured in
 /// docs/simulation/weather-stretches.md, approved in December 2026.
 const Map<WeatherKind, TowerSkyPair> towerSkyPairs = {
   WeatherKind.rain: TowerSkyPair(heal: 1.15, fire: 0.7),
@@ -235,5 +235,5 @@ const Map<WeatherKind, TowerSkyPair> towerSkyPairs = {
   WeatherKind.snow: TowerSkyPair(foes: 0.95, strikes: 0.9),
 };
 
-/// What the fog takes off the hero's Perception (rules 28), as before.
+/// What the fog takes off the hero's Perception (rules 29), as before.
 const int towerPairHides = 5;

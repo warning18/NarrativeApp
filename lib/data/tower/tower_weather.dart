@@ -75,7 +75,7 @@ const int towerWeatherSpellRules = 18;
 /// conditions are told before the fight (tower_condition.dart). Not live:
 /// towerRulesLive is under it until the user's word. The Descent, capped at
 /// its own rules (towerDescentRules), keeps its sky.
-const int towerStretchWeatherRules = 28;
+const int towerStretchWeatherRules = 29;
 
 /// The sky of floor [floor] of the run with [seed] (TowerRun.seed) on
 /// [rules] (TowerRun.rules): in stretches from [towerStretchWeatherRules],
@@ -87,7 +87,7 @@ TowerSky towerSkyFor(int seed, int floor, {int rules = towerRulesLive}) =>
             ? towerSpellSkyFor(seed, floor)
             : towerFloorSkyFor(seed, floor);
 
-/// How many floors one sky holds on rules 28: a guardian closes each.
+/// How many floors one sky holds on rules 29: a guardian closes each.
 const int towerSkyStretch = 5;
 
 /// The chance a stretch is clear.
@@ -353,7 +353,7 @@ class TowerFightWeather {
 
   final TowerSky sky;
 
-  /// The sky gives and takes by the Tower's pairs (rules 28).
+  /// The sky gives and takes by the Tower's pairs (rules 29).
   final bool pairs;
 
   /// A snow storm (the Crown's wardens, floors 25 and 30, under snow): an Ice

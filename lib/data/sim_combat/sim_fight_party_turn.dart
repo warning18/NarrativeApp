@@ -869,7 +869,7 @@ extension _SimFightPartyTurn on _SimFight {
     final pain = face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0;
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
-    // The Tower's sky (rules 28), an Attack or Skill face's.
+    // The Tower's sky (rules 29), an Attack or Skill face's.
     if (weather != null && (attack || face.type == 'Skill')) {
       dealt = weather!.strike(dealt);
     }

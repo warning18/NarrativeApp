@@ -281,7 +281,7 @@ class TowerFloor {
   /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
   /// [weather]: rules 13's (towerFightWeatherOf), the floor's sky and its
   /// anomaly; null, no sky (the fight as before rules 13). [condition]:
-  /// rules 28's, told before the fight (towerConditionOf) when
+  /// rules 29's, told before the fight (towerConditionOf) when
   /// [conditionTold].
   EncounterModifiers modifiersFor(String professionId,
           {String raceId = '',

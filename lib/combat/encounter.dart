@@ -293,11 +293,11 @@ class EncounterModifiers {
   /// out each round (status_effect.dart's stormDouse).
   final bool skyStorm;
 
-  /// The [sky] gives and takes by the Tower's pairs (rules 28,
+  /// The [sky] gives and takes by the Tower's pairs (rules 29,
   /// weather_effects.dart's towerSkyPairs), not by its elements.
   final bool towerSkyPairs;
 
-  /// The battlefield condition was told before the fight (rules 28,
+  /// The battlefield condition was told before the fight (rules 29,
   /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
   /// other.
   final bool conditionTold;

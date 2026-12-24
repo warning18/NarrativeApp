@@ -3,7 +3,7 @@ part of '../fight_screen.dart';
 /// Rolling and confirming the party's dice and the party's round (the
 /// enemies' turn: fight_enemy_turn.dart; the signs: fight_sign_rounds.dart).
 extension _FightRounds on _FightScreenState {
-  /// What the Tower's sky (rules 28) makes of a strike or a heal, after the
+  /// What the Tower's sky (rules 29) makes of a strike or a heal, after the
   /// log's own words for the face: ' (Dusty air: 66)'; '' when it changes
   /// nothing.
   String _skyNote(PlayerActionResult result, AppLanguage lang) {
