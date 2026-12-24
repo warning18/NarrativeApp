@@ -130,3 +130,14 @@ the plates are flat where the real ones have ink texture.
 
 The French walk at 360x640 shows the same families and no new one. This
 audit did not look for cut or overflowing text: that is the other half.
+
+## Decided, 24 December
+
+The user approved the rules and the mock-ups: slanted = move on, flat = take
+or confirm, and the other rules of the list. They are built after the new
+fight page ships, in small steps; UX-3 takes the four screens of
+`mockup-rules.png`, Maps the Green Descent's way down.
+
+`mockup-descent-go-down.png`: "Go down" as the slanted plate, slate grey
+until a way is chosen (rule 12), red once one is. A picture over a still; no
+code until the manager calls for it.
