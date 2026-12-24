@@ -1,0 +1,561 @@
+// The parts of the Tower's and the Descent's fight page that come from the
+// framed version (B) of the user's choice of 24 December 2026, "a mix of B and
+// C": the thin slanted cut, the foes' and the hero's plates, the written
+// buttons round the die, the corner marks. Plain widgets: they take numbers,
+// words and callbacks, and know nothing of the fight; the page (UX-2's
+// fight_simple.dart) feeds them. Looks only.
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import '../tower/ink/ink_palette.dart';
+
+/// A foe's next blow on its plate: what its die shows (an icon and its
+/// number), orange on a wind-up.
+typedef FightNextBlow = ({IconData icon, String? text, bool windUp});
+
+/// A status on a plate: its icon, how many (stacks or turns), its colour, what
+/// a long press says.
+class FightPlateStatus {
+  const FightPlateStatus(
+      {required this.icon,
+      required this.count,
+      required this.color,
+      required this.tip});
+
+  final IconData icon;
+  final int count;
+  final Color color;
+  final String tip;
+}
+
+// --- The look ---------------------------------------------------------------
+
+/// The plates' backing: solid enough to read on a pale sky.
+const Color fightPlateBacking = Color(0x99101014);
+const Color _blood = Color(0xFF461014);
+const Color _red = Color(0xFFCD2828);
+const Color _redPale = Color(0xFFE79090);
+const Color _outline = Color(0xFF08080C);
+const Color _windUp = Color(0xFFFFB36B);
+const Color _heal = Color(0xFFD9457A);
+
+/// The plates' words: never under 11 dp, an outline so they read anywhere.
+TextStyle fightPlateText(double size,
+        {Color color = inkPaper, FontWeight weight = FontWeight.w600}) =>
+    TextStyle(
+        fontFamily: 'PixelifySans',
+        fontSize: math.max(11, size),
+        height: 1.1,
+        color: color,
+        fontWeight: weight,
+        shadows: const [
+          Shadow(color: _outline, offset: Offset(1, 0)),
+          Shadow(color: _outline, offset: Offset(-1, 0)),
+          Shadow(color: _outline, offset: Offset(0, 1)),
+          Shadow(color: _outline, offset: Offset(0, -1)),
+        ]);
+
+// --- The cut ----------------------------------------------------------------
+
+/// The manga cut, kept quiet: one pale line (1.25 dp at 60%) across the whole
+/// width, rising to the right by [slantDeg], its middle at [midY] (just under
+/// the foes' feet). A full-size overlay that never takes a touch.
+class FightSlantCut extends StatelessWidget {
+  const FightSlantCut({super.key, required this.midY, this.slantDeg = 6});
+
+  final double midY;
+  final double slantDeg;
+
+  /// The cut's height at the left and right edges of a [width] wide page.
+  static (double, double) edgesOf(double midY, double width,
+      {double slantDeg = 6}) {
+    final d = width / 2 * math.tan(slantDeg * math.pi / 180);
+    return (midY + d, midY - d);
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: CustomPaint(
+            key: const Key('fight_cut'),
+            size: Size.infinite,
+            painter: _CutPainter(midY, slantDeg)),
+      );
+}
+
+class _CutPainter extends CustomPainter {
+  const _CutPainter(this.midY, this.slant);
+  final double midY, slant;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (l, r) = FightSlantCut.edgesOf(midY, size.width, slantDeg: slant);
+    canvas.drawLine(
+        Offset(0, l),
+        Offset(size.width, r),
+        Paint()
+          ..color = inkPaper.withValues(alpha: 0.6)
+          ..strokeWidth = 1.25);
+  }
+
+  @override
+  bool shouldRepaint(_CutPainter old) => old.midY != midY || old.slant != slant;
+}
+
+// --- The plates -------------------------------------------------------------
+
+/// The thin health bar: red on dark blood, the blow on its way pale.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.hp, required this.maxHp, this.preview = 0});
+  final int hp, maxHp, preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);
+    final after = maxHp <= 0 ? 0.0 : ((hp - preview) / maxHp).clamp(0.0, 1.0);
+    return SizedBox(
+      height: 6,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+            color: _blood, border: Border.all(color: _outline, width: 1)),
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(children: [
+            Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: box.maxWidth * frac,
+                child: const ColoredBox(color: _red)),
+            if (preview > 0 && frac > after)
+              Positioned(
+                  key: const Key('fight_plate_preview'),
+                  left: box.maxWidth * after,
+                  width: box.maxWidth * (frac - after),
+                  top: 0,
+                  bottom: 0,
+                  child: const ColoredBox(color: _redPale)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The exact number: the health after the blow on its way, when one is.
+class _HpNumber extends StatelessWidget {
+  const _HpNumber({required this.hp, required this.maxHp, this.preview = 0});
+  final int hp, maxHp, preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final after = math.max(0, hp - preview);
+    return Text(preview > 0 ? '$after/$maxHp' : '$hp/$maxHp',
+        key: const Key('fight_plate_hp'),
+        maxLines: 1,
+        softWrap: false,
+        style: fightPlateText(11,
+            weight: preview > 0 ? FontWeight.w800 : FontWeight.w700));
+  }
+}
+
+/// A status: its icon and its count, a long press says what it is.
+class _Status extends StatelessWidget {
+  const _Status(this.s);
+  final FightPlateStatus s;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: s.tip,
+        triggerMode: TooltipTriggerMode.longPress,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(s.icon, size: 14, color: s.color),
+            if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
+          ]),
+        ),
+      );
+}
+
+/// The next blow's tile: the die's mark and its number, orange on a wind-up.
+class _NextBlow extends StatelessWidget {
+  const _NextBlow(this.next);
+  final FightNextBlow next;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = next.windUp ? _windUp : inkPaper;
+    return Container(
+      key: const Key('fight_plate_next'),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+          color: next.windUp
+              ? _windUp.withValues(alpha: 0.18)
+              : inkBlack.withValues(alpha: 0.5),
+          border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
+          borderRadius: BorderRadius.circular(3)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(next.icon, size: 14, color: c),
+        if (next.text != null) ...[
+          const SizedBox(width: 2),
+          Text(next.text!, style: fightPlateText(12, color: c)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The backing every plate stands on, a rim when a die is aimed at it.
+Widget _plate({required Widget child, Color? rim, double? width}) => Container(
+      width: width,
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
+      decoration: BoxDecoration(
+          color: fightPlateBacking,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: rim ?? Colors.transparent, width: 1.5)),
+      child: child,
+    );
+
+/// A foe's plate: its name (it gives way to an ellipsis, never the number),
+/// its exact health, a thin bar with the aimed blow pale on it, its next blow,
+/// its statuses and its guard; a gold rim when a die is aimed at it, faint
+/// once it has fallen. [narrow]: the form three plates take side by side.
+class FightFoePlate extends StatelessWidget {
+  const FightFoePlate({
+    super.key,
+    required this.name,
+    required this.hp,
+    required this.maxHp,
+    this.preview = 0,
+    this.next,
+    this.statuses = const [],
+    this.guard = 0,
+    this.guardTip = '',
+    this.aimed = false,
+    this.dead = false,
+    this.narrow = false,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final String name;
+  final int hp, maxHp;
+
+  /// The blow the aimed die will land (drawn pale, the number shows after).
+  final int preview;
+  final FightNextBlow? next;
+  final List<FightPlateStatus> statuses;
+  final int guard;
+  final String guardTip;
+  final bool aimed, dead, narrow;
+  final VoidCallback? onTap, onLongPress;
+
+  /// A normal plate's width, and a narrow one's.
+  static const double normalWidth = 150, narrowWidth = 104;
+
+  /// Whether [foes] plates must be narrow on a page [width] wide: they never
+  /// touch (4 dp between them, 6 at the edges).
+  static bool narrowFor(int foes, double width) =>
+      foes * normalWidth + (foes - 1) * 4 + 12 > width;
+
+  /// The width of each of [foes] plates on a page [width] wide.
+  static double widthFor(int foes, double width) {
+    if (!narrowFor(foes, width)) return normalWidth;
+    return math.min(narrowWidth + 20, (width - 12 - (foes - 1) * 4) / foes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final marks = [
+      if (guard > 0)
+        _Status(FightPlateStatus(
+            icon: Icons.shield, count: guard, color: inkIce, tip: guardTip)),
+      for (final s in statuses) _Status(s),
+    ];
+    // The name on its own line, two at most: it is read, not guessed
+    // ("Gardien de l'Inquisition" at 320 dp, French, 1.3x).
+    final nameText = Text(name,
+        key: const Key('fight_plate_name'),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: fightPlateText(12));
+    final hpText = _HpNumber(hp: hp, maxHp: maxHp, preview: preview);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: dead ? null : onTap,
+      onLongPress: onLongPress,
+      child: Opacity(
+        opacity: dead ? 0.4 : 1,
+        child: _plate(
+          rim: aimed ? inkGold : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              nameText,
+              const SizedBox(height: 3),
+              _Bar(hp: hp, maxHp: maxHp, preview: preview),
+              const SizedBox(height: 3),
+              // The number and the next blow: side by side when
+              // they fit, else one under the other, never cut.
+              Wrap(
+                  spacing: 4,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    hpText,
+                    if (next != null) _NextBlow(next!),
+                  ]),
+              if (marks.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Wrap(runSpacing: 2, children: marks),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hero's plate, a foe's width: no name (he is the one seen from behind),
+/// the exact health with the blow on its way pale, armour, statuses, and the
+/// Parry chip when there is one; a gold rim when his die is picked, pink when
+/// a heal is aimed at him.
+class FightHeroPlate extends StatelessWidget {
+  const FightHeroPlate({
+    super.key,
+    required this.hp,
+    required this.maxHp,
+    this.incoming = 0,
+    this.armour = 0,
+    this.armourTip = '',
+    this.statuses = const [],
+    this.parry,
+    this.picked = false,
+    this.healed = false,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final int hp, maxHp, incoming, armour;
+  final String armourTip;
+  final List<FightPlateStatus> statuses;
+  final Widget? parry;
+  final bool picked, healed;
+  final VoidCallback? onTap, onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final marks = [
+      if (armour > 0)
+        _Status(FightPlateStatus(
+            icon: Icons.shield_outlined,
+            count: armour,
+            color: inkPaper,
+            tip: armourTip)),
+      for (final s in statuses) _Status(s),
+    ];
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: _plate(
+        width: FightFoePlate.normalWidth,
+        rim: picked
+            ? inkGold
+            : healed
+                ? _heal
+                : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+                alignment: Alignment.centerRight,
+                child: _HpNumber(hp: hp, maxHp: maxHp, preview: incoming)),
+            const SizedBox(height: 3),
+            _Bar(hp: hp, maxHp: maxHp, preview: incoming),
+            if (marks.isNotEmpty || parry != null) ...[
+              const SizedBox(height: 3),
+              Row(children: [
+                Flexible(child: Wrap(runSpacing: 2, children: marks)),
+                if (parry != null) parry!,
+              ]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --- The die's row ----------------------------------------------------------
+
+/// The written buttons round the die: Reroll (n) on its left and Confirm on
+/// its right while a roll waits for a decision, else Roll on its right. Each
+/// button 44 dp tall at least, 12 dp from the screen's edges; the die keeps
+/// [dieSize] in the middle. [onGreyTap]: a tap on a greyed button (the
+/// Tower's hurry), the page's own rule.
+class FightDieRow extends StatelessWidget {
+  const FightDieRow({
+    super.key,
+    required this.die,
+    required this.dieSize,
+    required this.deciding,
+    required this.rerollLabel,
+    required this.confirmLabel,
+    required this.rollLabel,
+    this.onReroll,
+    this.onConfirm,
+    this.onRoll,
+    this.onGreyTap,
+  });
+
+  final Widget die;
+  final double dieSize;
+  final bool deciding;
+
+  /// "Reroll (2)", "Confirm", "Roll": the page's words.
+  final String rerollLabel, confirmLabel, rollLabel;
+  final VoidCallback? onReroll, onConfirm, onRoll, onGreyTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget written(Widget button) => GestureDetector(
+          key: const Key('fight_grey_row'),
+          behavior: HitTestBehavior.translucent,
+          onTap: onGreyTap,
+          child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(child: button)),
+        );
+    const style = ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)));
+    Widget label(String s) => FittedBox(
+        fit: BoxFit.scaleDown, child: Text(s, maxLines: 1, softWrap: false));
+    final left = deciding
+        ? written(OutlinedButton.icon(
+            key: const Key('fight_reroll'),
+            style: style,
+            onPressed: onReroll,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: label(rerollLabel)))
+        : const SizedBox.shrink();
+    final right = written(deciding
+        ? ElevatedButton.icon(
+            key: const Key('fight_confirm'),
+            style: style,
+            onPressed: onConfirm,
+            icon: const Icon(Icons.check, size: 16),
+            label: label(confirmLabel))
+        : ElevatedButton.icon(
+            key: const Key('fight_roll'),
+            style: style,
+            onPressed: onRoll,
+            icon: const Icon(Icons.casino, size: 16),
+            label: label(rollLabel)));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(children: [
+        Expanded(child: Align(alignment: Alignment.centerLeft, child: left)),
+        SizedBox(width: dieSize + 16, height: dieSize + 16, child: die),
+        Expanded(child: Align(alignment: Alignment.centerRight, child: right)),
+      ]),
+    );
+  }
+}
+
+// --- The corner marks -------------------------------------------------------
+
+/// The fight-wide marks (the place, the weather, the tide, the round, the
+/// log) in the corner, each on its own small dark chip: no band across the
+/// page. The marks are the page's own tiles, drawn at [scale] with their
+/// words scaled back up so a badge reads at 11 dp or more.
+class FightCornerMarks extends StatelessWidget {
+  const FightCornerMarks({super.key, required this.marks, this.scale = 0.75});
+
+  final List<Widget> marks;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = MediaQuery.textScalerOf(context);
+    return Wrap(spacing: 4, runSpacing: 4, children: [
+      for (final m in marks)
+        DecoratedBox(
+          decoration: BoxDecoration(
+              color: fightPlateBacking, borderRadius: BorderRadius.circular(4)),
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                  textScaler:
+                      TextScaler.linear(text.scale(1) * 11 / (9 * scale))),
+              child: _Scaled(scale: scale, child: m),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// [child] laid out at its own size and drawn at [scale], taking the scaled
+/// room (so the Wrap places it as it looks).
+class _Scaled extends SingleChildRenderObjectWidget {
+  const _Scaled({required this.scale, required Widget super.child});
+  final double scale;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderScaled(scale);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderScaled r) =>
+      r.scale = scale;
+}
+
+class _RenderScaled extends RenderProxyBox {
+  _RenderScaled(this._scale);
+  double _scale;
+  set scale(double v) {
+    if (v == _scale) return;
+    _scale = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final c = child;
+    if (c == null) {
+      size = constraints.smallest;
+      return;
+    }
+    c.layout(constraints.loosen() * (1 / _scale), parentUsesSize: true);
+    size = constraints.constrain(c.size * _scale);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final c = child;
+    if (c == null) return;
+    context.pushTransform(
+        needsCompositing, offset, Matrix4.diagonal3Values(_scale, _scale, 1),
+        (context, o) {
+      context.paintChild(c, o);
+    });
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+          transform: Matrix4.diagonal3Values(_scale, _scale, 1),
+          position: position,
+          hitTest: (result, p) => child?.hitTest(result, position: p) ?? false);
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.multiply(Matrix4.diagonal3Values(_scale, _scale, 1));
+}

@@ -1,0 +1,211 @@
+// The fight page's parts from version B (fight_page_parts.dart): at 320 and
+// 360 dp wide, text at 1x and 1.3x, English and French names, three plates
+// never touch, no health number is cut, every button takes a 44 dp tap, the
+// hero's plate is a foe's width.
+// PICTURES (UX_SHOTS=<folder>): the plates, the die row and the marks.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
+
+import 'support/fonts.dart';
+import 'support/pump.dart';
+
+const _names = {
+  'en': ['Inquisition Warden', 'Slum Thug #1', 'Drowned Pilgrim'],
+  'fr': [
+    'Gardien de l’Inquisition',
+    'Voyou des bas-quartiers #1',
+    'Molosse du Néant'
+  ],
+};
+
+void main() {
+  setUpAll(loadAppFonts);
+  final shots = Platform.environment['UX_SHOTS'];
+
+  for (final lang in ['en', 'fr']) {
+    for (final width in [320.0, 360.0]) {
+      for (final scale in [1.0, 1.3]) {
+        testWidgets('$lang $width ${scale}x: plates apart, numbers whole',
+            (tester) async {
+          usePhone(tester, Size(width, 760));
+          final boundary = GlobalKey();
+          Widget row(int n) => Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < n; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    SizedBox(
+                      width: FightFoePlate.widthFor(n, width),
+                      child: FightFoePlate(
+                        key: Key('plate_${n}_$i'),
+                        name: _names[lang]![i],
+                        hp: 369,
+                        maxHp: 374,
+                        preview: i == 0 ? 12 : 0,
+                        aimed: i == 0,
+                        narrow: FightFoePlate.narrowFor(n, width),
+                        next: i == 1
+                            ? (
+                                icon: Icons.hourglass_top,
+                                text: '18',
+                                windUp: true
+                              )
+                            : (icon: Icons.flash_on, text: '7', windUp: false),
+                        guard: i == 2 ? 4 : 0,
+                        statuses: const [
+                          FightPlateStatus(
+                              icon: Icons.water_drop,
+                              count: 3,
+                              color: Color(0xFF75A743),
+                              tip: 'Poison 3'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              );
+          await tester.pumpWidget(MediaQuery(
+            data: MediaQueryData(
+                size: Size(width, 760), textScaler: TextScaler.linear(scale)),
+            child: MaterialApp(
+              home: Scaffold(
+                backgroundColor: const Color(0xFFB8C4C8),
+                body: RepaintBoundary(
+                  key: boundary,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(children: [
+                      const SizedBox(height: 8),
+                      row(1),
+                      const SizedBox(height: 8),
+                      row(2),
+                      const SizedBox(height: 8),
+                      row(3),
+                      const SizedBox(height: 8),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: FightHeroPlate(
+                            key: Key('hero_plate'),
+                            hp: 29,
+                            maxHp: 29,
+                            incoming: 6,
+                            armour: 2),
+                      ),
+                      const SizedBox(height: 8),
+                      FightDieRow(
+                        die: const ColoredBox(color: Color(0xFF203040)),
+                        dieSize: 96,
+                        deciding: true,
+                        rerollLabel:
+                            lang == 'fr' ? 'Relancer (2)' : 'Reroll (2)',
+                        confirmLabel: lang == 'fr' ? 'Confirmer' : 'Confirm',
+                        rollLabel: lang == 'fr' ? 'Lancer' : 'Roll Dice',
+                        onReroll: () {},
+                        onConfirm: () {},
+                      ),
+                      FightDieRow(
+                        die: const ColoredBox(color: Color(0xFF203040)),
+                        dieSize: 96,
+                        deciding: false,
+                        rerollLabel: '',
+                        confirmLabel: '',
+                        rollLabel: lang == 'fr' ? 'Lancer' : 'Roll Dice',
+                        onRoll: () {},
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+
+          // Three plates never touch, and stay on the page.
+          for (final n in [2, 3]) {
+            final rects = [
+              for (var i = 0; i < n; i++)
+                tester.getRect(find.byKey(Key('plate_${n}_$i'))),
+            ];
+            for (var i = 1; i < n; i++) {
+              expect(
+                  rects[i].left - rects[i - 1].right, greaterThanOrEqualTo(3.9),
+                  reason: '$n plates: $i touches ${i - 1}');
+            }
+            expect(rects.first.left, greaterThanOrEqualTo(0));
+            expect(rects.last.right, lessThanOrEqualTo(width));
+          }
+          // No health number is cut or ellipsised.
+          for (final e in find.byKey(const Key('fight_plate_hp')).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            expect(p.didExceedMaxLines, isFalse);
+            final painter = TextPainter(
+                text: p.text,
+                textDirection: TextDirection.ltr,
+                textScaler: p.textScaler,
+                maxLines: 1)
+              ..layout();
+            expect(painter.width, lessThanOrEqualTo(p.size.width + 0.5),
+                reason: 'a health number is cut');
+            painter.dispose();
+          }
+          // The hero's plate is a foe's width.
+          expect(tester.getSize(find.byKey(const Key('hero_plate'))).width,
+              FightFoePlate.normalWidth);
+          // Every button takes a 44 dp tap.
+          for (final k in ['fight_reroll', 'fight_confirm', 'fight_roll']) {
+            expect(tester.getSize(find.byKey(Key(k))).height,
+                greaterThanOrEqualTo(44),
+                reason: k);
+          }
+          if (shots != null) {
+            await tester.runAsync(() async {
+              final b = boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+              final im = await b.toImage(pixelRatio: 2);
+              final bytes = await im.toByteData(format: ui.ImageByteFormat.png);
+              Directory(shots).createSync(recursive: true);
+              File('$shots/parts-$lang-${width.round()}-${scale}x.png')
+                  .writeAsBytesSync(bytes!.buffer.asUint8List());
+            });
+          }
+        });
+      }
+    }
+  }
+
+  testWidgets('the cut rises to the right through its middle', (tester) async {
+    final (l, r) = FightSlantCut.edgesOf(400, 360);
+    expect(l, greaterThan(400));
+    expect(r, lessThan(400));
+    expect((l + r) / 2, closeTo(400, 0.001));
+    await tester.pumpWidget(const Directionality(
+        textDirection: TextDirection.ltr, child: FightSlantCut(midY: 300)));
+    expect(find.byKey(const Key('fight_cut')), findsOneWidget);
+  });
+
+  testWidgets('the corner marks: each on its own chip, a tap goes through',
+      (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: FightCornerMarks(marks: [
+      GestureDetector(
+          key: const Key('mark_a'),
+          onTap: () => taps++,
+          child: const SizedBox(
+              width: 40, height: 40, child: Center(child: Text('3')))),
+      const SizedBox(width: 40, height: 40),
+    ]))));
+    expect(tester.getSize(find.byKey(const Key('mark_a'))).width, 40);
+    await tester.tap(find.byKey(const Key('mark_a')));
+    expect(taps, 1);
+  });
+}
