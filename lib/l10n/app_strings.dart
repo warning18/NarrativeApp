@@ -5911,8 +5911,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Votre sac est plein\u00a0: plus de place.',
   },
   'tower_merchant_no_use_fuse': {
-    AppLanguage.en: 'You hold no two skills that can be fused.',
-    AppLanguage.fr: 'Vous n’avez pas deux compétences à fusionner.',
+    AppLanguage.en: 'No two of your skills can be fused.',
+    AppLanguage.fr: 'Aucune paire de vos compétences ne peut être fusionnée.',
   },
   'tower_merchant_no_use_rank': {
     AppLanguage.en: 'You hold no skill that can rise a rank.',
@@ -14597,7 +14597,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'panique et fuit le combat\u00a0!',
   },
   // A foe that flees says so on the board (foe_flight.dart).
-  'foe_flees_word': {AppLanguage.en: 'Flees!', AppLanguage.fr: 'Fuit\u202F!'},
+  'foe_flees_word': {AppLanguage.en: 'Flees!', AppLanguage.fr: 'Fuit\u00a0!'},
   'foe_fled_tag': {AppLanguage.en: 'Fled', AppLanguage.fr: 'En fuite'},
   // The fight-length rules (fight_length.dart).
   'execute_log': {
@@ -16114,8 +16114,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'word_chain': {AppLanguage.en: 'Chain!', AppLanguage.fr: 'Chaîne\u00a0!'},
   'word_putout': {AppLanguage.en: 'Put out!', AppLanguage.fr: 'Éteint\u00a0!'},
   'word_resists': {
-    AppLanguage.en: 'Resists!',
-    AppLanguage.fr: 'Résiste\u00a0!',
+    AppLanguage.en: 'Resists',
+    AppLanguage.fr: 'Résiste',
   },
   'impact_chill': {
     AppLanguage.en:
