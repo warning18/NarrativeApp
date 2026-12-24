@@ -269,9 +269,12 @@ extension _FightEnemyTurn on _FightScreenState {
   /// check (see [bossPhaseIndexFor]): the transition's heal, cleanse and
   /// enrage apply at once, its new moves join the enemy's list, and the
   /// enemy's telegraphed move is re-rolled so the new stance shows on its
-  /// very next turn. Appends each announcement to [entries].
+  /// very next turn. Appends each announcement to [entries]. [afterMs]: when
+  /// the blow that crossed the phase lands on screen, so the giants' page
+  /// says the phase after it, not before.
   void _advanceBossPhases(
-      List<_LogEntry> entries, AppLanguage lang, Map<String, dynamic> skills) {
+      List<_LogEntry> entries, AppLanguage lang, Map<String, dynamic> skills,
+      {int afterMs = 0}) {
     for (final enemy in _enemies) {
       if (!enemy.isAlive || enemy.phases.isEmpty) continue;
       final target =
@@ -305,14 +308,25 @@ extension _FightEnemyTurn on _FightScreenState {
             round: _roundsStarted + 1
           ));
         }
-        // The giants' page says the phase across the scene for a moment.
+        // The giants' page says the phase across the scene for a moment,
+        // once the blow that crossed it has landed.
         final seq = ++_phaseBannerSeq;
-        _phaseBanner = (name: phase.nameFor(lang), healed: healed, seq: seq);
-        Timer(const Duration(milliseconds: 2800), () {
-          if (mounted && _phaseBanner?.seq == seq) {
-            _update(() => _phaseBanner = null);
-          }
-        });
+        final banner = (name: phase.nameFor(lang), healed: healed, seq: seq);
+        void clearLater() => Timer(const Duration(milliseconds: 2800), () {
+              if (mounted && _phaseBanner?.seq == seq) {
+                _update(() => _phaseBanner = null);
+              }
+            });
+        if (afterMs > 0) {
+          Timer(Duration(milliseconds: afterMs), () {
+            if (!mounted || _phaseBannerSeq != seq) return;
+            _update(() => _phaseBanner = banner);
+            clearLater();
+          });
+        } else {
+          _phaseBanner = banner;
+          clearLater();
+        }
         final details = <String>[
           if (healed > 0)
             '${trFor(lang, 'phase_heals_prefix')} $healed ${trFor(lang, 'hp_label')}',
@@ -333,7 +347,12 @@ extension _FightEnemyTurn on _FightScreenState {
         // Its die turns to the new move (#1825); one that has acted keeps
         // the face it played, its next move rolled as the round closes.
         if (!acted) _turnFoeDie(enemy, skills);
-        _fx(VfxStyle.phase, _enemyAimKey(enemy.key), delayMs: 300, big: true);
+        // The giants' page says the phase in words across the scene; its
+        // burst (a flat glow at the giant's middle) would sit on them.
+        if (_colossus == null) {
+          _fx(VfxStyle.phase, _enemyAimKey(enemy.key),
+              delayMs: afterMs + 300, big: true);
+        }
       }
     }
   }

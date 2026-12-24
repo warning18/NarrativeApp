@@ -971,6 +971,12 @@ extension _FightControls on _FightScreenState {
     ];
   }
 
+  /// [child], scaled down to its slot's width when [fit] (never up).
+  Widget _fitIf(bool fit, Widget child) => fit
+      ? FittedBox(
+          fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+      : child;
+
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
   /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
   /// [part]: on the simple page the meter line and the arts row are placed
@@ -1041,8 +1047,12 @@ extension _FightControls on _FightScreenState {
           // The split row (the Tower's page, the giants'): Blood Price is a
           // chip among the arts, never a second line under the meter (it
           // broke the 44 dp gauge line by 6 px).
-          return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+          // Every chip whole (QA's last giants' sheets: "Ram" ran off at
+          // 800 in English, four chips at 640 in French): the row draws a
+          // little smaller where it would not fit, never past the edge.
+          return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
               child: Row(children: [if (price != null) price, ...arts]));
         }
         return Column(
@@ -1056,18 +1066,23 @@ extension _FightControls on _FightScreenState {
                 PayoffFlare(
                     trigger: _payoffFlare,
                     enabled: _effectsOn,
-                    child: FuryMeter(
-                      onDark: TowerPanelStyle.of(context),
-                      fury: fury,
-                      overflow: _carverOverflow,
-                      spend: spend,
-                      gain: _furyGainPreview ? furyMax - fury : 0,
-                      title: tr(ref, 'fury_label').toUpperCase(),
-                      heavyLabel: tr(ref, 'fury_heavy'),
-                      overLabel: tr(ref, 'fury_over'),
-                      line: line,
-                      lineHot: hot,
-                    )),
+                    // The meter alone in its slot (the Tower's and giants'
+                    // pages): a long word after the notches ("LOURD…") draws
+                    // it a little smaller rather than past the slot.
+                    child: _fitIf(
+                        part == 'meter',
+                        FuryMeter(
+                          onDark: TowerPanelStyle.of(context),
+                          fury: fury,
+                          overflow: _carverOverflow,
+                          spend: spend,
+                          gain: _furyGainPreview ? furyMax - fury : 0,
+                          title: tr(ref, 'fury_label').toUpperCase(),
+                          heavyLabel: tr(ref, 'fury_heavy'),
+                          overLabel: tr(ref, 'fury_over'),
+                          line: line,
+                          lineHot: hot,
+                        ))),
                 const SizedBox(width: 8),
                 if (price != null && part == null) price,
               ],
