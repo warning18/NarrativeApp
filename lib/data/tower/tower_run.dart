@@ -166,6 +166,7 @@ class TowerRun {
     this.firstLegate = false,
     this.upperSlope = false,
     this.clanOathPace = false,
+    this.decFixes = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -452,6 +453,8 @@ class TowerRun {
       upperSlope: json['upperSlope'] == true,
       // The oath's own pace (towerClanOathPaceOn, v2.10.447): absent, off.
       clanOathPace: json['oathPace'] == true,
+      // The December review's rules (towerDecFixesOn): absent, off.
+      decFixes: json['decFixes'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -971,6 +974,13 @@ class TowerRun {
   /// (towerFourthClans). A climb saved before it is false: as before.
   final bool clanOathPace;
 
+  /// The December review's rule fixes that can cost a hero something
+  /// ([towerDecFixesOn]), as the climb began: a foe's Hex pays the calling's
+  /// meter for the face that stays only, and a sky or an anomaly changes a
+  /// spell's damage, not its heal or its block. A climb saved before it is
+  /// false: as before.
+  final bool decFixes;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1211,6 +1221,7 @@ class TowerRun {
     bool? firstLegate,
     bool? upperSlope,
     bool? clanOathPace,
+    bool? decFixes,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1325,6 +1336,7 @@ class TowerRun {
         firstLegate: firstLegate ?? this.firstLegate,
         upperSlope: upperSlope ?? this.upperSlope,
         clanOathPace: clanOathPace ?? this.clanOathPace,
+        decFixes: decFixes ?? this.decFixes,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1492,6 +1504,7 @@ class TowerRun {
         if (firstLegate) 'firstLegate': true,
         if (upperSlope) 'upperSlope': true,
         if (clanOathPace) 'oathPace': true,
+        if (decFixes) 'decFixes': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -2069,6 +2082,10 @@ Map<String, int> towerStandingOf(TowerRun run, TowerData data,
 /// Whether a climb begun now plays the oath at its own pace
 /// ([TowerRun.clanOathPace], v2.10.447): on.
 const bool towerClanOathPaceOn = true;
+
+/// Whether a climb begun now plays the December review's rule fixes
+/// ([TowerRun.decFixes]): on.
+const bool towerDecFixesOn = true;
 
 /// The oath's step on a [TowerRun.clanOathPace] climb.
 const int towerOathStepFast = 4;

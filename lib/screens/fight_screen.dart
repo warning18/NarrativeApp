@@ -923,7 +923,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// player's acts until it ends, as no roll does
   /// (the user's note: no spell while a foe die is rolling).
   bool get _foesBusy =>
-      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+      _foePhase ||
+      _foeTurn ||
+      _foeFlying ||
+      _foeActing != null ||
+      // The Tower's hand played out after Confirm (#1812).
+      (widget.modifiers.tower && _settlingRound);
 
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.

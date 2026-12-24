@@ -93,17 +93,20 @@ extension _FightActions on _FightScreenState {
         _elementalDamageBonus(spell.element, player.equippedItemIds, items);
     // The day's sky and the ground's anomaly dampen or feed the spell's
     // element (v1.208, v1.241).
-    final amount = _groundDamage(
-        spellAmountFor(
-          spell,
-          intelligence: player.intelligence,
-          wisdom: player.wisdom,
-          strength: player.strength,
-          level: _playerLevel,
-          casterDamage: casterDamage,
-        ),
-        spell.element,
-        byParty: true);
+    final raw = spellAmountFor(
+      spell,
+      intelligence: player.intelligence,
+      wisdom: player.wisdom,
+      strength: player.strength,
+      level: _playerLevel,
+      casterDamage: casterDamage,
+    );
+    // Damage only on a climb with the December fixes (#1828), as their text
+    // says and as the simulator plays it; a heal or a block stands.
+    final amount =
+        widget.modifiers.towerDecFixes && spell.effect != SpellEffectKind.damage
+            ? raw
+            : _groundDamage(raw, spell.element, byParty: true);
     // A spell sign lifts what spells deal and heal (not their block).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
@@ -213,6 +216,12 @@ extension _FightActions on _FightScreenState {
         memberTargets.add(player);
     }
     if (!mounted || _over || _rolling || _foesBusy) return;
+    // The target sheet was open while the round turned (the Tower, #1812): a
+    // foe fallen meanwhile takes no spell, nor is one cast without its mana.
+    if (widget.modifiers.tower &&
+        (enemyTargets.any((e) => !e.isAlive) || !_canPaySpell(spell))) {
+      return;
+    }
 
     final entries = <_LogEntry>[
       _LogEntry(
