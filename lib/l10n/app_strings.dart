@@ -2899,6 +2899,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Green Descent',
     AppLanguage.fr: 'La Descente verte',
   },
+  // The Green Descent's sign on the Tower's door, closed until the first win
+  // (#1875; the words are Narrative's).
+  'descent_locked_line': {
+    AppLanguage.en: 'Opens after your first win of the Tower.',
+    AppLanguage.fr: 'S’ouvre après votre première victoire.',
+  },
+  'descent_locked_tap': {
+    AppLanguage.en: 'Win the Tower once, and another way opens.',
+    AppLanguage.fr: 'Gagnez la Tour une fois, et une autre voie s’ouvre.',
+  },
   // The Green Descent's entry and its run screen (UX-2).
   'armour_meter_setting_title': {
     AppLanguage.en: 'Try the armour meter',

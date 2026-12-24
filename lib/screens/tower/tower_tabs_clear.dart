@@ -51,8 +51,18 @@ class TowerTabsClear extends StatelessWidget {
       {super.key,
       required this.lines,
       required this.builder,
+      this.after,
+      this.centreBelow = false,
       this.minScale = 0.72,
       this.drop = _towerTabsDrop});
+
+  /// Drawn under the lines (a floor's chips: coins, next loot, heat), kept
+  /// clear of the tabs while the lines stand beside them (#1881).
+  final Widget? after;
+
+  /// Whether the lines stand centred once they go below the tabs (the
+  /// pantheon's title over its temple).
+  final bool centreBelow;
 
   final List<(String, TextStyle?)> lines;
   final Widget Function(bool shrink) builder;
@@ -81,15 +91,29 @@ class TowerTabsClear extends StatelessWidget {
               : worst >= minScale
                   ? _TowerTabsFit.shrink
                   : _TowerTabsFit.below;
-          return Padding(
+          final drawn = Padding(
             padding: switch (fit) {
               _TowerTabsFit.beside => EdgeInsets.zero,
               _TowerTabsFit.shrink =>
                 const EdgeInsets.only(right: towerTabsReach),
               _TowerTabsFit.below => EdgeInsets.only(top: drop),
             },
-            child: builder(fit == _TowerTabsFit.shrink),
+            child: centreBelow && fit == _TowerTabsFit.below
+                ? Center(child: builder(false))
+                : builder(fit == _TowerTabsFit.shrink),
           );
+          if (after == null) return drawn;
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                drawn,
+                Padding(
+                  padding: EdgeInsets.only(
+                      right: fit == _TowerTabsFit.below ? 0 : towerTabsReach),
+                  child: after,
+                ),
+              ]);
         },
       );
 }
