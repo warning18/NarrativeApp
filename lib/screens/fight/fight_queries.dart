@@ -523,6 +523,10 @@ extension _FightQueries on _FightScreenState {
     }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
+    final verdict = raw > 0 &&
+        _core.core == ProfessionCore.trail &&
+        _core.verdict &&
+        _core.has(Spec.corsairsEye);
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
@@ -540,8 +544,11 @@ extension _FightQueries on _FightScreenState {
               ? vanguardHeavyMultiplier
               : furyHeavyMultiplier)
           : null,
+      ram: fury && _bastionRam ? hero.armourMeter : 0,
+      verdict: verdict ? _core.mods.verdict : null,
     );
     final pierces = calledShot ||
+        verdict ||
         preview.result.extras.pierces ||
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
