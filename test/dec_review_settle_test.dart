@@ -15,7 +15,7 @@ void main() {
   testWidgets('no Fury art between Confirm and the foes\' turn',
       (tester) async {
     // Brace with the armour meter on: an art that does something at 0
-    // armour (Shoulder In would be refused for nothing to lean on, 2.10.477).
+    // armour (Shoulder In would be refused for nothing to lean on, 2.10.474).
     final fight = await enterDecFight(tester,
         professionId: 'warrior',
         faces: [slashFace],
