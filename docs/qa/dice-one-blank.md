@@ -144,3 +144,20 @@ and within chance: about 1.7 points there); 1.18 goes too far. In a straight lin
 between 1.09 and 1.15, the Tower would stand at today's level at about 1.135 for
 both Heats. The Descent pulls two ways: Heat 0 would want about 1.105, Heat 3
 about 1.155; at 1.15 its Heat 0 is 4 points harder than today.
+
+Runs C (Tower, `LATE` 1.14) and D (Descent, `DLATE` 1.11, 1.16 from Heat 3 by the new
+`DLATE3`), on a8b016d05:
+
+| Drawer, every unlock | | Won | Dead by 5 | Median end | Rounds a fight after 5 |
+|---|---|---|---|---|---|
+| Tower, Heat 0 | today | 21.4% | 0.0% | 25 | 4.17 |
+| Tower, Heat 0 | C, 1.14 | 19.5% | 0.1% | 25 | 4.15 |
+| Tower, Heat 3 | today | 9.7% | 0.0% | 22 | 4.09 |
+| Tower, Heat 3 | C, 1.14 | 9.2% | 0.2% | 22 | 4.09 |
+| Descent, Heat 0 | today | 42.8% | 0.0% | 21 | 6.04 |
+| Descent, Heat 0 | D, 1.11 | 42.6% | 0.2% | 21 | 6.08 |
+| Descent, Heat 3 | today | 26.5% | 0.0% | 19 | 5.79 |
+| Descent, Heat 3 | D, 1.16 | 26.0% | 0.3% | 19 | 6.01 |
+
+All four lines at or under today. The Descent is on its target (42.6% and 26.0%);
+the Tower at Heat 0 is 1.9 points under today, just beyond chance (1.6).
