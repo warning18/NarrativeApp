@@ -180,13 +180,14 @@ void main() {
       }
       final log = find.descendant(
           of: find.byType(BottomSheet),
-          matching: find.text(trFor(_en, 'battle_log_title')));
+          matching: find.textContaining(trFor(_en, 'battle_log_title')));
       expect(log, findsOneWidget, reason: 'no way to the log');
       await tester.ensureVisible(log);
       await scene.tick(4);
       await tester.tap(log);
       await scene.tick(16);
-      final name = '${_plain(id)['enemyName']}';
+      final foe = _plain(id);
+      final name = '${foe['towerName'] ?? foe['enemyName']}';
       expect(
           find.descendant(
               of: find.byType(BottomSheet),
@@ -236,6 +237,46 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
 
+  testWidgets('no KO on a foe the splash may leave standing', (tester) async {
+    // The second resists Light, which nobody knows yet.
+    var doubts = 0;
+    for (final health in [8, 11, 14, 17]) {
+      final scene = await openStill(
+          tester,
+          Still('splash', (_) async {},
+              faces: [
+                {
+                  ...attack('Light', 30),
+                  'keywords': ['Cleave'],
+                }
+              ],
+              foes: [
+                ('street_bandit', _plain('street_bandit')),
+                (
+                  'white_soldier',
+                  _plain('white_soldier', health: health, also: {
+                    'resists': ['Light']
+                  })
+                ),
+              ],
+              session: _sturdy),
+          _en,
+          '');
+      await scene.roll();
+      FightFoePlate plate() => tester
+          .widget<FightFoePlate>(keyed((k) => k == 'enemy_slot_enemy_1').first);
+      final (ko, hp, said) = (plate().ko, plate().hp, plate().preview);
+      await scene.confirm();
+      await scene.until(() => scene.won != null || scene.page.canRoll);
+      final falls = scene.now['foes']!.split(', ').last.contains(' 0/');
+      if (ko) expect(falls, isTrue, reason: 'KO promised, and it stands');
+      await close(tester);
+      if (!falls) expect(said, lessThan(hp), reason: 'told as fallen');
+      if (!falls) doubts++;
+    }
+    expect(doubts, greaterThan(0), reason: 'no case where it stood');
+  });
+
   testWidgets('a foe that may resist the blow still strikes in the forecast',
       (tester) async {
     // The blow would fell it, or half of it would not: nobody knows yet that
@@ -271,7 +312,7 @@ void main() {
     for (final veteran in [false, true]) {
       final rig = Rig152(tester, '', _en);
       await rig.boot({
-        ...runPrefs152(climb152(1, events: 0).copyWith(floor: 2)),
+        ...runPrefs152(climb152(1, events: 0).copyWith(floor: 1)),
         'tower_discovery_v1': veteran
             ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
                 '"kept","fast","odds","flag"]}'
