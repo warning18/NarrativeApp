@@ -28,6 +28,12 @@ const int foeActPauseMs = 450;
 /// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
 /// the caster glows (0.30), the skill flies (0.35) and the number pops at the
 /// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+/// Whether, in the Tower, the first foe starts while the party's words and
+/// numbers finish instead of after them (v2.10.460, the user's yes: an
+/// untouched turn 17.6 -> 15.1 s on a two-foe floor). The words still play in
+/// full; only the wait for them goes. Between two foes nothing changes.
+bool towerWordsOverlapFoe = true;
+
 /// How long a foe's blow stays when a tap hurries the turn (v2.10.460): the
 /// blow, its number and the bar, readable; the glow and the pause go.
 const int foeReadMs = 600;
@@ -154,6 +160,11 @@ extension _FightFoePacing on _FightScreenState {
     final skip = _foeBeatSkip;
     if (skip != null && !skip.isCompleted) skip.complete();
   }
+
+  /// Whether this fight's first foe starts while the party's words finish
+  /// ([towerWordsOverlapFoe]).
+  bool get _wordsOverlapFoe =>
+      towerWordsOverlapFoe && widget.modifiers.tower && _foePaced;
 
   /// A Tower tap during the foes' turn: the beat in progress ends, but a
   /// blow whose number has shown for less than [foeReadMs] keeps the rest of

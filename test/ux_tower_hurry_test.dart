@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/fight_events.dart'
     show fightWaitsForBeats;
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show towerWordsOverlapFoe;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/tower_foes_turn.dart';
@@ -76,7 +78,10 @@ void main() {
     InkSprites.reset();
     fightWaitsForBeats = true;
   });
-  tearDown(() => fightWaitsForBeats = false);
+  tearDown(() {
+    fightWaitsForBeats = false;
+    towerWordsOverlapFoe = true;
+  });
 
   testWidgets(
       'a tap hurries the foes\' turn; the same blows; never a carried press',
@@ -94,4 +99,24 @@ void main() {
     expect(board.$3, isFalse, reason: 'a press right after a tap is ignored');
     expect(grey.$3, isFalse, reason: 'a press right after a tap is ignored');
   }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets(
+      'untouched, the first foe starts while the party\'s words finish: '
+      'sooner, the same blows', (tester) async {
+    // The words still play in full (nothing clears them); only the wait for
+    // them before the first foe goes. Two rounds, so one has effect words.
+    Future<(int, List<String>)> twoTurns() async {
+      final a = await _turn(tester, tapKey: null);
+      return (a.$1, a.$2);
+    }
+
+    towerWordsOverlapFoe = false;
+    final before = await twoTurns();
+    towerWordsOverlapFoe = true;
+    final after = await twoTurns();
+    final report = 'waiting for the words ${before.$1} ms, overlapping '
+        '${after.$1} ms';
+    expect(after.$1, lessThanOrEqualTo(before.$1), reason: report);
+    expect(after.$2, before.$2, reason: 'the same blows: $report');
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
