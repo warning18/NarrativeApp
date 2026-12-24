@@ -1,5 +1,6 @@
 // #1745: a story rogue's preview is what the Flurry's two hits deal, as in
-// the Tower (since 2.10.468; the plain strike's 8 before, for 9 dealt).
+// the Tower (since 2.10.468; the plain strike's 8 before, for 9 dealt: two
+// hits at 55 % of it, flurryDamage).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

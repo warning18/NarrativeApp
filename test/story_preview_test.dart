@@ -129,6 +129,29 @@ void main() {
     await fight.end();
   });
 
+  // Each calling's core counts in the story too: a warrior's full Fury, a
+  // rogue's Flurry, a ranger's marks.
+  for (final calling in ['warrior', 'rogue', 'ranger', 'mage', 'cleric']) {
+    testWidgets('eight rounds of a $calling: the bar says what lands',
+        (tester) async {
+      final fight = await enterDecFight(tester,
+          professionId: calling,
+          faces: [_light],
+          foes: [_foe()],
+          modifiers: _story());
+      final shown = <int>[], dealt = <int>[];
+      for (var round = 0; round < 8; round++) {
+        final r = await _round(tester, fight);
+        shown.add(r.shown.single);
+        dealt.add(r.dealt.single);
+      }
+      await fight.end();
+      expect(shown, dealt);
+      // The warrior's heavy blows were among them.
+      if (calling == 'warrior') expect(dealt, contains(15));
+    });
+  }
+
   testWidgets('the same seed plays the same fight as before the preview',
       (tester) async {
     final fight = await enterDecFight(tester,
