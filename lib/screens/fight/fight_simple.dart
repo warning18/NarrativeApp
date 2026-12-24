@@ -283,22 +283,38 @@ extension _FightSimple on _FightScreenState {
                 type: MaterialType.transparency,
                 child: Align(
                     alignment: Alignment.topLeft,
-                    child: FightCornerMarks(marks: [
-                      if (_floorWord() case final f?)
-                        Text(f,
-                            key: const Key('simple_floor_tag'),
-                            style: ts(12, c: fxPaper)),
-                      if (_sky.effectKey != null)
-                        GestureDetector(
-                            key: const Key('simple_sky_tag'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => showImmersiveNotice(context,
-                                icon: Icons.cloud_outlined,
-                                message: _skyTip() ?? ''),
-                            child: Text(tr(ref, 'weather_${_sky.kind.name}'),
-                                style: ts(12, c: fxSkyText))),
-                      if (_anomalyChip() case final chip?) chip,
-                    ])))),
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The floor on its own line, the weather and the
+                          // anomaly under it: the plates never touch them.
+                          if (_floorWord() case final f?)
+                            FightCornerMarks(marks: [
+                              Text(f,
+                                  key: const Key('simple_floor_tag'),
+                                  style: ts(12, c: fxPaper)),
+                            ]),
+                          if (_sky.effectKey != null || _anomalyChip() != null)
+                            Padding(
+                                padding: EdgeInsets.only(
+                                    top: _floorWord() == null ? 0 : 4),
+                                child: FightCornerMarks(marks: [
+                                  if (_sky.effectKey != null)
+                                    GestureDetector(
+                                        key: const Key('simple_sky_tag'),
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => showImmersiveNotice(
+                                            context,
+                                            icon: Icons.cloud_outlined,
+                                            message: _skyTip() ?? ''),
+                                        child: Text(
+                                            tr(ref,
+                                                'weather_${_sky.kind.name}'),
+                                            style: ts(12, c: fxSkyText))),
+                                  if (_anomalyChip() case final chip?) chip,
+                                ])),
+                        ])))),
       // The Tower: one line when a pack breaks (#1849), at the foot of the
       // scene, clear of the dice strip.
       if (widget.modifiers.tower)
@@ -309,6 +325,26 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
+      // A first fight against two foes or more: how to aim, once.
+      if (foes.length >= 2 &&
+          _awaitingDecision &&
+          !_rolling &&
+          !_over &&
+          !ref.watch(aimHintSeenProvider))
+        Positioned(
+            left: 10,
+            bottom: pad.bottom + dieZone + 8,
+            child: IgnorePointer(
+                child: DecoratedBox(
+                    decoration: BoxDecoration(
+                        color: fxBacking,
+                        borderRadius: BorderRadius.circular(4)),
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 3),
+                        child: Text(tr(ref, 'simple_aim_hint'),
+                            key: const Key('simple_aim_hint'),
+                            style: ts(12)))))),
       // A win says so before the page leaves.
       if (_over && _won)
         Positioned(
@@ -337,7 +373,7 @@ extension _FightSimple on _FightScreenState {
       Positioned(
           // At the left, under the corner marks: the plates stand in the
           // middle (and the anomaly sign sits above it).
-          top: pad.top + 42,
+          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
           left: 10,
           right: 60,
           child: IgnorePointer(
@@ -527,7 +563,12 @@ extension _FightSimple on _FightScreenState {
                         behavior: HitTestBehavior.opaque,
                         onTap: aimed == null
                             ? null
-                            : () => _towerTapFigure(true, i),
+                            : () {
+                                ref
+                                    .read(aimHintSeenProvider.notifier)
+                                    .setEnabled(true);
+                                _towerTapFigure(true, i);
+                              },
                         child: KeyedSubtree(
                             key: _figureKey(e.key),
                             child: FigureAnchorMark(
@@ -728,9 +769,12 @@ extension _FightSimple on _FightScreenState {
                   dead: !e.isAlive,
                   narrow: narrow,
                   onNextTap: () => _nextBlowLine(e),
-                  onTap: () => aimed != null
-                      ? _towerTapFigure(true, i)
-                      : _showEnemySheet(e),
+                  onTap: () {
+                    ref.read(aimHintSeenProvider.notifier).setEnabled(true);
+                    aimed != null
+                        ? _towerTapFigure(true, i)
+                        : _showEnemySheet(e);
+                  },
                   onLongPress: () => _showEnemySheet(e))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
@@ -897,7 +941,12 @@ extension _FightSimple on _FightScreenState {
 
   FightNextBlow _plateNext(_EnemyMember e) {
     final m = _foeIntentMark(e);
-    return (icon: m.icon, text: m.text, windUp: m.orange);
+    // An unreadable blow is one "?" (the icon), never two.
+    return (
+      icon: m.icon,
+      text: m.icon == Icons.help_outline ? null : m.text,
+      windUp: m.orange
+    );
   }
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
@@ -1109,6 +1158,20 @@ extension _FightSimple on _FightScreenState {
       core = 'ranger';
       line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
           trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
+    }
+    // The Descent plays the older cores: Fury and Watchfire as a count.
+    if (line1 == null && !_carver) {
+      if (_core.core == ProfessionCore.fury) {
+        line1 = Text('${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
+            key: const Key('simple_old_core'), style: ts(14, c: fxWindUp));
+      } else if (_core.core == ProfessionCore.watchfire) {
+        line1 = ValueListenableBuilder<int>(
+            valueListenable: _kindlerTick,
+            builder: (context, _, __) => Text(
+                '${tr(ref, 'watchfire_label')} ${_core.fire}',
+                key: const Key('simple_old_core'),
+                style: ts(14, c: fxWindUp)));
+      }
     }
     final infoKey = _inker
         ? 'edge_label'

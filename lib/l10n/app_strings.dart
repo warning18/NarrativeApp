@@ -10480,6 +10480,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   // The new fight page's potion: the first tap names it, the second drinks.
+  'simple_aim_hint': {
+    AppLanguage.en: 'Tap a foe to aim',
+    AppLanguage.fr: 'Touchez un ennemi pour viser',
+  },
   'simple_tap_again_drink': {
     AppLanguage.en: 'Tap again to drink',
     AppLanguage.fr: 'Touchez encore pour boire',
