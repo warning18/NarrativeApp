@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart' show FightStage;
+import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
@@ -270,6 +271,7 @@ Future<Scene> _open(
                       tower: true,
                       calmOpening: true,
                       noAmbush: true,
+                      forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,
                       forceElite: still.elite,
                       forcedAffixes: still.affixes,
@@ -371,6 +373,15 @@ Future<void> _reopen(Scene scene) async {
   }
 
   await tap(find.byKey(const Key('menu_tower')));
+  // The line of a resumed fight goes by itself.
+  await scene.tick(20);
+  if (find
+      .text(trFor(scene.lang, 'tower_fight_resumed'))
+      .evaluate()
+      .isNotEmpty) {
+    await scene.shot('told');
+    await scene.tick(130);
+  }
   await tap(find.byKey(const Key('tower_continue')));
   if (!await scene.page.enter()) {
     await tap(
@@ -428,11 +439,15 @@ List<Still> _stills() => [
       // 1. Statuses on a foe and on the hero.
       Still('1-statuses', (s) async {
         for (var i = 0; i < 14 && s.won == null; i++) {
-          if (_wears(s, 'enemy_slot_', ['burn', 'chill', 'poison'])) break;
+          // Ice puts a Burn out: two at once is the most that is common.
+          if (['burn', 'chill', 'poison']
+                  .where((k) => _wears(s, 'enemy_slot_', [k]))
+                  .length >
+              1) {
+            break;
+          }
           await s.round();
         }
-        s.notes.add('foe wears burn, chill, poison: '
-            '${_wears(s, 'enemy_slot_', ['burn', 'chill', 'poison'])}');
         await s.shot('foe');
         await s.rollFor((d) => d.contains('Guard'));
         await s.shot('guard-rolled');
