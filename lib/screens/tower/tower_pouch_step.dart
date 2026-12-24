@@ -303,8 +303,13 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       }
       final spread = width * fanSpread;
       // The three hints read at one size: the smallest any of them needs.
-      final hintStyle =
-          Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+      // Narrow columns (four packets on a 320 phone, French at 1.3x) start a
+      // step smaller, so a long word ("d'équipement") still fits whole.
+      final hintColumn = (box.maxWidth - 8) / pouches.length - 12;
+      final small = Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+      final hintStyle = hintColumn < 72
+          ? small.copyWith(fontSize: (small.fontSize ?? 12) * 0.8)
+          : small;
       final hintScale = [
         for (final p in pouches)
           FitWordsText.bestScale(context, _hint(ref, p), hintStyle,
@@ -363,7 +368,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                   textAlign: TextAlign.center,
                   maxLines: 4,
                   scale: hintScale,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  style: hintStyle.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
           );
