@@ -11,17 +11,7 @@ part of '../fight_screen.dart';
 /// (fight_colossus.dart).
 /// The colours of the fight pages' thin lines, tags and text (the simple page
 /// and the giants' page share them).
-const fxBlood = Color(0xFF461014);
-const fxOutline = Color(0xFF08080C);
-const fxRed = Color(0xFFCD2828);
-const fxRedPale = Color(0xFFE79090);
-const fxBacking = Color(0x99101014);
-const fxPaper = Color(0xFFECE4D0);
-const fxShadow = Color(0xFF0A0A0E);
-const fxGuard = Color(0xFF468CEB);
-const fxAffliction = Color(0xFFEE8C28);
-const fxWindUp = Color(0xFFFFB36B);
-const fxSkyText = Color(0xFFB6DCF2);
+// (They live in fight_page_style.dart, imported by fight_screen.dart.)
 
 bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 
