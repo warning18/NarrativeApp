@@ -1,0 +1,19 @@
+{
+ "canvas": "180x320, all layers full canvas, drawn at x2; base = whole plate incl. ledge, no hero",
+ "judge": {
+  "judge_base.png": "static plate",
+  "judge_head.png": "move 0..-1 px y, breath 1.7 s",
+  "judge_chains_sway_4f.png": "4 frames, ~3 fps ping-pong, drawn over the base; chains swing +-1 px"
+ },
+ "lantern": {
+  "lantern_base.png": "static plate",
+  "lantern_head.png": "breath 0..-1 px",
+  "lantern_flame_6f.png": "6 frames, ~9 fps random-ish loop, over the base (flame in the cage flickers)",
+  "lantern_glow.png + lantern_glow_bright.png": "lantern lights; crossfade the bright layer 0..1 slowly, each lantern the same"
+ },
+ "shroud": {
+  "shroud_base.png": "static plate",
+  "shroud_head.png": "breath 0..-1 px",
+  "shroud_snow_8f.png": "8 frames, ~8 fps loop, snow falling from the shoulders, over the base"
+ }
+}
