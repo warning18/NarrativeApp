@@ -18,6 +18,8 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_packet.dart'
+    show towerPacketHeightFor, towerPacketsOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchBackHeight, towerPouchHeightOf, towerPouchSmallHeight;
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
@@ -171,12 +173,23 @@ void main() {
   test('a loot pouch is the shorter back, a clan\'s the tall one', () {
     for (final kind in TowerPouchKind.values) {
       final h = towerPouchHeightOf(TowerPouch(kind: kind, id: kind.name));
+      // Packets keep their picture's shape: a clan's (46 x 102) is the
+      // taller, a loot packet's (46 x 88) the shorter.
       expect(
           h,
-          kind == TowerPouchKind.clan
-              ? towerPouchBackHeight
-              : towerPouchSmallHeight,
+          towerPacketsOn
+              ? towerPacketHeightFor(
+                  TowerPouch(kind: kind, id: kind.name), towerStyledCardWidth)
+              : kind == TowerPouchKind.clan
+                  ? towerPouchBackHeight
+                  : towerPouchSmallHeight,
           reason: kind.name);
+      if (towerPacketsOn && kind != TowerPouchKind.clan) {
+        expect(
+            h,
+            lessThan(towerPouchHeightOf(
+                const TowerPouch(kind: TowerPouchKind.clan, id: 'crows'))));
+      }
     }
     expect(towerPouchSmallHeight / towerPouchBackHeight, closeTo(0.72, 0.01));
   });
