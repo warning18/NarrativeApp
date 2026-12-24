@@ -582,7 +582,12 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     String? placed(int i) =>
         id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
-    final assigned = _face == null ? null : hero.diceSkillAssignments['$_face'];
+    // The skill set on the tapped face: the die in play's own picks only (a
+    // face of another die named the skill on the same-numbered face of the
+    // die in play, the December review).
+    final assigned = _face == null || id != inPlay
+        ? null
+        : hero.diceSkillAssignments['$_face'];
     // The die and its name stay; the rows of its faces scroll under them (a
     // column in a scroll, so every row is built, a die of twenty faces too).
     return Padding(

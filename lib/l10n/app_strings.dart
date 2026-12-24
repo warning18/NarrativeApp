@@ -3917,6 +3917,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{n} coins',
     AppLanguage.fr: '{n} pièces',
   },
+  // The large purse's catch, said in red on its card and its confirm page:
+  // the health it really takes now.
+  'tower_purse_catch_cost': {
+    AppLanguage.en: '\u2212{n} health',
+    AppLanguage.fr: '\u2212{n} de santé',
+  },
   // Rules 4's cards (Core's placeholders; Narrative's words to come).
   'tower_kind_gamble': {
     AppLanguage.en: 'Gamble',
@@ -4192,6 +4198,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',
   },
+  // A clan's stat card: the stat it names, no choice.
+  // A clan's stat card that lets you choose between its stats (v2.10.450).
+  'tower_stat_card_choice': {
+    AppLanguage.en: 'Put +1 in one of these: {stats}.',
+    AppLanguage.fr:
+        'Mettez +1 dans l’une de ces caractéristiques\u00a0: {stats}.',
+  },
+  'tower_stat_card_text': {
+    AppLanguage.en: 'Your {stat} rises by 1.',
+    AppLanguage.fr: 'Votre {stat} augmente de 1.',
+  },
   'tower_stat_choose': {
     AppLanguage.en: 'Choose a stat',
     AppLanguage.fr: 'Choisissez une caractéristique',
@@ -4213,9 +4230,25 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Équiper {new}\u00a0?',
   },
   'tower_gear_lost_line': {
-    AppLanguage.en: 'The piece you wear is lost: the Tower has no inventory.',
+    AppLanguage.en:
+        'The piece you wear goes to your bag for good: you can\'t put it back on.',
     AppLanguage.fr:
-        'La pièce portée est perdue\u00a0: la Tour n’a pas d’inventaire.',
+        'La pièce portée finit dans votre sac\u00a0: vous ne pourrez plus la porter.',
+  },
+  // A piece's set, as the gear card and the replace sheet say it: the
+  // pieces worn with it, and the bonus reached, or the next one.
+  'tower_gear_set_on': {
+    AppLanguage.en: '{set} {n}/{max}: {bonus}',
+    AppLanguage.fr: '{set} {n}/{max}\u00a0: {bonus}',
+  },
+  'tower_gear_set_next': {
+    AppLanguage.en: '{set} {n}/{max}. At {k}: {bonus}',
+    AppLanguage.fr: '{set} {n}/{max}. À {k}\u00a0: {bonus}',
+  },
+  // What a swap gives up besides the numbers (a worn unique, a set bonus).
+  'tower_gear_lost_effect': {
+    AppLanguage.en: 'You lose: {effect}',
+    AppLanguage.fr: 'Vous perdez\u00a0: {effect}',
   },
   'tower_gear_worn': {AppLanguage.en: 'Worn', AppLanguage.fr: 'Portée'},
   'tower_gear_new': {AppLanguage.en: 'New', AppLanguage.fr: 'Nouvelle'},
@@ -5638,6 +5671,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_ware_rare_desc': {
     AppLanguage.en: 'A rare card, the kind the Tower keeps for itself.',
     AppLanguage.fr: 'Une carte rare, de celles que la Tour garde pour elle.',
+  },
+  // The rule held back, to a hero who already carries a rare card.
+  'tower_ware_rare_held': {
+    AppLanguage.en: 'You already carry a rule card.',
+    AppLanguage.fr: 'Vous portez déjà une carte de règle.',
   },
   'tower_ware_sealed': {
     AppLanguage.en: 'The sealed bundle',
@@ -10393,6 +10431,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'First strokes',
     AppLanguage.fr: 'Premiers traits',
   },
+  // A Drawer's line one drop of ink short, paid in health (Open Nib).
+  'spell_blood_cost': {
+    AppLanguage.en: '\u2212{n} health',
+    AppLanguage.fr: '\u2212{n} de santé',
+  },
   'drawer_starter_ready': {AppLanguage.en: 'ready', AppLanguage.fr: 'prêt'},
   'drawer_starter_used': {
     AppLanguage.en: 'spent this round',
@@ -10687,6 +10730,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_place_lost': {
     AppLanguage.en: '{what} is lost for the rest of the climb.',
     AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
+  },
+  // After tower_place_lost on a Guard or Mana face: the skill's power there.
+  'tower_place_channeled': {
+    AppLanguage.en: 'The skill works at {n}% here.',
+    AppLanguage.fr: 'La compétence agit à {n}\u00a0% ici.',
   },
   'tower_place_open': {
     AppLanguage.en: 'Face {n} is open: nothing is lost.',
