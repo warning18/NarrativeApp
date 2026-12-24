@@ -60,6 +60,10 @@ void main() {
         towerStallRefusalKey(
             good(TowerStoreGoodKind.rareWare, 'skill_fuse', 10), 205),
         'tower_merchant_no_use_fuse');
+    // A salve refused at full health (2.10.460) says so.
+    expect(
+        towerStallRefusalKey(good(TowerStoreGoodKind.salve, 'salve', 3), 205),
+        'tower_merchant_no_use_health');
     expect(
         towerStallRefusalKey(
             good(TowerStoreGoodKind.potions, 'potions', 4), 205),
