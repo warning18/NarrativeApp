@@ -166,10 +166,8 @@ extension _FightColossus on _FightScreenState {
     final foeAfflictions = foe.statusEffects.length;
     final heroGuard = hero.block > 0 ? 1 : 0;
 
-    // The next blow of the giant, one number: what its die shows (read at the
-    // party's tier), else nothing.
-    final nextBlow = _colossusNextBlow(foe);
-    final windingUp = _foeWindingUp(foe);
+    final mark = _foeIntentMark(foe);
+    final windingUp = mark.orange;
 
     final battle = Stack(clipBehavior: Clip.hardEdge, children: [
       Positioned.fill(
@@ -193,7 +191,11 @@ extension _FightColossus on _FightScreenState {
               ally: false,
               child: KeyedSubtree(
                   key: _enemyCardKey(foe.key),
-                  child: const SizedBox.expand()))),
+                  child: GestureDetector(
+                      key: const Key('colossus_foe_sheet'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _showEnemySheet(foe),
+                      child: const SizedBox.expand())))),
       // Its line: at the crown, right of the head, over the sky.
       Positioned(
           left: box.width * .56,
@@ -221,7 +223,7 @@ extension _FightColossus on _FightScreenState {
                         color: const Color(0x99101014),
                         borderRadius: BorderRadius.circular(4)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
+                      Icon(mark.icon,
                           size: 14,
                           shadows: const [
                             Shadow(
@@ -238,8 +240,7 @@ extension _FightColossus on _FightScreenState {
                           color: windingUp
                               ? const Color(0xFFEE8C28)
                               : const Color(0xFFECE4D0)),
-                      Text(
-                          ' ${windingUp ? (foe.chargedBlow?.damage ?? nextBlow ?? '?') : (nextBlow ?? '?')}',
+                      Text(mark.text == null ? '' : ' ${mark.text}',
                           style: ts(13,
                               c: windingUp
                                   ? const Color(0xFFFFB36B)
@@ -440,14 +441,49 @@ extension _FightColossus on _FightScreenState {
         ]));
   }
 
-  /// The giant's next blow, as one number (its die read at the party's tier).
-  String? _colossusNextBlow(_EnemyMember foe) {
-    final next = foe.nextMove;
-    if (next == null) return null;
-    final face = FoeDieFaceView.of(foeDieFaceOfMove(next.move),
-        _effectiveTierFor(foe, read: widget.modifiers.foeDiceRead));
-    final d = face.damage;
-    return d == null || d <= 0 ? null : '$d';
+  /// A foe's next blow as today's intent box reads it (pendingMove, at the
+  /// party's tier): an hourglass and the damage for a wind-up, "?" when
+  /// nothing can be read, the number after armour, resist and block for a
+  /// blow read in full, else the move's category icon alone.
+  ({IconData icon, String? text, bool orange}) _foeIntentMark(
+      _EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (foe.staggered || isStunned(foe.statusEffects)) {
+      return (icon: Icons.sync_problem, text: null, orange: false);
+    }
+    if ((pending != null && pending.release) || foe.chargedBlow != null) {
+      return (
+        icon: Icons.hourglass_bottom,
+        text: '${foe.chargedBlow?.damage ?? ''}',
+        orange: true
+      );
+    }
+    if (pending == null || foe.pendingSpent) {
+      return (icon: Icons.help_outline, text: '?', orange: false);
+    }
+    final tier = _effectiveTierFor(foe, read: widget.modifiers.foeDiceRead);
+    if (tier == TelegraphTier.none) {
+      return (icon: Icons.help_outline, text: '?', orange: false);
+    }
+    final icon = switch (categoryFor(pending.move)) {
+      MoveCategory.attack => Icons.bolt,
+      MoveCategory.healSelf => Icons.healing,
+      MoveCategory.statusDebuff => Icons.sick,
+      MoveCategory.guard => Icons.shield_outlined,
+      MoveCategory.charge => Icons.hourglass_top,
+      MoveCategory.rally => Icons.campaign,
+      MoveCategory.tamper => Icons.auto_fix_off,
+      MoveCategory.mirror => Icons.flip,
+    };
+    if (tier == TelegraphTier.full &&
+        pending.move.intent == EnemyIntent.attack) {
+      final hit = _expectedHit(
+          foe,
+          ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+          ref.read(localizedDbProvider(itemsSchema)).value ?? const {});
+      if (hit != null) return (icon: icon, text: '${hit.net}', orange: false);
+    }
+    return (icon: icon, text: null, orange: false);
   }
 
   Widget _buildColossusDice(
@@ -606,7 +642,7 @@ extension _FightColossus on _FightScreenState {
                   else
                     const SizedBox(width: 64),
                 ])),
-              if (rolled && heroBlow > 0 && !_rolling && !tight)
+              if (rolled && heroBlow > 0 && !_rolling)
                 Positioned(
                     bottom: 46,
                     child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
@@ -872,7 +908,7 @@ class _ColossusSceneState extends State<_ColossusScene>
   }
 }
 
-/// The hero's slash, rising from him to the giant, and the dust the giant's
+/// The dust the giant's
 /// blow kicks up at his feet: whole-pixel squares, no soft shapes.
 class _ColossusFxPainter extends CustomPainter {
   _ColossusFxPainter(
@@ -889,30 +925,6 @@ class _ColossusFxPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..isAntiAlias = false;
-    if (slash >= 0) {
-      // A tapering streak of pixels from the hero's hand to the chest, drawn
-      // as it travels and fading out after it arrives.
-      final from = hero + const Offset(6, -52);
-      final to = chest;
-      final reach = Curves.easeOut.transform((slash * 2).clamp(0.0, 1.0));
-      final fade = slash < .5 ? 1.0 : (1 - (slash - .5) * 2).clamp(0.0, 1.0);
-      const steps = 34;
-      for (var i = 0; i < steps * reach; i++) {
-        final f = i / steps;
-        final at = Offset.lerp(from, to, f)! +
-            Offset(sin(f * pi) * -22, 0); // a small arc, away from the body
-        final w = 2.0 + 5 * sin(f * pi);
-        paint.color = Color.lerp(const Color(0xFFFFEFC0), Colors.white, f)!
-            .withValues(alpha: fade * (.35 + .65 * f));
-        canvas.drawRect(
-            Rect.fromLTWH(
-                (at.dx / 2).floorToDouble() * 2,
-                (at.dy / 2).floorToDouble() * 2,
-                w.floorToDouble(),
-                w.floorToDouble()),
-            paint);
-      }
-    }
     if (dust >= 0) {
       final fade = (1 - dust).clamp(0.0, 1.0);
       for (var i = 0; i < 14; i++) {

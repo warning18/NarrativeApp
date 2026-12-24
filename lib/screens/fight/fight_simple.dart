@@ -107,22 +107,32 @@ extension _FightSimple on _FightScreenState {
               figure: _figureKey(e.key),
               builder: (rect) => _simpleLabel(
                   rect,
-                  Column(mainAxisSize: MainAxisSize.min, children: [
-                    _simpleLine(e.currentHealth, e.maxHealth,
-                        w: 56,
-                        afflictions: e.statusEffects.length,
-                        number: foes.length == 1 ||
-                            (aimed != null && aimed.foe && aimed.index == i),
-                        ts: ts,
-                        pale: heroBlow > 0 &&
-                                _towerAimedFoeKey() == e.key &&
-                                e.maxHealth > 0
-                            ? min(heroBlow, e.currentHealth) / e.maxHealth
-                            : 0),
-                    const SizedBox(height: 2),
-                    _simpleNextBlow(e, ts),
-                  ]),
-                  gap: 6)),
+                  GestureDetector(
+                      key: Key('simple_foe_sheet_${e.key}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _showEnemySheet(e),
+                      child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            _simpleLine(e.currentHealth, e.maxHealth,
+                                w: 56,
+                                afflictions: e.statusEffects.length,
+                                number: foes.length == 1 ||
+                                    (aimed != null &&
+                                        aimed.foe &&
+                                        aimed.index == i),
+                                ts: ts,
+                                pale: heroBlow > 0 &&
+                                        _towerAimedFoeKey() == e.key &&
+                                        e.maxHealth > 0
+                                    ? min(heroBlow, e.currentHealth) /
+                                        e.maxHealth
+                                    : 0),
+                            const SizedBox(height: 2),
+                            _simpleNextBlow(e, ts),
+                          ]))),
+                  gap: 0)),
       // Whose blow it is: gold corners round the foe that acts.
       if (foeActing != null)
         for (final e in foes.where((e) => e.key == foeActing))
@@ -270,32 +280,24 @@ extension _FightSimple on _FightScreenState {
   /// will release.
   Widget _simpleNextBlow(
       _EnemyMember foe, TextStyle Function(double, {Color c}) ts) {
-    final windingUp = _foeWindingUp(foe);
-    final next = _colossusNextBlow(foe);
-    final text =
-        windingUp ? '${foe.chargedBlow?.damage ?? next ?? '?'}' : (next ?? '?');
+    final mark = _foeIntentMark(foe);
     const outline = [
       Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
       Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
       Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
       Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
     ];
+    final c = mark.orange ? const Color(0xFFFFB36B) : const Color(0xFFECE4D0);
     return Semantics(
-        label: windingUp
+        label: mark.orange
             ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
             : null,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
+          Icon(mark.icon,
               size: 13,
               shadows: outline,
-              color: windingUp
-                  ? const Color(0xFFEE8C28)
-                  : const Color(0xFFECE4D0)),
-          Text(' $text',
-              style: ts(12,
-                  c: windingUp
-                      ? const Color(0xFFFFB36B)
-                      : const Color(0xFFECE4D0))),
+              color: mark.orange ? const Color(0xFFEE8C28) : c),
+          if (mark.text != null) Text(' ${mark.text}', style: ts(12, c: c)),
         ]));
   }
 }
