@@ -657,7 +657,7 @@ class _ColossusSceneState extends State<_ColossusScene>
   // The hero's blow: a slash from him to the giant; the giant's: dust at his
   // feet and a shake.
   late final AnimationController _slash = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 320));
+      vsync: this, duration: const Duration(milliseconds: 520));
   late final AnimationController _dust = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
   late final AnimationController _shake = AnimationController(
@@ -694,7 +694,11 @@ class _ColossusSceneState extends State<_ColossusScene>
 
   static const _dir = 'assets/visuals/colossus/';
 
-  Widget _layer(String name, {Offset shift = Offset.zero, double alpha = 1}) =>
+  Widget _layer(String name,
+          {Offset shift = Offset.zero,
+          double alpha = 1,
+          double scale = 1,
+          Alignment about = Alignment.center}) =>
       Positioned(
           left: shift.dx * 2,
           top: shift.dy * 2,
@@ -702,10 +706,13 @@ class _ColossusSceneState extends State<_ColossusScene>
           height: 640,
           child: Opacity(
               opacity: alpha,
-              child: Image.asset('$_dir$name.png',
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.none,
-                  gaplessPlayback: true)));
+              child: Transform.scale(
+                  scale: scale,
+                  alignment: about,
+                  child: Image.asset('$_dir$name.png',
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                      gaplessPlayback: true))));
 
   /// The statue's sand: irregular grains falling from the break at the skull
   /// to the ledge, a small pile where they land (drawn in code: Art's strip
@@ -825,13 +832,17 @@ class _ColossusSceneState extends State<_ColossusScene>
                                 _layer('titan_cracks_gold_bright',
                                     alpha: .15 + .85 * b),
                                 _layer('titan_hand',
-                                    shift: Offset(-2 * hk, 3 * hk)),
+                                    shift: Offset(-10 * hk, 24 * hk),
+                                    scale: 1 + .3 * hk,
+                                    about: const Alignment(.22, .19)),
                               ] else if (kind == _Colossus.statue) ...[
                                 _layer('crumb_base'),
                                 _sand(_loop.value, reduced),
                                 _layer('crumb_eye_lit', alpha: .3 + .7 * b),
                                 _layer('crumb_hand',
-                                    shift: Offset(0, 1.5 * hk)),
+                                    shift: Offset(0, 14 * hk),
+                                    scale: 1 + .15 * hk,
+                                    about: const Alignment(.2, .2)),
                               ] else ...[
                                 _layer('hollow_base'),
                                 _layer('hollow_mask',
@@ -841,7 +852,9 @@ class _ColossusSceneState extends State<_ColossusScene>
                                     alpha: .5 + .5 * turn),
                                 _strip('hollow_sand_column_4f', frame),
                                 _layer('hollow_arm',
-                                    shift: Offset(-4 * hk, 8 * hk)),
+                                    shift: Offset(-10 * hk, 20 * hk),
+                                    scale: 1 + .2 * hk,
+                                    about: const Alignment(.2, .2)),
                               ],
                             ])))),
                 Positioned.fill(
