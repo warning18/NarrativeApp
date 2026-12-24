@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.466+1548]
+
+- **Small fixes from the December review** (Core-2). They only help the player, in climbs already begun too.
+  - Tower, floors 1 to 10: a heavy blow is capped before the Watchfire takes its part, so the fire always saves you something (#1815).
+  - Tower and Green Descent: Hexborn's finer chest reaches the loot pouches. In the Tower, when the hexed floor deals no loot, the next loot table pays it (#1802).
+  - Green Descent: a cache is never empty, at Pyre and Ash too (#1830).
+- Every fight: a foe's sheet shows Chill and Shock as stacks, 1/3 for example, and no longer as "1048576" (#1874).
+- Tower and Green Descent: once you read a foe, its sheet says its big hit under its damage, for example "Big hit: 10, unless you break it". Announced but not read, it shows a "?".
+- For the team: the simulator's new player gets no oath before floor 10, as in the app (#1816).
+
 ## [2.10.465+1547]
 
 - **The December review's rule fixes, in the Tower and the Green Descent** (Core and Core-2). Climbs already begun get them too, and none of them can cost a climb anything.
