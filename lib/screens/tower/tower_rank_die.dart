@@ -46,9 +46,11 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// applySkillTier, no second formula). Each row is its label key and the two
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
-    Map<String, dynamic> skill, int tier) {
+    Map<String, dynamic> skill, int tier,
+    {bool wardRanks = false}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
-  final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
+  final a = applySkillTier(skill, tier, wardRanks: wardRanks),
+      b = applySkillTier(skill, next, wardRanks: wardRanks);
   int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
   final rows = <({String key, String from, String to})>[];
   if (n(b, 'damageMod') != n(a, 'damageMod')) {
@@ -63,6 +65,13 @@ List<({String key, String from, String to})> towerRankDieNumbers(
       key: 'tower_rank_die_heal',
       from: '${n(a, 'healAmount')}',
       to: '${n(b, 'healAmount')}'
+    ));
+  }
+  if (n(b, 'blockAmount') != n(a, 'blockAmount')) {
+    rows.add((
+      key: 'tower_rank_die_block',
+      from: '${n(a, 'blockAmount')}',
+      to: '${n(b, 'blockAmount')}'
     ));
   }
   if (rows.isEmpty) {
@@ -129,7 +138,7 @@ class TowerRankDie extends ConsumerWidget {
           ]
         : skillRow == null
             ? const <({String key, String from, String to})>[]
-            : towerRankDieNumbers(skillRow, tier);
+            : towerRankDieNumbers(skillRow, tier, wardRanks: run.wardRanks);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);

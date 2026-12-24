@@ -20,7 +20,7 @@ class FightHeroHit {
 
   /// The foe that struck: its place among the fight's foes (0 the first, in
   /// the order the fight was given them); -1 when none did ([skill] then
-  /// names what did: 'poison', 'ground', 'reinforcement', 'cost').
+  /// names what did: 'poison', 'burn', 'ground', 'reinforcement', 'cost').
   final int foe;
 
   /// The foe's move skill id, or [fightRecapPlainHit] for its plain blow;
@@ -33,8 +33,8 @@ class FightHeroHit {
   /// The round it landed in (1 the first).
   final int round;
 
-  /// A status tick (poison), not a blow.
-  bool get isStatus => foe < 0 && skill == 'poison';
+  /// A status tick (poison, burn), not a blow.
+  bool get isStatus => foe < 0 && (skill == 'poison' || skill == 'burn');
 
   Map<String, dynamic> toJson() =>
       {'foe': foe, 'skill': skill, 'damage': damage, 'round': round};

@@ -300,19 +300,18 @@ void main() {
   // The December review's climb fixes (#1801 to #1838: a skipped floor pays
   // when fought, no salve at full health, a fixed shop after a talk): was
   // 5 / 132 / 7814.
-  // Rules 25 (a failed test replays one floor; every average within 0.3,
-  // the PR's table): was 5 / 131 / 7804.
-  // Rules 26 (the giants on floors 15 and 25, fitted: every average within
-  // 0.3 of rules 25): was 5 / 131 / 7810.
-  // Rules 26, the old wardens as Elites of floors 11-14 and 21-24 (every
-  // average within 0.5): was 6 / 135 / 7822.
-  const none = (top: 5, floor20: 137, floorSum: 7904);
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 5 / 131 / 7804. Rules 25 (a failed test replays one floor): was
+  // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of 11-14 and 21-24; every average within 0.5): was 7 / 133 / 7833.
+  const none = (top: 6, floor20: 138, floorSum: 7914);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
-  // Rules 25: was 95 / 388 / 12122.
-  // Rules 26: was 96 / 392 / 12165.
-  // Rules 26, the old wardens as Elites: was 94 / 394 / 12187.
-  const all = (top: 87, floor20: 390, floorSum: 12112);
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 95 / 388 / 12122. Rules 25: was 96 / 387 / 12112 with those,
+  // 96 / 392 / 12165 without.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of 11-14 and 21-24; every average within 0.5): was 98 / 391 / 12153.
+  const all = (top: 90, floor20: 390, floorSum: 12154);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

@@ -442,8 +442,11 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
 /// Hex's mark in TowerRun.gambles.
 const TowerReward towerHexMark = TowerReward(TowerRewardKind.gamble, id: 'hex');
 
-/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it.
+/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it,
+/// for that floor's first fight only (met again after a fall, the price is
+/// paid, #1842).
 bool towerHexedOf(TowerRun run) =>
+    (run.isDescent || run.floor > run.crest) &&
     ((towerRoundTwoOf(run.rules) &&
             (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark)) ||
         // Fresher Bargains: the Courtier's promise.

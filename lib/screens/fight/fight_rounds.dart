@@ -124,20 +124,31 @@ extension _FightRounds on _FightScreenState {
     final index = _core.aheadIndex;
     final hero = _party.where((m) => m.isPlayer);
     if (index == null || hero.isEmpty) return false;
-    final faces = hero.first.dieFaces;
-    if (index < 0 || index >= faces.length) return false;
-    final type = faces[index]['type']?.toString() ?? '';
-    final skillId = hero.first.diceSkillAssignments['$index'] ??
-        faces[index]['linkedSkillID']?.toString() ??
-        '';
+    if (index < 0 || index >= hero.first.dieFaces.length) return false;
+    // As it will land: a Curse, a Silence and an Echo counted (#1842).
+    final face = _playedFor(hero.first, _faceAhead(hero.first, index));
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
-    final skill = type == 'Skill'
-        ? skills[skillId.isEmpty ? 'heavy_attack' : skillId]
-            as Map<String, dynamic>?
+    final skill = face.type == 'Skill'
+        ? skills[face.linkedSkillID.isEmpty
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
         : null;
-    return carverFaceStrikes(type, skill);
+    return carverFaceStrikes(face.type, skill);
   }
+
+  /// The face the Trail shows ahead on [actor]'s die, face [index]: in the
+  /// Tower as it lands under this round's tampering, in the story as printed.
+  DiceFaceResult _faceAhead(_PartyMember actor, int index) {
+    final printed = faceFromJson(actor.dieFaces[index], index);
+    return widget.modifiers.tower ? _landedFace(actor, printed) : printed;
+  }
+
+  /// [face], just landed on [actor]'s die, as the calling's meter counts it:
+  /// an Echo as the face it copies (#1842), on a climb begun since; a climb
+  /// begun before keeps the type printed on it.
+  DiceFaceResult _meterFace(_PartyMember actor, DiceFaceResult face) =>
+      widget.modifiers.towerDecFixes ? _playedFor(actor, face) : face;
 
   /// Whether the hero's face on the table is a Called Shot: a full Aim and a
   /// face that deals damage, as Confirm plays it (_applyHeroCore).
@@ -210,6 +221,7 @@ extension _FightRounds on _FightScreenState {
   void _faceLanded(
       _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills) {
     if (!actor.isPlayer) return;
+    face = _meterFace(actor, face);
     if (_drawer) _drawerPourFace(actor, face);
     if (_kindler) _kindlerOnFace(actor, face, skills);
     if (_tracker) _trackerOnFace(face, skills);
@@ -404,7 +416,8 @@ extension _FightRounds on _FightScreenState {
           final before = _currentFaces[actor.id];
           if (!actor.isPlayer || before == null) continue;
           if (_lockedActorIds.contains(actor.id)) continue;
-          _kindlerOnFace(actor, before, skills, rolledAway: true);
+          _kindlerOnFace(actor, _meterFace(actor, before), skills,
+              rolledAway: true);
         }
       }
       // Quick Hands (the Inker): a face rolled away that does not strike.
@@ -413,7 +426,7 @@ extension _FightRounds on _FightScreenState {
           final before = _currentFaces[actor.id];
           if (!actor.isPlayer || before == null) continue;
           if (_lockedActorIds.contains(actor.id)) continue;
-          _inkerOnFace(before, skills, rolledAway: true);
+          _inkerOnFace(_meterFace(actor, before), skills, rolledAway: true);
         }
       }
       // Set Your Feet: a Defend face rolled away keeps its block.
@@ -1391,6 +1404,8 @@ extension _FightRounds on _FightScreenState {
     _stormDouseBurns(newEntries, lang);
 
     final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
+    // Last round's blocks go before the spare die, so its own stays (#1842).
+    _spellBlock.clear();
     // An ambush's first party round (the enemies struck first): the spare
     // die opens it here, else in [_startFight].
     final spareWon = !playerDied &&
@@ -1430,7 +1445,6 @@ extension _FightRounds on _FightScreenState {
       _dieLocks.clear();
       _healTargets.clear();
       _steadyActorIds.clear();
-      _spellBlock.clear();
       _guardianId = null;
       _selectedActorId = null;
       _awaitingDecision = false;
