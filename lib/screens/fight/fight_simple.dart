@@ -283,22 +283,38 @@ extension _FightSimple on _FightScreenState {
                 type: MaterialType.transparency,
                 child: Align(
                     alignment: Alignment.topLeft,
-                    child: FightCornerMarks(marks: [
-                      if (_floorWord() case final f?)
-                        Text(f,
-                            key: const Key('simple_floor_tag'),
-                            style: ts(12, c: fxPaper)),
-                      if (_sky.effectKey != null)
-                        GestureDetector(
-                            key: const Key('simple_sky_tag'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => showImmersiveNotice(context,
-                                icon: Icons.cloud_outlined,
-                                message: _skyTip() ?? ''),
-                            child: Text(tr(ref, 'weather_${_sky.kind.name}'),
-                                style: ts(12, c: fxSkyText))),
-                      if (_anomalyChip() case final chip?) chip,
-                    ])))),
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The floor on its own line, the weather and the
+                          // anomaly under it: the plates never touch them.
+                          if (_floorWord() case final f?)
+                            FightCornerMarks(marks: [
+                              Text(f,
+                                  key: const Key('simple_floor_tag'),
+                                  style: ts(12, c: fxPaper)),
+                            ]),
+                          if (_sky.effectKey != null || _anomalyChip() != null)
+                            Padding(
+                                padding: EdgeInsets.only(
+                                    top: _floorWord() == null ? 0 : 4),
+                                child: FightCornerMarks(marks: [
+                                  if (_sky.effectKey != null)
+                                    GestureDetector(
+                                        key: const Key('simple_sky_tag'),
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => showImmersiveNotice(
+                                            context,
+                                            icon: Icons.cloud_outlined,
+                                            message: _skyTip() ?? ''),
+                                        child: Text(
+                                            tr(ref,
+                                                'weather_${_sky.kind.name}'),
+                                            style: ts(12, c: fxSkyText))),
+                                  if (_anomalyChip() case final chip?) chip,
+                                ])),
+                        ])))),
       // The Tower: one line when a pack breaks (#1849), at the foot of the
       // scene, clear of the dice strip.
       if (widget.modifiers.tower)
@@ -309,6 +325,31 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
+      // A first fight against two foes or more: how to aim, once.
+      if (foes.length >= 2 &&
+          _awaitingDecision &&
+          !_rolling &&
+          !_over &&
+          !ref.watch(aimHintSeenProvider))
+        Positioned(
+            // Under the foes' feet, in the middle: where the eyes are, clear
+            // of every figure.
+            left: 112,
+            right: 8,
+            top: _farOf(box) + 6,
+            child: IgnorePointer(
+                child: Center(
+                    child: IgnorePointer(
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                color: fxBacking,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 3),
+                                child: Text(tr(ref, 'simple_aim_hint'),
+                                    key: const Key('simple_aim_hint'),
+                                    style: ts(12)))))))),
       // A win says so before the page leaves.
       if (_over && _won)
         Positioned(
@@ -337,7 +378,7 @@ extension _FightSimple on _FightScreenState {
       Positioned(
           // At the left, under the corner marks: the plates stand in the
           // middle (and the anomaly sign sits above it).
-          top: pad.top + 42,
+          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
           left: 10,
           right: 60,
           child: IgnorePointer(
@@ -397,12 +438,28 @@ extension _FightSimple on _FightScreenState {
           right: 6,
           bottom: pad.bottom + dieZone + 2,
           child: Row(children: [
+            if (_potionArmed && session.potionCount > 0)
+              Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: fxBacking,
+                          borderRadius: BorderRadius.circular(4)),
+                      child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Text(
+                              '${tr(ref, 'potion_button_prefix')} '
+                              '+${_potionHealAmount + _potionBonus} '
+                              '${tr(ref, 'health_label').toLowerCase()} · '
+                              '${tr(ref, 'simple_tap_again_drink')}',
+                              key: const Key('simple_potion_hint'),
+                              style: ts(11))))),
             if (session.potionCount > 0)
               _simpleRing(
                   Icons.local_drink,
                   session.potionCount,
                   !_rolling && !_foesBusy,
-                  _usePotion,
+                  _simplePotionTap,
                   tr(ref, 'potion_button_prefix'),
                   const Key('simple_potion'),
                   ts),
@@ -511,7 +568,12 @@ extension _FightSimple on _FightScreenState {
                         behavior: HitTestBehavior.opaque,
                         onTap: aimed == null
                             ? null
-                            : () => _towerTapFigure(true, i),
+                            : () {
+                                ref
+                                    .read(aimHintSeenProvider.notifier)
+                                    .setEnabled(true);
+                                _towerTapFigure(true, i);
+                              },
                         child: KeyedSubtree(
                             key: _figureKey(e.key),
                             child: FigureAnchorMark(
@@ -711,9 +773,13 @@ extension _FightSimple on _FightScreenState {
                   aimed: foeAimedKey == e.key,
                   dead: !e.isAlive,
                   narrow: narrow,
-                  onTap: () => aimed != null
-                      ? _towerTapFigure(true, i)
-                      : _showEnemySheet(e),
+                  onNextTap: () => _nextBlowLine(e),
+                  onTap: () {
+                    ref.read(aimHintSeenProvider.notifier).setEnabled(true);
+                    aimed != null
+                        ? _towerTapFigure(true, i)
+                        : _showEnemySheet(e);
+                  },
                   onLongPress: () => _showEnemySheet(e))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
@@ -731,6 +797,8 @@ extension _FightSimple on _FightScreenState {
                   armour: hero.armor +
                       equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
                   armourTip: tr(ref, 'armor_label'),
+                  block: hero.block,
+                  blockTip: tr(ref, 'effect_block_label'),
                   statuses: _plateStatuses(hero.statusEffects),
                   picked: false,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
@@ -817,6 +885,45 @@ extension _FightSimple on _FightScreenState {
     ];
   }
 
+  /// A tap on a foe's next-blow tile: one line, what the icon means and the
+  /// move's name when the party can read it.
+  void _nextBlowLine(_EnemyMember e) {
+    final pending = e.pendingMove;
+    final String text;
+    final IconData icon = _foeIntentMark(e).icon;
+    if (e.staggered) {
+      text = tr(ref, 'intent_staggered_label');
+    } else if ((pending != null && pending.release) || e.chargedBlow != null) {
+      text = tr(ref, 'intent_charged_label');
+    } else if (pending == null ||
+        e.pendingSpent ||
+        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) ==
+            TelegraphTier.none) {
+      text = tr(ref, 'intent_unknown_label');
+    } else {
+      final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+      final skill = skills?[pending.move.skillId];
+      final name = skill is Map ? skill['name'] as String? : null;
+      final kind = tr(ref, foeCategoryKey(categoryFor(pending.move)));
+      text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
+    }
+    showImmersiveNotice(context, icon: icon, message: text);
+  }
+
+  /// The potion's first tap says what it is and gives; the second drinks.
+  void _simplePotionTap() {
+    _potionArm?.cancel();
+    if (_potionArmed) {
+      _update(() => _potionArmed = false);
+      _usePotion();
+      return;
+    }
+    _update(() => _potionArmed = true);
+    _potionArm = Timer(const Duration(seconds: 5), () {
+      if (mounted && _potionArmed) _update(() => _potionArmed = false);
+    });
+  }
+
   /// "Floor 12" for a Tower climb, "Depth 3" in the Descent, null elsewhere.
   String? _floorWord() {
     final run = ref.read(towerProvider).value?.run;
@@ -839,7 +946,12 @@ extension _FightSimple on _FightScreenState {
 
   FightNextBlow _plateNext(_EnemyMember e) {
     final m = _foeIntentMark(e);
-    return (icon: m.icon, text: m.text, windUp: m.orange);
+    // An unreadable blow is one "?" (the icon), never two.
+    return (
+      icon: m.icon,
+      text: m.icon == Icons.help_outline ? null : m.text,
+      windUp: m.orange
+    );
   }
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
@@ -1052,6 +1164,20 @@ extension _FightSimple on _FightScreenState {
       line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
           trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
     }
+    // The Descent plays the older cores: Fury and Watchfire as a count.
+    if (line1 == null && !_carver) {
+      if (_core.core == ProfessionCore.fury) {
+        line1 = Text('${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
+            key: const Key('simple_old_core'), style: ts(14, c: fxWindUp));
+      } else if (_core.core == ProfessionCore.watchfire) {
+        line1 = ValueListenableBuilder<int>(
+            valueListenable: _kindlerTick,
+            builder: (context, _, __) => Text(
+                '${tr(ref, 'watchfire_label')} ${_core.fire}',
+                key: const Key('simple_old_core'),
+                style: ts(14, c: fxWindUp)));
+      }
+    }
     final infoKey = _inker
         ? 'edge_label'
         : _kindler
@@ -1071,7 +1197,16 @@ extension _FightSimple on _FightScreenState {
             // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
             // zero-size host).
             if (_buildCoreBar().firstOrNull case final pop?) pop,
-            if (line1 != null) Flexible(child: line1),
+            if (line1 != null)
+              Flexible(
+                  // A tap on the gauge says what it gives when full.
+                  child: core == null
+                      ? line1
+                      : GestureDetector(
+                          key: const Key('simple_gauge_tap'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _showCoreStarters(core!, infoKey),
+                          child: line1)),
             if (core != null)
               IconButton(
                   key: const Key('simple_core_info'),
@@ -1113,26 +1248,31 @@ extension _FightSimple on _FightScreenState {
         face != null && face.faceName.isNotEmpty && face.faceName != face.type
             ? face.faceName
             : null;
+    // Every effect the face has, in one line: "Strike 2, Heal 4".
+    final parts = <String>[];
     // A full Fury turns the next strike into the heavy blow: said before it
     // lands ("Heavy 20"), as today's page says it under the die.
     if (heroBlow > 0 && _carver && (p?.payoff ?? false)) {
-      return '${tr(ref, 'fury_heavy')} $heroBlow';
+      parts.add('${tr(ref, 'fury_heavy')} $heroBlow');
+    } else if (heroBlow > 0) {
+      parts.add('${named ?? tr(ref, 'colossus_strike')} $heroBlow');
     }
-    if (heroBlow > 0) {
-      return '${named ?? tr(ref, 'colossus_strike')} $heroBlow';
-    }
-    if (face == null) return null;
-    String lead(String kind) => named == null ? kind : '$named: $kind';
+    if (face == null) return parts.isEmpty ? null : parts.join(', ');
+    String lead(String kind) =>
+        named == null || parts.isNotEmpty ? kind : '$named: $kind';
     if ((p?.healing ?? 0) > 0) {
-      return '${lead(tr(ref, 'face_kind_heal'))} ${p!.healing}';
+      parts.add('${lead(tr(ref, 'face_kind_heal'))} ${p!.healing}');
     }
     if ((p?.block ?? 0) > 0) {
-      return '${lead(tr(ref, 'face_kind_defend'))} ${p!.block}';
+      parts.add('${lead(tr(ref, 'face_kind_defend'))} ${p!.block}');
     }
     if (face.type == 'Mana' && face.value > 0) {
-      return '${tr(ref, 'face_kind_mana')} +${face.value}';
+      parts.add('${tr(ref, 'face_kind_mana')} +${face.value}');
     }
-    return null;
+    // A face that does none of these (a silenced one, a prayer, a nib dipped)
+    // still says what it is.
+    if (parts.isEmpty && face.faceName.isNotEmpty) parts.add(face.faceName);
+    return parts.isEmpty ? null : parts.join(', ');
   }
 
   /// A box over a foe's head (above its line), where a big word lands.

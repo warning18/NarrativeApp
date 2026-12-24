@@ -52,6 +52,10 @@ final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 /// tap on a die of a fight, once: v2.10.269). Off until then.
 final faceTipSeenProvider = _flag('fight_face_tip_seen', false);
 
+/// Whether the new fight page's "Tap a foe to aim" hint has been shown (a
+/// first fight against two foes or more, once). Off until then.
+final aimHintSeenProvider = _flag('fight_aim_hint_seen', false);
+
 /// Whether the hero breathes (and walks in) where they stand, from Art's
 /// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
 final heroIdleAnimProvider = _flag('hero_idle_anim', true);

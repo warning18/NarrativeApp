@@ -10479,6 +10479,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Rolling…',
     AppLanguage.fr: 'Lancer en cours…'
   },
+  // The new fight page's potion: the first tap names it, the second drinks.
+  'simple_aim_hint': {
+    AppLanguage.en: 'Tap a foe to aim',
+    AppLanguage.fr: 'Touchez un ennemi pour viser',
+  },
+  'simple_tap_again_drink': {
+    AppLanguage.en: 'Tap again to drink',
+    AppLanguage.fr: 'Touchez encore pour boire',
+  },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   // The Drawer's own word (callingLabelKeys).

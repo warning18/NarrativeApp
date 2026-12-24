@@ -159,11 +159,15 @@ class FuryChip extends StatefulWidget {
     this.infoKey,
     this.onDark = false,
     this.tapPad = 0,
+    this.compact = false,
   });
 
   /// Extra room round the chip that still takes the tap (the colossus page's
   /// 44 dp minimum, the chip itself drawn as before).
   final double tapPad;
+
+  /// Tighter padding and a smaller (i), so three chips fit a narrow phone.
+  final bool compact;
 
   final String name;
   final int cost;
@@ -191,7 +195,7 @@ class _FuryChipState extends State<FuryChip> {
   Widget build(BuildContext context) {
     final c = widget.color;
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: EdgeInsets.only(right: widget.compact ? 4 : 6),
       child: InkWell(
         // The chip is drawn inside its tap area: the area grows by [tapPad].
         onTapDown: (_) {
@@ -211,7 +215,8 @@ class _FuryChipState extends State<FuryChip> {
           child: Opacity(
             opacity: widget.enabled ? 1 : 0.5,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              padding: EdgeInsets.symmetric(
+                  horizontal: widget.compact ? 5 : 8, vertical: 5),
               decoration: BoxDecoration(
                 color: c.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
@@ -227,7 +232,7 @@ class _FuryChipState extends State<FuryChip> {
                         fontWeight: FontWeight.bold,
                         color:
                             coreReadable(context, c, onDark: widget.onDark))),
-                const SizedBox(width: 5),
+                SizedBox(width: widget.compact ? 3 : 5),
                 for (var i = 0; i < widget.cost; i++)
                   Container(
                     width: 4,
@@ -242,9 +247,10 @@ class _FuryChipState extends State<FuryChip> {
                   behavior: HitTestBehavior.opaque,
                   onTap: widget.onInfo,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 5),
+                    padding: EdgeInsets.only(left: widget.compact ? 3 : 5),
                     child: Icon(Icons.info_outline,
-                        size: IconSize.s16, color: c.withValues(alpha: 0.8)),
+                        size: widget.compact ? 14 : IconSize.s16,
+                        color: c.withValues(alpha: 0.8)),
                   ),
                 ),
               ]),

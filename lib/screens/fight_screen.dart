@@ -966,6 +966,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// test's simulated time (QA's note).
   Timer? _tapGuard;
 
+  /// The simple page's potion: the first tap names it and says what it
+  /// gives, the second (within a few seconds) drinks it.
+  bool _potionArmed = false;
+  Timer? _potionArm;
+
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
@@ -1186,6 +1191,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeBeatTimer?.cancel();
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
+    _potionArm?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();

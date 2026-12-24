@@ -226,9 +226,14 @@ class _NextBlow extends StatelessWidget {
 }
 
 /// The backing every plate stands on, a rim when a die is aimed at it.
-Widget _plate({required Widget child, Color? rim, double? width}) => Container(
+Widget _plate(
+        {required Widget child,
+        Color? rim,
+        double? width,
+        double minHeight = 44}) =>
+    Container(
       width: width,
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
       decoration: BoxDecoration(
           color: fightPlateBacking,
@@ -260,6 +265,8 @@ class FightFoePlate extends StatelessWidget {
     this.heavy = false,
     this.heavyLabel = '',
     this.elements = const [],
+    this.inlineElements = false,
+    this.onNextTap,
     this.onTap,
     this.onLongPress,
   });
@@ -281,6 +288,10 @@ class FightFoePlate extends StatelessWidget {
   /// The foe's known weakness ("×3") and resistance ("×½"): a small element
   /// icon and its number each, on the plate's second line.
   final List<FightMark> elements;
+
+  /// The marks sit beside the health number (a crowded short screen) rather
+  /// than on a line of their own.
+  final bool inlineElements;
   final int hp, maxHp;
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
@@ -291,6 +302,9 @@ class FightFoePlate extends StatelessWidget {
   final String guardTip;
   final bool aimed, dead, narrow;
   final VoidCallback? onTap, onLongPress;
+
+  /// A tap on the next-blow tile: one line on what it shows.
+  final VoidCallback? onNextTap;
 
   /// A normal plate's width, and a narrow one's.
   static const double normalWidth = 150, narrowWidth = 104;
@@ -308,7 +322,7 @@ class FightFoePlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final marks = [
+    final elementWidgets = [
       for (final m in elements)
         Padding(
             padding: const EdgeInsets.only(right: 6),
@@ -323,6 +337,9 @@ class FightFoePlate extends StatelessWidget {
                       color: m.weak ? inkGold : fxPaper.withValues(alpha: .8),
                       weight: FontWeight.w800)),
             ])),
+    ];
+    final marks = [
+      if (!inlineElements) ...elementWidgets,
       if (guard > 0)
         _Status(FightPlateStatus(
             icon: Icons.shield, count: guard, color: inkIce, tip: guardTip)),
@@ -377,7 +394,13 @@ class FightFoePlate extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     hpText,
-                    if (next != null) _NextBlow(next!),
+                    if (inlineElements) ...elementWidgets,
+                    if (next != null)
+                      GestureDetector(
+                          key: const Key('fight_plate_next_tap'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onNextTap ?? onTap,
+                          child: _NextBlow(next!)),
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
@@ -412,6 +435,8 @@ class FightHeroPlate extends StatelessWidget {
     this.incoming = 0,
     this.armour = 0,
     this.armourTip = '',
+    this.block = 0,
+    this.blockTip = '',
     this.statuses = const [],
     this.parry,
     this.picked = false,
@@ -420,7 +445,8 @@ class FightHeroPlate extends StatelessWidget {
     this.onLongPress,
   });
 
-  final int hp, maxHp, incoming, armour;
+  final int hp, maxHp, incoming, armour, block;
+  final String blockTip;
   final String armourTip;
   final List<FightPlateStatus> statuses;
   final Widget? parry;
@@ -430,6 +456,10 @@ class FightHeroPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marks = [
+      // The guard held (a raised block), for as long as it holds.
+      if (block > 0)
+        _Status(FightPlateStatus(
+            icon: Icons.shield, count: block, color: inkIce, tip: blockTip)),
       if (armour > 0)
         _Status(FightPlateStatus(
             icon: Icons.shield_outlined,
@@ -443,6 +473,7 @@ class FightHeroPlate extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: _plate(
+        minHeight: 0,
         width: FightFoePlate.normalWidth,
         rim: picked
             ? inkGold

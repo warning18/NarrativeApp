@@ -197,7 +197,10 @@ class _SpellRowState extends State<SpellRow> {
         child: Row(children: [
           // The name and the red price give way on a narrow phone (360 wide):
           // they shorten rather than push the (i) off the row.
+          // The name takes the room first (the Spacer after it has the
+          // least say), so a long name is read whole when there is room.
           Flexible(
+            flex: 20,
             child: Text(widget.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
