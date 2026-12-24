@@ -919,6 +919,11 @@ extension _FightSimple on _FightScreenState {
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
+    // A full Fury turns the next strike into the heavy blow: said before it
+    // lands ("Heavy 20"), as today's page says it under the die.
+    if (heroBlow > 0 && _carver && (p?.payoff ?? false)) {
+      return '${tr(ref, 'fury_heavy')} $heroBlow';
+    }
     if (heroBlow > 0) return '${tr(ref, 'colossus_strike')} $heroBlow';
     final face = _currentFaces[a.id];
     if (face == null) return null;
