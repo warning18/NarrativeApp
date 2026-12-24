@@ -14,6 +14,34 @@ isn't reconstructable from git history alone.
   - **An à la carte Heat picked at the start is the climb's Heat** (#1793): the start screen's à la carte choice was replaced by the highest open Heat. Any open Heat is now kept (`tower_providers.dart`; test `tower_heat_carte_start_test`).
   - **Clan rank 4's start oath offers the climb's own clans** (#1799): the oath at the start drew from the wrong pool. The start screen and the controller now share `towerStartOathsFor` (`tower_clans_open.dart`, `tower_start_screen.dart`; test `tower_start_oaths_test`).
   - **Edit mode's win button only for whoever turned edit mode on** (#1841): a player who never chose edit mode saw the trophy button that wins a Tower fight. It now shows only after edit mode was chosen (`app_mode_provider.dart`, `fight_screen.dart`; test `app_edit_chosen_test`).
+## [2.10.455+1537]
+
+- **The Tower says what a card costs before you take it** (UX-3, from the December review; the user's yes).
+  - The large purse shows, in red, the health it takes ("−8 health"), on its card and on the page where you confirm it.
+  - A Drawer's line one drop of ink short says "−6 health" on its row, the missing drop drawn hollow.
+  - Placing a skill on a Guard face now says it works at 70% there.
+  - A clan's stat card names the stat it gives, or the clan's stats you choose between; a free stat card is a "Stat point".
+  - Gear cards show a piece's unique effect and its set (how many pieces you'd wear, the bonus reached or the next one). The replace sheet says what a swap loses, and that a replaced piece goes to your bag for good; its buttons stay on screen on small phones.
+  - A clan gift's line shows the standing it really gives.
+- **Fixes in the Tower and the Green Descent:** the Stranger's held-back rule no longer shows a code name; "Back to the menu" in the perk picker keeps the perk you wear; a skill on a numbered face no longer reads "not on a face yet"; after a Banish the other cards show their own stat; the Dice tab no longer shows another die's skill; the hidden buttons do nothing while the Tower's door opens (a stray tap could start a Green Descent); a boon bought by the fire waits for your pick before the fight can start; Leave waits while a check's die rolls or an ambush begins; the potion pedlar no longer covers a check's die; placing a skill in the Descent keeps the jungle behind it.
+
+## [2.10.454+1536]
+
+- **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
+  - Once you hold both halves of a merge, its fuse card comes on every Level Up table until you take one, and a second half turns up more often (a quarter of the skill draws). The merged skill sits on every face its halves held.
+  - Venomous Ambush, Wrath of Dawn and Unbreakable Will hit and heal with the Tower's own numbers.
+  - Each merged skill shows both of the skills it came from: Venomous Ambush strikes in a venom cross, Blazing Shadow's violet slash crosses its burst, Unbreakable Will raises its stone slabs and ring.
+  - When a merge comes beside a rule card, the merge sits in front and the rule keeps a wider strip, so both read.
+
+## [2.10.453+1535]
+- **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
+  - Smoke now says wardens and bosses carry more affixes.
+  - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
+  - The Rival door says the win must come within its round limit.
+  - In a Tower fight, the Wavering tip says the line depends on Charisma.
+  - A Drawer's Chill and Frozen tips now say what happens in its fights: the chill holds, a blot or Fire melts it, the ice holds against a physical blow.
+  - French: « Eau et Foudre », « L'air s'alourdit : … en vue », the parley door says "l'étage sans combattre", « Ascensions : …, victoires : … », and six foes now agree in the feminine (« Expédition des Corneilles venimeuse »).
+  - Only the words changed: the rules are the same.
 
 ## [2.10.452+1534]
 
