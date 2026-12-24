@@ -1,0 +1,483 @@
+diff --git a/lib/data/tower/tower_bot.dart b/lib/data/tower/tower_bot.dart
+index fac8b1ee2..784af87c1 100644
+--- a/lib/data/tower/tower_bot.dart
++++ b/lib/data/tower/tower_bot.dart
+@@ -104,6 +104,9 @@ export 'tower_records.dart';
+ /// On rules 10, Spare die's die (towerSpareDieOf) is rolled once as the
+ /// fight opens. On rules 13 with the weather on, the floor's sky and its
+ /// anomaly (towerFightWeatherOf) play as the app's fight plays them.
++bool? wxAmbush;
++void Function(TowerRun run, TowerFloor floor)? wxPre;
++
+ SimFightOutcome towerBotFight({
+   required TowerRun run,
+   required TowerFloor floor,
+@@ -114,6 +117,7 @@ SimFightOutcome towerBotFight({
+   void Function(bool elite, List<List<EnemyAffix>> affixes)? onRolled,
+   FightRecapRecorder? recap,
+ }) {
++  if (wxPre case final f?) f(run, floor);
+   final clanData = clans ?? data.clanData;
+   final politics = towerPoliticsOf(run);
+   final enemies = [
+@@ -242,7 +246,7 @@ SimFightOutcome towerBotFight({
+     affixes: affixes,
+     elite: elite,
+     rerollWeakFaces: true,
+-    ambush: floor.ambush,
++    ambush: wxAmbush ?? floor.ambush,
+     damageMultiplier:
+         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
+     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
+diff --git a/lib/data/tower/tower_weather.dart b/lib/data/tower/tower_weather.dart
+index b77ce9a6e..4eb9997c0 100644
+--- a/lib/data/tower/tower_weather.dart
++++ b/lib/data/tower/tower_weather.dart
+@@ -71,7 +71,9 @@ const int towerWeatherSpellRules = 18;
+ /// The sky of floor [floor] of the run with [seed] (TowerRun.seed) on
+ /// [rules] (TowerRun.rules): in spells from [towerWeatherSpellRules], floor
+ /// by floor before.
++TowerSky Function(int seed, int floor)? wxSky;
+ TowerSky towerSkyFor(int seed, int floor, {int rules = towerRulesLive}) =>
++    wxSky != null ? wxSky!(seed, floor) :
+     rules >= towerWeatherSpellRules
+         ? towerSpellSkyFor(seed, floor)
+         : towerFloorSkyFor(seed, floor);
+@@ -349,7 +351,9 @@ TowerFightWeather towerFightWeatherFor(int seed, int floor,
+ /// The weather [run]'s fight of [floor] (towerFloorOf) plays under: null
+ /// when the climb plays none (TowerRun.weather off, or rules before 13).
+ /// The sky is the floor the run stands on (the one the screen shows).
++TowerFightWeather? Function(TowerRun run)? wxWeather;
+ TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) {
++  if (wxWeather case final f?) return f(run);
+   if (!run.weather || run.rules < towerWeatherRules) return null;
+   // The Hooded Stranger's weather charm (rules 19): a clear floor, no
+   // anomaly.
+diff --git a/test/wx_draw_test.dart b/test/wx_draw_test.dart
+new file mode 100644
+index 000000000..68451064e
+--- /dev/null
++++ b/test/wx_draw_test.dart
+@@ -0,0 +1,130 @@
++import 'dart:convert';
++import 'dart:io';
++import 'dart:math';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:narrative_data_app/data/tower/tower_bot.dart';
++import 'package:narrative_data_app/data/tower/tower_progress.dart';
++import 'package:narrative_data_app/data/tower/tower_hero.dart';
++import 'package:narrative_data_app/data/tower/tower_run.dart';
++import 'package:narrative_data_app/data/tower/tower_events.dart';
++import 'package:narrative_data_app/data/tower/tower_doors.dart';
++import 'package:narrative_data_app/data/tower/tower_descent.dart';
++import 'package:narrative_data_app/data/tower/descent_map.dart';
++import 'package:narrative_data_app/data/tower/descent_stops.dart';
++import 'package:narrative_data_app/data/tower/tower_weather.dart';
++import 'support/tower_data.dart';
++
++Map<String, dynamic> wx(TowerFightWeather? w) => {
++      'sky': w == null ? 'none' : towerSkyKeyOf(w.sky),
++      if (w?.snowstorm ?? false) 'snowstorm': 1,
++      if (w?.anomaly case final a?) ...{
++        'an': a.anomaly.id,
++        'side': a.side.name,
++        'on': a.onset,
++        'rn': a.rounds,
++      },
++    };
++
++void main() {
++  final data = towerDataFromAssets();
++  final e = Platform.environment;
++  final first = int.parse(e['GF'] ?? '1'), count = int.parse(e['GC'] ?? '100');
++  final mode = e['GM'] ?? 'draw';
++  test('wx', timeout: Timeout.none, () async {
++    final out = File(e['GOUT']!).openWrite();
++    for (var s = first; s < first + count; s++) {
++      if (mode == 'draw') {
++        final run = towerStart(
++            seed: s, raceId: 'human', professionId: 'warrior', data: data);
++        final row = <Map<String, dynamic>>[];
++        for (var f = 1; f <= 30; f++) {
++          final at = run.copyWith(floor: f);
++          final floor = towerFloorOf(at, data);
++          row.add({
++            ...wx(towerFightWeatherOf(at, floor)),
++            'kind': floor.kind.name,
++            'n': floor.enemyIds.length,
++            'elite': floor.elite,
++            'aff': floor.affixes.length,
++            'ev': towerMapEventKindAt(run, f)?.name,
++            'drawn': towerFloorEventKindAt(run, f)?.name,
++            'str': towerStrangerAt(run, f),
++            'rare': towerRareKeeperAt(run, f)?.name,
++          });
++        }
++        final doors = [
++          for (var k = 0; k < 6; k++) towerDoorDrawOf(s, k, fresh: true)
++        ];
++        out.writeln(jsonEncode({'s': s, 'f': row, 'doors': doors}));
++      } else if (mode == 'dmap') {
++        final run = descentStart(
++            seed: s, raceId: 'human', professionId: 'warrior', data: data);
++        final map = descentMapOfRun(run);
++        final r = Random(s);
++        final path = [map.entry.id];
++        while (map.nextOf(path.last).isNotEmpty) {
++          final n = map.nextOf(path.last);
++          path.add(n[r.nextInt(n.length)].id);
++        }
++        final row = <Map<String, dynamic>>[];
++        for (var d = 1; d <= 24; d++) {
++          final at = run.copyWith(floor: d, path: path.sublist(0, d));
++          final node = map.nodes[path[d - 1]]!;
++          final floor = towerFloorOf(at, data);
++          row.add({
++            ...wx(towerFightWeatherOf(at, floor)),
++            'kind': node.kind.name,
++            'n': floor.enemyIds.length,
++            'elite': floor.elite || floor.elitePack,
++            if (node.kind == DescentNodeKind.event)
++              'ev': descentEventId(descentEventAt(at, node)),
++            if (node.kind == DescentNodeKind.shop)
++              'rare': towerRareKeeperAt(
++                      at.copyWith(descentStops: {d: 'shop:0'}), d)
++                  ?.name,
++          });
++        }
++        out.writeln(jsonEncode({'s': s, 'f': row}));
++      } else {
++        TowerRun? pre;
++        TowerFightWeather? pw;
++        var spent = 0;
++        final fights = <Map<String, dynamic>>[], events = <dynamic>[];
++        wxPre = (run, floor) {
++          pre = run;
++          pw = towerFightWeatherOf(run, floor);
++          spent++;
++        };
++        final r = playTowerRun(
++          seed: s,
++          data: data,
++          descent: mode == 'descent',
++          progress: e['GU'] == 'all' ? towerAllUnlocked : const TowerProgress(),
++          onEvent: (run, ev) => events.add(ev.toJson()),
++          onFight: (run, f) => fights.add({
++            'f': f.floor,
++            ...wx(pw),
++            'r': f.rounds,
++            'w': f.won,
++            'hb': f.healthBefore,
++            'ha': f.healthAfter,
++            'mh': f.maxHealth,
++            'kind': f.kind.name,
++            'elite': f.elite,
++            'ep': f.elitePack,
++            'n': f.foes.length,
++          }),
++        );
++        out.writeln(jsonEncode({
++          's': s,
++          'c': r.professionId,
++          'won': r.status == TowerStatus.won,
++          'top': r.floorReached,
++          'fights': fights,
++          'events': events
++        }));
++      }
++    }
++    await out.close();
++  });
++}
+diff --git a/test/wx_pair_test.dart b/test/wx_pair_test.dart
+new file mode 100644
+index 000000000..6ece0187b
+--- /dev/null
++++ b/test/wx_pair_test.dart
+@@ -0,0 +1,139 @@
++import 'dart:convert';
++import 'dart:io';
++import 'dart:math';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:narrative_data_app/combat/field_anomaly.dart';
++import 'package:narrative_data_app/data/climate.dart';
++import 'package:narrative_data_app/data/tower/tower_bot.dart';
++import 'package:narrative_data_app/data/tower/tower_floors.dart';
++import 'package:narrative_data_app/data/tower/tower_progress.dart';
++import 'package:narrative_data_app/data/tower/tower_hero.dart';
++import 'package:narrative_data_app/data/tower/tower_run.dart';
++import 'package:narrative_data_app/data/tower/tower_weather.dart';
++import 'support/tower_data.dart';
++
++void main() {
++  final data = towerDataFromAssets();
++  final e = Platform.environment;
++  final first = int.parse(e['GF']!), count = int.parse(e['GC']!);
++  final descent = e['GM'] == 'descent';
++  test('pair', timeout: Timeout.none, () {
++    const skies = [
++      [WeatherKind.rain, WeatherKind.fog],
++      [WeatherKind.dust, WeatherKind.ash, WeatherKind.fog],
++      [WeatherKind.snow, WeatherKind.ash],
++    ];
++    // agg[band|calling|variant] = [n, won, loss, rounds, same as base, dRounds, dLoss, dWon]
++    final agg = <String, List<double>>{};
++    void add(String k, List<num> v) {
++      final a = agg.putIfAbsent(k, () => List.filled(v.length, 0));
++      for (var i = 0; i < v.length; i++) a[i] += v[i];
++    }
++
++    for (var s = first; s < first + count; s++) {
++      final seen = <int>{};
++      final snaps = <(TowerRun, TowerFloor)>[];
++      wxPre = (run, floor) {
++        if ((s + run.floor) % 3 == 0 && seen.add(run.floor)) {
++          snaps.add((run, floor));
++        }
++      };
++      playTowerRun(
++          seed: s,
++          data: data,
++          descent: descent,
++          progress: e['GU'] == 'all' ? towerAllUnlocked : const TowerProgress());
++      wxPre = null;
++      for (final (run, floor) in snaps) {
++        final b = run.floor <= 10 ? 0 : run.floor <= 20 ? 1 : 2;
++        for (var k = 0; k < 4; k++) {
++          (bool, double, int) fight(TowerFightWeather w, [bool? amb]) {
++            wxWeather = (_) => w;
++            wxAmbush = amb;
++            final hero = towerHeroOf(run, data);
++            final before = hero.currentHealth, mh = hero.maxHealth;
++            final o = towerBotFight(
++                run: run,
++                floor: floor,
++                hero: hero,
++                data: data,
++                random: Random(s * 1000003 + run.floor * 101 + k));
++            wxWeather = null;
++            wxAmbush = null;
++            return (
++              o.won,
++              (before - (o.won ? hero.currentHealth : 0)) / mh,
++              o.rounds
++            );
++          }
++
++          void rec(String v, (bool, double, int) x, (bool, double, int) base) {
++            final same = x == base;
++            for (final key in ['$b|all|$v', '$b|${run.professionId}|$v']) {
++              add(key, [
++                1,
++                x.$1 ? 1 : 0,
++                x.$2,
++                x.$3,
++                same ? 1 : 0,
++                x.$3 - base.$3,
++                x.$2 - base.$2,
++                (x.$1 ? 1 : 0) - (base.$1 ? 1 : 0),
++                pow((x.$1 ? 1 : 0) - (base.$1 ? 1 : 0), 2),
++              ]);
++            }
++          }
++
++          final clear =
++              fight(const TowerFightWeather(sky: TowerSky(WeatherKind.clear)));
++          rec('clear', clear, clear);
++          rec('ambush',
++              fight(const TowerFightWeather(sky: TowerSky(WeatherKind.clear)), true),
++              clear);
++          for (final kind in skies[b]) {
++            final sky = TowerSky(kind);
++            final plain = fight(TowerFightWeather(sky: sky));
++            rec('sky:${kind.name}', plain, clear);
++            final r = Random(s * 31 + run.floor * 7 + k);
++            for (final a in fieldAnomalies) {
++              if (a.weightUnder(towerWeatherStageOf(kind)!, kind) <= 0) continue;
++              for (final side in a.shared
++                  ? [AnomalySide.both]
++                  : [AnomalySide.party, AnomalySide.enemies]) {
++                rec(
++                    'an:${kind.name}:${a.id}:${side.name}',
++                    fight(TowerFightWeather(
++                        sky: sky, anomaly: planFor(a, random: r, side: side))),
++                    plain);
++              }
++            }
++          }
++          if (b < 2) {
++            final sky = TowerSky(b == 0 ? WeatherKind.rain : WeatherKind.dust,
++                storm: true);
++            for (final side in b == 0
++                ? [AnomalySide.party, AnomalySide.enemies]
++                : [AnomalySide.both]) {
++              rec(
++                  'storm:${side.name}',
++                  fight(TowerFightWeather(
++                      sky: sky,
++                      anomaly: forcedFieldAnomaly(
++                          b == 0 ? 'thunderstorm' : 'sandstorm',
++                          random: Random(1),
++                          side: side))),
++                  clear);
++            }
++          } else {
++            rec(
++                'snowstorm',
++                fight(const TowerFightWeather(
++                    sky: TowerSky(WeatherKind.snow), snowstorm: true)),
++                clear);
++          }
++        }
++      }
++    }
++    File(e['GOUT']!).writeAsStringSync(jsonEncode(agg));
++  });
++}
+diff --git a/test/wx_read_test.dart b/test/wx_read_test.dart
+new file mode 100644
+index 000000000..edac21085
+--- /dev/null
++++ b/test/wx_read_test.dart
+@@ -0,0 +1,39 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:narrative_data_app/combat/combat_engine.dart';
++import 'package:narrative_data_app/data/tower/tower_bot.dart';
++import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
++import 'package:narrative_data_app/data/tower/tower_progress.dart';
++import 'package:narrative_data_app/data/tower/tower_hero.dart';
++import 'support/tower_data.dart';
++
++void main() {
++  test('read', timeout: Timeout.none, () {
++    final data = towerDataFromAssets();
++    for (final p in [const TowerProgress(), towerAllUnlocked]) {
++      final c = <String, Map<String, int>>{};
++      for (var s = 1; s <= 600; s++) {
++        wxPre = (run, floor) {
++          final h = towerHeroOf(run, data);
++          final b = run.floor <= 10 ? 0 : run.floor <= 20 ? 1 : 2;
++          for (final id in floor.enemyIds) {
++            final g = ((data.enemies[id] as Map)['guile'] as num?)?.toInt() ?? 0;
++            for (final pen in [0, 1, 2, 3, 5]) {
++              final a = telegraphTierFor(h.perception - pen, g).name;
++              final d = telegraphTierFor(
++                      h.perception + towerFoeDiceReadOf(floor.floor) - pen, g)
++                  .name;
++              final m = c.putIfAbsent('$b pen$pen', () => {});
++              m['badge $a'] = (m['badge $a'] ?? 0) + 1;
++              m['die $d'] = (m['die $d'] ?? 0) + 1;
++            }
++          }
++        };
++        playTowerRun(seed: s, data: data, progress: p);
++      }
++      for (final k in c.keys.toList()..sort()) {
++        final n = c[k]!.entries.where((e) => e.key.startsWith('badge')).fold<int>(0, (a, e) => a + e.value);
++        print('$k ${{for (final e in c[k]!.entries) e.key: (100 * e.value / n).round()}}');
++      }
++    }
++  });
++}
+diff --git a/test/wx_shape_test.dart b/test/wx_shape_test.dart
+new file mode 100644
+index 000000000..4ca6e3998
+--- /dev/null
++++ b/test/wx_shape_test.dart
+@@ -0,0 +1,96 @@
++import 'dart:io';
++import 'dart:math';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:narrative_data_app/data/climate.dart';
++import 'package:narrative_data_app/data/tower/tower_bot.dart';
++import 'package:narrative_data_app/data/tower/tower_progress.dart';
++import 'package:narrative_data_app/data/tower/tower_run.dart';
++import 'package:narrative_data_app/data/tower/tower_weather.dart';
++import 'support/tower_data.dart';
++
++final _cache = <int, List<TowerSky>>{};
++
++/// Shapes: A fixed stretches (5 floors; the Descent's own 6), B 5 to 7 drawn,
++/// C one weather a band of ten.
++List<TowerSky> skies(int seed, String shape, bool descent) {
++  final top = descent ? 24 : 30;
++  final r = Random(seed * 7919 + 424243);
++  final out = <TowerSky>[];
++  WeatherKind? last;
++  while (out.length < top) {
++    final f = out.length + 1;
++    var len = switch (shape) {
++      'A' => descent ? 6 : 5,
++      'B' => 5 + r.nextInt(3),
++      _ => 10,
++    };
++    // No tail under 5 floors.
++    if (top - out.length - len < 5) len = top - out.length;
++    final palette = descent
++        ? {WeatherKind.rain: 0.55, WeatherKind.fog: 0.45}
++        : towerSpellPalettes[(f - 1) ~/ 10];
++    WeatherKind kind;
++    if (r.nextDouble() < 0.5) {
++      kind = WeatherKind.clear;
++    } else {
++      final p = {
++        for (final e in palette.entries)
++          if (e.key != last) e.key: e.value
++      };
++      var roll = r.nextDouble() * p.values.reduce((a, b) => a + b);
++      kind = p.keys.last;
++      for (final e in p.entries) {
++        roll -= e.value;
++        if (roll <= 0) {
++          kind = e.key;
++          break;
++        }
++      }
++    }
++    last = kind;
++    for (var i = 0; i < len; i++) {
++      final g = out.length + 1;
++      final storm = kind == WeatherKind.rain
++          ? (descent ? g % 6 == 0 : g == 5 || g == 10)
++          : kind == WeatherKind.dust && (g == 15 || g == 20);
++      out.add(TowerSky(kind, storm: storm));
++    }
++  }
++  return out;
++}
++
++void main() {
++  final data = towerDataFromAssets();
++  final e = Platform.environment;
++  final first = int.parse(e['GF']!), count = int.parse(e['GC']!);
++  final descent = e['GM'] == 'descent';
++  final shape = e['GS']!;
++  test('shape', timeout: Timeout.none, () async {
++    final out = File(e['GOUT']!).openWrite();
++    if (shape != 'now') {
++      wxSky = (seed, floor) => _cache.putIfAbsent(
++          seed, () => skies(seed, shape, descent))[floor - 1];
++    }
++    for (var s = first; s < first + count; s++) {
++      _cache.clear();
++      for (final c in const ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
++        TowerFightWeather? w;
++        final b = StringBuffer();
++        wxPre = (run, floor) => w = towerFightWeatherOf(run, floor);
++        final r = playTowerRun(
++          seed: s,
++          data: data,
++          descent: descent,
++          professionId: c,
++          heat: int.parse(e['GH']!),
++          progress: e['GU'] == 'all' ? towerAllUnlocked : const TowerProgress(),
++          onFight: (run, f) => b.write(
++              ' ${f.floor},${w == null ? 'none' : towerSkyKeyOf(w!.sky)},${f.won ? 1 : 0}'),
++        );
++        out.writeln(
++            '$s $c ${r.status == TowerStatus.won ? 1 : 0} ${r.floorReached}$b');
++      }
++    }
++    await out.close();
++  });
++}
