@@ -181,7 +181,17 @@ const Map<String, double> towerProfessionPeakScale = {
 /// towerR24ProfessionScale instead of rules 11's. A climb begun on rules 23
 /// keeps its Kindler. Live: a new climb plays rules 24 (23 is the switch
 /// back).
-const int towerRulesLive = 24;
+///
+/// 25, one floor to replay (towerReplayOneRules, the user's go of 24
+/// December 2026: players met it four times out of five and called it the
+/// worst waste): a failed skill test sends the hero back ONE floor, the one
+/// it failed on, whatever the fall drawn (1 to towerSetbackMaxFall before).
+/// A climb begun on rules 24 keeps its fall. Live: a new climb plays rules
+/// 25 (24 is the switch back).
+const int towerRulesLive = 25;
+
+/// The first rules on which a failed test replays one floor.
+const int towerReplayOneRules = 25;
 
 /// The first rules on which the Kindler's spells feed the Watchfire.
 const int towerKindlerSpellRules = 24;
@@ -204,7 +214,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 24;
+const int towerRulesMax = 25;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
