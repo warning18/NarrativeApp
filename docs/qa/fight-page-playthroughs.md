@@ -66,7 +66,7 @@ foe aims). And four smaller ones:
 `claude/ux-2-colossus` 1e5909ea6, 360x800. Every skill, merge and spell a hero
 can own and every foe's skill, played once each by a tool against one, two or
 three foes (157 cases), the ones that reach several foes again against three, and
-fourteen of the hero's on a giant; the pictures looked at by eye.
+ten of the hero's on a giant; the pictures looked at by eye.
 
 **Right:** every blow, heal, ward and status lands on the right figure, none
 leaves the screen, none is left from the old page. Spells on several foes (Ember
