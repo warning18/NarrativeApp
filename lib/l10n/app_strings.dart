@@ -2578,21 +2578,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_win_boss_20': {
     AppLanguage.en:
-        'Hesk Morrow. Thirty-nine years of war, and it ends with you.',
+        'The Buried Watcher closes its eye. The hall is only sand.',
     AppLanguage.fr:
-        'Hesk Morrow. Trente-neuf ans de guerre, et c\u2019est vous.',
+        'Le Guetteur enseveli ferme son œil. La salle n\u2019est plus que du sable.',
   },
   'tower_win_boss_30': {
     AppLanguage.en:
-        'The Sovereign is down. The stair has nothing above it.',
+        'The Hollow Crown is down. The stair has nothing above it.',
     AppLanguage.fr:
-        'Le Souverain est tombé. L\u2019escalier n\u2019a plus rien au-dessus.',
+        'La Couronne creuse est tombée. L\u2019escalier n\u2019a plus rien au-dessus.',
   },
   'descent_win_boss_12': {
     AppLanguage.en:
         'The Bone Terrace\u2019s Keeper stops counting. The shelf stays.',
     AppLanguage.fr:
         'Le Gardien de la Terrasse d\u2019os cesse de compter. L\u2019étagère reste.',
+  },
+  'descent_win_boss_18': {
+    AppLanguage.en:
+        'The Root-Crowned settles. The gold goes out, crack by crack.',
+    AppLanguage.fr:
+        'Le Couronné de racines se pose. L\u2019or s\u2019éteint, fissure après fissure.',
   },
   'descent_win_boss_24': {
     AppLanguage.en:

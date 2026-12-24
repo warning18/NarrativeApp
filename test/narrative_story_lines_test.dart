@@ -13,6 +13,7 @@ void main() {
     'tower_win_boss_20',
     'tower_win_boss_30',
     'descent_win_boss_12',
+    'descent_win_boss_18',
     'descent_win_boss_24',
     'discover_intro',
     'discover_clans',
