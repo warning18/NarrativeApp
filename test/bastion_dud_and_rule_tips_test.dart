@@ -1,4 +1,4 @@
-// Two December fixes, no number moved (2.10.477):
+// Two December fixes, no number moved (2.10.474):
 // - a Bastion art that would spend Fury for nothing is dimmed with its
 //   reason (bastionArtDud: Shoulder In under 4 armour, Brace at the cap);
 // - the Tower's rule texts are read only for the rules the fight plays

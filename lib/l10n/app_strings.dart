@@ -15090,14 +15090,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une fois par tour, à 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
   },
-  // Why a Fury art is dimmed (bastionArtDud, v2.10.477; Narrative's words).
+  // Why a Fury art is dimmed (bastionArtDud, v2.10.474; Narrative's words).
   'bastion_dud_shoulder': {
-    AppLanguage.en: 'Needs 4 armour to lean on.',
-    AppLanguage.fr: 'Il faut 4 d\u2019armure pour s\u2019y appuyer.',
+    AppLanguage.en: 'Not enough armour to lean on.',
+    AppLanguage.fr: 'Pas assez d\u2019armure pour s\u2019y appuyer.',
   },
   'bastion_dud_brace': {
     AppLanguage.en: 'Your armour is already full.',
-    AppLanguage.fr: 'Votre armure est déjà pleine.',
+    AppLanguage.fr: 'Votre armure est déjà au plus haut.',
   },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
@@ -15636,7 +15636,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'Each face that heals or gives mana adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
     AppLanguage.fr:
-        'Chaque face qui soigne ou donne du mana ajoute 1 feu ; un soin au-delà du maximum en ajoute davantage. Le feu encaisse les coups en premier, et ce qui reste à la fin du tour brûle l\u2019ennemi ×2.',
+        'Chaque face qui soigne ou donne du mana ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
   'fury_tip_tower': {
     AppLanguage.en:
