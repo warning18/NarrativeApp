@@ -168,6 +168,7 @@ class TowerRun {
     this.upperSlope = false,
     this.clanOathPace = false,
     this.decFixes = false,
+    this.wardRanks = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -464,6 +465,8 @@ class TowerRun {
       clanOathPace: json['oathPace'] == true,
       // The December review's rules (towerDecFixesOn): absent, off.
       decFixes: json['decFixes'] == true,
+      // A ward's rank adds block (towerWardRanksOn): absent, off.
+      wardRanks: json['wardRanks'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -999,6 +1002,11 @@ class TowerRun {
   /// false: as before.
   final bool decFixes;
 
+  /// Whether a ward's rank-up adds a block and never a strike
+  /// ([towerWardRanksOn], combat_engine.dart's applySkillTier), as the climb
+  /// began. A climb saved before it is false: as before.
+  final bool wardRanks;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1245,6 +1253,7 @@ class TowerRun {
     bool? upperSlope,
     bool? clanOathPace,
     bool? decFixes,
+    bool? wardRanks,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1362,6 +1371,7 @@ class TowerRun {
         upperSlope: upperSlope ?? this.upperSlope,
         clanOathPace: clanOathPace ?? this.clanOathPace,
         decFixes: decFixes ?? this.decFixes,
+        wardRanks: wardRanks ?? this.wardRanks,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1536,6 +1546,7 @@ class TowerRun {
         if (upperSlope) 'upperSlope': true,
         if (clanOathPace) 'oathPace': true,
         if (decFixes) 'decFixes': true,
+        if (wardRanks) 'wardRanks': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -2128,6 +2139,10 @@ const bool towerClanOathPaceOn = true;
 /// Whether a climb begun now plays the December review's rule fixes
 /// ([TowerRun.decFixes]): on.
 const bool towerDecFixesOn = true;
+
+/// Whether a climb begun now ranks a ward up in block ([TowerRun.wardRanks],
+/// #1842): on.
+const bool towerWardRanksOn = true;
 
 /// The oath's step on a [TowerRun.clanOathPace] climb.
 const int towerOathStepFast = 4;

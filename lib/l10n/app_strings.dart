@@ -3858,6 +3858,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Healing {from} to {to}',
     AppLanguage.fr: 'Soin {from} \u00e0 {to}',
   },
+  'tower_rank_die_block': {
+    AppLanguage.en: 'Block {from} to {to}',
+    AppLanguage.fr: 'Blocage {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
