@@ -505,6 +505,8 @@ class FightHeroPlate extends StatelessWidget {
     this.block = 0,
     this.blockTip = '',
     this.gain = 0,
+    this.armourMax = 0,
+    this.armourAfter = -1,
     this.statuses = const [],
     this.parry,
     this.picked = false,
@@ -517,6 +519,10 @@ class FightHeroPlate extends StatelessWidget {
 
   /// The heal the picked face will give him ("+4", green).
   final int gain;
+
+  /// The armour meter's full mark ("12/16"), 0 for a flat armour; and what
+  /// it will be after the blows read ("12 → 8"), -1 for no change shown.
+  final int armourMax, armourAfter;
   final String blockTip;
   final String armourTip;
   final List<FightPlateStatus> statuses;
@@ -531,12 +537,25 @@ class FightHeroPlate extends StatelessWidget {
       if (block > 0)
         _Status(FightPlateStatus(
             icon: Icons.shield, count: block, color: inkIce, tip: blockTip)),
-      if (armour > 0)
-        _Status(FightPlateStatus(
-            icon: Icons.shield_outlined,
-            count: armour,
-            color: fxPaper,
-            tip: armourTip)),
+      if (armourMax > 0 || armour > 0)
+        Tooltip(
+            message: armourTip,
+            triggerMode: TooltipTriggerMode.longPress,
+            child: Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
+                  Text(
+                      key: const Key('fight_plate_armour'),
+                      armourMax > 0
+                          // The meter: now over its full mark, and what the
+                          // blows will leave of it.
+                          ? (armourAfter >= 0 && armourAfter != armour
+                              ? '$armour \u2192 $armourAfter'
+                              : '$armour/$armourMax')
+                          : '$armour',
+                      style: fightPlateText(11)),
+                ]))),
       for (final s in statuses) _Status(s),
     ];
     return GestureDetector(

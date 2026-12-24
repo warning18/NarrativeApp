@@ -265,4 +265,30 @@ void main() {
     expect(src,
         isNot(contains('!squeezed\n                      ? _elementMarks')));
   });
+
+  // The hero's shield is the armour meter: now over its full mark, and what
+  // the blows leave of it ("12 → 8"); a flat armour is a bare number.
+  testWidgets('the hero plate tells the armour meter', (tester) async {
+    usePhone(tester, const Size(360, 640));
+    Future<String?> armour({int now = 12, int max = 16, int after = -1}) async {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: FightHeroPlate(
+                  hp: 20,
+                  maxHp: 30,
+                  armour: now,
+                  armourMax: max,
+                  armourAfter: after))));
+      final t = find.byKey(const Key('fight_plate_armour'));
+      return t.evaluate().isEmpty
+          ? null
+          : (t.evaluate().first.widget as Text).data;
+    }
+
+    expect(await armour(), '12/16');
+    expect(await armour(after: 8), '12 \u2192 8');
+    expect(await armour(now: 6, max: 16), '6/16', reason: 'after a blow');
+    expect(await armour(now: 18, max: 18), '18/18', reason: 'after Ram');
+    expect(await armour(now: 3, max: 0), '3', reason: 'a flat armour');
+  });
 }

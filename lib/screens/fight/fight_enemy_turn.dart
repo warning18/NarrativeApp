@@ -305,6 +305,14 @@ extension _FightEnemyTurn on _FightScreenState {
             round: _roundsStarted + 1
           ));
         }
+        // The giants' page says the phase across the scene for a moment.
+        final seq = ++_phaseBannerSeq;
+        _phaseBanner = (name: phase.nameFor(lang), healed: healed, seq: seq);
+        Timer(const Duration(milliseconds: 2800), () {
+          if (mounted && _phaseBanner?.seq == seq) {
+            _update(() => _phaseBanner = null);
+          }
+        });
         final details = <String>[
           if (healed > 0)
             '${trFor(lang, 'phase_heals_prefix')} $healed ${trFor(lang, 'hp_label')}',

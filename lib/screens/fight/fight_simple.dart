@@ -392,9 +392,9 @@ extension _FightSimple on _FightScreenState {
           !ref.watch(hurryHintSeenProvider) &&
           _armHurryHint())
         Positioned(
-            left: 0,
-            right: 0,
-            bottom: pad.bottom + dieZone + 64,
+            left: 96,
+            right: 52,
+            top: pad.top + 6,
             child: IgnorePointer(
                 child: Center(
                     child: DecoratedBox(
@@ -417,11 +417,11 @@ extension _FightSimple on _FightScreenState {
           !_over &&
           !ref.watch(aimHintSeenProvider))
         Positioned(
-            // Under the foes' feet, in the middle: where the eyes are, clear
-            // of every figure.
-            left: 112,
-            right: 8,
-            top: _farOf(box) + 6,
+            // At the top, between the corner chips and the log: over no
+            // health number, no figure.
+            left: 96,
+            right: 52,
+            top: pad.top + 6,
             child: IgnorePointer(
                 child: Center(
                     child: IgnorePointer(
@@ -472,7 +472,7 @@ extension _FightSimple on _FightScreenState {
                   child: Align(
                       alignment: Alignment.centerLeft,
                       child: foesTurn
-                          ? Text(tr(ref, 'foe_turn_banner'),
+                          ? Text(tr(ref, 'simple_foe_turn'),
                               key: const Key('simple_foe_turn'),
                               style: ts(14, c: fxWindUp))
                           : (!_over && !_settlingRound && !_rolling)
@@ -645,7 +645,7 @@ extension _FightSimple on _FightScreenState {
                     // A foe that falls stays until the blow's effect has played.
                     opacity: e.fled
                         ? .4
-                        : (e.isAlive || _vfx.busy)
+                        : _foeStillShown(e)
                             ? 1
                             : 0,
                     child: GestureDetector(
@@ -838,7 +838,7 @@ extension _FightSimple on _FightScreenState {
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
     return [
       for (final (i, e) in foes.indexed)
-        if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
+        if (_foeStillShown(e) || _felledBosses.contains(e.key))
           Positioned(
               left: (plateX[i] - plateW / 2).clamp(0.0, box.width - plateW),
               width: plateW,
@@ -907,8 +907,20 @@ extension _FightSimple on _FightScreenState {
                           heroBlow > 0
                       ? 0
                       : _incomingBreakdown(hero, items).net,
-                  armour: hero.armor +
-                      equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
+                  // The armour meter where the fight plays it (full at the
+                  // opening, drained by blows, raised by Brace, Shoulder In,
+                  // Ram), else the flat armour.
+                  armour: _armourMeterOn
+                      ? hero.armourMeter
+                      : hero.armor +
+                          equipmentBonusFor(
+                              hero.equippedItemIds, items, 'armor'),
+                  armourMax: _armourMeterOn
+                      ? max(hero.armourOpening, hero.armourMeter)
+                      : 0,
+                  armourAfter: _armourMeterOn
+                      ? _incomingBreakdown(hero, items).meterAfter
+                      : -1,
                   armourTip: tr(ref, 'armor_label'),
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
@@ -1096,7 +1108,8 @@ extension _FightSimple on _FightScreenState {
     }
     final word = _outcomeWord(acting.first, preview, heroBlow);
     if (word == null) return null;
-    final parts = preview?.parts;
+    // No sum for a face that deals nothing (its words say what it gives).
+    final parts = (preview?.parts?.total ?? 0) > 0 ? preview?.parts : null;
     return GestureDetector(
         key: const Key('simple_strike_word_tap'),
         behavior: HitTestBehavior.opaque,
@@ -1195,7 +1208,17 @@ extension _FightSimple on _FightScreenState {
     }
     final dealt = strikes.fold(0, (a, s) => a + s.dealt);
     final stopped = strikes.fold(0, (a, s) => a + s.stopped);
+    // The two hardest blows named, then the total (when there is room).
+    final hardest = [...strikes]..sort((a, b) => b.dealt.compareTo(a.dealt));
+    final named2 = compact
+        ? null
+        : hardest
+            .take(2)
+            .where((s) => s.dealt > 0)
+            .map((s) => '${s.name} ${s.dealt}')
+            .join(' \u00b7 ');
     return [
+      if (named2 != null && named2.isNotEmpty) named2,
       '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
@@ -1208,6 +1231,19 @@ extension _FightSimple on _FightScreenState {
       if (mounted) ref.read(hurryHintSeenProvider.notifier).setEnabled(true);
     });
     return true;
+  }
+
+  /// Whether a foe is still drawn: a living one, and a fallen one only until
+  /// the blow that felled it has played (a short while), never again at a
+  /// later effect.
+  bool _foeStillShown(_EnemyMember e) {
+    if (e.isAlive) {
+      _fellAt.remove(e.key);
+      return true;
+    }
+    final at = _fellAt.putIfAbsent(e.key, DateTime.now);
+    return _vfx.busy &&
+        DateTime.now().difference(at) < const Duration(milliseconds: 1600);
   }
 
   /// The gauge's rule, in a few words: what the calling's meter does (the
@@ -1453,7 +1489,19 @@ extension _FightSimple on _FightScreenState {
             height: 44,
             child: Align(
                 alignment: Alignment.centerLeft,
-                child: _buildFuryRow(part: 'meter'))),
+                // A tap on the meter says the Fury's rule.
+                child: GestureDetector(
+                    key: const Key('simple_fury_tap'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => showImmersiveNotice(context,
+                        icon: Icons.local_fire_department,
+                        message: tr(
+                            ref,
+                            widget.modifiers.tower
+                                ? 'fury_tip_tower'
+                                : 'fury_tip'),
+                        duration: const Duration(milliseconds: 4200)),
+                    child: _buildFuryRow(part: 'meter')))),
         buttons: SizedBox(height: 48, child: _buildFuryRow(part: 'arts')),
       );
     }
@@ -1631,9 +1679,18 @@ extension _FightSimple on _FightScreenState {
       // dipped) still says what it is.
       if (face == null) return null;
       // An empty face (a beginner's die): it says so.
-      return face.faceName.isNotEmpty
-          ? face.faceName
-          : tr(ref, 'simple_word_empty');
+      if (face.faceName.isEmpty) return tr(ref, 'simple_word_empty');
+      // A face that feeds the calling's gauge says so ("Dip the Nib: +2 Edge").
+      final gauge = _inker
+          ? 'edge_label'
+          : _kindler
+              ? 'fire_label'
+              : _tracker
+                  ? 'aim_label'
+                  : null;
+      return gauge != null && face.value > 0
+          ? '${face.faceName}: +${face.value} ${tr(ref, gauge)}'
+          : face.faceName;
     }
     String plain(({String kind, int n}) b) => switch (b.kind) {
           'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',

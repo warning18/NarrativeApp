@@ -105,6 +105,21 @@ const int bastionShoulderMax = 6;
 int bastionShoulderBonus(int meter) =>
     min(bastionShoulderMax, max(0, meter) ~/ 4);
 
+/// Why Bastion's [art] would spend Fury for nothing now, as a string key
+/// (its reason, under the dimmed chip), or null when it would do something
+/// (QA's round two, 24 December 2026): Shoulder In on a [meter] under 4
+/// (its bonus is a quarter of it), Brace with the meter at its [cap]. Ram
+/// is paid at the strike, after the round's faces may have filled the
+/// meter, so it is never refused here. The bot never spends either so.
+String? bastionArtDud(BastionSkill art,
+        {required int meter, required int cap}) =>
+    switch (art) {
+      BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
+        'bastion_dud_shoulder',
+      BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+      _ => null,
+    };
+
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;
 

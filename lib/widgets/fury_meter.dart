@@ -160,11 +160,15 @@ class FuryChip extends StatefulWidget {
     this.onDark = false,
     this.tapPad = 0,
     this.compact = false,
+    this.onDisabledTap,
   });
 
   /// Extra room round the chip that still takes the tap (the colossus page's
   /// 44 dp minimum, the chip itself drawn as before).
   final double tapPad;
+
+  /// A tap on a dimmed chip (it would do nothing now): says why.
+  final VoidCallback? onDisabledTap;
 
   /// Tighter padding and a smaller (i), so three chips fit a narrow phone.
   final bool compact;
@@ -207,7 +211,11 @@ class _FuryChipState extends State<FuryChip> {
           final held =
               _down != null && isPoolHold(DateTime.now().difference(_down!));
           widget.onHold(false);
-          if (widget.enabled && !held) widget.onUse();
+          if (widget.enabled && !held) {
+            widget.onUse();
+          } else if (!widget.enabled && !held) {
+            widget.onDisabledTap?.call();
+          }
         },
         borderRadius: BorderRadius.circular(8),
         child: Padding(

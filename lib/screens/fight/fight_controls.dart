@@ -1017,7 +1017,8 @@ extension _FightControls on _FightScreenState {
                 _furyChip(
                   keyName: art.$1,
                   name: tr(ref, art.$2),
-                  tipKey: '${art.$2}_tip',
+                  // Dimmed because it would do nothing now: its reason.
+                  tipKey: api.artDud(art.$1) ?? '${art.$2}_tip',
                   cost: art.$3,
                   color: switch (art.$1) {
                     'brace' => const Color(0xFF3C6E96),
@@ -1037,8 +1038,12 @@ extension _FightControls on _FightScreenState {
             : null;
         final arts = price == null ? chips : chips.sublist(1);
         if (part == 'arts') {
+          // The split row (the Tower's page, the giants'): Blood Price is a
+          // chip among the arts, never a second line under the meter (it
+          // broke the 44 dp gauge line by 6 px).
           return SingleChildScrollView(
-              scrollDirection: Axis.horizontal, child: Row(children: arts));
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [if (price != null) price, ...arts]));
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -1064,7 +1069,7 @@ extension _FightControls on _FightScreenState {
                       lineHot: hot,
                     )),
                 const SizedBox(width: 8),
-                if (price != null) price,
+                if (price != null && part == null) price,
               ],
             ),
             if (arts.isNotEmpty && part == null) ...[
@@ -1109,6 +1114,13 @@ extension _FightControls on _FightScreenState {
       enabled: enabled,
       short: short,
       onUse: onUse,
+      // The new pages: a dimmed art says why at a tap (Core's artDud reason).
+      onDisabledTap: (_simple || _colossus != null) &&
+              !enabled &&
+              tipKey.startsWith('bastion_dud')
+          ? () => showImmersiveNotice(context,
+              icon: Icons.block, message: tr(ref, tipKey))
+          : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
         _furyGainPreview = held && gain;

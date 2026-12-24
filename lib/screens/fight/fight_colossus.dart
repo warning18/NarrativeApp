@@ -136,6 +136,22 @@ extension _FightColossus on _FightScreenState {
 
     // The calling's gauge and its buttons, as the Tower's page draws them.
     final strip = _buildSimpleStrip(session, skills, items, ts);
+    // The die strip, top to bottom: the gauge's line (tall screens), the
+    // buttons and the die, the word under them on a full-width line, the
+    // calling's chips. Where the dark strip is shorter it rises over the
+    // ledge's front (the hero steps aside to the left).
+    const wordH = 24.0;
+    const rowH = 70.0;
+    final dieBox = tight ? 80.0 : 84.0;
+    final buttonsH = strip.buttons == null ? 0.0 : (tight ? 42.0 : 50.0);
+    final gaugeH = tight ? 0.0 : 46.0;
+    final rowArea = tight ? rowH : max(rowH, dieBox + 4);
+    final zoneH = max(dieZone, gaugeH + 4 + rowArea + wordH + buttonsH + 2);
+    final heroLeft = zoneH > dieZone + 2 ? 14.0 : 52.0;
+    // Above the die where it stands up over the ledge (short screens).
+    final dieTop = pad.bottom + 2 + buttonsH + wordH + max(rowArea, dieBox);
+    final gaugeBottom = dieTop + 4;
+    final plateBottom = gaugeBottom + (_carver ? 30 : 56);
 
     // A soft dark backing under small words over the picture (a sleeve, the
     // snow): they read on any giant.
@@ -169,7 +185,18 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _plateStatuses(foe.statusEffects)) FightStatusChip(s),
     ];
+    final heroArmour =
+        hero.armor + equipmentBonusFor(hero.equippedItemIds, items, 'armor');
     final heroMarks = <Widget>[
+      // The armour by the health, as on the Tower's page.
+      if (heroArmour > 0)
+        FightStatusChip(
+            FightPlateStatus(
+                icon: Icons.shield_outlined,
+                count: heroArmour,
+                color: fxPaper,
+                tip: tr(ref, 'armor_label')),
+            key: const Key('colossus_hero_armour')),
       if (hero.block > 0)
         FightStatusChip(FightPlateStatus(
             icon: Icons.shield,
@@ -221,7 +248,7 @@ extension _FightColossus on _FightScreenState {
           // screen, where the head comes up there, low at the right over the
           // giant's body above the ledge and the potion.
           top: tight ? null : pad.top + 30,
-          bottom: tight ? pad.bottom + dieZone + 86 + (_carver ? 0 : 26) : null,
+          bottom: tight ? plateBottom : null,
           width: plateW,
           child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.15,
@@ -316,7 +343,7 @@ extension _FightColossus on _FightScreenState {
       // backing, "24/29" (with what the blow on its way takes, "−6"), the thin
       // line, then his guard and statuses on one row.
       Positioned(
-          left: 52,
+          left: heroLeft,
           top: feet - 150,
           height: 150,
           child: GestureDetector(
@@ -457,7 +484,7 @@ extension _FightColossus on _FightScreenState {
       // first tap says what it gives, the second drinks.
       Positioned(
           right: 6,
-          bottom: pad.bottom + dieZone + 4,
+          bottom: pad.bottom + zoneH + 4,
           child: Row(children: [
             if (_potionArmed && session.potionCount > 0)
               Padding(
@@ -514,13 +541,61 @@ extension _FightColossus on _FightScreenState {
                                 child: Text(tr(ref, 'victory_prefix'),
                                     key: const Key('colossus_victory_word'),
                                     style: ts(28, c: fxPaper)))))))),
+      // A change of phase, said across the scene for a moment as Victory is,
+      // with what it mends: "White Out: +23".
+      if (_phaseBanner case final b? when !_over)
+        Positioned(
+            key: ValueKey('colossus_phase_${b.seq}'),
+            left: 0,
+            right: 0,
+            top: box.height * .3,
+            child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 300),
+                    builder: (context, t, child) =>
+                        Opacity(opacity: t, child: child),
+                    child: Center(
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                color: fxBacking,
+                                borderRadius: BorderRadius.circular(6)),
+                            child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 6),
+                                child: Text.rich(
+                                    TextSpan(children: [
+                                      TextSpan(text: b.name),
+                                      if (b.healed > 0)
+                                        TextSpan(
+                                            text: ': +${b.healed}',
+                                            style: ts(26,
+                                                c: Colors.lightGreenAccent)),
+                                    ]),
+                                    key: const Key('colossus_phase_word'),
+                                    textAlign: TextAlign.center,
+                                    style: ts(26, c: fxPaper)))))))),
+      // What struck the party and what the ground did (the Tower page's own
+      // block: "Caged Flame: 7, blocked 3", "Storm: -3", "Wellspring: Caged
+      // Flame +5"), over the giant's body above the ledge, clear of the
+      // potion and its hint, never cut.
+      if (_struckBlock(ts) case final block?)
+        Positioned(
+            left: tight ? 110 : 140,
+            right: 8,
+            bottom: tight ? plateBottom + 82 : pad.bottom + zoneH + 58,
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.15, child: block)))),
       // The dice zone: the dark strip under the ledge, the calling's gauge
       // and the spells at its foot.
       Positioned(
           left: 0,
           right: 0,
           bottom: pad.bottom,
-          height: dieZone,
+          height: zoneH,
           child: Material(
               type: MaterialType.transparency,
               child: MediaQuery.withClampedTextScaling(
@@ -533,7 +608,9 @@ extension _FightColossus on _FightScreenState {
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: SizedBox(height: 44, child: strip.top)),
-                    Expanded(
+                    const Spacer(),
+                    SizedBox(
+                        height: rowArea,
                         child: _buildColossusDice(
                             acting,
                             dice,
@@ -547,23 +624,33 @@ extension _FightColossus on _FightScreenState {
                             heroBlow,
                             ts,
                             tight,
-                            area: dieZone -
-                                (tight ? 2 : 50) -
-                                (strip.buttons == null
-                                    ? 0
-                                    : (tight ? 42 : 50)))),
+                            area: rowArea,
+                            dieBox: dieBox)),
+                    // What the die will do, on a line of its own the whole
+                    // width: it scales down whole, its number never cut (the
+                    // Tower page's own line); a tap gives the sum.
+                    SizedBox(
+                        height: wordH,
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Center(
+                                child:
+                                    _wordLine(acting, preview, heroBlow, ts) ??
+                                        const SizedBox.shrink()))),
                     if (strip.buttons case final b?)
                       Padding(
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
                           child: SizedBox(
-                              height: tight ? 40 : 48,
+                              height: buttonsH - 2,
                               child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
                                   child: SizedBox(
                                       width: box.width - 24,
                                       height: 48,
-                                      child: b)))),
+                                      child: b))))
+                    else
+                      const SizedBox(height: 2),
                   ])))),
       // On its soft backing, on one line, above the die (which stands on the
       // ledge there).
@@ -571,7 +658,7 @@ extension _FightColossus on _FightScreenState {
         Positioned(
             left: 136,
             right: 60,
-            bottom: pad.bottom + dieZone + 36,
+            bottom: gaugeBottom,
             // The Descent's older cores (Fury 0/5, Watchfire) and the mana
             // read at the other floors' size: the strip's own 44 dp line.
             height: _carver ? 28 : 54,
@@ -744,17 +831,15 @@ extension _FightColossus on _FightScreenState {
     TextStyle Function(double, {Color c}) ts,
     bool tight, {
     double area = 130,
+    double dieBox = 80,
   }) {
     final rolled = _awaitingDecision || _rolling;
     final players = acting;
-    // The die takes what the strip leaves under its word (the Titan's, on
-    // a 640 dp phone, leaves the least).
-    // The die keeps 80 dp on a short screen (the thing the player reads):
-    // where the strip is shorter, it stands up over the ledge in front of the
-    // giant instead of shrinking; the buttons keep their row.
-    final dieBox = tight ? 80.0 : (area - 26).clamp(64.0, 100.0);
+    // The die keeps its size (the thing the player reads): where the row is
+    // shorter it stands up over the ledge in front of the giant; the
+    // buttons keep their row. The word goes on its own line under the row.
     final cube = dieBox * .8;
-    final rowH = min(area - (tight ? 2 : 6), dieBox + 18);
+    final rowH = area;
     Widget circle(IconData ic, VoidCallback? onTap, Key key,
             {required String sub, required String label}) =>
         Semantics(
@@ -795,9 +880,6 @@ extension _FightColossus on _FightScreenState {
         orElse: () => players.first);
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
-    final word = rolled && !_rolling && players.length == 1
-        ? _outcomeWord(players.first, preview, heroBlow)
-        : null;
     void confirm() {
       if (players.length == 1 && !allLocked) {
         _update(() {
@@ -880,7 +962,7 @@ extension _FightColossus on _FightScreenState {
                                     height: rowH,
                                     child: OverflowBox(
                                         alignment: Alignment.bottomCenter,
-                                        maxHeight: dieBox + 18,
+                                        maxHeight: dieBox,
                                         child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -919,24 +1001,6 @@ extension _FightColossus on _FightScreenState {
                                                                       hideName:
                                                                           true)),
                                                           ]))),
-                                              if (word != null)
-                                                MediaQuery.withClampedTextScaling(
-                                                    maxScaleFactor: 1.0,
-                                                    child: SizedBox(
-                                                        width: 150,
-                                                        height: tight ? 16 : 18,
-                                                        child: Text(word,
-                                                            key: const Key(
-                                                                'colossus_strike_word'),
-                                                            textAlign: TextAlign
-                                                                .center,
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: ts(tight
-                                                                ? 13
-                                                                : 15)))),
                                             ]))),
                                 circle(Icons.check, canConfirm ? confirm : null,
                                     const Key('colossus_keep'),
