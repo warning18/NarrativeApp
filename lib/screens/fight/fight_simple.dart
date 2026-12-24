@@ -322,7 +322,10 @@ extension _FightSimple on _FightScreenState {
                                 padding: EdgeInsets.only(
                                     top: _floorWord() == null ? 0 : 4),
                                 child: FightCornerMarks(marks: [
-                                  if (_sky.effectKey != null)
+                                  // A first climb sees the weather when Vica presents it.
+                                  if (_sky.effectKey != null &&
+                                      (!_towerNewcomer ||
+                                          towerShows(ref, 'weather')))
                                     GestureDetector(
                                         key: const Key('simple_sky_tag'),
                                         behavior: HitTestBehavior.opaque,
@@ -875,10 +878,18 @@ extension _FightSimple on _FightScreenState {
                       '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
                   hp: _shownHp('e:${e.key}', e.currentHealth),
                   maxHp: e.maxHealth,
-                  preview:
-                      heroBlow > 0 && (foes.length == 1 || foeAimedKey == e.key)
-                          ? min(heroBlow, e.currentHealth)
-                          : 0,
+                  // The aimed foe loses the blow (a resistance not yet met may
+                  // halve it: only what it surely loses is told then); the
+                  // others lose their splash (a Cleave on two foes).
+                  preview: heroBlow <= 0
+                      ? 0
+                      : (foes.length == 1 || foeAimedKey == e.key)
+                          ? min(
+                              heroPreview != null && heroPreview.mayFell
+                                  ? heroPreview.sureDamage ?? heroBlow
+                                  : heroBlow,
+                              e.currentHealth)
+                          : min(heroPreview?.shownOn(e) ?? 0, e.currentHealth),
                   next: _plateNext(e),
                   statuses: _plateStatuses(e.statusEffects),
                   guard: e.guard,
@@ -1696,9 +1707,12 @@ extension _FightSimple on _FightScreenState {
       if (face.faceName.isEmpty) return tr(ref, 'simple_word_empty');
       return face.faceName;
     }
+    // A blow that fells its foe for certain says so (the KO rule included).
+    final ko =
+        (p?.lethal ?? false) ? ' ${tr(ref, 'preview_lethal_label')}' : '';
     String plain(({String kind, int n}) b) => switch (b.kind) {
           'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
-          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}',
+          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
           'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
           'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
           _ => '${_manaWord()} +${b.n}',
@@ -1716,7 +1730,8 @@ extension _FightSimple on _FightScreenState {
     // Several things: each named, short ("Stoneskin: hits 42, heals 6").
     String each(({String kind, int n}) b) => switch (b.kind) {
           'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}',
-          'hit' => tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}'),
+          'hit' =>
+            '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
           'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
           'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
           _ => '${_manaWord().toLowerCase()} +${b.n}',
