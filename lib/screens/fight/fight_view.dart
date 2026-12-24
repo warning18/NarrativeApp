@@ -1376,7 +1376,20 @@ extension _FightView on _FightScreenState {
         _dieLocks.selected = actor.id;
         _draggingDie = actor.id;
       }),
-      onDragEnd: (_) => _update(() => _draggingDie = null),
+      onDragEnd: (d) {
+        _update(() => _draggingDie = null);
+        // The simple pages confirm the throw with a swipe up: one that starts
+        // on the die (this drag) and is dropped on no figure counts too.
+        if ((_colossus != null || _simple) &&
+            !d.wasAccepted &&
+            d.velocity.pixelsPerSecond.dy < -250 &&
+            _awaitingDecision &&
+            !_rolling &&
+            !_foesBusy &&
+            _allTargetsPicked) {
+          _confirmRoll(skills, items);
+        }
+      },
       feedback: IgnorePointer(
         child: Transform.translate(
           // Up and to the left of the finger, so the figure it is over stays

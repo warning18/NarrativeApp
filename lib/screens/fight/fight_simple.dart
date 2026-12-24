@@ -160,6 +160,7 @@ extension _FightSimple on _FightScreenState {
                     w: m.isPlayer ? 64 : 48,
                     guard: m.block > 0 ? 1 : 0,
                     afflictions: m.statusEffects.length,
+                    statusNames: _statusNames(m.statusEffects),
                     number: m.isPlayer || aimed?.index == i && !aimed!.foe,
                     ts: ts,
                     dim: m.isKnockedOut),
@@ -182,6 +183,7 @@ extension _FightSimple on _FightScreenState {
                             _simpleLine(e.currentHealth, e.maxHealth,
                                 w: 56,
                                 afflictions: e.statusEffects.length,
+                                statusNames: _statusNames(e.statusEffects),
                                 number: foes.length == 1 ||
                                     (aimed != null &&
                                         aimed.foe &&
@@ -255,6 +257,32 @@ extension _FightSimple on _FightScreenState {
                           ? Text(tr(ref, 'fight_your_turn'),
                               key: const Key('simple_your_turn'), style: ts(15))
                           : const SizedBox.shrink()))),
+      // The dice zone: the dark strip under the ground.
+      Positioned(
+          left: 0,
+          right: 0,
+          bottom: pad.bottom,
+          height: dieZone,
+          child: ColoredBox(
+              color: const Color(0xF20E0E14),
+              child: _buildColossusDice(acting, dice, skills, items, canLock,
+                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
+      // The calling's gauge and the spells, as small as they go.
+      Positioned(
+          left: 6,
+          right: 6,
+          bottom: pad.bottom + 2,
+          height: tight ? 46 : 52,
+          child: Material(
+              type: MaterialType.transparency,
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                      width: 340,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        ..._buildCoreBar(),
+                        _buildManaRow(session, skills, items),
+                      ]))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           left: 6,
@@ -282,32 +310,6 @@ extension _FightSimple on _FightScreenState {
                   ts),
             ],
           ])),
-      // The dice zone: the dark strip under the ground.
-      Positioned(
-          left: 0,
-          right: 0,
-          bottom: pad.bottom,
-          height: dieZone,
-          child: ColoredBox(
-              color: const Color(0xF20E0E14),
-              child: _buildColossusDice(acting, dice, skills, items, canLock,
-                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
-      // The calling's gauge and the spells, as small as they go.
-      Positioned(
-          left: 6,
-          right: 6,
-          bottom: pad.bottom + 2,
-          height: tight ? 46 : 52,
-          child: Material(
-              type: MaterialType.transparency,
-              child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                      width: 340,
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        ..._buildCoreBar(),
-                        _buildManaRow(session, skills, items),
-                      ]))))),
     ]);
 
     return PanelFxKeysScope(
@@ -471,6 +473,12 @@ extension _FightSimple on _FightScreenState {
     ];
   }
 
+  /// The names of a fighter's statuses (Burn, Chill, Frozen...), for the line's
+  /// screen-reader label.
+  List<String> _statusNames(List<StatusEffect> effects) => [
+        for (final s in effects) tr(ref, 'status_${s.type.name}_label'),
+      ];
+
   /// The key of the foe the picked die is aimed at, or null.
   String? _towerAimedFoeKey() {
     final a = _towerAimedFigure();
@@ -543,6 +551,7 @@ Widget _simpleLine(
   bool number = false,
   double pale = 0,
   bool dim = false,
+  List<String> statusNames = const [],
   required TextStyle Function(double, {Color c}) ts,
 }) {
   final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);

@@ -643,6 +643,13 @@ extension _FightColossus on _FightScreenState {
                           else
                             const SizedBox(width: 64),
                         ])),
+                  // A kept die leaves only the swipe: say so.
+                  if (rolled && allLocked && !_rolling && !_foesBusy)
+                    Positioned(
+                        top: tight ? 0 : 4,
+                        child: Text(tr(ref, 'fight_throw_hint'),
+                            key: const Key('colossus_throw_hint'),
+                            style: ts(12, c: fxWindUp))),
                   if (rolled && heroBlow > 0 && !_rolling)
                     Positioned(
                         // On a tight screen it sits beside the die, not under it.
