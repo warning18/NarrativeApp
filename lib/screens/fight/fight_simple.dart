@@ -713,7 +713,9 @@ class _SceneFigure extends StatelessWidget {
       future: _plainFrameOf(asset),
       builder: (context, snap) {
         final f = snap.data;
-        if (f == null) return const SizedBox.shrink();
+        // Before the picture loads, a box of about its size, so the effects
+        // and numbers aimed at it already land on the figure's place.
+        if (f == null) return SizedBox(width: 24 * k, height: 44 * k);
         final w = f.box.width * k, h = f.box.height * k;
         return SizedBox(
             width: w,
