@@ -122,6 +122,17 @@ class VfxBurst {
               ? (painted!.plan.impactMs * vfxPace * timeScale).round()
               : (vfxImpactAt(style) * durationMs).round());
 
+  /// How long a blow's number waits before it shows: until the blow lands
+  /// (the user's skill sweep, 24 Dec: a fireball's "-5" sat on the foe while
+  /// the ball was still in the hero's hand). A heal, a shield or a number
+  /// that lands where it is shows at once.
+  int get textDelayMs {
+    if (text == null || landed || !hit) return 0;
+    return painted != null
+        ? (painted!.plan.impactMs * vfxPace * timeScale).round()
+        : (vfxImpactAt(style) * durationMs).round();
+  }
+
   /// How long the burst stays on screen: its style, then its number.
   int get lifeMs =>
       durationMs +
@@ -729,9 +740,15 @@ class _VfxPainter extends CustomPainter {
         _Fx(canvas, size, burst, target, source, t.clamp(0.0, 1.0), frame)
             .paint();
       }
-      if (burst.text != null) {
+      // The number shows as the blow lands, and leaves when it always did.
+      final textSince = elapsedMs - burst.textDelayMs;
+      if (burst.text != null && textSince >= 0) {
         _paintText(
-            canvas, burst, target, (elapsedMs / burst.lifeMs).clamp(0.0, 1.0));
+            canvas,
+            burst,
+            target,
+            (textSince / max(1, burst.lifeMs - burst.textDelayMs))
+                .clamp(0.0, 1.0));
       }
     }
   }
