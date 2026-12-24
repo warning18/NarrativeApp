@@ -436,7 +436,7 @@
  "wrath_of_dawn": {
   "effect": "radiance",
   "element": "Fire",
-  "target": "hero",
+  "target": "foe",
   "tier": "legendary",
   "tint": "fire_warm"
  },
