@@ -47,7 +47,8 @@ const Map<int, _FramedPlate> _framedPlates = {
   ),
   2: (
     asset: 'assets/visuals/tower_ink/tower_band2.png',
-    farY: 188,
+    // Art's corrected line (feet on the floor), as UX-2's C reads it.
+    farY: 192,
     left: 42,
     right: 138
   ),
