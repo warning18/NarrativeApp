@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.480+1562]
+
+- **The Tower's tabs no longer cover the words.** On a floor, the title, the floor number and the door's name stand beside the Stats, Gear, Dice and Spells tabs, shrinking a little if needed, or go below them when they would have to shrink too much.
+- **The floor's chips sit on one line** (coins, next loot, Heat), under the tabs at the page's full width.
+- **The door's title and the Elite warning** take the full width under the tabs; the Elite warning is brighter red on a dark ground, easier to read.
+- **The clans' title** stands centred on a dark band below the tabs.
+- **When the page scrolls**, its words fade out under the tabs instead of running beneath them.
+
+## [2.10.479+1561]
+
+- **A new fight page for the Tower and the Descent.** The hero is seen from behind, the foes face you, each with one plate: its name, its health, its next blow, its marks. One die strip holds the gauge, the die, Reroll, Confirm and the calling's arts. A word under the die says what the face does ("Strike 9 KO", "Stoneskin: hits 42, heals 6"); a tap on it shows where the number comes from.
+- **It tells what the old page told.** The blow's loss on every foe it reaches, with KO where it surely fells; the hero's health, armour meter and forecast; what struck you, in a line; a waiting Hex or Silence and the Tide as small tags; the fight log in the hero's sheet; the weather and the first climb's quiet start as before.
+- **The three giants have their own page**, centred in their vaults, with the same words and tags. The Caged Flame and the Empty Hood have their own icon, head and description.
+- **Ram says what it will do**: the strike with the whole meter, the health and the armour left after it, and a reason when there is no armour to ram with.
+- Story fights and the first practice fight keep today's page.
+
 ## [2.10.478+1560]
 
 - **The reward cards' names, all three, before any tap.** In the Tower's hand of reward cards the fan hid two names of three; each card's name now sits whole in a label under the fan, and a tap on it takes that card. A name never breaks a word (French on a small phone draws it a little smaller instead). On a short phone, with a card in hand, the names fade out: the card's own words name it.

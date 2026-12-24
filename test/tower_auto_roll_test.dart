@@ -19,9 +19,11 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -155,36 +157,47 @@ void main() {
   testWidgets('on: the round opens rolled, Confirm first, the stamp up',
       (tester) async {
     await enterFight(tester, auto: true);
-    final confirm = find.textContaining(t('confirm_roll_button'));
-    for (var i = 0; i < 40 && confirm.evaluate().isEmpty; i++) {
+    bool confirm() => FightPageDriver.of(tester).canConfirm;
+    for (var i = 0; i < 40 && !confirm(); i++) {
       await settle(tester, 1);
     }
-    expect(confirm, findsWidgets);
-    expect(find.textContaining(t('reroll_button')), findsWidgets);
-    expect(find.textContaining(t('roll_dice_button')), findsNothing);
-    expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
-    // The stamp goes by itself.
-    await settle(tester, 12);
+    expect(confirm(), isTrue);
+    expect(FightPageDriver.of(tester).canReroll, isTrue);
+    expect(FightPageDriver.of(tester).canRoll, isFalse);
+    // The Tower's own page has no stamp (the manager's decision of 24 December
+    // 2026): today's says it, and the stamp goes by itself.
+    final stamped = FightPageDriver.of(tester) is! SceneFightPage;
     expect(
-        tester
-            .widget<AnimatedOpacity>(
-                find.byKey(const Key('fight_auto_roll_stamp')))
-            .opacity,
-        0);
+        find.text('ROUND 1 · ROLLED'), stamped ? findsOneWidget : findsNothing);
+    await settle(tester, 12);
+    if (stamped) {
+      expect(
+          tester
+              .widget<AnimatedOpacity>(
+                  find.byKey(const Key('fight_auto_roll_stamp')))
+              .opacity,
+          0);
+    }
     // Confirmed: the enemies answer, and round 2 opens rolled too.
-    await tester.tap(confirm.first);
+    expect(await FightPageDriver.of(tester).confirm(), isTrue);
     await settle(tester, 4);
     final stamp2 = find.text('ROUND 2 · ROLLED');
-    for (var i = 0; i < 60 && stamp2.evaluate().isEmpty; i++) {
+    bool second() => stamped
+        ? stamp2.evaluate().isNotEmpty
+        : ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+                .read(fightSnapshotProvider)
+                .read()?['round'] ==
+            '2';
+    for (var i = 0; i < 60 && !second(); i++) {
       await settle(tester, 1);
     }
-    expect(stamp2, findsOneWidget);
-    for (var i = 0; i < 40 && confirm.evaluate().isEmpty; i++) {
+    expect(second(), isTrue);
+    for (var i = 0; i < 40 && !confirm(); i++) {
       await settle(tester, 1);
     }
-    expect(confirm, findsWidgets);
-    expect(find.textContaining(t('roll_dice_button')),
-        findsNothing); // The stamp's own timer runs out before the test ends.
+    expect(confirm(), isTrue);
+    expect(FightPageDriver.of(tester).canRoll, isFalse);
+    // The stamp's own timer runs out before the test ends.
     await settle(tester, 12);
   });
 
@@ -194,20 +207,24 @@ void main() {
     foeDiceOverride = true;
     addTearDown(() => foeDiceOverride = null);
     await enterFight(tester, auto: true);
-    final confirm = find.textContaining(t('confirm_roll_button'));
-    for (var i = 0; i < 60 && confirm.evaluate().isEmpty; i++) {
+    bool confirm() => FightPageDriver.of(tester).canConfirm;
+    for (var i = 0; i < 60 && !confirm(); i++) {
       await settle(tester, 1);
     }
-    expect(confirm, findsWidgets);
-    expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
+    expect(confirm(), isTrue);
+    expect(
+        find.text('ROUND 1 · ROLLED'),
+        FightPageDriver.of(tester) is SceneFightPage
+            ? findsNothing
+            : findsOneWidget);
     await settle(tester, 12);
   });
 
   testWidgets('off: the round waits on Roll, as before', (tester) async {
     await enterFight(tester, auto: false);
     await settle(tester, 20);
-    expect(find.textContaining(t('roll_dice_button')), findsWidgets);
-    expect(find.textContaining(t('confirm_roll_button')), findsNothing);
+    expect(FightPageDriver.of(tester).canRoll, isTrue);
+    expect(FightPageDriver.of(tester).canConfirm, isFalse);
     expect(find.byKey(const Key('fight_auto_roll_stamp')), findsNothing);
   });
   // QA's finding (v2.10.124): a round rolled for the player waited a beat
@@ -217,16 +234,7 @@ void main() {
   // (dice at their normal speed: 2.64 s both).
   testWidgets('a round rolled for you is never slower than by hand',
       (tester) async {
-    ButtonStyleButton? button(String key) {
-      final f = find.ancestor(
-          of: find.textContaining(t(key)),
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-      return f.evaluate().isEmpty
-          ? null
-          : tester.widget<ButtonStyleButton>(f.first);
-    }
-
-    bool on(String key) => button(key)?.enabled ?? false;
+    FightPageDriver page() => FightPageDriver.of(tester);
     Future<int> until(bool Function() done) async {
       var ms = 0;
       for (var i = 0; i < 400 && !done(); i++) {
@@ -241,19 +249,19 @@ void main() {
     Future<int> roundTime({required bool auto}) async {
       await enterFight(tester, auto: auto, diceSpeed: 'normal');
       if (!auto) {
-        await until(() => on('roll_dice_button'));
-        button('roll_dice_button')!.onPressed!();
+        await until(() => page().canRoll);
+        expect(await page().roll(), isTrue);
       }
-      await until(() => on('confirm_roll_button'));
-      button('confirm_roll_button')!.onPressed!();
+      await until(() => page().canConfirm);
+      expect(await page().confirm(), isTrue);
       await tester.pump();
       var ms = 0;
       if (!auto) {
-        ms += await until(() => on('roll_dice_button'));
-        button('roll_dice_button')!.onPressed!();
+        ms += await until(() => page().canRoll);
+        expect(await page().roll(), isTrue);
         await tester.pump();
       }
-      ms += await until(() => on('confirm_roll_button'));
+      ms += await until(() => page().canConfirm);
       await settle(tester, 30);
       return ms;
     }

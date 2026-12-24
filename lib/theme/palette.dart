@@ -43,6 +43,12 @@ abstract final class Palette {
   static const Color apolloMid = Color(0xFF4F8FBA);
   static const Color apolloSlate = Color(0xFF202E37);
 
+  /// What a thing gives and takes, on the Tower's dark pages: a soft green
+  /// for the good half (the weather's figures), a soft red for the bad and
+  /// for a warning (the Elite door).
+  static const Color gainGreen = Color(0xFF8FD694);
+  static const Color warnRed = Color(0xFFFF7A6E);
+
   /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
   /// gallery's panels.
   static const Color paperInk = Color(0xFF1B1A22);
@@ -213,6 +219,9 @@ abstract final class Palette {
   // --- green
   /// Apollo's leaf green (the poison word's edge, the volley's arrows).
   static const Color apolloLeaf = Color(0xFF75A743);
+
+  /// A heal aimed at a fighter: the rim round its plate.
+  static const Color healAim = Color(0xFFD9457A);
   static const Color green40 = Color(0xFF3F8F5A);
   static const Color green43 = Color(0xFF3E9B57);
   static const Color green45 = Color(0xFF43A047);

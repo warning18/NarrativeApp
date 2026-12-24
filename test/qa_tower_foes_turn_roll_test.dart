@@ -25,7 +25,6 @@
 // (Until 2.10.460 the turn had to last as long as untouched; since then a tap
 // on the greyed Roll row hurries it, the user's "tapping makes waiting
 // short".)
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,13 +98,8 @@ void main() {
       '4. the landing beat: Roll takes no tap as the dice land, and no reroll is spent',
       (tester) async {
     addTearDown(() => closeFoesApp(tester));
-    String rerollLabel(FoesFight fight) => [
-          for (final e in find
-              .descendant(
-                  of: fight.rerollButton.first, matching: find.byType(Text))
-              .evaluate())
-            (e.widget as Text).data ?? ''
-        ].join();
+    String rerollLabel(FoesFight fight) =>
+        fight.page.said().firstWhere((s) => s.startsWith('Reroll'));
     Future<({String label, int beat, int taps})> hand(bool poking) async {
       final fight =
           await openFoesFight(tester, floor: foesPlainFloor, ambush: false);

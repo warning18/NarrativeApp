@@ -1,6 +1,5 @@
 // The Core lines of #1842 (the December review's low entries): the fight.
-import 'package:flutter/foundation.dart' show Key;
-import 'package:flutter/widgets.dart' show Text;
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -13,10 +12,12 @@ import 'package:narrative_data_app/combat/tracker_core.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show anomalyEffectText;
 
 import 'dec_fight_harness.dart';
+import 'support/fight_bars.dart';
 
 const _echoStrike = {
   'faceName': 'Echo',
@@ -225,17 +226,17 @@ void main() {
     await fight.confirm();
     await fight.roll();
     final before = fight.health;
-    final shown = tester
-        .widgetList<Text>(find.descendant(
-            of: find.byKey(const Key('incoming_player')),
-            matching: find.byType(Text)))
-        .map((t) => t.data)
-        .whereType<String>()
-        .firstWhere((t) => t.startsWith('-'));
-    expect(find.bySemanticsLabel(RegExp('Chill 1/')), findsOneWidget,
+    final shown = fightBars(tester).firstWhere((b) => b.max == 400).pending;
+    expect(
+        tester
+            .widget<FightFoePlate>(find.byType(FightFoePlate))
+            .statuses
+            .map((s) => (s.icon, s.count)),
+        contains((Icons.ac_unit, 1)),
         reason: 'one stack left, gone before the blow');
     await fight.confirm();
-    expect('-${before - fight.health}', shown);
+    expect(shown, greaterThan(0));
+    expect(before - fight.health, shown);
     await fight.end();
   });
 

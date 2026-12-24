@@ -7,6 +7,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../theme/palette.dart' show Palette;
+
 /// How far in from the content's right edge the tabs reach.
 const double towerTabsReach = 160;
 
@@ -175,4 +177,73 @@ class _RenderUnderTabs extends RenderBox
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
+}
+
+/// [child] with its top [hang] pixels fading to nothing while [on] (a page
+/// scrolled under the bookmarks' tags, #1881). Always in the tree, so
+/// turning the fade on or off keeps the page's scroll where it is.
+class TowerTabsFade extends SingleChildRenderObjectWidget {
+  const TowerTabsFade(
+      {super.key, required this.on, required this.hang, super.child});
+
+  final bool on;
+  final double hang;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTabsFade(on, hang);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderTabsFade)
+      ..on = on
+      ..hang = hang;
+  }
+}
+
+class _RenderTabsFade extends RenderProxyBox {
+  _RenderTabsFade(this._on, this._hang);
+
+  bool _on;
+  bool get on => _on;
+  set on(bool value) {
+    if (value == _on) return;
+    _on = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  double _hang;
+  set hang(double value) {
+    if (value == _hang) return;
+    _hang = value;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _on;
+
+  @override
+  ShaderMaskLayer? get layer => super.layer as ShaderMaskLayer?;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || !_on || size.height <= 0) {
+      layer = null;
+      super.paint(context, offset);
+      return;
+    }
+    final shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: [0, (_hang / size.height).clamp(0.0, 1.0)],
+      colors: const [Palette.clear, Palette.black],
+    ).createShader(Offset.zero & size);
+    layer ??= ShaderMaskLayer();
+    layer!
+      ..shader = shader
+      ..maskRect = offset & size
+      ..blendMode = BlendMode.dstIn;
+    context.pushLayer(layer!, super.paint, offset);
+  }
 }

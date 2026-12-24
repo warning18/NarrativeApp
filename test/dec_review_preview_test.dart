@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/squad.dart';
-import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
+import 'support/fight_bars.dart';
 
 /// Light leaves nothing behind it (a Burn's tick would blur the count).
 const _light = {
@@ -26,14 +26,12 @@ const _armed = {
 
 /// What each foe's bar says it would lose, by its full health.
 Map<int, int> _shown(WidgetTester tester) => {
-      for (final bar in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-        bar.max: bar.pending,
+      for (final bar in fightBars(tester)) bar.max: bar.pending,
     };
 
 /// Each foe's health now, by its full health.
 Map<int, int> _left(WidgetTester tester) => {
-      for (final bar in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-        bar.max: bar.current,
+      for (final bar in fightBars(tester)) bar.max: bar.current,
     };
 
 /// Plays a round and returns what was shown and what was dealt, foe by foe,
@@ -46,8 +44,8 @@ Future<({List<int> shown, List<int> dealt})> _round(
   // The die says what the bar of the foe it aims at says.
   final aimed = shown[healths.first]!;
   expect(
-      find.byWidgetPredicate(
-          (w) => w is Text && RegExp('^$aimed(\$| )').hasMatch(w.data ?? '')),
+      find.byWidgetPredicate((w) =>
+          w is Text && RegExp('(^| )$aimed(\$| )').hasMatch(w.data ?? '')),
       findsWidgets,
       reason: 'the die says $aimed');
   await fight.confirm();
@@ -147,7 +145,7 @@ void main() {
   group('KO is promised only on a foe that will fall', () {
     bool ko(WidgetTester tester) => find
         .byWidgetPredicate(
-            (w) => w is Text && RegExp(r'^\d+ KO$').hasMatch(w.data ?? ''))
+            (w) => w is Text && RegExp(r'(^| )\d+ KO$').hasMatch(w.data ?? ''))
         .evaluate()
         .isNotEmpty;
 
@@ -167,10 +165,11 @@ void main() {
             session: _armed);
 
     // The one foe's health and what the blow says it takes. (The floor
-    // scales the health a foe is given: read from its bar.)
-    (int, int) foe(WidgetTester tester) => (
+    // scales the health a foe is given: read from its bar; the blow, from the
+    // number the die says, its bar only tells what it surely loses.)
+    (int, int) foe(WidgetTester tester, DecFight fight) => (
           _left(tester).entries.firstWhere((e) => e.key != 400).value,
-          _shown(tester).entries.firstWhere((e) => e.key != 400).value,
+          int.parse(fight.strike!.split(' ').first),
         );
 
     testWidgets('an element not tried on it yet may be resisted',
@@ -182,7 +181,7 @@ void main() {
           'resists': [if (resists) 'Light'],
         });
         await fight.roll();
-        final (health, blow) = foe(tester);
+        final (health, blow) = foe(tester, fight);
         expect(blow, greaterThanOrEqualTo(health));
         expect(blow / 2, lessThan(health));
         expect(ko(tester), isFalse, reason: 'resists $resists');
@@ -191,7 +190,7 @@ void main() {
         if (resists) {
           // Known now: the half blow fells what is left, and says so.
           await fight.roll();
-          final (left, half) = foe(tester);
+          final (left, half) = foe(tester, fight);
           expect(half, greaterThanOrEqualTo(left));
           expect(ko(tester), isTrue);
           await fight.confirm();
@@ -206,7 +205,8 @@ void main() {
         'resists': ['Light'],
       });
       await fight.roll();
-      expect(foe(tester).$2 / 2, greaterThanOrEqualTo(foe(tester).$1));
+      expect(foe(tester, fight).$2 / 2,
+          greaterThanOrEqualTo(foe(tester, fight).$1));
       expect(ko(tester), isTrue);
       await fight.confirm();
       expect(fight.won, isTrue);
@@ -216,7 +216,7 @@ void main() {
       fight = await against(tester, _light, {'maxHealth': 28});
       await _round(tester, fight);
       await fight.roll();
-      final (health, blow) = foe(tester);
+      final (health, blow) = foe(tester, fight);
       expect(blow, greaterThanOrEqualTo(health));
       expect(blow / 2, lessThan(health));
       expect(ko(tester), isTrue);
@@ -229,7 +229,7 @@ void main() {
       final fight =
           await against(tester, slashFace, {'kind': 'undead', 'maxHealth': 17});
       await fight.roll();
-      final (health, blow) = foe(tester);
+      final (health, blow) = foe(tester, fight);
       expect(blow, lessThan(health));
       expect(health - blow, lessThan(health * .10));
       expect(ko(tester), isTrue);
@@ -247,10 +247,10 @@ void main() {
         'skillMoves': [always('brace')],
       });
       await fight.roll();
-      final bare = foe(tester).$2;
+      final bare = foe(tester, fight).$2;
       await fight.confirm();
       await fight.roll();
-      final (health, blow) = foe(tester);
+      final (health, blow) = foe(tester, fight);
       expect(bare, greaterThanOrEqualTo(health), reason: 'KO but for it');
       expect(health - blow, greaterThan((bare + health) / 3));
       expect(ko(tester), isFalse);

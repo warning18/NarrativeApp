@@ -2884,15 +2884,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_boss_line_20': {
     AppLanguage.en:
-        'He keeps the Great Hall, and asks only that you do not stop.',
+        'It keeps the Great Hall under sand, one eye still lit, and asks only that you do not stop.',
     AppLanguage.fr:
-        'Il garde la Grande Salle et ne demande qu’une chose : que vous ne vous arrêtiez pas.',
+        'Il garde la Grande Salle sous le sable, un œil encore allumé, et ne demande qu’une chose\u00a0: que vous ne vous arrêtiez pas.',
   },
   'tower_boss_line_30': {
     AppLanguage.en:
-        'He waits where the stair runs out, under a crown the tear wore first.',
+        'The stair climbs through its empty chest, and the sand has not stopped pouring.',
     AppLanguage.fr:
-        'Il attend là où l’escalier s’arrête, sous une couronne que la déchirure a portée la première.',
+        'L’escalier monte dans sa poitrine vide, et le sable n’a pas cessé de couler.',
   },
   'tower_band_1': {
     AppLanguage.en: 'The Lower Stairs',
@@ -3835,6 +3835,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'It keeps a shelf of Titan bone, and has counted you since the first step.',
     AppLanguage.fr:
         'Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas.',
+  },
+  // The depth-18 giant, the Root-Crowned (a gate, so the pop-in may read
+  // this line in place of the shared warden line).
+  'descent_boss_line_18': {
+    AppLanguage.en:
+        'Stone under a crown of roots, gold in every crack, only now remembering what it was.',
+    AppLanguage.fr:
+        'De la pierre sous une couronne de racines, de l’or dans chaque fissure, qui se souvient à peine de ce qu’il fut.',
   },
   'descent_boss_line_24': {
     AppLanguage.en:
@@ -4947,6 +4955,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
     AppLanguage.fr:
         'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
+  },
+  'fight_throw_hint': {
+    AppLanguage.en: 'Swipe up to throw',
+    AppLanguage.fr: 'Glissez vers le haut pour lancer',
+  },
+  'fight_your_turn': {
+    AppLanguage.en: 'Your turn',
+    AppLanguage.fr: 'À votre tour',
+  },
+  // The new page's turn word (the word is « ennemis » everywhere on it).
+  'simple_foe_turn': {
+    AppLanguage.en: 'Foe\u2019s turn',
+    AppLanguage.fr: 'Au tour des ennemis',
   },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
@@ -10554,6 +10575,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Face what comes',
     AppLanguage.fr: 'Affronter la suite'
   },
+  // The colossus fights (the page under the die): what the kept die will do.
+  'colossus_strike': {AppLanguage.en: 'Strike', AppLanguage.fr: 'Frappe'},
   'roll_dice_button': {
     AppLanguage.en: 'Roll Dice',
     AppLanguage.fr: 'Lancer le dé'
@@ -10567,6 +10590,126 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'rolling_label': {
     AppLanguage.en: 'Rolling…',
     AppLanguage.fr: 'Lancer en cours…'
+  },
+  // The new fight page's potion: the first tap names it, the second drinks.
+  // The new fight page's line after the foes' turn: "Jaguar: 7, blocked 3".
+  'simple_struck_blocked': {
+    AppLanguage.en: 'blocked {n}',
+    AppLanguage.fr: 'bloqué {n}',
+  },
+  'simple_struck_dodged': {
+    AppLanguage.en: 'You dodged {name}',
+    AppLanguage.fr: 'Vous avez esquivé {name}',
+  },
+  'simple_struck_blow': {AppLanguage.en: 'Blow', AppLanguage.fr: 'Coup'},
+  'simple_struck_heavy': {
+    AppLanguage.en: 'Heavy blow',
+    AppLanguage.fr: 'Coup lourd',
+  },
+  // The word under the die when a face does several things.
+  'simple_word_empty': {
+    AppLanguage.en: 'Empty: nothing happens',
+    AppLanguage.fr: 'Vide\u00a0: rien ne se passe',
+  },
+  'simple_word_hits': {
+    AppLanguage.en: 'hits {n}',
+    AppLanguage.fr: 'frappe {n}'
+  },
+  'simple_word_heals': {
+    AppLanguage.en: 'heals {n}',
+    AppLanguage.fr: 'soigne {n}',
+  },
+  'simple_word_guards': {
+    AppLanguage.en: 'guards {n}',
+    AppLanguage.fr: 'garde {n}',
+  },
+  // The sum behind the word: a tap on it.
+  // The parts of the number under the die (a tap on it), one line each.
+  'simple_part_face': {AppLanguage.en: 'Face', AppLanguage.fr: 'Face'},
+  'simple_part_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
+  'simple_part_you': {AppLanguage.en: 'You', AppLanguage.fr: 'Vous'},
+  'simple_part_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équipement'},
+  'simple_part_bonuses': {AppLanguage.en: 'Bonuses', AppLanguage.fr: 'Bonus'},
+  'simple_part_calling': {
+    AppLanguage.en: 'Calling',
+    AppLanguage.fr: 'Vocation'
+  },
+  'simple_part_weak': {
+    AppLanguage.en: 'Foe\u2019s weakness',
+    AppLanguage.fr: 'Faiblesse ennemie',
+  },
+  'simple_part_armour': {
+    AppLanguage.en: 'Foe\u2019s armour',
+    AppLanguage.fr: 'Armure ennemie',
+  },
+  'simple_sum_line': {
+    AppLanguage.en:
+        '{face} on the face + {rest} from your rank, gear and bonuses',
+    AppLanguage.fr:
+        '{face} sur la face + {rest} de votre rang, équipement et bonus',
+  },
+  'simple_cannot_read': {
+    AppLanguage.en: 'Perception too low to read its next blow.',
+    AppLanguage.fr: 'Perception trop faible pour lire son prochain coup.',
+  },
+  'simple_struck_crit': {
+    AppLanguage.en: 'critical',
+    AppLanguage.fr: 'critique',
+  },
+  'simple_struck_many': {
+    AppLanguage.en: '{n} foes',
+    AppLanguage.fr: '{n} ennemis',
+  },
+  // The foes' turn in words (the new page's block).
+  'simple_ev_guards': {
+    AppLanguage.en: '{name} guards ({n})',
+    AppLanguage.fr: '{name} se garde ({n})',
+  },
+  'simple_ev_broken': {
+    AppLanguage.en: '{name}\u2019s heavy blow is broken',
+    AppLanguage.fr: 'Le coup lourd de {name} est brisé',
+  },
+  'simple_ev_stunned': {
+    AppLanguage.en: '{name} is stunned: its blow is lost',
+    AppLanguage.fr: '{name} est étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick': {
+    AppLanguage.en: '{status}: {name} \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: {name} \u2212{n}',
+  },
+  'simple_ev_guards_one': {
+    AppLanguage.en: 'Guards ({n})',
+    AppLanguage.fr: 'Se garde ({n})',
+  },
+  'simple_ev_broken_one': {
+    AppLanguage.en: 'Its heavy blow is broken',
+    AppLanguage.fr: 'Son coup lourd est brisé',
+  },
+  'simple_ev_stunned_one': {
+    AppLanguage.en: 'Stunned: its blow is lost',
+    AppLanguage.fr: 'Étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick_one': {
+    AppLanguage.en: '{status}: \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: \u2212{n}',
+  },
+  'simple_legend_next': {
+    AppLanguage.en:
+        'The foe\u2019s next blow: its mark and its damage. Tap it to see what it is.',
+    AppLanguage.fr:
+        'Le prochain coup de l\u2019ennemi\u00a0: sa marque et ses dégâts. Touchez-le pour voir ce que c\u2019est.',
+  },
+  'simple_hurry_hint': {
+    AppLanguage.en: 'Tap to hurry',
+    AppLanguage.fr: 'Touchez pour accélérer',
+  },
+  'simple_aim_hint': {
+    AppLanguage.en: 'Tap a foe to aim',
+    AppLanguage.fr: 'Touchez un ennemi pour viser',
+  },
+  'simple_tap_again_drink': {
+    AppLanguage.en: 'Tap again to drink',
+    AppLanguage.fr: 'Touchez encore pour boire',
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
@@ -15190,6 +15333,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'bastion_dud_brace': {
     AppLanguage.en: 'Your armour is already full.',
     AppLanguage.fr: 'Votre armure est déjà pleine.',
+  },
+  'bastion_dud_ram': {
+    AppLanguage.en: 'No armour to ram with.',
+    AppLanguage.fr: 'Pas d\u2019armure pour le Bélier.',
   },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {

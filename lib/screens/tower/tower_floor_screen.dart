@@ -119,6 +119,7 @@ import '../../data/tower/tower_condition.dart' show towerConditionOf;
 import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
 import 'tower_sky_view.dart';
 import 'tower_pinned_actions.dart';
+import '../../data/tower/tower_enemy_name.dart';
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -200,20 +201,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// [page] with its top fading across the width once it has scrolled, so
   /// no line passes between the bookmarks' tags (#1881, the fade look).
-  Widget _tabsScrollGuard(Widget page) {
-    if (!_scrolled) return page;
-    return ShaderMask(
+  Widget _tabsScrollGuard(Widget page) => TowerTabsFade(
       key: const Key('tower_tabs_fade'),
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0, (_towerTabsHang / rect.height).clamp(0.0, 1.0)],
-        colors: const [Color(0x00000000), Color(0xFF000000)],
-      ).createShader(rect),
-      child: page,
-    );
-  }
+      on: _scrolled,
+      hang: _towerTabsHang,
+      child: page);
 
   /// The labels' hero before this climb's screen opened
   /// (app_strings.dart's labelCallingOverride), given back as it closes.
@@ -437,7 +429,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 for (var i = 0; i < floor.enemyIds.length; i++)
                   TowerFoeInfo(
                     floor.enemyIds[i],
-                    '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                    towerEnemyName(
+                        enemies[floor.enemyIds[i]], floor.enemyIds[i]),
                     words:
                         '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
                     windUp: i < windUps.length && windUps[i] != null
@@ -1884,8 +1877,10 @@ class _FloorIntro extends ConsumerWidget {
                   lit: danger,
                   foes: [
                     for (var i = 0; i < floor.enemyIds.length; i++)
-                      InkBandFoe(floor.enemyIds[i],
-                          '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                      InkBandFoe(
+                          floor.enemyIds[i],
+                          towerEnemyName(
+                              enemies[floor.enemyIds[i]], floor.enemyIds[i]),
                           windUpLabel: windUps[i] == null
                               ? null
                               : tr(ref, 'tower_windup_plate')
@@ -1899,7 +1894,7 @@ class _FloorIntro extends ConsumerWidget {
                   healthKey: const Key('tower_health'),
                   foes: [
                     for (final id in floor.enemyIds)
-                      '${(enemies[id] as Map?)?['enemyName'] ?? id}',
+                      towerEnemyName(enemies[id], id),
                   ],
                 ),
               ],
@@ -2010,7 +2005,7 @@ class _FloorIntro extends ConsumerWidget {
               // (boss, warden, elite, an event) keeps it, fixed at the foot
               // below (#1764: on a 640 phone it fell under the screen).
               else if (!bonfire)
-                const SizedBox.shrink(key: Key('tower_fight_pinned_slot')),
+                const SizedBox.shrink(),
           ],
         ));
     final pinFight = !bonfire &&

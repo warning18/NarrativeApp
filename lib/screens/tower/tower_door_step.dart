@@ -15,6 +15,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import '../../theme/palette.dart' show Palette;
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
@@ -255,7 +256,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                                       .replaceAll('{n}', '${view.floor}'),
                                   key: const Key('tower_door_landing_elite'),
                                   style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: const Color(0xFFFF7A6E),
+                                      color: Palette.warnRed,
                                       fontWeight: FontWeight.w600)),
                             ),
                           ),

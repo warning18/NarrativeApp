@@ -28,6 +28,9 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
+import 'fight_page_driver.dart'
+    show FightPageDriver, SceneFightPage, SwipeFightPage;
+import 'fonts.dart';
 import 'mocks.dart';
 import 'pump.dart';
 import 'tower_data.dart';
@@ -139,10 +142,51 @@ class FoesFight {
   Finder button<T extends ButtonStyleButton>(IconData icon) => find.ancestor(
       of: find.byIcon(icon), matching: find.byWidgetPredicate((w) => w is T));
 
-  Finder get rollButton => button<ElevatedButton>(Icons.casino);
+  /// The page's hands (support/fight_page_driver.dart).
+  FightPageDriver get page => FightPageDriver.of(tester);
+
+  Finder get rollButton => page is SwipeFightPage
+      ? find.byKey(const Key('colossus_roll'))
+      : button<ElevatedButton>(Icons.casino);
   Finder get confirmButton => button<ElevatedButton>(Icons.check);
-  Finder get rerollButton => button<OutlinedButton>(Icons.refresh);
+  Finder get rerollButton => page is SwipeFightPage
+      ? find.byKey(const Key('colossus_reroll'))
+      : button<OutlinedButton>(Icons.refresh);
+
+  /// Whether the control found takes a tap (not greyed out), whatever lies
+  /// over it.
+  static bool enabled(Finder control) =>
+      control.evaluate().any((e) => switch (e.widget) {
+            ButtonStyleButton(:final enabled) => enabled,
+            InkWell(:final onTap) => onTap != null,
+            GestureDetector(:final onTap) => onTap != null,
+            _ => false,
+          });
+
+  /// Confirm, as the page has it.
+  Future<void> confirm() async {
+    expect(page.canConfirm, isTrue, reason: 'Confirm does not take a press');
+    await page.confirm();
+  }
+
   Finder get dieTiles => find.byWidgetPredicate((w) => keyed(w, 'die_tile_'));
+
+  /// On a page where the foes' dice are not laid out: "Foes' turn" is said,
+  /// nobody throws or strikes, and a foe has struck since the turn began.
+  bool _betweenFoes() {
+    bool up(String prefix) =>
+        find.byWidgetPredicate((w) => keyed(w, prefix)).evaluate().isNotEmpty;
+    if (!up('simple_foe_turn') ||
+        up('foe_die_acting_') ||
+        up('colossus_foe_tap')) {
+      return false;
+    }
+    for (final l in trace.reversed) {
+      if (l.acting) return true;
+      if (!l.foesTurn) return false;
+    }
+    return false;
+  }
 
   FoesLook look() {
     final dice = [
@@ -150,26 +194,37 @@ class FoesFight {
         if (keyed(e.widget, 'die_cube_')) e.widget as Die3D,
     ];
     final roll = rollButton.evaluate();
+    final swipe = page is SwipeFightPage;
+    // Neither lays the foes' dice out: the throw has its own tap layer.
+    final scene = swipe || page is SceneFightPage;
     final acting = find
         .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
         .evaluate()
         .firstOrNull;
     final actor = (acting?.widget.key as ValueKey<String>?)?.value;
     return FoesLook(
-      banner: find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty,
+      banner: find
+          .byKey(Key(scene ? 'colossus_foe_tap' : 'foe_turn_banner'))
+          .evaluate()
+          .isNotEmpty,
       acting: actor != null,
       actor: actor,
-      between: find
-          .byType(FoeDieChip)
-          .evaluate()
-          .any((e) => (e.widget as FoeDieChip).done),
+      between: scene
+          ? _betweenFoes()
+          : find
+              .byType(FoeDieChip)
+              .evaluate()
+              .any((e) => (e.widget as FoeDieChip).done),
       inAir: dice.any((d) => d.rolling),
       faced: dice.any((d) => !d.rolling && !d.dim),
-      decision: confirmButton.evaluate().isNotEmpty ||
-          rerollButton.evaluate().isNotEmpty,
+      // A page without words keeps Reroll's sign up, greyed, as the die
+      // tumbles: the choice is there once it takes a press.
+      decision: scene
+          ? page.canConfirm || enabled(rerollButton)
+          : confirmButton.evaluate().isNotEmpty ||
+              rerollButton.evaluate().isNotEmpty,
       roll: roll.isNotEmpty,
-      rollEnabled:
-          roll.isNotEmpty && (roll.first.widget as ButtonStyleButton).enabled,
+      rollEnabled: enabled(rollButton),
     );
   }
 
@@ -245,10 +300,7 @@ class FoesFight {
     await stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
     await tester.tap(rollButton.first);
     await stepUntil((l) => l.decision, 'Reroll and Confirm');
-    expect((tester.widget(confirmButton.first) as ButtonStyleButton).enabled,
-        isTrue,
-        reason: 'Confirm does not take a tap');
-    await tester.tap(confirmButton.first);
+    await confirm();
     // The hand is played: its faces leave the board.
     await stepUntil((l) => !l.hand, 'the hand to be played');
   }
@@ -402,6 +454,8 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
     ...extraPrefs,
   }));
   usePhone(tester, const Size(412, 860));
+  // The test font is far wider: a health of three figures leaves its line.
+  await tester.runAsync(loadAppFonts);
   await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [

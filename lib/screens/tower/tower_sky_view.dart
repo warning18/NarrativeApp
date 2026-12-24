@@ -13,6 +13,7 @@ import '../../data/tower/tower_sky_news.dart';
 import '../../data/weather_effects.dart' show TowerSkyLever;
 import '../../l10n/app_strings.dart';
 import '../../providers/player_session_provider.dart';
+import '../../theme/palette.dart' show Palette;
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../tutorial/guide_tour.dart' show guidePortraitAsset;
 import 'ink/ink_palette.dart';
@@ -135,10 +136,10 @@ class TowerSkyBox extends ConsumerWidget {
           l.$1 == TowerSkyLever.hidden ? const [] : [l.$2.abs()];
       effects = TextSpan(children: [
         if (!identical(told, now)) TextSpan(text: '${sky(told.kind)}: '),
-        ..._figures(halves.first, of(pair.good), const Color(0xFF8FD694)),
+        ..._figures(halves.first, of(pair.good), Palette.gainGreen),
         if (halves.length > 1) ...[
           const TextSpan(text: ' \u00b7 '),
-          ..._figures(halves[1], of(pair.bad), const Color(0xFFFF7A6E)),
+          ..._figures(halves[1], of(pair.bad), Palette.warnRed),
         ],
       ]);
     }
