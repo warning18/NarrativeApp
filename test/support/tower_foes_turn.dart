@@ -28,6 +28,8 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
+import 'fight_page_driver.dart' show FightPageDriver, SwipeFightPage;
+import 'fonts.dart';
 import 'mocks.dart';
 import 'pump.dart';
 import 'tower_data.dart';
@@ -94,6 +96,7 @@ class FoesLook {
     required this.decision,
     required this.roll,
     required this.rollEnabled,
+    this.actor,
   });
 
   /// "Foes' turn" over the board, a foe's blow being played, the beat
@@ -105,6 +108,9 @@ class FoesLook {
 
   /// The Roll button on screen, and taking a tap.
   final bool roll, rollEnabled;
+
+  /// The foe whose blow is being played (its die's key), if one is.
+  final String? actor;
 
   bool get foesTurn => banner || acting || between;
   bool get hand => inAir || faced || decision;
@@ -135,10 +141,51 @@ class FoesFight {
   Finder button<T extends ButtonStyleButton>(IconData icon) => find.ancestor(
       of: find.byIcon(icon), matching: find.byWidgetPredicate((w) => w is T));
 
-  Finder get rollButton => button<ElevatedButton>(Icons.casino);
+  /// The page's hands (support/fight_page_driver.dart).
+  FightPageDriver get page => FightPageDriver.of(tester);
+
+  Finder get rollButton => page is SwipeFightPage
+      ? find.byKey(const Key('colossus_roll'))
+      : button<ElevatedButton>(Icons.casino);
   Finder get confirmButton => button<ElevatedButton>(Icons.check);
-  Finder get rerollButton => button<OutlinedButton>(Icons.refresh);
+  Finder get rerollButton => page is SwipeFightPage
+      ? find.byKey(const Key('colossus_reroll'))
+      : button<OutlinedButton>(Icons.refresh);
+
+  /// Whether the control found takes a tap (not greyed out), whatever lies
+  /// over it.
+  static bool enabled(Finder control) =>
+      control.evaluate().any((e) => switch (e.widget) {
+            ButtonStyleButton(:final enabled) => enabled,
+            InkWell(:final onTap) => onTap != null,
+            GestureDetector(:final onTap) => onTap != null,
+            _ => false,
+          });
+
+  /// Confirm, as the page has it.
+  Future<void> confirm() async {
+    expect(page.canConfirm, isTrue, reason: 'Confirm does not take a press');
+    await page.confirm();
+  }
+
   Finder get dieTiles => find.byWidgetPredicate((w) => keyed(w, 'die_tile_'));
+
+  /// On a page where the foes' dice are not laid out: "Foes' turn" is said,
+  /// nobody throws or strikes, and a foe has struck since the turn began.
+  bool _betweenFoes() {
+    bool up(String prefix) =>
+        find.byWidgetPredicate((w) => keyed(w, prefix)).evaluate().isNotEmpty;
+    if (!up('simple_foe_turn') ||
+        up('foe_die_acting_') ||
+        up('colossus_foe_tap')) {
+      return false;
+    }
+    for (final l in trace.reversed) {
+      if (l.acting) return true;
+      if (!l.foesTurn) return false;
+    }
+    return false;
+  }
 
   FoesLook look() {
     final dice = [
@@ -146,23 +193,35 @@ class FoesFight {
         if (keyed(e.widget, 'die_cube_')) e.widget as Die3D,
     ];
     final roll = rollButton.evaluate();
+    final swipe = page is SwipeFightPage;
+    final acting = find
+        .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
+        .evaluate()
+        .firstOrNull;
+    final actor = (acting?.widget.key as ValueKey<String>?)?.value;
     return FoesLook(
-      banner: find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty,
-      acting: find
-          .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
+      banner: find
+          .byKey(Key(swipe ? 'colossus_foe_tap' : 'foe_turn_banner'))
           .evaluate()
           .isNotEmpty,
-      between: find
-          .byType(FoeDieChip)
-          .evaluate()
-          .any((e) => (e.widget as FoeDieChip).done),
+      acting: actor != null,
+      actor: actor,
+      between: swipe
+          ? _betweenFoes()
+          : find
+              .byType(FoeDieChip)
+              .evaluate()
+              .any((e) => (e.widget as FoeDieChip).done),
       inAir: dice.any((d) => d.rolling),
       faced: dice.any((d) => !d.rolling && !d.dim),
-      decision: confirmButton.evaluate().isNotEmpty ||
-          rerollButton.evaluate().isNotEmpty,
+      // A page without words keeps Reroll's sign up, greyed, as the die
+      // tumbles: the choice is there once it takes a press.
+      decision: swipe
+          ? page.canConfirm || enabled(rerollButton)
+          : confirmButton.evaluate().isNotEmpty ||
+              rerollButton.evaluate().isNotEmpty,
       roll: roll.isNotEmpty,
-      rollEnabled:
-          roll.isNotEmpty && (roll.first.widget as ButtonStyleButton).enabled,
+      rollEnabled: enabled(rollButton),
     );
   }
 
@@ -238,10 +297,7 @@ class FoesFight {
     await stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
     await tester.tap(rollButton.first);
     await stepUntil((l) => l.decision, 'Reroll and Confirm');
-    expect((tester.widget(confirmButton.first) as ButtonStyleButton).enabled,
-        isTrue,
-        reason: 'Confirm does not take a tap');
-    await tester.tap(confirmButton.first);
+    await confirm();
     // The hand is played: its faces leave the board.
     await stepUntil((l) => !l.hand, 'the hand to be played');
   }
@@ -285,7 +341,52 @@ class FoesPlay {
     return out;
   }
 
+  /// Each foe's blow watched: whose, and how many steps it was on screen.
+  List<({String foe, int steps})> get blows {
+    final out = <({String foe, int steps})>[];
+    String? last;
+    for (final l in watched) {
+      if (l.actor case final foe?) {
+        if (foe == last) {
+          out.add((foe: foe, steps: out.removeLast().steps + 1));
+        } else {
+          out.add((foe: foe, steps: 1));
+        }
+      }
+      last = l.actor;
+    }
+    return out;
+  }
+
   int count(bool Function(FoesLook) test) => watched.where(test).length;
+}
+
+/// How long a foe's blow stays on screen when taps hurry the turn (2.10.460,
+/// the user's "tapping makes waiting short"): 0.6 s, long enough to read.
+const foesBlowSteps = 12;
+
+/// What the taps of [tapped] took from the foes' turn of [control], in words;
+/// empty when nothing. Since 2.10.460 a tap may shorten the turn: its glows
+/// and pauses go, never a blow. The same foes strike, in the same order, and
+/// each blow stays for [foesBlowSteps] (or as long as untouched, if that is
+/// less).
+List<String> foesBlowsLost(FoesPlay control, FoesPlay tapped) {
+  final wanted = control.blows, had = tapped.blows;
+  String names(List<({String foe, int steps})> l) =>
+      '[${l.map((b) => '${b.foe} x${b.steps}').join(', ')}]';
+  if (wanted.map((b) => b.foe).join(',') != had.map((b) => b.foe).join(',')) {
+    return [
+      'the foes\' blows shown are not those of the untouched turn: '
+          '${names(had)}, untouched ${names(wanted)}'
+    ];
+  }
+  return [
+    for (var k = 0; k < wanted.length; k++)
+      if (had[k].steps < min(foesBlowSteps, wanted[k].steps))
+        'blow ${k + 1} (${had[k].foe}) was on screen for ${had[k].steps} '
+            'step(s) of 50 ms, too short to read: ${names(had)}, untouched '
+            '${names(wanted)}'
+  ];
 }
 
 /// Opens [floor]'s fight of the seeded run through the real app (menu, the
@@ -350,6 +451,8 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
     ...extraPrefs,
   }));
   usePhone(tester, const Size(412, 860));
+  // The test font is far wider: a health of three figures leaves its line.
+  await tester.runAsync(loadAppFonts);
   await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
@@ -478,18 +581,17 @@ Future<void> guardFoesTurnRoll(
   expect(both, -1,
       reason: '$name: the player\'s dice are in the air or showing a face '
           'while the foes\' turn is on screen (step $both). $got');
-  // The taps did not cut the foes' turn short (nor end it by a roll).
-  for (var k = 0; k < wanted.length; k++) {
-    if (k < turns.length && turns[k].steps >= wanted[k].steps) continue;
-    fail('$name: a tap on Roll or on the player\'s dice cut the foes\' turn '
-        'short: foes\' turn ${k + 1} of the watch, ${lasted(k)} '
-        '(Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
-        '${tapped.fight.dieTaps}). $got');
-  }
+  // The taps may hurry the foes' turn (2.10.460), never take a blow from it.
+  expect(foesBlowsLost(control, tapped), isEmpty,
+      reason: '$name: Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
+          '${tapped.fight.dieTaps}. $got');
   // The board is the player's again: Roll is found and rolls, so the taps
   // above were on the real button.
   final fight = tapped.fight;
   await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
+  // A press just after a tap that hurried the turn is ignored (450 ms,
+  // towerTapGuard): this one is a new press.
+  await tester.pump(const Duration(milliseconds: 500));
   await tester.tap(fight.rollButton.first);
   await tester.pump(foesStep);
   expect(fight.look().hand, isTrue,

@@ -300,7 +300,9 @@ class TowerDoorPerks extends ConsumerWidget {
             ),
           SimpleDialogOption(
             key: const Key('tower_door_pick_none'),
-            onPressed: () => Navigator.of(ctx).pop(''),
+            // "Back to the menu" leaves the slot as it was (it took the
+            // worn perk off, the December review).
+            onPressed: () => Navigator.of(ctx).pop(),
             child: Text(tr(ref, 'tower_back'),
                 style: Theme.of(ctx)
                     .textTheme

@@ -335,88 +335,106 @@ extension _FightControls on _FightScreenState {
             ),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              _buildConsumableButton(
-                icon: Icons.local_drink,
-                count: session.potionCount,
-                tooltip: tr(ref, 'potion_button_prefix'),
-                enabled: session.potionCount > 0 && !_rolling && !_foesBusy,
-                onTap: _usePotion,
-              ),
-              if (session.inventoryItemIds.contains(fireballScrollId)) ...[
-                const SizedBox(width: 6),
+          // A tap on the row's greyed buttons during the turn counts as a
+          // tap on the board (v2.10.460): a lit button always takes its own
+          // tap first.
+          GestureDetector(
+            key: const Key('fight_grey_row'),
+            behavior: HitTestBehavior.translucent,
+            onTap: _greyRowTap,
+            child: Row(
+              children: [
                 _buildConsumableButton(
-                  icon: Icons.local_fire_department,
-                  count: session.inventoryItemIds
-                      .where((id) => id == fireballScrollId)
-                      .length,
-                  tooltip:
-                      fireballScroll.nameFor(ref.watch(appLanguageProvider)),
-                  enabled: !_rolling && !_over && !_foesBusy,
-                  onTap: () => _castSpell(fireballScroll, skills, items,
-                      scrollItemId: fireballScrollId),
+                  icon: Icons.local_drink,
+                  count: session.potionCount,
+                  tooltip: tr(ref, 'potion_button_prefix'),
+                  enabled: session.potionCount > 0 && !_rolling && !_foesBusy,
+                  onTap: _usePotion,
                 ),
-              ],
-              if (_party.first.statusEffects.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                _buildConsumableButton(
-                  icon: Icons.healing,
-                  count: session.antidoteCount,
-                  tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled: session.antidoteCount > 0 && !_rolling && !_foesBusy,
-                  onTap: _useAntidote,
-                ),
-              ],
-              const SizedBox(width: 8),
-              if (_awaitingDecision) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: (_rolling ||
-                            _foePhase ||
-                            _foeTurn ||
-                            rollsLeft <= 0 ||
-                            allLocked)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.refresh, size: IconSize.s16),
-                    label: _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
+                if (session.inventoryItemIds.contains(fireballScrollId)) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.local_fire_department,
+                    count: session.inventoryItemIds
+                        .where((id) => id == fireballScrollId)
+                        .length,
+                    tooltip:
+                        fireballScroll.nameFor(ref.watch(appLanguageProvider)),
+                    enabled: !_rolling && !_over && !_foesBusy,
+                    onTap: () => _castSpell(fireballScroll, skills, items,
+                        scrollItemId: fireballScrollId),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (_rolling || _foesBusy || !_allTargetsPicked)
-                        ? null
-                        : () => _confirmRoll(skills, items),
-                    icon: const Icon(Icons.check, size: IconSize.s16),
-                    label: _oneLine(tr(ref, 'confirm_roll_button')),
+                ],
+                if (_party.first.statusEffects.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.healing,
+                    count: session.antidoteCount,
+                    tooltip: tr(ref, 'antidote_button_prefix'),
+                    enabled:
+                        session.antidoteCount > 0 && !_rolling && !_foesBusy,
+                    onTap: _useAntidote,
                   ),
-                ),
-              ] else
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (!anyDieAvailable ||
-                            _rolling ||
-                            _settlingRound ||
-                            _landing ||
-                            _foePhase ||
-                            _foeTurn)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.casino, size: IconSize.s16),
-                    // The Tower's automatic first roll: the round rolls
-                    // itself (a tap still rolls at once).
-                    label: _oneLine(
-                      widget.modifiers.autoFirstRoll
-                          ? tr(ref, 'fight_auto_rolling')
-                          : acting.length > 1
-                              ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                              : tr(ref, 'roll_dice_button'),
+                ],
+                const SizedBox(width: 8),
+                if (_awaitingDecision) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: (_rolling ||
+                              _foePhase ||
+                              _foeTurn ||
+                              rollsLeft <= 0 ||
+                              allLocked)
+                          ? null
+                          : () => _rollDice(dice, skills, items),
+                      icon: const Icon(Icons.refresh, size: IconSize.s16),
+                      label:
+                          _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (_rolling || _foesBusy || !_allTargetsPicked)
+                          ? null
+                          : () {
+                              if (_justHurried) return;
+                              _confirmRoll(skills, items);
+                            },
+                      icon: const Icon(Icons.check, size: IconSize.s16),
+                      label: _oneLine(tr(ref, 'confirm_roll_button')),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (!anyDieAvailable ||
+                              _rolling ||
+                              _settlingRound ||
+                              _landing ||
+                              _foePhase ||
+                              _foeTurn)
+                          ? null
+                          : () {
+                              // A tap that hurried the turn never presses Roll
+                              // as it lights (v2.10.460).
+                              if (_justHurried) return;
+                              _rollDice(dice, skills, items);
+                            },
+                      icon: const Icon(Icons.casino, size: IconSize.s16),
+                      // The Tower's automatic first roll: the round rolls
+                      // itself (a tap still rolls at once).
+                      label: _oneLine(
+                        widget.modifiers.autoFirstRoll
+                            ? tr(ref, 'fight_auto_rolling')
+                            : acting.length > 1
+                                ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                                : tr(ref, 'roll_dice_button'),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -615,6 +633,12 @@ extension _FightControls on _FightScreenState {
                           affordable: _canPaySpell(spell),
                           needsLabel:
                               '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                          // Ink one drop short: Open Nib pays it in health,
+                          // said on the row (the December review).
+                          blood: _mana < _spellCost(spell) && _veinPays(spell)
+                              ? tr(ref, 'spell_blood_cost')
+                                  .replaceAll('{n}', '$drawerVeinHealth')
+                              : null,
                           onCast: () {
                             Navigator.of(dialogContext).pop();
                             _castSpell(spell, skills, items);

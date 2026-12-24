@@ -27,6 +27,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -181,43 +182,23 @@ void main() {
     await settleApp(tester);
     await tester.tapAt(const Offset(4, 300));
     await settleApp(tester);
-    final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-      await settleApp(tester);
-    }
-    final back = find.text(trFor(AppLanguage.en, 'victory_return_button'));
-    for (var i = 0; i < 120 && back.evaluate().isEmpty; i++) {
-      final confirm = find.text(trFor(AppLanguage.en, 'confirm_roll_button'));
-      final roll =
-          find.textContaining(trFor(AppLanguage.en, 'roll_dice_button'));
-      if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm.first);
-      } else if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
-      }
+    final end = FightEnd(tester);
+    if (await FightPageDriver.of(tester).enter()) await settleApp(tester);
+    for (var i = 0; i < 120 && end.won == null; i++) {
+      await FightPageDriver.of(tester).playOn();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
-    expect(back, findsWidgets, reason: 'the fight was not won');
+    expect(end.won, isTrue, reason: 'the fight was not won');
     // The spoils are settled as the party returns.
-    for (var i = 0; i < 40; i++) {
-      final b = find.ancestor(
-          of: back,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-      if (b.evaluate().isNotEmpty &&
-          (b.evaluate().first.widget as ButtonStyleButton).enabled) {
-        break;
-      }
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.tap(back.first);
     final take = find.text(trFor(AppLanguage.en, 'chest_take_button'));
+    expect(
+        await end.leave(meanwhile: () async {
+          if (take.evaluate().isNotEmpty) await tester.tap(take.first);
+        }),
+        isTrue,
+        reason: 'the won fight cannot be left');
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 60)));

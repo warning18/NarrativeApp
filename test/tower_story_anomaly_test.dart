@@ -31,11 +31,14 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
 
+import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The test font is far wider: a health of three figures leaves its line.
+  setUpAll(loadAppFonts);
   test('a story fight still reads its place and plays its rule', () {
     const story = EncounterModifiers.none;
     expect(readsStoryPlace(story), isTrue);

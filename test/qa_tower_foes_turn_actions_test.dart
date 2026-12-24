@@ -24,7 +24,8 @@
 // - no target sheet opens, and health ends as untouched;
 // - a target sheet opened before the foes' turn (while the player's hand is
 //   played) and answered during it casts nothing either (case 4);
-// - the foes' turn lasts as long as untouched;
+// - the foes' turn may be hurried by the taps (2.10.460), but the same foes
+//   strike in the same order and each blow stays 0.6 s, long enough to read;
 // - once the foes' turn is over, the same taps do go through (the finders
 //   are the real controls, and the hero could cast);
 // - untouched, the foes' turn is seen for long enough, each control is on
@@ -54,6 +55,7 @@ import 'package:narrative_data_app/combat/profession_cores.dart'
 
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/tower_foes_turn.dart';
 
 const _bolt = 'Sharp Stroke';
@@ -102,14 +104,15 @@ class _Bar {
   int sheetSteps = 0, picks = 0;
 
   static final _manaTip = RegExp(r'^(?:Mana|Ink|Ash Well) (\d+) / \d+');
-  static final _health = RegExp(r'^\d+ / \d+$');
 
-  /// The first line of every tooltip on screen.
-  Iterable<String> get _tips sync* {
-    for (final e in find.byType(Tooltip).evaluate()) {
-      yield ((e.widget as Tooltip).message ?? '').split('\n').first;
-    }
-  }
+  /// The first line of every tooltip on screen (and of what is spoken: a page
+  /// without words says its counts so).
+  Iterable<String> get _tips => {
+        for (final e in find.byType(Tooltip).evaluate())
+          ((e.widget as Tooltip).message ?? '').split('\n').first,
+        if (fight.page is SwipeFightPage)
+          for (final s in fight.page.said()) s.split('\n').first,
+      };
 
   static int? _count(Iterable<String> tips, RegExp pattern) {
     for (final tip in tips) {
@@ -125,12 +128,7 @@ class _Bar {
       _count(tips, _manaTip),
       _count(tips, RegExp('^$_potion \\((\\d+)\\)')),
       _count(tips, RegExp('^$_antidote \\((\\d+)\\)')),
-      [
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t
-              when _health.hasMatch(t))
-            t
-      ].join(', '),
+      fight.page.healthLines().join(', '),
     );
   }
 
@@ -142,15 +140,17 @@ class _Bar {
           of: find.byKey(const Key('spells_button')),
           matching: find.byType(InkWell));
     }
+    if (fight.page is SwipeFightPage) {
+      return find
+          .byKey(Key(control == _potion ? 'simple_potion' : 'simple_antidote'));
+    }
     return find.descendant(
         of: find.byWidgetPredicate(
             (w) => w is Tooltip && (w.message ?? '').startsWith('$control (')),
         matching: find.byType(InkWell));
   }
 
-  bool enabled(String control) => button(control)
-      .evaluate()
-      .any((e) => (e.widget as InkWell).onTap != null);
+  bool enabled(String control) => FoesFight.enabled(button(control));
 
   Finder get targetSheet => find.textContaining('Choose a target');
   Finder get targets => find.byType(ListTile);
@@ -289,7 +289,7 @@ Future<void> _guard(
   required int minActing,
   bool between = false,
   required List<String> controls,
-  bool sheetFirst = false,
+  bool Function()? sheetFirst,
   String? untouchedAs,
   required Future<FoesPlay> Function(FoesFight fight, bool poking) scene,
 }) async {
@@ -389,7 +389,7 @@ Future<void> _guard(
         '$at): ${_courseText(had)}; untouched: ${_courseText(wanted)}. '
         '$by');
   }
-  if (sheetFirst) {
+  if (sheetFirst?.call() ?? false) {
     // The sheet was opened before the foes' turn: its answer is what counts.
     expect(bar.sheetSteps, greaterThan(0),
         reason: '$name: the target sheet was not up during the foes\' turn: '
@@ -402,14 +402,7 @@ Future<void> _guard(
     wrong.add('health at the end of the watch is ${bar.means.last.health}; '
         'untouched it is ${control.bar.means.last.health}');
   }
-  final wantedTurns = control.play.turns;
-  final turns = tapped.play.turns;
-  for (var k = 0; k < wantedTurns.length; k++) {
-    if (k < turns.length && turns[k].steps >= wantedTurns[k].steps) continue;
-    wrong.add('foes\' turn ${k + 1} of the watch was cut short: on for '
-        '${k < turns.length ? turns[k].steps : 0} step(s) of 50 ms, '
-        '${wantedTurns[k].steps} untouched');
-  }
+  wrong.addAll(foesBlowsLost(control.play, tapped.play));
   if (wrong.isNotEmpty) {
     fail('$name: the player acted during the foes\' turn. Tapped only while '
         'the foes\' turn was on screen '
@@ -524,6 +517,9 @@ void runCases({required bool real}) {
   testWidgets(
       '4. a target asked before the foes\' turn and picked during it: the '
       'spell is not cast', (tester) async {
+    // A page where a tap while the hand plays only hurries it: the spells are
+    // under its layer, no sheet opens, and nothing may be cast all the same.
+    var refused = false;
     await _guard(
       tester,
       name: 'Plain floor, the Bolt\'s target sheet opened as the hand is '
@@ -532,7 +528,7 @@ void runCases({required bool real}) {
       minBanner: 20,
       minActing: 20,
       between: true,
-      sheetFirst: true,
+      sheetFirst: () => !refused,
       // Untouched, this is case 2's play.
       untouchedAs: 'after Confirm',
       controls: const [_bolt],
@@ -557,7 +553,10 @@ void runCases({required bool real}) {
           for (var i = 0; i < 12 && sheet.evaluate().isEmpty; i++) {
             await fight.step();
           }
-          expect(sheet.evaluate().isNotEmpty && !fight.look().foesTurn, isTrue,
+          refused = fight.page is SwipeFightPage && sheet.evaluate().isEmpty;
+          expect(
+              refused || sheet.evaluate().isNotEmpty && !fight.look().foesTurn,
+              isTrue,
               reason: 'the Bolt\'s target sheet did not open while the hand '
                   'was played, before the foes\' turn. If spells are now '
                   'refused there too, this case has nothing left to check: '

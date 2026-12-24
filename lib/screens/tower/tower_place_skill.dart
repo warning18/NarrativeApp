@@ -10,6 +10,8 @@ import 'dart:math' as math;
 
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
+
+import '../../combat/combat_engine.dart' show channeledPower;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
@@ -245,6 +247,14 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     } else {
       line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
           .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
+      // On a Guard or Mana face the skill plays at 70% with no floor (an
+      // Attack or Heal face keeps at least its own number): said here, where
+      // the face is picked (the December review).
+      final type = '${face['type'] ?? ''}';
+      if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
+        line =
+            '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+      }
     }
 
     // What the chosen face holds now, small, before the arrow.
