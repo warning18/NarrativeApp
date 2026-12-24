@@ -655,3 +655,12 @@ double vfxImpactAt(VfxStyle style) {
       return 0.12;
   }
 }
+
+/// A blow's share on a neighbour plays the skill's own effect at this size
+/// and power beside the first foe's (display only).
+const double vfxSplashScale = 0.7;
+const double vfxSplashPower = 0.8;
+
+/// The serpent of Venomous Ambush beside its drawn size: no taller than the
+/// foe it strikes.
+const double vfxSerpentFit = 0.5;

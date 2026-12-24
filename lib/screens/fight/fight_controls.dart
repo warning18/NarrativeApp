@@ -828,6 +828,30 @@ extension _FightControls on _FightScreenState {
   /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
   /// only while its calling's core is live in this fight.
   List<Widget> _buildCoreBar() {
+    // An Inker's Edge or a Tracker's Aim asleep in the Green Descent
+    // (EncounterModifiers.towerCoreSleeps): one line in the bar's place.
+    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
+      return [
+        Padding(
+          key: const Key('fight_core_sleeps'),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            tr(ref, 'core_sleeps_line').replaceAll(
+                '{core}',
+                tr(
+                    ref,
+                    ref.read(playerSessionProvider).professionId ==
+                            inkerCallingId
+                        ? 'edge_label'
+                        : 'aim_label')),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ];
+    }
     if (!_inker && !_kindler && !_tracker) return const [];
     final tick = _inker
         ? _inkerTick
@@ -982,7 +1006,8 @@ extension _FightControls on _FightScreenState {
                 _furyChip(
                   keyName: art.$1,
                   name: tr(ref, art.$2),
-                  tipKey: '${art.$2}_tip',
+                  // Dimmed because it would do nothing now: its reason.
+                  tipKey: api.artDud(art.$1) ?? '${art.$2}_tip',
                   cost: art.$3,
                   color: switch (art.$1) {
                     'brace' => const Color(0xFF3C6E96),
@@ -1173,7 +1198,7 @@ extension _FightControls on _FightScreenState {
                   '${trFor(lang, spellEffectLabelKey(spell.effect))}'
                   '${amount > 0 ? ' $amount' : ''}'
                   ' · ${trFor(lang, spellTargetLabelKey(spell.target))}'
-                  '${spell.element != 'None' ? ' · ${spell.element}' : ''}',
+                  '${spell.element != 'None' ? ' · ${elementLabel(spell.element, lang)}' : ''}',
                   style: theme.textTheme.bodySmall,
                 ),
                 if (status != null)
