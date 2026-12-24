@@ -488,27 +488,11 @@ void towerApplySkillPlacements(
           !waiting.contains(value))
         key: value,
   };
-  // The fill goes only to the faces really free: a chosen face, and a face
-  // that keeps its skill from before, are closed to it, so each skill left
-  // on the die stays on its face (the December review: placing on
-  // Channel's face let the fill take that face and re-sort the rest, so
-  // Umbral Veil fell off the die and Arcane Missile moved).
-  final kept = {
-    for (final MapEntry(:key, :value) in before.entries)
-      if (int.tryParse(key) case final i? when i < faces.length) key: value,
-  };
-  final fill = simSkillAssignments(
-    faces: [
-      for (var i = 0; i < faces.length; i++)
-        if (chosen.containsKey('$i') || kept.containsKey('$i'))
-          {...faces[i], 'fixed': true}
-        else
-          faces[i],
-    ],
-    current: const {},
+  final rest = simSkillAssignments(
+    faces: faces,
+    current: before,
     unlocked: hero.unlockedSkillIds.where((id) =>
         !chosen.containsValue(id) &&
-        !kept.containsValue(id) &&
         !offDie.contains(id) &&
         !waiting.contains(id)),
     skills: skills,
@@ -516,7 +500,11 @@ void towerApplySkillPlacements(
   );
   hero.diceSkillAssignments = limitedFaceAssignments(
     faces,
-    {...kept, ...fill, ...chosen},
+    {
+      for (final MapEntry(:key, :value) in rest.entries)
+        if (!chosen.containsKey(key)) key: value,
+      ...chosen,
+    },
     skills,
   );
 }

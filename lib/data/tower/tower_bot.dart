@@ -174,9 +174,8 @@ SimFightOutcome towerBotFight({
   simBastionKit = bastion ? bastionKitAt(floor.floor) : const {};
   simBastionUnbrokenUsed = false;
   if (bastion) {
-    hero.diceFaces = bastionFaces(
-        hero.diceFaces, hero.diceSkillAssignments, simBastionKit,
-        atLeast: run.decFixes ? 0 : bastionTowerFaceBefore);
+    hero.diceFaces =
+        bastionFaces(hero.diceFaces, hero.diceSkillAssignments, simBastionKit);
     if (simBastionKit.contains(BastionSkill.bastionSlam) &&
         hero.unlockedSkillIds.add(bastionSlamSkillId)) {
       lent.add(bastionSlamSkillId);

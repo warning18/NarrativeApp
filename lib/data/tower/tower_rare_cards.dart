@@ -421,21 +421,10 @@ int towerOverflowCoinsOf(TowerRun run, int drunk) =>
     towerHoldsRare(run, towerRareOverflow) ? drunk : 0;
 
 /// Grudge: the points to the damage stat (outside the nudges' caps): one a
-/// setback taken (TowerRun.setbacks) and one a bargain taken, this climb:
-/// every bargain's floor ([towerBargainFloorsOf]; the December review: the
-/// four bargains saved in TowerRun.bargainTaken were not counted).
+/// setback taken (TowerRun.setbacks) and one a bargain taken, this climb.
 int towerGrudgePointsOf(TowerRun run) => !towerHoldsRare(run, towerRareGrudge)
     ? 0
-    : run.setbacks + towerBargainFloorsOf(run).length;
-
-/// The floors of [run] whose bargain was taken: the Tally-Clerk's and the
-/// Cup-Factor's cut (TowerRun.bargains) and the other bargains'
-/// (TowerRun.bargainTaken).
-Set<int> towerBargainFloorsOf(TowerRun run) => {
-      ...run.bargainTaken,
-      for (final e in run.bargains.entries)
-        if (e.value > 0) e.key,
-    };
+    : run.setbacks + run.bargains.values.where((cut) => cut > 0).length;
 
 /// Hexborn: a gamble's Wound or Spill is a Hex (the next floor's foes
 /// stronger, towerHexFloor). [outcome] as it is otherwise.
@@ -636,7 +625,7 @@ int? towerBotRareChoice(TowerRun run, SimCharacter hero, TowerData data) {
       towerRareOverflow => run.potions >= towerBagCapOf(run) - 1,
       towerRareSpareDie => true,
       towerRareGrudge => run.setbacks > 0 ||
-          towerBargainFloorsOf(run).isNotEmpty ||
+          run.bargains.values.any((c) => c > 0) ||
           run.floor <= 15,
       towerRareHexborn => run.floor <= 20,
       _ => false,

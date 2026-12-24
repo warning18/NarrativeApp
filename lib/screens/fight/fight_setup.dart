@@ -401,9 +401,7 @@ extension _FightSetup on _FightScreenState {
               _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
                   raw: facesOf(_selectedDiceId)),
               playerDiceAssignments,
-              _bastionKit,
-              atLeast:
-                  widget.modifiers.towerDecFixes ? 0 : bastionTowerFaceBefore),
+              _bastionKit),
     );
 
     // A companion as they fight this one.

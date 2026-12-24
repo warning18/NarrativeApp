@@ -71,12 +71,14 @@ Resonance resonanceOf(
 ///
 /// [raw], when given, is the die's own faces before the smith's work (the
 /// Tower's fight, the December review): a face resonates by its own number,
-/// so a recut 3 still counts one more, and a 1 cut to 0 keeps its point.
+/// so a recut 3 still counts one more, and a 1 cut to 0 keeps its point; a
+/// face cut down to a low number resonates too, as before.
 List<Map<String, dynamic>> resonantFaces(List<Map<String, dynamic>> faces,
         {List<Map<String, dynamic>>? raw}) =>
     [
       for (var i = 0; i < faces.length; i++)
-        if (_resonates(raw != null && i < raw.length ? raw[i] : faces[i]))
+        if (_resonates(faces[i]) ||
+            (raw != null && i < raw.length && _resonates(raw[i])))
           {
             ...faces[i],
             'value':
