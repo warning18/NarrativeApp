@@ -128,6 +128,31 @@ List<Still> _stills() => [
       },
           faces: [skillFace('heavy_attack')],
           foes: [('slum_thug', foe('slum_thug', health: 24))]),
+      Still('0-two', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+      }, faces: [attack()], foes: _pack(24).take(2).toList()),
+      for (final (floor, id) in [
+        (15, 'tower_lantern_giant'),
+        (25, 'tower_banner_shroud')
+      ])
+        Still('h-$floor-phase', (s) async {
+          for (var round = 0; round < 5; round++) {
+            await s.roll();
+            await s.confirm();
+            for (var k = 0; k < 5; k++) {
+              await s.tick(6);
+              await s.shot('r$round-$k');
+            }
+            await s.until(() => s.page.canRoll || s.won != null);
+            if (s.won != null) return;
+            await s.tick(4);
+            await s.shot('r$round-next');
+          }
+        },
+            faces: [attack('None', 6)],
+            floor: floor,
+            foes: [(id, foe(id, health: 20))]),
       Still('0-three', (s) async {
         await s.roll();
         await s.shot('rolled');

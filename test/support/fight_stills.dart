@@ -62,6 +62,9 @@ Map<String, dynamic> foe(String id,
       ..._enemies[id] as Map<String, dynamic>,
       if (_env['QA_STILLS_LANG'] == 'fr')
         'enemyName': (_enemies[id] as Map)['enemyName_fr'],
+      if (_env['QA_STILLS_LANG'] == 'fr' &&
+          (_enemies[id] as Map).containsKey('towerName_fr'))
+        'towerName': (_enemies[id] as Map)['towerName_fr'],
       'maxHealth': health,
       'reaction': '',
       'skillMoves': [
