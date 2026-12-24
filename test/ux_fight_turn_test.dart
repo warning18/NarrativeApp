@@ -30,6 +30,7 @@ import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 import 'support/old_pace.dart';
@@ -140,74 +141,103 @@ void main() {
           (e.widget as Text).data!,
       };
 
-  testWidgets(
-      'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
-      'its number pops before the bar moves', (tester) async {
-    // Enter battle is tapped as the first frame of the fight opens: the ambush's
-    // throw is watched from there.
-    await openFight(tester, ambushRun(), tapEnter: false, tapLate: true);
-    // The throw plays at once, banner first (no blow lands before it).
-    var tray = false, banner = false;
-    for (var i = 0; i < 300 && !tray; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
-      await tester.pump(const Duration(milliseconds: 50));
-      tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
-      banner |= find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
-    }
-    expect(tray, isTrue, reason: 'the throw plays in an ambush too');
-    expect(banner, isTrue);
-    // The dice are thrown across the board, not set in a tray: once thrown
-    // a die is on the move, then at rest inside the board.
-    expect(find.byType(FoeDieThrow), findsOneWidget);
-    final throwBox = tester.getRect(find.byType(FoeDieThrow));
-    Rect? firstSeen, lastSeen;
-    for (var i = 0; i < 40; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      final dice = find.descendant(
-          of: find.byType(FoeDieThrow), matching: find.byType(FoeDieGlyph));
-      if (dice.evaluate().isEmpty) continue;
-      final r = tester.getRect(dice.first);
-      firstSeen ??= r;
-      lastSeen = r;
-    }
-    expect(firstSeen, isNotNull);
-    expect(lastSeen, isNotNull);
-    expect(firstSeen!.center, isNot(lastSeen!.center),
-        reason: 'the die travelled across the board');
-    expect(throwBox.inflate(2).contains(lastSeen.center), isTrue,
-        reason: 'and landed inside it');
-    // The throw (banner, tumble, read: about 1.95 s), then the foe acts: its
-    // ring is lit 0.35 s before the blow, the number pops at the figure and
-    // only then (about 0.75 s on) the bar moves.
-    bool ringed() => find
-        .byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
-        .evaluate()
-        .isNotEmpty;
-    var guard = 0;
-    while (!ringed() && guard++ < 200) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(ringed(), isTrue, reason: 'the foe acts after the throw');
-    final before = barTexts();
-    var sinceRing = 0, barMoved = -1, ringGone = -1;
-    for (var i = 0; i < 160 && ringGone < 0; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      sinceRing += 50;
-      if (barMoved < 0 && !setEquals(barTexts(), before)) barMoved = sinceRing;
-      if (!ringed()) ringGone = sinceRing;
-    }
-    expect(barMoved, greaterThanOrEqualTo(900),
-        reason: 'the bar moves after the number, not with the blow');
-    expect(barMoved, lessThanOrEqualTo(1400));
-    expect(ringGone, inInclusiveRange(1350, 1700),
-        reason:
-            'lit 0.35 s, then the blow 1.15 s: about 1.5 s for the last foe');
-    expect(find.byType(FightScreen), findsOneWidget);
-    // Leave no timer pending.
-    await tester.pumpWidget(const SizedBox());
+  // The foes' dice thrown across the board and the drawn figures: today's
+  // page only (the Tower's own has neither, UX-2, 24 December 2026).
+  group('today\'s page', () {
+    pinTodaysFightPage();
+    testWidgets(
+        'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
+        'its number pops before the bar moves', (tester) async {
+      // Enter battle is tapped as the first frame of the fight opens: the ambush's
+      // throw is watched from there.
+      await openFight(tester, ambushRun(), tapEnter: false, tapLate: true);
+      // The throw plays at once, banner first (no blow lands before it).
+      var tray = false, banner = false;
+      for (var i = 0; i < 300 && !tray; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 50));
+        tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
+        banner |=
+            find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
+      }
+      expect(tray, isTrue, reason: 'the throw plays in an ambush too');
+      expect(banner, isTrue);
+      // The dice are thrown across the board, not set in a tray: once thrown
+      // a die is on the move, then at rest inside the board.
+      expect(find.byType(FoeDieThrow), findsOneWidget);
+      final throwBox = tester.getRect(find.byType(FoeDieThrow));
+      Rect? firstSeen, lastSeen;
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        final dice = find.descendant(
+            of: find.byType(FoeDieThrow), matching: find.byType(FoeDieGlyph));
+        if (dice.evaluate().isEmpty) continue;
+        final r = tester.getRect(dice.first);
+        firstSeen ??= r;
+        lastSeen = r;
+      }
+      expect(firstSeen, isNotNull);
+      expect(lastSeen, isNotNull);
+      expect(firstSeen!.center, isNot(lastSeen!.center),
+          reason: 'the die travelled across the board');
+      expect(throwBox.inflate(2).contains(lastSeen.center), isTrue,
+          reason: 'and landed inside it');
+      // The throw (banner, tumble, read: about 1.95 s), then the foe acts: its
+      // ring is lit 0.35 s before the blow, the number pops at the figure and
+      // only then (about 0.75 s on) the bar moves.
+      bool ringed() => find
+          .byWidgetPredicate((w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
+          .evaluate()
+          .isNotEmpty;
+      var guard = 0;
+      while (!ringed() && guard++ < 200) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(ringed(), isTrue, reason: 'the foe acts after the throw');
+      final before = barTexts();
+      var sinceRing = 0, barMoved = -1, ringGone = -1;
+      for (var i = 0; i < 160 && ringGone < 0; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        sinceRing += 50;
+        if (barMoved < 0 && !setEquals(barTexts(), before)) {
+          barMoved = sinceRing;
+        }
+        if (!ringed()) ringGone = sinceRing;
+      }
+      expect(barMoved, greaterThanOrEqualTo(900),
+          reason: 'the bar moves after the number, not with the blow');
+      expect(barMoved, lessThanOrEqualTo(1400));
+      expect(ringGone, inInclusiveRange(1350, 1700),
+          reason:
+              'lit 0.35 s, then the blow 1.15 s: about 1.5 s for the last foe');
+      expect(find.byType(FightScreen), findsOneWidget);
+      // Leave no timer pending.
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the effects have the figures to land on (the Tower panels)',
+        (tester) async {
+      await openFight(tester, ambushRun());
+      for (var i = 0; i < 300; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 50));
+        if (find.byType(FightFigures).evaluate().length >= 2) break;
+      }
+      final figures =
+          tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
+      expect(figures, isNotEmpty);
+      for (final f in figures) {
+        for (final k in [...?f.allyKeys, ...?f.foeKeys]) {
+          expect(k.currentContext, isNotNull,
+              reason: 'a figure the effects can find');
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   testWidgets(
@@ -276,27 +306,6 @@ void main() {
     expect(confirm(), isTrue, reason: 'the first roll landed');
     // Three rolls a round: after the first, two rerolls are left.
     expect(FightPageDriver.of(tester).said(), contains('Reroll (2)'));
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('the effects have the figures to land on (the Tower panels)',
-      (tester) async {
-    await openFight(tester, ambushRun());
-    for (var i = 0; i < 300; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
-      await tester.pump(const Duration(milliseconds: 50));
-      if (find.byType(FightFigures).evaluate().length >= 2) break;
-    }
-    final figures =
-        tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
-    expect(figures, isNotEmpty);
-    for (final f in figures) {
-      for (final k in [...?f.allyKeys, ...?f.foeKeys]) {
-        expect(k.currentContext, isNotNull,
-            reason: 'a figure the effects can find');
-      }
-    }
     await tester.pumpWidget(const SizedBox());
   });
 }
