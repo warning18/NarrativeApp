@@ -159,3 +159,66 @@ ordinary climb went. Floors 7 to 20 were not played, and three foes were met
 once. Pictures were taken at intervals, so "nothing was shown" can mean "nothing
 stayed". Six agents share one way of reading a screen; a person's eye may differ,
 above all on size and contrast.
+
+# Round two
+
+24 December 2026, `claude/ux-2-colossus` f9b02ef00: the same six players' briefs,
+climbs and saves, plus the late floors (16, 17, 21).
+
+## Ordinary fights: 6.1 (5.3 in round one)
+
+| Player | Round one | Round two |
+|---|---|---|
+| Carver, EN | 6 | 6 |
+| Drawer, EN | 5 | 5.5 |
+| Inker, EN | 5 | 6 |
+| Tracker, FR, then three foes | 5 | 6 |
+| Kindler, FR, 360x640 | 6 | 6 |
+| Green Descent, EN, 360x640 | 5 | 7 |
+| **Average** | **5.3** | **6.1** |
+
+As first handed in, round two gave 5.7. My tool drew the new pop-ups (the foe's
+next move, the statuses) as black blocks: it lacks the phone's own serif font. A
+phone shows the words. Each player was told so afterwards and asked for their
+mark again: that is the 6.1. They judged words they had been told, not seen, so
+the truth lies between the two. The tool is mended.
+
+## What is better
+
+The potion's two taps ("exactly right"), the heavy blow announced a turn ahead,
+a tap on a foe to aim, the marks of weakness, three foes told apart at a glance,
+nothing essential cut at 360x640. None of these was complained of again.
+
+## What to correct, in order
+
+| # | What | Players | Proposed fix |
+|---|---|---|---|
+| 1 | **A spell's price in health is not drawn.** With no ink left, "-6 health" gets 12 pixels of the 51 it needs: only an empty red ring shows, and the tap costs 6 health. New since 27195b09b | the Drawer, checked | the price keeps its room; guard `qa_spell_blood_price_test` |
+| 2 | **The line "who struck you" is covered**: the potion's button hides the end ("blocked 1" for "blocked 12"), the potion's hint is written over it | 3, checked | the line above the hero's plate, or ending before the buttons |
+| 3 | **"Stoneskin 42, Heal 6": the 42 is damage** and reads as armour | 5 of 6 | "Stoneskin: Strike 42, Heal 6" |
+| 4 | **The gauge's rule is still not given**: the tap and the (i) open "First strokes" | 5 of 6 | the rule first (how it fills, what full does), the strokes under it |
+| 5 | **The die says 1, the word 14**; no sheet gives the sum | 6 of 6 | "1 on the die + 13 yours" in the long press |
+| 6 | **No number on the foe's ordinary blow.** A rule (Perception), but the sheet says "cannot read this enemy" beside a sign that does show | 6 of 6 | the pop-up says it: "Attack. Your Perception does not read how hard" |
+| 7 | **A guard, a heal or a mana face lights the foe in gold**, and "Tap a foe to aim" shows; nothing shows on the hero | 4 of 6 | gold on the foe only when the face strikes; "+4" on the hero's plate |
+| 8 | **Nothing is said when the foe does nothing visible**: it guards, its heavy blow is lost, a burn or a poison bites | 4 of 6 | the same line: "White Soldier: heavy blow lost" |
+| 9 | **The legend describes today's page** (squares above the foe, a violet tile, stars, Momentum) | 5 of 6 | its own legend |
+| 10 | **"Bandit: dodged"** reads as if the bandit had dodged | 2 of 6 | "You dodge the Bandit" |
+
+Also: an art spends Fury for nothing (Shoulder In at 0 armour, Brace at the cap);
+"Silenced" does not say by whom nor how long; the cup shows more potions than the
+death recap (8 and 5, 1 and 0); the antidote is used at one tap, where the potion
+stood a moment before; in the Descent the Watchfire's text is the Tower's (#1876):
+it promises 1 fire for each spell, and none comes.
+
+## The questions asked at the end
+
+- **The heavy blow a turn ahead?** Yes for the three who noticed one ("HEAVY next
+  turn", the hourglass). None saw it land, and nobody was told why. The three
+  others noticed none.
+- **Who struck you, and for how much?** Mostly yes for 2, sometimes for 2, mostly
+  no for 2.
+- **A foe that heals?** None saw one.
+- **The pace?** Their own turn: quick, for all. The foes' turn: long for 3 (over
+  ten seconds against three foes), fine for 3. Two find late fights long in
+  rounds.
+- **A tap to hurry?** None did it on purpose, none knew it was possible.
