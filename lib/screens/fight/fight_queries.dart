@@ -328,8 +328,16 @@ extension _FightQueries on _FightScreenState {
   /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
   /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
   /// block is added after, in the foes' turn ([armourMeterRaised]).
+  /// Bastion's Ram, paid, halves the player's meter first when the die on
+  /// the table strikes, as [_applyHeroCore] does before those gains.
   int _meterAfterPlannedFaces(
       _PartyMember member, Map<String, _FacePreview> previews) {
+    var start = member.armourMeter;
+    if (_bastionRam &&
+        member.isPlayer &&
+        (previews[member.id]?.result.damageDealt ?? 0) > 0) {
+      start ~/= 2;
+    }
     var gain = 0;
     for (final entry in previews.entries) {
       final preview = entry.value;
@@ -347,7 +355,7 @@ extension _FightQueries on _FightScreenState {
         }
       }
     }
-    return armourMeterGained(member.armourMeter, gain, member.maxHealth,
+    return armourMeterGained(start, gain, member.maxHealth,
         cap: _meterCapOf(member));
   }
 
