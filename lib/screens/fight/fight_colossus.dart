@@ -401,7 +401,7 @@ extension _FightColossus on _FightScreenState {
                               height: 48,
                               margin: const EdgeInsets.only(top: 6),
                               decoration: BoxDecoration(
-                                  color: const Color(0xFF0E0E14),
+                                  color: inkBlack,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                       color: const Color(0xFFECE4D0),
