@@ -75,6 +75,7 @@ FightScreen towerFightScreen(
         armourMeter: run.armourMeter,
         carver: run.rules >= towerCarverRules,
         kindlerSpells: run.rules >= towerKindlerSpellRules,
+        decFixes: run.decFixes,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),

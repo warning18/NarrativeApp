@@ -782,8 +782,13 @@ extension _FightDiceRules on _FightScreenState {
     _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
-      if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
-      if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      // A climb begun before the December fixes keeps its Hex (#1824): both
+      // faces for the Drawer and the Carver; since, _rollDice pays every
+      // calling for the face that stays.
+      if (!widget.modifiers.towerDecFixes) {
+        if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
+        if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      }
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);
@@ -813,6 +818,14 @@ extension _FightDiceRules on _FightScreenState {
     _update(() {
       _nudgesLeft--;
       _currentFaces[actor.id] = flipped;
+      // The face pays the calling's meter as a rolled one does (#1824). At
+      // the top of the Aim a nudge is a steady hand: nothing scatters, and
+      // the strike it turns to is the Called Shot.
+      if (widget.modifiers.tower &&
+          !(_tracker && trackerShotReady(_trackerAim))) {
+        _faceLanded(actor, flipped,
+            ref.read(localizedDbProvider(skillsSchema)).value ?? const {});
+      }
       _lockedActorIds.add(actor.id);
       _noteSteadyFaces([actor.id]);
       _autoAssignTargets();

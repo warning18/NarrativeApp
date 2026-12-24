@@ -491,10 +491,12 @@ extension _SimFightEnemyTurn on _SimFight {
       if (blowCapShare case final share?) {
         taken = min(taken, max(1, (c.maxHealth * share).round()));
       }
+      var secondWind = false;
       if (taken >= c.currentHealth &&
           c.currentHealth > 0 &&
           secondWindAvailable) {
         secondWindAvailable = false;
+        secondWind = true;
         taken = c.currentHealth - 1;
       }
       // The Watchfire takes the blow first.
@@ -560,7 +562,11 @@ extension _SimFightEnemyTurn on _SimFight {
             roll: random.nextDouble);
         c.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
-          c.currentHealth = max(0, c.currentHealth - stacked.bonus);
+          final sigil = sigilHoldsShatter &&
+              stacked.bonus >= c.currentHealth &&
+              (secondWind || secondWindAvailable);
+          if (sigil) secondWindAvailable = false;
+          c.currentHealth = sigil ? 1 : max(0, c.currentHealth - stacked.bonus);
         }
       }
       final inflicted = move.inflictedStatus ??
