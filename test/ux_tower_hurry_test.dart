@@ -3,7 +3,7 @@
 // Roll even with nine taps, 11 s tapping the greyed Roll button). A real
 // Tower fight of two foes (QA's watch, support/tower_foes_turn.dart) plays
 // the same hand three times from the same seed: untouched, tapping the board
-// every 0.8 s, and tapping the greyed Roll/Confirm row every 0.8 s. The
+// every 0.4 s, and tapping the greyed Roll/Confirm row every 0.4 s. The
 // tapped turns end far sooner, every health line reads the same, and a tap
 // never presses Roll as it lights.
 import 'package:flutter/material.dart';
@@ -42,7 +42,9 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
   for (; ms < 30000; ms += 50) {
     final l = fight.look();
     if (!l.foesTurn && l.rollEnabled && ms > 200) break;
-    if (tapKey != null && ms - lastTap >= 800) {
+    // Every 0.4 s: the last tap is always inside the 0.45 s guard when Roll
+    // lights, so the press after it tests the carry-over.
+    if (tapKey != null && ms - lastTap >= 400) {
       // The board's layer, whichever is up; or the greyed row.
       final keys = tapKey == 'board'
           ? ['tower_tap_skip', 'foe_turn_skip', 'foe_dice_tray']

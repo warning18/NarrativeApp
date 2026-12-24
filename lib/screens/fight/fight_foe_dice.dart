@@ -141,16 +141,23 @@ extension _FightFoePacing on _FightScreenState {
       if (ms == 0) return Future<void>.value();
     }
     final skip = _foeBeatSkip = Completer<void>();
-    _foeBeatAt = DateTime.now();
     _foeBeatMs = ms;
     _foeBeatTimer?.cancel();
+    _foeReadTimer?.cancel();
     _foeBeatTimer = Timer(_foeTime(ms), () {
       if (!skip.isCompleted) skip.complete();
     });
+    // A blow's readable part: once it has passed, a hurried turn moves on.
+    _foeReadTimer = ms == foeActBlowMs
+        ? Timer(_foeTime(foeReadMs), () {
+            if (_hurry && !skip.isCompleted) skip.complete();
+          })
+        : null;
     return skip.future.whenComplete(() {
       if (identical(_foeBeatSkip, skip)) {
         _foeBeatSkip = null;
         _foeBeatTimer?.cancel();
+        _foeReadTimer?.cancel();
       }
     });
   }
@@ -172,17 +179,9 @@ extension _FightFoePacing on _FightScreenState {
   void _hurryFoeBeat() {
     final skip = _foeBeatSkip;
     if (skip == null || skip.isCompleted) return;
-    if (_foeBeatMs == foeActBlowMs || _foeBeatMs == foeReadMs) {
-      final read = _foeTime(foeReadMs);
-      final shown = DateTime.now().difference(_foeBeatAt);
-      if (shown < read) {
-        _foeBeatTimer?.cancel();
-        _foeBeatTimer = Timer(read - shown, () {
-          if (!skip.isCompleted) skip.complete();
-        });
-        return;
-      }
-    }
+    // A blow still inside its readable part ends with it (its read timer);
+    // a hurried blow of [foeReadMs] runs to its end.
+    if (_foeReadTimer?.isActive ?? _foeBeatMs == foeReadMs) return;
     skip.complete();
   }
 
@@ -232,7 +231,8 @@ extension _FightFoePacing on _FightScreenState {
   /// its readable [foeReadMs]. The same blows, numbers and order.
   void _hurryTower() {
     if (!widget.modifiers.tower || _over) return;
-    _lastSkipTap = DateTime.now();
+    _tapGuard?.cancel();
+    _tapGuard = Timer(towerTapGuard, () {});
     _hurry = true;
     _beats.release();
     _hurryFoeBeat();
@@ -253,15 +253,24 @@ extension _FightFoePacing on _FightScreenState {
   /// Whether a tap just hurried the turn: Roll and Confirm ignore a press in
   /// the [towerTapGuard] after it (a tap never carries over to them as they
   /// light up).
-  bool get _justHurried =>
-      DateTime.now().difference(_lastSkipTap) < towerTapGuard;
+  bool get _justHurried => _tapGuard?.isActive ?? false;
 
   /// A tap on the greyed Roll / Confirm row during the turn counts as a tap
   /// on the board (they never take it once lit: a lit button wins the tap).
   void _greyRowTap() {
     if (_towerTapSkips) _towerTap();
     if (_foeActing != null) _hurryTower();
-    if (_foePhase) _closeFoePhase();
+    if (_foePhase) _foeTrayTap();
+  }
+
+  /// A tap closing the foes' dice tray: in the Tower it also starts the
+  /// [towerTapGuard], so the press never carries to Roll lighting up.
+  void _foeTrayTap() {
+    if (widget.modifiers.tower) {
+      _tapGuard?.cancel();
+      _tapGuard = Timer(towerTapGuard, () {});
+    }
+    _closeFoePhase();
   }
 }
 

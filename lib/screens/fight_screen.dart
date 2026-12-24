@@ -937,16 +937,19 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
-  /// When the foes' beat in progress began, and its length (ms at x1).
-  DateTime _foeBeatAt = DateTime.fromMillisecondsSinceEpoch(0);
+  /// The foes' beat in progress: its length (ms at x1), and, for a blow, the
+  /// timer of its readable [foeReadMs] (a hurrying tap waits for it).
   int _foeBeatMs = 0;
+  Timer? _foeReadTimer;
 
   /// A Tower tap hurried the turn (v2.10.460): until the next Roll, the
   /// foes' glows and pauses go and nothing waits for words already seen.
   bool _hurry = false;
 
-  /// The last hurrying tap ([towerTapGuard]).
-  DateTime _lastSkipTap = DateTime.fromMillisecondsSinceEpoch(0);
+  /// Runs for [towerTapGuard] after a hurrying tap (Roll and Confirm ignore a
+  /// press meanwhile). Timers, not the clock: the same on a phone and in a
+  /// test's simulated time (QA's note).
+  Timer? _tapGuard;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
@@ -1166,6 +1169,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
     _foeBeatTimer?.cancel();
+    _foeReadTimer?.cancel();
+    _tapGuard?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();

@@ -765,7 +765,7 @@ extension _FightView on _FightScreenState {
                       child: GestureDetector(
                         key: const Key('foe_dice_tray'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: _closeFoePhase,
+                        onTap: _foeTrayTap,
                         // The foes' dice are thrown across the board (the
                         // player's own throw, v2.10.184); Reduce Motion keeps
                         // the quiet tray.
