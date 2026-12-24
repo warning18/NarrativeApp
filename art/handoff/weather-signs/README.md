@@ -1,0 +1,3 @@
+# Weather signs, 16x16 (Art, proposal: the user sees them before they are wired)
+Checked first: the game has no small weather signs (only text tags in `tower_weather_tag.dart` and the 192x128 arrival pictures `assets/visuals/tower_arrival/weather_*.png`). These match `WeatherKind` (clear, cloud, fog, rain, snow, dust, ash) plus storm, which the Tower uses on storm floors; the sandstorm can use dust.
+`weather_<kind>_16.png`, transparent, 1 px ink outline 090A14, Apollo colours (sun F2C14E/E8C170, cloud greys, rain 73BED3, dust ochres, ash with ember specks CF573C), light top-left. Draw at x1, x2 or x3 (16, 32, 48 px). Board: `docs/art/boards/weather-signs-16.png`. By code, 0 gens (`art/pixellab-popups/weather_signs.py`).

@@ -98,3 +98,42 @@ def iron_buttons(d):
     save(rivet(btn_red()),d+'btn_take.png'); save(rivet(btn_red(True)),d+'btn_take_pressed.png'); save(rivet(btn_white()),d+'btn_second.png'); save(rivet(btn_grey()),d+'btn_disabled.png')
 if __name__=='__main__':
     save(frame_C(),'art/pixellab-popups/C/frame_9slice_24.png'); stone_buttons('art/pixellab-popups/C/'); iron_buttons('art/pixellab-popups/B/')
+
+# ================= family B, the finished set (the user's choice, 24 Dec) =================
+def sheet_B():
+    """Bottom sheet: top corners + top edge + side edges, open bottom. 24x16: slice 8 on the top, 8 left and right, none at the bottom."""
+    f=frame_B(); a=f[:16].copy()      # rows 0..15: top corners/edge, then the side edges and centre
+    # the bottom row of the crop is a normal middle row (stretchable), so nothing closes the sheet
+    return a
+def notice_B():
+    """Thin one-line notice, 16x12, slice 4: ink line, iron band, dark centre, a rivet at each end."""
+    a=canvas(16,12); rect(a,0,0,15,11,INK); rect(a,1,1,14,10,G1); a[1,1:15]=G3; a[1:11,1]=G3; a[10,1:15]=N1; a[1:11,14]=N1
+    rect(a,2,2,13,9,INK); rect(a,3,3,12,8,N0)
+    put(a,1,5,G5); put(a,14,5,G5); put(a,1,6,G2); put(a,14,6,G2)
+    chamfer(a); return a
+def tooltip_B():
+    """Tooltip body, 16x16, slice 5: ink line, a 1 px iron line, dark centre; tail is separate."""
+    a=canvas(16,16); rect(a,0,0,15,15,INK); rect(a,1,1,14,14,G2); a[1,1:15]=G4; a[1:15,1]=G4
+    rect(a,2,2,13,13,N0); put(a,1,1,G5); put(a,14,1,G2); put(a,1,14,G2); put(a,14,14,G1)
+    chamfer(a); return a
+def tooltip_tail_B():
+    """The pointer, 9x5, points down; its top row sits on the tooltip's bottom edge."""
+    a=canvas(9,5)
+    for y in range(5):
+        x0,x1=y,8-y
+        a[y,x0]=INK; a[y,x1]=INK
+        if x1-x0>1: a[y,x0+1:x1]=N0 if y>0 else G2
+    a[0,0:9]=INK; a[0,1:8]=N0; a[0,1]=G2; a[0,7]=G2
+    return a
+def btn_second_pressed_B():
+    a=canvas(16,14); rect(a,0,0,15,13,INK); rect(a,1,1,14,12,N2); outline(a,1,1,14,12,G4); chamfer(a)
+    for (x,y) in [(2,2),(13,2),(2,11),(13,11)]: put(a,x,y,G5)
+    return a
+def close_pressed_B():
+    a=close_mark(); rect(a,2,2,8,8,N2)
+    for i in range(3,8): put(a,i,i,G6); put(a,i,10-i,G6)
+    return a
+if __name__=='__main__':
+    d='art/pixellab-popups/B/'
+    save(sheet_B(),d+'sheet_9slice_24x16.png'); save(notice_B(),d+'notice_9slice_16x12.png'); save(tooltip_B(),d+'tooltip_9slice_16.png'); save(tooltip_tail_B(),d+'tooltip_tail_9x5.png')
+    save(btn_second_pressed_B(),d+'btn_second_pressed.png'); save(close_pressed_B(),d+'close_pressed.png')
