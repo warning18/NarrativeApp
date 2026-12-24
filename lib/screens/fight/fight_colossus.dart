@@ -1,0 +1,496 @@
+part of '../fight_screen.dart';
+
+/// The colossus fights (the user's layout, 23-24 Dec 2026): a giant that fills
+/// the whole screen, a small hero on its ledge, one thin line each, and the
+/// dark strip under the ledge for the die. Look only: the rules, the numbers,
+/// the dice and the foes' turns are the fight's own (this page calls the same
+/// handlers as the bottom bar).
+enum _Colossus { titan, statue }
+
+/// The colossus of [enemyId] (Tower floor 20, Descent depth 18), or null.
+_Colossus? _colossusOf(String enemyId) => switch (enemyId) {
+      'descent_waking_finger' => _Colossus.titan,
+      'claimant_morrow' => _Colossus.statue,
+      _ => null,
+    };
+
+extension _FightColossus on _FightScreenState {
+  _Colossus? get _colossus {
+    if (!widget.modifiers.tower || _enemies.length != 1) return null;
+    return _colossusOf(_enemies.first.enemyId);
+  }
+
+  Widget _buildColossusBattle(
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    PlayerSession session,
+  ) {
+    final kind = _colossus!;
+    final acting = _actingParty;
+    final foe = _enemies.first;
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
+    final preview = plan.previews[hero.id];
+    final canLock = _awaitingDecision && !_rolling && _rollCount < _rollCap;
+    final anyDie = acting.any((m) =>
+        m.equippedDiceId != null &&
+        (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
+                ?.isNotEmpty ??
+            false));
+    final rollsLeft = max(0, _rollCap - _rollCount);
+    final allLocked = acting.isNotEmpty &&
+        acting.every((a) => _lockedActorIds.contains(a.id));
+    final heroBlow =
+        _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
+    final box = MediaQuery.sizeOf(context);
+    final pad = MediaQuery.paddingOf(context);
+    final foeFrac =
+        foe.maxHealth <= 0 ? 0.0 : foe.currentHealth / foe.maxHealth;
+    final pale = foe.maxHealth <= 0
+        ? 0.0
+        : min(heroBlow, foe.currentHealth) / foe.maxHealth;
+    final heroFrac =
+        hero.maxHealth <= 0 ? 0.0 : hero.currentHealth / hero.maxHealth;
+    final dieZone = max(150.0, box.height * 0.22);
+
+    Widget line(double w, double frac, {double pale = 0}) => SizedBox(
+        width: w,
+        height: 5,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+              color: const Color(0xFF461014),
+              border: Border.all(color: const Color(0xFF08080C), width: 1)),
+          child: Stack(children: [
+            Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                    widthFactor: frac.clamp(0.0, 1.0),
+                    heightFactor: 1,
+                    child: const ColoredBox(color: Color(0xFFCD2828)))),
+            if (pale > 0)
+              Positioned(
+                  left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
+                  width: min(pale, frac) * (w - 2),
+                  top: 0,
+                  bottom: 0,
+                  child: const ColoredBox(color: Color(0xFFE79090))),
+          ]),
+        ));
+
+    TextStyle ts(double s, {Color c = const Color(0xFFECE4D0)}) => TextStyle(
+            fontFamily: 'PixelifySans',
+            fontSize: s,
+            color: c,
+            fontWeight: FontWeight.w600,
+            shadows: const [
+              Shadow(color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
+              Shadow(color: Color(0xFF0A0A0E), offset: Offset(-1, 0)),
+              Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
+              Shadow(color: Color(0xFF0A0A0E), offset: Offset(0, -1)),
+            ]);
+
+    Widget dot(Color c) => Container(
+        width: 7,
+        height: 7,
+        margin: const EdgeInsets.only(right: 3),
+        decoration: BoxDecoration(
+            color: c,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF08080C), width: 1)));
+    Widget dots(int blue, int orange) => Row(children: [
+          for (var i = 0; i < blue; i++) dot(const Color(0xFF468CEB)),
+          for (var i = 0; i < orange; i++) dot(const Color(0xFFEE8C28)),
+        ]);
+    final heroAfflictions = hero.statusEffects.length;
+    final foeAfflictions = foe.statusEffects.length;
+    final heroGuard = hero.block > 0 ? 1 : 0;
+
+    // The next blow of the giant, one number: what its die shows (read at the
+    // party's tier), else nothing.
+    final nextBlow = _colossusNextBlow(foe);
+
+    final battle = Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned.fill(
+          child: _ColossusScene(
+              key: ValueKey('colossus_scene_$kind'),
+              kind: kind,
+              foeHealth: foe.currentHealth,
+              striking: _foeActing == foe.key)),
+      // The giant's anchor: effects and numbers land on its chest.
+      Positioned(
+          left: box.width * .30,
+          top: pad.top + box.height * .34,
+          width: box.width * .40,
+          height: box.height * .14,
+          child: FigureAnchorMark(
+              figure: _figureKey(foe.key),
+              ally: false,
+              child: KeyedSubtree(
+                  key: _enemyCardKey(foe.key),
+                  child: const SizedBox.expand()))),
+      // Its line: at the crown, right of the head, over the sky.
+      Positioned(
+          left: box.width * .56,
+          top: pad.top + box.height * (kind == _Colossus.titan ? .105 : .085),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              line(box.width * .27, foeFrac, pale: pale),
+              const SizedBox(height: 3),
+              dots(foeAfflictions > 0 ? 0 : 0, foeAfflictions),
+            ]),
+            const SizedBox(width: 5),
+            if (nextBlow != null)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.flare, size: 14, color: Color(0xFFECE4D0)),
+                Text(' $nextBlow', style: ts(13)),
+              ]),
+          ])),
+      // The hero: small, on the ledge at the left; one thin line over him.
+      Positioned(
+          left: 36,
+          bottom: dieZone + pad.bottom + box.height * .012,
+          child: GestureDetector(
+              key: const Key('colossus_hero'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                final scaling = equipmentScalingBonusFor(
+                  hero.equippedItemIds,
+                  items,
+                  strength: hero.strength,
+                  dexterity: hero.dexterity,
+                  constitution: hero.constitution,
+                  intelligence: hero.intelligence,
+                );
+                _showTowerHeroSheet(
+                    hero,
+                    hero.armor +
+                        equipmentBonusFor(
+                            hero.equippedItemIds, items, 'armor') +
+                        scaling.armorBonus,
+                    hero.baseDamage +
+                        equipmentBonusFor(
+                            hero.equippedItemIds, items, 'attackDamage') +
+                        scaling.damageBonus,
+                    _partyEffectIcons(hero));
+              },
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('${hero.currentHealth}', style: ts(12)),
+                  const SizedBox(width: 4),
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        line(86, heroFrac),
+                        const SizedBox(height: 3),
+                        dots(heroGuard, heroAfflictions),
+                      ]),
+                ]),
+                const SizedBox(height: 4),
+                FigureAnchorMark(
+                    figure: _figureKey(hero.id),
+                    ally: true,
+                    child: KeyedSubtree(
+                        key: _memberCardKey(hero.id),
+                        child: Image.asset(
+                            'assets/visuals/colossus/hero_back.png',
+                            width: 36,
+                            height: 68,
+                            filterQuality: FilterQuality.none))),
+              ]))),
+      // The dice zone: the dark strip under the ledge.
+      Positioned(
+          left: 0,
+          right: 0,
+          bottom: pad.bottom,
+          height: dieZone,
+          child: _buildColossusDice(acting, dice, skills, items, canLock,
+              anyDie, rollsLeft, allLocked, preview, heroBlow, ts)),
+    ]);
+
+    return PanelFxKeysScope(
+        keys: _panelFxKeys,
+        child: Stack(children: [
+          Positioned.fill(child: battle),
+          Positioned.fill(child: _buildAnomalyAtmosphere()),
+          Positioned.fill(child: _buildWeatherOverlay()),
+          Positioned.fill(
+              child: IgnorePointer(
+                  child: CombatVfxLayer(
+                      controller: _vfx,
+                      reducedMotion:
+                          MediaQuery.of(context).disableAnimations))),
+          Positioned.fill(child: EffectWords(controller: _words)),
+          if (_foePhase)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('colossus_foe_tap'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _closeFoePhase)),
+          if (_foeActing != null)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('foe_turn_skip'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _skipFoeBeat)),
+          if (_towerTapSkips)
+            Positioned.fill(
+                child: GestureDetector(
+                    key: const Key('tower_tap_skip'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _towerTap)),
+          // _buildAnomalyToast(),
+          if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+        ]));
+  }
+
+  /// The giant's next blow, as one number (its die read at the party's tier).
+  String? _colossusNextBlow(_EnemyMember foe) {
+    final next = foe.nextMove;
+    if (next == null) return null;
+    final face = FoeDieFaceView.of(foeDieFaceOfMove(next.move),
+        _effectiveTierFor(foe, read: widget.modifiers.foeDiceRead));
+    final d = face.damage;
+    return d == null || d <= 0 ? null : '$d';
+  }
+
+  Widget _buildColossusDice(
+    List<_PartyMember> acting,
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    bool canLock,
+    bool anyDie,
+    int rollsLeft,
+    bool allLocked,
+    _FacePreview? preview,
+    int heroBlow,
+    TextStyle Function(double, {Color c}) ts,
+  ) {
+    final rolled = _awaitingDecision || _rolling;
+    final players = acting;
+    Widget circle(IconData ic, VoidCallback? onTap, Key key, {String? sub}) =>
+        Opacity(
+            opacity: onTap == null ? .45 : 1,
+            child: GestureDetector(
+                key: key,
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: SizedBox(
+                    width: 64,
+                    height: 76,
+                    child: Column(children: [
+                      Container(
+                          width: 48,
+                          height: 48,
+                          margin: const EdgeInsets.only(top: 6),
+                          decoration: BoxDecoration(
+                              color: const Color(0xFF0E0E14),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                  color: const Color(0xFFECE4D0), width: 2)),
+                          child: Icon(ic,
+                              color: const Color(0xFFECE4D0), size: 26)),
+                      if (sub != null) Text(sub, style: ts(12)),
+                    ]))));
+    final firstLockable = players.firstWhere(
+        (a) => !_lockedActorIds.contains(a.id),
+        orElse: () => players.first);
+    return GestureDetector(
+        key: const Key('colossus_dice_zone'),
+        behavior: HitTestBehavior.translucent,
+        // A swipe up throws the kept dice (Confirm); a second tap on the
+        // glowing die does the same for those who cannot swipe.
+        onVerticalDragEnd: (d) {
+          if ((d.primaryVelocity ?? 0) < -250 &&
+              _awaitingDecision &&
+              !_rolling &&
+              !_foesBusy &&
+              _allTargetsPicked) {
+            _confirmRoll(skills, items);
+          }
+        },
+        child: Stack(alignment: Alignment.center, children: [
+          if (!rolled)
+            GestureDetector(
+                key: const Key('colossus_roll'),
+                behavior: HitTestBehavior.opaque,
+                onTap: (!anyDie ||
+                        _rolling ||
+                        _settlingRound ||
+                        _landing ||
+                        _foePhase ||
+                        _foeTurn)
+                    ? null
+                    : () => _rollDice(dice, skills, items),
+                child: Opacity(
+                    opacity: (_foePhase || _foeTurn || _foesBusy) ? .45 : 1,
+                    child: _buildDieTile(
+                        players.first, dice, skills, items, false, preview,
+                        cube: 76, hideName: true))),
+          if (rolled)
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              circle(
+                  Icons.refresh,
+                  (_rolling ||
+                          _foePhase ||
+                          _foeTurn ||
+                          rollsLeft <= 0 ||
+                          allLocked)
+                      ? null
+                      : () => _rollDice(dice, skills, items),
+                  const Key('colossus_reroll'),
+                  sub: '$rollsLeft'),
+              SizedBox(
+                  width: players.length > 1 ? 168 : 112,
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final a in players)
+                          Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2),
+                              child: _buildDieTile(
+                                  a,
+                                  dice,
+                                  skills,
+                                  items,
+                                  canLock,
+                                  _previewShown(skills, items,
+                                      ref.read(appLanguageProvider))[a.id],
+                                  cube: players.length > 1 ? 52 : 76,
+                                  hideName: true)),
+                      ])),
+              if (players.length == 1)
+                circle(
+                    Icons.check,
+                    (!canLock || allLocked)
+                        ? null
+                        : () => _update(() {
+                              if (_dieLocks.selected != firstLockable.id) {
+                                _tapDie(firstLockable.id);
+                              }
+                              _tapDie(firstLockable.id);
+                            }),
+                    const Key('colossus_keep'))
+              else
+                const SizedBox(width: 64),
+            ]),
+          if (rolled && heroBlow > 0 && !_rolling)
+            Positioned(
+                bottom: 2,
+                child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
+                    style: ts(14))),
+        ]));
+  }
+}
+
+/// The picture of a colossus: Art's layers at x2, the giant breathing, its
+/// hand coming down when it strikes, a short recoil when it is hurt.
+class _ColossusScene extends StatefulWidget {
+  const _ColossusScene(
+      {super.key,
+      required this.kind,
+      required this.foeHealth,
+      required this.striking});
+
+  final _Colossus kind;
+  final int foeHealth;
+  final bool striking;
+
+  @override
+  State<_ColossusScene> createState() => _ColossusSceneState();
+}
+
+class _ColossusSceneState extends State<_ColossusScene>
+    with TickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3400))
+    ..repeat(reverse: true);
+  late final AnimationController _hand = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 700));
+  late final AnimationController _hurt = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 260));
+
+  @override
+  void didUpdateWidget(_ColossusScene old) {
+    super.didUpdateWidget(old);
+    if (widget.striking && !old.striking) _hand.forward(from: 0);
+    if (widget.foeHealth < old.foeHealth) _hurt.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _breath.dispose();
+    _hand.dispose();
+    _hurt.dispose();
+    super.dispose();
+  }
+
+  static const _dir = 'assets/visuals/colossus/';
+
+  Widget _layer(String name, {Offset shift = Offset.zero, double alpha = 1}) =>
+      Positioned(
+          left: shift.dx * 2,
+          top: shift.dy * 2,
+          width: 360,
+          height: 640,
+          child: Opacity(
+              opacity: alpha,
+              child: Image.asset('$_dir$name.png',
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.none,
+                  gaplessPlayback: true)));
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final titan = widget.kind == _Colossus.titan;
+    final top = titan ? const Color(0xFFAFC2AF) : const Color(0xFF131023);
+    // The plate is 360 x 640 dp, never stretched: sky above it, the dark
+    // ground below, the rest of the screen's height shared between them.
+    final spare = max(0.0, size.height - 640);
+    final skyH = min(spare * .4, 100.0);
+    final reduced = MediaQuery.of(context).disableAnimations;
+    return AnimatedBuilder(
+        animation: Listenable.merge([_breath, _hand, _hurt]),
+        builder: (context, _) {
+          final b = reduced ? 0.0 : _breath.value;
+          final hk = reduced ? 0.0 : sin(_hand.value * pi);
+          final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
+          return ColoredBox(
+              color: const Color(0xFF0F0B15),
+              child: Stack(children: [
+                Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: skyH + 2,
+                    child: ColoredBox(color: top)),
+                Positioned(
+                    left: (size.width - 360) / 2,
+                    top: skyH,
+                    width: 360,
+                    height: 640,
+                    child: Transform.translate(
+                        offset: Offset(0, recoil * 2),
+                        child: Stack(clipBehavior: Clip.hardEdge, children: [
+                          if (titan) ...[
+                            _layer('titan_base'),
+                            _layer('titan_head_shoulders',
+                                shift: Offset(0, -b)),
+                            _layer('titan_cracks_gold'),
+                            _layer('titan_cracks_gold_bright',
+                                alpha: .15 + .85 * b),
+                            _layer('titan_hand',
+                                shift: Offset(-2 * hk, 3 * hk)),
+                          ] else ...[
+                            _layer('crumb_base'),
+                            _layer('crumb_eye_lit', alpha: .3 + .7 * b),
+                            _layer('crumb_hand', shift: Offset(0, 1.5 * hk)),
+                          ],
+                        ]))),
+              ]));
+        });
+  }
+}

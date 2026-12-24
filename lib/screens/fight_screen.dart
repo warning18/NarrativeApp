@@ -208,6 +208,7 @@ import 'tower/tower_sky.dart' show towerSkyOf;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 
 part 'fight/fight_actions.dart';
+part 'fight/fight_colossus.dart';
 part 'fight/fight_board_view.dart';
 part 'fight/fight_cards.dart';
 part 'fight/fight_controls.dart';
@@ -1374,29 +1375,35 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: _buildTitle(),
-          actions: [
-            if (_canRetreat)
-              IconButton(
-                icon: const Icon(Icons.directions_run),
-                tooltip: tr(ref, 'retreat_button'),
-                onPressed: _rolling ? null : _retreat,
+        appBar: _colossus != null && _started
+            ? null
+            : AppBar(
+                title: _buildTitle(),
+                actions: [
+                  if (_canRetreat)
+                    IconButton(
+                      icon: const Icon(Icons.directions_run),
+                      tooltip: tr(ref, 'retreat_button'),
+                      onPressed: _rolling ? null : _retreat,
+                    ),
+                  // Edit mode only: skip a fight while testing the story.
+                  if (ref.watch(appModeProvider) == AppMode.edit && !_over)
+                    IconButton(
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      tooltip: tr(ref, 'edit_auto_win_tooltip'),
+                      onPressed:
+                          _rolling ? null : () => _autoWin(skills, items),
+                    ),
+                  // The Tower's fight keeps the feedback button in its header.
+                  if (widget.modifiers.tower) const FeedbackSlot(),
+                ],
               ),
-            // Edit mode only: skip a fight while testing the story.
-            if (ref.watch(appModeProvider) == AppMode.edit && !_over)
-              IconButton(
-                icon: const Icon(Icons.emoji_events_outlined),
-                tooltip: tr(ref, 'edit_auto_win_tooltip'),
-                onPressed: _rolling ? null : () => _autoWin(skills, items),
-              ),
-            // The Tower's fight keeps the feedback button in its header.
-            if (widget.modifiers.tower) const FeedbackSlot(),
-          ],
-        ),
+        extendBodyBehindAppBar: _colossus != null && _started,
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
-            : _buildBattle(dice, skills, items, session))),
+            : _colossus != null
+                ? _buildColossusBattle(dice, skills, items, session)
+                : _buildBattle(dice, skills, items, session))),
       ),
     );
   }

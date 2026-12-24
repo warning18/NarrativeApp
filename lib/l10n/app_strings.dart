@@ -10359,6 +10359,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Face what comes',
     AppLanguage.fr: 'Affronter la suite'
   },
+  // The colossus fights (the page under the die): what the kept die will do.
+  'colossus_strike': {AppLanguage.en: 'Strike', AppLanguage.fr: 'Frappe'},
   'roll_dice_button': {
     AppLanguage.en: 'Roll Dice',
     AppLanguage.fr: 'Lancer le dé'
