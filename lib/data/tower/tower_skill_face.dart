@@ -20,7 +20,6 @@
 // towerHeroOf at the end (towerApplySkillPlacements): the die in play's
 // faces as the player set them, the others filled as before.
 
-
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/combat_engine.dart' show applySkillTier;
