@@ -884,7 +884,12 @@ extension _FightSimple on _FightScreenState {
                   key: Key('party_slot_${hero.id}'),
                   hp: _shownHp('m:${hero.id}', hero.currentHealth),
                   maxHp: hero.maxHealth,
-                  incoming: _incomingBreakdown(hero, items).net,
+                  // The forecast drops the blow of a lone foe the strike kills.
+                  incoming: foes.length == 1 &&
+                          heroBlow >= foes.first.currentHealth &&
+                          heroBlow > 0
+                      ? 0
+                      : _incomingBreakdown(hero, items).net,
                   armour: hero.armor +
                       equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
                   armourTip: tr(ref, 'armor_label'),
@@ -1042,6 +1047,28 @@ extension _FightSimple on _FightScreenState {
             ])));
   }
 
+  /// The parts of a strike's number, one line each, none at 0, the total
+  /// last: "Face 4 / You 6 / Gear 2 / Foe's weakness +21 / = 33".
+  String _partsLines(StrikeParts p) {
+    String signed(int n) => n > 0 ? '+$n' : '\u2212${n.abs()}';
+    final rows = <String>[
+      if (p.face != 0)
+        '${tr(ref, p.skillFace ? 'simple_part_skill' : 'simple_part_face')} '
+            '${p.face}',
+      if (p.rank != 0) '${tr(ref, 'simple_part_you')} ${p.rank}',
+      if (p.gear != 0) '${tr(ref, 'simple_part_gear')} ${p.gear}',
+      if (p.bonuses != 0)
+        '${tr(ref, 'simple_part_bonuses')} ${signed(p.bonuses)}',
+      if (p.calling != 0)
+        '${tr(ref, 'simple_part_calling')} ${signed(p.calling)}',
+      if (p.foe != 0)
+        '${tr(ref, p.foe > 0 ? 'simple_part_weak' : 'simple_part_armour')} '
+            '${signed(p.foe)}',
+      '= ${p.total}',
+    ];
+    return rows.join('\n');
+  }
+
   /// What the picked die will do, in a line of its own at a readable size,
   /// its number never cut (it scales down whole); a tap opens the sum. Null
   /// until a throw waits. Shared with the giants' page.
@@ -1052,17 +1079,16 @@ extension _FightSimple on _FightScreenState {
     }
     final word = _outcomeWord(acting.first, preview, heroBlow);
     if (word == null) return null;
-    final face = _currentFaces[acting.first.id];
+    final parts = preview?.parts;
     return GestureDetector(
         key: const Key('simple_strike_word_tap'),
         behavior: HitTestBehavior.opaque,
-        onTap: face != null && heroBlow > face.value
-            ? () => showImmersiveNotice(context,
+        onTap: parts == null
+            ? null
+            : () => showImmersiveNotice(context,
                 icon: Icons.calculate_outlined,
-                message: tr(ref, 'simple_sum_line')
-                    .replaceAll('{face}', '${face.value}')
-                    .replaceAll('{rest}', '${heroBlow - face.value}'))
-            : null,
+                message: _partsLines(parts),
+                duration: const Duration(milliseconds: 4200)),
         child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(word,

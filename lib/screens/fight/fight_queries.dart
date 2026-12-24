@@ -485,10 +485,10 @@ extension _FightQueries on _FightScreenState {
   /// sure minimum. [pierces]: the blow ignores armour; [payoff]: a full bar
   /// changed the number. Null before a roll, or when the hero plays no face.
   /// What the target makes of it (its weakness, its guard) is [_blowsLanding].
+  /// [sum] keeps where the number comes from (strike_parts.dart).
   ({int damage, bool pierces, bool payoff})? _heroPayoffPreview(
-      Map<String, dynamic> skills,
-      Map<String, dynamic> items,
-      AppLanguage lang) {
+      Map<String, dynamic> skills, Map<String, dynamic> items, AppLanguage lang,
+      {StrikeLedger? sum}) {
     final plan = _roundPlan(skills, items, lang);
     final heroes = _actingParty.where((m) => m.isPlayer);
     if (heroes.isEmpty) return null;
@@ -498,6 +498,7 @@ extension _FightQueries on _FightScreenState {
     if (preview == null || face == null) return null;
     final target = preview.target;
     var raw = preview.result.damageDealt;
+    if (sum != null) _sumStrike(sum, hero, face, raw, skills, items);
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
@@ -537,12 +538,15 @@ extension _FightQueries on _FightScreenState {
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
                 (_carver && _carverOverflow == 0 && _carverEdgeOn)));
+    sum?.reach(StrikePart.calling, dealt);
     final combined = comboDamage(dealt, plan.combos);
+    sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
             ? combined
             : strikeDamageAfterAffixes(combined, face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
+    sum?.reach(StrikePart.foe, damage);
     return (
       damage: damage,
       pierces: pierces,
@@ -587,15 +591,20 @@ extension _FightQueries on _FightScreenState {
     required Map<String, int> guards,
     required List<int> edges,
     bool sure = false,
+    StrikeLedger? sum,
   }) {
     final landed = <String, int>{};
-    void land(_EnemyMember enemy, int blow, {bool edge = false}) {
+    void land(_EnemyMember enemy, int blow,
+        {bool edge = false, StrikeLedger? sum}) {
       if (blow <= 0) return;
       var hit = blow + _rimeHitBonus(enemy, blow, spell: false);
+      sum?.add(StrikePart.calling, hit - blow);
+      final cold = hit;
       hit = _length.rule.blow(hit, _roundsStarted,
           byParty: true,
           element: element,
           bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+      sum?.add(StrikePart.bonuses, hit - cold);
       final secret = enemyResistances(enemy.data).contains(element) &&
           !_knownElementsFor(enemy).resist.contains(element);
       if (sure && _mayResist(enemy, element)) {
@@ -626,7 +635,15 @@ extension _FightQueries on _FightScreenState {
     final blows = max(1, extras.strikes);
     for (var i = 0; i < blows; i++) {
       if (i > 0 && health[target.key]! <= 0) break;
-      land(target, blows > 1 ? (damage / blows).round() : damage, edge: edge);
+      land(target, blows > 1 ? (damage / blows).round() : damage,
+          edge: edge, sum: sum);
+    }
+    if (sum != null) {
+      // The blows rounded one by one, then what the foe makes of them.
+      if (blows > 1) {
+        sum.add(StrikePart.face, (damage / blows).round() * blows - damage);
+      }
+      sum.reach(StrikePart.foe, landed[target.key] ?? damage);
     }
     final share = extras.splashShare > 0
         ? extras.splashShare
@@ -778,6 +795,13 @@ extension _FightQueries on _FightScreenState {
       stage: _stage.name,
       contextRule: _length.rule.name,
       odds: hero == null ? null : heroOddsLine(heroCombatOdds(hero)),
+      strike: hero == null || !_awaitingDecision || _rolling
+          ? null
+          : _shownPlan(
+              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+              ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+              ref.read(appLanguageProvider),
+            ).previews[hero.id]?.parts?.toString(),
     );
   }
 }

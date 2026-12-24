@@ -150,7 +150,8 @@ class _HpNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final after = math.max(0, hp - preview);
+    // What he will have after the round: the blow taken, the heal given.
+    final after = (hp - preview + gain).clamp(0, maxHp);
     // While a blow is aimed: "23 → 18" (the health now, then after); at
     // rest the plain "23/23".
     final style = fightPlateText(11,
@@ -163,15 +164,12 @@ class _HpNumber extends StatelessWidget {
             softWrap: false,
             style: fightPlateText(11,
                 color: const Color(0xFF8FD694), weight: FontWeight.w800)));
-    if (preview <= 0) {
-      final plain = Text('$hp/$maxHp',
+    if (preview <= 0 && gain <= 0) {
+      return Text('$hp/$maxHp',
           key: const Key('fight_plate_hp'),
           maxLines: 1,
           softWrap: false,
           style: style);
-      return gain > 0
-          ? Row(mainAxisSize: MainAxisSize.min, children: [plain, plus()])
-          : plain;
     }
     // The pixel font has no arrow: an icon between the two numbers.
     return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -182,7 +180,7 @@ class _HpNumber extends StatelessWidget {
           style: style),
       Icon(Icons.arrow_forward, size: 12, color: style.color),
       Text('$after', maxLines: 1, softWrap: false, style: style),
-      if (showLoss)
+      if (showLoss && preview > 0)
         Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Text('\u2212${math.min(preview, hp)}',
