@@ -687,6 +687,16 @@ extension _FightEnemyTurn on _FightScreenState {
       final briar = target.isPlayer && _core.has(Spec.briarGuard) && stopped > 0
           ? _core.mods.briarBack(stopped)
           : 0;
+      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
+      // most a share of the player's max health on the first floors;
+      // before the Watchfire, so its fire is never spent on what the cap stops
+      // (#1815).
+      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
+        damageTaken = min(
+            damageTaken,
+            max(1,
+                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
+      }
       // The Watchfire takes the blow first.
       if (target.isPlayer && _core.fire > 0 && damageTaken > 0) {
         final soaked = min(_core.fire, damageTaken);
@@ -700,14 +710,6 @@ extension _FightEnemyTurn on _FightScreenState {
         _wardingCharges--;
         damageTaken = 0;
         warded = true;
-      }
-      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
-      // most a share of the player's max health on the first floors.
-      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
-        damageTaken = min(
-            damageTaken,
-            max(1,
-                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
       }
       // A Phoenix Sigil (see UniqueEffect.secondWind) turns one lethal
       // blow per fight into a 1 HP survival.

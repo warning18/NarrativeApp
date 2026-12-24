@@ -27,10 +27,12 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../ability_check.dart' show checkChance;
 import '../sim_combat.dart' show SimCharacter;
+import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_events.dart';
 import 'tower_fresh.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
+import 'tower_rare_cards.dart' show towerHexbornTiersOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -479,14 +481,15 @@ int towerDoorTiersOf(TowerRun run) {
 /// (towerHeatEmptyFloorsOf), nor one jumped over.
 bool _dealsLoot(TowerRun run, int floor) =>
     towerLootFloorOf(run.rules, floor) &&
-    !towerHeatEmptyFloorsOf(run.heat).contains(floor) &&
+    !towerFloorEmptiedOf(run, floor) &&
     !run.skippedFloors.contains(floor);
 
 /// [run] with the door tiers its floor earns kept for the next loot table
-/// (TowerRun.doorTiers), when its floor deals none; [run] as it is
+/// (TowerRun.doorTiers), a hexed floor's too with Hexborn (#1802), when its
+/// floor deals none; [run] as it is
 /// otherwise.
 TowerRun towerKeepDoorTiers(TowerRun run) {
-  final t = towerDoorTiersEarnedOf(run);
+  final t = towerDoorTiersEarnedOf(run) + towerHexbornTiersOf(run);
   if (t <= 0 || _dealsLoot(run, run.floor)) return run;
   return run.copyWith(doorTiers: {...run.doorTiers, run.floor: t});
 }
