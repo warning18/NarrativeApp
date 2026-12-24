@@ -60,6 +60,8 @@ Map<String, dynamic> foe(String id,
         Map<String, dynamic> also = const {}}) =>
     {
       ..._enemies[id] as Map<String, dynamic>,
+      if (_env['QA_STILLS_LANG'] == 'fr')
+        'enemyName': (_enemies[id] as Map)['enemyName_fr'],
       'maxHealth': health,
       'reaction': '',
       'skillMoves': [
@@ -257,7 +259,7 @@ Future<Scene> openStill(
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
-                      calmOpening: true,
+                      calmOpening: !still.elite,
                       noAmbush: true,
                       forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,

@@ -3,7 +3,7 @@
 //
 //   QA_STILLS=<folder> flutter test test/qa_fight_page_stills_test.dart
 //
-// QA_STILLS_ONLY=<text>  only the scenes whose name holds it
+// QA_STILLS_ONLY=<regex>  only the scenes whose name matches
 // QA_STILLS_SIZE=360x640 QA_STILLS_LANG=fr
 // QA_STILLS_TODAY=1      today's page, to compare
 import 'dart:io';
@@ -115,7 +115,91 @@ final _three = [
   ('white_soldier', foe('white_soldier', health: 80)),
 ];
 
+List<(String, Map<String, dynamic>)> _pack(int health) => [
+      for (final id in ['street_bandit', 'demon_imp', 'white_soldier'])
+        (id, foe(id, health: health)),
+    ];
+
 List<Still> _stills() => [
+      // 0. The sheet shown to the user (QA_STILLS_ONLY=0-).
+      Still('0-one', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+      },
+          faces: [skillFace('heavy_attack')],
+          foes: [('slum_thug', foe('slum_thug', health: 24))]),
+      Still('0-three', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+        // By its name: the middle of a plate is its next blow, which speaks.
+        await s.page.press(find.descendant(
+            of: keyed((k) => k == 'enemy_slot_enemy_2'),
+            matching: keyed((k) => k == 'fight_plate_name')));
+        await s.tick(8);
+        await s.shot('aimed');
+        await s.confirm();
+        await s.until(() => s.page.canRoll);
+        await s.tick(10);
+        await s.shot('next-round');
+      }, faces: [attack()], foes: _pack(24)),
+      Still('0-guard', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+        await s.confirm();
+        await s.tick(20);
+        await s.shot('held');
+        await s.until(() => s.page.canRoll);
+        await s.tick(10);
+        await s.shot('next-round');
+      }, faces: [guard], foes: [('slum_thug', foe('slum_thug', health: 24))]),
+      Still('0-potion', (s) async {
+        await s.until(() => s.page.canRoll);
+        await s.tick(6);
+        await s.page.press(keyed((k) => k == 'simple_potion'));
+        await s.tick(6);
+        await s.shot('first-tap');
+      },
+          faces: [attack()],
+          foes: [('white_soldier', foe('white_soldier', health: 24))],
+          session: {'maxHealth': 30, 'currentHealth': 11}),
+      Still('0-victory', (s) async {
+        await s.roll();
+        await s.confirm();
+        for (var k = 0; k < 8; k++) {
+          await s.tick(8);
+          await s.shot('$k');
+        }
+      },
+          faces: [attack('None', 6)],
+          foes: [('demon_imp', foe('demon_imp', health: 5))]),
+      Still('0-descent', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+      },
+          faces: [attack()],
+          floor: 5,
+          descent: true,
+          foes: [
+            ('descent_jaguar', foe('descent_jaguar', health: 24)),
+            ('descent_moss_warden', foe('descent_moss_warden', health: 24)),
+          ]),
+      Still('0-spells', (s) async {
+        await s.until(() => s.page.canRoll);
+        await s.tick(12);
+        await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
+        await s.tick(12);
+        await s.shot('list');
+      }, calling: 'mage', faces: [
+        attack()
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 24))
+      ], session: const {
+        'knownSpellIds': [
+          'spell_arcane_bolt',
+          'spell_frost_bind',
+          'spell_mana_ward'
+        ]
+      }),
       // 1. Statuses on a foe and on the hero.
       Still('1-statuses', (s) async {
         for (var i = 0; i < 14 && s.won == null; i++) {
@@ -177,7 +261,7 @@ List<Still> _stills() => [
         await s.shot('rolled');
       },
           faces: [attack()],
-          foes: [('angel_sentinel', foe('angel_sentinel', health: 70))],
+          foes: [('slum_thug', foe('slum_thug', health: 40))],
           elite: true,
           affixes: [
             EnemyAffix.venomous,
@@ -368,6 +452,8 @@ void main() {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();
     InkSprites.reset();
+    WidgetsApp.debugAllowBannerOverride = false;
+    addTearDown(() => WidgetsApp.debugAllowBannerOverride = true);
     simpleFightPage = _env['QA_STILLS_TODAY'] != '1';
     final onError = FlutterError.onError;
     var on = '';
@@ -376,7 +462,9 @@ void main() {
         (d) => errors.add('$on: ${d.exceptionAsString().split('\n').first}');
     final log = StringBuffer();
     for (final still in _stills()) {
-      if (!still.name.contains(_env['QA_STILLS_ONLY'] ?? '')) continue;
+      if (!RegExp(_env['QA_STILLS_ONLY'] ?? '').hasMatch(still.name)) {
+        continue;
+      }
       on = still.name;
       final scene = await openStill(tester, still, lang, folder);
       if (!scene.page.canRoll) scene.notes.add('Roll never came');
@@ -386,7 +474,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     }
     for (final MapEntry(key: name, value: run) in _skies().entries) {
-      if (!name.contains(_env['QA_STILLS_ONLY'] ?? '')) continue;
+      if (!RegExp(_env['QA_STILLS_ONLY'] ?? '').hasMatch(name)) continue;
       on = name;
       final scene = await openStillRun(tester, name, run, lang, folder);
       await scene.roll();
