@@ -10541,6 +10541,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{n} foes',
     AppLanguage.fr: '{n} ennemis',
   },
+  // The foes' turn in words (the new page's block).
+  'simple_ev_guards': {
+    AppLanguage.en: '{name} guards ({n})',
+    AppLanguage.fr: '{name} se garde ({n})',
+  },
+  'simple_ev_broken': {
+    AppLanguage.en: '{name}\u2019s heavy blow is broken',
+    AppLanguage.fr: 'Le coup lourd de {name} est brisé',
+  },
+  'simple_ev_stunned': {
+    AppLanguage.en: '{name} is stunned: its blow is lost',
+    AppLanguage.fr: '{name} est étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick': {
+    AppLanguage.en: '{status}: {name} \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: {name} \u2212{n}',
+  },
   'simple_legend_next': {
     AppLanguage.en:
         'The foe\u2019s next blow: its mark and its damage. A tap on it says what it is.',
