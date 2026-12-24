@@ -130,8 +130,22 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
           ? lateMap[run.professionId]
           : null;
   if (late != null) f = f.scaledBy(late);
+  // Study: a climb with no unlocks, its foes past floor 5 scaled more; and
+  // floors 1 to 3 eased (the beginner's die).
+  if (run.floor > lateFrom && run.unlocksOwned == 0) {
+    final none = towerNoneLateScaleOverride[run.professionId];
+    if (none != null) f = f.scaledBy(none);
+  }
+  if (run.floor <= 3) {
+    final e3 = towerEarly3ScaleOverride[run.professionId];
+    if (e3 != null) f = f.scaledBy(e3);
+  }
   return f;
 }
+
+/// Study only: [towerRareFloorOf]'s no-unlock late scale and floors 1-3's.
+Map<String, double> towerNoneLateScaleOverride = {};
+Map<String, double> towerEarly3ScaleOverride = {};
 
 /// The Carver's foes past floor 5, times this (#1854's counterweight, to
 /// be measured and approved): 1, none yet.

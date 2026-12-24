@@ -163,7 +163,10 @@ import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'support/tower_sweep.dart';
 import 'support/tower_data.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
-    show towerCarverLateScaleOverride;
+    show
+        towerCarverLateScaleOverride,
+        towerEarly3ScaleOverride,
+        towerNoneLateScaleOverride;
 
 void main() {
   final out = Platform.environment['TOWER_SWEEP_OUT'];
@@ -652,6 +655,17 @@ void main() {
   for (final part in sweepEnv('TOWER_SWEEP_SPLASHPATCH', '').split(',')) {
     final kv = part.split(':');
     if (kv.length == 2) simSkillSplashPatch[kv[0]] = double.parse(kv[1]);
+  }
+  // TOWER_SWEEP_NLATE / TOWER_SWEEP_EARLY3 (calling:scale,...): a no-unlock
+  // climb's extra late scale; floors 1-3's scale.
+  for (final (env, map) in [
+    ('TOWER_SWEEP_NLATE', towerNoneLateScaleOverride),
+    ('TOWER_SWEEP_EARLY3', towerEarly3ScaleOverride),
+  ]) {
+    for (final part in sweepEnv(env, '').split(',')) {
+      final kv = part.split(':');
+      if (kv.length == 2) map[kv[0]] = double.parse(kv[1]);
+    }
   }
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
