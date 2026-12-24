@@ -180,3 +180,15 @@ Mock-ups over stills, nothing built. On the first sheet the old content is
 laid back from the real still; on the second the sheet and the notice are
 drawn by hand, since the game has neither in pixel art, and the skill's text
 is typed again (the still drew it as blocks).
+
+## Decided, 24 December (evening)
+
+- **Pop-ups:** the user chose **B, dark iron**, for every pop-up drawn in
+  code; those that already wear the game's wood, iron, silver or gilt keep
+  theirs. `mockup-popup-iron.png` shows B on the other kinds, with Art's
+  pieces from `art/handoff/popup-iron/` (`claude/art`): a skill's info as a
+  bottom sheet, a one-line notice, a tooltip, and the event in French at
+  360x640. `mockup-popup-frames-2.png` (all six columns for those kinds) was
+  drawn before the choice and is kept as the comparison.
+- **Weather:** the display of `mockup-weather.png` is approved as drawn,
+  with Vica speaking only when the next weather is a hard one.
