@@ -4581,9 +4581,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
   'tower_pouch_pick': {
-    AppLanguage.en: 'Choose a pouch',
-    AppLanguage.fr: 'Choisissez une sacoche',
+    AppLanguage.en: 'Choose a packet',
+    AppLanguage.fr: 'Choisissez un paquet',
   },
+
   // The clan choice of a Level Up as a pantheon.
   'tower_pantheon_title': {
     AppLanguage.en: 'Choose a clan',
@@ -4594,9 +4595,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Ouvrir',
   },
   'tower_pouch_opened': {
-    AppLanguage.en: '{name} pouch opened',
-    AppLanguage.fr: 'Sacoche {name} ouverte',
+    AppLanguage.en: '{name} packet opened',
+    AppLanguage.fr: 'Paquet {name} ouvert',
   },
+
   'tower_pouch_gear': {
     AppLanguage.en: 'Gear',
     AppLanguage.fr: 'Équipement',
@@ -4614,8 +4616,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: 'Three pieces of gear',
-    AppLanguage.fr: 'Trois pièces d’équipement',
+    AppLanguage.en: '{n} pieces of gear',
+    AppLanguage.fr: '{n} pièces d’équipement',
   },
   'tower_pouch_supplies_hint': {
     AppLanguage.en: 'Potions and one piece of gear',
@@ -15959,9 +15961,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'ground_strike_note': {
     AppLanguage.en:
-        'On your strikes, the percentage counts on your base damage alone, not on the die’s number or a skill’s own damage. On your spells and the enemy’s blows, it counts in full.',
+        'On your strikes, the percentage counts on your base damage only, not on the die or a skill. On spells and the enemy’s blows, it counts in full.',
     AppLanguage.fr:
-        'Sur vos frappes, le pourcentage compte sur vos dégâts de base seuls, pas sur le chiffre du dé ni sur les dégâts propres d’une compétence. Sur vos sorts et les coups de l’ennemi, il compte en entier.',
+        'Sur vos frappes, le pourcentage ne joue que sur vos dégâts de base, pas sur le dé ni sur une compétence. Sur vos sorts et les coups de l’ennemi, il joue en entier.',
   },
   'anomaly_health_round': {
     AppLanguage.en: 'health each round',
@@ -16175,9 +16177,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'impact_chill_fades': {
     AppLanguage.en:
-        '{n}/{max} chill: it fades before the next hit; at {max} it freezes.',
+        '{n}/{max} chill: one point fades before its next hit; at {max} it freezes.',
     AppLanguage.fr:
-        '{n}/{max} de froid\u00a0: il se dissipe avant le prochain coup\u00a0; à {max} il gèle.',
+        '{n}/{max} de froid\u00a0: un point s’efface avant son prochain coup\u00a0; à {max} il gèle.',
   },
   'impact_shock': {
     AppLanguage.en:
@@ -17003,9 +17005,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_motion_setting_desc': {
     AppLanguage.en:
-        'Doors that open, pouches that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
+        'Doors that open, packets that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
     AppLanguage.fr:
-        'Portes qui s’ouvrent, bourses qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
+        'Portes qui s’ouvrent, paquets qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
   },
   'tower_door_rest_fills': {
     AppLanguage.en: 'Health fills to {n} / {max}',
