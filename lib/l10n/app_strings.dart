@@ -2837,7 +2837,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // (#1875; the words are Narrative's).
   'descent_locked_line': {
     AppLanguage.en: 'Opens after your first win of the Tower.',
-    AppLanguage.fr: 'S\'ouvre après votre première victoire dans la Tour.',
+    AppLanguage.fr: 'S\'ouvre après votre première victoire.',
   },
   'descent_locked_tap': {
     AppLanguage.en: 'Win the Tower once, and another way opens.',

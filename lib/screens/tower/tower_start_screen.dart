@@ -479,7 +479,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
   static const double _descentCardBottom = 8;
 
   /// The closed sign's height (two short lines).
-  static const double _descentSignHeight = 68;
+  static const double _descentSignHeight = 54;
 
   /// The Green Descent before the first win: a small closed sign in the
   /// padlocked look of the Heat's closed levels (grey on black, a padlock),
