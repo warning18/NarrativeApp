@@ -14,7 +14,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
 import '../../combat/fight_recap.dart' show FightRecap;
+import '../../combat/inker_core.dart' show inkerCallingId;
 import '../../combat/stat_rules.dart' show levelStatPicks;
+import '../../combat/tracker_core.dart' show trackerCallingId;
 import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
@@ -2428,3 +2430,19 @@ int towerRefusalCoinsOf(TowerRun run) =>
 /// ([TowerRun.descentGate], v2.10.452).
 bool towerCoresOf(TowerRun run) =>
     run.rules >= towerCarverRules || run.descentGate;
+
+/// Whether [run]'s hero's core sleeps (the user's option A of 24 December
+/// 2026, v2.10.468): in a Green Descent begun with its gate the Inker's Edge
+/// and the Tracker's Aim are off (they alone lifted the descent ten points
+/// with every unlock); the Carver's Fury, the Kindler's Fire, the Drawer's
+/// and the Bastion stay. False on a climb and on a descent begun before.
+bool towerCoreSleepsOf(TowerRun run) =>
+    run.isDescent &&
+    run.descentGate &&
+    (run.professionId == inkerCallingId ||
+        run.professionId == trackerCallingId);
+
+/// Whether [run]'s hero plays its calling's core: [towerCoresOf], unless it
+/// sleeps ([towerCoreSleepsOf]).
+bool towerCoreAwakeOf(TowerRun run) =>
+    towerCoresOf(run) && !towerCoreSleepsOf(run);

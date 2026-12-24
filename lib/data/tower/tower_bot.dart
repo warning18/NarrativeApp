@@ -211,7 +211,7 @@ SimFightOutcome towerBotFight({
     // The Carver (carver_core.dart), as the app's Tower fight.
     carverOn: carverCoreFor(hero.professionId) && towerCoresOf(run),
     // The Inker, as the app's Tower fight (the same rules).
-    inkerOn: inkerCoreFor(hero.professionId) && towerCoresOf(run),
+    inkerOn: inkerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
     // The Kindler, as the app's Tower fight (the same rules).
     kindlerOn: kindlerCoreFor(hero.professionId) && towerCoresOf(run),
     // Rules 24: the Kindler's spells feed the Watchfire.
@@ -225,7 +225,7 @@ SimFightOutcome towerBotFight({
     towerRules: true,
     wardRanks: run.wardRanks,
     // The Tracker, as the app's Tower fight (the same rules).
-    trackerOn: trackerCoreFor(hero.professionId) && towerCoresOf(run),
+    trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,

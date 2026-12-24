@@ -105,4 +105,31 @@ void main() {
     expect(towerFloorOf(hexed, data).foeScale,
         closeTo(plain.foeScale * towerHexFoeScale, 1e-9));
   });
+
+  test(
+      "option A (v2.10.468): an Inker's Edge and a Tracker's Aim sleep in a "
+      'gated descent; every other core plays, and a climb keeps them', () {
+    TowerRun start(String calling) => descentStart(
+        seed: 6, raceId: 'human', professionId: calling, data: data);
+    for (final calling in ['rogue', 'ranger']) {
+      final run = start(calling);
+      expect(towerCoreSleepsOf(run), isTrue, reason: calling);
+      expect(towerCoreAwakeOf(run), isFalse, reason: calling);
+      // A descent begun before plays no core at all (rules 16), and a climb
+      // keeps the calling's core.
+      final old = TowerRun.fromJson({...run.toJson()}..remove('descentGate'));
+      expect(towerCoreSleepsOf(old), isFalse, reason: calling);
+      final climb = towerStart(
+          seed: 6,
+          raceId: 'human',
+          professionId: calling,
+          rules: towerRulesLive,
+          data: data);
+      expect(towerCoreAwakeOf(climb), isTrue, reason: calling);
+    }
+    for (final calling in ['warrior', 'mage', 'cleric']) {
+      expect(towerCoreSleepsOf(start(calling)), isFalse, reason: calling);
+      expect(towerCoreAwakeOf(start(calling)), isTrue, reason: calling);
+    }
+  });
 }

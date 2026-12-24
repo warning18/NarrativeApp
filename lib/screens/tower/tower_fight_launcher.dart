@@ -73,7 +73,9 @@ FightScreen towerFightScreen(
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
         foeRealDice: run.foeRealDice,
         armourMeter: run.armourMeter,
-        carver: towerCoresOf(run),
+        // The calling's core; an Inker's or Tracker's sleeps in a gated
+        // descent (towerCoreSleepsOf).
+        carver: towerCoreAwakeOf(run),
         kindlerSpells: run.rules >= towerKindlerSpellRules,
         decFixes: run.decFixes,
         wardRanks: run.wardRanks,
