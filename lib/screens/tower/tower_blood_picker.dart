@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
@@ -117,7 +118,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                           index: f.face,
                           face: {'type': f.type, 'value': f.value},
                           skillId: null,
-                          kindAbbr: towerFaceKindAbbr[f.type] ?? '',
+                          kindAbbr: towerFaceKindAbbr(
+                              f.type, ref.watch(appLanguageProvider)),
                           selected: _face == f.face,
                           effect: f.honesLeft > 0
                               ? tr(ref, 'tower_merchant_smith_to')

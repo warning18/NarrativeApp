@@ -646,7 +646,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final yes = await showInkConfirm(
       context,
       body: tr(ref, towerKeyFor('tower_leave_confirm', descent: run.isDescent)),
-      cancel: MaterialLocalizations.of(context).cancelButtonLabel,
+      cancel: tr(ref, 'cancel'),
       confirm: tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
       confirmKey: const Key('tower_leave_yes'),
     );
