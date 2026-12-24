@@ -5,6 +5,7 @@
 // beside the tabs when that costs little, and starts below them when it would
 // have to shrink a lot.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// How far in from the content's right edge the tabs reach.
 const double towerTabsReach = 160;
@@ -103,17 +104,75 @@ class TowerTabsClear extends StatelessWidget {
                 : builder(fit == _TowerTabsFit.shrink),
           );
           if (after == null) return drawn;
-          return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                drawn,
-                Padding(
-                  padding: EdgeInsets.only(
-                      right: fit == _TowerTabsFit.below ? 0 : towerTabsReach),
-                  child: after,
-                ),
-              ]);
+          // The chips on one line at the page's width: under the lines, and
+          // never higher than the tabs' foot while the lines stand beside
+          // them (a chip squeezed beside the tabs broke onto two lines).
+          return _UnderTabs(
+              drop: fit == _TowerTabsFit.below ? 0 : drop,
+              children: [drawn, after!]);
         },
       );
+}
+
+/// [children]'s first (the lines) at the top, its second (the chips) under
+/// it at the full width, no higher than [drop] (the tabs' foot).
+class _UnderTabs extends MultiChildRenderObjectWidget {
+  const _UnderTabs({required this.drop, required super.children});
+
+  final double drop;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderUnderTabs(drop);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnderTabs renderObject) {
+    renderObject.drop = drop;
+  }
+}
+
+class _UnderTabsData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderUnderTabs extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _UnderTabsData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _UnderTabsData> {
+  _RenderUnderTabs(this._drop);
+
+  double _drop;
+  set drop(double value) {
+    if (value == _drop) return;
+    _drop = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _UnderTabsData) {
+      child.parentData = _UnderTabsData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final lines = firstChild!;
+    final chips = childAfter(lines)!;
+    final loose = BoxConstraints(maxWidth: width);
+    lines.layout(BoxConstraints(minWidth: width, maxWidth: width),
+        parentUsesSize: true);
+    chips.layout(loose, parentUsesSize: true);
+    final top = lines.size.height > _drop ? lines.size.height : _drop;
+    (lines.parentData! as _UnderTabsData).offset = Offset.zero;
+    (chips.parentData! as _UnderTabsData).offset = Offset(0, top);
+    size = constraints.constrain(Size(width, top + chips.size.height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
