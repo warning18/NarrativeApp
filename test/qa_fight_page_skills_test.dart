@@ -35,8 +35,10 @@ typedef _Case = ({String kind, String id, String calling, int foes});
 List<_Case> _cases() {
   final out = <_Case>[];
   var n = 0;
-  void add(String kind, String id, String calling) =>
-      out.add((kind: kind, id: id, calling: calling, foes: 1 + n++ % 3));
+  // QA_SKILLS_FOES=3 sets every case against three foes.
+  final foes = int.tryParse(_env['QA_SKILLS_FOES'] ?? '');
+  void add(String kind, String id, String calling) => out
+      .add((kind: kind, id: id, calling: calling, foes: foes ?? 1 + n++ % 3));
   gameData('skills').forEach((id, v) {
     final skill = v as Map<String, dynamic>;
     final calling = skill['restrictedProfessionID'] as String? ?? '';
@@ -93,7 +95,7 @@ void main() {
     for (final (i, c) in _cases().indexed) {
       if (i % parts != part - 1) continue;
       on = '${c.kind} ${c.id}';
-      if (!on.contains(_env['QA_SKILLS_ONLY'] ?? '')) continue;
+      if (!RegExp(_env['QA_SKILLS_ONLY'] ?? '').hasMatch(on)) continue;
       final foes = giant ? 1 : c.foes;
       final still = Still('${c.kind}-${c.id}', (_) async {},
           calling: c.calling,

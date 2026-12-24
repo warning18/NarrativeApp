@@ -273,7 +273,11 @@ Future<Scene> openStill(
   for (var i = 0; i < 40 && find.text(enter).evaluate().isEmpty; i++) {
     await scene.tick();
   }
-  await scene.page.enter();
+  // A giant's entrance may swallow the first press.
+  for (var i = 0; i < 6 && find.text(enter).evaluate().isNotEmpty; i++) {
+    await scene.page.enter();
+    await scene.tick(10);
+  }
   await scene.until(() => scene.page.canRoll);
   // The pictures' own time to load.
   await settleRounds(tester, rounds: 6, realMs: 60);

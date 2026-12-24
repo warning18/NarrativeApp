@@ -4,7 +4,9 @@
 // the picture drawn). Not played in CI: a debug build on a shared machine, so
 // only the two pages' ratio means anything.
 //
-//   QA_PACE=1 flutter test test/qa_fight_page_pace_test.dart
+//   QA_PACE=1 QA_PACE_RUN=<prefs.json> flutter test \
+//       test/qa_fight_page_pace_test.dart
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -13,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -34,16 +37,19 @@ void main() {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();
     InkSprites.reset();
-    // The first climb whose floor 21 (snow in all seasons) holds three foes.
+    // A climb of the bot's (QA_PACE_RUN, a prefs.json of
+    // qa_tower_make_saves_test), so the hero lives through the round; its
+    // first floor 21 (snow in all seasons) that holds three foes.
+    final prefs = jsonDecode(
+            File(Platform.environment['QA_PACE_RUN']!).readAsStringSync())
+        as Map<String, dynamic>;
+    final saved = jsonDecode(prefs.entries
+        .firstWhere((e) => e.key.endsWith('tower_run_v1'))
+        .value as String) as Map<String, dynamic>;
     late TowerRun run;
     for (var seed = 1; seed < 400; seed++) {
-      run = towerStart(
-              seed: seed,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data152,
-              events: 0)
-          .copyWith(floor: 21);
+      run = TowerRun.fromJson({...saved, 'seed': seed, 'floor': 21});
+      run = run.copyWith(health: towerHeroOf(run, data152).maxHealth);
       final floor = towerFloorOf(run, data152);
       if (floor.kind == TowerFloorKind.fight &&
           !floor.ambush &&
@@ -65,7 +71,7 @@ void main() {
       final work = <int>[], draw = <int>[];
       Future<int> steps(bool Function() done) async {
         var ms = 0;
-        while (!done() && ms < 60000) {
+        while (!done() && ms < 40000) {
           final watch = Stopwatch()..start();
           await tester.pump(const Duration(milliseconds: 16));
           work.add(watch.elapsedMicroseconds);
@@ -91,7 +97,8 @@ void main() {
       await steps(() => !s.page.canConfirm);
       final toRoll = await steps(() => s.page.canRoll || s.won != null);
       // ignore: avoid_print
-      print('$page Roll to Confirm ${toConfirm / 1000} s, Confirm to Roll '
+      print(
+          '$page (${towerHeroOf(run, data152).maxHealth} health) Roll to Confirm ${toConfirm / 1000} s, Confirm to Roll '
           '${toRoll / 1000} s (won ${s.won}) | ${line('work', work)} | '
           '${line('drawing', draw)}');
       await tester.pumpWidget(const SizedBox());
