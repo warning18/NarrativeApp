@@ -43,6 +43,25 @@ The build plays 2,000 of those climbs (100 seeds, five callings, four settings)
 to the same end as the prototype behind the table. It is to be measured once more
 on top of the giants and the dice before it ships.
 
+## Again on the giants, before the dice
+
+The shared reference with Core (`claude/core-ref-base` 183689579): the game as
+it ships without #1854, the giants (rules 26), the conditions on, the bot on the
+offered face and casting nothing for the Carver, seeds 1 to 8000 a calling,
+every unlock. Points, ± one standard error.
+
+| | Heat 0 | | Heat 3 | |
+|---|---|---|---|---|
+| Cleric | 16.3 → 15.1 | −1.2 ±0.3 | 7.0 → 6.7 | −0.4 ±0.2 |
+| Mage | 25.6 → 26.0 | +0.4 ±0.4 | 12.8 → 13.0 | +0.2 ±0.3 |
+| Ranger | 18.7 → 18.7 | +0.1 ±0.4 | 7.2 → 7.4 | +0.1 ±0.3 |
+| Rogue | 28.0 → 28.1 | +0.1 ±0.5 | 9.2 → 9.9 | +0.7 ±0.3 |
+| Warrior | 15.9 → 15.9 | 0.0 ±0.4 | 5.0 → 5.1 | 0.0 ±0.2 |
+
+With no unlocks no calling moves more than 0.4. The first table's warrior (19.0,
+7.9) cast spells the app gives it no button for; this one doesn't, which is why
+it wins less. 4,000 seeds a calling are too few for a one-point line.
+
 ## What the screens read
 
 - `towerSkiesAhead(run)` (`tower_sky_news.dart`): the sky of the floor first,
