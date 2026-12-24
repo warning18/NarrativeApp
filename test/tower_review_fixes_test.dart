@@ -30,17 +30,13 @@ void main() {
           {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
           {'faceName': 'Tower Shield', 'type': 'Defend', 'value': guard},
         ];
+    // A Guard cut to 0 still lands at 2, as before: no climb loses.
     for (final guard in [0, 1, 2, 3]) {
       final faces =
           bastionFaces(die(guard), const {}, {BastionSkill.towerFace});
-      expect(faces[1]['value'], guard + bastionTowerFaceBonus,
+      expect(faces[1]['value'], max(2, guard + bastionTowerFaceBonus),
           reason: 'a Guard of $guard');
       expect(faces[1]['faceName'], 'Carved Guard');
-      // A climb begun before never fights with less than it had.
-      final before = bastionFaces(
-          die(guard), const {}, {BastionSkill.towerFace},
-          atLeast: bastionTowerFaceBefore);
-      expect(before[1]['value'], max(2, guard + 1), reason: 'before, $guard');
     }
   });
 
@@ -91,6 +87,14 @@ void main() {
       0 + resonanceBonus,
       5,
     ]);
+    // A 4 cut to 3 resonates as it did: no climb loses.
+    expect(
+        resonantFaces([
+          {...raw[2], 'value': 3}
+        ], raw: [
+          {...raw[2], 'value': 4}
+        ]).single['value'],
+        3 + resonanceBonus);
     // Without the die's own faces (the story's), as before: the recut 4
     // no longer resonates.
     expect(resonantFaces(smithed)[0]['value'], 4);
