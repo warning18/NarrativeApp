@@ -19,10 +19,21 @@ _Colossus? _colossusOf(String enemyId) => switch (enemyId) {
       _ => null,
     };
 
+/// Which colossus page a fight uses, by name ('titan', 'statue', 'hollow'), or
+/// null: only a Tower or Descent fight ([tower]: the Tower's modifiers, the
+/// Descent's too) against one of the three giants alone. The story has foes
+/// of the same ids (claimant_morrow, void_sovereign) and keeps its page.
+String? colossusPageOf(String enemyId,
+    {required bool tower, required int foes}) {
+  if (!tower || foes != 1) return null;
+  return _colossusOf(enemyId)?.name;
+}
+
 extension _FightColossus on _FightScreenState {
   _Colossus? get _colossus {
-    if (!widget.modifiers.tower || _enemies.length != 1) return null;
-    return _colossusOf(_enemies.first.enemyId);
+    final name = colossusPageOf(_enemies.isEmpty ? '' : _enemies.first.enemyId,
+        tower: widget.modifiers.tower, foes: _enemies.length);
+    return name == null ? null : _Colossus.values.byName(name);
   }
 
   Widget _buildColossusBattle(
