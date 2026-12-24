@@ -199,6 +199,94 @@ List<Still> _stills() => [
           'spell_mana_ward'
         ]
       }),
+      // The third pass's states (QA_STILLS_ONLY=^p-).
+      Still('p-price', (s) async {
+        for (final id in ['spell_arcane_bolt', 'spell_arcane_bolt']) {
+          await s.until(() => s.page.canRoll);
+          await s.tick(12);
+          await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
+          await s.tick(12);
+          await s.page.press(keyed((k) => k == 'spell_row_$id'));
+          await s.tick(40);
+        }
+        await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
+        await s.tick(12);
+        s.notes.add('mana ${s.now['mana']}');
+        await s.shot('list');
+      }, calling: 'mage', floor: 16, faces: [
+        attack()
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 200))
+      ], session: const {
+        'knownSpellIds': ['spell_arcane_bolt', 'spell_frost_bind']
+      }),
+      Still('p-sum', (s) async {
+        await s.roll();
+        await s.page.press(keyed((k) => k == 'simple_strike_word'));
+        await s.tick(8);
+        await s.shot('word-tapped');
+      },
+          faces: [attack()],
+          foes: [('slum_thug', foe('slum_thug', health: 40))]),
+      Still('p-heal', (s) async {
+        await s.roll();
+        await s.shot('rolled');
+      }, calling: 'cleric', faces: [
+        const {'faceName': 'Heal', 'type': 'Heal', 'value': 4}
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 40))
+      ], session: {
+        'maxHealth': 60,
+        'currentHealth': 30
+      }),
+      Still('p-heavy', (s) async {
+        await s.round();
+        await s.shot('announced');
+        await s.round();
+        await s.shot('landed');
+      }, faces: [
+        attack()
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 200, move: 'heavy_windup'))
+      ]),
+      Still('p-guards', (s) async {
+        await s.round();
+        await s.shot('next-round');
+      },
+          faces: [attack()],
+          foes: [('slum_thug', foe('slum_thug', health: 200, move: 'brace'))]),
+      Still('p-broken', (s) async {
+        await s.rollFor((d) => !d.contains('Bash'));
+        await s.confirm();
+        await s.until(() => s.page.canRoll);
+        await s.tick(6);
+        s.notes.add('${s.now['dice']}');
+        await s.shot('charged');
+        await s.rollFor((d) => d.contains('Bash'));
+        s.notes.add('${s.now['dice']}');
+        await s.shot('rolled');
+        await s.confirm();
+        await s.tick(20);
+        await s.shot('struck');
+        await s.until(() => s.page.canRoll);
+        await s.tick(6);
+        await s.shot('next-round');
+      }, faces: [
+        attack(),
+        skillFace('warrior_shield_bash')
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 200, move: 'heavy_windup'))
+      ]),
+      Still('p-burn', (s) async {
+        await s.round();
+        await s.shot('round1');
+        await s.round();
+        await s.shot('round2');
+      }, faces: [
+        attack('Fire')
+      ], foes: [
+        ('slum_thug', foe('slum_thug', health: 200, move: 'fireball'))
+      ]),
       // The giants (QA_STILLS_ONLY=^g-).
       for (final (floor, descent, id) in [
         (10, false, 'inquisition_legate'),

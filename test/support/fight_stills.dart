@@ -183,8 +183,10 @@ class Still {
 
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
-    WidgetTester tester, Still still, AppLanguage lang, String folder) async {
-  final size = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
+    WidgetTester tester, Still still, AppLanguage lang, String folder,
+    {Size? size}) async {
+  final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
+  final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
   SharedPreferences.setMockInitialValues({
     'tutorial_enabled': false,
@@ -198,7 +200,7 @@ Future<Scene> openStill(
       },
     }),
   });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])));
+  usePhone(tester, page);
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(ProviderScope(
