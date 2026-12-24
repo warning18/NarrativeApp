@@ -1,0 +1,3689 @@
+{
+ "note": "Measured on origin/main (24 Dec) plus Art hand-offs on claude/art. rows are 0-based from the frame top. feet_row = lowest ink row over all frames, head_top_row = highest ink row over all frames (breath included), bbox = frame 0 [x0,y0,x1,y1]. view: east = faces east (hero side), west = faces west (foe side), front = faces the viewer. \"missing\": nothing exists.",
+ "heroes": {
+  "human_warrior": {
+   "today_sprite": "assets/visuals/heroes/warrior_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/human_warrior_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     14,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/human_warrior_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     13,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "human_rogue": {
+   "today_sprite": "assets/visuals/heroes/rogue_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    12,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/human_rogue_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     13,
+     1,
+     31,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/human_rogue_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     12,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "human_cleric": {
+   "today_sprite": "assets/visuals/heroes/cleric_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/human_cleric_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     15,
+     1,
+     31,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/human_cleric_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     13,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "human_mage": {
+   "today_sprite": "assets/visuals/heroes/mage_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/human_mage_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     14,
+     1,
+     31,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/human_mage_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     13,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "human_ranger": {
+   "today_sprite": "assets/visuals/heroes/ranger_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    7,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/human_ranger_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     8,
+     1,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/human_ranger_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     7,
+     0,
+     30,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "elf_warrior": {
+   "today_sprite": "assets/visuals/heroes/warrior_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/elf_warrior_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 42,
+    "bbox": [
+     12,
+     4,
+     31,
+     42
+    ],
+    "head_top_row": 4
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/elf_warrior_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     11,
+     2,
+     33,
+     46
+    ],
+    "head_top_row": 2
+   }
+  },
+  "elf_rogue": {
+   "today_sprite": "assets/visuals/heroes/rogue_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    12,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/elf_rogue_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     1,
+     33,
+     45
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/elf_rogue_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     10,
+     2,
+     32,
+     46
+    ],
+    "head_top_row": 2
+   }
+  },
+  "elf_cleric": {
+   "today_sprite": "assets/visuals/heroes/cleric_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/elf_cleric_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     14,
+     3,
+     31,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/elf_cleric_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     2,
+     32,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "elf_mage": {
+   "today_sprite": "assets/visuals/heroes/mage_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/elf_mage_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 45,
+    "bbox": [
+     7,
+     1,
+     30,
+     45
+    ],
+    "head_top_row": 1
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/elf_mage_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     7,
+     1,
+     32,
+     46
+    ],
+    "head_top_row": 1
+   }
+  },
+  "elf_ranger": {
+   "today_sprite": "assets/visuals/heroes/ranger_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    7,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/elf_ranger_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     16,
+     3,
+     32,
+     43
+    ],
+    "head_top_row": 3
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/elf_ranger_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     2,
+     33,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "dwarf_warrior": {
+   "today_sprite": "assets/visuals/heroes/dwarf_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    11,
+    0,
+    32,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/dwarf_warrior_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     2,
+     32,
+     45
+    ],
+    "head_top_row": 2
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/dwarf_warrior_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     2,
+     33,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "dwarf_rogue": {
+   "today_sprite": "assets/visuals/heroes/dwarf_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    11,
+    0,
+    32,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/dwarf_rogue_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 44,
+    "bbox": [
+     14,
+     3,
+     33,
+     44
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/dwarf_rogue_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     2,
+     34,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "dwarf_cleric": {
+   "today_sprite": "assets/visuals/heroes/dwarf_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    11,
+    0,
+    32,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/dwarf_cleric_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 44,
+    "bbox": [
+     12,
+     4,
+     32,
+     44
+    ],
+    "head_top_row": 4
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/dwarf_cleric_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     3,
+     36,
+     45
+    ],
+    "head_top_row": 3
+   }
+  },
+  "dwarf_mage": {
+   "today_sprite": "assets/visuals/heroes/dwarf_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    11,
+    0,
+    32,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/dwarf_mage_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 44,
+    "bbox": [
+     15,
+     2,
+     32,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/dwarf_mage_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     2,
+     33,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "dwarf_ranger": {
+   "today_sprite": "assets/visuals/heroes/dwarf_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    11,
+    0,
+    32,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/dwarf_ranger_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 44,
+    "bbox": [
+     12,
+     3,
+     32,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/dwarf_ranger_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     2,
+     33,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "orc_warrior": {
+   "today_sprite": "assets/visuals/heroes/orc_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/orc_warrior_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     12,
+     2,
+     30,
+     43
+    ],
+    "head_top_row": 1
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/orc_warrior_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     9,
+     0,
+     29,
+     43
+    ],
+    "head_top_row": 0
+   }
+  },
+  "orc_rogue": {
+   "today_sprite": "assets/visuals/heroes/orc_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/orc_rogue_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 45,
+    "bbox": [
+     14,
+     1,
+     39,
+     45
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/orc_rogue_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     13,
+     2,
+     38,
+     45
+    ],
+    "head_top_row": 2
+   }
+  },
+  "orc_cleric": {
+   "today_sprite": "assets/visuals/heroes/orc_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/orc_cleric_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     17,
+     4,
+     30,
+     43
+    ],
+    "head_top_row": 4
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/orc_cleric_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 44,
+    "bbox": [
+     16,
+     4,
+     30,
+     44
+    ],
+    "head_top_row": 4
+   }
+  },
+  "orc_mage": {
+   "today_sprite": "assets/visuals/heroes/orc_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/orc_mage_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 45,
+    "bbox": [
+     15,
+     3,
+     30,
+     45
+    ],
+    "head_top_row": 3
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/orc_mage_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     13,
+     3,
+     35,
+     46
+    ],
+    "head_top_row": 3
+   }
+  },
+  "orc_ranger": {
+   "today_sprite": "assets/visuals/heroes/orc_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/orc_ranger_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 42,
+    "bbox": [
+     14,
+     1,
+     29,
+     42
+    ],
+    "head_top_row": 1
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/orc_ranger_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 43,
+    "bbox": [
+     12,
+     3,
+     28,
+     43
+    ],
+    "head_top_row": 3
+   }
+  },
+  "voidkin_warrior": {
+   "today_sprite": "assets/visuals/heroes/warrior_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/voidkin_warrior_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     10,
+     3,
+     32,
+     43
+    ],
+    "head_top_row": 3
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/voidkin_warrior_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     8,
+     1,
+     35,
+     46
+    ],
+    "head_top_row": 1
+   }
+  },
+  "voidkin_rogue": {
+   "today_sprite": "assets/visuals/heroes/rogue_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    12,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/voidkin_rogue_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 42,
+    "bbox": [
+     12,
+     2,
+     39,
+     42
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/voidkin_rogue_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     12,
+     1,
+     40,
+     46
+    ],
+    "head_top_row": 1
+   }
+  },
+  "voidkin_cleric": {
+   "today_sprite": "assets/visuals/heroes/cleric_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/voidkin_cleric_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 42,
+    "bbox": [
+     11,
+     2,
+     32,
+     42
+    ],
+    "head_top_row": 2
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/voidkin_cleric_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     9,
+     1,
+     34,
+     46
+    ],
+    "head_top_row": 1
+   }
+  },
+  "voidkin_mage": {
+   "today_sprite": "assets/visuals/heroes/mage_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    13,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/voidkin_mage_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 44,
+    "bbox": [
+     9,
+     2,
+     32,
+     44
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/voidkin_mage_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     8,
+     1,
+     33,
+     46
+    ],
+    "head_top_row": 1
+   }
+  },
+  "voidkin_ranger": {
+   "today_sprite": "assets/visuals/heroes/ranger_idle_east.png",
+   "view": "east",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    7,
+    0,
+    30,
+    43
+   ],
+   "head_top_row": 0,
+   "idle_strip": {
+    "path": "assets/visuals/heroes/anim/voidkin_ranger_idle_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 9,
+    "feet_row": 43,
+    "bbox": [
+     10,
+     2,
+     43,
+     43
+    ],
+    "head_top_row": 0
+   },
+   "own_figure": {
+    "path": "assets/visuals/heroes/doll/voidkin_ranger_east.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 46,
+    "bbox": [
+     10,
+     1,
+     45,
+     46
+    ],
+    "head_top_row": 1
+   }
+  }
+ },
+ "allies": {
+  "cinder_blade": {
+   "east": {
+    "still": "art/handoff/clan-fighters/cinder_blade_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     2,
+     39,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/cinder_blade_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      10,
+      2,
+      39,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/cinder_blade_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 44,
+    "bbox": [
+     10,
+     2,
+     42,
+     44
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/cinder_blade_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 44,
+     "bbox": [
+      10,
+      2,
+      42,
+      44
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  },
+  "lantern_warden": {
+   "east": {
+    "still": "art/handoff/clan-fighters/lantern_warden_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     2,
+     39,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/lantern_warden_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      11,
+      2,
+      39,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/lantern_warden_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     2,
+     2,
+     43,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/lantern_warden_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      2,
+      2,
+      43,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  },
+  "vigil_watcher": {
+   "east": {
+    "still": "art/handoff/clan-fighters/vigil_watcher_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     2,
+     32,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/vigil_watcher_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      10,
+      2,
+      32,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/vigil_watcher_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     6,
+     2,
+     43,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/vigil_watcher_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      6,
+      2,
+      43,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  },
+  "mire_courtier": {
+   "east": {
+    "still": "art/handoff/clan-fighters/mire_courtier_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     1,
+     31,
+     45
+    ],
+    "head_top_row": 1,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/mire_courtier_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      10,
+      1,
+      31,
+      45
+     ],
+     "head_top_row": 0,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/mire_courtier_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     1,
+     35,
+     45
+    ],
+    "head_top_row": 1,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/mire_courtier_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      10,
+      1,
+      35,
+      45
+     ],
+     "head_top_row": 0,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  },
+  "salt_crow": {
+   "east": {
+    "still": "art/handoff/clan-fighters/salt_crow_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 44,
+    "bbox": [
+     7,
+     2,
+     31,
+     44
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/salt_crow_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 44,
+     "bbox": [
+      7,
+      2,
+      31,
+      44
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/salt_crow_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     10,
+     2,
+     43,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/salt_crow_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      10,
+      2,
+      43,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  },
+  "ashen_penitent": {
+   "east": {
+    "still": "art/handoff/clan-fighters/ashen_penitent_east.png",
+    "view": "east",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 44,
+    "bbox": [
+     13,
+     2,
+     31,
+     44
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/ashen_penitent_idle_east_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 44,
+     "bbox": [
+      13,
+      2,
+      31,
+      44
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   },
+   "north": {
+    "still": "art/handoff/clan-fighters/ashen_penitent_north.png",
+    "view": "north",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 1,
+    "feet_row": 45,
+    "bbox": [
+     8,
+     2,
+     40,
+     45
+    ],
+    "head_top_row": 2,
+    "idle_strip": {
+     "path": "art/handoff/clan-fighters/ashen_penitent_idle_north_8f.png",
+     "canvas": [
+      48,
+      48
+     ],
+     "frames": 8,
+     "feet_row": 45,
+     "bbox": [
+      8,
+      2,
+      40,
+      45
+     ],
+     "head_top_row": 1,
+     "note": "breath baked in: FoeBreath OFF"
+    }
+   }
+  }
+ },
+ "enemies": {
+  "slum_thug": {
+   "name": "Slum Thug",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/axe_soldier_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    2,
+    8,
+    45,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "inquisition_warden": {
+   "name": "Inquisition Warden",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/inquisition_warden_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    32,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "rat_matriarch": {
+   "name": "Rat Matriarch",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/rat_matriarch_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 59,
+   "bbox": [
+    0,
+    4,
+    59,
+    59
+   ],
+   "head_top_row": 4,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/rat_matriarch_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 59,
+    "bbox": [
+     0,
+     4,
+     59,
+     59
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/rat_matriarch.png"
+  },
+  "harbor_rat": {
+   "name": "Harbour Rat",
+   "kind": "beast",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/rat_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 58,
+   "bbox": [
+    1,
+    8,
+    58,
+    58
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "street_bandit": {
+   "name": "Street Bandit",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/street_bandit_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    1,
+    34,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "cultist_acolyte": {
+   "name": "Cultist Acolyte",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/cultist_acolyte_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 58,
+   "bbox": [
+    14,
+    1,
+    40,
+    58
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "inquisition_soldier": {
+   "name": "Inquisition Soldier",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/inquisition_soldier_02_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "void_wisp": {
+   "name": "Grey Candle",
+   "kind": "void",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/void_wisp_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    1,
+    35,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "smuggler_captain": {
+   "name": "Smuggler Captain",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/smuggler_captain_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    7,
+    1,
+    37,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/smuggler_captain_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     2,
+     39,
+     45
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/smuggler_captain.png"
+  },
+  "plague_hound": {
+   "name": "Plague Hound",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/plague_hound_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 57,
+   "bbox": [
+    0,
+    8,
+    59,
+    57
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/plague_hound_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 59,
+    "bbox": [
+     3,
+     4,
+     48,
+     59
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/plague_hound.png"
+  },
+  "iron_golem": {
+   "name": "Iron Golem",
+   "kind": "construct",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/iron_golem_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    20,
+    3,
+    40,
+    56
+   ],
+   "head_top_row": 3,
+   "idle_strip": "missing"
+  },
+  "void_stalker": {
+   "name": "Void Stalker",
+   "kind": "void",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "inquisition_high_warden": {
+   "name": "Inquisition High Warden",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/pole_arm_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    5,
+    8,
+    47,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "kroll_the_branded": {
+   "name": "Inquisitor Clement",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/kroll_the_branded_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    12,
+    2,
+    32,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/kroll_the_branded_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     7,
+     2,
+     35,
+     44
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/kroll_the_branded.png"
+  },
+  "hollow_court_zealot": {
+   "name": "Hollow Court Zealot",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/hollow_court_zealot_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    13,
+    2,
+    34,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/hollow_court_zealot_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     12,
+     2,
+     35,
+     44
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/hollow_court_zealot.png"
+  },
+  "void_manifestation": {
+   "name": "Void Manifestation",
+   "kind": "void",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/void_manifestation_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    40,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/void_manifestation_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     8,
+     2,
+     38,
+     44
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/void_manifestation.png"
+  },
+  "dock_overseer": {
+   "name": "Overseer Renn",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/dock_overseer_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    16,
+    2,
+    31,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/dock_overseer_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     11,
+     2,
+     36,
+     45
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/dock_overseer.png"
+  },
+  "inquisition_auxiliary": {
+   "name": "Inquisition Auxiliary",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/inquisition_soldier_03_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    32,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "angel_sentinel": {
+   "name": "Sentinel of the Choir",
+   "kind": "angel",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/low_angel_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    1,
+    39,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "angel_judicator": {
+   "name": "Judicator of the Choir",
+   "kind": "angel",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "demon_imp": {
+   "name": "Pit Wretch",
+   "kind": "demon",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/low_demon_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    39,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "demon_tormentor": {
+   "name": "Tormentor of the Pit",
+   "kind": "demon",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "catacomb_ghoul": {
+   "name": "Catacomb Ghoul",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/catacomb_ghoul_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    2,
+    32,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "bone_warden": {
+   "name": "Bone Warden",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "hollow_court_inquisitor": {
+   "name": "Hollow Court Inquisitor",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/hollow_court_inquisitor_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    8,
+    1,
+    35,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/hollow_court_inquisitor_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     7,
+     2,
+     35,
+     45
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/hollow_court_inquisitor.png"
+  },
+  "void_hound": {
+   "name": "Void Hound",
+   "kind": "void",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/void_hound_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 57,
+   "bbox": [
+    2,
+    5,
+    59,
+    57
+   ],
+   "head_top_row": 5,
+   "idle_strip": "missing"
+  },
+  "tear_spawn": {
+   "name": "The Unstitched",
+   "kind": "void",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/tear_spawn_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 58,
+   "bbox": [
+    21,
+    1,
+    45,
+    58
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/tear_spawn_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 58,
+    "bbox": [
+     12,
+     1,
+     48,
+     58
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/tear_spawn.png"
+  },
+  "inquisition_penitent": {
+   "name": "Inquisition Penitent",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/inquisition_penitent_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    12,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/inquisition_penitent_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     9,
+     2,
+     35,
+     45
+    ],
+    "head_top_row": 1
+   },
+   "front_still": "assets/visuals/boss_south/inquisition_penitent.png"
+  },
+  "void_archon": {
+   "name": "Void Archon",
+   "kind": "void",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "hollow_reflection": {
+   "name": "Hollow Reflection",
+   "kind": "void",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/hollow_reflection_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    13,
+    2,
+    35,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "void_sovereign": {
+   "name": "The Sovereign",
+   "kind": "void",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/void_sovereign_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 57,
+   "bbox": [
+    19,
+    2,
+    45,
+    57
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/void_sovereign_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 57,
+    "bbox": [
+     4,
+     2,
+     54,
+     57
+    ],
+    "head_top_row": 2
+   },
+   "front_still": "assets/visuals/boss_south/void_sovereign.png"
+  },
+  "kelda_turned": {
+   "name": "Kelda, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "sable_turned": {
+   "name": "Sable, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "maren_turned": {
+   "name": "Maren, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "liora_turned": {
+   "name": "Liora, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "vess_turned": {
+   "name": "Vess, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "grosh_turned": {
+   "name": "Grosh, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "tobin_turned": {
+   "name": "Tobin, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "malrik_turned": {
+   "name": "Malrik, Turned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "inquisition_legate": {
+   "name": "The Legate's Champion",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/inquisition_legate_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    6,
+    1,
+    36,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/inquisition_legate_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     2,
+     2,
+     35,
+     45
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/inquisition_legate.png"
+  },
+  "masked_penitent": {
+   "name": "Masked Penitent",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "white_soldier": {
+   "name": "White Soldier",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/white_soldier_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "bone_sexton": {
+   "name": "Bone Sexton",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/bone_sexton_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    13,
+    8,
+    35,
+    45
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "drowned_pilgrim": {
+   "name": "Drowned Pilgrim",
+   "kind": "undead",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/drowned_pilgrim_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    5,
+    3,
+    44,
+    45
+   ],
+   "head_top_row": 3,
+   "idle_strip": "missing"
+  },
+  "unmade_knight": {
+   "name": "Unmade Knight",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true,
+   "handed_over_not_wired": "art/handoff/foes-pro/unmade_knight_west.png"
+  },
+  "strand_colossus": {
+   "name": "The Strand Colossus",
+   "kind": "construct",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/strand_colossus_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    10,
+    2,
+    39,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/strand_colossus_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     1,
+     3,
+     46,
+     44
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/strand_colossus.png"
+  },
+  "white_admiral": {
+   "name": "The White Admiral",
+   "kind": "undead",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/white_admiral_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 59,
+   "bbox": [
+    11,
+    1,
+    45,
+    59
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/white_admiral_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 59,
+    "bbox": [
+     10,
+     1,
+     53,
+     59
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/white_admiral.png"
+  },
+  "horn_taker": {
+   "name": "The Horn-Taker",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/horn_taker_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    16,
+    2,
+    38,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/horn_taker_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     5,
+     2,
+     35,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "front_still": "assets/visuals/boss_south/horn_taker.png"
+  },
+  "teind_rider": {
+   "name": "The Teind-Rider",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "frost_kept_giant": {
+   "name": "Gorm, Kept by the Frost",
+   "kind": "giant",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "brine_jack": {
+   "name": "Brine Jack",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/spear_merc_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    3,
+    8,
+    47,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "purifier_vell": {
+   "name": "Purifier Vell",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/purifier_vell_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    6,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/purifier_vell_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     5,
+     2,
+     42,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "front_still": "assets/visuals/boss_south/purifier_vell.png"
+  },
+  "knell_keeper": {
+   "name": "The Knell-Keeper",
+   "kind": "undead",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/knell_keeper_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    2,
+    36,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/knell_keeper_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     10,
+     2,
+     35,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "front_still": "assets/visuals/boss_south/knell_keeper.png"
+  },
+  "rime_bailiff": {
+   "name": "The Rime Bailiff",
+   "kind": "undead",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "glass_shepherd": {
+   "name": "The Glass Shepherd",
+   "kind": "construct",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/glass_shepherd_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    3,
+    2,
+    32,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/glass_shepherd_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     12,
+     2,
+     45,
+     44
+    ],
+    "head_top_row": 2
+   },
+   "front_still": "assets/visuals/boss_south/glass_shepherd.png"
+  },
+  "kraken_arm": {
+   "name": "Kraken Arm",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "claimant_vane": {
+   "name": "Cassian Oriel, Regent of the Lantern",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "claimant_morrow": {
+   "name": "Hesk Morrow, Grand Master",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/claimant_morrow_idle_west.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 58,
+   "bbox": [
+    18,
+    0,
+    41,
+    58
+   ],
+   "head_top_row": 0,
+   "idle_strip": "missing",
+   "front_idle_strip": {
+    "path": "assets/visuals/boss_south/claimant_morrow_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 58,
+    "bbox": [
+     9,
+     1,
+     50,
+     58
+    ],
+    "head_top_row": 0
+   },
+   "front_still": "assets/visuals/boss_south/claimant_morrow.png"
+  },
+  "claimant_tallis": {
+   "name": "Maud Tallis, Eldest Wickwarden",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "tear_herald": {
+   "name": "The Tear-Herald",
+   "kind": "void",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "den_bouncer": {
+   "name": "The House's Bouncer",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/den_bouncer_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 46,
+   "bbox": [
+    14,
+    1,
+    33,
+    46
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "den_looter": {
+   "name": "Back-Room Looter",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/den_looter_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 46,
+   "bbox": [
+    15,
+    1,
+    33,
+    46
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "sore_loser": {
+   "name": "Sore Loser",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "missing": true
+  },
+  "wreck_scavenger": {
+   "name": "Wreck Scavenger",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/wreck_scavenger_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    2,
+    39,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "aurel_vane": {
+   "name": "Inquisitor-General Aurel Vane",
+   "kind": "person",
+   "tower": true,
+   "descent_only": false,
+   "hunter_only": false,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/aurel_vane_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    15,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "vigil_spearman_halvard": {
+   "name": "Halvard, Spearman of the Last Watch",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "vigil_candlebearer_ysel": {
+   "name": "Ysel, Candlebearer",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "compact_quarryman_brodin": {
+   "name": "Brodin Stonehand, Quarryman",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/axe_soldier_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    2,
+    8,
+    45,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "compact_anvil_deaf_tove": {
+   "name": "Tove the Unheard, of the Anvil-Deaf",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/hunter_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    24,
+    8,
+    46,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "mire_returned_sedge": {
+   "name": "Sedge of the Returned",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/sedge_returned_idle_west.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    14,
+    2,
+    33,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "mire_herons_wake_wen": {
+   "name": "Wen, Guide of the Heron\u2019s Wake",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "champion_dominion": {
+   "name": "High Lantern-Bearer Orsolya Keld",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "champion_vigil": {
+   "name": "Watch-Captain Edda Grey",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "champion_compact": {
+   "name": "Master Hollis Reck",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/axe_soldier_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    2,
+    8,
+    45,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "champion_mire": {
+   "name": "The Heron Queen's Hand",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "view": "west",
+   "sprite": "assets/visuals/fighters/hooded_merc_idle_west.png",
+   "canvas": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "feet_row": 56,
+   "bbox": [
+    5,
+    8,
+    47,
+    56
+   ],
+   "head_top_row": 8,
+   "idle_strip": "missing"
+  },
+  "champion_crows": {
+   "name": "Captain Mireille Sorrel",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "champion_penitents": {
+   "name": "The Ash Confessor",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "brother_clement": {
+   "name": "Brother Clement",
+   "kind": "person",
+   "tower": false,
+   "descent_only": false,
+   "hunter_only": true,
+   "missing": true
+  },
+  "descent_howler_pack": {
+   "name": "Howler Pack",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_howler_pack_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 41,
+   "bbox": [
+    3,
+    5,
+    44,
+    41
+   ],
+   "head_top_row": 5,
+   "idle_strip": "missing"
+  },
+  "descent_jaguar": {
+   "name": "Jaguar",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_jaguar_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 39,
+   "bbox": [
+    6,
+    5,
+    39,
+    39
+   ],
+   "head_top_row": 5,
+   "idle_strip": "missing"
+  },
+  "descent_caiman": {
+   "name": "River Caiman",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_caiman_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 40,
+   "bbox": [
+    3,
+    6,
+    44,
+    40
+   ],
+   "head_top_row": 6,
+   "idle_strip": "missing"
+  },
+  "descent_leafcutters": {
+   "name": "Leaf-cutter Swarm",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_leafcutters_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 43,
+   "bbox": [
+    5,
+    4,
+    42,
+    43
+   ],
+   "head_top_row": 4,
+   "idle_strip": "missing"
+  },
+  "descent_strangler_fig": {
+   "name": "Strangler Fig",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_strangler_fig_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 44,
+   "bbox": [
+    3,
+    2,
+    44,
+    44
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "descent_thorn_liana": {
+   "name": "Thorn Liana",
+   "kind": "beast",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_thorn_liana_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    5,
+    2,
+    42,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "descent_moss_warden": {
+   "name": "Moss Warden",
+   "kind": "construct",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_moss_warden_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    5,
+    2,
+    46,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": {
+    "path": "art/handoff/descent-foes/anim/moss_warden_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 45,
+    "bbox": [
+     5,
+     2,
+     46,
+     45
+    ],
+    "head_top_row": 1
+   }
+  },
+  "descent_stone_sentinel": {
+   "name": "Stone Sentinel",
+   "kind": "construct",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_stone_sentinel_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 44,
+   "bbox": [
+    1,
+    3,
+    46,
+    44
+   ],
+   "head_top_row": 3,
+   "idle_strip": {
+    "path": "art/handoff/descent-foes/anim/stone_sentinel_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 44,
+    "bbox": [
+     1,
+     3,
+     46,
+     44
+    ],
+    "head_top_row": 1
+   }
+  },
+  "descent_waking_finger": {
+   "name": "Waking Finger",
+   "kind": "giant",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_waking_finger_south.png",
+   "canvas": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "feet_row": 55,
+   "bbox": [
+    10,
+    4,
+    49,
+    55
+   ],
+   "head_top_row": 4,
+   "idle_strip": {
+    "path": "art/handoff/descent-foes/anim/waking_finger_idle_8f.png",
+    "canvas": [
+     60,
+     60
+    ],
+    "frames": 8,
+    "feet_row": 55,
+    "bbox": [
+     10,
+     4,
+     49,
+     55
+    ],
+    "head_top_row": 3
+   }
+  },
+  "descent_lantern_husk": {
+   "name": "Lantern Husk",
+   "kind": "construct",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_lantern_husk_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    13,
+    2,
+    34,
+    45
+   ],
+   "head_top_row": 2,
+   "idle_strip": "missing"
+  },
+  "descent_relic_hunters": {
+   "name": "Relic-hunters",
+   "kind": "person",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_relic_hunters_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    3,
+    3,
+    44,
+    45
+   ],
+   "head_top_row": 3,
+   "idle_strip": "missing"
+  },
+  "descent_crow_expedition": {
+   "name": "Crow Expedition",
+   "kind": "person",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_crow_expedition_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 45,
+   "bbox": [
+    8,
+    1,
+    40,
+    45
+   ],
+   "head_top_row": 1,
+   "idle_strip": "missing"
+  },
+  "descent_bone_keeper": {
+   "name": "The Bone Terrace\u2019s Keeper",
+   "kind": "giant",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "front",
+   "sprite": "descent/foes/descent_bone_keeper_south.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "feet_row": 46,
+   "bbox": [
+    2,
+    2,
+    44,
+    46
+   ],
+   "head_top_row": 2,
+   "idle_strip": {
+    "path": "art/handoff/descent-foes/anim/bone_keeper_idle_8f.png",
+    "canvas": [
+     48,
+     48
+    ],
+    "frames": 8,
+    "feet_row": 46,
+    "bbox": [
+     2,
+     2,
+     44,
+     46
+    ],
+    "head_top_row": 0
+   }
+  },
+  "descent_gardener": {
+   "name": "The Gardener",
+   "kind": "person",
+   "tower": true,
+   "descent_only": true,
+   "hunter_only": false,
+   "view": "east",
+   "sprite": "descent/gardener_idle_east.png",
+   "canvas": [
+    48,
+    48
+   ],
+   "frames": 4,
+   "feet_row": 43,
+   "bbox": [
+    10,
+    3,
+    34,
+    43
+   ],
+   "head_top_row": 3,
+   "idle_strip": "missing"
+  }
+ }
+}
