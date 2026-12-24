@@ -222,3 +222,40 @@ it promises 1 fire for each spell, and none comes.
   ten seconds against three foes), fine for 3. Two find late fights long in
   rounds.
 - **A tap to hurry?** None did it on purpose, none knew it was possible.
+
+## The giants: 6.0 (3.3 in round one)
+
+Same saves, EN, 360x800, the pop-ups' words drawn. All three won.
+
+| Giant | Round one | Round two |
+|---|---|---|
+| Floor 10, the Blank Judge (Inker) | 3 | 6 |
+| Floor 15, the Caged Flame (Drawer) | 3 | 6 |
+| Floor 25, the Empty Hood (Carver) | 4 | 6 |
+
+Better: name, health, preview, turn, buttons with their words, the potion, the
+giant's own sheet. "The giant itself: instantly, this is a boss."
+
+To correct, in order (pictures: `fight-page-playthroughs/giants-round-two.png`):
+
+1. **At half health a giant changes phase and heals a tenth, and the page does not
+   say it. 3 of 3 met it, none understood**: 40 to 48 of 132, "-19" and only 11
+   lost, 72 to 95 of 233. The only sign is a red ring without a word; "The Cage
+   Opens", "White Out" and "Sanction" are in the sheet. Fix: the phase's name
+   across the scene, its "+23", then the next turn.
+2. **Blood Price breaks the Carver's row**: an overflow of 6 pixels
+   (`fight_controls.dart:1013`) each time it is offered; cut on a phone, striped
+   in a test build.
+3. **The Carver's armour is not on the giants' page**: Brace, Shoulder In and Ram
+   speak of a meter nobody sees; the giant's blows went from 1 to 8 without a
+   reason.
+4. **The storm, the poison and the giant's blow look the same**: a red number,
+   no name (3 of 3). The line "who struck you" should be here too.
+5. **The word under the die is cut**: "Precision Thrust ..." loses its number,
+   "Celestial Ward 15, ..." its second effect.
+6. The health price not drawn, and the gauge's rule: as above.
+
+The questions: heavy blow a turn ahead: none met one in the fight. Who struck: the
+only foe there is, so yes; how much, from the bar. The healing: seen by 2, a wrong
+preview for the third, understood by none. Pace: the giant's turn a bit slow, the
+figure stands still. Taps to hurry: none.
