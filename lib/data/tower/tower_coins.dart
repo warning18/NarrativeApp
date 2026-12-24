@@ -542,17 +542,17 @@ const int towerFirstHeatWinMarks = 20;
 
 /// The bonus marks ended [run] adds to a record whose highest Heat won is
 /// [heatWon] (TowerProgress.heatWon, read before the run): a win above it
-/// is that Heat's first (Heat n opens only with a win at n - 1), paid
-/// [towerFirstWinMarks] at Heat 0, [towerFirstHeatWinMarks] above. Not
+/// is that Heat's first, paid [towerFirstHeatWinMarks] from Heat 1. The
+/// first win of all is paid [towerFirstWinMarks], at whatever Heat it is
+/// taken (Embers opens before any win), its Heat's own on top (#1842). Not
 /// raised by Heat. 0 otherwise, and à la carte (towerIsCarte).
 int towerFirstWinBonusOf(TowerRun run, int heatWon) =>
     run.status != TowerStatus.won ||
             towerIsCarte(run.heat) ||
             run.heat <= heatWon
         ? 0
-        : run.heat == 0
-            ? towerFirstWinMarks
-            : towerFirstHeatWinMarks;
+        : (heatWon < 0 ? towerFirstWinMarks : 0) +
+            (run.heat > 0 ? towerFirstHeatWinMarks : 0);
 
 /// Everything the marks shop sells after the tree: the perks and the trims
 /// (marks).

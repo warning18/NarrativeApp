@@ -649,7 +649,10 @@ extension _FightView on _FightScreenState {
         'fog' ||
         'dust' ||
         'ash' =>
-          tr(ref, 'weather_effect_${_sky.kind.name}'),
+          // The Tower and the Descent say what the percentages count on for
+          // a strike (#1842).
+          '${tr(ref, 'weather_effect_${_sky.kind.name}')}'
+              '${widget.modifiers.tower ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
         _ => null,
       };
 
@@ -1287,9 +1290,7 @@ extension _FightView on _FightScreenState {
                           ),
                           child: Center(
                               child: _buildFaceGlyph(
-                                  faceFromJson(
-                                      actor.dieFaces[_core.aheadIndex!],
-                                      _core.aheadIndex!),
+                                  _faceAhead(actor, _core.aheadIndex!),
                                   size: 14)),
                         ),
                       ),

@@ -840,7 +840,7 @@ bool towerSmithUsedHere(TowerRun run) =>
 List<TowerSmithFace> towerSmithableFaces(
         TowerRun run, TowerData data, int dieIndex,
         {SimCharacter? hero}) =>
-    towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex);
+    towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex, data);
 
 /// [run] with face [face] of the hero's die [dieIndex] honed +1 at the
 /// store on its landing: offered ([towerSmithOffered]), not used here yet,
@@ -852,7 +852,7 @@ TowerRun towerSmith(TowerRun run, TowerData data, int dieIndex, int face,
   final price = towerSmithPriceOf(run);
   if (price > run.coins) return run;
   final built = hero ?? towerHeroOf(run, data);
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }
@@ -1126,8 +1126,12 @@ TowerEventKind? towerFloorEventKindAt(TowerRun run, int floor) =>
 TowerEventKind? towerMapEventKindAt(TowerRun run, int floor) {
   if (floor < 1 || floor > towerTop) return null;
   final at = run.copyWith(floor: floor);
-  return _eventOf(at)?.kind ??
-      (floor < towerTop ? _storeOf(run, floor)?.kind : null);
+  final event = _eventOf(at)?.kind;
+  if (event != null || floor >= towerTop) return event;
+  // A floor climbed again after a fall opens no store (_withStore), but a
+  // fixed shop not reached yet (#1842).
+  if (towerIsRevisit(at) && !_fixedShopUnseen(run, floor)) return null;
+  return _storeOf(run, floor)?.kind;
 }
 
 /// [run] with ware [id] sold at the Stranger's stall of [floor]: [price]
@@ -1223,7 +1227,7 @@ bool _rareUsable(TowerRun run, TowerData data, SimCharacter hero, int floor,
         towerRareClanDiceCards(run, hero, data, floor).isNotEmpty,
       TowerStockKind.trueCut => [
           for (var d = 0; d < towerSmithDiceOf(hero).length; d++)
-            ...towerSmithFacesOf(run, hero, d),
+            ...towerSmithFacesOf(run, hero, d, data),
         ].any((f) => f.honesLeft > 0),
       TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor) != null,
       TowerStockKind.phoenixSigil => data.items[towerPhoenixSigilId] != null &&
@@ -1383,7 +1387,7 @@ TowerRun towerTrueCut(TowerRun run, TowerData data, int dieIndex, int face,
     {SimCharacter? hero}) {
   if (!towerTrueCutOffered(run)) return run;
   final built = hero ?? towerHeroOf(run, data);
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }
@@ -1423,7 +1427,7 @@ TowerRun towerBloodHone(TowerRun run, TowerData data, int dieIndex, int face,
   final built = hero ?? towerHeroOf(run, data);
   final cost = towerBloodCostOf(run, data, hero: built);
   if (cost == null || built.maxHealth - cost < 1) return run;
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }
@@ -1815,6 +1819,18 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
       from,
       from + 1,
       data);
+  // The last landing: a Level Up earned by the talk is dealt here, no floor
+  // won is left to deal it (#1842).
+  if (landed.rules >= 2 &&
+      landed.floor >= towerTop &&
+      towerLevelUpsPending(landed) > 0) {
+    final dealt = towerDealTable(
+        landed.copyWith(floor: from, status: TowerStatus.choosing),
+        data,
+        towerHeroOf(landed, data),
+        TowerTableKind.levelUp);
+    if (dealt.hasTable) return dealt;
+  }
   // A fixed shop is on the landing however its floor was passed (#1808).
   final shop = run.events >= towerPeacefulEvents &&
       _fixedShopUnseen(run, from) &&
@@ -2256,6 +2272,11 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
         crest: max(next.crest, from),
         setbacks: next.setbacks + 1,
         lastEvent: result,
+        // Purse's pedlar asks again on the landings climbed again (#1842).
+        pedlarAsked: {
+          for (final f in next.pedlarAsked)
+            if (f < to) f,
+        },
       );
   }
 }
