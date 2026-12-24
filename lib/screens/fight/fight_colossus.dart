@@ -85,11 +85,12 @@ extension _FightColossus on _FightScreenState {
     final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final sky = _colossusSkyH(box.height, kind);
-    final foeFrac =
-        foe.maxHealth <= 0 ? 0.0 : foe.currentHealth / foe.maxHealth;
-    final pale = foe.maxHealth <= 0
-        ? 0.0
-        : min(heroBlow, foe.currentHealth) / foe.maxHealth;
+    // The bar and the number read the same health: the one held while a
+    // blow is on its way (_shownHp), never two different values.
+    final foeShown = _shownHp('e:${foe.key}', foe.currentHealth);
+    final foeFrac = foe.maxHealth <= 0 ? 0.0 : foeShown / foe.maxHealth;
+    final pale =
+        foe.maxHealth <= 0 ? 0.0 : min(heroBlow, foeShown) / foe.maxHealth;
     final incoming = _incomingBreakdown(hero, items).net;
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
@@ -220,7 +221,7 @@ extension _FightColossus on _FightScreenState {
           // screen, where the head comes up there, low at the right over the
           // giant's body above the ledge and the potion.
           top: tight ? null : pad.top + 30,
-          bottom: tight ? pad.bottom + dieZone + 86 : null,
+          bottom: tight ? pad.bottom + dieZone + 86 + (_carver ? 0 : 26) : null,
           width: plateW,
           child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.15,
@@ -271,10 +272,9 @@ extension _FightColossus on _FightScreenState {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               FightHpText(
-                                  hp: _shownHp(
-                                      'e:${foe.key}', foe.currentHealth),
+                                  hp: foeShown,
                                   maxHp: foe.maxHealth,
-                                  preview: min(heroBlow, foe.currentHealth)),
+                                  preview: min(heroBlow, foeShown)),
                               GestureDetector(
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
@@ -531,7 +531,7 @@ extension _FightColossus on _FightScreenState {
                     if (!tight)
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(height: 40, child: strip.top)),
+                          child: SizedBox(height: 44, child: strip.top)),
                     Expanded(
                         child: _buildColossusDice(
                             acting,
@@ -547,7 +547,7 @@ extension _FightColossus on _FightScreenState {
                             ts,
                             tight,
                             area: dieZone -
-                                (tight ? 2 : 46) -
+                                (tight ? 2 : 50) -
                                 (strip.buttons == null
                                     ? 0
                                     : (tight ? 42 : 50)))),
@@ -571,7 +571,9 @@ extension _FightColossus on _FightScreenState {
             left: 136,
             right: 60,
             bottom: pad.bottom + dieZone + 36,
-            height: 28,
+            // The Descent's older cores (Fury 0/5, Watchfire) and the mana
+            // read at the other floors' size: the strip's own 44 dp line.
+            height: _carver ? 28 : 54,
             child: Material(
                 type: MaterialType.transparency,
                 child: MediaQuery.withClampedTextScaling(
@@ -579,15 +581,19 @@ extension _FightColossus on _FightScreenState {
                     child: Align(
                         alignment: Alignment.bottomLeft,
                         child: backed(ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 22),
+                            constraints:
+                                BoxConstraints(maxHeight: _carver ? 22 : 44),
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
-                                child: SizedBox(
-                                    width: _carver ? 180 : 220,
-                                    child: _carver
-                                        ? _buildFuryRow(part: 'meter')
-                                        : strip.top)))))))),
+                                child: _carver
+                                    ? SizedBox(
+                                        width: 180,
+                                        child: _buildFuryRow(part: 'meter'))
+                                    : _oldCoreLine(ts) ??
+                                        SizedBox(
+                                            width: 220,
+                                            child: strip.top)))))))),
     ]);
 
     return PanelFxKeysScope(
@@ -632,6 +638,28 @@ extension _FightColossus on _FightScreenState {
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
         ]));
+  }
+
+  /// The Descent's older cores on a short screen, at the other floors'
+  /// size: "Fury 0/5" (or the Watchfire) on its line, the mana under it.
+  /// Null for the callings with a gauge of their own.
+  Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts) {
+    final String? word = switch (_core.core) {
+      ProfessionCore.fury => '${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
+      ProfessionCore.watchfire => '${tr(ref, 'watchfire_label')} ${_core.fire}',
+      _ => null,
+    };
+    if (word == null) return null;
+    return Column(
+        key: const Key('colossus_old_core'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(word, style: ts(14, c: fxWindUp)),
+          ValueListenableBuilder<int>(
+              valueListenable: _drawerTick,
+              builder: (context, _, __) => _buildManaMeter()),
+        ]);
   }
 
   /// The weather over a giant: the fight's own layer, without the holes it
