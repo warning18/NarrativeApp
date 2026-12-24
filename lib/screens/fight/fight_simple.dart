@@ -317,16 +317,20 @@ extension _FightSimple on _FightScreenState {
           child: Material(
               type: MaterialType.transparency,
               child: tight
-                  ? SingleChildScrollView(
-                      key: const Key('simple_bar_scroll'),
-                      scrollDirection: Axis.horizontal,
-                      child: SizedBox(
-                          width: 460,
-                          child:
-                              Column(mainAxisSize: MainAxisSize.min, children: [
-                            ..._buildCoreBar(),
-                            _buildManaRow(session, skills, items),
-                          ])))
+                  // The row keeps its own size whatever the text size (it scrolls).
+                  ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.0,
+                      child: SingleChildScrollView(
+                          key: const Key('simple_bar_scroll'),
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                              width: 460,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ..._buildCoreBar(),
+                                    _buildManaRow(session, skills, items),
+                                  ]))))
                   : FittedBox(
                       fit: BoxFit.scaleDown,
                       child: SizedBox(
