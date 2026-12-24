@@ -10352,7 +10352,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'potion_full_health': {
     AppLanguage.en: 'You are at full health: the potion stays in the bag.',
     AppLanguage.fr:
-        'Votre santé est au plus haut : la potion reste dans le sac.',
+        'Votre santé est au plus haut\u00a0: la potion reste dans le sac.',
   },
   'drink_potion_prefix': {
     AppLanguage.en: 'You drink a potion and recover',
