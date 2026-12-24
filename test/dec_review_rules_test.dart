@@ -109,7 +109,12 @@ void main() {
               reason: '$calling, $id: ${faces.map((f) => f.kind.name)}');
           expect(gain(first), greaterThan(0), reason: 'never a weaker die');
         }
+        // The bot now takes this same face (the honest bot); the old pick
+        // (towerBestSkillFace, kept for studies) is what covered a skill.
+        expect(towerBotSkillFace(hero, id, data), first.index);
+        towerBotOldPickOverride = true;
         final bot = towerBotSkillFace(hero, id, data);
+        towerBotOldPickOverride = false;
         if (first.kind != TowerSkillFaceKind.skill &&
             faces.any(
                 (f) => f.index == bot && f.kind == TowerSkillFaceKind.skill)) {

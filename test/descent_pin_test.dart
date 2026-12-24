@@ -50,12 +50,14 @@ void main() {
     // Option A (Edge and Aim asleep in a gated descent): was rogue
     // (3, 365), ranger (6, 371).
     // Main 2.10.467: was mage (2, 364).
+    // the honest bot (the app's offered face) and the four fight conditions (#sim-honest): was warrior (3, 352),
+    // mage (3, 367), rogue (2, 335), cleric (3, 331), ranger (5, 369).
     expect(play(), const {
-      'warrior': (3, 352),
-      'mage': (3, 367),
-      'rogue': (2, 335),
-      'cleric': (3, 331),
-      'ranger': (5, 369),
+      'warrior': (5, 358),
+      'mage': (5, 373),
+      'rogue': (2, 330),
+      'cleric': (3, 335),
+      'ranger': (4, 356),
     });
   });
 
@@ -66,12 +68,14 @@ void main() {
     // (5, 361), cleric (6, 373), ranger (5, 332).
     // Main 2.10.462: was warrior (8, 370), mage (8, 415), rogue (7, 373),
     // cleric (5, 352), ranger (6, 363).
+    // the honest bot (the app's offered face) and the four fight conditions (#sim-honest): was warrior (8, 366),
+    // mage (4, 382), rogue (6, 379), cleric (5, 358), ranger (7, 362).
     expect(play(), const {
-      'warrior': (8, 366),
-      'mage': (4, 382),
-      'rogue': (6, 379),
-      'cleric': (5, 358),
-      'ranger': (7, 362),
+      'warrior': (7, 366),
+      'mage': (7, 383),
+      'rogue': (6, 366),
+      'cleric': (5, 359),
+      'ranger': (6, 354),
     });
   });
 }

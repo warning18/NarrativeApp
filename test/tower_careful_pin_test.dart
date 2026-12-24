@@ -85,7 +85,8 @@ void main() {
     // 49 / 6045.
     // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
     // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 52 / 6049.
-    expect(pin, (top: 49, floorSum: 5982));
+    // the honest bot (the app's offered face) and the four fight conditions (#sim-honest): was 49 / 5982.
+    expect(pin, (top: 40, floorSum: 5940));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
