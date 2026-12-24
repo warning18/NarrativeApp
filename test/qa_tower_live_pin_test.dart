@@ -297,9 +297,16 @@ void main() {
   // clan's stat card honouring the stat chosen): these were 11 / 128 / 7794
   // and 97 / 385 / 12112.
   // v2.10.454 (the merged skills' rules, new climbs): was 9 / 126 / 7757.
-  const none = (top: 5, floor20: 132, floorSum: 7814);
-  // v2.10.454: was 90 / 380 / 12012.
-  const all = (top: 94, floor20: 388, floorSum: 12120);
+  // The December review's climb fixes (#1801 to #1838: a skipped floor pays
+  // when fought, no salve at full health, a fixed shop after a talk): was
+  // 5 / 132 / 7814.
+  // Rules 25 (a failed test replays one floor; every average within 0.3,
+  // the PR's table): was 5 / 131 / 7804.
+  const none = (top: 5, floor20: 131, floorSum: 7810);
+  // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
+  // 94 / 388 / 12120.
+  // Rules 25: was 95 / 388 / 12122.
+  const all = (top: 96, floor20: 392, floorSum: 12165);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

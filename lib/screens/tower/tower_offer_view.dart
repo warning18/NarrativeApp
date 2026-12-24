@@ -27,10 +27,15 @@ import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
-    show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
+    show
+        towerGambleHintOf,
+        towerGambleIsGood,
+        towerGambleOutcomeShown,
+        towerLootCardsOf;
 import '../../data/tower/tower_pouch.dart'
     show
         towerClanStatChoices,
+        towerGearPouchFewerOf,
         towerPouchesOf,
         towerPurseCatchId,
         towerPurseCatchShare;
@@ -1342,6 +1347,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
             statPace: run.clanOathPace,
+            gearPieces:
+                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );

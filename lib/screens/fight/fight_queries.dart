@@ -468,10 +468,10 @@ extension _FightQueries on _FightScreenState {
   /// and Twist the Knife, the Carver's Shoulder In and heavy blow), then
   /// the party's combos and the foe's armour unless the blow pierces. What
   /// is still left to chance (a critical roll, a dodge) is not counted: the
-  /// sure minimum. [pierces]: the blow ignores armour; [knockOut]: the
-  /// target falls to it; [payoff]: a full bar changed the number. Null
-  /// before a roll, or when the hero plays no face.
-  ({int damage, bool pierces, bool knockOut, bool payoff})? _heroPayoffPreview(
+  /// sure minimum. [pierces]: the blow ignores armour; [payoff]: a full bar
+  /// changed the number. Null before a roll, or when the hero plays no face.
+  /// What the target makes of it (its weakness, its guard) is [_blowsLanding].
+  ({int damage, bool pierces, bool payoff})? _heroPayoffPreview(
       Map<String, dynamic> skills,
       Map<String, dynamic> items,
       AppLanguage lang) {
@@ -483,17 +483,28 @@ extension _FightQueries on _FightScreenState {
     final face = _playedFaces()[hero.id];
     if (preview == null || face == null) return null;
     final target = preview.target;
-    final raw = preview.result.damageDealt;
+    var raw = preview.result.damageDealt;
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
+    // Each Flurry hit as Confirm resolves it (#1866): a full Edge makes both
+    // sure criticals, the party's momentum the first alone.
+    int? second;
+    if (flurry) {
+      if (edge) {
+        raw = _resolveFor(hero, face, skills, items, lang, surge: true)
+            .damageDealt;
+      }
+      second =
+          _resolveFor(hero, face, skills, items, lang, surge: edge).damageDealt;
+    }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
       flurry: flurry,
-      edge: edge,
+      second: second,
       twist: edge &&
               inkerStarter('twist') &&
               target != null &&
@@ -508,6 +519,7 @@ extension _FightQueries on _FightScreenState {
           : null,
     );
     final pierces = calledShot ||
+        preview.result.extras.pierces ||
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
                 (_carver && _carverOverflow == 0 && _carverEdgeOn)));
@@ -520,9 +532,106 @@ extension _FightQueries on _FightScreenState {
     return (
       damage: damage,
       pierces: pierces,
-      knockOut: target != null && damage >= target.currentHealth,
       payoff: calledShot || edge || heavy,
     );
+  }
+
+  /// Whether [enemy] could still resist [element] for all the party knows: a
+  /// real element, never tried on it, no weakness of its, its card not read.
+  bool _mayResist(_EnemyMember enemy, String element) {
+    if (element.isEmpty ||
+        element == 'None' ||
+        enemy.triedElements.contains(element)) {
+      return false;
+    }
+    final tier = _effectiveTierFor(enemy);
+    return tier != TelegraphTier.category &&
+        tier != TelegraphTier.full &&
+        (ref.read(playerSessionProvider).enemyKillCounts[enemy.enemyId] ?? 0) ==
+            0 &&
+        !enemyWeaknesses(enemy.data).contains(element);
+  }
+
+  /// What a strike of [damage] on [target] takes off each foe it reaches, by
+  /// foe key, the splash included (#1848): [_landHitOnEnemy] and
+  /// [_splashFrom] worked out in their order, with nothing changed. A
+  /// resistance the party does not know yet is left out, so the number never
+  /// gives it away; with [sure] every element not tried on a foe yet counts
+  /// as resisted, whether it is or not: the least the strike does. [health] and [guards] are the foes' as the round's
+  /// earlier strikes leave them, and are moved on by this one; [edges] the
+  /// Compact edges left ([edge]: this strike may spend one).
+  Map<String, int> _blowsLanding(
+    _EnemyMember target,
+    int damage,
+    String element, {
+    required DiceFaceResult face,
+    required SkillExtras extras,
+    required Set<PartyCombo> combos,
+    required bool pierce,
+    required bool edge,
+    required Map<String, int> health,
+    required Map<String, int> guards,
+    required List<int> edges,
+    bool sure = false,
+  }) {
+    final landed = <String, int>{};
+    void land(_EnemyMember enemy, int blow, {bool edge = false}) {
+      if (blow <= 0) return;
+      var hit = blow + _rimeHitBonus(enemy, blow, spell: false);
+      hit = _length.rule.blow(hit, _roundsStarted,
+          byParty: true,
+          element: element,
+          bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+      final secret = enemyResistances(enemy.data).contains(element) &&
+          !_knownElementsFor(enemy).resist.contains(element);
+      if (sure && _mayResist(enemy, element)) {
+        hit = max(1, (hit * resistanceMultiplier).round());
+      } else if (!secret) {
+        hit = damageAfterElement(hit, enemy.data, element);
+      }
+      if (!pierce) {
+        if (edge && guards[enemy.key]! > 0 && edges.first > 0) {
+          edges.first--;
+          guards[enemy.key] = 0;
+        }
+        final through = damageThroughGuard(hit, guards[enemy.key]!);
+        guards[enemy.key] = through.guard;
+        hit = through.damage;
+        if (enemy.role != SquadRole.guard &&
+            _enemies.any((e) =>
+                e != enemy &&
+                health[e.key]! > 0 &&
+                e.role == SquadRole.guard)) {
+          hit -= (hit * guardCoverShare).round();
+        }
+      }
+      health[enemy.key] = max(0, health[enemy.key]! - hit);
+      landed[enemy.key] = (landed[enemy.key] ?? 0) + hit;
+    }
+
+    final blows = max(1, extras.strikes);
+    for (var i = 0; i < blows; i++) {
+      if (i > 0 && health[target.key]! <= 0) break;
+      land(target, blows > 1 ? (damage / blows).round() : damage, edge: edge);
+    }
+    final share = extras.splashShare > 0
+        ? extras.splashShare
+        : face.hasKeyword(FaceKeyword.cleave)
+            ? cleaveSplashShare
+            : combos.contains(PartyCombo.volley)
+                ? volleySplashShare
+                : 0.0;
+    final limit = extras.splashShare > 0 ? extras.splashTargets : 0;
+    var reached = 0;
+    if (share > 0) {
+      for (final other in _enemies) {
+        if (other.key == target.key || health[other.key]! <= 0) continue;
+        if (limit > 0 && reached >= limit) break;
+        reached++;
+        land(other, (damage * share).round());
+      }
+    }
+    return landed;
   }
 
   Map<String, _FacePreview> _previewRoll(

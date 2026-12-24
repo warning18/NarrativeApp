@@ -482,7 +482,7 @@ extension _FightBoardView on _FightScreenState {
     final colorScheme = Theme.of(context).colorScheme;
     var pending = 0;
     for (final preview in previews.values) {
-      if (preview.target?.key == enemy.key) pending += preview.shown;
+      pending += preview.shownOn(enemy);
     }
     final boss = isBossEnemy(enemy.enemyId, enemy.data);
     final pickedId = _dieLocks.selected;

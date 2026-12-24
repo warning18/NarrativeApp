@@ -16,6 +16,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../clan_affinity.dart' show buildAffinityMatrix;
+import 'tower_clan_rank.dart' show towerClanRanksFor, towerClanStartOathsOf;
 import 'tower_hero.dart' show TowerData;
 import 'tower_progress.dart';
 import 'tower_run.dart' show towerClanOathPaceOn;
@@ -88,6 +89,20 @@ List<String> towerStartPoolFor(TowerProgress progress, String raceId,
             for (final c in towerClans)
               if (progress.clans.contains(c)) c,
           ];
+
+/// The clans a new climb of [raceId] [professionId] may start sworn to
+/// (clan rank 4, tower_clan_rank.dart): the ranked clans of the climb's own
+/// pool ([towerStartPoolFor]). The start screen offers these and the climb
+/// keeps the one picked only among them (the December review: the sheet
+/// read the record's clans, so some oaths were dropped and some never
+/// offered). [clansOpen] and [ranked] as towerStartPoolFor's and
+/// towerClanRanksFor's switches.
+List<String> towerStartOathsFor(TowerProgress progress, String raceId,
+        String professionId, TowerData data,
+        {bool? clansOpen, bool ranked = true}) =>
+    towerClanStartOathsOf(towerClanRanksFor(progress.favour, on: ranked),
+        pool: towerStartPoolFor(progress, raceId, professionId, data,
+            on: clansOpen));
 
 /// Whether unlock [unlock] is offered in the Ash Marks shop: not a clan's
 /// with the clans open ([on], towerClansOpenOn: every clan opens with the

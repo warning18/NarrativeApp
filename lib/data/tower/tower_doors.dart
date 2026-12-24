@@ -622,7 +622,8 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             chance: checkChance(
                 modifier: towerCheckModifierOf(built, ability), dc: dc),
             tiers: towerDoorTestTiers,
-            fallTo: max(towerFloorAfterGate(floor), floor - numbers.fall + 1),
+            fallTo: max(towerFloorAfterGate(floor),
+                floor - towerSetbackFallOf(run, numbers.fall) + 1),
             setbacksLeft: max(0, towerSetbacksPerRun - run.setbacks));
       case 'parley':
         final ability = towerParleyAbilityOf(floor);
