@@ -6848,5 +6848,129 @@
     "kind": "person",
     "descentOnly": true,
     "group": "common_folk"
+  },
+  "tower_lantern_giant": {
+    "enemyName": "Lantern Giant",
+    "enemyName_fr": "Géant à la lanterne",
+    "maxHealth": 41,
+    "damage": 5,
+    "guile": 7,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Water"
+    ],
+    "resists": [
+      "Fire"
+    ],
+    "xpReward": 113,
+    "goldReward": 84,
+    "lootTable": [
+      {
+        "itemID": "potion_major",
+        "dropRate": 25
+      }
+    ],
+    "skillMoves": [
+      {
+        "skillID": "fireball",
+        "condition": "Chance",
+        "requiredElement": "Fire",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "heavy_windup",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 4,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [
+      {
+        "healthThreshold": 50,
+        "name": "The Cage Opens",
+        "nameFr": "La cage s’ouvre",
+        "message": "The giant unlatches the cage on its shoulders. The flame inside leans toward you.",
+        "messageFr": "Le géant défait le loquet de la cage sur ses épaules. La flamme à l’intérieur se penche vers vous.",
+        "damageMultiplier": 1.1,
+        "healPercent": 10,
+        "cleanse": true,
+        "addMoves": [],
+        "replaceMoves": false
+      }
+    ],
+    "biomes": [],
+    "kind": "construct",
+    "towerOnly": true
+  },
+  "tower_banner_shroud": {
+    "enemyName": "Banner Shroud",
+    "enemyName_fr": "Linceul aux bannières",
+    "maxHealth": 58,
+    "damage": 5,
+    "guile": 7,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Ice"
+    ],
+    "xpReward": 136,
+    "goldReward": 102,
+    "lootTable": [
+      {
+        "itemID": "potion_major",
+        "dropRate": 25
+      }
+    ],
+    "skillMoves": [
+      {
+        "skillID": "frigid_grip",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "guard_break",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 6,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [
+      {
+        "healthThreshold": 50,
+        "name": "White Out",
+        "nameFr": "Voile blanc",
+        "message": "The torn banners snap in a wind that is not there. Snow fills the empty hood.",
+        "messageFr": "Les bannières déchirées claquent dans un vent qui n’existe pas. La neige emplit la capuche vide.",
+        "damageMultiplier": 1.1,
+        "healPercent": 10,
+        "cleanse": true,
+        "addMoves": [],
+        "replaceMoves": false
+      }
+    ],
+    "biomes": [],
+    "kind": "undead",
+    "towerOnly": true
   }
 }
