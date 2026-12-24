@@ -78,7 +78,8 @@ void main() {
     // v2.10.447 (the clans by oath): was 50 / 5988.
     // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
     // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
-    expect(pin, (top: 47, floorSum: 6045));
+    // Rules 25 (a failed test replays one floor): was 47 / 6045.
+    expect(pin, (top: 49, floorSum: 6043));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -106,6 +107,7 @@ void main() {
     // was 51 / 5766.
     // v2.10.454: was 45 / 5589.
     // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
-    expect(pin, (top: 44, floorSum: 5587));
+    // Rules 25: was 44 / 5587.
+    expect(pin, (top: 45, floorSum: 5625));
   });
 }
