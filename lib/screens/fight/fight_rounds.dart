@@ -1236,6 +1236,8 @@ extension _FightRounds on _FightScreenState {
     final newEntries = <_LogEntry>[];
     var playerDied = false;
     _roundsStarted++;
+    // No health held from an earlier round stays on a bar.
+    _clearHpHolds();
     widget.onRound?.call(_roundsStarted);
     // The foes' dice, thrown first (fight_foe_dice.dart).
     _openFoePhase();
