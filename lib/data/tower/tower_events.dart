@@ -1126,8 +1126,12 @@ TowerEventKind? towerFloorEventKindAt(TowerRun run, int floor) =>
 TowerEventKind? towerMapEventKindAt(TowerRun run, int floor) {
   if (floor < 1 || floor > towerTop) return null;
   final at = run.copyWith(floor: floor);
-  return _eventOf(at)?.kind ??
-      (floor < towerTop ? _storeOf(run, floor)?.kind : null);
+  final event = _eventOf(at)?.kind;
+  if (event != null || floor >= towerTop) return event;
+  // A floor climbed again after a fall opens no store (_withStore), but a
+  // fixed shop not reached yet (#1842).
+  if (towerIsRevisit(at) && !_fixedShopUnseen(run, floor)) return null;
+  return _storeOf(run, floor)?.kind;
 }
 
 /// [run] with ware [id] sold at the Stranger's stall of [floor]: [price]
@@ -1815,6 +1819,18 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
       from,
       from + 1,
       data);
+  // The last landing: a Level Up earned by the talk is dealt here, no floor
+  // won is left to deal it (#1842).
+  if (landed.rules >= 2 &&
+      landed.floor >= towerTop &&
+      towerLevelUpsPending(landed) > 0) {
+    final dealt = towerDealTable(
+        landed.copyWith(floor: from, status: TowerStatus.choosing),
+        data,
+        towerHeroOf(landed, data),
+        TowerTableKind.levelUp);
+    if (dealt.hasTable) return dealt;
+  }
   // A fixed shop is on the landing however its floor was passed (#1808).
   final shop = run.events >= towerPeacefulEvents &&
       _fixedShopUnseen(run, from) &&
@@ -2248,6 +2264,11 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
         crest: max(next.crest, from),
         setbacks: next.setbacks + 1,
         lastEvent: result,
+        // Purse's pedlar asks again on the landings climbed again (#1842).
+        pedlarAsked: {
+          for (final f in next.pedlarAsked)
+            if (f < to) f,
+        },
       );
   }
 }

@@ -1906,6 +1906,9 @@ TowerRun towerAfterFight(
   if (run.fightBegun || run.fightRestarts > 0) {
     run = run.copyWith(fightBegun: false, fightRestarts: 0);
   }
+  // The rival's end, read as the floor stood before this win: its own kills
+  // never bring in a rival nobody announced (#1842).
+  final rival = towerRivalResultOf(run, rounds);
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
   // A floor skipped and fought after a fall was played: it leaves the list,
@@ -1918,7 +1921,6 @@ TowerRun towerAfterFight(
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
-  final rival = towerRivalResultOf(run, rounds);
   final potions =
       potionsLeft == null ? run.potions : min(run.potions, max(0, potionsLeft));
   final antidotes = antidotesLeft == null

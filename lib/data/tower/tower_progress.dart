@@ -464,7 +464,8 @@ class TowerProgress {
               (run.earlyEmbers &&
                   !run.isDescent &&
                   !run.carte &&
-                  run.floorReached > towerEarlyEmbersFloor),
+                  // Left at its table too: the boss is beaten (#1842).
+                  run.heightCleared >= towerEarlyEmbersFloor),
           carteBest: run.carte &&
                   !run.isDescent &&
                   run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)

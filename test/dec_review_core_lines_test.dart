@@ -1,0 +1,174 @@
+// The Core lines of #1842 (the December review's low entries): the climb.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/combat/fight_recap.dart';
+import 'package:narrative_data_app/data/tower/tower_death_line.dart';
+import 'package:narrative_data_app/data/tower/tower_discovery.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_first_legate.dart';
+import 'package:narrative_data_app/data/tower/tower_grudges.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_recap.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+
+import 'support/tower_data.dart';
+
+void main() {
+  final data = towerDataFromAssets();
+
+  TowerRun climb(int seed, int floor) => towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          clanId: 'vigil',
+          unlocksOwned: 0,
+          events: towerEventsLive,
+          data: data)
+      .copyWith(floor: floor);
+
+  /// The first climb whose [floor] holds [kind] as it stands.
+  TowerRun withEvent(int floor, TowerEventKind kind,
+      [TowerRun Function(TowerRun run)? as]) {
+    for (var seed = 1; seed < 4000; seed++) {
+      var run = climb(seed, floor);
+      if (as != null) run = as(run);
+      if (towerEventOf(run, data)?.kind == kind) return run;
+    }
+    fail('no $kind on floor $floor');
+  }
+
+  group('a rival', () {
+    test('is never brought in by the floor\'s own kills', () {
+      // A rival drawn, hidden for lack of a reason: one kill short of it.
+      final shown = withEvent(6, TowerEventKind.rival,
+          (run) => run.copyWith(slain: {'x': towerHunterKills}));
+      final foe = towerFloorOf(shown, data).enemyIds.first;
+      final hidden = shown.copyWith(slain: {foe: towerHunterKills - 1});
+      expect(towerEventOf(hidden, data)?.kind, isNot(TowerEventKind.rival));
+      final won =
+          towerAfterFight(hidden, data, won: true, healthLeft: 20, rounds: 1);
+      expect(won.lastEvent, isNull);
+      // Announced, a fast win still counts.
+      final fast =
+          towerAfterFight(shown, data, won: true, healthLeft: 20, rounds: 1);
+      expect(fast.lastEvent?.passed, isTrue);
+    });
+  });
+
+  group('after a fall', () {
+    test('a hex already fought is not paid twice', () {
+      final hexed = climb(3, 8).copyWith(gambles: {
+        7: const [towerHexMark]
+      });
+      expect(towerHexedOf(hexed), isTrue);
+      expect(towerHexedOf(hexed.copyWith(crest: 9)), isFalse);
+    });
+
+    test('the map scrap announces no store on a floor climbed again', () {
+      var stores = 0;
+      for (var seed = 1; seed < 120; seed++) {
+        final run = climb(seed, 7);
+        for (var floor = 7; floor < 10; floor++) {
+          final fresh = towerMapEventKindAt(run, floor);
+          if (fresh == TowerEventKind.merchant ||
+              fresh == TowerEventKind.bargain) {
+            stores++;
+          }
+          expect(towerMapEventKindAt(run.copyWith(crest: 9), floor), isNull);
+        }
+      }
+      expect(stores, greaterThan(10));
+    });
+
+    test('the pedlar asks again on the landings climbed again', () {
+      for (var seed = 1; seed < 4000; seed++) {
+        final run = climb(seed, 9).copyWith(pedlarAsked: {3, 7, 8, 9});
+        if (towerEventOf(run, data)?.kind != TowerEventKind.test) continue;
+        final next = towerAfterEvent(
+            run, run.copyWith(status: TowerStatus.climbing, floor: 10), data);
+        final landed = next.checkPending ? towerResolveCheck(next, data) : next;
+        if (landed.floor >= 9) continue;
+        expect(landed.pedlarAsked, {
+          for (final f in run.pedlarAsked)
+            if (f < landed.floor) f
+        });
+        expect(landed.pedlarAsked, contains(3));
+        return;
+      }
+      fail('no fall from floor 9');
+    });
+  });
+
+  test('a Level Up earned by the talk of floor 29 is dealt before the top', () {
+    var talked = 0;
+    for (var seed = 1; seed < 4000 && talked < 3; seed++) {
+      final run = climb(seed, 29).copyWith(xp: {1: 100000});
+      final event = towerEventOf(run, data);
+      if (event?.kind != TowerEventKind.parley) continue;
+      final next = towerChooseParley(run, data, true);
+      if (next.lastEvent?.passed != true) continue;
+      talked++;
+      expect(next.status, TowerStatus.choosing);
+      expect(next.table, TowerTableKind.levelUp);
+      expect(towerLevelUpsPending(next), greaterThan(0));
+    }
+    expect(talked, 3);
+  });
+
+  group('the floor-10 boss beaten, the climb left at its table', () {
+    final left =
+        climb(3, 10).copyWith(status: TowerStatus.abandoned, leftAtTable: true);
+
+    test('opens Embers, the oaths and the plain Legate', () {
+      final after = const TowerProgress().afterRun(left);
+      expect(after.embersOpen, isTrue);
+      expect(towerOathsLateFor(after), isFalse);
+      expect(towerFirstLegateFor(after), isFalse);
+    });
+
+    test('left before the win, nothing opens', () {
+      final after =
+          const TowerProgress().afterRun(left.copyWith(leftAtTable: false));
+      expect(after.embersOpen, isFalse);
+      expect(towerOathsLateFor(after), isTrue);
+    });
+  });
+
+  group('the death', () {
+    TowerKiller killer(int floor, {String kind = 'beast', String tick = ''}) =>
+        TowerKiller(
+            floor: floor,
+            foeId: 'x',
+            cause: TowerDeathCause.plain,
+            foeKind: kind,
+            tick: tick);
+
+    test('by a burn is a status death, its line the fire\'s', () {
+      const burn = FightHeroHit(foe: -1, skill: 'burn', damage: 3, round: 2);
+      expect(burn.isStatus, isTrue);
+      expect(towerDeathGroupsOf(killer(7, tick: 'burn')), ['fire', 'generic']);
+    });
+
+    test('in a Descent never speaks of the Tower\'s wardens, halls or Crown',
+        () {
+      expect(towerDeathGroupsOf(killer(6), descent: true), ['warden']);
+      for (var depth = 1; depth <= 24; depth++) {
+        if (depth == 6) continue;
+        for (final kind in ['beast', 'person', '']) {
+          for (var seed = 0; seed < 60; seed++) {
+            final key = towerDeathLineKeyOf(killer(depth, kind: kind), seed,
+                descent: true);
+            expect(key, isNot(matches('_(warden|boss|early|mid|top)_')));
+            final words = trFor(AppLanguage.en, key);
+            expect(words, isNot(matches(RegExp('stair|Tower|landing|Crown'))));
+          }
+        }
+      }
+    });
+  });
+}
