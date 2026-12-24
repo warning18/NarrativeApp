@@ -1339,8 +1339,11 @@ extension _FightSimple on _FightScreenState {
       parts.add('${named ?? tr(ref, 'colossus_strike')} $heroBlow');
     }
     if (face == null) return parts.isEmpty ? null : parts.join(', ');
-    String lead(String kind) =>
-        named == null || parts.isNotEmpty ? kind : '$named: $kind';
+    String lead(String kind) => named == null ||
+            parts.isNotEmpty ||
+            named.toLowerCase() == kind.toLowerCase()
+        ? kind
+        : '$named: $kind';
     if ((p?.healing ?? 0) > 0) {
       parts.add('${lead(tr(ref, 'face_kind_heal'))} ${p!.healing}');
     }
