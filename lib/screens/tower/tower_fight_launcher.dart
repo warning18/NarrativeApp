@@ -17,7 +17,7 @@ import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerCarverRules, towerEnemyRecord, towerKindlerSpellRules;
+    show towerEnemyRecord, towerKindlerSpellRules;
 import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
@@ -73,7 +73,10 @@ FightScreen towerFightScreen(
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
         foeRealDice: run.foeRealDice,
         armourMeter: run.armourMeter,
-        carver: run.rules >= towerCarverRules,
+        // The calling's core; an Inker's or Tracker's sleeps in a gated
+        // descent (towerCoreSleepsOf).
+        carver: towerCoreAwakeOf(run),
+        coreSleeps: towerCoreSleepsOf(run),
         kindlerSpells: run.rules >= towerKindlerSpellRules,
         decFixes: run.decFixes,
         wardRanks: run.wardRanks,

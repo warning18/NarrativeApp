@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.470+1552]
+
+- **Green Descent update** (new descents only; one already begun keeps its rules, the user's choice of 24 December, version A).
+  - An Inker's Edge and a Tracker's Aim have no effect in the Green Descent: the fight says so where the gauge would be ("Your Edge has no effect in the Descent."). The other cores play.
+  - Foes hit 10% harder from depth 13.
+  - A stop's store opens by its fire, on the bonfire scene, with the keeper who sits there and the scene dimmed behind it; Leave goes on to the way down (the trader's, the camp's trade, the pool's bargain).
+  - The rare keepers can stand at a trader's stop (never the Stranger).
+  - The first depths are quiet: no forced ambush.
+- Fixes: a seed planted at depth 22 or 23 pays on the last depth; the den's potion with a full bag is drunk at once (#1770). A rest's Train or an inscription no longer uses up the next Level Up (#1771).
+- Wins on the same seeds, 1,000 descents a calling: no unlocks 2.52 → 2.90%, every unlock 25.96 → 25.98%.
+
 ## [2.10.467+1549]
 
 ### Fixed
