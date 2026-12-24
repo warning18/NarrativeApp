@@ -9,7 +9,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../combat/combat_engine.dart'
+    show SkillPowerKind, applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/dice_faces.dart' show faceSkillId, limitedFaceAssignments;
 import '../../data/tower/tower_basic_skills.dart' show basicSkillsOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
@@ -44,8 +45,27 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// applySkillTier, no second formula). Each row is its label key and the two
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
-    Map<String, dynamic> skill, int tier) {
+    Map<String, dynamic> skill, int tier,
+    {int? baseDamage}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
+  // With the hero's base damage: the whole blow, as the fight resolves it
+  // (#1856: the skill's own addition alone read "3 to 4" at every rank).
+  if (baseDamage != null) {
+    final a = skillPowerAt(skill, tier, baseDamage: baseDamage);
+    final b = skillPowerAt(skill, next, baseDamage: baseDamage);
+    if (a != null && b != null) {
+      return [
+        (
+          key: switch (a.kind) {
+            SkillPowerKind.heal => 'tower_rank_die_heal',
+            _ => 'tower_rank_die_damage',
+          },
+          from: '${a.value}',
+          to: '${b.value}'
+        )
+      ];
+    }
+  }
   final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
   int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
   final rows = <({String key, String from, String to})>[];
@@ -127,7 +147,7 @@ class TowerRankDie extends ConsumerWidget {
           ]
         : skillRow == null
             ? const <({String key, String from, String to})>[]
-            : towerRankDieNumbers(skillRow, tier);
+            : towerRankDieNumbers(skillRow, tier, baseDamage: hero.baseDamage);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);

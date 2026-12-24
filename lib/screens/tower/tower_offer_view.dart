@@ -6,6 +6,8 @@ import 'dart:math' as math;
 
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
+
+import '../../combat/combat_engine.dart' show maxSkillTier, skillPowerAt;
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
 import 'ink/ink_reward_leaves.dart';
@@ -323,6 +325,7 @@ Widget _styledCardFor(
               fallback: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
                   size: IconSize.s16, color: inkOnPaper)),
           small: fuse,
+          power: fuse ? towerCardPowerLine(ref, run, data, reward) : null,
         ));
   }
   final factions = ref.watch(factionsProvider);
@@ -469,6 +472,7 @@ Widget _styledCardFor(
     notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+    power: towerCardPowerLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
 }
@@ -953,7 +957,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: TowerRankDie(
-                    run: widget.run, data: widget.data, skillId: reward.id),
+                    run: widget.run,
+                    data: widget.data,
+                    skillId: reward.id,
+                    tier: _tierOf(reward)),
               ),
             ];
 
@@ -1123,6 +1130,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       Text(t.name,
           key: const Key('tower_card_detail'),
           style: theme.textTheme.titleSmall),
+      if (towerCardPowerLine(ref, widget.run, widget.data, reward)
+          case final power?)
+        Text(power,
+            key: const Key('tower_card_detail_power'),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
       if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
       ..._rankDie(reward),
       if (nudge != null)
@@ -1707,6 +1720,35 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
     );
+
+/// A skill card's numbers for [run]'s hero, as the fight resolves its face
+/// (skillPowerAt, the hero's base damage): a new skill's "Damage 9", a
+/// rank-up's "Damage 14 → 18", a merge's skill at its first rank; null for
+/// any other card or a skill with no number.
+String? towerCardPowerLine(
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  if (reward.kind != TowerRewardKind.skill &&
+      reward.kind != TowerRewardKind.rankUp &&
+      reward.kind != TowerRewardKind.fuse) {
+    return null;
+  }
+  final skill = (data.skills[reward.id] as Map?)?.cast<String, dynamic>();
+  if (skill == null) return null;
+  final hero = towerHeroOf(run, data);
+  final tier = reward.kind == TowerRewardKind.rankUp
+      ? hero.skillTiers[reward.id] ?? 0
+      : 0;
+  final now = skillPowerAt(skill, tier, baseDamage: hero.baseDamage);
+  if (now == null) return null;
+  final next = reward.kind == TowerRewardKind.rankUp
+      ? skillPowerAt(skill, (tier + 1).clamp(0, maxSkillTier),
+          baseDamage: hero.baseDamage)
+      : null;
+  final n = next == null || next.value == now.value
+      ? '${now.value}'
+      : '${now.value} \u2192 ${next.value}';
+  return tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n);
+}
 
 /// A purse's coins and a supplies card's flasks and antidotes as icons and
 /// numbers (v2.10.414). A purse shows one coin each up to four, then a coin

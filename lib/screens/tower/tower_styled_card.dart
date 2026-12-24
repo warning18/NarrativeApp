@@ -199,6 +199,7 @@ class TowerStyledCard extends StatelessWidget {
     required this.vignette,
     required this.badge,
     this.nudge,
+    this.power,
     this.note,
     this.notePips,
     this.stamp,
@@ -261,6 +262,10 @@ class TowerStyledCard extends StatelessWidget {
 
   /// "+1 INT": the stat a skill raises, as a small outlined chip.
   final String? nudge;
+
+  /// What the card does in this hero's hands, in one bold line over its
+  /// words ("Damage 9", a rank-up's "Damage 14 → 18"); null, none.
+  final String? power;
 
   /// A small line under the words (a gift's standing).
   final String? note;
@@ -401,29 +406,39 @@ class TowerStyledCard extends StatelessWidget {
                     child: FittedBox(fit: BoxFit.scaleDown, child: faces),
                   ),
                 ),
-              ] else
-                Expanded(
-                  child: contents != null
-                      ? Center(
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: _ContentsRow(contents!, ink)))
-                      : stats.isNotEmpty
-                          ? _StatRows(stats, statsMore, ink)
-                          // The words shrink, then give lines up with an ellipsis, to
-                          // stay inside their box: at French 320 with the text
-                          // setting at 1.3x they ran under the standing line below.
-                          : FitWordsText(text,
-                              textAlign: TextAlign.center,
-                              fitHeight: true,
-                              intrinsicSafe: true,
-                              minScale: 0.7,
-                              maxLines: note == null
-                                  ? (small ? 7 : 5)
-                                  : (_longNote ? 4 : 3),
-                              style: inkProse(
-                                  small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
+              ] else if (power != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(power!,
+                      key: const Key('tower_card_power'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: inkProse(11, ink)
+                          .copyWith(fontWeight: FontWeight.w800)),
                 ),
+              Expanded(
+                child: contents != null
+                    ? Center(
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _ContentsRow(contents!, ink)))
+                    : stats.isNotEmpty
+                        ? _StatRows(stats, statsMore, ink)
+                        // The words shrink, then give lines up with an ellipsis, to
+                        // stay inside their box: at French 320 with the text
+                        // setting at 1.3x they ran under the standing line below.
+                        : FitWordsText(text,
+                            textAlign: TextAlign.center,
+                            fitHeight: true,
+                            intrinsicSafe: true,
+                            minScale: 0.7,
+                            maxLines: note == null
+                                ? (small ? 7 : 5)
+                                : (_longNote ? 4 : 3),
+                            style: inkProse(
+                                small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
+              ),
               if (note != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),

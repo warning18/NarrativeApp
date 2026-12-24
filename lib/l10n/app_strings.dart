@@ -3850,6 +3850,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Votre d\u00e9 \u00b7 la face mont\u00e9e est \u00e9clair\u00e9e',
   },
+  // A skill card's numbers for this hero (one line in bold over its words):
+  // {n} is a number, or a rank-up's "14 → 18".
+  'tower_card_power_damage': {
+    AppLanguage.en: 'Damage {n}',
+    AppLanguage.fr: 'Dégâts {n}',
+  },
+  'tower_card_power_heal': {
+    AppLanguage.en: 'Heals {n}',
+    AppLanguage.fr: 'Soigne {n}',
+  },
+  'tower_card_power_mana': {
+    AppLanguage.en: 'Mana +{n}',
+    AppLanguage.fr: 'Mana +{n}',
+  },
+  'tower_card_power_block': {
+    AppLanguage.en: 'Block {n}',
+    AppLanguage.fr: 'Parade {n}',
+  },
   'tower_rank_die_damage': {
     AppLanguage.en: 'Damage {from} to {to}',
     AppLanguage.fr: 'D\u00e9g\u00e2ts {from} \u00e0 {to}',
