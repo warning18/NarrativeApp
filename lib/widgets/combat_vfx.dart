@@ -840,9 +840,9 @@ Offset? _figureTextOffset(
   final half = box.width * 0.28;
   // The fighter's own plate, when it stands apart from the figure.
   final panel = FigureAnchors.panelOf(burst.target);
-  final plate = panel == null || panel.overlaps(box.deflate(box.width * 0.3))
-      ? null
-      : panel.inflate(2);
+  // (A card that holds the figure, as today's panels do, is no plate.)
+  final plate =
+      panel == null || panel.contains(box.center) ? null : panel.inflate(2);
   bool free(Offset at, double rise) =>
       at.dx >= 2 &&
       (plate == null ||
