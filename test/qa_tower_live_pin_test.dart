@@ -296,8 +296,10 @@ void main() {
   // v2.10.450 (the Drawer's Intelligence on the Dominion's stat card, a
   // clan's stat card honouring the stat chosen): these were 11 / 128 / 7794
   // and 97 / 385 / 12112.
-  const none = (top: 9, floor20: 126, floorSum: 7757);
-  const all = (top: 90, floor20: 380, floorSum: 12012);
+  // v2.10.454 (the merged skills' rules, new climbs): was 9 / 126 / 7757.
+  const none = (top: 5, floor20: 132, floorSum: 7814);
+  // v2.10.454: was 90 / 380 / 12012.
+  const all = (top: 94, floor20: 388, floorSum: 12120);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
