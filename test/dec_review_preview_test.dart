@@ -143,4 +143,107 @@ void main() {
     expect(played.shown, played.dealt);
     await fight.end();
   });
+
+  group('KO is promised only on a foe that will fall', () {
+    bool ko(WidgetTester tester) => find
+        .byWidgetPredicate(
+            (w) => w is Text && RegExp(r'^\d+ KO$').hasMatch(w.data ?? ''))
+        .evaluate()
+        .isNotEmpty;
+
+    Future<DecFight> against(WidgetTester tester, Map<String, dynamic> face,
+            Map<String, dynamic> foe) =>
+        enterDecFight(tester,
+            professionId: 'warrior',
+            faces: [face],
+            foes: [
+              sturdyFoe({
+                'weakTo': <String>[],
+                'resists': <String>[],
+                'damage': 1,
+                ...foe,
+              })
+            ],
+            session: _armed);
+
+    // The one foe's health and what the blow says it takes. (The floor
+    // scales the health a foe is given: read from its bar.)
+    (int, int) foe(WidgetTester tester) => (
+          _left(tester).entries.firstWhere((e) => e.key != 400).value,
+          _shown(tester).entries.firstWhere((e) => e.key != 400).value,
+        );
+
+    testWidgets('an element not tried on it yet may be resisted',
+        (tester) async {
+      // The one resists, the other does not: the same screen for both.
+      for (final resists in [true, false]) {
+        final fight = await against(tester, _light, {
+          'maxHealth': 14,
+          'resists': [if (resists) 'Light'],
+        });
+        await fight.roll();
+        final (health, blow) = foe(tester);
+        expect(blow, greaterThanOrEqualTo(health));
+        expect(blow / 2, lessThan(health));
+        expect(ko(tester), isFalse, reason: 'resists $resists');
+        await fight.confirm();
+        expect(fight.won, resists ? isNull : isTrue);
+        if (resists) {
+          // Known now: the half blow fells what is left, and says so.
+          await fight.roll();
+          final (left, half) = foe(tester);
+          expect(half, greaterThanOrEqualTo(left));
+          expect(ko(tester), isTrue);
+          await fight.confirm();
+          expect(fight.won, isTrue);
+        }
+        await fight.end();
+      }
+
+      // Enough even halved: promised, and kept.
+      var fight = await against(tester, _light, {
+        'maxHealth': 7,
+        'resists': ['Light'],
+      });
+      await fight.roll();
+      expect(foe(tester).$2 / 2, greaterThanOrEqualTo(foe(tester).$1));
+      expect(ko(tester), isTrue);
+      await fight.confirm();
+      expect(fight.won, isTrue);
+      await fight.end();
+
+      // Tried once and not resisted: no doubt left.
+      fight = await against(tester, _light, {'maxHealth': 28});
+      await _round(tester, fight);
+      await fight.roll();
+      final (health, blow) = foe(tester);
+      expect(blow, greaterThanOrEqualTo(health));
+      expect(blow / 2, lessThan(health));
+      expect(ko(tester), isTrue);
+      await fight.confirm();
+      expect(fight.won, isTrue);
+      await fight.end();
+    });
+
+    testWidgets('its raised guard may save it', (tester) async {
+      final fight = await against(tester, slashFace, {
+        // A guard that leaves it far from the shares of its health under
+        // which a foe flees, yields or falls to any blow.
+        'damage': 12,
+        'maxHealth': 32,
+        'skillMoves': [always('brace')],
+      });
+      await fight.roll();
+      final bare = foe(tester).$2;
+      await fight.confirm();
+      await fight.roll();
+      final (health, blow) = foe(tester);
+      expect(bare, greaterThanOrEqualTo(health), reason: 'KO but for it');
+      expect(health - blow, greaterThan((bare + health) / 3));
+      expect(ko(tester), isFalse);
+      await fight.confirm();
+      expect(fight.won, isNull);
+      await fight.end();
+    });
+  });
 }

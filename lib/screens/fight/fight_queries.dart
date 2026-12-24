@@ -525,11 +525,28 @@ extension _FightQueries on _FightScreenState {
     );
   }
 
+  /// Whether [enemy] could still resist [element] for all the party knows: a
+  /// real element, never tried on it, no weakness of its, its card not read.
+  bool _mayResist(_EnemyMember enemy, String element) {
+    if (element.isEmpty ||
+        element == 'None' ||
+        enemy.triedElements.contains(element)) {
+      return false;
+    }
+    final tier = _effectiveTierFor(enemy);
+    return tier != TelegraphTier.category &&
+        tier != TelegraphTier.full &&
+        (ref.read(playerSessionProvider).enemyKillCounts[enemy.enemyId] ?? 0) ==
+            0 &&
+        !enemyWeaknesses(enemy.data).contains(element);
+  }
+
   /// What a strike of [damage] on [target] takes off each foe it reaches, by
   /// foe key, the splash included (#1848): [_landHitOnEnemy] and
   /// [_splashFrom] worked out in their order, with nothing changed. A
   /// resistance the party does not know yet is left out, so the number never
-  /// gives it away. [health] and [guards] are the foes' as the round's
+  /// gives it away; with [sure] every element not tried on a foe yet counts
+  /// as resisted, whether it is or not: the least the strike does. [health] and [guards] are the foes' as the round's
   /// earlier strikes leave them, and are moved on by this one; [edges] the
   /// Compact edges left ([edge]: this strike may spend one).
   Map<String, int> _blowsLanding(
@@ -544,6 +561,7 @@ extension _FightQueries on _FightScreenState {
     required Map<String, int> health,
     required Map<String, int> guards,
     required List<int> edges,
+    bool sure = false,
   }) {
     final landed = <String, int>{};
     void land(_EnemyMember enemy, int blow, {bool edge = false}) {
@@ -555,7 +573,11 @@ extension _FightQueries on _FightScreenState {
           bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
       final secret = enemyResistances(enemy.data).contains(element) &&
           !_knownElementsFor(enemy).resist.contains(element);
-      if (!secret) hit = damageAfterElement(hit, enemy.data, element);
+      if (sure && _mayResist(enemy, element)) {
+        hit = max(1, (hit * resistanceMultiplier).round());
+      } else if (!secret) {
+        hit = damageAfterElement(hit, enemy.data, element);
+      }
       if (!pierce) {
         if (edge && guards[enemy.key]! > 0 && edges.first > 0) {
           edges.first--;

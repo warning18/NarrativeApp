@@ -61,6 +61,7 @@ class _FacePreview {
     this.payoff = false,
     this.pierces = false,
     this.landed = const {},
+    this.sureDamage,
   });
 
   /// The same preview with a full meter's payoff counted in, for what is
@@ -68,7 +69,7 @@ class _FacePreview {
   /// (the Hex, a mirror) read.
   /// [landed]: what each foe reached loses to it (#1848).
   _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
-          Map<String, int> landed) =>
+          Map<String, int> landed, Map<String, int> sure) =>
       _FacePreview(
         result: result,
         target: target,
@@ -80,6 +81,7 @@ class _FacePreview {
         payoff: p.payoff,
         pierces: p.pierces,
         landed: landed,
+        sureDamage: sure[target?.key],
       );
 
   /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
@@ -95,6 +97,11 @@ class _FacePreview {
   /// What each foe this blow reaches would lose, by foe key, its splash
   /// included; empty in the story's fights, which show [damage] alone.
   final Map<String, int> landed;
+
+  /// What [target] loses at the least: [shown], or less when it may resist an
+  /// element the party has not tried on it. A KO is promised on it alone.
+  /// Null in the story's fights: [shown].
+  final int? sureDamage;
 
   /// What [enemy] would lose to this blow, as its bar shows it.
   int shownOn(_EnemyMember enemy) =>
@@ -125,8 +132,14 @@ class _FacePreview {
   /// The damage to show: [damage] with the payoff counted in.
   int get shown => payoffDamage ?? damage;
 
-  /// True when what is shown would drop [target].
-  bool get lethal => target != null && shown >= target!.currentHealth;
+  /// True when the blow drops [target] for certain ([sureDamage]).
+  bool get lethal =>
+      target != null && (sureDamage ?? shown) >= target!.currentHealth;
+
+  /// True when what is shown would drop [target], but a resistance the party
+  /// has not met yet could save it: no KO is promised, nor any health left.
+  bool get mayFell =>
+      target != null && !lethal && shown >= target!.currentHealth;
 }
 
 /// The skill a rolled 'Skill' face actually resolves to — mirrors
@@ -530,6 +543,10 @@ class _EnemyMember {
   /// Elements this enemy was hit with this fight that turned out to be a
   /// weakness or a resistance: shown on its card from then on.
   final Set<String> revealedElements = {};
+
+  /// The elements the party has struck it with, whatever they did: what it
+  /// makes of them is no secret any more (the forecast's KO, #1848).
+  final Set<String> triedElements = {};
 
   /// The enemy's unscaled max health in enemies.json -- what its heals
   /// scale from (see scaledEnemyHeal).

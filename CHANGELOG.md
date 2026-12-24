@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.458+1540]
 
-- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
+- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
 - **A new skill is first offered an empty face** (#1852), then a plain numbered one, and a face holding a skill you learned only when nothing else is left. You can still pick any face.
 - **The December review's fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
   - While your hand plays out after Confirm, spells, potions and the Carver's arts wait for the next round: Fury and mana are no longer spent for nothing (#1812).

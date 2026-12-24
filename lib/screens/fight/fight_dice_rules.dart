@@ -375,8 +375,9 @@ extension _FightDiceRules on _FightScreenState {
           blow.payoff &&
           _core.core == ProfessionCore.fury &&
           _core.has(Spec.lanternVanguard);
-      previews[actor.id] = base.withPayoff(
-          blow,
+      Map<String, int> landing(
+              Map<String, int> health, Map<String, int> guards, List<int> edges,
+              {bool sure = false}) =>
           _blowsLanding(
             target,
             blow.damage,
@@ -391,7 +392,11 @@ extension _FightDiceRules on _FightScreenState {
             health: health,
             guards: guards,
             edges: edges,
-          ));
+            sure: sure,
+          );
+      final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      previews[actor.id] =
+          base.withPayoff(blow, landing(health, guards, edges), sure);
     }
     return _RoundPlan(
       previews: previews,
