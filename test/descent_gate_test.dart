@@ -94,7 +94,9 @@ void main() {
   });
 
   test('a Hex makes the next fight\'s foes stronger (#1757)', () {
-    final run = at(descent, 4);
+    // A descent begun with the December fixes (the app sets them at the
+    // start, v2.10.462): main's Hex rule.
+    final run = at(descent, 4).copyWith(decFixes: true);
     final plain = towerFloorOf(run, data);
     final hexed = run.copyWith(gambles: {
       3: [towerHexMark],
