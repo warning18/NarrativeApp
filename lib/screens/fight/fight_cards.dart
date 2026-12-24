@@ -688,6 +688,7 @@ extension _FightCards on _FightScreenState {
       if (enemy.rallyStacks > 0)
         '${trFor(lang, 'rallied_label')} ×${enemy.rallyStacks}',
     ];
+    final bigHit = _bigHitOf(enemy);
     final known = _knownElementsFor(enemy);
     final elementLine = [
       if (known.weak.isNotEmpty)
@@ -726,6 +727,12 @@ extension _FightCards on _FightScreenState {
                   ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
                   style: theme.textTheme.bodyMedium,
                 ),
+                if (bigHit != null)
+                  Text(
+                    trFor(lang, 'foe_sheet_big_hit')
+                        .replaceAll('{n}', '$bigHit'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 if (elementLine.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(elementLine, style: theme.textTheme.bodySmall),

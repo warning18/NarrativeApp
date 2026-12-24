@@ -98,6 +98,42 @@ void main() {
     await fight.end();
   });
 
+  testWidgets('the foe\'s sheet says its big hit, as its die does',
+      (tester) async {
+    Future<List<String>> sheetOf(List<Map<String, dynamic>> moves) async {
+      final fight = await enterDecFight(tester,
+          professionId: 'warrior',
+          faces: [guardFace],
+          foes: [
+            sturdyFoe({'damage': 4, 'skillMoves': moves})
+          ],
+          modifiers: const EncounterModifiers(
+              tower: true, calmOpening: true, towerFloor: 1));
+      tester
+          .widgetList<GestureDetector>(find.byType(GestureDetector))
+          .singleWhere((w) => '${w.key}'.contains('enemy_slot_'))
+          .onLongPress!();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      final sheet = find.byType(BottomSheet);
+      final lines = [
+        for (final t in tester.widgetList<Text>(
+            find.descendant(of: sheet, matching: find.byType(Text))))
+          t.data ?? '',
+      ];
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pump(const Duration(milliseconds: 600));
+      await fight.end();
+      return lines;
+    }
+
+    // A plain blow of 5 (the 4 scaled); the big hit lands (5 + 1) x 2.
+    expect(await sheetOf([always('heavy_windup')]),
+        contains('Big hit: 12, unless you break it'));
+    expect(await sheetOf([always('brace')]),
+        isNot(contains(startsWith('Big hit'))));
+  });
+
   test('#1830: a cache of the Descent is never empty, Pyre or not', () {
     final heat = [
       for (var h = 0; h <= 5; h++)
