@@ -31,14 +31,6 @@ class _Play {
 
 final _skip = find.byKey(const Key('tower_tap_skip'));
 
-/// Every "n / max" health line on screen, in order.
-List<String> _bars() => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t
-            when RegExp(r'^\d+ / \d+$').hasMatch(t))
-          t,
-    ];
-
 Future<_Play> _playHand(WidgetTester tester, {required bool tapping}) async {
   final fight =
       await openFoesFight(tester, floor: foesPlainFloor, ambush: false);
@@ -71,7 +63,7 @@ Future<_Play> _playHand(WidgetTester tester, {required bool tapping}) async {
   }
   expect(fight.look().decision, isTrue, reason: 'Reroll and Confirm came');
 
-  await tester.tap(fight.confirmButton.first);
+  await fight.confirm();
   await tester.pump();
   // The blows: tapped while they play, until the foes' turn begins.
   for (var i = 0; i < 400; i++) {
@@ -90,7 +82,7 @@ Future<_Play> _playHand(WidgetTester tester, {required bool tapping}) async {
   // back (the same moment in both plays).
   await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll again');
   await tester.pump(const Duration(milliseconds: 600));
-  play.bars = _bars();
+  play.bars = fight.page.healthLines();
   await closeFoesApp(tester);
   return play;
 }

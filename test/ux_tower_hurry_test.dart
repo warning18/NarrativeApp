@@ -18,14 +18,6 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/tower_foes_turn.dart';
 
-/// Every "n / max" health line on screen, in order.
-List<String> _bars() => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t
-            when RegExp(r'^\d+ / \d+$').hasMatch(t))
-          t,
-    ];
-
 /// Plays one hand and returns (Confirm -> Roll lit in ms, the health lines,
 /// whether Roll took a press made right as it lit).
 Future<(int, List<String>, bool)> _turn(WidgetTester tester,
@@ -36,7 +28,7 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
   await tester.tap(fight.rollButton.first);
   await tester.pump();
   await fight.stepUntil((l) => l.decision, 'Reroll and Confirm');
-  await tester.tap(fight.confirmButton.first);
+  await fight.confirm();
   await tester.pump();
   var ms = 0, lastTap = -1000;
   for (; ms < 30000; ms += 50) {
@@ -69,7 +61,7 @@ Future<(int, List<String>, bool)> _turn(WidgetTester tester,
     carried = fight.look().inAir;
   }
   await tester.pump(const Duration(milliseconds: 600));
-  final bars = _bars();
+  final bars = fight.page.healthLines();
   await closeFoesApp(tester);
   return (ms, bars, carried);
 }

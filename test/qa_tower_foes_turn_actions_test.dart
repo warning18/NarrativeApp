@@ -55,6 +55,7 @@ import 'package:narrative_data_app/combat/profession_cores.dart'
 
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/tower_foes_turn.dart';
 
 const _bolt = 'Sharp Stroke';
@@ -103,14 +104,15 @@ class _Bar {
   int sheetSteps = 0, picks = 0;
 
   static final _manaTip = RegExp(r'^(?:Mana|Ink|Ash Well) (\d+) / \d+');
-  static final _health = RegExp(r'^\d+ / \d+$');
 
-  /// The first line of every tooltip on screen.
-  Iterable<String> get _tips sync* {
-    for (final e in find.byType(Tooltip).evaluate()) {
-      yield ((e.widget as Tooltip).message ?? '').split('\n').first;
-    }
-  }
+  /// The first line of every tooltip on screen (and of what is spoken: a page
+  /// without words says its counts so).
+  Iterable<String> get _tips => {
+        for (final e in find.byType(Tooltip).evaluate())
+          ((e.widget as Tooltip).message ?? '').split('\n').first,
+        if (fight.page is SwipeFightPage)
+          for (final s in fight.page.said()) s.split('\n').first,
+      };
 
   static int? _count(Iterable<String> tips, RegExp pattern) {
     for (final tip in tips) {
@@ -126,12 +128,7 @@ class _Bar {
       _count(tips, _manaTip),
       _count(tips, RegExp('^$_potion \\((\\d+)\\)')),
       _count(tips, RegExp('^$_antidote \\((\\d+)\\)')),
-      [
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t
-              when _health.hasMatch(t))
-            t
-      ].join(', '),
+      fight.page.healthLines().join(', '),
     );
   }
 
@@ -143,15 +140,17 @@ class _Bar {
           of: find.byKey(const Key('spells_button')),
           matching: find.byType(InkWell));
     }
+    if (fight.page is SwipeFightPage) {
+      return find
+          .byKey(Key(control == _potion ? 'simple_potion' : 'simple_antidote'));
+    }
     return find.descendant(
         of: find.byWidgetPredicate(
             (w) => w is Tooltip && (w.message ?? '').startsWith('$control (')),
         matching: find.byType(InkWell));
   }
 
-  bool enabled(String control) => button(control)
-      .evaluate()
-      .any((e) => (e.widget as InkWell).onTap != null);
+  bool enabled(String control) => FoesFight.enabled(button(control));
 
   Finder get targetSheet => find.textContaining('Choose a target');
   Finder get targets => find.byType(ListTile);

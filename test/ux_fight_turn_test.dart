@@ -26,12 +26,14 @@ import 'package:narrative_data_app/widgets/foe_die.dart' show FoeDieGlyph;
 import 'package:narrative_data_app/widgets/foe_die_throw.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 import 'support/old_pace.dart';
+import 'support/tower_foes_turn.dart';
 
 void main() {
   useOldPace();
@@ -212,9 +214,10 @@ void main() {
       'no roll until the foes\' turn is over: an ambush ignores the Roll '
       'button from the throw to the last bar', (tester) async {
     await openFight(tester, ambushRun());
-    final rollButton = find.ancestor(
-        of: find.byIcon(Icons.casino), matching: find.byType(ElevatedButton));
-    bool tray() => find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
+    FoesFight page() => FoesFight(tester);
+    bool tray() =>
+        find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
+        find.byKey(const Key('simple_foe_turn')).evaluate().isNotEmpty;
     bool ring() => find
         .byWidgetPredicate((w) =>
             w.key is ValueKey<String> &&
@@ -231,9 +234,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       final busy = tray() || ring();
       if (tray()) sawThrow = true;
-      if (!busy || rollButton.evaluate().isEmpty) continue;
+      if (!busy || page().rollButton.evaluate().isEmpty) continue;
       checked++;
-      expect(tester.widget<ElevatedButton>(rollButton).onPressed, isNull,
+      expect(FoesFight.enabled(page().rollButton), isFalse,
           reason: 'the Roll button is off while the foes throw and strike');
     }
     expect(sawThrow, isTrue);
@@ -252,29 +255,27 @@ void main() {
       'Reroll and Confirm appear (the landing beat spends no reroll)',
       (tester) async {
     await openFight(tester, ambushRun());
-    final rollButton = find.ancestor(
-        of: find.byIcon(Icons.casino), matching: find.byType(ElevatedButton));
-    final confirm = find.text(trFor(AppLanguage.en, 'confirm_roll_button'));
+    FoesFight page() => FoesFight(tester);
+    bool confirm() => FightPageDriver.of(tester).canConfirm;
     var started = false;
-    for (var i = 0; i < 700 && confirm.evaluate().isEmpty; i++) {
+    for (var i = 0; i < 700 && !confirm(); i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      final enabled = rollButton.evaluate().isNotEmpty &&
-          tester.widget<ElevatedButton>(rollButton).onPressed != null;
+      final enabled = FoesFight.enabled(page().rollButton);
       if (enabled) {
         // The hand is tapped as soon as it can be, as an impatient player
         // would; nothing may be enabled again before Confirm shows.
         expect(started, isFalse,
             reason: 'Roll is enabled again in the landing beat');
-        await tester.tap(rollButton, warnIfMissed: false);
+        await tester.tap(page().rollButton, warnIfMissed: false);
         started = true;
       }
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(started, isTrue);
-    expect(confirm, findsOneWidget, reason: 'the first roll landed');
+    expect(confirm(), isTrue, reason: 'the first roll landed');
     // Three rolls a round: after the first, two rerolls are left.
-    expect(find.text('Reroll (2)'), findsOneWidget);
+    expect(FightPageDriver.of(tester).said(), contains('Reroll (2)'));
     await tester.pumpWidget(const SizedBox());
   });
 
