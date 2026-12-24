@@ -6,11 +6,13 @@
 // Nothing uses it yet: the screens take it one by one (the consistency plan).
 import 'package:flutter/material.dart';
 
+import '../theme/palette.dart' show Palette;
+
 const String _dir = 'assets/ui/frames/popup_iron';
 
 /// The text on the iron's dark centre, and on a disabled button.
-const Color inkPopupText = Color(0xFFEBEDE9);
-const Color inkPopupTextOff = Color(0xFF577277);
+const Color inkPopupText = Palette.apolloCream;
+const Color inkPopupTextOff = Palette.apolloSteel;
 
 /// The logical size of one art pixel at about [times] dp, rounded to whole
 /// device pixels (a 2.625 phone draws ×2 as 5 device pixels, not 5.25).
