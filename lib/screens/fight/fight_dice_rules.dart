@@ -614,8 +614,7 @@ extension _FightDiceRules on _FightScreenState {
             element: element);
       }
       _bestHitThisRound = max(_bestHitThisRound, landed);
-      _fx(VfxStyle.whirl, _enemyAimKey(other.key),
-          delayMs: 200, text: '-$landed', textKind: VfxTextKind.damage);
+      _splashFx(other, landed, face: face, skills: skills, element: element);
       entries.add(_LogEntry(
         trFor(lang, logKey)
             .replaceAll('{name}', other.displayName)
