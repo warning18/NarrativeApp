@@ -284,11 +284,13 @@ extension _FightSimple on _FightScreenState {
                     ])))),
       // Whose turn: the foes' turn is named, the die strip dims under it.
       Positioned(
-          top: pad.top + 28,
-          left: 0,
-          right: 0,
+          // At the left, under the corner marks: the plates stand in the middle.
+          top: pad.top + 32,
+          left: 10,
+          right: 60,
           child: IgnorePointer(
-              child: Center(
+              child: Align(
+                  alignment: Alignment.centerLeft,
                   child: foesTurn
                       ? Text(tr(ref, 'foe_turn_banner'),
                           key: const Key('simple_foe_turn'),
@@ -307,43 +309,23 @@ extension _FightSimple on _FightScreenState {
               color: const Color(0xF20E0E14),
               child: _buildSimpleDice(acting, dice, skills, items, canLock,
                   anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
-      // The calling's gauge and the spells. On a short screen they scroll
-      // sideways at their own size; elsewhere they fit the width.
+      // The calling's strip, one frame for the five callings: line 1 the
+      // gauge (and the mana beside it), line 2 what can be pressed in one
+      // row that scrolls. Explanations are behind the (i).
       Positioned(
           left: 6,
           right: 6,
           bottom: pad.bottom + 2,
-          height: tight ? 50 : 60,
+          height: _stripH,
           child: Material(
               type: MaterialType.transparency,
-              child: tight
-                  // The row keeps its own size whatever the text size (it scrolls).
-                  ? MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.0,
-                      child: SingleChildScrollView(
-                          key: const Key('simple_bar_scroll'),
-                          scrollDirection: Axis.horizontal,
-                          child: SizedBox(
-                              width: 460,
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ..._buildCoreBar(),
-                                    _buildManaRow(session, skills, items),
-                                  ]))))
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: SizedBox(
-                          width: 340,
-                          child:
-                              Column(mainAxisSize: MainAxisSize.min, children: [
-                            ..._buildCoreBar(),
-                            _buildManaRow(session, skills, items),
-                          ]))))),
+              child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.0,
+                  child: _buildSimpleStrip(session, skills, items, ts)))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
-          left: 6,
-          bottom: pad.bottom + dieZone - (tight ? 4 : 46),
+          right: 6,
+          bottom: pad.bottom + dieZone + 2,
           child: Row(children: [
             if (session.potionCount > 0)
               _simpleRing(
@@ -434,9 +416,9 @@ extension _FightSimple on _FightScreenState {
       2 => [floorLine.left + span * .22, floorLine.left + span * .78],
       _ => floorLine.three ??
           [
-            floorLine.left + span * .1,
+            floorLine.left - span * .06,
             floorLine.left + span * .5,
-            floorLine.left + span * .9,
+            floorLine.left + span * 1.06,
           ],
     };
     final far = _farOf(box);
@@ -461,20 +443,22 @@ extension _FightSimple on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap:
                         aimed == null ? null : () => _towerTapFigure(true, i),
-                    child: FigureAnchorMark(
-                        figure: _figureKey(e.key),
-                        ally: false,
-                        child: KeyedSubtree(
-                            key: _enemyCardKey(e.key),
-                            child: _HitFlash(
-                                hp: e.currentHealth,
-                                child: _SceneFigure(
-                                    asset: bossSouthAsset(e.enemyId) ??
-                                        _frontAssetOf(e.enemyId) ??
-                                        enemyFightSprite(e.enemyId)
-                                            ?.idleAsset ??
-                                        heroAsset,
-                                    k: kf))))))),
+                    child: KeyedSubtree(
+                        key: _figureKey(e.key),
+                        child: FigureAnchorMark(
+                            figure: _figureKey(e.key),
+                            ally: false,
+                            child: KeyedSubtree(
+                                key: _enemyCardKey(e.key),
+                                child: _HitFlash(
+                                    hp: e.currentHealth,
+                                    child: _SceneFigure(
+                                        asset: bossSouthAsset(e.enemyId) ??
+                                            _frontAssetOf(e.enemyId) ??
+                                            enemyFightSprite(e.enemyId)
+                                                ?.idleAsset ??
+                                            heroAsset,
+                                        k: kf)))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
@@ -482,18 +466,20 @@ extension _FightSimple on _FightScreenState {
             feet,
             Opacity(
                 opacity: ally.isKnockedOut ? .35 : 1,
-                child: FigureAnchorMark(
-                    figure: _figureKey(ally.id),
-                    ally: true,
-                    child: KeyedSubtree(
-                        key: _memberCardKey(ally.id),
-                        child: SizedBox(
-                            width: 56,
-                            height: heroH * .55,
-                            child: FightFigures(
-                                allies: [_headIdFor(ally)],
-                                foes: const [],
-                                height: heroH * .55))))),
+                child: KeyedSubtree(
+                    key: _figureKey(ally.id),
+                    child: FigureAnchorMark(
+                        figure: _figureKey(ally.id),
+                        ally: true,
+                        child: KeyedSubtree(
+                            key: _memberCardKey(ally.id),
+                            child: SizedBox(
+                                width: 56,
+                                height: heroH * .55,
+                                child: FightFigures(
+                                    allies: [_headIdFor(ally)],
+                                    foes: const [],
+                                    height: heroH * .55)))))),
             w: 80),
       at(
           box.width * .22,
@@ -502,14 +488,16 @@ extension _FightSimple on _FightScreenState {
               key: const Key('simple_hero'),
               behavior: HitTestBehavior.opaque,
               onTap: () => _openHeroSheet(hero, items),
-              child: FigureAnchorMark(
-                  figure: _figureKey(hero.id),
-                  ally: true,
-                  child: KeyedSubtree(
-                      key: _memberCardKey(hero.id),
-                      child: _HitFlash(
-                          hp: hero.currentHealth,
-                          child: _SceneFigure(asset: heroAsset, k: k))))),
+              child: KeyedSubtree(
+                  key: _figureKey(hero.id),
+                  child: FigureAnchorMark(
+                      figure: _figureKey(hero.id),
+                      ally: true,
+                      child: KeyedSubtree(
+                          key: _memberCardKey(hero.id),
+                          child: _HitFlash(
+                              hp: hero.currentHealth,
+                              child: _SceneFigure(asset: heroAsset, k: k)))))),
           w: heroH * 1.2),
     ];
   }
@@ -579,12 +567,19 @@ extension _FightSimple on _FightScreenState {
     final n = max(1, foes.length);
     final narrow = FightFoePlate.narrowFor(n, box.width);
     final plateW = FightFoePlate.widthFor(n, box.width);
+    final span3 = floorLine.right - floorLine.left;
     final centres = switch (n) {
       1 => [
           box.width * (floorLine.left + (floorLine.right - floorLine.left) / 2)
         ],
       2 => [box.width * .27, box.width * .73],
-      _ => [for (var i = 0; i < 3; i++) box.width * (2 * i + 1) / 6],
+      // Three: each plate over its foe, the middle one a row higher, so they
+      // never touch (narrow plates, the outer two 170 dp apart).
+      _ => [
+          box.width * (floorLine.left - span3 * .06),
+          box.width * (floorLine.left + span3 * .5),
+          box.width * (floorLine.left + span3 * 1.06),
+        ],
     };
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
@@ -602,7 +597,10 @@ extension _FightSimple on _FightScreenState {
           Positioned(
               left: centres[min(i, centres.length - 1)] - plateW / 2,
               width: plateW,
-              bottom: box.height - plateBottom,
+              // Three foes: the middle plate stands a row higher.
+              bottom: box.height -
+                  plateBottom +
+                  (foes.length >= 3 && i == 1 ? 76 : 0),
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
                   name: e.displayName,
@@ -662,10 +660,10 @@ extension _FightSimple on _FightScreenState {
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
   double _dieZoneOf(Size box) =>
-      box.height < 700 ? 150.0 : max(170.0, box.height * 0.24);
+      box.height < 700 ? 196.0 : max(212.0, box.height * 0.26);
 
   /// The rows of sky cropped off the plate on a short screen.
-  double _cropOf(Size box) => box.height < 700 ? 64.0 : 0.0;
+  double _cropOf(Size box) => box.height < 700 ? 100.0 : 0.0;
 
   /// The foes' feet line on this screen.
   double _farOf(Size box) {
@@ -706,6 +704,11 @@ extension _FightSimple on _FightScreenState {
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
     final shown = _previewShown(skills, items, ref.read(appLanguageProvider));
+    // Every die takes the same footprint whatever its shape or class.
+    Widget norm(Widget tile, double c) => SizedBox(
+        width: c + 8,
+        height: c + 8,
+        child: FittedBox(fit: BoxFit.contain, child: tile));
     final Widget die = rolled
         ? FittedBox(
             fit: BoxFit.scaleDown,
@@ -713,26 +716,28 @@ extension _FightSimple on _FightScreenState {
               for (final a in acting)
                 Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: _buildDieTile(
-                        a, dice, skills, items, canLock, shown[a.id],
-                        cube: acting.length > 1 ? cube * .7 : cube,
-                        hideName: true)),
+                    child: norm(
+                        _buildDieTile(
+                            a, dice, skills, items, canLock, shown[a.id],
+                            cube: acting.length > 1 ? cube * .7 : cube,
+                            hideName: true),
+                        acting.length > 1 ? cube * .7 : cube)),
             ]))
-        : FittedBox(
-            fit: BoxFit.scaleDown,
-            child: _buildDieTile(
-                acting.first, dice, skills, items, false, preview,
-                cube: dieSize, hideName: true));
+        : norm(
+            _buildDieTile(acting.first, dice, skills, items, false, preview,
+                cube: cube, hideName: true),
+            cube);
     final Widget dieAndWord = FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           die,
-          if (rolled && heroBlow > 0 && !_rolling)
-            // Right under the die, big enough to decide the throw.
-            Transform.translate(
-                offset: const Offset(0, -10),
-                child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
-                    key: const Key('simple_strike_word'), style: ts(17))),
+          if (rolled && !_rolling && acting.length == 1)
+            if (_outcomeWord(acting.first, preview, heroBlow) case final w?)
+              // Right under the die, big enough to decide the throw.
+              Transform.translate(
+                  offset: const Offset(0, -10),
+                  child: Text(w,
+                      key: const Key('simple_strike_word'), style: ts(17))),
         ]));
     return Semantics(
         // The swipe's twin for a screen reader or a hand that cannot swipe.
@@ -746,7 +751,9 @@ extension _FightSimple on _FightScreenState {
             key: const Key('colossus_dice_zone'),
             behavior: HitTestBehavior.translucent,
             onVerticalDragEnd: (d) {
-              if ((d.primaryVelocity ?? 0) < -250 && canConfirm) {
+              if ((d.primaryVelocity ?? 0) < -250 &&
+                  canConfirm &&
+                  !_justHurried) {
                 _confirmRoll(skills, items);
               }
             },
@@ -766,7 +773,12 @@ extension _FightSimple on _FightScreenState {
                               : () => _rollDice(dice, skills, items),
                       onConfirm: (_rolling || _foesBusy || !_allTargetsPicked)
                           ? null
-                          : () => _confirmRoll(skills, items),
+                          : () {
+                              // A press that hurried the foes' turn never
+                              // carries on to this button (0.45 s).
+                              if (_justHurried) return;
+                              _confirmRoll(skills, items);
+                            },
                       onRoll: (!anyDie ||
                               _rolling ||
                               _settlingRound ||
@@ -774,8 +786,144 @@ extension _FightSimple on _FightScreenState {
                               _foePhase ||
                               _foeTurn)
                           ? null
-                          : () => _rollDice(dice, skills, items))),
+                          : () {
+                              if (_justHurried) return;
+                              _rollDice(dice, skills, items);
+                            })),
             ])));
+  }
+
+  /// The strip's height: the gauge line (28) and the button row (48).
+  double get _stripH => 78;
+
+  /// One frame for every calling. The warrior's Fury is the model (its meter,
+  /// then its arts); the others get a gauge as big as it, their mana beside
+  /// it, and their buttons (Spells, the starters' (i)) in one row.
+  Widget _buildSimpleStrip(PlayerSession session, Map<String, dynamic> skills,
+      Map<String, dynamic> items, TextStyle Function(double, {Color c}) ts) {
+    if (_carver) {
+      return SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: _buildFuryRow(scrollArts: true));
+    }
+    final known = <SpellSpec>[
+      for (final id in _drawerKnownSpellIds(session))
+        if (_spells[id] != null) _spells[id]!,
+    ];
+    Widget gauge(String title, ValueNotifier<int> tick, int Function() count,
+        int top, Color color, String core, String infoTitleKey) {
+      return ValueListenableBuilder<int>(
+          valueListenable: tick,
+          builder: (context, _, __) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(children: [
+                Text(title.toUpperCase(), style: ts(13, c: color)),
+                const SizedBox(width: 6),
+                // A tall gauge (the cleric's Fire) is a number, not a row of
+                // tiny pips.
+                if (top > 8)
+                  Text('${count()}/$top', style: ts(13, c: fxPaper))
+                else
+                  for (var i = 0; i < top; i++)
+                    Padding(
+                        padding: const EdgeInsets.only(right: 2),
+                        child: Icon(
+                            i < count()
+                                ? Icons.diamond
+                                : Icons.diamond_outlined,
+                            size: 14,
+                            color: i < count() ? color : fxPaper)),
+              ])));
+    }
+
+    Widget? line1;
+    String? core;
+    if (_inker) {
+      core = 'rogue';
+      line1 = gauge(tr(ref, 'edge_label'), _inkerTick, () => _inkerEdge,
+          inkerEdgeTop, Palette.edgeSteel, 'rogue', 'edge_label');
+    } else if (_kindler) {
+      core = 'cleric';
+      line1 = gauge(
+          tr(ref, 'fire_label'),
+          _kindlerTick,
+          () => _core.fire.clamp(0, _fireApi?.cap() ?? 0),
+          _fireApi?.cap() ?? 5,
+          Palette.flame.shade900,
+          'cleric',
+          'fire_label');
+    } else if (_tracker) {
+      core = 'ranger';
+      line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
+          trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
+    }
+    final infoKey = _inker
+        ? 'edge_label'
+        : _kindler
+            ? 'fire_label'
+            : 'aim_label';
+    final castable = known.where(_canPaySpell).length;
+    Widget button(Widget child) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
+            child: Center(child: child)));
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a zero-size
+      // host).
+      if (_buildCoreBar().firstOrNull case final pop?) pop,
+      SizedBox(
+          height: 28,
+          child: Row(children: [
+            if (line1 != null) Flexible(child: line1),
+            const Spacer(),
+            if (!_carver)
+              ValueListenableBuilder<int>(
+                  valueListenable: _drawerTick,
+                  builder: (context, _, __) => _buildManaMeter()),
+          ])),
+      SizedBox(
+          height: 48,
+          child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                if (known.isNotEmpty || _drawer)
+                  button(SpellsButton(
+                      key: const Key('spells_button'),
+                      label: tr(ref, 'spells_button_label'),
+                      castable: castable,
+                      known: known.length,
+                      color: manaColor,
+                      onTap: _foesBusy || _over
+                          ? null
+                          : () => _openSpellsPanel(known, skills, items))),
+                if (core != null)
+                  button(IconButton(
+                      key: const Key('simple_core_info'),
+                      tooltip: tr(ref, infoKey),
+                      icon: const Icon(Icons.info_outline, color: fxPaper),
+                      onPressed: () => _showCoreStarters(core!, infoKey))),
+              ]))),
+    ]);
+  }
+
+  /// What the die in the strip will do, said like "Strike 5": the damage, a
+  /// guard, a heal or mana (today's words for each).
+  String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
+    if (heroBlow > 0) return '${tr(ref, 'colossus_strike')} $heroBlow';
+    final face = _currentFaces[a.id];
+    if (face == null) return null;
+    if ((p?.healing ?? 0) > 0) {
+      return '${tr(ref, 'face_kind_heal')} ${p!.healing}';
+    }
+    if ((p?.block ?? 0) > 0) {
+      return '${tr(ref, 'face_kind_defend')} ${p!.block}';
+    }
+    if (face.type == 'Mana' && face.value > 0) {
+      return '${tr(ref, 'face_kind_mana')} +${face.value}';
+    }
+    return null;
   }
 
   /// A box over a foe's head (above its line), where a big word lands.

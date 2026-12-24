@@ -326,7 +326,17 @@ Future<_Diary> _play(
       if (!await until(() => hand().canConfirm || !hand().canReroll)) break;
       state('rerolled,');
     }
-    if (turn == 3) await press('aim at the second foe', () => hand().aimAt(1));
+    if (turn == 3) {
+      // The second of the foes still standing.
+      final standing = [
+        for (final (i, f) in now()['foes']!.split(', ').indexed)
+          if (!f.split(' ').last.startsWith('0/')) i,
+      ];
+      if (standing.length > 1) {
+        await press(
+            'aim at foe ${standing[1]}', () => hand().aimAt(standing[1]));
+      }
+    }
     if (hand().canConfirm) await hand().confirm();
     for (var i = 0; i < 8; i++) {
       await tick();

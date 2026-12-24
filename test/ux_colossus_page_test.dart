@@ -1,5 +1,5 @@
 // The colossus page (the user's layout of 24 Dec 2026) belongs to three
-// fights only: the Descent's depth 18 (the Titan), the Tower's floors 20 and 30.
+// fights only: the Descent's depth 18 (the Titan), the Tower's floors 10, 15, 20, 25 and 30.
 // The story has foes with the same ids and keeps its page; the other
 // Tower floors keep theirs.
 import 'dart:convert';
@@ -44,9 +44,10 @@ void main() {
 
   for (final (floor, page) in [
     (5, false),
-    (10, false),
-    (15, false),
-    (20, true)
+    (10, true),
+    (15, true),
+    (20, true),
+    (25, true)
   ]) {
     testWidgets('Tower floor $floor: the colossus page is $page',
         (tester) async {

@@ -77,7 +77,10 @@ void main() {
     // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
     // v2.10.447 (the clans by oath): was 50 / 5988.
     // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
-    expect(pin, (top: 46, floorSum: 6033));
+    // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
+    // Rules 25 (a failed test replays one floor): was 47 / 6045.
+    // Rules 26 (the giants): was 49 / 6043.
+    expect(pin, (top: 45, floorSum: 6023));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -104,6 +107,9 @@ void main() {
     // v2.10.450 (the Drawer's Intelligence card, the clan's stat chosen):
     // was 51 / 5766.
     // v2.10.454: was 45 / 5589.
-    expect(pin, (top: 44, floorSum: 5594));
+    // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
+    // Rules 25: was 44 / 5587.
+    // Rules 26: was 45 / 5625.
+    expect(pin, (top: 47, floorSum: 5795));
   });
 }

@@ -473,7 +473,15 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           heat: heat,
           rules: rules,
           armour: armour,
-          enemyIds: List.unmodifiable([pool[random.nextInt(pool.length)]]),
+          // The draw is made whatever the rules, so every other floor of
+          // the climb stays the same; rules 26 puts the giant in its place.
+          enemyIds: List.unmodifiable([
+            switch (pool[random.nextInt(pool.length)]) {
+              final drawn when rules >= towerGiantWardensRules =>
+                towerGiantWardens[floor] ?? drawn,
+              final drawn => drawn,
+            }
+          ]),
           affixes: List.unmodifiable(affixes(false)));
     case TowerFloorKind.fight:
       final pool = towerPoolOf(budget.chapter, enemies);

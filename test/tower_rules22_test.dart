@@ -33,7 +33,7 @@ void main() {
 
   group('ambushes', () {
     test('rules 22: none forced, none rolled on floors 1 to 3', () {
-      expect(towerRulesLive, 24);
+      expect(towerRulesLive, 26);
       for (var f = 1; f <= 3; f++) {
         final run = start(5).copyWith(floor: f);
         expect(towerFloorOf(run, data).ambush, isFalse, reason: 'floor $f');

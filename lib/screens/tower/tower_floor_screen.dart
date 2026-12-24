@@ -39,6 +39,7 @@ import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
+import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
@@ -1079,7 +1080,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                           // question, no way back.
                                                           ? TowerGearReplace(
                                                               key: ValueKey(
-                                                                  'tower_gear_${run.floor}'),
+                                                                  'tower_gear_${run.floor}${run.pendingGear!.twin ? '_twin' : ''}'),
                                                               run: run,
                                                               data: data,
                                                               itemId: run
@@ -1892,7 +1893,7 @@ class _FloorIntro extends ConsumerWidget {
                                 side: 24,
                                 assigned: d.inPlay
                                     ? hero.diceSkillAssignments
-                                    : const {}),
+                                    : towerDieAssignmentsOf(run, data, d.id)),
                           ),
                         ]),
                   )
