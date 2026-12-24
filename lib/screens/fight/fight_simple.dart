@@ -189,9 +189,10 @@ extension _FightSimple on _FightScreenState {
     final aimed = _towerAimedFigure();
     final hitAllies = _towerHitAllies(items);
     final foeActing = _foeActing;
-    final foesTurn = _foePhase || _foeTurn || _foesBusy;
+    final foesTurn = _foePhase || _foeTurn || _foeFlying || _foeActing != null;
 
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
+    final strip = _buildSimpleStrip(session, skills, items, ts);
 
     final stage = Stack(clipBehavior: Clip.hardEdge, children: [
       // The sky is cropped first on a short screen (the plate grows a little
@@ -290,23 +291,28 @@ extension _FightSimple on _FightScreenState {
                                 style: ts(12, c: fxSkyText))),
                       if (_anomalyChip() case final chip?) chip,
                     ])))),
-      // Whose turn: the foes' turn is named, the die strip dims under it.
+      // Whose turn: the foes' turn is named, "Your turn" while Roll waits and
+      // while the dice are on the table; nothing while a blow plays.
       Positioned(
-          // At the left, under the corner marks: the plates stand in the middle.
-          top: pad.top + 32,
+          // At the left, under the corner marks: the plates stand in the
+          // middle (and the anomaly sign sits above it).
+          top: pad.top + 42,
           left: 10,
           right: 60,
           child: IgnorePointer(
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: foesTurn
-                      ? Text(tr(ref, 'foe_turn_banner'),
-                          key: const Key('simple_foe_turn'),
-                          style: ts(15, c: fxWindUp))
-                      : (_awaitingDecision || !_started || _over)
-                          ? Text(tr(ref, 'fight_your_turn'),
-                              key: const Key('simple_your_turn'), style: ts(15))
-                          : const SizedBox.shrink()))),
+              child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.0,
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: foesTurn
+                          ? Text(tr(ref, 'foe_turn_banner'),
+                              key: const Key('simple_foe_turn'),
+                              style: ts(14, c: fxWindUp))
+                          : (!_over && !_settlingRound && !_rolling)
+                              ? Text(tr(ref, 'fight_your_turn'),
+                                  key: const Key('simple_your_turn'),
+                                  style: ts(14))
+                              : const SizedBox.shrink())))),
       // The dice zone: the dark strip under the ground.
       Positioned(
           left: 0,
@@ -315,21 +321,36 @@ extension _FightSimple on _FightScreenState {
           height: dieZone,
           child: ColoredBox(
               color: const Color(0xF20E0E14),
-              child: _buildSimpleDice(acting, dice, skills, items, canLock,
-                  anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
-      // The calling's strip, one frame for the five callings: line 1 the
-      // gauge (and the mana beside it), line 2 what can be pressed in one
-      // row that scrolls. Explanations are behind the (i).
-      Positioned(
-          left: 6,
-          right: 6,
-          bottom: pad.bottom + 2,
-          height: _stripH,
-          child: Material(
-              type: MaterialType.transparency,
-              child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.0,
-                  child: _buildSimpleStrip(session, skills, items, ts)))),
+              child: Material(
+                  type: MaterialType.transparency,
+                  child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.0,
+                      child: Column(children: [
+                        // 1. the calling's gauge at the left, the mana at the
+                        // right; 2. Reroll, the die, Confirm; 3. the outcome under
+                        // the die; 4. the row of buttons.
+                        Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: strip.top),
+                        Expanded(
+                            child: _buildSimpleDice(
+                                acting,
+                                dice,
+                                skills,
+                                items,
+                                canLock,
+                                anyDie,
+                                rollsLeft,
+                                allLocked,
+                                preview,
+                                heroBlow,
+                                ts,
+                                tight)),
+                        if (strip.buttons case final b?)
+                          Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                              child: b),
+                      ]))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           right: 6,
@@ -544,7 +565,8 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.stun => Icons.flash_off,
                 StatusEffectType.weaken => Icons.trending_down,
               },
-              count: s.remainingTurns,
+              // Chill and Shock last "until used": their count is the stacks.
+              count: s.remainingTurns >= 1000 ? s.magnitude : s.remainingTurns,
               color: switch (s.type) {
                 StatusEffectType.poison => Colors.lightGreenAccent,
                 StatusEffectType.burn => Colors.deepOrangeAccent,
@@ -612,7 +634,7 @@ extension _FightSimple on _FightScreenState {
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
                   name: e.displayName,
-                  hp: e.currentHealth,
+                  hp: _shownHp('e:${e.key}', e.currentHealth),
                   maxHp: e.maxHealth,
                   preview:
                       heroBlow > 0 && (foes.length == 1 || foeAimedKey == e.key)
@@ -807,12 +829,20 @@ extension _FightSimple on _FightScreenState {
   /// One frame for every calling. The warrior's Fury is the model (its meter,
   /// then its arts); the others get a gauge as big as it, their mana beside
   /// it, and their buttons (Spells, the starters' (i)) in one row.
-  Widget _buildSimpleStrip(PlayerSession session, Map<String, dynamic> skills,
-      Map<String, dynamic> items, TextStyle Function(double, {Color c}) ts) {
+  ({Widget top, Widget? buttons}) _buildSimpleStrip(
+      PlayerSession session,
+      Map<String, dynamic> skills,
+      Map<String, dynamic> items,
+      TextStyle Function(double, {Color c}) ts) {
     if (_carver) {
-      return SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: _buildFuryRow(scrollArts: true));
+      return (
+        top: SizedBox(
+            height: 44,
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: _buildFuryRow(part: 'meter'))),
+        buttons: SizedBox(height: 48, child: _buildFuryRow(part: 'arts')),
+      );
     }
     final known = <SpellSpec>[
       for (final id in _drawerKnownSpellIds(session))
@@ -841,7 +871,9 @@ extension _FightSimple on _FightScreenState {
                                 ? Icons.diamond
                                 : Icons.diamond_outlined,
                             size: 14,
-                            color: i < count() ? color : fxPaper)),
+                            color: i < count()
+                                ? color
+                                : fxPaper.withValues(alpha: .22))),
               ])));
     }
 
@@ -877,43 +909,45 @@ extension _FightSimple on _FightScreenState {
         child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
             child: Center(child: child)));
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a zero-size
-      // host).
-      if (_buildCoreBar().firstOrNull case final pop?) pop,
-      SizedBox(
-          height: 28,
+    final hasButtons = known.isNotEmpty || _drawer;
+    return (
+      top: SizedBox(
+          height: 44,
           child: Row(children: [
+            // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
+            // zero-size host).
+            if (_buildCoreBar().firstOrNull case final pop?) pop,
             if (line1 != null) Flexible(child: line1),
+            if (core != null)
+              IconButton(
+                  key: const Key('simple_core_info'),
+                  tooltip: tr(ref, infoKey),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.info_outline, color: fxPaper),
+                  onPressed: () => _showCoreStarters(core!, infoKey)),
             const Spacer(),
-            if (!_carver)
-              ValueListenableBuilder<int>(
-                  valueListenable: _drawerTick,
-                  builder: (context, _, __) => _buildManaMeter()),
+            ValueListenableBuilder<int>(
+                valueListenable: _drawerTick,
+                builder: (context, _, __) => _buildManaMeter()),
           ])),
-      SizedBox(
-          height: 48,
-          child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                if (known.isNotEmpty || _drawer)
-                  button(SpellsButton(
-                      key: const Key('spells_button'),
-                      label: tr(ref, 'spells_button_label'),
-                      castable: castable,
-                      known: known.length,
-                      color: manaColor,
-                      onTap: _foesBusy || _over
-                          ? null
-                          : () => _openSpellsPanel(known, skills, items))),
-                if (core != null)
-                  button(IconButton(
-                      key: const Key('simple_core_info'),
-                      tooltip: tr(ref, infoKey),
-                      icon: const Icon(Icons.info_outline, color: fxPaper),
-                      onPressed: () => _showCoreStarters(core!, infoKey))),
-              ]))),
-    ]);
+      buttons: hasButtons
+          ? SizedBox(
+              height: 48,
+              child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    button(SpellsButton(
+                        key: const Key('spells_button'),
+                        label: tr(ref, 'spells_button_label'),
+                        castable: castable,
+                        known: known.length,
+                        color: manaColor,
+                        onTap: _foesBusy || _over
+                            ? null
+                            : () => _openSpellsPanel(known, skills, items))),
+                  ])))
+          : null,
+    );
   }
 
   /// What the die in the strip will do, said like "Strike 5": the damage, a
