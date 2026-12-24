@@ -86,6 +86,7 @@ extension _FightEnemyTurn on _FightScreenState {
         byParty: true,
         element: element,
         bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+    enemy.triedElements.add(element);
     final multiplier = elementMultiplierFor(enemy.data, element);
     var landed = damageAfterElement(damage, enemy.data, element);
     if (multiplier != 1.0) {
@@ -286,7 +287,11 @@ extension _FightEnemyTurn on _FightScreenState {
       }
       if (entered) {
         enemy.nextMove = null;
+        final acted = enemy.pendingSpent;
         _preRollMoveFor(enemy, skills);
+        // Its die turns to the new move (#1825); one that has acted keeps
+        // the face it played, its next move rolled as the round closes.
+        if (!acted) _turnFoeDie(enemy, skills);
         _fx(VfxStyle.phase, _enemyAimKey(enemy.key), delayMs: 300, big: true);
       }
     }
@@ -421,8 +426,9 @@ extension _FightEnemyTurn on _FightScreenState {
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
       // The one before has finished playing (its blow, its words, its
-      // ticks) before this one moves.
-      await _beatsIdle();
+      // ticks) before this one moves; the first foe starts while the party's
+      // words finish (_wordsOverlapFoe).
+      if (lastActed != null || !_wordsOverlapFoe) await _beatsIdle();
       if (!mounted || _over) return;
       if (!enemy.isAlive) continue;
       if (paced) {
@@ -851,8 +857,17 @@ extension _FightEnemyTurn on _FightScreenState {
                 roll: _random.nextDouble);
             target.statusEffects = stacked.effects;
             if (stacked.bonus > 0) {
+              // The Phoenix Sigil answers the whole blow, its shatter or
+              // storm critical included (the Tower's, #1839).
+              final sigil = widget.modifiers.tower &&
+                  stacked.bonus >= target.currentHealth &&
+                  (secondWind || target.secondWindAvailable);
+              if (sigil) {
+                target.secondWindAvailable = false;
+                secondWind = true;
+              }
               target.currentHealth =
-                  max(0, target.currentHealth - stacked.bonus);
+                  sigil ? 1 : max(0, target.currentHealth - stacked.bonus);
             }
             final stackEvents = statusEventsOf(
                 _memberTarget(target), stacked.events, _roundsStarted);
@@ -1023,6 +1038,8 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActed.clear();
       _settlingRound = false;
       _foeTurn = false;
+      // The next round is the player's: the hurry ends with the turn.
+      _hurry = false;
     });
 
     if (_enemies.every((e) => !e.isAlive)) {

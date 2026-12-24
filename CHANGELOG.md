@@ -8,6 +8,55 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.459+1541]
+
+- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. KO also shows on a foe the blow leaves under a tenth of its health: it falls. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
+- **A new skill is first offered an empty face** when it is worth more there than the Heavy Blow that face throws (#1852); then a plain numbered one, and a face holding a skill you learned after those. You can still pick any face.
+- **The December review's fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - While your hand plays out after Confirm, spells, potions and the Carver's arts wait for the next round: Fury and mana are no longer spent for nothing (#1812).
+  - Your health bar no longer counts last round's block twice when it says what the next blow will take (#1813).
+  - CALLED SHOT shows only when the face on the table will fire it (#1814).
+  - A boss that changes stance turns its die to its new move (#1825).
+  - The Phoenix Sigil also holds when the ice shattering on you is what would kill (#1839).
+  - The Watchfire's burn is counted in the round it happens, so a rival it burns down as round 3 closes is beaten in 3 (#1840).
+  - With Hexborn, Keen Eye reads a gamble as the Hex it will be (#1836).
+  - A face changed by a nudge pays its calling's meter. In new climbs, a face the Hex turns pays once, for the face you end with (#1824).
+  - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
+- Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
+
+## [2.10.458+1540]
+
+- **Three fixes from the December review** (Core; QA's issues #1793, #1799, #1841). New climbs and Descents only where a climb is concerned; no number changes (the simulator's pins and guard read the same).
+  - **An à la carte Heat picked at the start is the climb's Heat** (#1793): the start screen's à la carte choice was replaced by the highest open Heat. Any open Heat is now kept (`tower_providers.dart`; test `tower_heat_carte_start_test`).
+  - **Clan rank 4's start oath offers the climb's own clans** (#1799): the oath at the start drew from the wrong pool. The start screen and the controller now share `towerStartOathsFor` (`tower_clans_open.dart`, `tower_start_screen.dart`; test `tower_start_oaths_test`).
+  - **Edit mode's win button only for whoever turned edit mode on** (#1841): a player who never chose edit mode saw the trophy button that wins a Tower fight. It now shows only after edit mode was chosen (`app_mode_provider.dart`, `fight_screen.dart`; test `app_edit_chosen_test`).
+
+## [2.10.457+1539]
+
+- **Packets in the Tower** (UX-3, Art's drawings, the user's pick): the rewards come in drawn packets in place of the card backs, side by side.
+  - Each kind of loot and each of the six clans has its own packet; a clan's shows its emblem and its name under it.
+  - What's inside is written under every packet from the start. The Gear packet says how many pieces it really holds.
+  - Choose one: its seal trembles and cracks, the flap opens and the cards rise out of it. A tap skips straight to the cards.
+  - With the Tower's motion turned down in the settings, it opens at once.
+
+## [2.10.456+1538]
+
+- **Shorter waits in a Tower fight** (UX-3, QA's timing guards).
+  - Tapping the board, or the greyed Roll and Confirm buttons, during the party's blows and the foes' turn hurries the rest of the turn: every effect lands at once and the foes' glows and pauses go. Each foe's blow still stays on screen long enough to read. The same blows, numbers and order.
+  - Left alone, the first foe starts while the party's words are still finishing, so the turn ends a little sooner.
+  - A tap never carries over: Roll and Confirm ignore a press made just after a hurrying tap.
+
+## [2.10.455+1537]
+
+- **The Tower says what a card costs before you take it** (UX-3, from the December review; the user's yes).
+  - The large purse shows, in red, the health it takes ("−8 health"), on its card and on the page where you confirm it.
+  - A Drawer's line one drop of ink short says "−6 health" on its row, the missing drop drawn hollow.
+  - Placing a skill on a Guard face now says it works at 70% there.
+  - A clan's stat card names the stat it gives, or the clan's stats you choose between; a free stat card is a "Stat point".
+  - Gear cards show a piece's unique effect and its set (how many pieces you'd wear, the bonus reached or the next one). The replace sheet says what a swap loses, and that a replaced piece goes to your bag for good; its buttons stay on screen on small phones.
+  - A clan gift's line shows the standing it really gives.
+- **Fixes in the Tower and the Green Descent:** the Stranger's held-back rule no longer shows a code name; "Back to the menu" in the perk picker keeps the perk you wear; a skill on a numbered face no longer reads "not on a face yet"; after a Banish the other cards show their own stat; the Dice tab no longer shows another die's skill; the hidden buttons do nothing while the Tower's door opens (a stray tap could start a Green Descent); a boon bought by the fire waits for your pick before the fight can start; Leave waits while a check's die rolls or an ambush begins; the potion pedlar no longer covers a check's die; placing a skill in the Descent keeps the jungle behind it.
+
 ## [2.10.454+1536]
 
 - **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
@@ -747,7 +796,6 @@ isn't reconstructable from git history alone.
 ## [2.10.301+1383]
 
 - Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
-
 
 ## [2.10.300+1382]
 

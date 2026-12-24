@@ -765,7 +765,7 @@ extension _FightView on _FightScreenState {
                       child: GestureDetector(
                         key: const Key('foe_dice_tray'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: _closeFoePhase,
+                        onTap: _foeTrayTap,
                         // The foes' dice are thrown across the board (the
                         // player's own throw, v2.10.184); Reduce Motion keeps
                         // the quiet tray.
@@ -825,7 +825,10 @@ extension _FightView on _FightScreenState {
                     child: GestureDetector(
                       key: const Key('foe_turn_skip'),
                       behavior: HitTestBehavior.opaque,
-                      onTap: _skipFoeBeat,
+                      // The Tower's tap hurries the rest of the turn
+                      // (v2.10.460); elsewhere it ends the beat.
+                      onTap:
+                          widget.modifiers.tower ? _hurryTower : _skipFoeBeat,
                     ),
                   ),
                 // The Tower's tap also lands the hero's dice and plays the
@@ -1751,8 +1754,8 @@ extension _FightView on _FightScreenState {
       final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-              '${preview.shown} ${trFor(lang, 'damage_word')}, '
-              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${preview.shown} ${trFor(lang, 'damage_word')}'
+              '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;

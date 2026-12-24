@@ -139,6 +139,19 @@ extension _FightRounds on _FightScreenState {
     return carverFaceStrikes(type, skill);
   }
 
+  /// Whether the hero's face on the table is a Called Shot: a full Aim and a
+  /// face that deals damage, as Confirm plays it (_applyHeroCore).
+  bool _trackerShotOnTable() {
+    if (!_tracker || !trackerShotReady(_trackerAim) || _rolling) return false;
+    final hero = _actingParty.where((m) => m.isPlayer).firstOrNull;
+    if (hero == null || !_currentFaces.containsKey(hero.id)) return false;
+    final preview = _previewRoll(
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+        ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+        ref.read(appLanguageProvider))[hero.id];
+    return (preview?.result.damageDealt ?? 0) > 0;
+  }
+
   /// The Tracker (tracker_core.dart): [face], just landed on the player's
   /// die, carves 1 Aim if it strikes (past the top the Aim scatters);
   /// Steady Breath: once a round, a face that does not strike carves 1 too.
@@ -191,6 +204,19 @@ extension _FightRounds on _FightScreenState {
     _inkerTick.value++;
   }
 
+  /// [face] landed on [actor]'s die: the player's calling is paid for it
+  /// (its mana, fire, Aim, Edge or Fury), whether a roll, a nudge or a Hex
+  /// put it there.
+  void _faceLanded(
+      _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills) {
+    if (!actor.isPlayer) return;
+    if (_drawer) _drawerPourFace(actor, face);
+    if (_kindler) _kindlerOnFace(actor, face, skills);
+    if (_tracker) _trackerOnFace(face, skills);
+    if (_inker) _inkerOnFace(face, skills);
+    if (_carver) _carverCarveFace(face, skills);
+  }
+
   /// Set Your Feet (a Carver starter): once a round, a Defend face the
   /// player rolls away keeps its block in the armour meter, as if it had
   /// stood ([face] was showing before the reroll).
@@ -211,7 +237,7 @@ extension _FightRounds on _FightScreenState {
 
   /// Whether Blood Price can carve the last notch now (carver_core.dart).
   bool _carverCanPayPrice() {
-    if (!_carverPriceOn || _over || _foeTurn) {
+    if (!_carverPriceOn || _over || _foeTurn || _foesBusy) {
       return false;
     }
     final player = _party.firstWhere((m) => m.isPlayer);
@@ -257,6 +283,7 @@ extension _FightRounds on _FightScreenState {
         _bastionArtsUsed.contains(skill) ||
         _over ||
         _foeTurn ||
+        _foesBusy ||
         _rolling) {
       return false;
     }
@@ -360,6 +387,10 @@ extension _FightRounds on _FightScreenState {
 
     final rollNumber = _rollCount + 1;
     final forced = rollNumber >= _rollCap;
+    final hexed = widget.modifiers.towerDecFixes &&
+        _hexPending &&
+        rollNumber == 1 &&
+        !forced;
     _update(() {
       _rolling = false;
       _landing = true;
@@ -395,49 +426,14 @@ extension _FightRounds on _FightScreenState {
       _currentFaces
         ..clear()
         ..addAll(rolled);
-      // The Drawer pours a Mana face as it lands (a kept die pours once).
-      if (_drawer) {
+      // The calling's meter, as each face lands (a kept die once). A die a
+      // Hex will turn waits for the face it ends on.
+      if (!hexed) {
         for (final actor in acting) {
           final face = rolled[actor.id];
-          if (!actor.isPlayer || face == null) continue;
+          if (face == null) continue;
           if (isReroll && _lockedActorIds.contains(actor.id)) continue;
-          _drawerPourFace(actor, face);
-        }
-      }
-      // The Kindler kindles as a kindling face lands (a kept die once).
-      if (_kindler) {
-        for (final actor in acting) {
-          final face = rolled[actor.id];
-          if (!actor.isPlayer || face == null) continue;
-          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
-          _kindlerOnFace(actor, face, skills);
-        }
-      }
-      // The Tracker carves Aim as a striking face lands (a kept die once).
-      if (_tracker) {
-        for (final actor in acting) {
-          final face = rolled[actor.id];
-          if (!actor.isPlayer || face == null) continue;
-          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
-          _trackerOnFace(face, skills);
-        }
-      }
-      // The Inker carves Edge as a striking face lands (a kept die once).
-      if (_inker) {
-        for (final actor in acting) {
-          final face = rolled[actor.id];
-          if (!actor.isPlayer || face == null) continue;
-          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
-          _inkerOnFace(face, skills);
-        }
-      }
-      // The Carver carves a striking face as it lands (a kept die once).
-      if (_carver) {
-        for (final actor in acting) {
-          final face = rolled[actor.id];
-          if (!actor.isPlayer || face == null) continue;
-          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
-          _carverCarveFace(face, skills);
+          _faceLanded(actor, face, skills);
         }
       }
       if (_core.broadsideFired) {
@@ -465,7 +461,17 @@ extension _FightRounds on _FightScreenState {
       _autoAssignTargets();
     });
     // A Hex laid last round takes the best die of this first roll.
-    if (rollNumber == 1 && !forced) _springHex(skills, items);
+    if (rollNumber == 1 && !forced) {
+      _springHex(skills, items);
+      if (hexed) {
+        _update(() {
+          for (final actor in acting) {
+            final face = _currentFaces[actor.id];
+            if (face != null) _faceLanded(actor, face, skills);
+          }
+        });
+      }
+    }
 
     if (forced) {
       // No choice left — give the player a beat to see the 3rd faces land
@@ -1161,8 +1167,11 @@ extension _FightRounds on _FightScreenState {
                 : (400 * PaceNow.action).round()));
     if (!mounted) return;
     // Every word and number of the party's turn has played before the foes
-    // answer or the fight ends.
-    await _beatsIdle();
+    // answer or the fight ends (in the Tower the first foe starts while the
+    // words finish: _wordsOverlapFoe).
+    if (!_wordsOverlapFoe || _enemies.every((e) => !e.isAlive)) {
+      await _beatsIdle();
+    }
     if (!mounted || _over) return;
     _settlingRound = false;
 
@@ -1230,6 +1239,13 @@ extension _FightRounds on _FightScreenState {
     // the Briar Guard regains some, the Long Vigil adds some above half
     // health.
     if (_armourMeterOn) {
+      // The block of the round before is in the meter already: one no blow
+      // met must not be read, nor folded in, a second time (#1813).
+      if (widget.modifiers.tower) {
+        for (final m in _party) {
+          m.block = 0;
+        }
+      }
       final hero = _party.where((m) => m.isPlayer && !m.isKnockedOut);
       for (final m in hero) {
         if (_core.has(Spec.briarGuard)) {
@@ -1429,6 +1445,12 @@ extension _FightRounds on _FightScreenState {
     if (playerDied) {
       _finishFight(won: false);
       return;
+    }
+    if (fireWon && widget.modifiers.tower && _roundsStarted > 1) {
+      // The fire burns as the last round closes, before any die of this one
+      // (#1840): the fight was won in the round before.
+      _roundsStarted--;
+      widget.onRound?.call(_roundsStarted);
     }
     if (sellswordWon || spareWon || fireWon || (watch ?? false)) {
       _finishFight(won: true);
