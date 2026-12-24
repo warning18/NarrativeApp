@@ -80,7 +80,8 @@ void main() {
     // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
     // Rules 25 (a failed test replays one floor): was 47 / 6045.
     // Rules 26 (the giants): was 49 / 6043.
-    expect(pin, (top: 45, floorSum: 6023));
+    // Rules 26, the old wardens as Elites: was 45 / 6023.
+    expect(pin, (top: 43, floorSum: 5960));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -110,6 +111,7 @@ void main() {
     // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
     // Rules 25: was 44 / 5587.
     // Rules 26: was 45 / 5625.
-    expect(pin, (top: 47, floorSum: 5795));
+    // Rules 26, the old wardens as Elites: was 47 / 5795.
+    expect(pin, (top: 43, floorSum: 5805));
   });
 }
