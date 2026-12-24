@@ -1,6 +1,6 @@
 # The three giants: names and lines (Tower and Descent only)
 
-Proposal, nothing changed. The story's own fights with Hesk Morrow, the
+Final, the user's first picks (The Buried Watcher, The Hollow Crown, The Root-Crowned). The boss lines for floors 20 and 30 and the depth-18 line are in `app_strings.dart` on this branch; the win lines (`tower_win_boss_20`, `_30`, `descent_win_boss_18`) ship with the story-lines PR. Earlier: proposal, nothing changed. The story's own fights with Hesk Morrow, the
 Sovereign and the Waking Finger stay exactly as they are; only the Tower and
 the Descent show the new bodies. Names are mine to pick from; the Void, the
 Tear and the Titans are never explained, only hinted. EN and FR, « vous ».

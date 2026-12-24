@@ -2802,15 +2802,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_boss_line_20': {
     AppLanguage.en:
-        'He keeps the Great Hall, and asks only that you do not stop.',
+        'It keeps the Great Hall under sand, one eye still lit, and asks only that you do not stop.',
     AppLanguage.fr:
-        'Il garde la Grande Salle et ne demande qu’une chose : que vous ne vous arrêtiez pas.',
+        'Il garde la Grande Salle sous le sable, un œil encore allumé, et ne demande qu’une chose\u00a0: que vous ne vous arrêtiez pas.',
   },
   'tower_boss_line_30': {
     AppLanguage.en:
-        'He waits where the stair runs out, under a crown the tear wore first.',
+        'The stair climbs through its empty chest, and the sand has not stopped pouring.',
     AppLanguage.fr:
-        'Il attend là où l’escalier s’arrête, sous une couronne que la déchirure a portée la première.',
+        'L’escalier monte dans sa poitrine vide, et le sable n’a pas cessé de couler.',
   },
   'tower_band_1': {
     AppLanguage.en: 'The Lower Stairs',
@@ -3743,6 +3743,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'It keeps a shelf of Titan bone, and has counted you since the first step.',
     AppLanguage.fr:
         'Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas.',
+  },
+  // The depth-18 giant, the Root-Crowned (a gate, so the pop-in may read
+  // this line in place of the shared warden line).
+  'descent_boss_line_18': {
+    AppLanguage.en:
+        'Stone under a crown of roots, gold in every crack, only now remembering what it was.',
+    AppLanguage.fr:
+        'De la pierre sous une couronne de racines, de l’or dans chaque fissure, qui se souvient à peine de ce qu’il fut.',
   },
   'descent_boss_line_24': {
     AppLanguage.en:
