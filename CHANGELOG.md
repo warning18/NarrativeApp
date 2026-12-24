@@ -19,6 +19,24 @@ isn't reconstructable from git history alone.
   - A clan gift's line shows the standing it really gives.
 - **Fixes in the Tower and the Green Descent:** the Stranger's held-back rule no longer shows a code name; "Back to the menu" in the perk picker keeps the perk you wear; a skill on a numbered face no longer reads "not on a face yet"; after a Banish the other cards show their own stat; the Dice tab no longer shows another die's skill; the hidden buttons do nothing while the Tower's door opens (a stray tap could start a Green Descent); a boon bought by the fire waits for your pick before the fight can start; Leave waits while a check's die rolls or an ambush begins; the potion pedlar no longer covers a check's die; placing a skill in the Descent keeps the jungle behind it.
 
+## [2.10.454+1536]
+
+- **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
+  - Once you hold both halves of a merge, its fuse card comes on every Level Up table until you take one, and a second half turns up more often (a quarter of the skill draws). The merged skill sits on every face its halves held.
+  - Venomous Ambush, Wrath of Dawn and Unbreakable Will hit and heal with the Tower's own numbers.
+  - Each merged skill shows both of the skills it came from: Venomous Ambush strikes in a venom cross, Blazing Shadow's violet slash crosses its burst, Unbreakable Will raises its stone slabs and ring.
+  - When a merge comes beside a rule card, the merge sits in front and the rule keeps a wider strip, so both read.
+
+## [2.10.453+1535]
+- **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
+  - Smoke now says wardens and bosses carry more affixes.
+  - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
+  - The Rival door says the win must come within its round limit.
+  - In a Tower fight, the Wavering tip says the line depends on Charisma.
+  - A Drawer's Chill and Frozen tips now say what happens in its fights: the chill holds, a blot or Fire melts it, the ice holds against a physical blow.
+  - French: « Eau et Foudre », « L'air s'alourdit : … en vue », the parley door says "l'étage sans combattre", « Ascensions : …, victoires : … », and six foes now agree in the feminine (« Expédition des Corneilles venimeuse »).
+  - Only the words changed: the rules are the same.
+
 ## [2.10.452+1534]
 
 - **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
