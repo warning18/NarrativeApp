@@ -21,9 +21,19 @@ void main() {
     expect(bastionArtDud(BastionSkill.brace, meter: 20, cap: 20),
         'bastion_dud_brace');
     expect(bastionArtDud(BastionSkill.brace, meter: 19, cap: 20), isNull);
-    // Ram is paid at the strike, after the round's faces: never refused.
+    // Ram before the roll: never refused. Once the die is on the table an
+    // empty meter stays empty to the strike (the heal and mana fill it
+    // after): Ram would take 4 Fury for nothing.
     expect(bastionArtDud(BastionSkill.ram, meter: 0, cap: 20), isNull);
-    for (final key in ['bastion_dud_shoulder', 'bastion_dud_brace']) {
+    expect(bastionArtDud(BastionSkill.ram, meter: 0, cap: 20, rolled: true),
+        'bastion_dud_ram');
+    expect(bastionArtDud(BastionSkill.ram, meter: 1, cap: 20, rolled: true),
+        isNull);
+    for (final key in [
+      'bastion_dud_shoulder',
+      'bastion_dud_brace',
+      'bastion_dud_ram',
+    ]) {
       for (final lang in AppLanguage.values) {
         expect(trFor(lang, key), isNot(key), reason: '$key $lang');
       }

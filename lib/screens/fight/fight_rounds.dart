@@ -311,7 +311,9 @@ extension _FightRounds on _FightScreenState {
     final player = _party.where((m) => m.isPlayer).firstOrNull;
     if (skill == null || player == null) return null;
     return bastionArtDud(skill,
-        meter: player.armourMeter, cap: _meterCapOf(player));
+        meter: player.armourMeter,
+        cap: _meterCapOf(player),
+        rolled: _awaitingDecision || _landing);
   }
 
   /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
