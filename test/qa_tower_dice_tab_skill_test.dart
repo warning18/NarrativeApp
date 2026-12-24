@@ -121,13 +121,10 @@ void main() {
     InkSprites.reset();
   });
 
-  // A numbered face, not the one the step offers first: an Attack whose
-  // number the disc showed (the user's case).
+  // A numbered face: an Attack whose number the disc showed (the user's
+  // case). A mage's one Attack is the face the step offers first (#1852).
   bool isTarget(TowerSkillFace f) =>
-      !f.locked &&
-      !f.recommended &&
-      f.kind == TowerSkillFaceKind.number &&
-      f.type == 'Attack';
+      !f.locked && f.kind == TowerSkillFaceKind.number && f.type == 'Attack';
 
   // The first Level Up table of the seeded climb (live rules, the bot's
   // play) that deals a skill card a face can take, and a plain Attack face to

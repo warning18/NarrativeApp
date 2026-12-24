@@ -29,7 +29,7 @@ import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
-import 'tower_rare_cards.dart' show towerMergePartnersOf;
+import 'tower_rare_cards.dart' show towerHexbornOutcome, towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -167,11 +167,14 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
 }
 
 /// The outcome of the gamble card on [run]'s table when [hero] reads what
-/// it is (towerGambleHintOf kind), else null.
-TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) =>
-    towerGambleHintOf(run, hero) == TowerGambleHint.kind
-        ? run.gambleOutcome
-        : null;
+/// it is (towerGambleHintOf kind), else null: what taking it gives, so a
+/// Wound or a Spill reads as the Hex Hexborn makes of it (#1836).
+TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) {
+  final outcome = run.gambleOutcome;
+  return outcome != null && towerGambleHintOf(run, hero) == TowerGambleHint.kind
+      ? towerHexbornOutcome(run, outcome)
+      : null;
+}
 
 // ---------------------------------------------------------------------------
 // C. The stat-pick card.
