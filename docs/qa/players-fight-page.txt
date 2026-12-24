@@ -16,3 +16,6 @@ mage tower_late 1
 rogue tower_late 1
 ranger tower_late 1
 cleric tower_late 1
+#
+# Round one's new climbs, by their seed (the hand tool's `seed <n>`):
+#   Carver 1386071440, Drawer 1068017150
