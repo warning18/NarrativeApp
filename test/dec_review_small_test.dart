@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
+
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/data/tower/descent_stops.dart';
@@ -82,10 +84,7 @@ void main() {
     await fight.roll();
     await fight.confirm();
     // The foe's card, long pressed (its chips take a press of their own).
-    tester
-        .widgetList<GestureDetector>(find.byType(GestureDetector))
-        .singleWhere((w) => '${w.key}'.contains('enemy_slot_'))
-        .onLongPress!();
+    tester.widget<FightFoePlate>(find.byType(FightFoePlate)).onLongPress!();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     final sheet = find.byType(BottomSheet);
@@ -115,10 +114,7 @@ void main() {
               calmOpening: true,
               towerFloor: 1,
               foeDiceRead: read));
-      tester
-          .widgetList<GestureDetector>(find.byType(GestureDetector))
-          .singleWhere((w) => '${w.key}'.contains('enemy_slot_'))
-          .onLongPress!();
+      tester.widget<FightFoePlate>(find.byType(FightFoePlate)).onLongPress!();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       final sheet = find.byType(BottomSheet);
@@ -145,10 +141,10 @@ void main() {
       always('brace'),
     ];
     expect(await sheetOf(held, read: 100), contains(line));
-    expect(await sheetOf(held), isNot(contains(startsWith('Big hit'))));
+    expect(await sheetOf(held), isNot(contains(startsWith('Big hit: '))));
     // No big hit on its die.
     expect(await sheetOf([always('brace')], read: 100),
-        isNot(contains(startsWith('Big hit'))));
+        isNot(contains(startsWith('Big hit: '))));
   });
 
   test('#1830: a cache of the Descent is never empty, Pyre or not', () {

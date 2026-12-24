@@ -401,7 +401,7 @@ Future<TowerPlay> playTower(
         final roll = find.textContaining(t('roll_dice_button'));
         // The new page's Confirm stands there greyed while the die tumbles.
         if (confirm.evaluate().isNotEmpty &&
-            fightPageOffers('Confirm') != false) {
+            (fightPageOffers('Confirm') ?? true)) {
           if (!shotRolled) {
             await shot('floor-$floorsPlayed-rolled');
             shotRolled = true;
