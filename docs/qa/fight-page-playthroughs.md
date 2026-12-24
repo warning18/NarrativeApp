@@ -50,7 +50,7 @@ floor, the skill's name under the die, a word on a win, and the pack that flees.
 
 ## Still missing once the decided additions are in
 
-Numbers 3 (one line on what struck you), 9 (a status named at the first tap), the
+The foes' throw (below, first), then numbers 3 (one line on what struck you), 9 (a status named at the first tap), the
 second half of 4 (the gauge in the Descent) and the second half of 10 (a tap on a
 foe aims). And four smaller ones:
 
@@ -60,6 +60,74 @@ foe aims). And four smaller ones:
 - Spell names are cut while their row has room; the list gives no amount.
 - The foe on its sheet is drawn as somebody else than the foe on the scene (5
   players of 6 noted it).
+
+## The skills
+
+`claude/ux-2-colossus` 1e5909ea6, 360x800. Every skill, merge and spell a hero
+can own and every foe's skill, played once each by a tool against one, two or
+three foes (157 cases), the ones that reach several foes again against three, and
+fourteen of the hero's on a giant; the pictures looked at by eye.
+
+**Right:** every blow, heal, ward and status lands on the right figure, none
+leaves the screen, none is left from the old page. Spells on several foes (Ember
+Wave, Arrow Volley) draw on each. On a giant the effects sit on the face, the
+heals and wards on the hero.
+
+**To correct** (pictures: `fight-page-skills.png`):
+
+1. **The damage number has no outline and sits on the figure's face.** On a pale
+   foe the minus vanishes ("-2" reads "2"). The effect then covers its first
+   digit: Venomous Ambush's "-12" reads "2". Fix: a dark outline, and the number
+   above the head, over the effect.
+2. **The number comes before the effect** (0.4 s against 0.8 s) for the drawn
+   effects: Fireball, Holy Light, Smite, Purify, Dawn Lance. Fix: the number on
+   the impact.
+3. **A blow that also hits the neighbours draws a target on them**, whatever it
+   is: Chain Lightning, Stormcaller, Rain of Arrows. Fix: the same effect as on
+   the first foe.
+4. **A face that only guards or prays draws a miss on the foe**: Prayer, Second
+   Dawn, Tidal Wash, Channel, Glacial Ward, Lantern Ward, Thornwall, Winter Hush.
+   Fix: nothing on the foe when the face deals no damage by nature.
+5. **Several blows in one run into the hero's plate**: Wrath of Dawn's third
+   number lies on the hero's health. Fix: spread them sideways.
+6. **Venomous Ambush is too big**: the serpent is taller than the foe, over the
+   hero's plate, and when a foe plays it, over the dice strip.
+7. **A foe healed at full health says "+0".** Fix: no number.
+8. **Winter Hush stuns all the foes and draws on one.** Fix: on each.
+9. **Whirlwind says "every foe in reach" and hits one.** Not the page's: the text
+   or the rule is wrong, on today's page too.
+
+Not covered: the giants' own blows (the tool does not see them yet; UX-3's page
+is about to replace this one), and the Carver's three spells, which have no
+button in the Tower because Fury stands there, as today.
+
+## The speed
+
+Three foes, floor 21, snow, a Carver of 87 health, each page twice, same seed.
+
+| | Today's page | New page |
+|---|---|---|
+| Taps for a turn (roll, confirm) | 2 | 2 |
+| Taps more to aim at another foe | 2 | 2 |
+| Roll to Confirm | 3.2 s | 3.2 s |
+| Confirm to the next Roll | 23.2 s | 23.2 s |
+| Work of a frame, middle / slowest tenth | 5.6 to 9.9 / 10 to 18 ms | 1.8 to 2.5 / 4 to 5 ms |
+| Drawing a frame, middle / slowest tenth | 33 to 39 / 44 to 51 ms | 27 to 30 / 37 to 40 ms |
+
+A debug build without a graphics card: only the ratio counts. The new page is the
+lighter one.
+
+**It is not quicker, and four seconds of it are empty.** After the foes' blows
+the game throws their dice for the next round. Today's page shows it: three dice
+tumble and say "Strike -10", "Strike -10", "Strike -6". The new page keeps the
+wait and draws nothing: 4.2 s of a still picture under "Foe's turn", with Roll
+grey. Either show the throw, small, on each foe's plate, which also answers
+number 2 above, or drop the wait and save 4 s of every round. A tap cuts it, but
+nothing says so.
+
+The rest of the 23 s: 2.9 s for the hero's blow, then 2.2 s per foe and 0.7 s
+between them, twice over here because the hero was stunned. A round without a stun
+is about 15 s against three foes.
 
 ## What works well
 
