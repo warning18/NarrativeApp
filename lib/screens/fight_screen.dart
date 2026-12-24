@@ -542,6 +542,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (app_strings.dart's labelCallingOverride), given back as it closes.
   String? _labelCallingBefore;
   bool _labelTowerBefore = false;
+  (bool, bool, bool, bool) _labelRulesBefore = (true, true, true, true);
 
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
@@ -1048,6 +1049,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
     labelCallingOverride = session.professionId;
     _labelTowerBefore = labelTower;
     labelTower = widget.modifiers.tower;
+    // The Tower's words only for the rules this fight plays (#1876).
+    _labelRulesBefore = (
+      labelTowerCores,
+      labelTowerSpells,
+      labelTowerArmour,
+      labelTowerPresence
+    );
+    labelTowerCores = widget.modifiers.towerCarver;
+    labelTowerSpells = widget.modifiers.towerKindlerSpells;
+    labelTowerArmour = widget.modifiers.armourMeter;
+    labelTowerPresence = widget.modifiers.towerPresence > 0;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1108,6 +1120,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
           canPayPrice: _carverCanPayPrice,
           payPrice: _carverPayPrice,
           canUseArt: _bastionCanUseArt,
+          artDud: _bastionArtDudKey,
           useArt: _bastionUseArt,
           isArtUnlocked: (art) {
             final skill = _bastionArt(art);
@@ -1154,6 +1167,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
     starterTowerFloor = 0;
     labelCallingOverride = _labelCallingBefore;
     labelTower = _labelTowerBefore;
+    labelTowerCores = _labelRulesBefore.$1;
+    labelTowerSpells = _labelRulesBefore.$2;
+    labelTowerArmour = _labelRulesBefore.$3;
+    labelTowerPresence = _labelRulesBefore.$4;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;
