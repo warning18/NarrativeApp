@@ -42,10 +42,8 @@ Map<String, int> _read(String line) => {
     };
 
 /// The number on the bar of the foe aimed at.
-int _shown(WidgetTester tester) => fightBars(tester)
-    .where((b) => b.max != 400)
-    .first
-    .pending;
+int _shown(WidgetTester tester) =>
+    fightBars(tester).where((b) => b.max != 400).first.pending;
 
 /// The parts as they stand: checked to add up to the number shown.
 Map<String, int> _check(WidgetTester tester, DecFight fight) {
@@ -63,7 +61,6 @@ Map<String, int> _check(WidgetTester tester, DecFight fight) {
 }
 
 void main() {
-
   test('the ledger: each step is its part\'s, the sum is the last step', () {
     final sum = StrikeLedger()
       ..add(StrikePart.face, 1)

@@ -1041,7 +1041,12 @@ extension _FightSimple on _FightScreenState {
                                           heroPreview.shownOn(e),
                                       maxHealth: e.maxHealth,
                                       boss: isBossEnemy(e.enemyId, e.data)))),
-                  next: _plateNext(e),
+                  // A first climb's floors 1 and 2: an unread blow ("?") is not
+                  // shown yet (a big hit always is), as on today's page.
+                  next:
+                      _towerNewcomer && _plateNext(e).icon == Icons.help_outline
+                          ? null
+                          : _plateNext(e),
                   statuses: _plateStatuses(e.statusEffects),
                   guard: e.guard,
                   guardTip: tr(ref, 'effect_block_label'),
@@ -2029,7 +2034,7 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                                 border: Border.all(color: fxPaper, width: 2)),
                             child:
                                 Stack(alignment: Alignment.center, children: [
-                              Icon(ic, size: 16, color: fxPaper),
+                              Icon(ic, size: IconSize.s24, color: fxPaper),
                               Positioned(
                                   right: 4,
                                   bottom: 2,
