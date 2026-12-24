@@ -34,72 +34,28 @@ double simpleSceneScale =
 bool simpleFightPageOf({required bool tower, required bool giant}) =>
     simpleFightPage && tower && !giant;
 
-/// Where the far floor of each plate is, as a fraction of the plate's height:
-/// the line the foes stand on in version C (read by eye from Art's plates; the
-/// stairs' top landing, the carpet's steps, the spiral's lower landing). A
-/// plate not listed gets [_farFloorDefault]. Plates with no believable far
-/// floor use the lowest step visible, and are listed for Art and Maps in
-/// docs/ux-shots/version-c3.
-const double _farFloorDefault = .72;
+/// Where the far floor of each fight plate is, as a fraction of the plate's
+/// height: the line the foes stand on in version C, read by hand. The three
+/// band plates are the ordinary floors': the spiral (band 1) on the step at
+/// the pillar's foot, the arch (band 2) on the top steps before the red chair,
+/// the snow stairs (band 3) on the top step. Plates not listed get
+/// [_farFloorDefault].
+const double _farFloorDefault = .66;
 const Map<String, double> _farFloor = {
-  'plate_c1': .74,
-  'plate_c2': .67,
-  'plate_c3': .86,
-  'plate_c4': .70,
-  'plate_c5': .68,
-  'plate_c6': .66,
-  'plate_h1': .66,
-  'plate_h10': .76,
-  'plate_h11': .87,
-  'plate_h12': .72,
-  'plate_h13': .73,
-  'plate_h14': .83,
-  'plate_h2': .79,
-  'plate_h3': .72,
-  'plate_h4': .76,
-  'plate_h5': .72,
-  'plate_h6': .78,
-  'plate_h7': .82,
-  'plate_h8': .76,
-  'plate_h9': .80,
-  'plate_r1': .73,
-  'plate_r10': .80,
-  'plate_r11': .80,
-  'plate_r12': .76,
-  'plate_r13': .86,
-  'plate_r14': .80,
-  'plate_r2': .80,
-  'plate_r3': .80,
-  'plate_r4': .72,
-  'plate_r5': .80,
-  'plate_r6': .72,
-  'plate_r7': .72,
-  'plate_r8': .82,
-  'plate_r9': .72,
-  'plate_s1': .80,
-  'plate_s2': .74,
-  'plate_s3': .70,
-  'plate_s4': .80,
-  'plate_s5': .86,
-  'plate_s6': .80,
-  'plate_s7': .75,
-  'plate_s8': .78,
-  'plate_v1': .78,
-  'plate_v2': .78,
-  'plate_v3': .78,
-  'plate_v4': .78,
-  'plate_v5': .74,
-  'plate_v6': .80,
-  'plate_x1': .66,
-  'plate_x2': .70,
-  'plate_x3': .80,
-  'plate_x4': .80,
-  'descent_cistern': .73,
-  'descent_gardener': .70,
-  'descent_hall': .74,
-  'descent_hand': .72,
-  'descent_nave': .76,
-  'descent_rootstair': .75,
+  'tower_band1': .60,
+  'tower_band2': .60,
+  'tower_band3': .52,
+  'tower_ward5': .70,
+  'tower_ward15': .68,
+  'tower_ward25': .66,
+  'tower_boss10': .68,
+  'tower_boss20': .66,
+  'tower_boss30': .66,
+  'descent_hall': .64,
+  'descent_rootstair': .66,
+  'descent_nave': .68,
+  'descent_hand': .66,
+  'descent_cistern': .66,
 };
 
 /// The far-floor line of the plate at [asset] (its file name, no extension).
@@ -394,11 +350,11 @@ extension _FightSimple on _FightScreenState {
         (min(box.height * .19, 150.0) * simpleSceneScale / 44).floorToDouble());
     final heroH = 44 * k;
     final crowd = foes.length >= 3;
-    final kf = max(1.0, (k * .66).roundToDouble());
+    final kf = crowd ? max(1.0, k - 1) : k;
     final feet = box.height -
         pad.bottom -
         (box.height < 700 ? 86.0 : max(150.0, box.height * 0.22)) -
-        2;
+        14;
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
@@ -406,7 +362,7 @@ extension _FightSimple on _FightScreenState {
     final xs = switch (foes.length) {
       1 => [.66],
       2 => [.5, .8],
-      _ => [.38, .6, .82],
+      _ => [.42, .62, .84],
     };
     final far = box.height * farFloorOf(_plateHere());
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
@@ -420,7 +376,7 @@ extension _FightSimple on _FightScreenState {
       for (final (i, e) in foes.indexed)
         at(
             xs[min(i, xs.length - 1)] * box.width,
-            far + (i.isOdd ? 8 : 0),
+            far + (foes.length >= 3 ? i * 12.0 : (i.isOdd ? 10.0 : 0)),
             AnimatedOpacity(
                 duration: const Duration(milliseconds: 400),
                 opacity: e.isAlive ? 1 : 0,
@@ -520,13 +476,20 @@ extension _FightSimple on _FightScreenState {
         label: mark.orange
             ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
             : null,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(mark.icon,
-              size: 16,
-              shadows: outline,
-              color: mark.orange ? fxAffliction : c),
-          if (mark.text != null) Text(' ${mark.text}', style: ts(14, c: c)),
-        ]));
+        child: DecoratedBox(
+            decoration: BoxDecoration(
+                color: const Color(0xAA101014),
+                borderRadius: BorderRadius.circular(4)),
+            child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(mark.icon,
+                      size: 16,
+                      shadows: outline,
+                      color: mark.orange ? fxAffliction : c),
+                  if (mark.text != null)
+                    Text(' ${mark.text}', style: ts(14, c: c)),
+                ]))));
   }
 }
 
