@@ -51,3 +51,16 @@ Found by search in `app_strings.dart`, `enemies.json` and the Tower code:
 - `tower_death_boss_1/2` ("What stood between you and the top…", "The Crown asked you to leave"): still true, and better with the Hollow Crown.
 - Nothing in Vica's lines, the guide or the Tower map names Morrow, the Sovereign or the Finger.
 - The foes' names on the fight page, the arrival panel and the end screen come from `enemies.json` (`enemyName`, `claimant_morrow`, `void_sovereign`, `descent_waking_finger`) and the story's fights read the same rows. **A Tower-only name needs a field from Core** (for example `towerName` / `towerName_fr` and a `towerDescription`, as the professions have), read only when the fight is a Tower or Descent one. I did not touch `enemies.json`.
+
+## Win lines (ship with the giants' PR, after the story-lines PR 457)
+
+457 ships first with neutral lines for floors 20 and 30 (`tower_win_boss_20`,
+`_30`: "The hall is quiet. The stair goes on." / "Nothing above it now. The
+stair is only a stair."). The giants' PR swaps them in place and adds the
+depth-18 line:
+
+| Key | EN | FR |
+|---|---|---|
+| `tower_win_boss_20` | The Buried Watcher closes its eye. The hall is only sand. | Le Guetteur enseveli ferme son œil. La salle n’est plus que du sable. |
+| `tower_win_boss_30` | The Hollow Crown is down. The stair has nothing above it. | La Couronne creuse est tombée. L’escalier n’a plus rien au-dessus. |
+| `descent_win_boss_18` (new, if depth 18 shows a win panel) | The Root-Crowned settles. The gold goes out, crack by crack. | Le Couronné de racines se pose. L’or s’éteint, fissure après fissure. |
