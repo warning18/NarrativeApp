@@ -481,3 +481,6 @@ descent_gardener has only an east idle (assets/visuals/descent/gardener_idle_eas
 
 ### Gardener colour pass (0 gens)
 `art/pixellab-descent/gardener-pass/calm.py`: moss to two greens (25562E, 75A743), cloak browns to three tones with a 3x3 majority filter, beard to three tones; lantern and face untouched. Result `gardener_south_calm.png` (south only for now). Board: `docs/art/boards/gardener-colour-pass.png`.
+
+### Costume characters 1a, 2a, 3a (24 Dec, Manager's request from the user's three costume ideas in words; cap 27 for nine)
+Method: create_image_pixflux, 64x64, init_image = the ronin's south still (chibi body, outline, size), strength 400 (kept the ronin whole, rejected), 120 (costume applied, hats weak), 90 (good), no forced palette, prompts in art/pixellab-costume/gen.py. 3 tries x 3 characters = 9 gens. Kept: art/proposals/costume-chars/ (1a duelist, 2a heavy guard, 3a hunter, try 3, south views). Board: docs/art/boards/costume-chars-first3.png. Not handed over (Manager first).
