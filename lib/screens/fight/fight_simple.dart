@@ -834,7 +834,7 @@ extension _FightSimple on _FightScreenState {
                   color: fxBacking, borderRadius: BorderRadius.circular(4)),
               child: FightHeroPlate(
                   key: Key('party_slot_${hero.id}'),
-                  hp: hero.currentHealth,
+                  hp: _shownHp('m:${hero.id}', hero.currentHealth),
                   maxHp: hero.maxHealth,
                   incoming: _incomingBreakdown(hero, items).net,
                   armour: hero.armor +

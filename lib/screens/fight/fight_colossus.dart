@@ -85,8 +85,10 @@ extension _FightColossus on _FightScreenState {
     final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final sky = _colossusSkyH(box.height, kind);
-    final foeFrac =
-        foe.maxHealth <= 0 ? 0.0 : foe.currentHealth / foe.maxHealth;
+    // The bar and the number read the same held health (a blow's number
+    // reads before either moves).
+    final foeShown = _shownHp('e:${foe.key}', foe.currentHealth);
+    final foeFrac = foe.maxHealth <= 0 ? 0.0 : foeShown / foe.maxHealth;
     final pale = foe.maxHealth <= 0
         ? 0.0
         : min(heroBlow, foe.currentHealth) / foe.maxHealth;
@@ -271,8 +273,7 @@ extension _FightColossus on _FightScreenState {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               FightHpText(
-                                  hp: _shownHp(
-                                      'e:${foe.key}', foe.currentHealth),
+                                  hp: foeShown,
                                   maxHp: foe.maxHealth,
                                   preview: min(heroBlow, foe.currentHealth)),
                               GestureDetector(
@@ -337,7 +338,8 @@ extension _FightColossus on _FightScreenState {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   FightHpText(
-                                      hp: hero.currentHealth,
+                                      hp: _shownHp(
+                                          'm:${hero.id}', hero.currentHealth),
                                       maxHp: hero.maxHealth,
                                       preview: incoming,
                                       showLoss: true),
