@@ -1014,6 +1014,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (fight_panel_fx.dart).
   StreamSubscription<FightHitEvent>? _fxHitSub;
   StreamSubscription<FightStatusTickEvent>? _fxTickSub;
+  StreamSubscription<FightWatchfireBurnEvent>? _fxBurnSub;
 
   /// The words that pop over a fighter (effect_word.dart), and the events
   /// they are told by (fight_effects.dart).

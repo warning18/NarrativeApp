@@ -51,6 +51,7 @@ extension _FightEffects on _FightScreenState {
     final events = ref.read(fightEventsProvider);
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
+    _fxBurnSub = events.burns.listen(_onFxBurn);
     _wordHitSub = events.hits.listen(_onWordHit);
     _wordStatusSub = events.statuses.listen(_onWordStatus);
     _wordDouseSub = events.douses.listen(_onWordDouse);
@@ -64,6 +65,7 @@ extension _FightEffects on _FightScreenState {
   void _panelFxStop() {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
+    _fxBurnSub?.cancel();
     _wordHitSub?.cancel();
     _wordStatusSub?.cancel();
     _wordDouseSub?.cancel();
@@ -227,6 +229,16 @@ extension _FightEffects on _FightScreenState {
   }
 
   /// Pulses the bar of a poisoned fighter when its poison ticks.
+  /// The Kindler's fire burning a foe as the round opens: a flame and the
+  /// health it took, on the new pages (the older page has its log line).
+  void _onFxBurn(FightWatchfireBurnEvent e) {
+    if (!mounted || !_effectsOn || !(_simple || _colossus != null)) return;
+    final aim = _aimOf(e.target);
+    if (aim == null || e.amount <= 0) return;
+    _fx(e.light ? VfxStyle.radiance : VfxStyle.flame, aim,
+        text: '-${e.amount}', textKind: VfxTextKind.damage);
+  }
+
   void _onFxTick(FightStatusTickEvent e) {
     if (!mounted || !_effectsOn || !TowerPanelStyle.of(context)) return;
     panelFx.play(

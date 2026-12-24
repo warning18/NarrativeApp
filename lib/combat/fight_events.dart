@@ -162,6 +162,35 @@ class FightStatusTickEvent {
       'FightStatusTickEvent($target -$amount $statusId r$round)';
 }
 
+/// The Watchfire's burn at the round's end (the Kindler's fire, a cleric's
+/// Watchfire), after it was applied: one event per foe it burned (one, or
+/// every foe standing under the Beacon). Display data only.
+class FightWatchfireBurnEvent {
+  const FightWatchfireBurnEvent({
+    required this.target,
+    required this.amount,
+    required this.round,
+    this.light = false,
+  });
+
+  final FightTarget target;
+
+  /// The health it took off [target].
+  final int amount;
+
+  /// The burn is Light (the Beacon, the Road Exorcists).
+  final bool light;
+
+  /// The round it opens: the fire of round n burns as round n + 1 begins,
+  /// after the foes' turn.
+  final int round;
+
+  @override
+  String toString() =>
+      'FightWatchfireBurnEvent($target -$amount${light ? ' light' : ''} '
+      'r$round)';
+}
+
 /// What a status event says happened ([FightStatusEvent]): a Burn set;
 /// a Chill stack (its stacks in power), a freeze or a boss shrugging it off,
 /// a shatter (its bonus in power), a melt; a Charge stack, a shock or a
@@ -276,6 +305,11 @@ class FightEvents {
 
   final StreamController<FightStatusEvent> _statuses =
       StreamController<FightStatusEvent>.broadcast(sync: true);
+  final StreamController<FightWatchfireBurnEvent> _burns =
+      StreamController<FightWatchfireBurnEvent>.broadcast(sync: true);
+
+  /// Every Watchfire burn at a round's end ([FightWatchfireBurnEvent]).
+  Stream<FightWatchfireBurnEvent> get burns => _burns.stream;
 
   /// Every status set ([FightStatusEvent]), right after the hit that set it.
   Stream<FightStatusEvent> get statuses => _statuses.stream;
@@ -332,6 +366,11 @@ class FightEvents {
     if (_statuses.hasListener) _statuses.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as the Watchfire burns).
+  void burn(FightWatchfireBurnEvent event) {
+    if (_burns.hasListener) _burns.add(event);
+  }
+
   /// Publishes [event] (the fight calls it as a Burn goes out).
   void douse(FightDouseEvent event) {
     if (_douses.hasListener) _douses.add(event);
@@ -348,6 +387,7 @@ class FightEvents {
     _rolled.close();
     _douses.close();
     _ended.close();
+    _burns.close();
     _statuses.close();
   }
 }
