@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.474+1556]
+
+- **A Fury art is never spent for nothing** (the Carver's Bastion arts, from QA's round two). Shoulder In with under 4 armour and Brace with the armour already full are dimmed; the art's (i) says why ("Not enough armour to lean on.", "Your armour is already full."). Ram is unchanged: it is paid at the strike, after the round's faces may have filled the meter.
+- **The rule tips say the rules that play** (#1876). In the Green Descent the Kindler's Watchfire tip no longer promises fire from spells: a new Descent's Kindler gets fire from heal and mana faces only, and its tip says so; a descent begun before reads the old tips. The Fury, armour-meter and wavering tips follow the same rule.
+- No number moves: the simulator's bot never spent an art for nothing.
+
 ## [2.10.473+1555]
 
 - **Skill effects that read** (Maps, from QA's 157 skills on the new fight page). Look only: no rule or number changes. Story fights get them too.
