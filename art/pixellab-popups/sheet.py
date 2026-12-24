@@ -23,7 +23,7 @@ def popup(fam,w,h,title,body,scale,two=True):
     bw=(w-40)//2; by=h-30
     f.alpha_composite(button(P+fam+'/btn_take.png',bw,16,'Take',FT(10),(235,237,233,255)),(12,by))
     f.alpha_composite(button(P+fam+'/btn_second.png',bw,16,'Leave',FT(10),(235,237,233,255)),(12+bw+12,by))
-    c=Image.open(P+fam+'/close.png').convert('RGBA'); f.alpha_composite(c,(w-c.width-5,5))
+    c=Image.open(P+fam+'/close.png').convert('RGBA'); off=7 if fam=='C' else 5; f.alpha_composite(c,(w-c.width-off,off))
     return f.resize((w*scale,h*scale),Image.NEAREST)
 def states(fam,scale):
     out=Image.new('RGBA',(4*(60+6),22),(0,0,0,0)); x=0
