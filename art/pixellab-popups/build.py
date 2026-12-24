@@ -106,10 +106,10 @@ def sheet_B():
     # the bottom row of the crop is a normal middle row (stretchable), so nothing closes the sheet
     return a
 def notice_B():
-    """Thin one-line notice, 16x12, slice 4: ink line, iron band, dark centre, a rivet at each end."""
-    a=canvas(16,12); rect(a,0,0,15,11,INK); rect(a,1,1,14,10,G1); a[1,1:15]=G3; a[1:11,1]=G3; a[10,1:15]=N1; a[1:11,14]=N1
+    """Thin one-line notice, 16x12, slice 4: ink line, iron band lit top-left and shaded bottom-right (both ends read), dark centre."""
+    a=canvas(16,12); rect(a,0,0,15,11,INK); rect(a,1,1,14,10,G2); a[1,1:15]=G4; a[1:11,1]=G4; a[10,1:15]=G1; a[1:11,14]=G1
     rect(a,2,2,13,9,INK); rect(a,3,3,12,8,N0)
-    put(a,1,5,G5); put(a,14,5,G5); put(a,1,6,G2); put(a,14,6,G2)
+    put(a,1,1,G5); put(a,14,10,N2)
     chamfer(a); return a
 def tooltip_B():
     """Tooltip body, 16x16, slice 5: ink line, a 1 px iron line, dark centre; tail is separate."""
