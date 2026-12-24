@@ -663,4 +663,4 @@ const double vfxSplashPower = 0.8;
 
 /// The serpent of Venomous Ambush beside its drawn size: no taller than the
 /// foe it strikes.
-const double vfxSerpentFit = 0.6;
+const double vfxSerpentFit = 0.5;
