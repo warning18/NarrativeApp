@@ -140,9 +140,8 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
 
 /// A Bastion Carver's die for a fight holding [kit]: Tower Face gives the
 /// first Defend face [bastionTowerFaceBonus] more (not Steady: it
-/// doesn't keep itself), and Bastion Slam takes the Heavy Blow face's
-/// place (a face with no skill set on it by [assignments]). [faces] is not
-/// changed.
+/// doesn't keep itself), and Bastion Slam takes the face
+/// [bastionSlamFace] picks. [faces] is not changed.
 List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
     Map<String, String> assignments, Set<BastionSkill> kit) {
   final out = [for (final f in faces) Map<String, dynamic>.of(f)];
@@ -159,11 +158,8 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
     }
   }
   if (kit.contains(BastionSkill.bastionSlam)) {
-    for (var i = 0; i < out.length; i++) {
-      if (out[i]['linkedSkillID'] != 'heavy_attack' ||
-          assignments.containsKey('$i')) {
-        continue;
-      }
+    final i = bastionSlamFace(out, assignments);
+    if (i >= 0) {
       out[i] = {
         'faceName': 'Bastion Slam',
         'type': 'Skill',
@@ -171,10 +167,32 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         'linkedSkillID': bastionSlamSkillId,
         'weight': out[i]['weight'] ?? 1.0,
       };
-      break;
     }
   }
   return out;
+}
+
+/// The face Bastion Slam takes on a die of [faces] with the skills
+/// [assignments] set on it, -1 when none is free: Heavy Blow's face. On a
+/// die with rules 28's Empty Face (linkedSkillID 'tower_blank'), failing
+/// that the Empty Face, else the second plain Slash (the last of two or
+/// more Attack faces with no skill set on them), so Slam is never lost to
+/// a skill set on the empty face first.
+int bastionSlamFace(
+    List<Map<String, dynamic>> faces, Map<String, String> assignments) {
+  bool free(int i) => !assignments.containsKey('$i');
+  for (var i = 0; i < faces.length; i++) {
+    if (faces[i]['linkedSkillID'] == 'heavy_attack' && free(i)) return i;
+  }
+  if (!faces.any((f) => f['linkedSkillID'] == 'tower_blank')) return -1;
+  for (var i = 0; i < faces.length; i++) {
+    if (faces[i]['linkedSkillID'] == 'tower_blank' && free(i)) return i;
+  }
+  final attacks = [
+    for (var i = 0; i < faces.length; i++)
+      if (faces[i]['type'] == 'Attack' && free(i)) i,
+  ];
+  return attacks.length >= 2 ? attacks.last : -1;
 }
 
 /// Overbuilt: the Fury [block] past the meter's [cap] carves, from a meter

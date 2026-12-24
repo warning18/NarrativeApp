@@ -200,7 +200,43 @@ const Map<String, double> towerProfessionPeakScale = {
 /// Spells button is, is dealt no spell card and knows none. A climb begun
 /// on rules 26 keeps its deal. Live: a new climb plays rules 27 (26 is the
 /// switch back).
-const int towerRulesLive = 27;
+///
+/// 28, the one Empty Face (towerEmptyFaceRules, the user's go of 24
+/// December 2026): the start die has one Empty Face (the starter die's
+/// second Slash, the apprentice die's Arcane Jab), a new skill goes there
+/// first, the people's technique stays; each calling's foes past floor 5
+/// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
+/// die. Live: a new climb plays rules 28 (27 is the switch back).
+const int towerRulesLive = 28;
+
+/// The Empty Face's own "skill": no skill of that id, so it fizzles while
+/// nothing is set on it; it is no signature face, so a learned skill may
+/// be set on it (dice_faces.dart's isTowerEmptyFace).
+const String towerBlankSkillId = 'tower_blank';
+
+/// The Empty Face (rules 28): an open Skill face, nothing set, worth 0.
+const Map<String, Object> towerEmptyFace = {
+  'faceName': 'Empty Face',
+  'type': 'Skill',
+  'linkedSkillID': towerBlankSkillId,
+  'value': 0,
+  'weight': 1.0,
+};
+
+/// The first rules of the one Empty Face (TowerRun.emptyFace).
+const int towerEmptyFaceRules = 28;
+
+/// Rules 28: each calling's foes past floor 5 (Tower floors, Descent
+/// depths), health in full and blows about half as much (the curve), so no
+/// calling runs away with the Empty Face (the user's targets, 24 December
+/// 2026: warrior ~25, rogue ~28, ranger ~24, mage ~23, cleric ~20 % wins,
+/// every unlock, Heat 0). The ranger plays today's foes.
+const Map<String, double> towerEmptyFaceLateScale = {
+  'warrior': 1.045,
+  'rogue': 1.015,
+  'cleric': 1.05,
+  'mage': 1.10,
+};
 
 /// The first rules whose Carver is dealt no spell (#1854).
 const int towerCarverNoSpellsRules = 27;
@@ -272,7 +308,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 27;
+const int towerRulesMax = 28;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

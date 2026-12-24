@@ -91,6 +91,15 @@ Map<String, double>? towerRareCallingScaleOverride;
 /// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
 /// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
 /// fight).
+/// [floor] with rules 28's foes (TowerRun.emptyFace): each calling's
+/// towerEmptyFaceLateScale past floor (depth) 5, the Tower's and the
+/// Descent's alike; as it is otherwise.
+TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
+  if (!run.emptyFace || run.floor <= 5) return floor;
+  final scale = towerEmptyFaceLateScale[run.professionId];
+  return scale == null ? floor : floor.scaledBy(scale);
+}
+
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
