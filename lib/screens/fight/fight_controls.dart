@@ -777,7 +777,8 @@ extension _FightControls on _FightScreenState {
   }
 
   /// The sheet that names a calling's three starters (its (i)).
-  Future<void> _showCoreStarters(String calling, String titleKey) {
+  Future<void> _showCoreStarters(String calling, String titleKey,
+      {String? rule}) {
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -791,6 +792,11 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The calling's rule first, when the page has it (the new page).
+                if (rule != null) ...[
+                  Text(rule, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                ],
                 Text(tr(ref, 'drawer_starters_title'),
                     style: theme.textTheme.titleMedium),
                 for (final id in starterOrder[calling] ?? const <String>[]) ...[

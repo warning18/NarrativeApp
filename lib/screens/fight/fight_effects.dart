@@ -55,26 +55,32 @@ extension _FightEffects on _FightScreenState {
     // The foes' turn, in words (the new pages' block under the foes).
     void note(String text) =>
         _foeNotes.add((text: text, round: _roundsStarted + 1));
+    // With one foe its name is left out ("Guards (3)", "Burn: −1").
+    String who(String key, String name, {Map<String, String> more = const {}}) {
+      var t = tr(ref, _enemies.length == 1 ? '${key}_one' : key)
+          .replaceAll('{name}', name);
+      more.forEach((k, v) => t = t.replaceAll(k, v));
+      return t;
+    }
+
     _foeEventSubs
-      ..add(events.guards.listen((e) => note(tr(ref, 'simple_ev_guards')
-          .replaceAll('{name}', e.name)
-          .replaceAll('{n}', '${e.amount}'))))
-      ..add(events.windupsLost.listen((e) => note(tr(
-              ref,
-              e.why == FightWindupEnd.broken
-                  ? 'simple_ev_broken'
-                  : 'simple_ev_stunned')
-          .replaceAll('{name}', e.name))))
+      ..add(events.guards.listen((e) =>
+          note(who('simple_ev_guards', e.name, more: {'{n}': '${e.amount}'}))))
+      ..add(events.windupsLost.listen((e) => note(who(
+          e.why == FightWindupEnd.broken
+              ? 'simple_ev_broken'
+              : 'simple_ev_stunned',
+          e.name))))
       ..add(events.ticks.listen((e) {
         if (!e.target.isFoe ||
             e.target.index >= _enemies.length ||
             e.amount <= 0) {
           return;
         }
-        note(tr(ref, 'simple_ev_tick')
-            .replaceAll('{status}', tr(ref, 'status_${e.status.name}_label'))
-            .replaceAll('{name}', _enemies[e.target.index].displayName)
-            .replaceAll('{n}', '${e.amount}'));
+        note(who('simple_ev_tick', _enemies[e.target.index].displayName, more: {
+          '{status}': tr(ref, 'status_${e.status.name}_label'),
+          '{n}': '${e.amount}'
+        }));
       }));
     _wordHitSub = events.hits.listen(_onWordHit);
     _wordStatusSub = events.statuses.listen(_onWordStatus);

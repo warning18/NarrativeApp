@@ -355,10 +355,21 @@ extension _FightSimple on _FightScreenState {
         Positioned(
             left: 120,
             right: 8,
-            // At the foes' feet (a little over them), clear of the hero's
-            // plate below.
-            top: _farOf(box) - 14,
-            child: IgnorePointer(child: Center(child: _struckBlock(ts)))),
+            // Its bottom stands just above the hero's plate and it grows
+            // upwards, so it never covers his health however many lines.
+            bottom: box.height -
+                (max(
+                        box.height -
+                            pad.bottom -
+                            dieZone -
+                            14 -
+                            18 * _sceneScales(box).k,
+                        _farOf(box) + 70) -
+                    58),
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
           !_over &&
@@ -879,6 +890,7 @@ extension _FightSimple on _FightScreenState {
                   armourTip: tr(ref, 'armor_label'),
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
+                  gain: aimOn && !heroStrikes ? (heroPreview?.healing ?? 0) : 0,
                   statuses: _plateStatuses(hero.statusEffects),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
@@ -1080,7 +1092,8 @@ extension _FightSimple on _FightScreenState {
     final party = now.where((n) => !n.foe).toList();
     final parts = <String>[
       if (foes.length == 1)
-        '${foes.first.who} ${sign(foes.first.mend, foes.first.change)}'
+        '${_enemies.length > 1 ? '${foes.first.who} ' : ''}'
+            '${sign(foes.first.mend, foes.first.change)}'
       else if (foes.length > 1)
         '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${foes.length}')} '
             '${sign(foes.first.mend, foes.fold(0, (a, n) => a + n.change))}',
@@ -1123,7 +1136,9 @@ extension _FightSimple on _FightScreenState {
             tr(ref, 'simple_struck_blocked').replaceAll('{n}', '${s.stopped}'),
         ],
       ];
-      return named ? '${s.name}: ${parts.join(', ')}' : parts.join(', ');
+      return named && _enemies.length > 1
+          ? '${s.name}: ${parts.join(', ')}'
+          : parts.join(', ');
     }
 
     // Two lines at most with the ground's line above: blows in one total.
@@ -1149,18 +1164,24 @@ extension _FightSimple on _FightScreenState {
 
   /// The gauge's rule, in a few words: what the calling's meter does (the
   /// Edge, the Fire, the Aim), not the list of first strokes.
-  void _gaugeRule(String calling, String labelKey) {
-    final (hint, icon) = switch (calling) {
-      'rogue' => (tr(ref, 'edge_ready'), Icons.flash_on),
-      'cleric' => (tr(ref, 'fire_hint'), Icons.local_fire_department),
-      _ => (
-          '${tr(ref, 'aim_called_shot')} \u00b7 ${tr(ref, 'aim_scatter_warn')}',
-          Icons.gps_fixed
-        ),
+  String _gaugeRuleText(String calling, String labelKey) {
+    final hint = switch (calling) {
+      'rogue' => tr(ref, 'edge_ready'),
+      'cleric' => tr(ref, 'fire_hint'),
+      _ =>
+        '${tr(ref, 'aim_called_shot')} \u00b7 ${tr(ref, 'aim_scatter_warn')}',
     };
+    return '${tr(ref, labelKey)}: $hint';
+  }
+
+  void _gaugeRule(String calling, String labelKey) {
     showImmersiveNotice(context,
-        icon: icon,
-        message: '${tr(ref, labelKey)}: $hint',
+        icon: switch (calling) {
+          'rogue' => Icons.flash_on,
+          'cleric' => Icons.local_fire_department,
+          _ => Icons.gps_fixed,
+        },
+        message: _gaugeRuleText(calling, labelKey),
         duration: const Duration(milliseconds: 4200));
   }
 
@@ -1204,6 +1225,8 @@ extension _FightSimple on _FightScreenState {
     // the blow it will release.
     final pending = e.pendingMove;
     if (!m.orange &&
+        !e.staggered &&
+        !isStunned(e.statusEffects) &&
         pending != null &&
         !e.pendingSpent &&
         !pending.release &&
@@ -1502,7 +1525,8 @@ extension _FightSimple on _FightScreenState {
                   tooltip: tr(ref, infoKey),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.info_outline, color: fxPaper),
-                  onPressed: () => _gaugeRule(core!, infoKey)),
+                  onPressed: () => _showCoreStarters(core!, infoKey,
+                      rule: _gaugeRuleText(core, infoKey))),
             const Spacer(),
             ValueListenableBuilder<int>(
                 valueListenable: _drawerTick,
