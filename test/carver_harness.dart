@@ -31,6 +31,8 @@ Future<void> enterCarverFight(WidgetTester tester,
         forcedGoal: FightGoal.slay,
         tower: true),
     String professionId = 'warrior',
+    List<String> items = const [],
+    Map<String, dynamic> foe = const {},
     Size size = const Size(600, 1600)}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
@@ -59,6 +61,10 @@ Future<void> enterCarverFight(WidgetTester tester,
         'professionId': professionId,
         'ownedDiceIds': ['slash_die'],
         'equippedDiceId': 'slash_die',
+        if (items.isNotEmpty) ...{
+          'inventoryItemIds': items,
+          'equippedItemIds': items,
+        },
         'maxHealth': 400,
         'currentHealth': 400,
       })));
@@ -66,6 +72,7 @@ Future<void> enterCarverFight(WidgetTester tester,
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
+    ...foe,
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
