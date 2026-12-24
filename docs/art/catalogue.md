@@ -487,3 +487,6 @@ Method: create_image_pixflux, 64x64, init_image = the ronin's south still (chibi
 
 ### Costume characters, the set of nine (24 Dec, after the user kept the first duelist and heavy guard, try 3)
 Method as try 3 (pixflux image-to-image on the ronin's south still, 64x64, strength 90, own palettes, no code hats): 3a, 1b, 1c, 2b, 2c, 3b, 3c first tries (7 gens, seed 5), then second tries for 3a, 1c, 2b, 2c, 3b, 3c (6 gens, seed 6, prompts sharpened: flat slab hats, drum crowns, tunic with no bare chest, tall cylinder hat). Total for the nine so far 23 of 27 (9 + 1 hunter shading pass on the painted version + 13). Chosen set in art/proposals/costume-chars/set9/, board docs/art/boards/costume-chars-nine.png. A code repaint of the hats (art/pixellab-costume/hats.py) was tried and dropped (it hid the faces).
+
+### The Gleaners (3a hunter Kestrel, 3b mini-boss Sheaf-King, 3c guide Pell): dropped by the user, 24 December
+The user's decision ("Remove the gleaners"). No animation, no hand-off, no more work. Their files left the set (they stay in the branch's history; raw tries in art/pixellab-costume/raw/ are kept as working files). Six characters remain: 1a, 1b, 1c, 2a, 2b, 2c (board docs/art/boards/costume-chars-six-names.png, files art/proposals/costume-chars/set9/). Generations used for the nine: 26 of 27.
