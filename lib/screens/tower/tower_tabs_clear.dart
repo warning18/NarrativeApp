@@ -6,11 +6,8 @@
 // have to shrink a lot.
 import 'package:flutter/material.dart';
 
-/// How far in from the content's right edge the tabs reach into a heading:
-/// none since #1881 (24 Dec 2026), the floor keeps a row of its own for the
-/// tabs (tower_floor_screen.dart's towerTabsRowHeight) and every page
-/// starts under it, so headings take the whole width.
-const double towerTabsReach = 0;
+/// How far in from the content's right edge the tabs reach.
+const double towerTabsReach = 160;
 
 /// How far down the tabs hang (a heading with no room beside them starts
 /// below).
@@ -42,6 +39,9 @@ bool towerTabsBelow(
   }
   return false;
 }
+
+/// How [TowerTabsClear] gives way.
+enum _TowerTabsFit { beside, shrink, below }
 
 /// [child] (the words at the top of the page) kept clear of the tabs. [lines]
 /// are those words, to measure; [builder] draws them with `shrink` true when
@@ -76,9 +76,20 @@ class TowerTabsClear extends StatelessWidget {
             final need = _towerLineWidth(context, l.$1, l.$2);
             if (need > room) worst = worst < room / need ? worst : room / need;
           }
-          // The tabs have a row of their own (#1881): a line too long for
-          // the width shrinks to it, nothing goes below.
-          return builder(worst < 1);
+          final fit = worst >= 1
+              ? _TowerTabsFit.beside
+              : worst >= minScale
+                  ? _TowerTabsFit.shrink
+                  : _TowerTabsFit.below;
+          return Padding(
+            padding: switch (fit) {
+              _TowerTabsFit.beside => EdgeInsets.zero,
+              _TowerTabsFit.shrink =>
+                const EdgeInsets.only(right: towerTabsReach),
+              _TowerTabsFit.below => EdgeInsets.only(top: drop),
+            },
+            child: builder(fit == _TowerTabsFit.shrink),
+          );
         },
       );
 }

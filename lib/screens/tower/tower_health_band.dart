@@ -28,7 +28,7 @@ class TowerHealthBand extends ConsumerWidget {
     // the page's 16 px margin: the tabs' reach and that margin, and a gap).
     return Padding(
       key: const Key('tower_health_band'),
-      padding: const EdgeInsets.fromLTRB(8, 4, towerTabsReach + 6, 2),
+      padding: const EdgeInsets.fromLTRB(8, 4, towerTabsReach + 20, 2),
       child: SizedBox(
         height: 20,
         child: Stack(children: [

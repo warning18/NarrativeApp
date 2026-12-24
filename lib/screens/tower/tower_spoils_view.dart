@@ -193,15 +193,18 @@ class TowerPickConfirm extends ConsumerWidget {
           return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FitWordsText(
-                    gamble
-                        ? tr(ref, 'tower_gamble_confirm_title')
-                        : loot
-                            ? tr(ref, 'tower_spoils_loot_title')
-                                .replaceAll('{n}', '${run.floor}')
-                            : tr(ref, 'tower_confirm_title'),
-                    maxLines: 2,
-                    style: theme.textTheme.headlineSmall),
+                Padding(
+                  padding: const EdgeInsets.only(right: towerTabsReach),
+                  child: FitWordsText(
+                      gamble
+                          ? tr(ref, 'tower_gamble_confirm_title')
+                          : loot
+                              ? tr(ref, 'tower_spoils_loot_title')
+                                  .replaceAll('{n}', '${run.floor}')
+                              : tr(ref, 'tower_confirm_title'),
+                      maxLines: 2,
+                      style: theme.textTheme.headlineSmall),
+                ),
                 Padding(
                   padding: EdgeInsets.only(
                       top: narrow ? 28 : 0, right: narrow ? 0 : towerTabsReach),
