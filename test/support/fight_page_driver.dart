@@ -356,11 +356,12 @@ class TodayFightPage extends FightPageDriver {
   /// sheet opens: closed again.
   @override
   Future<bool> aimAt(int foe) async {
-    final foes = keyed((k) => k.startsWith('enemy_slot_'));
-    if (foes.evaluate().length <= foe) return false;
+    // By its own key: a page may take a fallen foe's plate away.
+    final plate = keyed((k) => k == 'enemy_slot_enemy_$foe');
+    if (plate.evaluate().isEmpty) return false;
     await press(keyed((k) => k == 'die_tile_player'));
     await tester.pump(const Duration(milliseconds: 350));
-    final at = tester.getRect(foes.at(foe));
+    final at = tester.getRect(plate);
     await tester.tapAt(Offset(at.center.dx, at.top + 10));
     await tester.pump(const Duration(milliseconds: 400));
     await closeSheet();
