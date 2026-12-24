@@ -940,7 +940,7 @@ extension _FightControls on _FightScreenState {
 
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
   /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
-  Widget _buildFuryRow() {
+  Widget _buildFuryRow({bool scrollArts = false}) {
     final api = _furyApi;
     return ValueListenableBuilder<int>(
       valueListenable: _carverTick,
@@ -1031,8 +1031,14 @@ extension _FightControls on _FightScreenState {
             if (arts.isNotEmpty) ...[
               const SizedBox(height: 6),
               // The arts stay direct chips (once a round, the decision itself):
-              // they wrap rather than hide behind a swipe.
-              Wrap(runSpacing: 6, children: arts),
+              // they wrap rather than hide behind a swipe; on the simple
+              // page they are one row that scrolls.
+              if (scrollArts)
+                SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: arts))
+              else
+                Wrap(runSpacing: 6, children: arts),
             ],
           ],
         );
@@ -1053,7 +1059,7 @@ extension _FightControls on _FightScreenState {
   }) {
     return FuryChip(
       onDark: TowerPanelStyle.of(context),
-      tapPad: _colossus != null ? 9 : 0,
+      tapPad: _colossus != null ? 9 : (_simple ? 7 : 0),
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
