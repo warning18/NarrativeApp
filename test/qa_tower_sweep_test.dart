@@ -323,7 +323,8 @@ void main() {
       final kv = part.split('=');
       final id = kv[0] == 'S' ? 'starter_die' : 'apprentice_die';
       towerBlankFacesOverride[id] = {
-        for (final n in kv[1].split(',')) if (n.isNotEmpty) int.parse(n),
+        for (final n in kv[1].split(','))
+          if (n.isNotEmpty) int.parse(n),
       };
     }
   }
@@ -358,6 +359,22 @@ void main() {
     }
   }
   if (sweepEnv('TOWER_SWEEP_LATENONE', '') == '1') towerLateNoneOnly = true;
+  // TOWER_SWEEP_DEARLY / TOWER_SWEEP_DLATE (the same form, or "none"): the
+  // Descent's own scales; TOWER_SWEEP_DLATEFROM=8: its late scale past 8.
+  Map<String, double>? scales(String env) {
+    final v = sweepEnv(env, '');
+    if (v.isEmpty) return null;
+    if (v == 'none') return {};
+    return {
+      for (final part in v.split(','))
+        part.split(':')[0]: double.parse(part.split(':')[1]),
+    };
+  }
+
+  towerDescentEarlyScaleOverride = scales('TOWER_SWEEP_DEARLY');
+  towerDescentLateScaleOverride = scales('TOWER_SWEEP_DLATE');
+  towerDescentLateFrom =
+      int.tryParse(sweepEnv('TOWER_SWEEP_DLATEFROM', '')) ?? 5;
   if (sweepEnv('TOWER_SWEEP_PEOPLE', '') == 'keep') {
     towerKeepPeopleOverride = true;
   }

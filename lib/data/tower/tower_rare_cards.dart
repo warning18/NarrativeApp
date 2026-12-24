@@ -95,6 +95,12 @@ Map<String, double> towerEarlyScaleOverride = {};
 Map<String, double> towerLateScaleOverride = {};
 bool towerLateNoneOnly = false;
 
+/// Sim only: in a Descent, these in place of the two above when set (an
+/// empty map: none); the late scale from depth [towerDescentLateFrom] + 1.
+Map<String, double>? towerDescentEarlyScaleOverride;
+Map<String, double>? towerDescentLateScaleOverride;
+int towerDescentLateFrom = 5;
+
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
@@ -104,20 +110,25 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   // The Carver's counterweight to #1854 (its spell slots now better cards):
   // its foes past floor 5 scaled, a climb where it casts no spell and holds
   // unlocks only (with none, the fix moved nothing: 1.9 -> 2.1%).
-  final late = towerCarverLateScaleOverride ?? towerCarverLateScale;
-  if (late != 1.0 &&
+  final carverLate = towerCarverLateScaleOverride ?? towerCarverLateScale;
+  if (carverLate != 1.0 &&
       run.floor > 5 &&
       run.unlocksOwned > 0 &&
       !towerCastsSpells(run.professionId, run.rules)) {
-    f = f.scaledBy(late);
+    f = f.scaledBy(carverLate);
   }
-  final early =
-      run.floor <= 5 ? towerEarlyScaleOverride[run.professionId] : null;
+  final descent = run.isDescent;
+  final earlyMap = (descent ? towerDescentEarlyScaleOverride : null) ??
+      towerEarlyScaleOverride;
+  final lateMap = (descent ? towerDescentLateScaleOverride : null) ??
+      towerLateScaleOverride;
+  final lateFrom = descent ? towerDescentLateFrom : 5;
+  final early = run.floor <= 5 ? earlyMap[run.professionId] : null;
   if (early != null) f = f.scaledBy(early);
-  final late = run.floor > 5 &&
-          (!towerLateNoneOnly || run.unlocksOwned == 0)
-      ? towerLateScaleOverride[run.professionId]
-      : null;
+  final late =
+      run.floor > lateFrom && (!towerLateNoneOnly || run.unlocksOwned == 0)
+          ? lateMap[run.professionId]
+          : null;
   if (late != null) f = f.scaledBy(late);
   return f;
 }
