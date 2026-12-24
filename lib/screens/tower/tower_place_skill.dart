@@ -110,7 +110,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
         // The die's own glyph: its value and its kind (ATK, DEF...).
-        glyph = towerDieGlyph(f);
+        glyph = towerDieGlyph(f, lang: lang);
       }
       final String label;
       if (chosen) {
@@ -265,7 +265,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
     } else {
       before = SizedBox(
-          width: 34, height: 34, child: FittedBox(child: towerDieGlyph(face)));
+          width: 34,
+          height: 34,
+          child: FittedBox(child: towerDieGlyph(face, lang: lang)));
     }
 
     // On a small phone with large text the step scrolls instead of
@@ -339,7 +341,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                             glyphOf: (i) => i == sel
                                 ? SkillPixelIcon(skillId, size: side * 0.3)
                                 : towerDieGlyph(faces[i],
-                                    skillId: heldSkill(i))),
+                                    skillId: heldSkill(i), lang: lang)),
                         plate: plate,
                       )),
                     ),
