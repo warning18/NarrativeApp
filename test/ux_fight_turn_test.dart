@@ -202,8 +202,9 @@ void main() {
       for (var i = 0; i < 160 && ringGone < 0; i++) {
         await tester.pump(const Duration(milliseconds: 50));
         sinceRing += 50;
-        if (barMoved < 0 && !setEquals(barTexts(), before))
+        if (barMoved < 0 && !setEquals(barTexts(), before)) {
           barMoved = sinceRing;
+        }
         if (!ringed()) ringGone = sinceRing;
       }
       expect(barMoved, greaterThanOrEqualTo(900),

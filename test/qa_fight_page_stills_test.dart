@@ -6,22 +6,13 @@
 // QA_STILLS_ONLY=<text>  only the scenes whose name holds it
 // QA_STILLS_SIZE=360x640 QA_STILLS_LANG=fr
 // QA_STILLS_TODAY=1      today's page, to compare
-import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
-import 'package:narrative_data_app/combat/field_anomaly.dart' show FightStage;
-import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
@@ -30,267 +21,16 @@ import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/main.dart';
-import 'package:narrative_data_app/providers/fight_events_provider.dart';
-import 'package:narrative_data_app/providers/fight_random_provider.dart';
-import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
-import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
-import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
-import 'package:narrative_data_app/screens/tower/tower_look.dart'
-    show TowerNight;
-import 'package:narrative_data_app/widgets/fight_plates.dart'
-    show FightPlateOverride;
 
 import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
-import 'support/mocks.dart';
-import 'support/pump.dart';
-import 'support/tower_screens_152.dart' show data152, runPrefs152;
+import 'support/tower_screens_152.dart' show data152;
+
+import 'support/fight_stills.dart';
 
 final _env = Platform.environment;
-
-Map<String, dynamic> _data(String name) =>
-    jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
-        as Map<String, dynamic>;
-final _enemies = _data('enemies');
-
-Map<String, dynamic> attack([String element = 'None', int value = 2]) => {
-      'faceName': element == 'None' ? 'Slash' : element,
-      'type': 'Attack',
-      'value': value,
-      if (element != 'None') 'element': element,
-    };
-Map<String, dynamic> skillFace(String id) =>
-    {'faceName': id, 'type': 'Skill', 'value': 2, 'linkedSkillID': id};
-const guard = {'faceName': 'Guard', 'type': 'Defend', 'value': 9};
-
-/// A foe's record: always the same move, [health] of health.
-Map<String, dynamic> foe(String id,
-        {int health = 60,
-        String? move,
-        Map<String, dynamic> also = const {}}) =>
-    {
-      ..._enemies[id] as Map<String, dynamic>,
-      'maxHealth': health,
-      'reaction': '',
-      'skillMoves': [
-        if (move != null)
-          {
-            'skillID': move,
-            'condition': 'Chance',
-            'requiredElement': 'None',
-            'chance': 100,
-            'healthThreshold': 0,
-            'priority': 9,
-          },
-      ],
-      ...also,
-    };
-
-/// A fight on screen, and what a scene does with it.
-class Scene {
-  Scene(this.tester, this.name, this.lang, this.folder, this.boundary);
-  final WidgetTester tester;
-  final String name, folder;
-  final AppLanguage lang;
-  final GlobalKey boundary;
-  final notes = <String>[];
-  final hits = <FightHitEvent>[];
-  bool? won;
-  int shots = 0;
-
-  FightPageDriver get page => FightPageDriver.of(tester, lang);
-  ProviderContainer get container =>
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first));
-  Map<String, String> get now =>
-      container.read(fightSnapshotProvider).read() ?? const {};
-
-  Future<void> tick([int n = 1]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 4)));
-    }
-  }
-
-  Future<bool> until(bool Function() done, [int steps = 400]) async {
-    for (var i = 0; i < steps && !done(); i++) {
-      await tick();
-    }
-    return done();
-  }
-
-  Future<void> roll() async {
-    await until(() => page.canRoll);
-    await tick(10);
-    await page.roll();
-    await until(() => page.canConfirm);
-    await tick(6);
-  }
-
-  /// Rolls again until [want] is on the die, or no reroll is left.
-  Future<void> rollFor(bool Function(String dice) want) async {
-    await roll();
-    while (!want(now['dice'] ?? '') && page.canReroll) {
-      await page.reroll();
-      await tick(6);
-      await until(() => page.canConfirm);
-      await tick(6);
-    }
-  }
-
-  Future<void> confirm() async {
-    await page.confirm();
-    await tick();
-  }
-
-  Future<void> round() async {
-    if (!page.canConfirm) await roll();
-    await confirm();
-    await until(() => won != null || page.canRoll);
-    await tick(10);
-  }
-
-  Future<void> shot(String what) async {
-    final bytes = await tester.runAsync(() async {
-      final object =
-          boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await object.toImage(pixelRatio: 2);
-      return image.toByteData(format: ui.ImageByteFormat.png);
-    });
-    shots++;
-    File('$folder/$name-$shots-$what.png')
-        .writeAsBytesSync(bytes!.buffer.asUint8List());
-  }
-}
-
-/// A scene: who fights whom, where, and what is pictured.
-class Still {
-  const Still(this.name, this.play,
-      {this.calling = 'warrior',
-      required this.faces,
-      required this.foes,
-      this.floor = 3,
-      this.descent = false,
-      this.affixes = const [],
-      this.elite = false,
-      this.session = const {},
-      this.read = 20,
-      this.seed = 7});
-  final String name, calling;
-  final Future<void> Function(Scene s) play;
-  final List<Map<String, dynamic>> faces;
-  final List<(String, Map<String, dynamic>)> foes;
-  final int floor, seed;
-
-  /// The Perception the foes' dice are read with.
-  final int read;
-  final bool descent, elite;
-  final List<EnemyAffix> affixes;
-  final Map<String, dynamic> session;
-}
-
-Future<Scene> _open(
-    WidgetTester tester, Still still, AppLanguage lang, String folder) async {
-  final size = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
-  mockTts();
-  SharedPreferences.setMockInitialValues({
-    'tutorial_enabled': false,
-    'combat_dice_speed': 'normal',
-    'gamedb_dice': jsonEncode({
-      ..._data('dice'),
-      'qa_die': {
-        'diceName': 'qa_die',
-        'numberOfFaces': still.faces.length,
-        'faces': still.faces,
-      },
-    }),
-  });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])));
-  final boundary = GlobalKey();
-  await tester.pumpWidget(const SizedBox());
-  await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        fightRandomProvider.overrideWithValue(() => Random(still.seed)),
-      ],
-      child: RepaintBoundary(key: boundary, child: const MyApp())));
-  final scene = Scene(tester, still.name, lang, folder, boundary);
-  await settleRounds(tester, rounds: 14, realMs: 60);
-  final c = scene.container;
-  await tester
-      .runAsync(() => c.read(appLanguageProvider.notifier).setLanguage(lang));
-  await tester.runAsync(() => c
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': still.calling,
-        'ownedDiceIds': ['qa_die'],
-        'equippedDiceId': 'qa_die',
-        'maxHealth': 90,
-        'currentHealth': 90,
-        'potionCount': 2,
-        'antidoteCount': 1,
-        ...still.session,
-      })));
-  final events = c.read(fightEventsProvider);
-  final a = events.hits.listen(scene.hits.add);
-  final b = events.ended.listen((e) => scene.won = e.won);
-  addTearDown(a.cancel);
-  addTearDown(b.cancel);
-  final (id, record) = still.foes.first;
-  tester.state<NavigatorState>(find.byType(Navigator).first).push(
-      MaterialPageRoute<bool>(
-          builder: (_) => TowerNight(
-              floor: still.floor,
-              frames: false,
-              sky: true,
-              snow: !simpleFightPage,
-              drift: false,
-              child: FightPlateOverride(
-                  asset: still.descent
-                      ? simpleFightPlate(floor: still.floor, descent: true) ??
-                          descentPlate(still.floor)
-                      : simpleFightPlate(floor: still.floor, descent: false) ??
-                          towerFloorPlate(still.floor) ??
-                          towerBackdropAsset(towerPlateBandOf(still.floor)),
-                  boardStage: FightStage.hall,
-                  floor: still.floor,
-                  child: FightScreen(
-                    enemyId: id,
-                    enemy: record,
-                    additionalEnemyIds: [
-                      for (final f in still.foes.skip(1)) f.$1,
-                    ],
-                    additionalEnemies: {
-                      for (final f in still.foes.skip(1)) f.$1: f.$2,
-                    },
-                    modifiers: EncounterModifiers(
-                      tower: true,
-                      calmOpening: true,
-                      noAmbush: true,
-                      forcedGoal: FightGoal.slay,
-                      towerFloor: still.floor,
-                      forceElite: still.elite,
-                      forcedAffixes: still.affixes,
-                      foeDice: true,
-                      foeDiceRead: still.read,
-                      towerMageMana: still.calling == 'mage' ? 4 : 0,
-                    ),
-                  )))));
-  await settleRounds(tester, rounds: 8, realMs: 60);
-  final enter = trFor(lang, 'enter_battle_button');
-  for (var i = 0; i < 40 && find.text(enter).evaluate().isEmpty; i++) {
-    await scene.tick();
-  }
-  await scene.page.enter();
-  await scene.until(() => scene.page.canRoll);
-  // The pictures' own time to load.
-  await settleRounds(tester, rounds: 6, realMs: 60);
-  return scene;
-}
 
 /// The runs whose next fight has each sky the Tower or the Descent can draw,
 /// by name; and one to leave and take up again.
@@ -330,66 +70,6 @@ Map<String, TowerRun> _skies() {
     }
   }
   return out;
-}
-
-/// The fight of [run], opened as a player does; [again]: left after the first
-/// roll (the app closed), and taken up.
-Future<Scene> _openRun(WidgetTester tester, String name, TowerRun run,
-    AppLanguage lang, String folder) async {
-  final size = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
-  final boundary = GlobalKey();
-  mockTts();
-  SharedPreferences.setMockInitialValues({
-    'tutorial_enabled': false,
-    'combat_dice_speed': 'normal',
-    'tower_auto_first_roll': false,
-    ...runPrefs152(run),
-  });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])));
-  await tester.pumpWidget(const SizedBox());
-  final scene = Scene(tester, name, lang, folder, boundary);
-  await _reopen(scene);
-  return scene;
-}
-
-Future<void> _reopen(Scene scene) async {
-  final tester = scene.tester;
-  await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      child: RepaintBoundary(key: scene.boundary, child: const MyApp())));
-  await settleRounds(tester, rounds: 14, realMs: 60);
-  await tester.runAsync(() => scene.container
-      .read(appLanguageProvider.notifier)
-      .setLanguage(scene.lang));
-  Future<void> tap(Finder f) async {
-    for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
-      await scene.tick(2);
-    }
-    if (f.evaluate().isEmpty) return;
-    await tester.ensureVisible(f.first);
-    await tester.pump();
-    await tester.tap(f.first, warnIfMissed: false);
-    await settleRounds(tester, rounds: 12, realMs: 50);
-  }
-
-  await tap(find.byKey(const Key('menu_tower')));
-  // The line of a resumed fight goes by itself.
-  await scene.tick(20);
-  if (find
-      .text(trFor(scene.lang, 'tower_fight_resumed'))
-      .evaluate()
-      .isNotEmpty) {
-    await scene.shot('told');
-    await scene.tick(130);
-  }
-  await tap(find.byKey(const Key('tower_continue')));
-  if (!await scene.page.enter()) {
-    await tap(
-        keyed((k) => k.startsWith('tower_fight') && !k.contains('faces')));
-    await scene.page.enter();
-  }
-  await scene.until(() => scene.page.canRoll);
-  await settleRounds(tester, rounds: 6, realMs: 60);
 }
 
 /// The names of the statuses on the plates, by their long press.
@@ -698,7 +378,7 @@ void main() {
     for (final still in _stills()) {
       if (!still.name.contains(_env['QA_STILLS_ONLY'] ?? '')) continue;
       on = still.name;
-      final scene = await _open(tester, still, lang, folder);
+      final scene = await openStill(tester, still, lang, folder);
       if (!scene.page.canRoll) scene.notes.add('Roll never came');
       await still.play(scene);
       log.writeln('${still.name}: ${scene.shots} pictures ${scene.notes}');
@@ -708,14 +388,14 @@ void main() {
     for (final MapEntry(key: name, value: run) in _skies().entries) {
       if (!name.contains(_env['QA_STILLS_ONLY'] ?? '')) continue;
       on = name;
-      final scene = await _openRun(tester, name, run, lang, folder);
+      final scene = await openStillRun(tester, name, run, lang, folder);
       await scene.roll();
       await scene.shot('rolled');
       if (name == '8-clear-tower') {
         // 6. The app closed in the middle of the fight, opened again.
         await scene.shot('before-closing');
         await tester.pumpWidget(const SizedBox());
-        await _reopen(scene);
+        await reopenStill(scene);
         await scene.shot('resumed');
         await scene.roll();
         await scene.shot('resumed-rolled');
