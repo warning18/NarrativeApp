@@ -20,11 +20,11 @@ import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
 import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
-    show towerStartPoolFor, towerUnlockOffered;
+    show towerStartOathsFor, towerStartPoolFor, towerUnlockOffered;
 import '../../data/tower/tower_grudges.dart' show towerWithPast;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
-    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
+    show towerClanRankOn, towerClanRanksFor;
 import '../../data/tower/tower_mastery.dart'
     show towerMasteryDieFor, towerMasteryOn;
 import '../../data/tower/tower_coins.dart';
@@ -42,7 +42,7 @@ import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerEventsLive, towerIsCarte, towerRulesLive;
+    show towerEventsLive, towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -371,7 +371,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final pool = towerStartPoolFor(progress, raceId, professionId, data,
         on: _clansOpen?.call());
     final oath = sworn != null &&
-            towerClanStartOathsOf(clanRanks, pool: pool).contains(sworn)
+            towerStartOathsFor(progress, raceId, professionId, data,
+                    clansOpen: _clansOpen?.call(), ranked: clanRank)
+                .contains(sworn)
         ? sworn
         : '';
     final runSeed = seed ?? Random().nextInt(1 << 31);
@@ -389,9 +391,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       rules: descent ? towerDescentRules : towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
         final picked? when progress.isHeatOpen(picked) => picked,
-        _ => progress.isHeatOpen(heat) && !towerIsCarte(heat)
-            ? heat
-            : progress.heatOpen,
+        // The Heat step's pick, à la carte's included (v2.10.45x, the
+        // December review: an à la carte Heat was dropped here and the climb
+        // began at the highest ladder Heat); isHeatOpen checks it is valid
+        // and open.
+        _ => progress.isHeatOpen(heat) ? heat : progress.heatOpen,
       },
       perks: progress.wornPerks,
       friend: friend ?? '',
