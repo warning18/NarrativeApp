@@ -21,7 +21,7 @@ import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'support/tower_data.dart';
-import 'support/tower_sweep.dart' show sweepBotIndex, sweepPouchChoice;
+import 'support/tower_sweep.dart' show sweepPouchChoice;
 
 void main() {
   final data = towerDataFromAssets();
