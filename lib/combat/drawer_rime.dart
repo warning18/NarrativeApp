@@ -317,7 +317,7 @@ List<StatusEffect> rimeDecay(List<StatusEffect> effects,
     if (chill > 0)
       StatusEffect(
           type: StatusEffectType.chill,
-          remainingTurns: 1 << 20,
+          remainingTurns: statusLastingTurns,
           magnitude: chill),
   ];
 }

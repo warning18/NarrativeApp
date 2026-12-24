@@ -131,7 +131,8 @@ List<StatusEffect> _withStacks(
     [
       ..._without(effects, {type}),
       if (stacks > 0)
-        StatusEffect(type: type, remainingTurns: 1 << 20, magnitude: stacks),
+        StatusEffect(
+            type: type, remainingTurns: statusLastingTurns, magnitude: stacks),
     ];
 
 /// What a hit of [element] that dealt [landed] does to the stacks of the
