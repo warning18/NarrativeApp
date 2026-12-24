@@ -92,24 +92,24 @@
   "foe_slots": [
    {
     "feet_y": 196,
-    "floor_left_x": 78,
-    "floor_right_x": 138,
-    "foe_centre_x": 88
+    "floor_left_x": 50,
+    "floor_right_x": 148,
+    "foe_centre_x": 60
    },
    {
     "feet_y": 210,
-    "floor_left_x": 76,
-    "floor_right_x": 142,
-    "foe_centre_x": 109
+    "floor_left_x": 46,
+    "floor_right_x": 150,
+    "foe_centre_x": 98
    },
    {
     "feet_y": 202,
-    "floor_left_x": 77,
-    "floor_right_x": 140,
-    "foe_centre_x": 130
+    "floor_left_x": 44,
+    "floor_right_x": 152,
+    "foe_centre_x": 142
    }
   ],
-  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right)"
+  "note": "floor limits by eye at each foe feet line; the floor starts at y182 (57% of 320); three foes: feet at y196 (left), y210 (middle, nearest), y202 (right) | d: island widened by a third and a stone and moss bank added at the bottom left for the hero (x0-117, y290+)"
  },
  "e_tower_25_arcade": {
   "file": "art/handoff/fight-view-plates/high_floor/e_tower_25_arcade.png",
