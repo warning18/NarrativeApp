@@ -448,17 +448,28 @@ class SceneFightPage extends TodayFightPage {
   @override
   Future<bool> potion() => press(_live('simple_potion'));
 
-  /// A plate writes "23/23", and "23 -> 18" while a blow is on its way.
+  /// A plate writes "23/23", and "23", an arrow and "18" while a blow is on
+  /// its way.
   @override
   List<String> healthLines() => [
         for (final e in keyed((k) => k == 'fight_plate_hp').evaluate())
-          find
-              .descendant(
-                  of: find.byElementPredicate((x) => x == e),
-                  matching: find.byType(Text),
-                  matchRoot: true)
-              .evaluate()
-              .map((t) => (t.widget as Text).data)
-              .join(' -> '),
+          _line(e),
       ];
+
+  String _line(Element number) {
+    Row? around;
+    number.visitAncestorElements((e) {
+      if (e.widget case final Row row) around = row;
+      return around == null && e.widget is! Wrap && e.widget is! Column;
+    });
+    final parts = around?.children ?? const <Widget>[];
+    final texts = [
+      if (parts.any((w) => w is Icon && w.icon == Icons.arrow_forward))
+        for (final w in parts)
+          if (w is Text) w.data ?? '',
+    ];
+    return texts.length > 1
+        ? texts.join(' -> ')
+        : (number.widget as Text).data ?? '';
+  }
 }
