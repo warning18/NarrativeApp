@@ -128,18 +128,9 @@ String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
         .replaceAll('{max}', '$descentDepths')
     : tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
 
-/// How a page that scrolls passes the bookmarks' tags (#1881): a dark corner
-/// behind the tags, or the page's top fading across its whole width. Shown
-/// once the page has scrolled; nothing moves at rest.
-enum TowerTabsScrollLook { corner, fade }
-
-/// The look in use (pictures compare both).
-TowerTabsScrollLook towerTabsScrollLook = TowerTabsScrollLook.fade;
-
-/// The four tags' width (42 dp each) and their edge margin.
-const double towerTabsWidth = 4 * 42.0 + 6;
-
-/// How far down the tags hang over the floor's body.
+/// How far down the bookmarks' tags hang over the floor's body: once the
+/// page scrolls, its top fades out across the whole width over this height,
+/// so no line passes between the tags (#1881).
 const double _towerTabsHang = 84;
 
 /// The Tower's floor, in the Tower's night theme (its body below).
@@ -205,9 +196,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// [page] with its top fading across the width once it has scrolled, so
   /// no line passes between the bookmarks' tags (#1881, the fade look).
   Widget _tabsScrollGuard(Widget page) {
-    if (towerTabsScrollLook != TowerTabsScrollLook.fade || !_scrolled) {
-      return page;
-    }
+    if (!_scrolled) return page;
     return ShaderMask(
       key: const Key('tower_tabs_fade'),
       blendMode: BlendMode.dstIn,
@@ -1468,32 +1457,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 ),
               ),
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
-            // A dark corner behind the tags once the page scrolls (#1881,
-            // the corner look): the lines go under it, not between the tags.
-            if (towerTabsScrollLook == TowerTabsScrollLook.corner)
-              Positioned(
-                top: 0,
-                right: 0,
-                width: towerTabsWidth + 24,
-                height: _towerTabsHang + 12,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _scrolled ? 1 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    child: const DecoratedBox(
-                      key: Key('tower_tabs_corner'),
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          center: Alignment.topRight,
-                          radius: 1.1,
-                          colors: [inkBlack, inkBlack, Color(0x00000000)],
-                          stops: [0, 0.7, 1],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             // The bookmarks sit over the whole floor (the weather too).
             Positioned(
               top: 0,

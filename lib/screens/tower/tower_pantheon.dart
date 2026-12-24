@@ -326,11 +326,25 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                           lines: [
                             (tr(ref, 'tower_pantheon_title'), _titleStyle)
                           ],
-                          builder: (shrink) => Text(
-                              tr(ref, 'tower_pantheon_title'),
-                              key: const Key('tower_pantheon_title'),
-                              maxLines: shrink ? 1 : null,
-                              style: _titleStyle)),
+                          // On a calm dark band: the temple's roof and columns
+                          // are pale (the playtest read white on white).
+                          builder: (shrink) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: DecoratedBox(
+                                  key: const Key('tower_pantheon_title_band'),
+                                  decoration: BoxDecoration(
+                                      color: inkBlack.withValues(alpha: 0.78),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      child: _fitTitle(
+                                          shrink,
+                                          Text(tr(ref, 'tower_pantheon_title'),
+                                              key: const Key(
+                                                  'tower_pantheon_title'),
+                                              maxLines: shrink ? 1 : null,
+                                              style: _titleStyle)))))),
                     ),
                   ),
                 ),
@@ -491,3 +505,9 @@ const TextStyle _titleStyle = TextStyle(
     fontSize: 20,
     color: inkPaper,
     shadows: [Shadow(color: inkBlack, blurRadius: 4)]);
+
+/// [title] scaled down to its room on one line when [shrink].
+Widget _fitTitle(bool shrink, Widget title) => shrink
+    ? FittedBox(
+        fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: title)
+    : title;
