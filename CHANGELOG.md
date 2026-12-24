@@ -17,6 +17,7 @@ isn't reconstructable from git history alone.
 - **In the Tower:**
   - The Rival door always brings its rival (#1791).
   - The finer chest of an Elite door or of a passed skill test waits for the next loot table when its own floor has none. An Elite on a floor without a chest no longer speaks of one (#1792).
+
 ## [2.10.464+1546]
 
 - **Skill effects land with their blow** (UX). Look only: no rule or number changes. Found by a sweep of the most used skills on a flying foe and on a giant, on the new Tower and Descent page. Both fixes also reach story fights.
