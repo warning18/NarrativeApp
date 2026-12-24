@@ -494,7 +494,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'la cendre et les braises nourrissent les flammes (Feu +20\u00a0%) et le vent (+10\u00a0%), et cachent les intentions de l’ennemi',
   },
   // The Tower's skies from rules 29 (weather_effects.dart's towerSkyPairs):
-  // {good} and {bad}, the percentages. Narrative's words.
+  // the slots are the percentages of what it gives and takes. Narrative's words.
   'tower_weather_rain': {
     AppLanguage.en:
         'your healing is worth {good}% more; Fire and Burn do {bad}% less, for everyone',
