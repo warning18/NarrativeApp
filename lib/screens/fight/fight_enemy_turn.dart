@@ -1023,6 +1023,8 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActed.clear();
       _settlingRound = false;
       _foeTurn = false;
+      // The next round is the player's: the hurry ends with the turn.
+      _hurry = false;
     });
 
     if (_enemies.every((e) => !e.isAlive)) {

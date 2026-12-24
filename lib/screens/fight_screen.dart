@@ -937,6 +937,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
+  /// When the foes' beat in progress began, and its length (ms at x1).
+  DateTime _foeBeatAt = DateTime.fromMillisecondsSinceEpoch(0);
+  int _foeBeatMs = 0;
+
+  /// A Tower tap hurried the turn (v2.10.460): until the next Roll, the
+  /// foes' glows and pauses go and nothing waits for words already seen.
+  bool _hurry = false;
+
+  /// The last hurrying tap ([towerTapGuard]).
+  DateTime _lastSkipTap = DateTime.fromMillisecondsSinceEpoch(0);
+
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
@@ -976,7 +987,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What the fight waits on before its next action: every word, number and
   /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
   late final FightBeatQueue _beats = FightBeatQueue(
-      words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
+      words: _words,
+      vfx: _vfx,
+      skip: () => !mounted || _quick || !_effectsOn || _hurry);
   StreamSubscription<FightHitEvent>? _wordHitSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
   StreamSubscription<FightStatusEvent>? _wordStatusSub;
