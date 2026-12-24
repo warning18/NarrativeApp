@@ -276,15 +276,15 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       final n = pouches.length.clamp(1, 3);
       // The hand fits the column: the cards overlap by a fifth and lean, the
       // widest fits 320 px in French (the ladder takes the left side).
-      // Packets: Art's pictures at twice their pixels (112 wide) when the
+      // Packets: Art's pictures at twice their pixels (92 wide) when the
       // column allows, side by side, barely leaning.
       final double width;
       final double fanSpread;
       if (towerPacketsOn) {
-        const packet = 2 * 56.0;
+        const packet = 2 * 46.0;
         final room = box.maxWidth - 16;
         final fit = n == 1 ? 1.0 : (room / packet - 1) / (n - 1);
-        // Side by side, never hiding a ribbon: as wide as fits, at most 112.
+        // Side by side, never hiding a ribbon: as wide as fits, at most 92.
         fanSpread = 1.04;
         width = fit >= fanSpread
             ? packet
@@ -301,7 +301,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       final hintScale = [
         for (final p in pouches)
           FitWordsText.bestScale(context, _hint(ref, p), hintStyle,
-              (box.maxWidth - 8) / pouches.length, 4,
+              (box.maxWidth - 8) / pouches.length - 12, 4,
               align: TextAlign.center),
       ].fold<double>(1, math.min);
       void down(int i) => setState(() => _down = i);
@@ -341,8 +341,17 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       Widget hint(int i) => GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => tap(i),
-            child: SizedBox(
-              width: (box.maxWidth - 8) / pouches.length,
+            child: Container(
+              width: (box.maxWidth - 8) / pouches.length - 8,
+              // At least 8 dp between two packets' words, on a soft ink
+              // ground so a lamp or a door behind never muddles them.
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+              decoration: towerPacketsOn
+                  ? BoxDecoration(
+                      color: inkBlack.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(4))
+                  : null,
               child: FitWordsText(_hint(ref, pouches[i]),
                   textAlign: TextAlign.center,
                   maxLines: 4,

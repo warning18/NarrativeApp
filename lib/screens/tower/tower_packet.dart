@@ -17,8 +17,8 @@ bool towerPacketsOn = true;
 
 /// The closed packet in art pixels: a loot packet, a clan's taller one. The
 /// open one is taller still (its cards stand out of it), bottom-aligned.
-const Size towerPacketLootArt = Size(56, 100);
-const Size towerPacketClanArt = Size(56, 116);
+const Size towerPacketLootArt = Size(46, 88);
+const Size towerPacketClanArt = Size(46, 102);
 
 /// The clans Art drew; another clan's packet is the blank one.
 const Set<String> _drawnClans = {
@@ -99,14 +99,17 @@ class TowerPacket extends StatelessWidget {
           Curves.easeOutCubic.transform(((open - 0.4) / 0.6).clamp(0.0, 1.0));
       // The packet sinks as it grows, so its top stays where it was and
       // the flap never covers the tabs above the hand.
+      // The open picture's height over the closed one's (Art: 146 / 88, a
+      // clan's 160 / 102).
       final clan = pouch.kind == TowerPouchKind.clan;
-      final grow = height * (clan ? 0.5 : 0.58) * rise;
+      final tall = clan ? 160 / 102 : 146 / 88;
+      final grow = height * (tall - 1) * rise;
       shown = Transform.translate(
         offset: Offset(0, grow),
         child: ClipRect(
           child: Align(
             alignment: Alignment.bottomCenter,
-            heightFactor: 0.62 + 0.38 * rise,
+            heightFactor: 1 / tall + (1 - 1 / tall) * rise,
             child: image('open'),
           ),
         ),
