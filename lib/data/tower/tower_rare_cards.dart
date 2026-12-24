@@ -92,19 +92,30 @@ Map<String, double> towerEarlyScaleOverride = {};
 Map<String, double> towerLateScaleOverride = {};
 bool towerLateNoneOnly = false;
 
+/// Sim only: in a Descent, these in place of the two above when set (an
+/// empty map: none); the late scale from depth [towerDescentLateFrom] + 1.
+Map<String, double>? towerDescentEarlyScaleOverride;
+Map<String, double>? towerDescentLateScaleOverride;
+int towerDescentLateFrom = 5;
+
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
   var f = scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
-  final early =
-      run.floor <= 5 ? towerEarlyScaleOverride[run.professionId] : null;
+  final descent = run.isDescent;
+  final earlyMap = (descent ? towerDescentEarlyScaleOverride : null) ??
+      towerEarlyScaleOverride;
+  final lateMap = (descent ? towerDescentLateScaleOverride : null) ??
+      towerLateScaleOverride;
+  final lateFrom = descent ? towerDescentLateFrom : 5;
+  final early = run.floor <= 5 ? earlyMap[run.professionId] : null;
   if (early != null) f = f.scaledBy(early);
-  final late = run.floor > 5 &&
-          (!towerLateNoneOnly || run.unlocksOwned == 0)
-      ? towerLateScaleOverride[run.professionId]
-      : null;
+  final late =
+      run.floor > lateFrom && (!towerLateNoneOnly || run.unlocksOwned == 0)
+          ? lateMap[run.professionId]
+          : null;
   if (late != null) f = f.scaledBy(late);
   return f;
 }
