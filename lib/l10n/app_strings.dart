@@ -15452,8 +15452,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
   'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
-  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.469):
-  // {core} is edge_label or aim_label (Narrative's words).
+  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.468):
+  // the slot takes the Edge's or the Aim's label (Narrative's words).
   'core_sleeps_line': {
     AppLanguage.en: 'Your {core} has no effect in the Descent.',
     AppLanguage.fr: 'Votre {core} ne sert à rien dans la Descente.',
