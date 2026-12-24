@@ -29,6 +29,7 @@ import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
+import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
@@ -481,8 +482,7 @@ List<TowerReward> towerRunLootFor(
       items: data.items,
       random: random,
       avoid: avoid,
-      tierBonus:
-          tierBonus + towerLootTierBonusOf(run) + towerHexbornTiersOf(run),
+      tierBonus: tierBonus + towerLootTierBonusOf(run),
       cardCount: towerLootCardsOf(run),
       fillerCut: run.fillerCut,
     );
@@ -581,7 +581,7 @@ TowerRun towerDealTable(
   // A door's finer chest on a floor with no loot table waits for the next
   // one (towerKeepDoorTiers, the December review).
   if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
-  final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
+  final empty = towerFloorEmptiedOf(run);
   final ownStep = towerOathOwnStepOf(run.rules);
   // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.

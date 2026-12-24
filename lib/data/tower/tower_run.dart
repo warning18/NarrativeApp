@@ -1084,7 +1084,8 @@ class TowerRun {
 
   /// The chest tiers the doors earned, by the floor won that earned them
   /// (an Elite door's floor, the floor after a skill test passed; the
-  /// December review): the next loot table pays them (towerDoorTiersOf),
+  /// December review; a hexed floor's with Hexborn): the next loot table
+  /// pays them (towerDoorTiersOf),
   /// on that floor or a later one.
   final Map<int, int> doorTiers;
 
