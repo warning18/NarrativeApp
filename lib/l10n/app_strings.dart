@@ -3856,6 +3856,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Damage {n}',
     AppLanguage.fr: 'Dégâts {n}',
   },
+  'tower_card_power_damage_all': {
+    AppLanguage.en: 'Damage {n} to each foe',
+    AppLanguage.fr: 'Dégâts {n} à chaque ennemi',
+  },
+  'tower_card_power_damage_splash': {
+    AppLanguage.en: 'Damage {n}, others {m}',
+    AppLanguage.fr: 'Dégâts {n}, autres {m}',
+  },
   'tower_card_power_heal': {
     AppLanguage.en: 'Heals {n}',
     AppLanguage.fr: 'Soigne {n}',

@@ -7,7 +7,9 @@ import 'dart:math' as math;
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
-import '../../combat/combat_engine.dart' show maxSkillTier, skillPowerAt;
+import '../../combat/combat_engine.dart'
+    show SkillPowerKind, maxSkillTier, skillPowerAt;
+import '../../combat/skill_extras.dart' show SkillExtras;
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
 import 'ink/ink_reward_leaves.dart';
@@ -1732,7 +1734,15 @@ String? towerCardPowerLine(
       reward.kind != TowerRewardKind.fuse) {
     return null;
   }
-  final skill = (data.skills[reward.id] as Map?)?.cast<String, dynamic>();
+  // A merge plays its Tower copy's numbers on a climb with the merges'
+  // rules (tower_*, v2.10.454).
+  final copyId = 'tower_${reward.id}';
+  final id = reward.kind == TowerRewardKind.fuse &&
+          run.mergeRules &&
+          data.skills.containsKey(copyId)
+      ? copyId
+      : reward.id;
+  final skill = (data.skills[id] as Map?)?.cast<String, dynamic>();
   if (skill == null) return null;
   final hero = towerHeroOf(run, data);
   final tier = reward.kind == TowerRewardKind.rankUp
@@ -1747,6 +1757,18 @@ String? towerCardPowerLine(
   final n = next == null || next.value == now.value
       ? '${now.value}'
       : '${now.value} \u2192 ${next.value}';
+  // A blow that falls on the others too says how much (Rain of Arrows: 80%
+  // of it on each other foe; a full share: on each foe).
+  final extras = SkillExtras.fromRecord(skill);
+  if (now.kind == SkillPowerKind.damage && extras.splashShare > 0) {
+    final top = next ?? now;
+    final splash = (top.value * extras.splashShare).round();
+    return extras.splashShare >= 0.999 && extras.splashTargets == 0
+        ? tr(ref, 'tower_card_power_damage_all').replaceAll('{n}', n)
+        : tr(ref, 'tower_card_power_damage_splash')
+            .replaceAll('{n}', n)
+            .replaceAll('{m}', '$splash');
+  }
   return tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n);
 }
 

@@ -394,6 +394,17 @@ class TowerStyledCard extends StatelessWidget {
                           letterSpacing: small ? 0.2 : 0.6,
                           fontWeight: FontWeight.w700)),
                 ),
+                // A small card's number beside its kind, so it costs no words.
+                if (power != null && small)
+                  Flexible(
+                    child: Text(' \u00b7 $power',
+                        key: const Key('tower_card_power'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        // The kind line's own size: the row keeps its height.
+                        style: inkProse(8, ink).copyWith(
+                            letterSpacing: 0.2, fontWeight: FontWeight.w800)),
+                  ),
               ]),
               SizedBox(height: small ? 0 : 2),
               if (faces != null) ...[
@@ -406,7 +417,7 @@ class TowerStyledCard extends StatelessWidget {
                     child: FittedBox(fit: BoxFit.scaleDown, child: faces),
                   ),
                 ),
-              ] else if (power != null)
+              ] else if (power != null && !small)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Text(power!,
