@@ -92,8 +92,25 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
-  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  var f = scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  // The Carver's counterweight to #1854 (its spell slots now better cards):
+  // its foes past floor 5 scaled, a climb where it casts no spell only.
+  final late = towerCarverLateScaleOverride ?? towerCarverLateScale;
+  if (late != 1.0 &&
+      run.floor > 5 &&
+      !towerCastsSpells(run.professionId, run.rules)) {
+    f = f.scaledBy(late);
+  }
+  return f;
 }
+
+/// The Carver's foes past floor 5, times this (#1854's counterweight, to
+/// be measured and approved): 1, none yet.
+const double towerCarverLateScale = 1.0;
+
+/// Tests and the simulator only: in place of [towerCarverLateScale].
+@visibleForTesting
+double? towerCarverLateScaleOverride;
 
 /// The fuse card in the app: on.
 const bool towerFuseCardLive = true;

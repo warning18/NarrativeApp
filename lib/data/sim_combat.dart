@@ -69,6 +69,14 @@ part 'sim_combat/sim_fight_setup.dart';
 part 'sim_combat/sim_drawer_rime.dart';
 part 'sim_combat/sim_spell_cast.dart';
 
+/// Sim only (#1798, the skill extras the simulator skipped): a skill's
+/// splash on the other foes, as the fight plays it. Off until measured.
+bool simSkillSplashOn = false;
+
+/// Sim only: a splash share in place of a skill's own (a study of a skill
+/// whose words promise more foes than its data hits, Whirlwind).
+Map<String, double> simSkillSplashPatch = {};
+
 /// A fight model for the in-app playthrough simulator: one simulated
 /// character (a random race and profession, created the way `startNewGame`
 /// creates a real one) who fights every combat choice the graph walk takes
