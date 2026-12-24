@@ -8,22 +8,23 @@
   "foe_slots": [
    {
     "feet_y": 184,
-    "floor_left_x": 44,
-    "floor_right_x": 136
+    "floor_left_x": 48,
+    "floor_right_x": 132
    },
    {
     "feet_y": 190,
-    "floor_left_x": 42,
-    "floor_right_x": 138
+    "floor_left_x": 46,
+    "floor_right_x": 134
    },
    {
     "feet_y": 196,
-    "floor_left_x": 40,
-    "floor_right_x": 140
+    "floor_left_x": 44,
+    "floor_right_x": 136
    }
   ],
   "today_plate": "tower_ink/tower_band1.png",
-  "today": "art/handoff/tower-full/plate_c6.png"
+  "today": "art/handoff/tower-full/plate_c6.png",
+  "source": "text-to-image retry with real red cloth (banners / carpet and drapes), darker top third by code"
  },
  "T2": {
   "zone": "floors 11-14 inner hall",
@@ -34,22 +35,23 @@
   "foe_slots": [
    {
     "feet_y": 184,
-    "floor_left_x": 44,
+    "floor_left_x": 42,
     "floor_right_x": 138
    },
    {
     "feet_y": 190,
-    "floor_left_x": 43,
-    "floor_right_x": 139
+    "floor_left_x": 40,
+    "floor_right_x": 140
    },
    {
     "feet_y": 196,
-    "floor_left_x": 41,
-    "floor_right_x": 141
+    "floor_left_x": 38,
+    "floor_right_x": 142
    }
   ],
   "today_plate": "tower_ink/tower_band2.png",
-  "today": "assets/visuals/tower_ink/tower_band2.png"
+  "today": "assets/visuals/tower_ink/tower_band2.png",
+  "source": "text-to-image retry with real red cloth (banners / carpet and drapes), darker top third by code"
  },
  "T3": {
   "zone": "floors 16-19 gallery",
@@ -75,7 +77,8 @@
    }
   ],
   "today_plate": "tower_ink/tower_band2.png",
-  "today": "assets/visuals/tower_ink/tower_band3.png"
+  "today": "assets/visuals/tower_ink/tower_band3.png",
+  "source": "clean version (no code accents)"
  },
  "T4": {
   "zone": "floors 21-29 snowy ramparts",

@@ -6,7 +6,7 @@ LIM=json.load(open(O+'fight_view_generated.json'))
 FOES=['bone_sexton','cultist_acolyte','catacomb_ghoul']
 def fig(p,s):
     im=Image.open(p).convert('RGBA'); return im.resize((round(im.width*s),round(im.height*s)),Image.NEAREST)
-hero=lambda: fig('assets/visuals/hero_north/orc.png',2.33/2)
+hero=lambda: fig('assets/visuals/hero_north/warrior.png',2.33/2)
 def scene(plate,k,lines):
     pl=Image.open(plate).convert('RGBA').resize((180,320),Image.NEAREST)
     if k is not None:
