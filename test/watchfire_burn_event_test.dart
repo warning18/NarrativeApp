@@ -3,7 +3,6 @@
 // and the health it took.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/combat/fight_events.dart';
 import 'package:narrative_data_app/providers/fight_events_provider.dart';
 
 import 'dec_fight_harness.dart';
