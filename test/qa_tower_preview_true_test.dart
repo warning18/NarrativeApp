@@ -183,7 +183,8 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 4)));
 
   // #1866: the Inker's strike sometimes deals less than shown (39 announced
-  // with a full Edge, 25 dealt). Drop the skip with its fix.
+  // with a full Edge, 25 dealt): the momentum's sure critical was counted on
+  // both Flurry hits, and twice with a full Edge.
   testWidgets('the Inker: a strike takes at least the damage announced',
       (tester) async {
     await play(
@@ -194,5 +195,5 @@ void main() {
           ('rogue', 11, 16),
         ],
         last: 5);
-  }, skip: true, timeout: const Timeout(Duration(minutes: 4)));
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }

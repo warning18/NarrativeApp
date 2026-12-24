@@ -483,17 +483,28 @@ extension _FightQueries on _FightScreenState {
     final face = _playedFaces()[hero.id];
     if (preview == null || face == null) return null;
     final target = preview.target;
-    final raw = preview.result.damageDealt;
+    var raw = preview.result.damageDealt;
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
+    // Each Flurry hit as Confirm resolves it (#1866): a full Edge makes both
+    // sure criticals, the party's momentum the first alone.
+    int? second;
+    if (flurry) {
+      if (edge) {
+        raw = _resolveFor(hero, face, skills, items, lang, surge: true)
+            .damageDealt;
+      }
+      second =
+          _resolveFor(hero, face, skills, items, lang, surge: edge).damageDealt;
+    }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
       flurry: flurry,
-      edge: edge,
+      second: second,
       twist: edge &&
               inkerStarter('twist') &&
               target != null &&
