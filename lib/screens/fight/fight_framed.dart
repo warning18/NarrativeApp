@@ -40,7 +40,8 @@ typedef _FramedPlate = ({String asset, double farY, double left, double right});
 const Map<int, _FramedPlate> _framedPlates = {
   1: (
     asset: 'assets/visuals/tower_plates/plate_c6.png',
-    farY: 178,
+    // Art's 178, moved to the foot of the lit door (the floor starts there).
+    farY: 203,
     left: 50,
     right: 130
   ),
@@ -52,7 +53,8 @@ const Map<int, _FramedPlate> _framedPlates = {
   ),
   3: (
     asset: 'assets/visuals/tower_ink/tower_band3.png',
-    farY: 160,
+    // Art's 160, moved down to the top step.
+    farY: 172,
     left: 52,
     right: 128
   ),
@@ -328,7 +330,7 @@ extension _FramedFight on _FightScreenState {
                       ? SizedBox(
                           width: _framedFigureH * 2 + 8,
                           child: heroFigure(_party.indexOf(hero)))
-                      : BossSceneFigure(
+                      : _FramedHeroBack(
                           key: const Key('framed_hero_back'),
                           asset: heroBack,
                           height: _framedHeroH),
@@ -337,9 +339,9 @@ extension _FramedFight on _FightScreenState {
             ),
           if (hero != null)
             Positioned(
-              left: 96,
-              right: 10,
-              bottom: 14,
+              left: 92,
+              width: 170,
+              bottom: 18,
               child: KeyedSubtree(
                 key: _memberCardKey(hero.id),
                 child: VfxRecoil(
@@ -375,7 +377,14 @@ extension _FramedFight on _FightScreenState {
   /// The marks of the fight (the place, the weather, the tide, the round,
   /// the log): today's tiles at three quarters of their size, their badges
   /// and words scaled up so they read at 11 dp or more.
-  Widget _framedMarks() => LayoutBuilder(
+  Widget _framedMarks() => DecoratedBox(
+      // A dark backing, so the marks read on a pale sky.
+      decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(4)),
+      child: _framedMarksRow());
+
+  Widget _framedMarksRow() => LayoutBuilder(
         builder: (context, box) => OverflowBox(
           alignment: Alignment.topLeft,
           maxWidth: box.maxWidth / 0.75,
@@ -445,7 +454,8 @@ extension _FramedFight on _FightScreenState {
             fontFamily: InkFonts.display,
             fontSize: 11,
             height: 1.1,
-            color: pending > 0 ? inkGold : inkPaper,
+            color: inkPaper,
+            fontWeight: pending > 0 ? FontWeight.w700 : FontWeight.w400,
             shadows: const [
               Shadow(color: inkBlack, blurRadius: 2),
               Shadow(color: inkBlack, blurRadius: 4),
@@ -455,10 +465,9 @@ extension _FramedFight on _FightScreenState {
   /// No box: a soft dark fade behind the plate's words; a gold rim only
   /// on the fighter a die is aimed at.
   BoxDecoration _framedPlateLook(Color? rim) => BoxDecoration(
-      gradient: RadialGradient(radius: 0.9, colors: [
-        inkBlack.withValues(alpha: 0.5),
-        inkBlack.withValues(alpha: 0)
-      ]),
+      // Solid enough to read on a pale sky (60%), soft at its corners.
+      color: inkBlack.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(4),
       border: rim == null ? null : Border.all(color: rim, width: 1.5));
 
   TextStyle get _framedName => const TextStyle(
@@ -877,4 +886,70 @@ class _FramedLowerClip extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_FramedLowerClip old) => old.mid != mid;
+}
+
+/// The hero seen from behind in his own colours (the boss scene's frame goes
+/// through the Tower's ink): [height] tall, standing on its box's foot.
+class _FramedHeroBack extends StatelessWidget {
+  const _FramedHeroBack({super.key, required this.asset, required this.height});
+
+  final String asset;
+  final double height;
+
+  static final Map<String, Future<BossFrame>> _frames = {};
+
+  static Future<BossFrame> _load(String asset) async {
+    final bytes = await rootBundle.load(asset);
+    final image = await decodeImageFromList(bytes.buffer.asUint8List());
+    final data = (await image.toByteData())!.buffer.asUint8List();
+    var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        if (data[(y * image.width + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    final box = maxX < 0
+        ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
+        : Rect.fromLTRB(
+            minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+    return BossFrame(image, box);
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: FutureBuilder<BossFrame>(
+          future: _frames.putIfAbsent(asset, () => _load(asset)),
+          builder: (context, snap) {
+            final f = snap.data;
+            if (f == null) return SizedBox(height: height);
+            return SizedBox(
+              width: height * f.box.width / f.box.height,
+              height: height,
+              child: CustomPaint(painter: _FramedHeroPainter(f)),
+            );
+          },
+        ),
+      );
+}
+
+class _FramedHeroPainter extends CustomPainter {
+  _FramedHeroPainter(this.frame);
+  final BossFrame frame;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
+      frame.image,
+      frame.box,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false);
+
+  @override
+  bool shouldRepaint(_FramedHeroPainter old) => old.frame != frame;
 }
