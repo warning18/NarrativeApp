@@ -320,4 +320,28 @@ void main() {
     expect(branched, greaterThan(0));
     expect(old, greaterThan(0), reason: 'a descent begun before keeps it');
   });
+
+  test('#1757: a Hex makes a new descent\'s next fight stronger', () {
+    final start = descentStart(
+        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+    var at = start.copyWith(decFixes: true, status: TowerStatus.climbing);
+    while (at.floor < 4) {
+      at = at.copyWith(floor: at.floor + 1, path: [
+        ...at.path,
+        descentMapOfRun(at).nextOf(at.path.last).first.id
+      ]);
+    }
+    final hexed = at.copyWith(gambles: {
+      3: const [towerHexMark],
+    });
+    expect(towerHexedOf(hexed), isTrue);
+    final plain = towerFloorOf(at, data).foeScale;
+    expect(towerFloorOf(hexed, data).foeScale,
+        closeTo(plain * towerHexFoeScale, 1e-9));
+    expect(towerFloorOf(hexed, data).enemyIds, towerFloorOf(at, data).enemyIds);
+    // Paid once: the depth below is as it was.
+    expect(towerHexedOf(hexed.copyWith(floor: 5)), isFalse);
+    // A descent begun before keeps its fights.
+    expect(towerFloorOf(hexed.copyWith(decFixes: false), data).foeScale, plain);
+  });
 }

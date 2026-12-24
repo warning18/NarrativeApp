@@ -1837,7 +1837,11 @@ TowerRun towerStart({
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   // A descent fights its node (tower_descent.dart).
-  if (run.isDescent) return descentFloorOf(run, data);
+  // Its Hex too (#1757), for a descent begun with the December fixes.
+  if (run.isDescent) {
+    final node = descentFloorOf(run, data);
+    return run.decFixes ? towerHexFloor(run, node) : node;
+  }
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
