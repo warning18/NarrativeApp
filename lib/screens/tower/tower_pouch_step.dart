@@ -255,12 +255,18 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     widget.onOpen(_taken);
   }
 
-  String _hint(WidgetRef ref, TowerPouch p) =>
-      towerPouchHint(ref, p, widget.professionId, widget.preferredStat,
-          pace: widget.statPace,
-          standingLine: p.kind == TowerPouchKind.clan
-              ? widget.standingLine?.call(p.id)
-              : null);
+  String _hint(WidgetRef ref, TowerPouch p) {
+    final hint = towerPouchHint(
+        ref, p, widget.professionId, widget.preferredStat,
+        pace: widget.statPace,
+        standingLine: p.kind == TowerPouchKind.clan
+            ? widget.standingLine?.call(p.id)
+            : null);
+    // A clan's packet is named under it (its seal shows only the emblem).
+    return towerPacketsOn && p.kind == TowerPouchKind.clan
+        ? '${towerPouchLabel(ref, p)}\n$hint'
+        : hint;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -466,24 +472,32 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                       ]),
                     ),
                     const SizedBox(height: 4),
-                    if (!towerPouchTakeOn)
+                    if (!towerPouchTakeOn || towerPacketsOn)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           for (var i = 0; i < pouches.length; i++)
-                            fade(i, hint(i)),
+                            towerPacketsOn
+                                // The contents under each packet leave as
+                                // one opens.
+                                ? Opacity(
+                                    opacity: _taken < 0
+                                        ? 1
+                                        : (1 - v * 3).clamp(0.0, 1.0),
+                                    child: hint(i))
+                                : fade(i, hint(i)),
                         ],
-                      )
-                    else
+                      ),
+                    if (towerPouchTakeOn)
                       Opacity(
                         // The line and Take leave as the card tears.
                         opacity: _taken < 0 ? 1 : (1 - v * 3).clamp(0.0, 1.0),
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
                           SizedBox(
-                            height: 62,
-                            child: _picked < 0
+                            height: towerPacketsOn ? 10 : 62,
+                            child: _picked < 0 || towerPacketsOn
                                 ? null
                                 : Center(
                                     child: FitWordsText(

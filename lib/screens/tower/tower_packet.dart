@@ -97,11 +97,18 @@ class TowerPacket extends StatelessWidget {
       // rising out of it.
       final rise =
           Curves.easeOutCubic.transform(((open - 0.4) / 0.6).clamp(0.0, 1.0));
-      shown = ClipRect(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 0.62 + 0.38 * rise,
-          child: image('open'),
+      // The packet sinks as it grows, so its top stays where it was and
+      // the flap never covers the tabs above the hand.
+      final clan = pouch.kind == TowerPouchKind.clan;
+      final grow = height * (clan ? 0.5 : 0.58) * rise;
+      shown = Transform.translate(
+        offset: Offset(0, grow),
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 0.62 + 0.38 * rise,
+            child: image('open'),
+          ),
         ),
       );
     }
