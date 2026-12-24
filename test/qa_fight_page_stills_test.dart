@@ -199,6 +199,24 @@ List<Still> _stills() => [
           'spell_mana_ward'
         ]
       }),
+      // The giants (QA_STILLS_ONLY=^g-).
+      for (final (floor, descent, id) in [
+        (10, false, 'inquisition_legate'),
+        (15, false, 'tower_lantern_giant'),
+        (20, false, 'claimant_morrow'),
+        (25, false, 'tower_banner_shroud'),
+        (30, false, 'void_sovereign'),
+        (18, true, 'descent_waking_finger'),
+      ])
+        Still('g-$floor-$id', (s) async {
+          await s.shot('waiting');
+          await s.roll();
+          await s.shot('rolled');
+        },
+            faces: [attack()],
+            floor: floor,
+            descent: descent,
+            foes: [(id, foe(id, health: 90, move: 'heavy_windup'))]),
       // 1. Statuses on a foe and on the hero.
       Still('1-statuses', (s) async {
         for (var i = 0; i < 14 && s.won == null; i++) {
@@ -449,6 +467,7 @@ void main() {
         _env['QA_STILLS_LANG'] == 'fr' ? AppLanguage.fr : AppLanguage.en;
     Directory(folder).createSync(recursive: true);
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(loadPhoneSerif);
     rootBundle.clear();
     InkSprites.reset();
     WidgetsApp.debugAllowBannerOverride = false;

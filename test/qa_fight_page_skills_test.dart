@@ -79,6 +79,7 @@ void main() {
   testWidgets('every skill on the page', (tester) async {
     Directory(folder).createSync(recursive: true);
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(loadPhoneSerif);
     rootBundle.clear();
     InkSprites.reset();
     simpleFightPage = true;
