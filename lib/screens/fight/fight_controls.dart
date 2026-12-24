@@ -1006,7 +1006,8 @@ extension _FightControls on _FightScreenState {
                 _furyChip(
                   keyName: art.$1,
                   name: tr(ref, art.$2),
-                  tipKey: '${art.$2}_tip',
+                  // Dimmed because it would do nothing now: its reason.
+                  tipKey: api.artDud(art.$1) ?? '${art.$2}_tip',
                   cost: art.$3,
                   color: switch (art.$1) {
                     'brace' => const Color(0xFF3C6E96),

@@ -300,7 +300,18 @@ extension _FightRounds on _FightScreenState {
       return false;
     }
     if (skill == BastionSkill.brace && !_armourMeterOn) return false;
+    if (_bastionArtDudKey(art) != null) return false;
     return _core.fury >= _bastionArtCost(skill);
+  }
+
+  /// Why Bastion's [art] would do nothing now (carver_bastion.dart's
+  /// bastionArtDud), a string key for the dimmed chip; null otherwise.
+  String? _bastionArtDudKey(String art) {
+    final skill = _bastionArt(art);
+    final player = _party.where((m) => m.isPlayer).firstOrNull;
+    if (skill == null || player == null) return null;
+    return bastionArtDud(skill,
+        meter: player.armourMeter, cap: _meterCapOf(player));
   }
 
   /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
