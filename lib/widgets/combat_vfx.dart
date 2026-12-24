@@ -206,6 +206,11 @@ class CombatVfxController extends ChangeNotifier {
   final List<void Function(VfxImpact)> _impactListeners = [];
   int _seed = 1;
 
+  /// A factor on every effect's power (its size and its particles): 1 for the
+  /// fights as they are; the colossus page sets a bigger one, a giant being
+  /// the target (a blow on a figure 300 px tall).
+  double powerScale = 1;
+
   /// Calls [listener] each time a strong or mighty effect lands.
   void addImpactListener(void Function(VfxImpact) listener) =>
       _impactListeners.add(listener);
@@ -284,7 +289,7 @@ class CombatVfxController extends ChangeNotifier {
       textColor: textColor,
       landed: landed,
       big: big,
-      power: power ?? (big ? 1.35 : 1.0),
+      power: (power ?? (big ? 1.35 : 1.0)) * powerScale,
       hit: hit ?? _isBlow(style, textKind),
       accent: accent,
       timeScale: timeScale,

@@ -43,6 +43,8 @@ extension _FightColossus on _FightScreenState {
     PlayerSession session,
   ) {
     final kind = _colossus!;
+    // A blow on a giant: the effects play at about twice their size.
+    _vfx.powerScale = 2.2;
     final acting = _actingParty;
     final foe = _enemies.first;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
@@ -214,6 +216,75 @@ extension _FightColossus on _FightScreenState {
                             fit: BoxFit.fill,
                             filterQuality: FilterQuality.none))),
               ]))),
+      // Allies stand beside the hero, each with its thin line.
+      for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
+        Positioned(
+            left: 60 + 52.0 * (i + 1),
+            top: _colossusSkyH(box.height) + 554 - 96,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              line(
+                  40,
+                  ally.maxHealth <= 0
+                      ? 0
+                      : ally.currentHealth / ally.maxHealth),
+              const SizedBox(height: 3),
+              dots(0, ally.statusEffects.length),
+              const SizedBox(height: 4),
+              Opacity(
+                  opacity: ally.isKnockedOut ? .35 : 1,
+                  child: FigureAnchorMark(
+                      figure: _figureKey(ally.id),
+                      ally: true,
+                      child: KeyedSubtree(
+                          key: _memberCardKey(ally.id),
+                          child: SizedBox(
+                              width: 36,
+                              height: 68,
+                              child: FightFigures(
+                                  allies: [_headIdFor(ally)],
+                                  foes: const [],
+                                  height: 68))))),
+            ])),
+      // Potions and the like: three small rings at the top left of the strip.
+      Positioned(
+          left: 8,
+          bottom: pad.bottom + dieZone - 38,
+          child: Row(children: [
+            if (session.potionCount > 0)
+              _buildConsumableButton(
+                  icon: Icons.local_drink,
+                  count: session.potionCount,
+                  tooltip: tr(ref, 'potion_button_prefix'),
+                  enabled: !_rolling && !_foesBusy,
+                  onTap: _usePotion),
+            if (_party.first.statusEffects.isNotEmpty &&
+                session.antidoteCount > 0) ...[
+              const SizedBox(width: 4),
+              _buildConsumableButton(
+                  icon: Icons.healing,
+                  count: session.antidoteCount,
+                  tooltip: tr(ref, 'antidote_button_prefix'),
+                  enabled: !_rolling && !_foesBusy,
+                  onTap: _useAntidote),
+            ],
+          ])),
+      // The calling's gauge and the spells, as small as they go (the fight's
+      // own widgets, scaled down).
+      Positioned(
+          left: 6,
+          right: 6,
+          bottom: pad.bottom + 2,
+          height: 40,
+          child: Material(
+              type: MaterialType.transparency,
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                      width: 340,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        ..._buildCoreBar(),
+                        _buildManaRow(session, skills, items),
+                      ]))))),
       // The dice zone: the dark strip under the ledge.
       Positioned(
           left: 0,
@@ -394,7 +465,7 @@ extension _FightColossus on _FightScreenState {
             ]),
           if (rolled && heroBlow > 0 && !_rolling)
             Positioned(
-                bottom: 2,
+                bottom: 46,
                 child: Text('${tr(ref, 'colossus_strike')} $heroBlow',
                     style: ts(14))),
         ]));
@@ -521,33 +592,41 @@ class _ColossusSceneState extends State<_ColossusScene>
                     top: skyH,
                     width: 360,
                     height: 640,
-                    child: Transform.translate(
-                        offset: Offset(0, recoil * 2),
-                        child: Stack(clipBehavior: Clip.hardEdge, children: [
-                          if (titan) ...[
-                            _layer('titan_base'),
-                            _layer('titan_head_shoulders',
-                                shift: Offset(0, -b)),
-                            _layer('titan_cracks_gold'),
-                            _layer('titan_cracks_gold_bright',
-                                alpha: .15 + .85 * b),
-                            _layer('titan_hand',
-                                shift: Offset(-2 * hk, 3 * hk)),
-                          ] else if (kind == _Colossus.statue) ...[
-                            _layer('crumb_base'),
-                            _strip('crumb_trickle_4f', frame),
-                            _layer('crumb_eye_lit', alpha: .3 + .7 * b),
-                            _layer('crumb_hand', shift: Offset(0, 1.5 * hk)),
-                          ] else ...[
-                            _layer('hollow_base'),
-                            _layer('hollow_mask', shift: Offset(turn * .5, 0)),
-                            _layer('hollow_stairs'),
-                            _layer('hollow_stairs_glow', alpha: .5 + .5 * turn),
-                            _strip('hollow_sand_column_4f', frame),
-                            _layer('hollow_arm',
-                                shift: Offset(-4 * hk, 8 * hk)),
-                          ],
-                        ]))),
+                    child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                            Colors.white.withValues(alpha: .22 * recoil),
+                            BlendMode.srcATop),
+                        child: Transform.translate(
+                            offset: Offset(0, recoil * 2),
+                            child:
+                                Stack(clipBehavior: Clip.hardEdge, children: [
+                              if (titan) ...[
+                                _layer('titan_base'),
+                                _layer('titan_head_shoulders',
+                                    shift: Offset(0, -b)),
+                                _layer('titan_cracks_gold'),
+                                _layer('titan_cracks_gold_bright',
+                                    alpha: .15 + .85 * b),
+                                _layer('titan_hand',
+                                    shift: Offset(-2 * hk, 3 * hk)),
+                              ] else if (kind == _Colossus.statue) ...[
+                                _layer('crumb_base'),
+                                _strip('crumb_trickle_4f', frame),
+                                _layer('crumb_eye_lit', alpha: .3 + .7 * b),
+                                _layer('crumb_hand',
+                                    shift: Offset(0, 1.5 * hk)),
+                              ] else ...[
+                                _layer('hollow_base'),
+                                _layer('hollow_mask',
+                                    shift: Offset(turn * .5, 0)),
+                                _layer('hollow_stairs'),
+                                _layer('hollow_stairs_glow',
+                                    alpha: .5 + .5 * turn),
+                                _strip('hollow_sand_column_4f', frame),
+                                _layer('hollow_arm',
+                                    shift: Offset(-4 * hk, 8 * hk)),
+                              ],
+                            ])))),
               ]));
         });
   }
