@@ -21,7 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 
 import 'dec_fight_harness.dart';
-import 'skill_fight_harness.dart' show settle;
+import 'skill_fight_harness.dart' show pumpUntil, settle, shows;
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -111,5 +111,32 @@ void main() {
       await settle(tester);
       await fight.end();
     }
+  });
+
+  testWidgets('the last reroll waits for Confirm, as its line says',
+      (tester) async {
+    final fight = await enterDecFight(tester,
+        professionId: 'warrior', faces: [guardFace], foes: [sturdyFoe()]);
+    await fight.roll();
+    bool lit(String label) => tester
+        .widgetList<ButtonStyleButton>(find.ancestor(
+            of: find.textContaining(label),
+            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)))
+        .any((b) => b.enabled);
+    // Every reroll of the round, each once the die has landed.
+    for (final left in [2, 1]) {
+      await pumpUntil(tester, () => lit('Reroll ($left)'));
+      await tester.tap(find.text('Reroll ($left)'));
+      await settle(tester);
+    }
+    await pumpUntil(tester, () => lit('Confirm'));
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(fight.round, 1, reason: 'nothing played by itself');
+    expect(shows('Last roll: these faces resolve when you confirm.'), isTrue);
+    expect(lit('Confirm'), isTrue);
+    await fight.confirm();
+    expect(fight.round, 2);
+    await fight.end();
   });
 }
