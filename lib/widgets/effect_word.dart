@@ -46,6 +46,9 @@ enum EffectWordKind {
   shocked,
   chain,
   putout,
+
+  /// A boss at full Frost that does not freeze (#1842).
+  resists,
 }
 
 class _Fam {
@@ -83,6 +86,8 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.putout: _Fam(Color(0xFFC7CFCC), Color(0xFF577277),
       Palette.apolloSlate, Palette.apolloOutline),
+  EffectWordKind.resists: _Fam(Color(0xFFC7CFCC), Palette.apolloIce,
+      Palette.apolloMid, Palette.apolloNavy),
 };
 
 // Apollo reds: the blood, its shade, the bright spatter.
