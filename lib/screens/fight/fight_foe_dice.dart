@@ -28,6 +28,20 @@ const int foeActPauseMs = 450;
 /// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
 /// the caster glows (0.30), the skill flies (0.35) and the number pops at the
 /// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+/// Whether, in the Tower, the first foe starts while the party's words and
+/// numbers finish instead of after them (v2.10.460, the user's yes: an
+/// untouched turn 17.6 -> 15.1 s on a two-foe floor). The words still play in
+/// full; only the wait for them goes. Between two foes nothing changes.
+bool towerWordsOverlapFoe = true;
+
+/// How long a foe's blow stays when a tap hurries the turn (v2.10.460): the
+/// blow, its number and the bar, readable; the glow and the pause go.
+const int foeReadMs = 600;
+
+/// After a hurrying tap, Roll and Confirm wait this long before a press
+/// counts, so a tap meant for the board never presses them as they light.
+const Duration towerTapGuard = Duration(milliseconds: 450);
+
 const int playerActGlowMs = 300;
 const int playerFlightMs = 350;
 const int playerNumberMs = 450;
@@ -117,17 +131,33 @@ extension _FightFoePacing on _FightScreenState {
 
   /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
   /// The wait is a timer the screen cancels when it goes ([_skipFoeBeat]):
-  /// no timer is left pending when the fight is left mid-turn.
+  /// no timer is left pending when the fight is left mid-turn. Once a Tower
+  /// tap has hurried the turn ([_hurry]), a foe's blow keeps only its
+  /// readable [foeReadMs] (the blow, its number, the bar) and the glow and the
+  /// pause go.
   Future<void> _foeBeat(int ms) {
+    if (_hurry) {
+      ms = ms == foeActBlowMs ? min(ms, foeReadMs) : 0;
+      if (ms == 0) return Future<void>.value();
+    }
     final skip = _foeBeatSkip = Completer<void>();
+    _foeBeatMs = ms;
     _foeBeatTimer?.cancel();
+    _foeReadTimer?.cancel();
     _foeBeatTimer = Timer(_foeTime(ms), () {
       if (!skip.isCompleted) skip.complete();
     });
+    // A blow's readable part: once it has passed, a hurried turn moves on.
+    _foeReadTimer = ms == foeActBlowMs
+        ? Timer(_foeTime(foeReadMs), () {
+            if (_hurry && !skip.isCompleted) skip.complete();
+          })
+        : null;
     return skip.future.whenComplete(() {
       if (identical(_foeBeatSkip, skip)) {
         _foeBeatSkip = null;
         _foeBeatTimer?.cancel();
+        _foeReadTimer?.cancel();
       }
     });
   }
@@ -136,6 +166,23 @@ extension _FightFoePacing on _FightScreenState {
   void _skipFoeBeat() {
     final skip = _foeBeatSkip;
     if (skip != null && !skip.isCompleted) skip.complete();
+  }
+
+  /// Whether this fight's first foe starts while the party's words finish
+  /// ([towerWordsOverlapFoe]).
+  bool get _wordsOverlapFoe =>
+      towerWordsOverlapFoe && widget.modifiers.tower && _foePaced;
+
+  /// A Tower tap during the foes' turn: the beat in progress ends, but a
+  /// blow whose number has shown for less than [foeReadMs] keeps the rest of
+  /// it (the number is never cut before it reads).
+  void _hurryFoeBeat() {
+    final skip = _foeBeatSkip;
+    if (skip == null || skip.isCompleted) return;
+    // A blow still inside its readable part ends with it (its read timer);
+    // a hurried blow of [foeReadMs] runs to its end.
+    if (_foeReadTimer?.isActive ?? _foeBeatMs == foeReadMs) return;
+    skip.complete();
   }
 
   /// Waits [wait] while the party's blows play, or until a Tower tap skips
@@ -164,7 +211,7 @@ extension _FightFoePacing on _FightScreenState {
       widget.modifiers.tower &&
       _foeActing == null &&
       !_foePhase &&
-      (_rolling || _settleSkip != null);
+      (_rolling || _settleSkip != null || _settlingRound || _foeTurn);
 
   /// A tap on a Tower board: the dice in the air land, or the party's blows
   /// land now, each number showing at once; the bars drop just after it.
@@ -174,8 +221,22 @@ extension _FightFoePacing on _FightScreenState {
       _landDiceNow();
       return;
     }
+    _hurryTower();
+  }
+
+  /// A Tower tap between Confirm and the next Roll (v2.10.460, the user's
+  /// "tapping makes waiting short"): the rest of the turn hurries. Every
+  /// effect lands now, the words and numbers already playing are no longer
+  /// waited for, and the foes' glows and pauses go; each foe's blow keeps
+  /// its readable [foeReadMs]. The same blows, numbers and order.
+  void _hurryTower() {
+    if (!widget.modifiers.tower || _over) return;
+    _tapGuard?.cancel();
+    _tapGuard = Timer(towerTapGuard, () {});
+    _hurry = true;
+    _beats.release();
+    _hurryFoeBeat();
     final skip = _settleSkip;
-    if (skip == null || skip.isCompleted) return;
     _vfx.skipToImpact();
     if (_hpHold.isNotEmpty) {
       for (final k in [..._hpTimers.keys]) {
@@ -186,7 +247,30 @@ extension _FightFoePacing on _FightScreenState {
         if (mounted) _update(() {});
       });
     }
-    skip.complete();
+    if (skip != null && !skip.isCompleted) skip.complete();
+  }
+
+  /// Whether a tap just hurried the turn: Roll and Confirm ignore a press in
+  /// the [towerTapGuard] after it (a tap never carries over to them as they
+  /// light up).
+  bool get _justHurried => _tapGuard?.isActive ?? false;
+
+  /// A tap on the greyed Roll / Confirm row during the turn counts as a tap
+  /// on the board (they never take it once lit: a lit button wins the tap).
+  void _greyRowTap() {
+    if (_towerTapSkips) _towerTap();
+    if (_foeActing != null) _hurryTower();
+    if (_foePhase) _foeTrayTap();
+  }
+
+  /// A tap closing the foes' dice tray: in the Tower it also starts the
+  /// [towerTapGuard], so the press never carries to Roll lighting up.
+  void _foeTrayTap() {
+    if (widget.modifiers.tower) {
+      _tapGuard?.cancel();
+      _tapGuard = Timer(towerTapGuard, () {});
+    }
+    _closeFoePhase();
   }
 }
 
