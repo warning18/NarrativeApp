@@ -1401,8 +1401,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 tooltip: tr(ref, 'retreat_button'),
                 onPressed: _rolling ? null : _retreat,
               ),
-            // Edit mode only: skip a fight while testing the story.
-            if (ref.watch(appModeProvider) == AppMode.edit && !_over)
+            // Edit mode only: skip a fight while testing the story. In the
+            // Tower and the Descent, only when edit mode was turned on in
+            // Settings (appEditChosenProvider): a player never sees it.
+            if (ref.watch(appModeProvider) == AppMode.edit &&
+                (!widget.modifiers.tower || ref.watch(appEditChosenProvider)) &&
+                !_over)
               IconButton(
                 icon: const Icon(Icons.emoji_events_outlined),
                 tooltip: tr(ref, 'edit_auto_win_tooltip'),
