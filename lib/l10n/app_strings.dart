@@ -15097,7 +15097,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'bastion_dud_brace': {
     AppLanguage.en: 'Your armour is already full.',
-    AppLanguage.fr: 'Votre armure est déjà au plus haut.',
+    AppLanguage.fr: 'Votre armure est déjà pleine.',
   },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
