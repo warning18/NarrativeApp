@@ -494,18 +494,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'la cendre et les braises nourrissent les flammes (Feu +20\u00a0%) et le vent (+10\u00a0%), et cachent les intentions de l’ennemi',
   },
   // The Tower's skies from rules 28 (weather_effects.dart's towerSkyPairs):
-  // {good} and {bad}, the percentages. Core's drafts; Narrative rewords.
+  // {good} and {bad}, the percentages. Narrative's words.
   'tower_weather_rain': {
     AppLanguage.en:
-        'your healing is worth {good}% more; Fire and Burn do {bad}% less',
+        'your healing is worth {good}% more; Fire and Burn do {bad}% less, for everyone',
     AppLanguage.fr:
-        'vos soins valent {good}\u00a0% de plus\u00a0; le Feu et la Brûlure font {bad}\u00a0% de moins',
+        'vos soins valent {good}\u00a0% de plus\u00a0; le Feu et la Brûlure font {bad}\u00a0% de moins, pour tous',
   },
   'tower_weather_fog': {
     AppLanguage.en:
-        'the foes hit {good}% softer; you can’t see what they are about to do',
+        'the foes hit {good}% softer, but their next move is hidden',
     AppLanguage.fr:
-        'les ennemis frappent {good}\u00a0% moins fort\u00a0; vous ne voyez pas ce qu’ils préparent',
+        'les ennemis frappent {good}\u00a0% moins fort, mais leur prochain coup est caché',
   },
   'tower_weather_dust': {
     AppLanguage.en:

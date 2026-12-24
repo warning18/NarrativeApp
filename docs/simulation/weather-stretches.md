@@ -1,8 +1,9 @@
 # The Tower's weather in five-floor stretches (rules 28)
 
-Status: built and switched off (`towerRulesLive` is under 28). The pairs wait
-for the user's word. The one table to change is `towerSkyPairs` in
-`lib/data/weather_effects.dart`.
+Status: the pairs were approved on 24 December 2026. Built and switched off
+(`towerRulesLive` is under 28) until the fight page, the simulator's conditions
+and the dice are merged and the weather is measured once more on top of them.
+The one table to change is `towerSkyPairs` in `lib/data/weather_effects.dart`.
 
 ## The rule
 
@@ -54,4 +55,4 @@ on top of the giants and the dice before it ships.
 - `towerFloorEffectsOf` lists both already (`weather`, with its `args`, and the
   new `condition`, which borrows the ambush's icon until it has its own).
 - Sentences: `tower_weather_rain`…, with `{good}` and `{bad}`; `effects.fill`
-  puts the numbers in. The wording is a draft for Narrative.
+  puts the numbers in. The wording is Narrative's.

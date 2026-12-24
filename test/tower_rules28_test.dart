@@ -1,5 +1,5 @@
-// Rules 28's weather and told conditions (not live: the pairs wait for the
-// user's word): one sky per five floors, one good and one bad thing each,
+// Rules 28's weather and told conditions (not live yet:
+// after the dice): one sky per five floors, one good and one bad thing each,
 // the battlefield condition known before the fight. Climbs on older rules
 // and the Descent keep theirs.
 import 'package:flutter_test/flutter_test.dart';

@@ -226,7 +226,7 @@ class TowerSkyPair {
 enum TowerSkyLever { healing, strikes, foes, fire, hidden }
 
 /// The Tower's pairs (rules 28), the ONE table to change: measured in
-/// docs/simulation/weather-stretches.md, waiting for the user's word.
+/// docs/simulation/weather-stretches.md, approved in December 2026.
 const Map<WeatherKind, TowerSkyPair> towerSkyPairs = {
   WeatherKind.rain: TowerSkyPair(heal: 1.15, fire: 0.7),
   WeatherKind.fog: TowerSkyPair(foes: 0.95, hides: true),
