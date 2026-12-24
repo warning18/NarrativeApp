@@ -11,9 +11,11 @@ import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
 
 import 'carver_harness.dart';
+import 'support/todays_fight_page.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('Ram paid: the forecast is what the blow really takes',
       (tester) async {
     carverCoreOverride = true;

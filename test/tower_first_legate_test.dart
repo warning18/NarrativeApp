@@ -78,6 +78,8 @@ void main() {
         // was 19 / 0 / 3213.
         // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
         // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 19 / 0 / 3210.
-        (wall: 19, top: 1, floorSum: 3216));
+        // The giants on 2.10.474 (with #1884's five Tower fixes): was
+        // 19 / 1 / 3216.
+        (wall: 21, top: 1, floorSum: 3214));
   });
 }

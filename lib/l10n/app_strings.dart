@@ -15244,7 +15244,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'bastion_dud_ram': {
     AppLanguage.en: 'No armour to ram with.',
-    AppLanguage.fr: 'Pas d\u2019armure pour charger.',
+    AppLanguage.fr: 'Pas d\u2019armure pour le Bélier.',
   },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
