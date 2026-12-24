@@ -777,6 +777,7 @@ extension _TowerPanels on _FightScreenState {
   /// and the damage, and the status marks with their own popins.
   Future<void> _showTowerHeroSheet(
       _PartyMember member, int armor, int damage, List<Widget> icons) {
+    final newPage = _simple || _colossus != null;
     final theme = Theme.of(context);
     return showModalBottomSheet<void>(
       context: context,
@@ -821,10 +822,13 @@ extension _TowerPanels on _FightScreenState {
                   FightMarkLegend(
                     title: tr(ref, 'mark_legend_title'),
                     rows: [
-                      (
-                        mark: const FightBracketMark(),
-                        text: tr(ref, 'mark_aim_brackets')
-                      ),
+                      // The new pages have no brackets, momentum, round flag or
+                      // row of squares: they keep the armour and the popup.
+                      if (!newPage)
+                        (
+                          mark: const FightBracketMark(),
+                          text: tr(ref, 'mark_aim_brackets')
+                        ),
                       (
                         mark: const Icon(Icons.shield_outlined,
                             size: IconSize.s24, color: inkPaper),
@@ -834,22 +838,25 @@ extension _TowerPanels on _FightScreenState {
                                 ? 'armour_meter_tip'
                                 : 'armour_flat_tip')
                       ),
-                      (
-                        mark: const Icon(Icons.trending_up,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'momentum_tip')
-                      ),
-                      (
-                        mark: const Icon(Icons.flag_outlined,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'round_tip')
-                            .replaceAll('{n}', '$tideStartRound')
-                      ),
-                      (
-                        mark: const Icon(Icons.more_horiz,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'mark_top_row')
-                      ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.trending_up,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'momentum_tip')
+                        ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.flag_outlined,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'round_tip')
+                              .replaceAll('{n}', '$tideStartRound')
+                        ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.more_horiz,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'mark_top_row')
+                        ),
                       (
                         mark: const Text('-5',
                             style: TextStyle(

@@ -333,7 +333,7 @@ extension _FightColossus on _FightScreenState {
                               for (final m in elements)
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(m.icon,
-                                      size: 13,
+                                      size: 12,
                                       color: m.weak
                                           ? inkGold
                                           : fxPaper.withValues(alpha: .8)),
@@ -904,7 +904,7 @@ extension _FightColossus on _FightScreenState {
                                   color: inkBlack,
                                   shape: BoxShape.circle,
                                   border: Border.all(color: fxPaper, width: 2)),
-                              child: Icon(ic, color: fxPaper, size: 26)),
+                              child: Icon(ic, color: fxPaper, size: 32)),
                           SizedBox(height: tight ? 0 : 2),
                           MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.0,
