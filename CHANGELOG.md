@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.452+1534]
+
+- **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
+  - `descent_gardener` joins `bossSouthIds` and `bossAnimIds` (`fight_boss_scene.dart`, `fight_boss_anim.dart`); files in `assets/visuals/boss_south/`. Guard: `ux_descent_foes_art_test` now includes him.
+
 ## [2.10.451+1533]
 
 - **A tap hurries the whole fight in the Tower and the Green Descent** (UX-3, the user's yes). A tap on the board now also lands your dice while they tumble, and plays your blows straight to their numbers: the numbers show at once, the bars drop just after, then the foes take their turn. The foes' own dice and turns already answered a tap. A tap never presses Roll, Reroll or Confirm, never changes a number, and the short pause with your dice at rest before Reroll and Confirm stays. Story fights are as before.
