@@ -300,8 +300,8 @@ Future<void> _guard(
         professionId: 'mage',
         // The bag: two potions beside the flask's, two antidotes. A scratch,
         // as a potion pressed at full health stays in the bag (#1842).
-        prepare: (run) => run.copyWith(
-            potions: 2, antidotes: 2, health: run.health - 1));
+        prepare: (run) =>
+            run.copyWith(potions: 2, antidotes: 2, health: run.health - 1));
     final bar = _Bar(fight);
     final played = _Played(bar, await scene(fight, poking));
     if (foesPrintTrace) {
