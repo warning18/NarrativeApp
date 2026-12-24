@@ -37,6 +37,7 @@ import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
+import 'tower_discovery.dart' show towerOathsLateFor;
 import 'tower_doors.dart';
 import 'tower_events.dart';
 import 'tower_floors.dart';
@@ -349,6 +350,8 @@ TowerRun playTowerRun({
           clanPool: clans,
           startUnlocks: progress.startUnlocks,
           unlocksOwned: progress.unlocksOwned,
+          // A new player's oaths held back (#1816), as the app's start.
+          oathsLate: towerOathsLateFor(progress),
           events: events,
           heat: heat,
           perks: perks ?? progress.wornPerks,

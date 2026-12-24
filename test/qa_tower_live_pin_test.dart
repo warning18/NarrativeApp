@@ -305,7 +305,9 @@ void main() {
   // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
   // The December review's rule fixes (#1791, #1792, #1797, #1800): was
   // 7 / 133 / 7833.
-  const none = (top: 5, floor20: 133, floorSum: 7820);
+  // The new player's oaths held back as the app's (#1816), Hexborn (#1802):
+  // was 5 / 133 / 7820.
+  const none = (top: 4, floor20: 135, floorSum: 7787);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
