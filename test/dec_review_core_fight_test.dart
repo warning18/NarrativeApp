@@ -1,13 +1,20 @@
 // The Core lines of #1842 (the December review's low entries): the fight.
+import 'package:flutter/foundation.dart' show Key;
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
+import 'package:narrative_data_app/combat/field_anomaly.dart';
 import 'package:narrative_data_app/combat/inker_core.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
 import 'package:narrative_data_app/combat/tracker_core.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show anomalyEffectText;
 
 import 'dec_fight_harness.dart';
 
@@ -191,6 +198,66 @@ void main() {
       expect(
           applyWeakenOver(const [], low).single.magnitude, inkerLowBlowPercent);
     });
+  });
+
+  testWidgets('the blow announced from a chilled foe is the blow that lands',
+      (tester) async {
+    // Rime Lance lays 2 Chill; one falls at each of the foe's turns.
+    final fight = await enterDecFight(tester,
+        professionId: 'warrior',
+        faces: [_skillFace('mage_rime_lance'), manaFace],
+        foes: [
+          sturdyFoe({
+            'damage': 60,
+            'weakTo': <String>[],
+            'resists': <String>[],
+          })
+        ],
+        modifiers: const EncounterModifiers(
+            tower: true,
+            calmOpening: true,
+            towerFloor: 1,
+            armourMeter: true,
+            foeDice: true,
+            foeDiceRead: 100,
+            practiceFaces: [0, 1]));
+    await fight.roll();
+    await fight.confirm();
+    await fight.roll();
+    final before = fight.health;
+    final shown = tester
+        .widgetList<Text>(find.descendant(
+            of: find.byKey(const Key('incoming_player')),
+            matching: find.byType(Text)))
+        .map((t) => t.data)
+        .whereType<String>()
+        .firstWhere((t) => t.startsWith('-'));
+    expect(find.bySemanticsLabel(RegExp('Chill 1/')), findsOneWidget,
+        reason: 'one stack left, gone before the blow');
+    await fight.confirm();
+    expect('-${before - fight.health}', shown);
+    await fight.end();
+  });
+
+  test('the ground\'s percentage says what it counts on for a strike', () {
+    FieldAnomalyPlan plan(String id, AnomalySide side) => FieldAnomalyPlan(
+        anomaly: fieldAnomalyById(id)!, side: side, onset: 2, rounds: 2);
+    for (final lang in AppLanguage.values) {
+      final note = trFor(lang, 'ground_strike_note');
+      expect(note, isNot('ground_strike_note'));
+      List<String> lines(FieldAnomalyPlan p, {bool knows = true}) =>
+          anomalyEffectText(p, lang, knowsSide: knows, strikeNote: true);
+      final mine = plan('sinking_ground', AnomalySide.party);
+      expect(lines(mine), contains(note));
+      expect(lines(plan('sandstorm', AnomalySide.both)), contains(note));
+      expect(lines(plan('sinking_ground', AnomalySide.enemies)),
+          isNot(contains(note)),
+          reason: 'the foes take all of it');
+      expect(lines(mine, knows: false), isNot(contains(note)),
+          reason: 'it would name the side');
+      expect(anomalyEffectText(mine, lang), isNot(contains(note)),
+          reason: 'the story\'s text is as before');
+    }
   });
 }
 

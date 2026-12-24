@@ -487,10 +487,7 @@ extension _FightEnemyTurn on _FightScreenState {
 
       // The foe's Chill and Charge fall by one at its turn
       // (element_stacks.dart).
-      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
-      enemy.statusEffects = _rime
-          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
-          : decayStacks(enemy.statusEffects);
+      enemy.statusEffects = _foeDecay(enemy);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)

@@ -10,7 +10,10 @@ import 'package:narrative_data_app/combat/fight_recap.dart';
 import 'package:narrative_data_app/data/tower/tower_bargains.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/descent_map.dart';
+import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_death_line.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_discovery.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_first_legate.dart';
@@ -270,5 +273,51 @@ void main() {
     tester.widget<TowerFoeBanner>(find.byType(TowerFoeBanner)).onEnter();
     await settleRounds(tester, rounds: 30, realMs: 20);
     expect(fights, 1, reason: 'asked once, then the fight');
+  });
+
+  test('a lost path or a bridge is drawn only where there is another branch',
+      () {
+    var alone = 0, branched = 0, old = 0;
+    for (var seed = 1; seed <= 60; seed++) {
+      final map = descentMapOf(seed);
+      final start = descentStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      for (final up in map.nodes.values) {
+        for (final id in up.next) {
+          final node = map.nodes[id]!;
+          if (node.kind != DescentNodeKind.event) continue;
+          final run = start.copyWith(
+              floor: node.depth,
+              path: [
+                // As many depths as stand above; the last two are read.
+                for (var d = 1; d < up.depth; d++) up.id,
+                up.id,
+                node.id,
+              ],
+              status: TowerStatus.climbing,
+              decFixes: true);
+          bool leads(TowerRun r) => const {
+                DescentEvent.lostPath,
+                DescentEvent.bridge,
+              }.contains(descentEventAt(r, node));
+          final before = run.copyWith(decFixes: false);
+          if (up.next.length > 1) {
+            expect(descentEventAt(run, node), descentEventAt(before, node));
+            if (leads(run)) branched++;
+            continue;
+          }
+          expect(leads(run), isFalse, reason: '$seed ${node.id}');
+          // The choices that wait are the drawn event's.
+          final view = descentStopOf(run)!;
+          expect(view.event, descentEventAt(run, node));
+          expect(view.options, descentOptionCountOf(view.event!));
+          alone++;
+          if (leads(before)) old++;
+        }
+      }
+    }
+    expect(alone, greaterThan(0));
+    expect(branched, greaterThan(0));
+    expect(old, greaterThan(0), reason: 'a descent begun before keeps it');
   });
 }
