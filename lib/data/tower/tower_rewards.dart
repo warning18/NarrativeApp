@@ -285,12 +285,13 @@ String? towerSecondHalfPick(Iterable<String> pool, TowerHeroView hero,
   return halves[random.nextInt(halves.length)];
 }
 
-/// Whether a hero of [professionId] on a climb of [rules] can cast a spell
-/// in a Tower or Descent fight: not the Carver once its core plays
-/// ([towerCarverRules]), whose Fury row stands where the mana row and its
-/// Spells button are (#1854). The deal, the hero and the bot follow it.
+/// Whether a hero of [professionId] on a climb of [rules] is dealt and
+/// knows spells: not the Carver on rules [towerCarverNoSpellsRules] and up,
+/// whose Fury row stands where the mana row and its Spells button are
+/// (#1854). The deal, the hero and the bot follow it; a climb begun before
+/// keeps its spells.
 bool towerCastsSpells(String professionId, int rules) =>
-    !(carverCoreFor(professionId) && rules >= towerCarverRules);
+    !(carverCoreFor(professionId) && rules >= towerCarverNoSpellsRules);
 
 List<TowerReward> towerOfferFor({
   required int seed,

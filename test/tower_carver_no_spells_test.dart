@@ -1,7 +1,7 @@
 // #1854: the Carver cannot cast a spell in a Tower or Descent fight (its
 // Fury row stands where the mana row and its Spells button are), so no
 // spell card is dealt to it and the bot's Carver knows none; a caster
-// still gets them.
+// still gets them. Rules 27: a climb begun before keeps its deal.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
@@ -16,8 +16,10 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test("only the Tower's Carver, once its core plays, casts no spell", () {
+  test("only the Tower's Carver, on rules 27 and up, casts no spell", () {
     expect(towerCastsSpells('warrior', towerRulesLive), isFalse);
+    // A climb begun on rules 26 keeps its deal (new climbs only).
+    expect(towerCastsSpells('warrior', towerCarverNoSpellsRules - 1), isTrue);
     expect(towerCastsSpells('warrior', towerCarverRules - 1), isTrue);
     for (final c in ['mage', 'rogue', 'cleric', 'ranger']) {
       expect(towerCastsSpells(c, towerRulesLive), isTrue, reason: c);
