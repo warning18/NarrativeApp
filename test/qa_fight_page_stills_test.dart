@@ -229,16 +229,30 @@ List<Still> _stills() => [
           faces: [attack()],
           foes: [('slum_thug', foe('slum_thug', health: 40))]),
       Still('p-nib', (s) async {
+        // Ink spent first: a full well has nothing to gain.
+        await s.until(() => s.page.canRoll);
+        await s.tick(12);
+        await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
+        await s.tick(12);
+        await s.page.press(keyed((k) => k == 'spell_row_spell_arcane_bolt'));
+        await s.tick(40);
+        s.notes.add('before ${s.now['mana']}');
         await s.roll();
         await s.shot('rolled');
         await s.page.press(keyed((k) => k == 'simple_strike_word'));
         await s.tick(8);
         await s.shot('word-tapped');
+        await s.tick(100);
+        await s.confirm();
+        await s.until(() => s.page.canRoll);
+        s.notes.add('after ${s.now['mana']}');
       }, calling: 'mage', faces: [
         skillFace('mage_channel')
       ], foes: [
-        ('slum_thug', foe('slum_thug', health: 40))
-      ]),
+        ('slum_thug', foe('slum_thug', health: 200))
+      ], session: const {
+        'knownSpellIds': ['spell_arcane_bolt']
+      }),
       Still('p-heal', (s) async {
         await s.roll();
         await s.shot('rolled');

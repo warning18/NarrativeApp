@@ -166,6 +166,7 @@ class Still {
       this.affixes = const [],
       this.elite = false,
       this.session = const {},
+      this.armourMeter = false,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -177,6 +178,9 @@ class Still {
   /// The Perception the foes' dice are read with.
   final int read;
   final bool descent, elite;
+
+  /// The Tower's armour, a meter the blows drain.
+  final bool armourMeter;
   final List<EnemyAffix> affixes;
   final Map<String, dynamic> session;
 }
@@ -261,6 +265,7 @@ Future<Scene> openStill(
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
+                      armourMeter: still.armourMeter,
                       calmOpening: !still.elite,
                       noAmbush: true,
                       forcedGoal: FightGoal.slay,
