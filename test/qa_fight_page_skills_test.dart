@@ -102,7 +102,13 @@ void main() {
           floor: giant ? 20 : 3,
           faces: [if (c.kind == 'skill') skillFace(c.id) else attack()],
           foes: giant
-              ? [('claimant_morrow', foe('claimant_morrow', health: 300))]
+              ? [
+                  (
+                    'claimant_morrow',
+                    foe('claimant_morrow',
+                        health: 300, move: c.kind == 'foe' ? c.id : null)
+                  )
+                ]
               : [
                   for (final id in _foes.take(foes))
                     (
@@ -200,7 +206,8 @@ void main() {
         await s.confirm();
         if (c.kind == 'foe') {
           await s.until(
-              () => keyed((k) => k.startsWith('foe_die_acting_'))
+              () => keyed((k) =>
+                      k.startsWith('foe_die_acting_') || k == 'foe_turn_skip')
                   .evaluate()
                   .isNotEmpty,
               200);
