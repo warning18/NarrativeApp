@@ -826,9 +826,10 @@ Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
 /// A number on a drawn figure. A foe's goes beside its head, right then left
 /// then a row lower (its plate is above the head, the next foe a gap away):
 /// several blows in one spread sideways and stay on the foe. The hero's and
-/// an ally's goes above the head, a row higher each; where its own plate is
-/// there (the giants' page), beside the head. It rises a little, and not at
-/// all where the rise would run into the plate.
+/// an ally's goes beside the head too, on the side clear of its own plate
+/// and of the screen's edge, else above the head (the Tower's page, whose
+/// plate stands beside the hero). It rises a little, and not at all where
+/// the rise would run into the plate.
 Offset? _figureTextOffset(
     VfxBurst burst, Size text, double t, double jitter, bool reducedMotion) {
   final box = FigureAnchors.boxOf(burst.target);
@@ -859,10 +860,10 @@ Offset? _figureTextOffset(
   final spots = foe
       ? [beside(slot.isEven, slot ~/ 2)]
       : [
-          Offset(head.dx - text.width / 2 + jitter * 0.4,
-              box.top - text.height - 2 - slot * text.height),
           beside(true, slot),
           beside(false, slot),
+          Offset(head.dx - text.width / 2 + jitter * 0.4,
+              box.top - text.height - 2 - slot * text.height),
         ];
   for (final rise in [lift, 0.0]) {
     for (final at in spots) {
@@ -872,7 +873,7 @@ Offset? _figureTextOffset(
     }
   }
   // Nowhere clear of the plate: beside the head, under the plate.
-  final at = spots.length > 1 ? spots[1] : spots.first;
+  final at = spots.first;
   return plate != null &&
           at.dy < plate.bottom &&
           at.dy + text.height > plate.top

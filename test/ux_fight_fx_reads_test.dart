@@ -68,11 +68,13 @@ void main() {
     // The first two stand on either side of the head.
     expect(spots[0].left, greaterThan(230));
     expect(spots[1].right, lessThan(230));
-    // The hero's is above the head, a row higher each.
+    // The hero's is beside the head too, off the face, a row lower each.
+    const heroFace = Rect.fromLTWH(45, 400, 30, 36);
     final h0 = vfxTextOffset(_number(hero, '+2'), Rect.zero, text, 0);
     final h1 = vfxTextOffset(_number(hero, '+4', slot: 1), Rect.zero, text, 0);
-    expect(h0.dy + text.height, lessThanOrEqualTo(400));
-    expect(h1.dy, lessThan(h0.dy - text.height * 0.9));
+    expect((h0 & text).overlaps(heroFace), isFalse);
+    expect(h0.dx, greaterThan(60));
+    expect(h1.dy, greaterThanOrEqualTo(h0.dy + text.height));
   });
 
   test('a target with no drawn figure keeps the number over its card', () {
