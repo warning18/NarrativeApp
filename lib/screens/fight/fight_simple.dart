@@ -1326,6 +1326,24 @@ extension _FightSimple on _FightScreenState {
       line1 = gauge(tr(ref, 'aim_label'), _trackerTick, () => _trackerAim,
           trackerAimTop, Palette.aimGreen, 'ranger', 'aim_label');
     }
+    // An Inker's Edge or a Tracker's Aim asleep in the Green Descent: one
+    // quiet line in the gauge's place (core_sleeps_line).
+    final sleeps = widget.modifiers.tower && widget.modifiers.towerCoreSleeps;
+    if (sleeps) {
+      line1 = Text(
+          tr(ref, 'core_sleeps_line').replaceAll(
+              '{core}',
+              tr(
+                  ref,
+                  ref.read(playerSessionProvider).professionId == inkerCallingId
+                      ? 'edge_label'
+                      : 'aim_label')),
+          key: const Key('fight_core_sleeps'),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: ts(11, c: fxPaper.withValues(alpha: .8))
+              .copyWith(fontStyle: FontStyle.italic));
+    }
     // The Descent plays the older cores: Fury and Watchfire as a count.
     if (line1 == null && !_carver) {
       if (_core.core == ProfessionCore.fury) {
@@ -1358,7 +1376,8 @@ extension _FightSimple on _FightScreenState {
           child: Row(key: _manaRowKey, children: [
             // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
             // zero-size host).
-            if (_buildCoreBar().firstOrNull case final pop?) pop,
+            if (!sleeps)
+              if (_buildCoreBar().firstOrNull case final pop?) pop,
             if (line1 != null)
               Flexible(
                   // A tap on the gauge says what it gives when full.
