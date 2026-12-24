@@ -2486,6 +2486,8 @@
     "description": "The thing behind the tear, which has wanted the Shroud whole for longer than there has been a Church to hide it.",
     "description_fr": "La chose derrière la déchirure, qui veut le Linceul entier depuis plus longtemps qu’il n’existe d’Église pour le cacher.",
     "enemyName_fr": "Le Souverain",
+    "towerName": "The Hollow Crown",
+    "towerName_fr": "La Couronne creuse",
     "biomes": [],
     "kind": "void"
   },
@@ -4488,6 +4490,8 @@
   "claimant_morrow": {
     "enemyName": "Hesk Morrow, Grand Master",
     "enemyName_fr": "Hesk Morrow, Grand Maître",
+    "towerName": "The Buried Watcher",
+    "towerName_fr": "Le Guetteur enseveli",
     "maxHealth": 148,
     "damage": 5,
     "guile": 9,
@@ -6538,6 +6542,8 @@
   "descent_waking_finger": {
     "enemyName": "Waking Finger",
     "enemyName_fr": "Doigt qui s’éveille",
+    "towerName": "The Root-Crowned",
+    "towerName_fr": "Le Couronné de racines",
     "maxHealth": 48,
     "damage": 5,
     "guile": 8,
