@@ -175,6 +175,21 @@ Future<Set<String>> _crowded(
       return;
     }
     looked++;
+    // A clear gap between a foe's feet and the hero's head (UX-2, 24 Dec).
+    final hero = all
+        .where((e) => e.key == 'figure simple_hero')
+        .map((e) => e.value)
+        .firstOrNull;
+    if (hero != null) {
+      for (final f
+          in all.where((e) => e.key.startsWith('figure simple_foe_'))) {
+        final across = f.value.right > hero.left && f.value.left < hero.right;
+        if (across && f.value.bottom > hero.top - 3) {
+          wrong.add('$when: ${f.key} stands on the hero\'s head '
+              '(feet ${f.value.bottom.round()}, head ${hero.top.round()})');
+        }
+      }
+    }
     final screen = (Offset.zero & size).inflate(1);
     for (final (i, a) in all.indexed) {
       if (screen.expandToInclude(a.value) != screen) {
