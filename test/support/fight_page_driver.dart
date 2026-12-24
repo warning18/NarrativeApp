@@ -445,8 +445,13 @@ class SceneFightPage extends TodayFightPage {
   @override
   Finder get greyedRoll => keyed((k) => k == 'colossus_dice_zone');
 
+  /// The first tap says what the potion gives, the second drinks it.
   @override
-  Future<bool> potion() => press(_live('simple_potion'));
+  Future<bool> potion() async {
+    if (!await press(_live('simple_potion'))) return false;
+    if (keyed((k) => k == 'simple_potion_hint').evaluate().isEmpty) return true;
+    return press(_live('simple_potion'));
+  }
 
   /// A plate writes "23/23", and "23", an arrow and "18" while a blow is on
   /// its way.
