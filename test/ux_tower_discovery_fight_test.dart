@@ -10,8 +10,10 @@ import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() => towerDiscoveryOn = true);
   tearDown(() => towerDiscoveryOn = false);
 

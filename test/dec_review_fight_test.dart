@@ -6,10 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
-import 'package:narrative_data_app/widgets/foe_die.dart';
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
 
 import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show settle, tapWhenEnabled;
+import 'support/fight_bars.dart';
 
 void main() {
   testWidgets('#1813: last round\'s block is not counted twice',
@@ -36,15 +37,10 @@ void main() {
     await fight.confirm();
     expect(fight.health, 400, reason: 'it wound up');
     await fight.roll();
-    final shown = tester
-        .widgetList<Text>(find.descendant(
-            of: find.byKey(const Key('incoming_player')),
-            matching: find.byType(Text)))
-        .map((t) => t.data)
-        .whereType<String>()
-        .firstWhere((t) => t.startsWith('-'));
+    final shown = fightBars(tester).firstWhere((b) => b.max == 400).pending;
     await fight.confirm();
-    expect('-${400 - fight.health}', shown,
+    expect(shown, greaterThan(0));
+    expect(400 - fight.health, shown,
         reason: 'the blow takes what the bar said');
     await fight.end();
   });
@@ -122,17 +118,18 @@ void main() {
             towerFloor: 5,
             foeDice: true,
             foeDiceRead: 100));
-    String? move() {
-      final view = tester.widget<FoeDieChip>(find.byType(FoeDieChip)).view;
-      final at = view.landedFace;
-      return at == null ? null : view.faces[at].skillId;
-    }
+    // The next blow on the foe's plate: a number, or a guard's shield.
+    FightNextBlow move() =>
+        tester.widget<FightFoePlate>(find.byType(FightFoePlate)).next!;
 
     await fight.roll();
-    expect(move(), '', reason: 'a plain strike');
+    expect(int.tryParse(move().text ?? ''), greaterThan(0),
+        reason: 'a plain strike');
+    final strike = move().icon;
     await tapWhenEnabled(tester, 'Confirm');
     await tester.pump();
-    expect(move(), 'brace', reason: 'the move it will make');
+    expect(move().icon, isNot(strike), reason: 'the move it will make');
+    expect(move().text, isNull, reason: 'a guard deals nothing');
     await fight.nextRound(1);
     await fight.end();
   });

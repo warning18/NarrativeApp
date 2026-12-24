@@ -1060,6 +1060,11 @@ DifficultyCurve difficultyCurveFor({
 bool isDescentOnlyEnemy(Object? enemy) =>
     enemy is Map && enemy['descentOnly'] == true;
 
+/// Whether [enemy] is met only in the Tower (its giants, `towerOnly`):
+/// never a story draw.
+bool isTowerOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['towerOnly'] == true;
+
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;
   // The Green Descent's guardians: bosses on the boss curve, as the

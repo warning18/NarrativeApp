@@ -325,7 +325,9 @@ extension _FightRounds on _FightScreenState {
     final player = _party.where((m) => m.isPlayer).firstOrNull;
     if (skill == null || player == null) return null;
     return bastionArtDud(skill,
-        meter: player.armourMeter, cap: _meterCapOf(player));
+        meter: player.armourMeter,
+        cap: _meterCapOf(player),
+        rolled: _awaitingDecision || _landing);
   }
 
   /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
@@ -1118,7 +1120,20 @@ extension _FightRounds on _FightScreenState {
         _party.where((m) => !m.isKnockedOut).length > 1 ? guardianId : null;
     _checkChargeBreaks(newEntries, lang);
     _applyEnemyResponses(played, results, newEntries, lang);
-    _advanceBossPhases(newEntries, lang, skills);
+    // A phase the round's blows crossed is said once the last has landed, as
+    // the giant's bar takes the phase's heal (_holdHpSteps' last step): the
+    // name and its "+4" come together, after the blow's number.
+    _advanceBossPhases(newEntries, lang, skills,
+        afterMs: !_effectsOn || _quick || fxIndex == 0
+            ? 0
+            : _hpLag
+                ? _foeTime((fxIndex - 1) * playerActMs +
+                        playerActGlowMs +
+                        playerFlightMs +
+                        playerNumberMs +
+                        playerBarMs)
+                    .inMilliseconds
+                : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round());
 
     if (hitsLanded > 0) {
       final before = _momentum;
@@ -1263,6 +1278,8 @@ extension _FightRounds on _FightScreenState {
     final newEntries = <_LogEntry>[];
     var playerDied = false;
     _roundsStarted++;
+    // No health held from an earlier round stays on a bar.
+    _clearHpHolds();
     widget.onRound?.call(_roundsStarted);
     // The foes' dice, thrown first (fight_foe_dice.dart).
     _openFoePhase();

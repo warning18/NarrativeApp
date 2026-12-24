@@ -117,6 +117,8 @@ class EnemyIcons {
     'tear_spawn',
     'teind_rider',
     'tobin_turned',
+    'tower_banner_shroud',
+    'tower_lantern_giant',
     'unmade_knight',
     'vess_turned',
     'vigil_candlebearer_ysel',

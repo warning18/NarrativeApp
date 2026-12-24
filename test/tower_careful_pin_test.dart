@@ -83,7 +83,9 @@ void main() {
     // with those, 49 / 6043 without.
     // The December review's rule fixes (#1791, #1792, #1797, #1800): was
     // 49 / 6045.
-    expect(pin, (top: 52, floorSum: 6049));
+    // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+    // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 52 / 6049.
+    expect(pin, (top: 49, floorSum: 5982));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -117,6 +119,8 @@ void main() {
     // Rules 25: was 49 / 5595 with those, 45 / 5625 without.
     // The December review's rule fixes (#1791, #1792, #1797, #1800): was
     // 50 / 5633.
-    expect(pin, (top: 50, floorSum: 5637));
+    // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+    // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 50 / 5637.
+    expect(pin, (top: 44, floorSum: 5804));
   });
 }

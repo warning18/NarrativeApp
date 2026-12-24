@@ -1159,8 +1159,13 @@ extension _FightBoardView on _FightScreenState {
       _showFaceSheet(actor, face, dice, skills, items);
       return;
     }
-    // The first tap that picks a die, once ever: one line about its face.
-    if (_dieLocks.selected != actor.id && !ref.read(faceTipSeenProvider)) {
+    // The first tap that picks a die, once ever: one line about its face. The
+    // new pages say it in the word under the die, so their first tap must not
+    // use the tip up for today's page.
+    if (!_simple &&
+        _colossus == null &&
+        _dieLocks.selected != actor.id &&
+        !ref.read(faceTipSeenProvider)) {
       _showFaceTip(actor, face);
     }
     _update(() => _tapDie(actor.id));
