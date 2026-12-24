@@ -1,0 +1,407 @@
+{
+ "tower_band2": {
+  "plate": "assets/visuals/tower_ink/tower_band2.png",
+  "suits": "yes",
+  "far_line_y": 188,
+  "left_x": 42,
+  "right_x": 138,
+  "far_line_pct": 59,
+  "note": "arch and red carpet: floor from y 190, centred, free middle"
+ },
+ "tower_band3": {
+  "plate": "assets/visuals/tower_ink/tower_band3.png",
+  "suits": "yes",
+  "far_line_y": 160,
+  "left_x": 52,
+  "right_x": 128,
+  "far_line_pct": 50,
+  "note": "castle stair (UX-2 reference): foes stand on the top landing, the steps are the free middle"
+ },
+ "tower_band1": {
+  "plate": "assets/visuals/tower_ink/tower_band1.png",
+  "suits": "partial",
+  "far_line_y": 215,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 67,
+  "note": "spiral stair: the floor starts at 67% and is cut by the stair rail, line too low"
+ },
+ "tower_ward5": {
+  "plate": "assets/visuals/tower_ink/tower_ward5.png",
+  "suits": "yes",
+  "far_line_y": 190,
+  "left_x": 25,
+  "right_x": 155,
+  "far_line_pct": 59,
+  "note": "round tower room, floor from 59%"
+ },
+ "tower_ward15": {
+  "plate": "assets/visuals/tower_ink/tower_ward15.png",
+  "suits": "partial",
+  "far_line_y": 212,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 66,
+  "note": "bell hall: the lit floor disc is at 66-90%, the line is low"
+ },
+ "tower_ward25": {
+  "plate": "assets/visuals/tower_ink/tower_ward25.png",
+  "suits": "partial",
+  "far_line_y": 178,
+  "left_x": 68,
+  "right_x": 112,
+  "far_line_pct": 56,
+  "note": "nave with pews: only the aisle (x 68-112) is free"
+ },
+ "tower_boss10": {
+  "plate": "assets/visuals/tower_ink/tower_boss10.png",
+  "suits": "yes",
+  "far_line_y": 205,
+  "left_x": 48,
+  "right_x": 132,
+  "far_line_pct": 64,
+  "note": "rotunda, floor from 64%, a little low"
+ },
+ "tower_boss20": {
+  "plate": "assets/visuals/tower_ink/tower_boss20.png",
+  "suits": "partial",
+  "far_line_y": 200,
+  "left_x": 40,
+  "right_x": 140,
+  "far_line_pct": 62,
+  "note": "tower top: the table and the well take the middle"
+ },
+ "tower_boss30": {
+  "plate": "assets/visuals/tower_ink/tower_boss30.png",
+  "suits": "no",
+  "far_line_y": 260,
+  "left_x": 20,
+  "right_x": 160,
+  "far_line_pct": 81,
+  "note": "the tower seen from outside: only a ledge at the bottom (the giant plates replace it)"
+ },
+ "descent_hall": {
+  "plate": "assets/visuals/descent/descent_hall.png",
+  "suits": "yes",
+  "far_line_y": 190,
+  "left_x": 55,
+  "right_x": 125,
+  "far_line_pct": 59,
+  "note": "overgrown corridor receding to a lit door"
+ },
+ "descent_nave": {
+  "plate": "assets/visuals/descent/descent_nave.png",
+  "suits": "partial",
+  "far_line_y": 205,
+  "left_x": 50,
+  "right_x": 130,
+  "far_line_pct": 64,
+  "note": "arched nave, wet floor; the far line is at 64%"
+ },
+ "descent_cistern": {
+  "plate": "assets/visuals/descent/descent_cistern.png",
+  "suits": "partial",
+  "far_line_y": 225,
+  "left_x": 25,
+  "right_x": 155,
+  "far_line_pct": 70,
+  "note": "the pool in the middle blocks it; floor only below 70%"
+ },
+ "descent_rootstair": {
+  "plate": "assets/visuals/descent/descent_rootstair.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "a diagonal stair, no floor"
+ },
+ "descent_hand": {
+  "plate": "assets/visuals/descent/descent_hand.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "the Hand boss plate: no floor"
+ },
+ "descent_gardener": {
+  "plate": "assets/visuals/descent/descent_gardener.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "the Gardener plate: a face, no floor"
+ },
+ "world_ash": {
+  "plate": "assets/visuals/fight_plates/ash.png",
+  "suits": "yes",
+  "far_line_y": 152,
+  "left_x": 10,
+  "right_x": 170,
+  "far_line_pct": 48,
+  "note": "wide flat ash floor, horizon at 47%"
+ },
+ "world_ash_emberwick": {
+  "plate": "assets/visuals/fight_plates/ash_emberwick.png",
+  "suits": "partial",
+  "far_line_y": 212,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 66,
+  "note": "the forge takes the middle"
+ },
+ "world_burnt": {
+  "plate": "assets/visuals/fight_plates/burnt.png",
+  "suits": "yes",
+  "far_line_y": 160,
+  "left_x": 15,
+  "right_x": 165,
+  "far_line_pct": 50,
+  "note": "floor with a fence line at 50%"
+ },
+ "world_caravanroad": {
+  "plate": "assets/visuals/fight_plates/caravanroad.png",
+  "suits": "yes",
+  "far_line_y": 160,
+  "left_x": 62,
+  "right_x": 125,
+  "far_line_pct": 50,
+  "note": "road receding between dunes"
+ },
+ "world_cityroad": {
+  "plate": "assets/visuals/fight_plates/cityroad.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 58,
+  "right_x": 125,
+  "far_line_pct": 47,
+  "note": "street receding"
+ },
+ "world_cityroad_candlehold": {
+  "plate": "assets/visuals/fight_plates/cityroad_candlehold.png",
+  "suits": "partial",
+  "far_line_y": 165,
+  "left_x": 60,
+  "right_x": 120,
+  "far_line_pct": 52,
+  "note": "a stair in the middle"
+ },
+ "world_cityroad_frost": {
+  "plate": "assets/visuals/fight_plates/cityroad_frost.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 58,
+  "right_x": 125,
+  "far_line_pct": 47,
+  "note": "street receding"
+ },
+ "world_cityroad_saltmouth": {
+  "plate": "assets/visuals/fight_plates/cityroad_saltmouth.png",
+  "suits": "yes",
+  "far_line_y": 155,
+  "left_x": 70,
+  "right_x": 150,
+  "far_line_pct": 48,
+  "note": "street, free right side"
+ },
+ "world_cityroad_whiteanchorage": {
+  "plate": "assets/visuals/fight_plates/cityroad_whiteanchorage.png",
+  "suits": "partial",
+  "far_line_y": 215,
+  "left_x": 20,
+  "right_x": 160,
+  "far_line_pct": 67,
+  "note": "boats and a wall; floor only below 67%"
+ },
+ "world_cliffs": {
+  "plate": "assets/visuals/fight_plates/cliffs.png",
+  "suits": "partial",
+  "far_line_y": 205,
+  "left_x": 25,
+  "right_x": 150,
+  "far_line_pct": 64,
+  "note": "floor at the bottom only"
+ },
+ "world_dunes": {
+  "plate": "assets/visuals/fight_plates/dunes.png",
+  "suits": "yes",
+  "far_line_y": 165,
+  "left_x": 10,
+  "right_x": 170,
+  "far_line_pct": 52,
+  "note": "flat dunes, horizon 52%"
+ },
+ "world_fields": {
+  "plate": "assets/visuals/fight_plates/fields.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 10,
+  "right_x": 170,
+  "far_line_pct": 47,
+  "note": "flat field"
+ },
+ "world_ford": {
+  "plate": "assets/visuals/fight_plates/ford.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 62,
+  "right_x": 118,
+  "far_line_pct": 47,
+  "note": "stone path receding"
+ },
+ "world_glass": {
+  "plate": "assets/visuals/fight_plates/glass.png",
+  "suits": "yes",
+  "far_line_y": 165,
+  "left_x": 15,
+  "right_x": 165,
+  "far_line_pct": 52,
+  "note": "glass floor with a pool"
+ },
+ "world_glass_greyhithe": {
+  "plate": "assets/visuals/fight_plates/glass_greyhithe.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "sunset sea and crystals, no floor"
+ },
+ "world_hall": {
+  "plate": "assets/visuals/fight_plates/hall.png",
+  "suits": "yes",
+  "far_line_y": 190,
+  "left_x": 50,
+  "right_x": 130,
+  "far_line_pct": 59,
+  "note": "columned hall corridor"
+ },
+ "world_hall_wet": {
+  "plate": "assets/visuals/fight_plates/hall_wet.png",
+  "suits": "partial",
+  "far_line_y": 215,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 67,
+  "note": "dark door, flooded floor"
+ },
+ "world_oasis": {
+  "plate": "assets/visuals/fight_plates/oasis.png",
+  "suits": "partial",
+  "far_line_y": 210,
+  "left_x": 20,
+  "right_x": 160,
+  "far_line_pct": 66,
+  "note": "the pool blocks the middle"
+ },
+ "world_pass": {
+  "plate": "assets/visuals/fight_plates/pass.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 66,
+  "right_x": 116,
+  "far_line_pct": 47,
+  "note": "path between cliffs"
+ },
+ "world_quay": {
+  "plate": "assets/visuals/fight_plates/quay.png",
+  "suits": "yes",
+  "far_line_y": 165,
+  "left_x": 15,
+  "right_x": 165,
+  "far_line_pct": 52,
+  "note": "planks receding"
+ },
+ "world_reeds": {
+  "plate": "assets/visuals/fight_plates/reeds.png",
+  "suits": "yes",
+  "far_line_y": 165,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 52,
+  "note": "boardwalk"
+ },
+ "world_ruins": {
+  "plate": "assets/visuals/fight_plates/ruins.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 55,
+  "right_x": 125,
+  "far_line_pct": 47,
+  "note": "arches, floor to the arch"
+ },
+ "world_saltflats": {
+  "plate": "assets/visuals/fight_plates/saltflats.png",
+  "suits": "yes",
+  "far_line_y": 150,
+  "left_x": 10,
+  "right_x": 170,
+  "far_line_pct": 47,
+  "note": "flat cracked floor"
+ },
+ "world_shipdeck": {
+  "plate": "assets/visuals/fight_plates/shipdeck.png",
+  "suits": "yes",
+  "far_line_y": 190,
+  "left_x": 25,
+  "right_x": 155,
+  "far_line_pct": 59,
+  "note": "planks receding"
+ },
+ "world_snow": {
+  "plate": "assets/visuals/fight_plates/snow.png",
+  "suits": "yes",
+  "far_line_y": 135,
+  "left_x": 5,
+  "right_x": 175,
+  "far_line_pct": 42,
+  "note": "flat white floor"
+ },
+ "world_terraces": {
+  "plate": "assets/visuals/fight_plates/terraces.png",
+  "suits": "partial",
+  "far_line_y": 190,
+  "left_x": 30,
+  "right_x": 150,
+  "far_line_pct": 59,
+  "note": "stairs on the left"
+ },
+ "world_terraces_akagiri": {
+  "plate": "assets/visuals/fight_plates/terraces_akagiri.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "a stair up a cliff"
+ },
+ "world_waves": {
+  "plate": "assets/visuals/fight_plates/waves.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "open sea"
+ },
+ "world_waves_crossing": {
+  "plate": "assets/visuals/fight_plates/waves_crossing.png",
+  "suits": "no",
+  "far_line_y": null,
+  "left_x": null,
+  "right_x": null,
+  "far_line_pct": null,
+  "note": "open sea"
+ },
+ "world_woods": {
+  "plate": "assets/visuals/fight_plates/woods.png",
+  "suits": "yes",
+  "far_line_y": 165,
+  "left_x": 70,
+  "right_x": 110,
+  "far_line_pct": 52,
+  "note": "forest path receding"
+ }
+}
