@@ -46,6 +46,7 @@ import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'package:narrative_data_app/data/sim_combat.dart' show simSkillSplashOn;
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.
@@ -320,7 +321,10 @@ void main() {
     for (final part in blankSet.split(';')) {
       final kv = part.split('=');
       towerBlankFacesOverride[kv[0] == 'S' ? 'starter_die' : 'apprentice_die'] =
-          {for (final n in kv[1].split(',')) if (n.isNotEmpty) int.parse(n)};
+          {
+        for (final n in kv[1].split(','))
+          if (n.isNotEmpty) int.parse(n)
+      };
     }
   }
   if (const String.fromEnvironment('PEOPLE') == 'keep') {
@@ -335,6 +339,9 @@ void main() {
       final kv = part.split(':');
       map[kv[0]] = double.parse(kv[1]);
     }
+  }
+  if (const String.fromEnvironment('SKILLSPLASH') == '1') {
+    simSkillSplashOn = true;
   }
   if (const String.fromEnvironment('CLANPICK') == '1') {
     towerClanPickOverride = true;

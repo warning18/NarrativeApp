@@ -1651,8 +1651,8 @@ Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
                       i++)
                     (towerBlankFacesOverride[key] ?? const {}).contains(i)
                         ? {...towerEmptyFace}
-                        : (value['faces'] as List)[
-                            towerFaceCopyOverride[key]?[i] ?? i],
+                        : (value['faces']
+                            as List)[towerFaceCopyOverride[key]?[i] ?? i],
                 ],
               }
             : value,
