@@ -80,6 +80,7 @@ void main() {
         // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 19 / 0 / 3210.
         // The giants on 2.10.474 (with #1884's five Tower fixes): was
         // 19 / 1 / 3216.
-        (wall: 21, top: 1, floorSum: 3214));
+        // Rules 27 (#1854: no spell dealt to the Carver): was 21 / 1 / 3214.
+        (wall: 19, top: 2, floorSum: 3300));
   });
 }
