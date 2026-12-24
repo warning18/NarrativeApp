@@ -1114,6 +1114,13 @@ extension _FightControls on _FightScreenState {
       enabled: enabled,
       short: short,
       onUse: onUse,
+      // The new pages: a dimmed art says why at a tap (Core's artDud reason).
+      onDisabledTap: (_simple || _colossus != null) &&
+              !enabled &&
+              tipKey.startsWith('bastion_dud')
+          ? () => showImmersiveNotice(context,
+              icon: Icons.block, message: tr(ref, tipKey))
+          : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
         _furyGainPreview = held && gain;
