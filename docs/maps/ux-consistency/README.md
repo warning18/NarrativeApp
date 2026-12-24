@@ -19,10 +19,13 @@ the behaviour. Pictures only: no code changed.
   `sheet-buttons.png`, `sheet-panels.png`, `sheet-icons.png`,
   `sheet-popups.png`, `sheet-bars.png`.
 
-Not pictured, read in the code only: the merchants' stalls and the store's
-dialog, rest / forge / shrine, the hero's four tabs, the settings page, a
-victory with a boss, the Green Descent's stops. Treat the lines about them
-as "to check on a picture".
+A second pass (same day) pictured what the first had only read in the code:
+the door and the creation, the hero's four tabs, the market, a stall, the
+store's pop-up and the smith, the Green Descent's ways down, a stop and its
+won end, and the settings: `sheet-more-screens.png`. Still not pictured: a
+giant's victory (its page is not on main and the tools stop before the
+fight), the Descent's store by the fire (the walk met no trader), and a
+shrine (no screen of that name; the clans' temple is on the first sheets).
 
 ## What a player would notice, most first
 
@@ -45,6 +48,57 @@ L = several screens. "Rule" is the version I would keep.
 | 12 | **Buttons that cannot be pressed** are slate grey (Take), dark ink (skewed buttons) or dim red (the Descent's Go). | sheet-buttons, code | One: slate grey. | S | UX-3, Maps for the Descent's Go |
 | 13 | **Before the fight, the die's row has an empty square** where the giants' branch shows a die. Either the Lucky Die has no picture or it did not load in the still. | sheet-icons, Dice | A picture for every die. | S | UX-3 to check |
 | 14 | **Text sizes**: 25 different sizes are written by hand in the Tower's screens (8 to 64), the smallest at 8 on the skill placing page and an oath line. | code | The theme's sizes; nothing under 10. | M | UX-3 |
+
+## What the second pass added
+
+- **The store's pop-up is a seventh frame**: a silver pixel frame round a
+  cream mat, with "Buy" flat red and "Back" as a gold line. The stall itself
+  has a wood frame, round rows and a brown-line "Leave", a sixth look for a
+  second choice. The frames in wood, iron and silver are a decision
+  (`docs/art/ART-DIRECTION.md`): keep them as the stalls' own material, and
+  bring only the buttons inside to the rule. Goes with 2 and 5. UX-3, M.
+- **At the smith, every face that can be recut is a red button**: red is no
+  longer "the one action of the screen". Rule: white-line rows, red for the
+  one that confirms. Goes with 1. UX-3, S.
+- **The hero's tabs** light the chosen tab in red (rule 4 says gold) and
+  carry the Tower's only X. Health there is a ring with "34/34": a seventh
+  way (goes with 3). Gold is also a skill's name on the die's list: a fourth
+  meaning for gold (goes with 4). UX-3, S each.
+- **The creation** has its own kit (round grey chips, dotted lines, round
+  arrows, gold for the chosen calling, a full-width flat red button). It is
+  one screen, seen once a climb, and it is consistent with itself: low on
+  the list.
+- **The Green Descent's "Go down"** is flat like one family and serif like
+  the other, and dims to a dark red when it cannot be pressed. It is Maps'
+  own widget (`descent_map_view.dart`): it takes whichever button the user
+  picks in 1, and the slate grey of 12. Maps, S.
+- **Settings** are in the app's light theme, as said: on purpose.
+
+## The Lucky Die's empty square
+
+Not a fault of the game. Every die has its picture
+(`assets/visuals/dice/die_d4|6|8|10|12_bone_44.png`, and the game's 36 dice
+have 4, 6, 8, 10 or 12 faces). The walk took its still on the page's first
+frame, before the pictures were decoded: the foe's niche is missing on the
+same still. A picture taken on a settled page shows the die
+(`mockup-rules.png` is not concerned; see the note in the report to the
+manager). The die icon seen on the giants' branch is the opposite case: QA's
+test die has one face, no picture exists for it, and the row falls back to a
+Material die. No real die can do that today; a die of another size would.
+
+## Mock-ups for the user's decision
+
+`mockup-rules.png`: rules 1, 2 and 5 drawn over four real stills (floor,
+reward cards, gear pop-up, event), before and after side by side. They are
+pictures painted over stills, not the app: the lettering is the app's fonts,
+the plates are flat where the real ones have ink texture.
+
+- Rule 1: the flat red button for "take this", the skewed plate for "move
+  on" (Fight grows to the size of the other main buttons).
+- Rule 2: a white-line button for a real second choice ("Change the hand",
+  "Leave them"), a gold line of text to skip or go back ("Not now",
+  "Change").
+- Rule 5: one frame for pop-ups: black, a white line, one corner.
 
 ## On purpose: keep
 
