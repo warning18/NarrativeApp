@@ -2578,27 +2578,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_win_boss_20': {
     AppLanguage.en:
-        'The Buried Watcher closes its eye. The hall is only sand.',
+        'The hall is quiet. The stair goes on.',
     AppLanguage.fr:
-        'Le Guetteur enseveli ferme son œil. La salle n\u2019est plus que du sable.',
+        'La salle se tait. L\u2019escalier continue.',
   },
   'tower_win_boss_30': {
     AppLanguage.en:
-        'The Hollow Crown is down. The stair has nothing above it.',
+        'Nothing above it now. The stair is only a stair.',
     AppLanguage.fr:
-        'La Couronne creuse est tombée. L\u2019escalier n\u2019a plus rien au-dessus.',
+        'Plus rien au-dessus. L\u2019escalier n\u2019est plus qu\u2019un escalier.',
   },
   'descent_win_boss_12': {
     AppLanguage.en:
         'The Bone Terrace\u2019s Keeper stops counting. The shelf stays.',
     AppLanguage.fr:
         'Le Gardien de la Terrasse d\u2019os cesse de compter. L\u2019étagère reste.',
-  },
-  'descent_win_boss_18': {
-    AppLanguage.en:
-        'The Root-Crowned settles. The gold goes out, crack by crack.',
-    AppLanguage.fr:
-        'Le Couronné de racines se pose. L\u2019or s\u2019éteint, fissure après fissure.',
   },
   'descent_win_boss_24': {
     AppLanguage.en:
