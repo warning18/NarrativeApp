@@ -15242,6 +15242,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Your armour is already full.',
     AppLanguage.fr: 'Votre armure est déjà pleine.',
   },
+  'bastion_dud_ram': {
+    AppLanguage.en: 'No armour to ram with.',
+    AppLanguage.fr: 'Pas d\u2019armure pour charger.',
+  },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
     AppLanguage.en: 'Raises your armour meter by 3 (up to its cap).',
