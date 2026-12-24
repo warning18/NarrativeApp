@@ -8,12 +8,13 @@ P={
 'T2':CAM+"an inner hall with a long tiled floor, stone columns along both sides, hanging banners, a far wall with a dark doorway, candlelight on the sides",
 'T3':CAM+"inside a wide stone gallery or broad covered bridge, a wide plank and stone floor running away, tall arched windows with pale blue light on both sides, lanterns",
 'T4':CAM+"snowy ramparts, a broad stone terrace walk covered in thin snow running away with low crenellated parapets far at the sides, banners on the walls, a dark tower at the far end, falling snow, grey sky",
-'T15':CAM+"a candle nave, a long stone aisle floor running away between rows of pews and tall candles, blue vaulted ceiling, hundreds of small candle flames, a far altar in shadow",
-'T25':CAM+"a great snowy hall, a long stone floor with snow drifting in from a broken roof, columns and torn banners on both sides, a far stair, cold blue light",
-'D1':CAM+"a green forest path running away between huge dark trees, moss and ferns, a few fireflies, deep green shadows (not the Tower: the Green Descent)",
-'D2':CAM+"a tunnel of giant roots with a stone path running away to a lit door at the far end, moss and ferns, dark green (the Green Descent)",
-'D3':CAM+"green mossy stone vaults, a long flagstone floor running away under arches, moss and small lantern light, dark green (the Green Descent)",
-'D4':CAM+"a flooded stone nave, a wide stone causeway running away between black water and tall pale arches, moss, dark teal and green (the Green Descent)"}
+'T15':CAM+"a candle nave: a wide pale stone floor running away between two rows of tall iron candle stands with many small flames low on both sides, a high pointed gothic vault in blue shadow, a low altar rail across the far end, dark and quiet",
+'T25':CAM+"a great snowy hall with a broken roof: snow drifts over a wide stone floor, torn banners hanging from the walls, a spiral stair rising into the dark at the far end, cold blue light",
+'D1':CAM+"the floor is one open flat area, not a path: at the far end it still spans nearly the whole picture width (at least 130 pixels of 180), a wide forest clearing: a floor of packed earth and old stone slabs under huge dark trees, thick roots crossing it at the far end, moss and ferns, a few fireflies, deep green shadows (not the Tower: the Green Descent)",
+'D2':CAM+"the floor is one open flat area, not a path: at the far end it still spans nearly the whole picture width (at least 130 pixels of 180), a big round chamber made of giant roots, a wide floor of old flagstones running away to a lit round door at the far end, moss and ferns, dark green (the Green Descent)",
+'D3':CAM+"the floor is one open flat area, not a path: at the far end it still spans nearly the whole picture width (at least 130 pixels of 180), a broad stone platform over a dark void: a wide mossy deck running away with low broken balustrades at the sides, black empty space beyond them, a far gate, green mist, dark green (the Green Descent)",
+'D4':CAM+"the floor is one open flat area, not a path: at the far end it still spans nearly the whole picture width (at least 130 pixels of 180), a flooded cistern: a wide stone platform floor running away with black still water on both sides, pale round arches and a spiral stair at the far end, dark teal and green with moss (the Green Descent)",
+'T4B':CAM+"snowy ramparts: a very broad stone terrace covered in snow running away, the crenellated parapets are far away at the far left and far right, a red flag and a dark gate tower at the far end, falling snow, grey sky"}
 k,seed=sys.argv[1],int(sys.argv[2])
 r=A.call('create_image_pixen',{"description":P[k],"width":180,"height":320,"no_background":False,"view":"high top-down","outline":"single color black outline","detail":"medium detail","seed":seed})
 jf='art/pixellab-colossus/jobs5.json';J=json.load(open(jf)) if os.path.exists(jf) else {}
