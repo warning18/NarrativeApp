@@ -13,6 +13,9 @@ void main() {
     // Shoulder In first, then the blow.
     expect(heroPayoffDamage(8, shoulder: 2, heavyMultiplier: 2.5), 25);
     expect(heroPayoffDamage(8), 8);
+    // The Ram comes after the heavy blow; nothing to add to a miss.
+    expect(heroPayoffDamage(8, heavyMultiplier: 2.5, ram: 7), 27);
+    expect(heroPayoffDamage(0, ram: 7), 0);
   });
 
   test('the Tracker: a full Aim, the Called Shot', () {
