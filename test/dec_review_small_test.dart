@@ -1,6 +1,8 @@
 // The December review's small fixes: #1815 (the blow cap and the Watchfire),
 // #1830 (a Descent cache under Pyre), #1802 (Hexborn's finer chest in the
-// pouches), #1816 (the simulator's new player and the late oaths).
+// pouches), #1816 (the simulator's new player and the late oaths), #1874 (the stacks on
+// the foe's sheet).
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/encounter.dart';
@@ -51,6 +53,48 @@ void main() {
     await fight.confirm();
     // The cap alone is 120 of 400: the fire takes its part of that.
     expect(fight.health, greaterThan(400 - 120));
+    await fight.end();
+  });
+
+  testWidgets('#1874: the foe\'s sheet counts its Chill, not its turns',
+      (tester) async {
+    final fight = await enterDecFight(tester,
+        professionId: 'warrior',
+        faces: [
+          {
+            'faceName': 'Rime Lance',
+            'type': 'Skill',
+            'value': 0,
+            'linkedSkillID': 'mage_rime_lance',
+          },
+          manaFace
+        ],
+        foes: [
+          sturdyFoe({'weakTo': <String>[], 'resists': <String>[]})
+        ],
+        modifiers: const EncounterModifiers(
+            tower: true,
+            calmOpening: true,
+            towerFloor: 1,
+            practiceFaces: [0, 1]));
+    await fight.roll();
+    await fight.confirm();
+    // The foe's card, long pressed (its chips take a press of their own).
+    tester
+        .widgetList<GestureDetector>(find.byType(GestureDetector))
+        .singleWhere((w) => '${w.key}'.contains('enemy_slot_'))
+        .onLongPress!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final sheet = find.byType(BottomSheet);
+    expect(sheet, findsOneWidget);
+    expect(
+        find.descendant(of: sheet, matching: find.text('1/3')), findsOneWidget);
+    for (final t in tester.widgetList<Text>(find.byType(Text))) {
+      expect(t.data ?? '', isNot(matches(RegExp(r'\d{6}'))));
+    }
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pump(const Duration(milliseconds: 600));
     await fight.end();
   });
 

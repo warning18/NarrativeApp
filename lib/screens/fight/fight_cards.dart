@@ -753,7 +753,7 @@ extension _FightCards on _FightScreenState {
                     spacing: 6,
                     children: [
                       for (final effect in enemy.statusEffects)
-                        _StatusEffectChip(effect: effect),
+                        _StatusEffectChip(effect: effect, sky: _sky),
                     ],
                   ),
                 ],
