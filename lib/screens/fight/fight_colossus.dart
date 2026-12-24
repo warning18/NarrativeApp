@@ -43,8 +43,8 @@ extension _FightColossus on _FightScreenState {
     PlayerSession session,
   ) {
     final kind = _colossus!;
-    // A blow on a giant: the effects play at about twice their size.
-    _vfx.powerScale = 2.2;
+    // A blow on a giant: the effects play at about three times their size.
+    _vfx.powerScale = 3.0;
     final acting = _actingParty;
     final foe = _enemies.first;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
@@ -125,6 +125,43 @@ extension _FightColossus on _FightScreenState {
           for (var i = 0; i < blue; i++) dot(const Color(0xFF468CEB)),
           for (var i = 0; i < orange; i++) dot(const Color(0xFFEE8C28)),
         ]);
+    Widget ring(IconData ic, int count, bool enabled, VoidCallback onTap,
+            String label, Key key) =>
+        Semantics(
+            button: true,
+            enabled: enabled,
+            label: '$label ($count)',
+            excludeSemantics: true,
+            child: Opacity(
+                opacity: enabled ? 1 : .45,
+                child: GestureDetector(
+                    key: key,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: enabled ? onTap : null,
+                    child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                            child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                    color: inkBlack,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: const Color(0xFFECE4D0),
+                                        width: 2)),
+                                child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(ic,
+                                          size: 20,
+                                          color: const Color(0xFFECE4D0)),
+                                      Positioned(
+                                          right: 4,
+                                          bottom: 2,
+                                          child: Text('$count', style: ts(10))),
+                                    ])))))));
     final heroAfflictions = hero.statusEffects.length;
     final foeAfflictions = foe.statusEffects.length;
     final heroGuard = hero.block > 0 ? 1 : 0;
@@ -140,7 +177,11 @@ extension _FightColossus on _FightScreenState {
               key: ValueKey('colossus_scene_$kind'),
               kind: kind,
               foeHealth: foe.currentHealth,
-              striking: _foeActing == foe.key)),
+              heroHealth: hero.currentHealth,
+              foeTurn: _foeTurn,
+              striking: _foeActing == foe.key,
+              hero: Offset(60 + 18, _colossusSkyH(box.height) + 554),
+              chest: Offset(box.width * .5, box.height * .41))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
           left: box.width * .30,
@@ -173,19 +214,37 @@ extension _FightColossus on _FightScreenState {
                 label: windingUp
                     ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
                     : null,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
-                      size: 14,
-                      color: windingUp
-                          ? const Color(0xFFEE8C28)
-                          : const Color(0xFFECE4D0)),
-                  Text(
-                      ' ${windingUp ? (foe.chargedBlow?.damage ?? nextBlow ?? '?') : (nextBlow ?? '?')}',
-                      style: ts(13,
-                          c: windingUp
-                              ? const Color(0xFFFFB36B)
-                              : const Color(0xFFECE4D0))),
-                ])),
+                child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                        color: const Color(0x99101014),
+                        borderRadius: BorderRadius.circular(4)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
+                          size: 14,
+                          shadows: const [
+                            Shadow(
+                                color: Color(0xFF0A0A0E), offset: Offset(1, 0)),
+                            Shadow(
+                                color: Color(0xFF0A0A0E),
+                                offset: Offset(-1, 0)),
+                            Shadow(
+                                color: Color(0xFF0A0A0E), offset: Offset(0, 1)),
+                            Shadow(
+                                color: Color(0xFF0A0A0E),
+                                offset: Offset(0, -1)),
+                          ],
+                          color: windingUp
+                              ? const Color(0xFFEE8C28)
+                              : const Color(0xFFECE4D0)),
+                      Text(
+                          ' ${windingUp ? (foe.chargedBlow?.damage ?? nextBlow ?? '?') : (nextBlow ?? '?')}',
+                          style: ts(13,
+                              c: windingUp
+                                  ? const Color(0xFFFFB36B)
+                                  : const Color(0xFFECE4D0))),
+                    ]))),
           ])),
       // The hero: small, on the ledge at the left; one thin line over him.
       Positioned(
@@ -293,27 +352,29 @@ extension _FightColossus on _FightScreenState {
                                   foes: const [],
                                   height: 68))))),
             ])),
-      // Potions and the like: three small rings at the top left of the strip.
+      // Potions and the like: rings like the other buttons (44 dp to tap).
       Positioned(
-          left: 8,
-          bottom: pad.bottom + dieZone - (tight ? 4 : 38),
+          left: 6,
+          bottom: pad.bottom + dieZone - (tight ? 4 : 46),
           child: Row(children: [
             if (session.potionCount > 0)
-              _buildConsumableButton(
-                  icon: Icons.local_drink,
-                  count: session.potionCount,
-                  tooltip: tr(ref, 'potion_button_prefix'),
-                  enabled: !_rolling && !_foesBusy,
-                  onTap: _usePotion),
+              ring(
+                  Icons.local_drink,
+                  session.potionCount,
+                  !_rolling && !_foesBusy,
+                  _usePotion,
+                  tr(ref, 'potion_button_prefix'),
+                  const Key('colossus_potion')),
             if (_party.first.statusEffects.isNotEmpty &&
                 session.antidoteCount > 0) ...[
               const SizedBox(width: 4),
-              _buildConsumableButton(
-                  icon: Icons.healing,
-                  count: session.antidoteCount,
-                  tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled: !_rolling && !_foesBusy,
-                  onTap: _useAntidote),
+              ring(
+                  Icons.healing,
+                  session.antidoteCount,
+                  !_rolling && !_foesBusy,
+                  _useAntidote,
+                  tr(ref, 'antidote_button_prefix'),
+                  const Key('colossus_antidote')),
             ],
           ])),
       // The calling's gauge and the spells, as small as they go (the fight's
@@ -322,7 +383,7 @@ extension _FightColossus on _FightScreenState {
           left: 6,
           right: 6,
           bottom: pad.bottom + 2,
-          height: tight ? 30 : 40,
+          height: tight ? 46 : 52,
           child: Material(
               type: MaterialType.transparency,
               child: FittedBox(
@@ -465,7 +526,7 @@ extension _FightColossus on _FightScreenState {
           }
         },
         child: Stack(
-            alignment: tight ? const Alignment(0, -1) : Alignment.center,
+            alignment: tight ? Alignment.topCenter : Alignment.center,
             children: [
               if (!rolled)
                 fit(Semantics(
@@ -559,11 +620,23 @@ class _ColossusScene extends StatefulWidget {
       {super.key,
       required this.kind,
       required this.foeHealth,
-      required this.striking});
+      required this.heroHealth,
+      required this.foeTurn,
+      required this.striking,
+      required this.hero,
+      required this.chest});
 
   final _Colossus kind;
   final int foeHealth;
+  final int heroHealth;
+
+  /// The foes' turn is on: the giant's hand comes down, whatever the pace.
+  final bool foeTurn;
   final bool striking;
+
+  /// The hero's feet and the giant's chest, in the scene's dp.
+  final Offset hero;
+  final Offset chest;
 
   @override
   State<_ColossusScene> createState() => _ColossusSceneState();
@@ -581,12 +654,30 @@ class _ColossusSceneState extends State<_ColossusScene>
       vsync: this, duration: const Duration(milliseconds: 700));
   late final AnimationController _hurt = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 260));
+  // The hero's blow: a slash from him to the giant; the giant's: dust at his
+  // feet and a shake.
+  late final AnimationController _slash = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 320));
+  late final AnimationController _dust = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 700));
+  late final AnimationController _shake = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 420));
 
   @override
   void didUpdateWidget(_ColossusScene old) {
     super.didUpdateWidget(old);
-    if (widget.striking && !old.striking) _hand.forward(from: 0);
-    if (widget.foeHealth < old.foeHealth) _hurt.forward(from: 0);
+    if ((widget.striking && !old.striking) ||
+        (widget.foeTurn && !old.foeTurn)) {
+      _hand.forward(from: 0);
+    }
+    if (widget.foeHealth < old.foeHealth) {
+      _hurt.forward(from: 0);
+      _slash.forward(from: 0);
+    }
+    if (widget.heroHealth < old.heroHealth) {
+      _dust.forward(from: 0);
+      _shake.forward(from: 0);
+    }
   }
 
   @override
@@ -595,6 +686,9 @@ class _ColossusSceneState extends State<_ColossusScene>
     _loop.dispose();
     _hand.dispose();
     _hurt.dispose();
+    _slash.dispose();
+    _dust.dispose();
+    _shake.dispose();
     super.dispose();
   }
 
@@ -661,10 +755,14 @@ class _ColossusSceneState extends State<_ColossusScene>
     final skyH = _colossusSkyH(size.height);
     final reduced = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
-        animation: Listenable.merge([_breath, _loop, _hand, _hurt]),
+        animation: Listenable.merge(
+            [_breath, _loop, _hand, _hurt, _slash, _dust, _shake]),
         builder: (context, _) {
           final b = reduced ? 0.0 : _breath.value;
           final hk = reduced ? 0.0 : sin(_hand.value * pi);
+          final shakeDx = reduced
+              ? 0.0
+              : sin(_shake.value * pi * 10) * 5 * (1 - _shake.value);
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
           // Frames of a running strip: about 6 fps over the 8 s loop.
           final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
@@ -716,7 +814,7 @@ class _ColossusSceneState extends State<_ColossusScene>
                             Colors.white.withValues(alpha: .22 * recoil),
                             BlendMode.srcATop),
                         child: Transform.translate(
-                            offset: Offset(0, recoil * 2),
+                            offset: Offset(shakeDx, recoil * 2),
                             child:
                                 Stack(clipBehavior: Clip.hardEdge, children: [
                               if (titan) ...[
@@ -746,9 +844,80 @@ class _ColossusSceneState extends State<_ColossusScene>
                                     shift: Offset(-4 * hk, 8 * hk)),
                               ],
                             ])))),
+                Positioned.fill(
+                    child: IgnorePointer(
+                        child: CustomPaint(
+                            painter: _ColossusFxPainter(
+                                slash: _slash.isAnimating ? _slash.value : -1,
+                                dust: _dust.isAnimating ? _dust.value : -1,
+                                hero: widget.hero + Offset(shakeDx, 0),
+                                chest: widget.chest)))),
               ]));
         });
   }
+}
+
+/// The hero's slash, rising from him to the giant, and the dust the giant's
+/// blow kicks up at his feet: whole-pixel squares, no soft shapes.
+class _ColossusFxPainter extends CustomPainter {
+  _ColossusFxPainter(
+      {required this.slash,
+      required this.dust,
+      required this.hero,
+      required this.chest});
+
+  final double slash;
+  final double dust;
+  final Offset hero;
+  final Offset chest;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = false;
+    if (slash >= 0) {
+      // A tapering streak of pixels from the hero's hand to the chest, drawn
+      // as it travels and fading out after it arrives.
+      final from = hero + const Offset(6, -52);
+      final to = chest;
+      final reach = Curves.easeOut.transform((slash * 2).clamp(0.0, 1.0));
+      final fade = slash < .5 ? 1.0 : (1 - (slash - .5) * 2).clamp(0.0, 1.0);
+      const steps = 34;
+      for (var i = 0; i < steps * reach; i++) {
+        final f = i / steps;
+        final at = Offset.lerp(from, to, f)! +
+            Offset(sin(f * pi) * -22, 0); // a small arc, away from the body
+        final w = 2.0 + 5 * sin(f * pi);
+        paint.color = Color.lerp(const Color(0xFFFFEFC0), Colors.white, f)!
+            .withValues(alpha: fade * (.35 + .65 * f));
+        canvas.drawRect(
+            Rect.fromLTWH(
+                (at.dx / 2).floorToDouble() * 2,
+                (at.dy / 2).floorToDouble() * 2,
+                w.floorToDouble(),
+                w.floorToDouble()),
+            paint);
+      }
+    }
+    if (dust >= 0) {
+      final fade = (1 - dust).clamp(0.0, 1.0);
+      for (var i = 0; i < 14; i++) {
+        final a = (i / 14) * pi + pi; // up and out, both sides
+        final r = 8 + 46 * Curves.easeOut.transform(dust);
+        final x = hero.dx + cos(a) * r * (1 + (i % 3) * .25);
+        final y = hero.dy - 2 + sin(a) * r * .45 * (1 + (i % 2) * .6);
+        final sz = (i % 3 == 0 ? 6.0 : 4.0);
+        paint.color = const Color(0xFFD8CDB4).withValues(alpha: fade * .85);
+        canvas.drawRect(
+            Rect.fromLTWH((x / 2).floorToDouble() * 2,
+                (y / 2).floorToDouble() * 2, sz, sz),
+            paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ColossusFxPainter old) =>
+      old.slash != slash || old.dust != dust || old.hero != hero;
 }
 
 /// Grains falling in the dark crack of the statue (native x 106-114, from the
@@ -773,7 +942,7 @@ class _SandPainter extends CustomPainter {
           (ground - top) * t * 0.65;
       final x = 106 + 8 * ((i * 53) % 11) / 11 + 1.5 * sin(t * 9 + i);
       final big = i % 3 == 0 ? 2.0 : 1.0;
-      paint.color = i % 2 == 0 ? _sand : _shade;
+      paint.color = i.isEven ? _sand : _shade;
       canvas.drawRect(
           Rect.fromLTWH(
               x.floorToDouble() * 2, y.floorToDouble() * 2, big * 2, big * 2),
