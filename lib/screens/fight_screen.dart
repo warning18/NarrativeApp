@@ -175,6 +175,7 @@ import '../widgets/pixel_portrait.dart';
 import '../widgets/pixel_vfx.dart';
 import '../widgets/spoils_chest_dialog.dart';
 import 'death_screen.dart';
+import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_style.dart';
 import 'fight/fight_tips.dart';
 import '../widgets/ink_sheet.dart';

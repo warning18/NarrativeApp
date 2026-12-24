@@ -447,34 +447,43 @@ extension _FightSimple on _FightScreenState {
             top: feetY - box.height,
             height: box.height,
             child: Align(alignment: Alignment.bottomCenter, child: child));
+    final spots = _foeSpots(box);
     return [
+      // A flyer's small shadow stays on the floor under it.
+      for (final (i, s) in spots.indexed)
+        if (foePlaceOf(s.stance).shadow && i < foes.length)
+          at(s.cx, s.floorY + 4, FoeGroundShadow(width: 24 * kf), w: 80),
       for (final (i, e) in foes.indexed)
         at(
-            xs[min(i, xs.length - 1)] * box.width,
-            far + (foes.length >= 3 && i == 1 ? -14.0 : 0),
-            AnimatedOpacity(
-                duration: const Duration(milliseconds: 500),
-                // A foe that falls stays until the blow's effect has played.
-                opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
-                child: GestureDetector(
-                    key: Key('simple_foe_${e.key}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap:
-                        aimed == null ? null : () => _towerTapFigure(true, i),
-                    child: FigureAnchorMark(
-                        figure: _figureKey(e.key),
-                        ally: false,
-                        child: KeyedSubtree(
-                            key: _enemyCardKey(e.key),
-                            child: _HitFlash(
-                                hp: e.currentHealth,
-                                child: _SceneFigure(
-                                    asset: bossSouthAsset(e.enemyId) ??
-                                        _frontAssetOf(e.enemyId) ??
-                                        enemyFightSprite(e.enemyId)
-                                            ?.idleAsset ??
-                                        heroAsset,
-                                    k: kf))))))),
+            spots[i].cx,
+            spots[i].feetY,
+            FoeHover(
+                amplitude: foePlaceOf(spots[i].stance).hover,
+                phase: i * .37,
+                child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 500),
+                    // A foe that falls stays until the blow's effect has played.
+                    opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
+                    child: GestureDetector(
+                        key: Key('simple_foe_${e.key}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: aimed == null
+                            ? null
+                            : () => _towerTapFigure(true, i),
+                        child: FigureAnchorMark(
+                            figure: _figureKey(e.key),
+                            ally: false,
+                            child: KeyedSubtree(
+                                key: _enemyCardKey(e.key),
+                                child: _HitFlash(
+                                    hp: e.currentHealth,
+                                    child: _SceneFigure(
+                                        asset: bossSouthAsset(spots[i].look) ??
+                                            _frontAssetOf(spots[i].look) ??
+                                            enemyFightSprite(spots[i].look)
+                                                ?.idleAsset ??
+                                            heroAsset,
+                                        k: kf)))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
@@ -596,16 +605,44 @@ extension _FightSimple on _FightScreenState {
         ? null
         : (_towerAimedFoeKey() ??
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
+    // Each plate with its foe: a standing foe keeps the row, a flyer's plate
+    // goes above it, or beside it when that would leave the page or touch
+    // another plate (fight_foe_places.dart).
+    final spots = _foeSpots(box);
+    const plateH = 76.0;
+    final plateAt = foePlateSpotsOf(
+      figures: [
+        for (final s in spots)
+          Rect.fromLTWH(
+              s.cx - 22 * sc.kf, s.feetY - 50 * sc.kf, 44 * sc.kf, 50 * sc.kf),
+      ],
+      preferred: [
+        for (final (i, s) in spots.indexed)
+          s.stance == FoeStance.standing || s.stance == FoeStance.low
+              ? Offset(centres[min(i, centres.length - 1)] - plateW / 2,
+                  plateBottom - plateH)
+              : null,
+      ],
+      plate: Size(plateW, plateH),
+      pageWidth: box.width,
+      topLimit: pad.top + 44,
+    );
     return [
       for (final (i, e) in foes.indexed)
         if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
           Positioned(
-              left: centres[min(i, centres.length - 1)] - plateW / 2,
+              left: plateAt[i].dx,
               width: plateW,
-              bottom: box.height - plateBottom,
+              top: plateAt[i].dy,
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
-                  name: e.displayName,
+                  // Pictures only: a stand-in's own name.
+                  name: foeLookOverride[i] == null
+                      ? e.displayName
+                      : foeLookOverride[i]!
+                          .split('_')
+                          .map((w) => w[0].toUpperCase() + w.substring(1))
+                          .join(' '),
                   hp: e.currentHealth,
                   maxHp: e.maxHealth,
                   preview:
@@ -644,6 +681,67 @@ extension _FightSimple on _FightScreenState {
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   onTap: () => _openHeroSheet(hero, items),
                   onLongPress: () => _openHeroSheet(hero, items)))),
+    ];
+  }
+
+  /// Each foe's look (its front view; a stand-in only in pictures), its
+  /// stance, and its spot on the page: the floor spot the page deals it,
+  /// moved by its stance (fight_foe_places.dart).
+  List<
+      ({
+        String look,
+        FoeStance stance,
+        double cx,
+        double feetY,
+        double floorY
+      })> _foeSpots(Size box) {
+    final foes = _enemies;
+    final kf = _sceneScales(box).kf;
+    final floorLine = farFloorOf(_plateHere());
+    final span = floorLine.right - floorLine.left;
+    final xs = switch (foes.length) {
+      1 => [floorLine.left + span * .5],
+      2 => [floorLine.left + span * .22, floorLine.left + span * .78],
+      _ => floorLine.three ??
+          [
+            floorLine.left + span * .1,
+            floorLine.left + span * .5,
+            floorLine.left + span * .9,
+          ],
+    };
+    final far = _farOf(box);
+    return [
+      for (final (i, e) in foes.indexed)
+        () {
+          final look = foeLookOverride[i] ?? e.enemyId;
+          final stance = foeStanceOf(look);
+          final floorY = far + (foes.length >= 3 && i == 1 ? -14.0 : 0);
+          final spot = foeSpotOf(stance,
+              cx: xs[min(i, xs.length - 1)] * box.width,
+              feetY: floorY,
+              figureH: 48 * kf,
+              figureW: 44 * kf,
+              floorWidth: span * box.width,
+              floorLeft: floorLine.left * box.width,
+              pageWidth: box.width);
+          // With foes on the floor, a flyer rises clear of their plates' row
+          // (the row the page keeps over the standing foes' heads).
+          final grounded = foes.indexed.any((g) =>
+              g.$1 != i &&
+              foeStanceOf(foeLookOverride[g.$1] ?? g.$2.enemyId) !=
+                  FoeStance.winged);
+          final rowTop =
+              far - 54 * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
+          return (
+            look: look,
+            stance: stance,
+            cx: spot.cx,
+            feetY: stance == FoeStance.winged && grounded
+                ? min(spot.feetY, rowTop)
+                : spot.feetY,
+            floorY: floorY
+          );
+        }(),
     ];
   }
 
