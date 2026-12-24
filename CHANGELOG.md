@@ -24,6 +24,24 @@ isn't reconstructable from git history alone.
   - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
 - Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
 
+## [2.10.454+1536]
+
+- **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
+  - Once you hold both halves of a merge, its fuse card comes on every Level Up table until you take one, and a second half turns up more often (a quarter of the skill draws). The merged skill sits on every face its halves held.
+  - Venomous Ambush, Wrath of Dawn and Unbreakable Will hit and heal with the Tower's own numbers.
+  - Each merged skill shows both of the skills it came from: Venomous Ambush strikes in a venom cross, Blazing Shadow's violet slash crosses its burst, Unbreakable Will raises its stone slabs and ring.
+  - When a merge comes beside a rule card, the merge sits in front and the rule keeps a wider strip, so both read.
+
+## [2.10.453+1535]
+- **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
+  - Smoke now says wardens and bosses carry more affixes.
+  - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
+  - The Rival door says the win must come within its round limit.
+  - In a Tower fight, the Wavering tip says the line depends on Charisma.
+  - A Drawer's Chill and Frozen tips now say what happens in its fights: the chill holds, a blot or Fire melts it, the ice holds against a physical blow.
+  - French: « Eau et Foudre », « L'air s'alourdit : … en vue », the parley door says "l'étage sans combattre", « Ascensions : …, victoires : … », and six foes now agree in the feminine (« Expédition des Corneilles venimeuse »).
+  - Only the words changed: the rules are the same.
+
 ## [2.10.452+1534]
 
 - **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
