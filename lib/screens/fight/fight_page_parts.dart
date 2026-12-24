@@ -671,3 +671,39 @@ class _RenderScaled extends RenderProxyBox {
   void applyPaintTransform(RenderBox child, Matrix4 transform) =>
       transform.multiply(Matrix4.diagonal3Values(_scale, _scale, 1));
 }
+
+// --- Small pieces, for a page that draws its own plates (the giants') ------
+
+/// The exact health, "120 → 113" while a blow is aimed, else "120/120".
+class FightHpText extends StatelessWidget {
+  const FightHpText(
+      {super.key,
+      required this.hp,
+      required this.maxHp,
+      this.preview = 0,
+      this.showLoss = false});
+  final int hp, maxHp, preview;
+  final bool showLoss;
+
+  @override
+  Widget build(BuildContext context) =>
+      _HpNumber(hp: hp, maxHp: maxHp, preview: preview, showLoss: showLoss);
+}
+
+/// A foe's next blow: its die's mark and its number, orange on a wind-up.
+class FightNextBlowTile extends StatelessWidget {
+  const FightNextBlowTile(this.next, {super.key});
+  final FightNextBlow next;
+
+  @override
+  Widget build(BuildContext context) => _NextBlow(next);
+}
+
+/// A status: its icon and its count; a long press names it.
+class FightStatusChip extends StatelessWidget {
+  const FightStatusChip(this.status, {super.key});
+  final FightPlateStatus status;
+
+  @override
+  Widget build(BuildContext context) => _Status(status);
+}
