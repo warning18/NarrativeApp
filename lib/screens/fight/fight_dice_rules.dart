@@ -1345,7 +1345,14 @@ extension _FightDiceRules on _FightScreenState {
           ? _landHitOnEnemy(target, raw, beaconElement, entries, lang,
               pierce: true)
           : raw;
+      final before = target.currentHealth;
       target.currentHealth = max(0, target.currentHealth - burn);
+      // The burn's number for the page (display only).
+      _events.burn(FightWatchfireBurnEvent(
+          target: _foeTarget(target),
+          amount: before - target.currentHealth,
+          light: _burnsLight,
+          round: _roundsStarted));
       entries.add(_LogEntry(
           trFor(lang, 'watchfire_round_log')
               .replaceAll('{name}', target.displayName)

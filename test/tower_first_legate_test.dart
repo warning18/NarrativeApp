@@ -74,7 +74,10 @@ void main() {
     expect(
         (wall: wall, top: top, floorSum: floorSum),
         // v2.10.454 (the merged skills' rules): was 19 / 1 / 3103.
-        // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of 11-14 and 21-24; every average within 0.5): was 19 / 0 / 3213.
-        (wall: 19, top: 2, floorSum: 3220));
+        // The December review's rule fixes (#1791, #1792, #1797, #1800):
+        // was 19 / 0 / 3213.
+        // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+        // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 19 / 0 / 3210.
+        (wall: 19, top: 1, floorSum: 3216));
   });
 }
