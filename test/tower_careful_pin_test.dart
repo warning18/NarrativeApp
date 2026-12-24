@@ -79,7 +79,8 @@ void main() {
     // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
     // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
     // Rules 25 (a failed test replays one floor): was 47 / 6045.
-    expect(pin, (top: 49, floorSum: 6043));
+    // Rules 26 (the giants): was 49 / 6043.
+    expect(pin, (top: 45, floorSum: 6023));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -108,6 +109,7 @@ void main() {
     // v2.10.454: was 45 / 5589.
     // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
     // Rules 25: was 44 / 5587.
-    expect(pin, (top: 45, floorSum: 5625));
+    // Rules 26: was 45 / 5625.
+    expect(pin, (top: 47, floorSum: 5795));
   });
 }

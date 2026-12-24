@@ -3100,7 +3100,9 @@
     "description_fr": "Le champion que le dernier légat de l’Inquisition a amené à terre, pour livrer les combats que son pacte déclenche.",
     "enemyName_fr": "Le Champion du légat",
     "biomes": [],
-    "kind": "person"
+    "kind": "person",
+    "towerName": "The Blank Judge",
+    "towerName_fr": "Le Juge sans visage"
   },
   "masked_penitent": {
     "enemyName": "Masked Penitent",
@@ -6856,8 +6858,8 @@
     "group": "common_folk"
   },
   "tower_lantern_giant": {
-    "enemyName": "Lantern Giant",
-    "enemyName_fr": "Géant à la lanterne",
+    "enemyName": "The Caged Flame",
+    "enemyName_fr": "La Flamme en cage",
     "maxHealth": 47,
     "damage": 5,
     "guile": 7,
@@ -6954,8 +6956,8 @@
     "towerOnly": true
   },
   "tower_banner_shroud": {
-    "enemyName": "Banner Shroud",
-    "enemyName_fr": "Linceul aux bannières",
+    "enemyName": "The Empty Hood",
+    "enemyName_fr": "Le Capuchon vide",
     "maxHealth": 61,
     "damage": 5,
     "guile": 7,

@@ -302,11 +302,14 @@ void main() {
   // 5 / 132 / 7814.
   // Rules 25 (a failed test replays one floor; every average within 0.3,
   // the PR's table): was 5 / 131 / 7804.
-  const none = (top: 5, floor20: 131, floorSum: 7810);
+  // Rules 26 (the giants on floors 15 and 25, fitted: every average within
+  // 0.3 of rules 25): was 5 / 131 / 7810.
+  const none = (top: 6, floor20: 135, floorSum: 7822);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // Rules 25: was 95 / 388 / 12122.
-  const all = (top: 96, floor20: 392, floorSum: 12165);
+  // Rules 26: was 96 / 392 / 12165.
+  const all = (top: 94, floor20: 394, floorSum: 12187);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

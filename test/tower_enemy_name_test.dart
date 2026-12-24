@@ -25,6 +25,8 @@ void main() {
     'claimant_morrow': ('The Buried Watcher', 'Le Guetteur enseveli'),
     'void_sovereign': ('The Hollow Crown', 'La Couronne creuse'),
     'descent_waking_finger': ('The Root-Crowned', 'Le Couronné de racines'),
+    // Floor 10's judge (the giants of floors 10, 15 and 25, rules 26).
+    'inquisition_legate': ('The Blank Judge', 'Le Juge sans visage'),
   };
 
   test('the three giants: their Tower and Descent names, both languages', () {
