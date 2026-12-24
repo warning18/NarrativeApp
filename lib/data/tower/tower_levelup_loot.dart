@@ -28,6 +28,7 @@ import 'dart:math';
 import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
+import 'descent_stops.dart' show descentTrainingsOf;
 import 'tower_coins.dart';
 import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
@@ -115,8 +116,13 @@ int towerXpOf(TowerRun run) =>
 
 /// The Level Ups [run] has been dealt (each a card taken, refused, or an
 /// oath in its place).
+///
+/// A descent's trainings (a rest's Train, an inscription read; #1771) sit in
+/// TowerRun.levelUps too and are no Level Up: left out
+/// (descentTrainingsOf).
 int towerLevelUpsTaken(TowerRun run) =>
-    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length);
+    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length) -
+    descentTrainingsOf(run);
 
 /// The Level Ups [run] has earned and not yet been dealt: on rules 2 only.
 int towerLevelUpsPending(TowerRun run) => run.rules < 2 || run.isOver

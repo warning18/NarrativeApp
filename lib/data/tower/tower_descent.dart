@@ -27,7 +27,7 @@ import 'dart:math' show min;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'descent_map.dart';
-import 'descent_stops.dart' show descentGiftsOn;
+import 'descent_stops.dart' show descentGiftsOn, descentStoreWaiting;
 import 'tower_events.dart' show towerShortcutFloor;
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
@@ -58,6 +58,24 @@ DescentMap descentMapOfRun(TowerRun run) =>
 /// Descent's curve (Descent PR 6) was tuned on 16 and keeps its nodes'
 /// loot.
 const int towerDescentRules = towerLootEveryRules - 1;
+
+/// Whether a descent begun now plays the gate ([TowerRun.descentGate],
+/// v2.10.452): on.
+const bool descentGateOn = true;
+
+/// Tests only: in place of [descentGateOn] (a descent begun before it).
+@visibleForTesting
+bool? descentGateOverride;
+
+/// A gated descent's counterweight (v2.10.452, the user's yes to option A
+/// + 10%): its foes strike this much harder from its stand-in floor 11
+/// (depth 13 of 24), as rule 21's step does on a climb. A descent begun
+/// before plays without it.
+const double descentLateFoeDamage = 1.10;
+
+/// The simulator only: in place of [descentLateFoeDamage].
+@visibleForTesting
+double? descentLateFoeDamageOverride;
 
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
@@ -99,7 +117,11 @@ TowerRun descentStart({
     favour: favour,
     data: data,
   );
-  return run.copyWith(
+  return TowerRun.fromJson({
+    ...run.toJson(),
+    // The gate (v2.10.452): cores and quiet first depths, new descents.
+    if (descentGateOverride ?? descentGateOn) 'descentGate': true,
+  }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
     descentRules: mapRules,
@@ -139,10 +161,17 @@ List<DescentNode> descentWaysOf(TowerRun run) => descentNeedsRoute(run)
 
 /// [run] taking the way down to [nodeId]: added to its path, the node's
 /// fight next. [run] as it is if that way is not one of [descentWaysOf].
-TowerRun descentStep(TowerRun run, String nodeId) {
+///
+/// [data]: the hero is read for a gift that needs it (the den's potion with
+/// the bag full, drunk at once).
+TowerRun descentStep(TowerRun run, String nodeId, {TowerData? data}) {
   if (!descentWaysOf(run).any((n) => n.id == nodeId)) return run;
+  // A stop's store waiting by its fire comes first: Leave, then the way down
+  // (descentStoreWaiting, v2.10.452).
+  if (descentStoreWaiting(run)) return run;
   // What the stops above leave for this depth (descent_stops.dart).
-  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor);
+  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor,
+      data: data);
 }
 
 /// The Tower floor a descent's [depth] fights as, until Descent PR 3: the
@@ -293,6 +322,10 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           rules: standIn.rules,
           foeScale: standIn.foeScale * descentScaleOf(node.depth),
           armour: standIn.armour,
+          quietEarly: run.descentGate,
+          lateDamage: run.descentGate
+              ? descentLateFoeDamageOverride ?? descentLateFoeDamage
+              : 1.0,
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

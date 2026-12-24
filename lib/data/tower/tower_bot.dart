@@ -63,7 +63,11 @@ import 'tower_skill_face.dart' show towerBotPlaceSkills;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'descent_map.dart' show DescentNode, DescentNodeKind;
 import 'descent_stops.dart'
-    show descentBotStopChoice, descentChooseStop, descentStopPending;
+    show
+        descentBotStopChoice,
+        descentChooseStop,
+        descentStopPending,
+        descentStoreWaiting;
 import 'tower_descent.dart'
     show
         descentFloorOf,
@@ -169,8 +173,7 @@ SimFightOutcome towerBotFight({
   // chosen at creation, the sweep gives its kit by floor; Tower Face takes
   // the first Guard's place on the die, Bastion Slam the first plain
   // Attack's, for the fight.
-  final bastion =
-      carverBastionFor(hero.professionId) && run.rules >= towerCarverRules;
+  final bastion = carverBastionFor(hero.professionId) && towerCoresOf(run);
   simBastionKit = bastion ? bastionKitAt(floor.floor) : const {};
   simBastionUnbrokenUsed = false;
   if (bastion) {
@@ -207,12 +210,11 @@ SimFightOutcome towerBotFight({
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
-    carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    carverOn: carverCoreFor(hero.professionId) && towerCoresOf(run),
     // The Inker, as the app's Tower fight (the same rules).
-    inkerOn: inkerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    inkerOn: inkerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
     // The Kindler, as the app's Tower fight (the same rules).
-    kindlerOn:
-        kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    kindlerOn: kindlerCoreFor(hero.professionId) && towerCoresOf(run),
     // Rules 24: the Kindler's spells feed the Watchfire.
     kindlerSpells: run.rules >= towerKindlerSpellRules,
     // The Phoenix Sigil holds through the blow's shatter, as the app's
@@ -224,8 +226,7 @@ SimFightOutcome towerBotFight({
     towerRules: true,
     wardRanks: run.wardRanks,
     // The Tracker, as the app's Tower fight (the same rules).
-    trackerOn:
-        trackerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
@@ -400,7 +401,7 @@ TowerRun playTowerRun({
     }
     // A descent's fork: the bot's way down (towerBotWayOf).
     if (descentNeedsRoute(run)) {
-      run = descentStep(run, towerBotWayOf(run, data).id);
+      run = descentStep(run, towerBotWayOf(run, data).id, data: data);
       continue;
     }
     // A stop node (descent_stops.dart): its choice, no fight.
@@ -409,6 +410,12 @@ TowerRun playTowerRun({
           descentChooseStop(run, data, descentBotStopChoice(run, data));
       if (!identical(played, run)) {
         run = played;
+        // The stop's store (a trader, the camp's trade, the pool's
+        // bargain; v2.10.452): shopped by the fire before the way down, as
+        // the screen opens it (descentStoreWaiting).
+        if (descentStoreWaiting(run)) {
+          run = _botStore(run, data, floors, coins, onEvent);
+        }
         continue;
       }
     }
