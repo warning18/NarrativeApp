@@ -75,12 +75,16 @@ class _FoeFlightState extends State<FoeFlight>
                 Transform.translate(offset: Offset(36 * gone, 0), child: child),
           ),
           if (!running || t > 0.7)
-            Positioned(
-              top: 2,
-              right: 2,
+            // Over the bar (its "0/76" says nothing of a foe that ran), clear
+            // of the name.
+            Positioned.fill(
               child: IgnorePointer(
+                child: Align(
+                  alignment: const Alignment(0, 0.3),
                   child: _Label(widget.tag,
-                      key: const Key('foe_fled_tag'), small: true)),
+                      key: const Key('foe_fled_tag'), small: true),
+                ),
+              ),
             ),
           if (word > 0)
             Positioned.fill(
