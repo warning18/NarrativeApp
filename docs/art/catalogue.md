@@ -493,3 +493,6 @@ The user's decision ("Remove the gleaners"). No animation, no hand-off, no more 
 
 ## Generated fight-view plates (new camera), approved 24 Dec 2026
 All ten approved by the user: T1, T2, T3, T4 (Tower floors 1-9, 11-14, 16-19, 21-29), T15, T25, D1-D4 (Descent). 180x320, `art/handoff/fight-view-generated/`, limits in `fight_view_generated.json`. Text-to-image (pixen, seed 3; D3 seed 4), T1 and T2 retried with real red cloth (`gen5.py` T1R/T2R), T3 clean, T4 = broader terrace retry. 27 of 28 gens (T1-T4 first pass 12, six others 7+4, T1/T2 img2img trial 2, T1R/T2R 2). Scripts `art/pixellab-colossus/gen5.py`, `gen6.py`, `finish5.py`; sheet `docs/art/boards/fight-view-generated-ten.png`.
+
+## Head-on Descent animals (jaguar, caiman, leafcutters), 24 Dec 2026: NOT USED
+6 gens (`art/pixellab-descent-fronts/`, files in `art/handoff/descent-fronts/`, strip `docs/art/boards/descent-fronts-old-new.png`). The user kept today's three-quarter stills (the new ones lost the caiman's teeth and eye, the jaguar's rosettes, the ants' eyes). Nothing wired. Also made, 0 gens: `white_soldier_south.png`, `wreck_scavenger_south.png` (art/handoff/foes-front/), for the Tower.
