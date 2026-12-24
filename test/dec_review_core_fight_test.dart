@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
     show anomalyEffectText;
 
 import 'dec_fight_harness.dart';
+import 'support/todays_fight_page.dart';
 
 const _echoStrike = {
   'faceName': 'Echo',
@@ -46,6 +47,7 @@ List<int> _foes(DecFight fight) => [
     ];
 
 void main() {
+  pinTodaysFightPage();
   group('an Echo feeds the Edge as the face it plays', () {
     Future<int> edgeAfter(WidgetTester tester, Map<String, dynamic> first,
         Map<String, dynamic> echo,

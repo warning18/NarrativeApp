@@ -12,8 +12,10 @@ import 'package:narrative_data_app/combat/tracker_core.dart';
 
 import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show settle, shows;
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('a nudge onto a strike carves the Edge', (tester) async {
     final fight = await enterDecFight(tester,
         professionId: 'rogue',

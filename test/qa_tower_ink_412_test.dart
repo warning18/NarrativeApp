@@ -13,8 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
 import 'support/tower_playthrough.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('the Tower\'s tarot cards at 412, French', (tester) async {
     final play = await playTower(
       tester,

@@ -18,10 +18,12 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 const _phone = Size(384, 832);
 
 void main() {
+  pinTodaysFightPage();
   setUpAll(loadAppFonts);
   setUp(() {
     rootBundle.clear();

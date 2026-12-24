@@ -11,8 +11,10 @@ import 'package:narrative_data_app/screens/tower/tower_rank_die.dart';
 import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show gamedata;
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final skills = gamedata('skills.json');
   Map<String, dynamic> skill(String id) => skills[id] as Map<String, dynamic>;
 

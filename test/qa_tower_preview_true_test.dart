@@ -25,6 +25,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 class _Reached implements Exception {}
 
@@ -70,6 +71,7 @@ Finder? _ready(WidgetTester tester, String label) {
 }
 
 void main() {
+  pinTodaysFightPage();
   setUpAll(loadAppFonts);
   setUp(() {
     rootBundle.clear();

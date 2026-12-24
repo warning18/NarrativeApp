@@ -105,6 +105,7 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 
 import 'skill_fight_harness.dart' as story;
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_foes_turn.dart';
 
 /// QA_READ_TRACE=1 prints every fight's reading, step by step.
@@ -489,6 +490,7 @@ const _realSeeds = <String, int>{
 void main() => runCases(real: false);
 
 void runCases({required bool real}) {
+  pinTodaysFightPage();
   setUp(() => foesRealDice = real);
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.

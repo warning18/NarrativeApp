@@ -9,6 +9,7 @@ import 'package:narrative_data_app/combat/squad.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 import 'dec_fight_harness.dart';
+import 'support/todays_fight_page.dart';
 
 /// Light leaves nothing behind it (a Burn's tick would blur the count).
 const _light = {
@@ -59,6 +60,7 @@ Future<({List<int> shown, List<int> dealt})> _round(
 }
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('a weakness is counted, a resistance once it is known',
       (tester) async {
     for (final (key, factor) in [

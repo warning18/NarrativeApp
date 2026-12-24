@@ -457,7 +457,7 @@ extension _FightColossus on _FightScreenState {
                         child: MediaQuery.withClampedTextScaling(
                             maxScaleFactor: 1.0,
                             child: foesTurn
-                                ? Text(tr(ref, 'foe_turn_banner'),
+                                ? Text(tr(ref, 'simple_foe_turn'),
                                     key: const Key('colossus_foe_turn'),
                                     style: ts(14, c: fxWindUp))
                                 : (!_over && !_settlingRound && !_rolling)

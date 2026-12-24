@@ -10,8 +10,10 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 
 import 'dec_fight_harness.dart';
 import 'skill_fight_harness.dart' show settle, tapWhenEnabled;
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   testWidgets('#1813: last round\'s block is not counted twice',
       (tester) async {
     final fight = await enterDecFight(tester,
