@@ -51,6 +51,7 @@ class _SimFight {
     this.kindlerSpells = false,
     this.sigilHoldsShatter = false,
     this.kindlerOverheal = false,
+    this.towerRules = false,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -132,6 +133,9 @@ class _SimFight {
   /// The Tower's cleric overheals on purpose (sim_spell_cast.dart's
   /// simKindlerOverheal): the Tower's bot says so; the story's never does.
   final bool kindlerOverheal;
+
+  /// A Tower or Descent fight (the fight screen's modifiers.tower).
+  final bool towerRules;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).

@@ -112,8 +112,9 @@ extension _SimFightEnemyTurn on _SimFight {
   SimFightOutcome? _enemyTurn() {
     final ctx = this.ctx;
     // A Pack Leader standing as the turn opens drives the rest harder.
-    final leaderStanding =
-        ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    // In the Tower read before each blow (the fight screen's leads()).
+    bool leads() => ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    final leaderAtOpen = leads();
     simCarverThroughFed = false;
     // Armour as a fight meter (armour_meter.dart): the block raised in the
     // party's turn goes into each one's meter as the enemies move; the
@@ -346,7 +347,8 @@ extension _SimFightEnemyTurn on _SimFight {
           e.health < e.maxHealth * frenziedHealthThreshold) {
         weakened = (weakened * frenziedDamageMultiplier).round();
       }
-      if (leaderStanding && !e.has(EnemyAffix.packLeader)) {
+      if ((towerRules ? leads() : leaderAtOpen) &&
+          !e.has(EnemyAffix.packLeader)) {
         weakened = (weakened * packLeaderAllyDamageMultiplier).round();
       }
       var moveDamage = s.enemyDamage(weakened);

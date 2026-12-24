@@ -840,7 +840,7 @@ bool towerSmithUsedHere(TowerRun run) =>
 List<TowerSmithFace> towerSmithableFaces(
         TowerRun run, TowerData data, int dieIndex,
         {SimCharacter? hero}) =>
-    towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex);
+    towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex, data);
 
 /// [run] with face [face] of the hero's die [dieIndex] honed +1 at the
 /// store on its landing: offered ([towerSmithOffered]), not used here yet,
@@ -852,7 +852,7 @@ TowerRun towerSmith(TowerRun run, TowerData data, int dieIndex, int face,
   final price = towerSmithPriceOf(run);
   if (price > run.coins) return run;
   final built = hero ?? towerHeroOf(run, data);
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }
@@ -1227,7 +1227,7 @@ bool _rareUsable(TowerRun run, TowerData data, SimCharacter hero, int floor,
         towerRareClanDiceCards(run, hero, data, floor).isNotEmpty,
       TowerStockKind.trueCut => [
           for (var d = 0; d < towerSmithDiceOf(hero).length; d++)
-            ...towerSmithFacesOf(run, hero, d),
+            ...towerSmithFacesOf(run, hero, d, data),
         ].any((f) => f.honesLeft > 0),
       TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor) != null,
       TowerStockKind.phoenixSigil => data.items[towerPhoenixSigilId] != null &&
@@ -1387,7 +1387,7 @@ TowerRun towerTrueCut(TowerRun run, TowerData data, int dieIndex, int face,
     {SimCharacter? hero}) {
   if (!towerTrueCutOffered(run)) return run;
   final built = hero ?? towerHeroOf(run, data);
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }
@@ -1427,7 +1427,7 @@ TowerRun towerBloodHone(TowerRun run, TowerData data, int dieIndex, int face,
   final built = hero ?? towerHeroOf(run, data);
   final cost = towerBloodCostOf(run, data, hero: built);
   if (cost == null || built.maxHealth - cost < 1) return run;
-  final faces = towerSmithFacesOf(run, built, dieIndex);
+  final faces = towerSmithFacesOf(run, built, dieIndex, data);
   if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
     return run;
   }

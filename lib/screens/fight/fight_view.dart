@@ -1287,9 +1287,7 @@ extension _FightView on _FightScreenState {
                           ),
                           child: Center(
                               child: _buildFaceGlyph(
-                                  faceFromJson(
-                                      actor.dieFaces[_core.aheadIndex!],
-                                      _core.aheadIndex!),
+                                  _faceAhead(actor, _core.aheadIndex!),
                                   size: 14)),
                         ),
                       ),

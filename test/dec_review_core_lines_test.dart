@@ -1,7 +1,15 @@
 // The Core lines of #1842 (the December review's low entries): the climb.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/fight_recap.dart';
+import 'package:narrative_data_app/data/tower/tower_bargains.dart';
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart';
+import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_death_line.dart';
 import 'package:narrative_data_app/data/tower/tower_discovery.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
@@ -12,10 +20,18 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_recap.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
+import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/screens/tower/tower_foe_banner.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -170,5 +186,89 @@ void main() {
         }
       }
     });
+  });
+
+  group('the smiths', () {
+    TowerRun smith({bool decFixes = true}) =>
+        climb(3, 21).copyWith(decFixes: decFixes);
+
+    test('count a face\'s hones by its own number, not its ranks\'', () {
+      for (final decFixes in [true, false]) {
+        final run = smith(decFixes: decFixes);
+        final hero = towerHeroOf(run, data);
+        final die = towerSmithDiceOf(hero).first;
+        final printed = data.facesOf(die);
+        final i = printed.indexWhere(
+            (f) => towerSmithTypes.contains(f['type']) && f['value'] == 1);
+        expect(i, isNonNegative, reason: '$die has a face of 1');
+        // Two ranks of Strike or Guard on it.
+        hero.ownedDice[die] = [
+          for (final (n, f) in hero.ownedDice[die]!.indexed)
+            n == i ? {...f, 'value': 3} : f,
+        ];
+        final face = towerSmithFacesOf(run, hero, 0, data)[i];
+        expect(face.value, 3, reason: 'the number shown stays');
+        expect(face.honesLeft, decFixes ? 1 : 3,
+            reason: decFixes ? null : 'a climb begun before keeps its count');
+      }
+    });
+
+    test('the Deaf Smith never cuts nor raises a face a skill covers', () {
+      final run = smith();
+      final hero = towerHeroOf(run, data)..diceSkillAssignments = {};
+      final plain = towerSmithDealFacesOf(hero, run)!;
+      hero.diceSkillAssignments = {
+        '${plain.weak}': 'warrior_thornwall',
+      };
+      expect(towerSmithDealFacesOf(hero, run)?.weak, isNot(plain.weak));
+      hero.diceSkillAssignments = {'${plain.best}': 'warrior_thornwall'};
+      expect(towerSmithDealFacesOf(hero, run)?.best, isNot(plain.best));
+      // A climb begun before keeps its deal.
+      expect(towerSmithDealFacesOf(hero, smith(decFixes: false)), plain);
+    });
+  });
+
+  testWidgets(
+      'Purse\'s pedlar asks at a merchant\'s fire too, before the fight',
+      (tester) async {
+    late TowerRun run;
+    for (var seed = 1;; seed++) {
+      run = TowerRun.fromJson({
+        ...climb(seed, 7).toJson(),
+        'perks': [towerPerkPurse],
+      }).copyWith(store: 6, coins: 30, potions: 0);
+      final event = towerEventOf(run, data);
+      if (event?.kind == TowerEventKind.merchant && event!.storeOpen) break;
+    }
+    mockTts();
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(run.toJson()),
+      'tutorial_enabled': false,
+      'tower_arrival_seen': '${run.seed}:${run.floor}',
+    });
+    usePhone(tester, const Size(412, 900));
+    towerBonfireOn = true;
+    addTearDown(() => towerBonfireOn = false);
+    var fights = 0;
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          towerFightLauncherProvider.overrideWithValue((_, __, ___) async {
+            fights++;
+            return null;
+          }),
+        ],
+        child: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: MaterialApp(home: TowerFloorScreen()))));
+    await settleRounds(tester, rounds: 30, realMs: 20);
+    tester.widget<TowerFoeBanner>(find.byType(TowerFoeBanner)).onEnter();
+    await settleRounds(tester, rounds: 30, realMs: 20);
+    expect(fights, 0);
+    expect(find.byKey(const Key('tower_pedlar_dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_pedlar_no')));
+    await settleRounds(tester, rounds: 30, realMs: 20);
+    tester.widget<TowerFoeBanner>(find.byType(TowerFoeBanner)).onEnter();
+    await settleRounds(tester, rounds: 30, realMs: 20);
+    expect(fights, 1, reason: 'asked once, then the fight');
   });
 }
