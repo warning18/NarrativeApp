@@ -183,11 +183,7 @@ extension _FightSimple on _FightScreenState {
     final dieZone = _dieZoneOf(box);
     final ground = box.height - pad.bottom - dieZone - (tight ? 12 : 34);
     final foes = _enemies;
-    final crowd = foes.length >= 3 || _party.length >= 3;
-    final figureH =
-        min(crowd ? 120.0 : 168.0, max(90.0, ground - 120 - pad.top));
     final aimed = _towerAimedFigure();
-    final hitAllies = _towerHitAllies(items);
     final foeActing = _foeActing;
     final foesTurn = _foePhase || _foeTurn || _foeFlying || _foeActing != null;
 
@@ -428,29 +424,15 @@ extension _FightSimple on _FightScreenState {
     final sc = _sceneScales(box);
     final k = sc.k;
     final heroH = 44 * k;
-    final crowd = foes.length >= 3;
     final kf = sc.kf;
     final feet = box.height - pad.bottom - _dieZoneOf(box) - 14;
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
         heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
-    final floorLine = farFloorOf(_plateHere());
     // No crowding: one foe in the middle of the plate's limits, two well
     // apart, three spread over the whole width in a shallow triangle (the
     // middle one a little further back).
-    final span = floorLine.right - floorLine.left;
-    final xs = switch (foes.length) {
-      1 => [floorLine.left + span * .5],
-      2 => [floorLine.left + span * .22, floorLine.left + span * .78],
-      _ => floorLine.three ??
-          [
-            floorLine.left - span * .06,
-            floorLine.left + span * .5,
-            floorLine.left + span * 1.06,
-          ],
-    };
-    final far = _farOf(box);
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
         Positioned(
             left: cx - w / 2,
@@ -458,36 +440,45 @@ extension _FightSimple on _FightScreenState {
             top: feetY - box.height,
             height: box.height,
             child: Align(alignment: Alignment.bottomCenter, child: child));
+    final spots = _foeSpots(box);
     return [
+      // A flyer's small shadow stays on the floor under it.
+      for (final (i, s) in spots.indexed)
+        if (foePlaceOf(s.stance).shadow && i < foes.length)
+          at(s.cx, s.floorY + 4, FoeGroundShadow(width: 24 * kf), w: 80),
       for (final (i, e) in foes.indexed)
         at(
-            xs[min(i, xs.length - 1)] * box.width,
-            far + (foes.length >= 3 && i == 1 ? -14.0 : 0),
-            AnimatedOpacity(
-                duration: const Duration(milliseconds: 500),
-                // A foe that falls stays until the blow's effect has played.
-                opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
-                child: GestureDetector(
-                    key: Key('simple_foe_${e.key}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap:
-                        aimed == null ? null : () => _towerTapFigure(true, i),
-                    child: KeyedSubtree(
-                        key: _figureKey(e.key),
-                        child: FigureAnchorMark(
-                            figure: _figureKey(e.key),
-                            ally: false,
-                            child: KeyedSubtree(
-                                key: _enemyCardKey(e.key),
-                                child: _HitFlash(
-                                    hp: e.currentHealth,
-                                    child: _SceneFigure(
-                                        asset: bossSouthAsset(e.enemyId) ??
-                                            _frontAssetOf(e.enemyId) ??
-                                            enemyFightSprite(e.enemyId)
-                                                ?.idleAsset ??
-                                            heroAsset,
-                                        k: kf)))))))),
+            spots[i].cx,
+            spots[i].feetY,
+            FoeHover(
+                amplitude: foePlaceOf(spots[i].stance).hover,
+                phase: i * .37,
+                child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 500),
+                    // A foe that falls stays until the blow's effect has played.
+                    opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
+                    child: GestureDetector(
+                        key: Key('simple_foe_${e.key}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: aimed == null
+                            ? null
+                            : () => _towerTapFigure(true, i),
+                        child: KeyedSubtree(
+                            key: _figureKey(e.key),
+                            child: FigureAnchorMark(
+                                figure: _figureKey(e.key),
+                                ally: false,
+                                child: KeyedSubtree(
+                                    key: _enemyCardKey(e.key),
+                                    child: _HitFlash(
+                                        hp: e.currentHealth,
+                                        child: _SceneFigure(
+                                            asset: bossSouthAsset(e.enemyId) ??
+                                                _frontAssetOf(e.enemyId) ??
+                                                enemyFightSprite(e.enemyId)
+                                                    ?.idleAsset ??
+                                                heroAsset,
+                                            k: kf))))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
@@ -592,25 +583,20 @@ extension _FightSimple on _FightScreenState {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
     final sc = _sceneScales(box);
-    final floorLine = farFloorOf(_plateHere());
     final far = _farOf(box);
     final n = max(1, foes.length);
     final narrow = FightFoePlate.narrowFor(n, box.width);
     final plateW = FightFoePlate.widthFor(n, box.width);
-    final span3 = floorLine.right - floorLine.left;
-    final centres = switch (n) {
-      1 => [
-          box.width * (floorLine.left + (floorLine.right - floorLine.left) / 2)
-        ],
-      2 => [box.width * .27, box.width * .73],
-      // Three: each plate over its foe, the middle one a row higher, so they
-      // never touch (narrow plates, the outer two 170 dp apart).
-      _ => [
-          box.width * (floorLine.left - span3 * .06),
-          box.width * (floorLine.left + span3 * .5),
-          box.width * (floorLine.left + span3 * 1.06),
-        ],
-    };
+    final spots = _foeSpots(box);
+    // Plates keep their own distance: two plates never touch, however near
+    // their foes stand.
+    final plateX = [for (final s in spots) s.cx];
+    if (plateX.length == 2) {
+      final mid = (plateX[0] + plateX[1]) / 2;
+      final half = plateW / 2 + 3;
+      plateX[0] = min(plateX[0], mid - half);
+      plateX[1] = max(plateX[1], mid + half);
+    }
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
     final heroFeet = box.height - pad.bottom - _dieZoneOf(box) - 14;
@@ -625,11 +611,11 @@ extension _FightSimple on _FightScreenState {
       for (final (i, e) in foes.indexed)
         if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
           Positioned(
-              left: centres[min(i, centres.length - 1)] - plateW / 2,
+              left: (plateX[i] - plateW / 2).clamp(0.0, box.width - plateW),
               width: plateW,
               // Three foes: the middle plate stands a row higher.
               bottom: box.height -
-                  plateBottom +
+                  min(plateBottom, spots[i].feetY - 54 * sc.kf - 4) +
                   (foes.length >= 3 && i == 1 ? 76 : 0),
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
@@ -675,12 +661,76 @@ extension _FightSimple on _FightScreenState {
     ];
   }
 
-  int _plateBlow(_FacePreview? p, _EnemyMember e, bool aimOn) {
-    if (p == null || !aimOn) return 0;
-    final v = p.shownOn(e);
-    if (v <= 0) return 0;
-    if (p.target?.key == e.key && p.mayFell) return 0;
-    return min(v, e.currentHealth);
+  /// Where each foe stands: the plate's limits give the spread (one in the
+  /// middle, two apart, three over the width with the middle one further
+  /// back); a flyer or a low foe takes its own place (fight_foe_places.dart).
+  List<
+      ({
+        String look,
+        FoeStance stance,
+        double cx,
+        double feetY,
+        double floorY
+      })> _foeSpots(Size box) {
+    final foes = _enemies;
+    final kf = _sceneScales(box).kf;
+    final floorLine = farFloorOf(_plateHere());
+    final span = floorLine.right - floorLine.left;
+    final xs = switch (foes.length) {
+      1 => [floorLine.left + span * .5],
+      2 => [floorLine.left + span * .22, floorLine.left + span * .78],
+      _ => floorLine.three ??
+          [
+            floorLine.left - span * .06,
+            floorLine.left + span * .5,
+            floorLine.left + span * 1.06,
+          ],
+    };
+    final far = _farOf(box);
+    return [
+      for (final (i, e) in foes.indexed)
+        () {
+          final stance = foeStanceOf(bossSouthAsset(e.enemyId) ??
+              _frontAssetOf(e.enemyId) ??
+              enemyFightSprite(e.enemyId)?.idleAsset ??
+              e.enemyId);
+          final base = xs[min(i, xs.length - 1)] * box.width;
+          final floorY = far + (foes.length >= 3 && i == 1 ? -14.0 : 0);
+          final spot = foeSpotOf(stance,
+              cx: base,
+              feetY: floorY,
+              figureH: 48 * kf,
+              figureW: 44 * kf,
+              floorWidth: span * box.width,
+              floorLeft: floorLine.left * box.width,
+              pageWidth: box.width);
+          // In a group a grounded foe never leaves its spot (no overlap, and
+          // the plate stays over it); only a flyer rises clear of the row.
+          final grounded = foes.indexed.any((g) =>
+              g.$1 != i &&
+              foeStanceOf(bossSouthAsset(g.$2.enemyId) ??
+                      _frontAssetOf(g.$2.enemyId) ??
+                      enemyFightSprite(g.$2.enemyId)?.idleAsset ??
+                      g.$2.enemyId) !=
+                  FoeStance.winged);
+          final crowded = stance != FoeStance.winged &&
+              [
+                for (var j = 0; j < foes.length; j++)
+                  if (j != i) xs[min(j, xs.length - 1)] * box.width
+              ].any((x) => (x - spot.cx).abs() < 52 * kf);
+          final rowTop =
+              far - 54 * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
+          return (
+            look: e.enemyId,
+            stance: stance,
+            cx: crowded ? base : spot.cx,
+            feetY: stance == FoeStance.winged && grounded
+                ? min(spot.feetY, rowTop)
+                : spot.feetY,
+            floorY: floorY
+          );
+        }(),
+    ];
   }
 
   FightNextBlow _plateNext(_EnemyMember e) {
@@ -824,7 +874,6 @@ extension _FightSimple on _FightScreenState {
   }
 
   /// The strip's height: the gauge line (28) and the button row (48).
-  double get _stripH => 78;
 
   /// One frame for every calling. The warrior's Fury is the model (its meter,
   /// then its arts); the others get a gauge as big as it, their mana beside
@@ -988,38 +1037,6 @@ extension _FightSimple on _FightScreenState {
     final a = _towerAimedFigure();
     if (a == null || !a.foe || a.index >= _enemies.length) return null;
     return _enemies[a.index].key;
-  }
-
-  /// A foe's next blow, one mark and one number: what its die shows (read at
-  /// the party's tier); a wind-up shows the orange hourglass and the damage it
-  /// will release.
-  Widget _simpleNextBlow(
-      _EnemyMember foe, TextStyle Function(double, {Color c}) ts) {
-    final mark = _foeIntentMark(foe);
-    const outline = [
-      Shadow(color: fxShadow, offset: Offset(1, 0)),
-      Shadow(color: fxShadow, offset: Offset(-1, 0)),
-      Shadow(color: fxShadow, offset: Offset(0, 1)),
-      Shadow(color: fxShadow, offset: Offset(0, -1)),
-    ];
-    final c = mark.orange ? fxWindUp : fxPaper;
-    return Semantics(
-        label: mark.orange
-            ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
-            : null,
-        child: DecoratedBox(
-            decoration: BoxDecoration(
-                color: fxBacking, borderRadius: BorderRadius.circular(4)),
-            child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(mark.icon,
-                      size: 16,
-                      shadows: outline,
-                      color: mark.orange ? fxAffliction : c),
-                  if (mark.text != null)
-                    Text(' ${mark.text}', style: ts(14, c: c)),
-                ]))));
   }
 }
 
