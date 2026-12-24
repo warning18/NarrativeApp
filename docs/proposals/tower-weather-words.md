@@ -1,12 +1,11 @@
-# The Tower's foreseeable weather: words (part 1 and 4 final; 2 and 3 wait)
+# The Tower's foreseeable weather: words (all four parts final)
 
 Proposal, no code. EN and FR, « vous », « ennemis » (never « adversaires »),
 no figure in the text (`{n}` slots), as short as the picture
 (`docs/maps/ux-consistency/mockup-weather.png` on `claude/maps-2`) needs.
 
-Status, from Core-2: today's skies and their effects are being replaced for
-new climbs, so the effect lines (2) and Vica's tips (3) wait for the final
-pairs. The line (1) and the four fight conditions (4) do not depend on them.
+Status: the weather effects were approved by the user, so parts 2 and 3 are
+written from that list (rain, fog, dust, ash, snow). Numbers stay in slots.
 
 ## 1. The line (final)
 
@@ -24,22 +23,41 @@ Examples: "Rain until floor 5, then clear" / « Pluie jusqu’à l’étage 5, p
 dégagé ». The sky names are lower-cased inside the line in English ("then
 clear") and in French; UX lower-cases the first letter of `{next}`.
 
-## 2. Effects (waits for the final pairs)
+## 2. Effects (final, from the user's approved list)
 
-Format, so UX can build it now: "{good} · {bad}", each with a `{n}` slot:
-"Healing +{n}% · Fire −{n}%" / « Soins +{n}\u00a0% · Feu −{n}\u00a0% ». The
-words per effect are already in the game: Fire / Feu, Ice / Glace, Water / Eau,
-Wind / Vent, Lightning / Foudre, Healing / Soins. Core-2 says each weather will
-give one good and one bad thing, and that the things, not only the figures,
-may change: I write nothing more until the list is settled.
+"Strikes" = the Attack and Skill faces, not spells. The word the player
+already knows is **blows** ("heavy blow", « coup lourd », « coups »): "Your
+blows" / « Vos coups ». The foes' are "Foes' blows" / « Coups ennemis ». Good
+thing first, bad thing second, each number a `{n}` slot (Core-2: the numbers
+will change). The key is one per sky, `weather_tower_<sky>_effect`.
 
-## 3. Vica by the fire (waits)
+| Sky | EN | FR |
+|---|---|---|
+| Rain | Healing +{n}% · Fire and Burn −{n}% | Soins +{n}\u00a0% · Feu et Brûlure −{n}\u00a0% |
+| Fog | Foes' blows −{n}% · their next move hidden | Coups ennemis −{n}\u00a0% · leur prochain coup caché |
+| Dust | Your blows +{n}% · foes' blows +{n}% | Vos coups +{n}\u00a0% · coups ennemis +{n}\u00a0% |
+| Ash | Your blows +{n}% · Healing −{n}% | Vos coups +{n}\u00a0% · Soins −{n}\u00a0% |
+| Snow | Foes' blows −{n}% · your blows −{n}% | Coups ennemis −{n}\u00a0% · vos coups −{n}\u00a0% |
 
-One line per sky (rain, fog, dust, ash, snow), only when the next weather is a
-hard one, each with a tip true in play. Core-2: no sky is "simply hard" any
-more, and the effects are still being measured. I will write them from the
-final list, in her voice ("Woof!" / « Wouf\u00a0! »), cheerful, one sentence
-and one tip.
+## 3. Vica by the fire (for the user to read before release)
+
+Vica speaks only when the **next** weather is a hard one. My proposal for
+which skies are hard, by what the bad half costs the player:
+- **Hard (she speaks): Fog, Ash, Snow.** Fog hides the foes' next move (you cannot plan), Ash cuts healing (the player's safety net), Snow cuts your own blows (fights run longer).
+- **Not hard (she stays quiet): Rain, Dust.** Rain gives healing and only costs fire; Dust makes the foes hit a little harder, but so do you.
+If the user wants her to speak for all five, the Rain and Dust lines are below.
+
+Each line is her voice (cheerful, first person, "Woof!" / « Wouf\u00a0! »), one
+sentence and one tip that is true whatever the numbers become. Keys
+`vica_weather_<sky>`.
+
+| Sky | EN | FR |
+|---|---|---|
+| Fog (hard) | Woof! Fog ahead: neither of us will see their next move. Come in with health to spare. | Wouf\u00a0! Du brouillard devant\u00a0: ni vous ni moi ne verrons leur prochain coup. Entrez avec de la santé en réserve. |
+| Ash (hard) | Woof! Ash ahead: healing is weaker there. Mend before it falls, not in it. | Wouf\u00a0! De la cendre devant\u00a0: on y soigne moins. Soignez-vous avant qu'elle tombe, pas dedans. |
+| Snow (hard) | Woof! Snow ahead: your blows are weaker in it, so the fights run long. Bring your health and your patience. | Wouf\u00a0! De la neige devant\u00a0: vos coups y sont plus faibles, les combats s'allongent. Gardez votre santé, et votre patience. |
+| Rain (only if wanted) | Woof! Rain ahead: good for healing, bad for fire. Leave the flames for later. | Wouf\u00a0! De la pluie devant\u00a0: bonne pour soigner, mauvaise pour le feu. Gardez les flammes pour plus tard. |
+| Dust (only if wanted) | Woof! Dust ahead: you hit harder there, and so do they. Finish them quick. | Wouf\u00a0! De la poussière devant\u00a0: vous frappez plus fort, eux aussi. Finissez-en vite. |
 
 ## 4. The four fight conditions as red tags (final)
 
