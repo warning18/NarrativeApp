@@ -111,7 +111,7 @@ void main() {
               of: key('colossus_reroll'),
               matching: find.textContaining('Reroll')),
           findsOneWidget);
-      expect(key('colossus_strike_word'), findsOneWidget);
+      expect(key('simple_strike_word'), findsOneWidget);
       // The giant's line shows the blow aimed at it ("60 → 55"), and whose
       // turn it is.
       expect(find.byIcon(Icons.arrow_forward), findsWidgets);
