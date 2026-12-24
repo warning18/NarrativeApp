@@ -34,8 +34,9 @@ class FightPlateStatus {
 
 // --- The look ---------------------------------------------------------------
 
-/// The plates' backing: solid enough to read on a pale sky.
-const Color fightPlateBacking = fxBacking;
+/// The plates' backing: solid enough to read on a pale sky, a lantern or snow
+/// (QA: the third plate over a lantern; 90%).
+const Color fightPlateBacking = Color(0xE5101014);
 
 /// The plates' words: never under 11 dp (the page's [fightText]).
 TextStyle fightPlateText(double size,
@@ -237,11 +238,27 @@ class FightFoePlate extends StatelessWidget {
     this.aimed = false,
     this.dead = false,
     this.narrow = false,
+    this.tag,
+    this.affixes,
+    this.heavy = false,
+    this.heavyLabel = '',
     this.onTap,
     this.onLongPress,
   });
 
   final String name;
+
+  /// A short rank word before the name ("Elite"), gold; null for none.
+  final String? tag;
+
+  /// The foe's affixes, one short line under the name, ellipsised: the whole
+  /// title is in the sheet (a tap or a long press opens it, as ever).
+  final String? affixes;
+
+  /// The foe's coming blow is its heavy one: [heavyLabel] ("Heavy") is said
+  /// beside its damage.
+  final bool heavy;
+  final String heavyLabel;
   final int hp, maxHp;
 
   /// The blow the aimed die will land (drawn pale, the number shows after).
@@ -277,7 +294,15 @@ class FightFoePlate extends StatelessWidget {
     ];
     // The name on its own line, two at most: it is read, not guessed
     // ("Gardien de l'Inquisition" at 320 dp, French, 1.3x).
-    final nameText = Text(name,
+    final nameText = Text.rich(
+        TextSpan(children: [
+          if (tag != null && tag!.isNotEmpty)
+            TextSpan(
+                text: '${tag!.toUpperCase()} ',
+                style: fightPlateText(11,
+                    color: inkGold, weight: FontWeight.w800)),
+          TextSpan(text: name),
+        ]),
         key: const Key('fight_plate_name'),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -296,6 +321,15 @@ class FightFoePlate extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               nameText,
+              if (affixes != null && affixes!.isNotEmpty)
+                Text(affixes!,
+                    key: const Key('fight_plate_affixes'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    style: fightPlateText(11,
+                        color: fxPaper.withValues(alpha: 0.75),
+                        weight: FontWeight.w400)),
               const SizedBox(height: 3),
               _Bar(hp: hp, maxHp: maxHp, preview: preview),
               const SizedBox(height: 3),
@@ -308,6 +342,15 @@ class FightFoePlate extends StatelessWidget {
                   children: [
                     hpText,
                     if (next != null) _NextBlow(next!),
+                    // "HEAVY" beside the damage; on the next line when the
+                    // plate is narrow.
+                    if (heavy && heavyLabel.isNotEmpty)
+                      Text(heavyLabel.toUpperCase(),
+                          key: const Key('fight_plate_heavy'),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: fightPlateText(11,
+                              color: fxWindUp, weight: FontWeight.w800)),
                   ]),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),
