@@ -34,6 +34,30 @@ int strikeDamageFor({
   required String alignmentLabel,
 }) =>
     baseDamage +
+    strikeGearFor(
+      equippedItemIds: equippedItemIds,
+      items: items,
+      element: element,
+      gearAttack: gearAttack,
+      strength: strength,
+      dexterity: dexterity,
+      constitution: constitution,
+      intelligence: intelligence,
+      alignmentLabel: alignmentLabel,
+    );
+
+/// The worn gear's share of [strikeDamageFor].
+int strikeGearFor({
+  required List<String> equippedItemIds,
+  required Map<String, dynamic> items,
+  required String element,
+  required int gearAttack,
+  required int strength,
+  required int dexterity,
+  required int constitution,
+  required int intelligence,
+  required String alignmentLabel,
+}) =>
     equipmentBonusFor(equippedItemIds, items, 'attackDamage') +
     equipmentScalingBonusFor(equippedItemIds, items,
             strength: strength,

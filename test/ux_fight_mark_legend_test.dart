@@ -20,8 +20,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   Future<void> shot(WidgetTester tester, String name) async {
     if (shots == null) return;

@@ -16,9 +16,11 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
 import 'support/bundle.dart';
 import 'support/fonts.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
+  pinTodaysFightPage();
   freshBundlePerTest();
   setUp(() {
     InkSprites.reset();

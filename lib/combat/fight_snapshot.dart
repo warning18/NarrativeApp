@@ -30,7 +30,8 @@ class FightSnapshotDie {
 
 /// The fight as labelled lines, in a fixed order: `round`, `foes`, `hero`,
 /// `mana`, `dice`, `anomaly`, `weather`, `ground`, `modifiers`, then `odds`
-/// (the hero's, hero_combat_odds.dart) when given. A value is 'none' when
+/// (the hero's, hero_combat_odds.dart) and `strike` (what the hero's number
+/// is made of, strike_parts.dart, while a throw waits) when given. A value is 'none' when
 /// the fight has none of it.
 Map<String, String> fightSnapshotOf({
   required int round,
@@ -47,6 +48,7 @@ Map<String, String> fightSnapshotOf({
   String? stage,
   String? contextRule,
   String? odds,
+  String? strike,
 }) {
   String orNone(Iterable<String> parts) =>
       parts.isEmpty ? 'none' : parts.join(', ');
@@ -69,6 +71,7 @@ Map<String, String> fightSnapshotOf({
     ]),
     'modifiers': fightModifiersSnapshotOf(modifiers),
     if (odds != null) 'odds': odds,
+    if (strike != null) 'strike': strike,
   };
 }
 
