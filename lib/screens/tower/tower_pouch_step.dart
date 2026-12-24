@@ -20,6 +20,7 @@ import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
 import 'tower_swipe_card.dart';
 import 'tower_motion.dart';
+import 'tower_packet.dart';
 import 'tower_pouch_tear.dart';
 
 /// A pouch back's height, in card units (a face is [towerStyledCardHeight]):
@@ -32,9 +33,12 @@ const double towerPouchBackHeight = 262;
 const double towerPouchSmallHeight = 190;
 
 /// The height of [pouch]'s back, in card units.
-double towerPouchHeightOf(TowerPouch pouch) => pouch.kind == TowerPouchKind.clan
-    ? towerPouchBackHeight
-    : towerPouchSmallHeight;
+double towerPouchHeightOf(TowerPouch pouch) => towerPacketsOn
+    // A packet keeps its picture's shape (tower_packet.dart).
+    ? towerPacketHeightFor(pouch, towerStyledCardWidth)
+    : pouch.kind == TowerPouchKind.clan
+        ? towerPouchBackHeight
+        : towerPouchSmallHeight;
 
 /// Whether a pouch is picked first (it lifts, its line and a Take button
 /// under it) and opened by Take (v2.10.280, the user's pick: the fanned hand);
@@ -49,6 +53,9 @@ bool towerPouchTearOn = true;
 /// much each leans, in radians.
 const double _fanSpread = 0.72;
 const double _fanTilt = 0.12;
+
+/// A packet's lean: they stand nearly upright.
+const double _packetTilt = 0.04;
 
 /// The left edge of pouch [i] in the hand.
 double _handLeft(
@@ -125,6 +132,15 @@ Widget _towerPouchEmblem(TowerPouch pouch) {
   }
 }
 
+/// [pouch] as its packet, [width] wide, at [open] (0 sealed, 1 open).
+Widget towerPacketOf(WidgetRef ref, TowerPouch pouch, double width,
+        {double open = 0}) =>
+    TowerPacket(
+        pouch: pouch,
+        width: width,
+        open: open,
+        sealColor: towerPacketSealColor(pouch, _towerPouchTint(ref, pouch)));
+
 /// One pouch's tall back, [width] logical pixels wide.
 class TowerPouchBack extends ConsumerWidget {
   const TowerPouchBack(
@@ -142,7 +158,9 @@ class TowerPouchBack extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
       label: towerPouchLabel(ref, pouch),
-      child: ExcludeSemantics(child: _back(ref)));
+      child: ExcludeSemantics(
+          child:
+              towerPacketsOn ? towerPacketOf(ref, pouch, width) : _back(ref)));
 
   Widget _back(WidgetRef ref) => SizedBox(
         width: width,
@@ -214,6 +232,14 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The packet's other states and the seal's halves load before a tap
+    // opens one, so the opening never shows a blank packet.
+    if (towerPacketsOn) towerPacketPrecache(context);
+  }
+
   void _open(int index) {
     if (_taken >= 0) return;
     if (towerPouchTearOn && TowerMotion.read(context, ref).full) {
@@ -248,9 +274,11 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       final n = pouches.length.clamp(1, 3);
       // The hand fits the column: the cards overlap by a fifth and lean, the
       // widest fits 320 px in French (the ladder takes the left side).
-      final width =
-          ((box.maxWidth - 30) / (1 + (n - 1) * _fanSpread)).clamp(60.0, 124.0);
-      final spread = width * _fanSpread;
+      // Packets stand side by side, narrower than a card, barely leaning.
+      final fanSpread = towerPacketsOn ? 1.06 : _fanSpread;
+      final width = ((box.maxWidth - 30) / (1 + (n - 1) * fanSpread))
+          .clamp(60.0, towerPacketsOn ? 96.0 : 124.0);
+      final spread = width * fanSpread;
       // The three hints read at one size: the smallest any of them needs.
       final hintStyle =
           Theme.of(context).textTheme.bodySmall ?? const TextStyle();
@@ -287,7 +315,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
               onTapCancel: () => setState(() => _down = -1),
               onTap: () => tap(i),
               child: Transform.rotate(
-                angle: (i - mid) * _fanTilt,
+                angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
                 alignment: Alignment.bottomCenter,
                 child: TowerPouchBack(pouch: pouches[i], width: width),
               ),
@@ -319,9 +347,19 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
           Widget fade(int i, Widget child) {
             if (_taken < 0) return child;
             if (i == _taken) {
+              // A packet opens: its seal breaks, the flap lifts, the cards
+              // rise (tower_packet.dart); the old pouch tears.
               return KeyedSubtree(
                   key: const Key('tower_pouch_tear'),
-                  child: TowerPouchTear(t: v, seed: i, child: child));
+                  child: towerPacketsOn
+                      ? Transform.rotate(
+                          angle: (i - (pouches.length - 1) / 2) *
+                              (towerPacketsOn ? _packetTilt : _fanTilt),
+                          alignment: Alignment.bottomCenter,
+                          child: towerPacketOf(ref, pouches[i], width,
+                              open: (v / TowerMotion.tearHandOff)
+                                  .clamp(0.0, 1.0)))
+                      : TowerPouchTear(t: v, seed: i, child: child));
             }
             // The others fall away at the same time, leaning off.
             final f = Curves.easeIn.transform((v / 0.7).clamp(0.0, 1.0));
@@ -335,8 +373,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
           }
 
           // The zoom into the gap, then out through it to the offer's cards.
-          final zoom =
-              Curves.easeIn.transform(((v - 0.35) / 0.65).clamp(0.0, 1.0));
+          final zoomFrom = towerPacketsOn ? 0.6 : 0.35;
+          final zoom = Curves.easeIn
+              .transform(((v - zoomFrom) / (1 - zoomFrom)).clamp(0.0, 1.0));
           final tornCentre = _taken < 0
               ? 0.0
               : (_handLeft(_taken, box, width, mid, spread) + width / 2) /
@@ -466,6 +505,19 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                       ),
                   ]),
                 )),
+            // A tap while a packet opens skips to its cards.
+            if (_taken >= 0)
+              Positioned.fill(
+                child: GestureDetector(
+                  key: const Key('tower_pouch_skip'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_exit.value < TowerMotion.tearHandOff) {
+                      _exit.value = TowerMotion.tearHandOff;
+                    }
+                  },
+                ),
+              ),
             if (veil > 0)
               Positioned(
                 left: -box.maxWidth,
