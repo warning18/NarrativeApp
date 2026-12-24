@@ -187,7 +187,7 @@ extension _SimFightPartyTurn on _SimFight {
     // Watchfire, as the fight screen's.
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
-      final block = castOnceRaw();
+      final block = highGround(castOnceRaw());
       if (kindlerOn &&
           kindlerSpells &&
           kindlerSpellKindle > 0 &&
@@ -1156,6 +1156,8 @@ extension _SimFightPartyTurn on _SimFight {
     }
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
+    // The High Ground: what the face blocks, before the parry and the meter.
+    final faceBlock = highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;
@@ -1172,7 +1174,7 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       if (mark != null) {
-        mark.parryBlock += parryAmount(result.blockAmount);
+        mark.parryBlock += parryAmount(faceBlock);
         parried = true;
       }
     }
@@ -1181,14 +1183,13 @@ extension _SimFightPartyTurn on _SimFight {
     final doubled = armourMeter &&
         (face.linkedSkillID == glacialWardSkillId ||
             (verdict && face.type == 'Defend'));
-    if (!parried) block += result.blockAmount * (doubled ? 2 : 1);
+    if (!parried) block += faceBlock * (doubled ? 2 : 1);
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&
         mods.defendFeedsFire &&
         result.blockAmount > 0) {
-      fire = min(
-          (c.maxHealth * watchfireCapShare).round(), fire + result.blockAmount);
+      fire = min((c.maxHealth * watchfireCapShare).round(), fire + faceBlock);
     }
     // A Defend face arms the guard signs, and may heal.
     if (face.type == 'Defend' && result.blockAmount > 0) {
@@ -1325,7 +1326,11 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects =
             applyStatusEffect(target.statusEffects, inflicted);
       }
-      var heal = ctx?.heal(result.healingDone, rounds) ?? result.healingDone;
+      var heal = result.healingDone;
+      if (condition == BattlefieldCondition.shrine) {
+        heal = (heal * shrineHealMultiplier).round();
+      }
+      heal = ctx?.heal(heal, rounds) ?? heal;
       if (on('fatigue') && heal > 0) heal = fatiguedHeal(heal, a.healsGiven++);
       // A companion's heal mends the most wounded member standing too.
       final allyIndex = allies.indexOf(a) + 1;
@@ -1334,7 +1339,7 @@ extension _SimFightPartyTurn on _SimFight {
               ? healTargetOf(allyIndex)
               : allyIndex;
       mend(allyHealTo < 0 ? allyIndex : allyHealTo, heal);
-      a.block += result.blockAmount;
+      a.block += highGround(result.blockAmount);
       if (face.type == 'Defend' && result.blockAmount > 0) {
         alliesDefending++;
         if (guardian == null || a.block > guardian!.block) guardian = a;

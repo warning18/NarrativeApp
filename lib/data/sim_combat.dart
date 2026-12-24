@@ -26,6 +26,7 @@ import 'character_start.dart';
 import '../combat/squad.dart';
 import '../combat/fight_numbers.dart';
 import '../combat/gear_effects.dart';
+import '../combat/battlefield_condition.dart';
 import '../combat/heal_rules.dart';
 import '../combat/heal_target.dart';
 import '../combat/strike_damage.dart';
@@ -1174,7 +1175,9 @@ const int _maxRolls = maxRollsPerTurn;
 /// only an empty one. [ambush] opens the fight with the enemies' turn
 /// before the party's first roll (the fight screen's
 /// BattlefieldCondition.ambush; its hidden intents are not modelled: the
-/// hero here never reads them); [damageMultiplier] is the fight screen's
+/// hero here never reads them); [condition] is any battlefield condition,
+/// as the fight screen plays it (Dark does nothing: it only hides intents);
+/// [damageMultiplier] is the fight screen's
 /// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
 /// the curve). [spareFaces], when given, is a second die rolled once as
 /// the first round's die is played, its face played before it, with the
@@ -1212,6 +1215,7 @@ SimFightOutcome simulateSimFight({
   bool elite = false,
   bool rerollWeakFaces = false,
   bool ambush = false,
+  BattlefieldCondition? condition,
   double damageMultiplier = 1.0,
   List<Map<String, dynamic>> spareFaces = const [],
   Map<String, String> spareAssignments = const {},
@@ -1263,7 +1267,7 @@ SimFightOutcome simulateSimFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: rerollWeakFaces,
-    ambush: ambush,
+    condition: ambush ? BattlefieldCondition.ambush : condition,
     damageMultiplier: damageMultiplier,
     spareFaces: spareFaces,
     spareAssignments: spareAssignments,
