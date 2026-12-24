@@ -7,6 +7,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../theme/palette.dart' show Palette;
+
 /// How far in from the content's right edge the tabs reach.
 const double towerTabsReach = 160;
 
@@ -235,7 +237,7 @@ class _RenderTabsFade extends RenderProxyBox {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       stops: [0, (_hang / size.height).clamp(0.0, 1.0)],
-      colors: const [Color(0x00000000), Color(0xFF000000)],
+      colors: const [Palette.clear, Palette.black],
     ).createShader(Offset.zero & size);
     layer ??= ShaderMaskLayer();
     layer!
