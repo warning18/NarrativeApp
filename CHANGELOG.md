@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.480+1562]
+
+- **The Tower's tabs no longer cover the words.** On a floor, the title, the floor number and the door's name stand beside the Stats, Gear, Dice and Spells tabs, shrinking a little if needed, or go below them when they would have to shrink too much.
+- **The floor's chips sit on one line** (coins, next loot, Heat), under the tabs at the page's full width.
+- **The door's title and the Elite warning** take the full width under the tabs; the Elite warning is brighter red on a dark ground, easier to read.
+- **The clans' title** stands centred on a dark band below the tabs.
+- **When the page scrolls**, its words fade out under the tabs instead of running beneath them.
+
 ## [2.10.479+1561]
 
 - **A new fight page for the Tower and the Descent.** The hero is seen from behind, the foes face you, each with one plate: its name, its health, its next blow, its marks. One die strip holds the gauge, the die, Reroll, Confirm and the calling's arts. A word under the die says what the face does ("Strike 9 KO", "Stoneskin: hits 42, heals 6"); a tap on it shows where the number comes from.

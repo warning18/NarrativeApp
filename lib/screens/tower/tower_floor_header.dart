@@ -20,7 +20,16 @@ import 'tower_heat_view.dart' show TowerHeatChip;
 
 class TowerFloorHeader extends ConsumerWidget {
   const TowerFloorHeader(
-      {super.key, required this.run, required this.floor, this.floorKey});
+      {super.key,
+      required this.run,
+      required this.floor,
+      this.floorKey,
+      this.extra = const []});
+
+  /// Lines under the chips (the door step's title, an Elite's warning), the
+  /// page's whole width: they stand below the bookmarks' tags (#1881: a fixed
+  /// gap for the tags broke « adversaire » at 320 px, French, 1.3x).
+  final List<Widget> extra;
 
   final TowerRun run;
   final int floor;
@@ -88,14 +97,22 @@ class TowerFloorHeader extends ConsumerWidget {
                           ]))),
                 ]);
           },
+          // The chips under the title, clear of the tags too (#1881).
+          after: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(spacing: 8, children: [
+                  if (towerShows(ref, 'gold'))
+                    TowerVicaTarget(
+                        id: 'gold', child: TowerCoinChip(coins: run.coins)),
+                  TowerNextLootChip(run: run),
+                  TowerMapScrapChip(run: run),
+                  if (run.heat > 0) TowerHeatChip(heat: run.heat),
+                ])
+              ]),
         ),
-        Wrap(spacing: 8, children: [
-          if (towerShows(ref, 'gold'))
-            TowerVicaTarget(id: 'gold', child: TowerCoinChip(coins: run.coins)),
-          TowerNextLootChip(run: run),
-          TowerMapScrapChip(run: run),
-          if (run.heat > 0) TowerHeatChip(heat: run.heat),
-        ]),
+        ...extra,
       ],
     );
   }
