@@ -14,6 +14,8 @@ import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_door_signs.dart';
+import '../../data/climate.dart' show WeatherKind;
+import 'tower_sky_view.dart' show TowerSkySign;
 
 /// The width the ladder takes.
 const double towerLadderWidth = 40;
@@ -43,7 +45,12 @@ class TowerLadder extends StatefulWidget {
       this.jump,
       this.best = 0,
       this.forks = const [],
-      this.skipped = const []});
+      this.skipped = const [],
+      this.skies = const []});
+
+  /// The weather's signs on the rail (rules 28): the sky, the floor it stands
+  /// by, and whether it is the one in force (gold edge) or the next (paper).
+  final List<(WeatherKind, int, bool)> skies;
 
   /// The floors passed without a fight (TowerRun.skippedFloors: a parley
   /// passed, a shortcut or a rival won): their notches count as climbed but
@@ -233,6 +240,24 @@ class TowerLadderState extends State<TowerLadder>
                 child: CustomPaint(
                     painter:
                         _JumpPainter(jump.$1, jump.$2, inkPaper, inkRed)))),
+      // The weather's signs (rules 28): the sky in force and the next.
+      if (widget.skies.isNotEmpty)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: LayoutBuilder(builder: (context, box) {
+              final row = box.maxHeight / towerTop;
+              return Stack(clipBehavior: Clip.none, children: [
+                for (final (kind, at, now) in widget.skies)
+                  Positioned(
+                    key: Key('tower_ladder_sky_${now ? 'now' : 'next'}'),
+                    left: ((box.maxWidth - 20) / 2).roundToDouble(),
+                    top: ((towerTop - at) * row + row / 2 - 10).roundToDouble(),
+                    child: TowerSkySign(kind, now: now),
+                  ),
+              ]);
+            }),
+          ),
+        ),
       // The hero's head on the rail: it walks up (or down) to its notch.
       Positioned.fill(
         child: IgnorePointer(

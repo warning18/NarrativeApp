@@ -114,6 +114,11 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
+import '../../combat/battlefield_condition.dart'
+    show BattlefieldCondition, conditionLabelKey;
+import '../../data/tower/tower_condition.dart' show towerConditionOf;
+import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
+import 'tower_sky_view.dart';
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -1113,6 +1118,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                     jump: jump,
                                                     forks: _forkMarks(run),
                                                     skipped: run.skippedFloors,
+                                                    skies: towerSkySigns(run),
                                                     best: ref
                                                             .watch(
                                                                 towerProvider)
@@ -1917,11 +1923,17 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ],
-              TowerWeatherTags(run: run, data: data),
+              // Rules 28: the sky's stretch and what it gives and takes; the
+              // older climbs keep their tags.
+              if (towerSkiesAhead(run).isEmpty)
+                TowerWeatherTags(run: run, data: data)
+              else
+                TowerSkyBox(run: run),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
               // Elite pack (the shortcut's tougher fight) its own.
               if (floor.affixes.isNotEmpty ||
+                  towerConditionOf(run, floor) != null ||
                   floor.elite ||
                   floor.elitePack ||
                   towerHexedOf(run) ||
@@ -1936,6 +1948,13 @@ class _FloorIntro extends ConsumerWidget {
                       if (towerAmbushFloor(run))
                         towerTagBehind(
                             InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+                      // Rules 28: the fight's condition, told before it (an
+                      // Ambush, the Dark, the High Ground, a Shrine, Cramped).
+                      if (towerConditionOf(run, floor) case final c?
+                          when !(c == BattlefieldCondition.ambush &&
+                              towerAmbushFloor(run)))
+                        towerTagBehind(InkTag(tr(ref, conditionLabelKey(c)),
+                            key: Key('tower_condition_${c.name}'), red: true)),
                       // The Hex of a gamble card: this floor's foes 15% stronger.
                       if (towerHexedOf(run))
                         towerTagBehind(
@@ -2170,6 +2189,7 @@ class _FloorSkeleton extends ConsumerWidget {
                             floor: run.floor,
                             forks: const [],
                             skipped: run.skippedFloors,
+                            skies: towerSkySigns(run),
                             best: ref
                                     .watch(towerProvider)
                                     .value

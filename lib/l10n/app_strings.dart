@@ -525,6 +525,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'les ennemis frappent {good}\u00a0% moins fort\u00a0; vos faces Attaque et Compétence aussi, de {bad}\u00a0%',
   },
+  // The sky as the floor's sheet foretells it (UX-3, rules 28, Maps'
+  // mock-up): drafts for Narrative to reword.
+  'tower_sky_until': {
+    AppLanguage.en: '{sky} until floor {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
+  },
+  'tower_sky_to_top': {
+    AppLanguage.en: '{sky} up to the top',
+    AppLanguage.fr: '{sky} jusqu’au sommet',
+  },
+  'tower_sky_nothing': {
+    AppLanguage.en: 'Nothing gained, nothing lost',
+    AppLanguage.fr: 'Rien de gagné, rien de perdu',
+  },
+  'tower_sky_lever_healing': {
+    AppLanguage.en: 'Healing',
+    AppLanguage.fr: 'Soins',
+  },
+  'tower_sky_lever_strikes': {
+    AppLanguage.en: 'Your blows',
+    AppLanguage.fr: 'Vos coups',
+  },
+  'tower_sky_lever_foes': {
+    AppLanguage.en: 'Foes’ blows',
+    AppLanguage.fr: 'Coups ennemis',
+  },
+  'tower_sky_lever_fire': {
+    AppLanguage.en: 'Fire',
+    AppLanguage.fr: 'Feu',
+  },
+  'tower_sky_lever_hidden': {
+    AppLanguage.en: 'Foes’ moves hidden',
+    AppLanguage.fr: 'Coups ennemis cachés',
+  },
   'weather_clear': {AppLanguage.en: 'Clear', AppLanguage.fr: 'Ciel dégagé'},
   'weather_cloud': {AppLanguage.en: 'Overcast', AppLanguage.fr: 'Couvert'},
   'weather_fog': {AppLanguage.en: 'Fog', AppLanguage.fr: 'Brouillard'},

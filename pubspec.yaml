@@ -135,6 +135,7 @@ flutter:
     - assets/visuals/tower_cards/
     - assets/visuals/tower_doors/
     - assets/visuals/tower_arrival/
+    - assets/visuals/tower_weather/
     - assets/visuals/tower_icons/
     - assets/visuals/tower_ink/
     - assets/visuals/descent/
