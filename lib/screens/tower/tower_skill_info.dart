@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
+import '../../data/description_text.dart' show withResolvedPlaceholders;
 import '../../data/tower/tower_hero.dart' show towerHeroOf;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
@@ -15,6 +16,17 @@ import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import '../../widgets/detail_dialog.dart';
 import 'tower_basic_marks.dart';
 import 'tower_providers.dart' show towerDataProvider, towerProvider;
+
+/// [skillId]'s row of the Tower's skills table ([raw]) as the player reads
+/// it: the numbers its texts name filled in ("gain {mana} ink" → "gain 2
+/// ink"), English, French and the mage's wording alike. For words only: the
+/// engine keeps reading the table as it is.
+Map<String, dynamic> towerSkillWordsRow(String skillId, Object? raw) {
+  if (raw is! Map) return const <String, dynamic>{};
+  final row = raw.cast<String, dynamic>();
+  final filled = withResolvedPlaceholders('skills', {skillId: row})[skillId];
+  return filled is Map<String, dynamic> ? filled : row;
+}
 
 /// The rank the hero has of [skillId] in the climb in hand (0 when none).
 int towerSkillRank(WidgetRef ref, String skillId) {
@@ -35,8 +47,7 @@ Future<void> showTowerSkillInfo(
   final calling = ref.read(towerProvider).value?.run?.professionId;
   String t(String key) => trFor(lang, key, calling: calling);
   final data = ref.read(towerDataProvider).value;
-  final raw = data?.skills[skillId];
-  final skill = raw is Map ? raw : const <String, dynamic>{};
+  final skill = towerSkillWordsRow(skillId, data?.skills[skillId]);
   final element = skill['element']?.toString();
   final cost = (skill['cost'] as num?)?.toInt() ?? 0;
   final description =

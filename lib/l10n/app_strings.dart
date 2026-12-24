@@ -2311,7 +2311,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Change',
     AppLanguage.fr: 'Changer',
   },
-  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Stats'},
+  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Carac.'},
   'tower_bm_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équip.'},
   'tower_bm_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
   'tower_bm_title_stats': {
@@ -2832,6 +2832,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'descent_title': {
     AppLanguage.en: 'The Green Descent',
     AppLanguage.fr: 'La Descente verte',
+  },
+  // The Green Descent's sign on the Tower's door, closed until the first win
+  // (#1875; the words are Narrative's).
+  'descent_locked_line': {
+    AppLanguage.en: 'Opens after your first win of the Tower.',
+    AppLanguage.fr: 'S’ouvre après votre première victoire.',
+  },
+  'descent_locked_tap': {
+    AppLanguage.en: 'Win the Tower once, and another way opens.',
+    AppLanguage.fr: 'Gagnez la Tour une fois, et une autre voie s’ouvre.',
   },
   // The Green Descent's entry and its run screen (UX-2).
   'armour_meter_setting_title': {
@@ -3984,9 +3994,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_grudge_text': {
     AppLanguage.en:
-        'Every setback and every bargain sharpens your blows, before and after.',
+        'Every setback, and any bargain with the Tally-Clerk or the Cup-Factor, sharpens your blows, before and after.',
     AppLanguage.fr:
-        'Chaque revers et chaque marché aiguise vos coups, avant comme après.',
+        'Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après.',
   },
   'tower_rare_hexborn_name': {
     AppLanguage.en: 'Hexborn',
@@ -4478,7 +4488,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en atouts, en apparences et en clans.',
   },
   'discover_odds': {
     AppLanguage.en:
@@ -15090,6 +15100,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une fois par tour, à 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
   },
+  // Why a Fury art is dimmed (bastionArtDud, v2.10.474; Narrative's words).
+  'bastion_dud_shoulder': {
+    AppLanguage.en: 'Not enough armour to lean on.',
+    AppLanguage.fr: 'Pas assez d\u2019armure pour s\u2019y appuyer.',
+  },
+  'bastion_dud_brace': {
+    AppLanguage.en: 'Your armour is already full.',
+    AppLanguage.fr: 'Votre armure est déjà pleine.',
+  },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
     AppLanguage.en: 'Raises your armour meter by 3 (up to its cap).',
@@ -15620,6 +15639,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
     AppLanguage.fr:
         'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+  },
+  // The Watchfire where the faces feed it but the spells do not (a Green
+  // Descent's Kindler, #1876; Narrative's words).
+  'watchfire_tip_tower_nospell': {
+    AppLanguage.en:
+        'Each face that heals or gives mana adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
+    AppLanguage.fr:
+        'Chaque face qui soigne ou donne du mana ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
   'fury_tip_tower': {
     AppLanguage.en:
@@ -20989,6 +21016,30 @@ const Set<String> towerRuleKeys = {
 /// opens and gives the one before back as it closes).
 bool labelTower = false;
 
+/// Which of the Tower's rules the open Tower fight plays (#1876: a Green
+/// Descent plays older rules than a climb), set with [labelTower]: each
+/// `<key>_tower` of [towerRuleKeys] is read only when its rule plays.
+/// The callings' cores (the Fury, the Watchfire): EncounterModifiers.
+/// towerCarver.
+bool labelTowerCores = true;
+
+/// The Kindler's spells feed the Watchfire (towerKindlerSpells): without
+/// them, a fight with the cores reads `watchfire_tip_tower_nospell`.
+bool labelTowerSpells = true;
+
+/// The armour meter (EncounterModifiers.armourMeter).
+bool labelTowerArmour = true;
+
+/// The hero's Presence (EncounterModifiers.towerPresence > 0).
+bool labelTowerPresence = true;
+
+/// Whether the rule [key]'s Tower wording speaks of plays in the open fight.
+bool _towerRulePlays(String key) => switch (key) {
+      'fury_tip' || 'watchfire_tip' => labelTowerCores,
+      'wavering_tip' => labelTowerPresence,
+      _ => labelTowerArmour,
+    };
+
 /// The calling of the story's hero (player_session_provider.dart), for
 /// [trFor] calls that name none.
 String? labelCalling;
@@ -21004,8 +21055,10 @@ String? get labelCallingInView => labelCallingOverride ?? labelCalling;
 /// [key] in [language]; for a hero of [calling] ([labelCallingInView] when
 /// none is given), its own word for the keys of [callingLabelKeys].
 String trFor(AppLanguage language, String key, {String? calling}) {
-  if (labelTower && towerRuleKeys.contains(key)) {
-    final tower = _strings['${key}_tower'];
+  if (labelTower && towerRuleKeys.contains(key) && _towerRulePlays(key)) {
+    final tower = _strings[key == 'watchfire_tip' && !labelTowerSpells
+        ? 'watchfire_tip_tower_nospell'
+        : '${key}_tower'];
     if (tower != null) return tower[language] ?? tower[AppLanguage.en] ?? key;
   }
   calling ??= labelCallingInView;

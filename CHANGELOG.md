@@ -8,6 +8,39 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.476+1558]
+
+- **Skill texts in the Tower show their numbers** (found by Maps). Tapping Dip the Nib (mage) or Prayer (cleric) said "gain {mana} ink"; the skill pop-up and the die sheet now fill in the number, in English and French. No rule or number changes.
+
+## [2.10.475+1557]
+
+- **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with "Opens after your first win of the Tower."; a tap says "Win the Tower once, and another way opens.". Before, it was missing until then.
+- **Gear in the Tower's bag shows its rarity.** Each slot and bag tile is framed in its rarity's colour (green, blue, purple, gold), with a soft glow from rare up; common gear keeps a thin grey frame.
+- **Wrath of Dawn** no longer draws a second effect on the hero when it strikes a foe.
+- Look only: no rule or number changes.
+
+## [2.10.474+1556]
+
+- **A Fury art is never spent for nothing** (the Carver's Bastion arts, from QA's round two). Shoulder In with under 4 armour and Brace with the armour already full are dimmed; the art's (i) says why ("Not enough armour to lean on.", "Your armour is already full."). Ram is unchanged: it is paid at the strike, after the round's faces may have filled the meter.
+- **The rule tips say the rules that play** (#1876). In the Green Descent the Kindler's Watchfire tip no longer promises fire from spells: a new Descent's Kindler gets fire from heal and mana faces only, and its tip says so; a descent begun before reads the old tips. The Fury, armour-meter and wavering tips follow the same rule.
+- No number moves: the simulator's bot never spent an art for nothing.
+
+## [2.10.473+1555]
+
+- **Skill effects that read** (Maps, from QA's 157 skills on the new fight page). Look only: no rule or number changes. Story fights get them too.
+  - Every floating number has a dark outline and is drawn over every effect, so none hides a digit.
+  - A blow that also hits the neighbours (Chain Lightning, Stormcaller, Rain of Arrows, a Cleave, a Volley) draws the skill's own effect on them, smaller, where it drew a round target.
+  - A face that only guards or prays (Prayer, Second Dawn, Tidal Wash, Channel, Glacial Ward, Lantern Ward, Thornwall, Winter Hush) no longer draws a miss on the foe.
+  - The serpent of Venomous Ambush is no taller than its target, whoever plays it.
+  - Winter Hush draws on every foe it stuns, and a heal that mends nothing shows no "+0".
+  - Ready for the new fight page: there a number stands beside the figure's head, and several blows in one spread on either side of it.
+
+## [2.10.472+1554]
+
+- **Two English words fixed on French screens, and the Grudge card says what it counts** (Narrative, #1883).
+  - Vica's Marks line says « atouts » and « apparences », and the hero sheet's tag reads « Carac. », in place of "looks" and "Stats".
+  - The Grudge card's text names the two bargains it counts: « Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après. » (English: "Every setback, and any bargain with the Tally-Clerk or the Cup-Factor…"). Only the words changed: the rule is the same.
+
 ## [2.10.471+1553]
 
 - **Story fights show the damage you will deal, as the Tower does** (Core-2). Before you confirm, the number under the die, the foe's bar and the KO mark now count the foe's weakness, a resistance once you know it, its armour and a raised guard. A blow that reaches other foes shows on their bars too. A resistance you have not met yet is not given away. KO also shows on a foe the blow leaves under a tenth of its health: it falls, as it already did. Only the display changes: a fight with the same dice plays out exactly as before.
