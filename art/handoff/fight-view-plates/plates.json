@@ -11,19 +11,19 @@
  "tower_band3": {
   "plate": "assets/visuals/tower_ink/tower_band3.png",
   "suits": "yes",
-  "far_line_y": 160,
+  "far_line_y": 172,
   "left_x": 52,
   "right_x": 128,
-  "far_line_pct": 50,
+  "far_line_pct": 54,
   "note": "castle stair (UX-2 reference): foes stand on the top landing, the steps are the free middle"
  },
  "tower_band1": {
   "plate": "assets/visuals/tower_ink/tower_band1.png",
   "suits": "partial",
-  "far_line_y": 215,
+  "far_line_y": 203,
   "left_x": 30,
   "right_x": 150,
-  "far_line_pct": 67,
+  "far_line_pct": 63,
   "note": "spiral stair: the floor starts at 67% and is cut by the stair rail, line too low"
  },
  "tower_ward5": {

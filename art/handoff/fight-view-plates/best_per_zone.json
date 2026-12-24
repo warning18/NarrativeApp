@@ -1,45 +1,57 @@
 {
  "Tower band 1": {
   "plate": "assets/visuals/tower_plates/plate_c6.png",
-  "far_line_y": 178,
+  "far_line_y": 203,
   "left_x": 50,
   "right_x": 130,
-  "note": "corridor to a lit door, floor from 58% (alt: h1, c1)"
+  "note": "corridor to a lit door, floor from 58% (alt: h1, c1) | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 178,
+  "far_line_pct": 63
  },
  "Tower band 2": {
   "plate": "assets/visuals/tower_ink/tower_band2.png",
-  "far_line_y": 188,
+  "far_line_y": 192,
   "left_x": 42,
   "right_x": 138,
-  "note": "kept"
+  "note": "kept | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 188,
+  "far_line_pct": 60
  },
  "Tower band 3": {
   "plate": "assets/visuals/tower_ink/tower_band3.png",
-  "far_line_y": 160,
+  "far_line_y": 172,
   "left_x": 52,
   "right_x": 128,
-  "note": "kept"
+  "note": "kept | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 160,
+  "far_line_pct": 54
  },
  "Ward 5": {
   "plate": "assets/visuals/tower_ink/tower_ward5.png",
-  "far_line_y": 190,
+  "far_line_y": 198,
   "left_x": 25,
   "right_x": 155,
-  "note": "kept"
+  "note": "kept | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 190,
+  "far_line_pct": 62
  },
  "Ward 15": {
   "plate": "assets/visuals/tower_plates/plate_x3.png",
-  "far_line_y": 200,
+  "far_line_y": 208,
   "left_x": 45,
   "right_x": 135,
-  "note": "a hall with a lit floor receding to a dais (alt: c1)"
+  "note": "a hall with a lit floor receding to a dais (alt: c1) | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 200,
+  "far_line_pct": 65
  },
  "Ward 25": {
   "plate": "assets/visuals/tower_plates/plate_r14.png",
-  "far_line_y": 190,
+  "far_line_y": 200,
   "left_x": 60,
   "right_x": 120,
-  "note": "a great hall with a stair at the far end (alt: h1)"
+  "note": "a great hall with a stair at the far end (alt: h1) | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 190,
+  "far_line_pct": 62
  },
  "Boss 10": {
   "plate": "assets/visuals/tower_ink/tower_boss10.png",
@@ -64,10 +76,12 @@
  },
  "Descent hall": {
   "plate": "assets/visuals/descent/descent_hall.png",
-  "far_line_y": 190,
+  "far_line_y": 200,
   "left_x": 55,
   "right_x": 125,
-  "note": "kept"
+  "note": "kept | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 190,
+  "far_line_pct": 62
  },
  "Descent nave": {
   "plate": "assets/visuals/descent/descent_nave.png",
@@ -78,10 +92,12 @@
  },
  "Descent cistern (new: ruins, green)": {
   "plate": "art/handoff/fight-view-plates/descent_green/descent_ruins_green.png",
-  "far_line_y": 150,
+  "far_line_y": 162,
   "left_x": 55,
   "right_x": 125,
-  "note": "the world \"ruins\" arches in the Descent ramp"
+  "note": "the world \"ruins\" arches in the Descent ramp | line = where feet go on the floor (UX-3 checked bands 1 and 3 in the app; the others moved by the same rule, +4 to +10 px)",
+  "far_line_y_before": 150,
+  "far_line_pct": 51
  },
  "Descent deep (new: woods, green)": {
   "plate": "art/handoff/fight-view-plates/descent_green/descent_woods_green.png",
