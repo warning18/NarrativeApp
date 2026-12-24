@@ -11,17 +11,7 @@ part of '../fight_screen.dart';
 /// (fight_colossus.dart).
 /// The colours of the fight pages' thin lines, tags and text (the simple page
 /// and the giants' page share them).
-const fxBlood = Color(0xFF461014);
-const fxOutline = Color(0xFF08080C);
-const fxRed = Color(0xFFCD2828);
-const fxRedPale = Color(0xFFE79090);
-const fxBacking = Color(0x99101014);
-const fxPaper = Color(0xFFECE4D0);
-const fxShadow = Color(0xFF0A0A0E);
-const fxGuard = Color(0xFF468CEB);
-const fxAffliction = Color(0xFFEE8C28);
-const fxWindUp = Color(0xFFFFB36B);
-const fxSkyText = Color(0xFFB6DCF2);
+// (They live in fight_page_style.dart, imported by fight_screen.dart.)
 
 bool simpleFightPage = const bool.fromEnvironment('SIMPLE_FIGHT');
 
@@ -39,24 +29,52 @@ bool simpleFightPageOf({required bool tower, required bool giant}) =>
 /// plate's, and the left and right limits of where a foe may stand, as
 /// fractions of its width (Art's fight-view-plates table, read by eye, plus
 /// the three band plates by hand). A plate not listed gets [_farDefault].
-typedef FarFloor = ({double y, double left, double right});
-const FarFloor _farDefault = (y: .66, left: .25, right: .75);
+typedef FarFloor = ({double y, double left, double right, List<double>? three});
+const FarFloor _farDefault = (y: .66, left: .25, right: .75, three: null);
 const Map<String, FarFloor> _farFloor = {
-  'plate_c6': (y: 203 / 320, left: 50 / 180, right: 130 / 180),
-  'tower_band1': (y: .60, left: .3, right: .8),
-  'tower_band2': (y: 192 / 320, left: 42 / 180, right: 138 / 180),
-  'tower_band3': (y: 172 / 320, left: 52 / 180, right: 128 / 180),
-  'tower_ward5': (y: 198 / 320, left: 25 / 180, right: 155 / 180),
-  'plate_x3': (y: 208 / 320, left: 45 / 180, right: 135 / 180),
-  'plate_r14': (y: 200 / 320, left: 60 / 180, right: 120 / 180),
-  'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180),
-  'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180),
-  'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180),
-  'plate_h3': (y: .72, left: .36, right: .64),
-  'descent_hall': (y: .72, left: .38, right: .62),
-  'descent_nave': (y: .75, left: .30, right: .70),
-  'descent_ruins_green': (y: .70, left: .30, right: .70),
-  'descent_woods_green': (y: .75, left: .30, right: .70),
+  'plate_c6': (y: 203 / 320, left: 50 / 180, right: 130 / 180, three: null),
+  'tower_band1': (y: .60, left: .3, right: .8, three: null),
+  'tower_band2': (y: 192 / 320, left: 42 / 180, right: 138 / 180, three: null),
+  'tower_band3': (y: 172 / 320, left: 52 / 180, right: 128 / 180, three: null),
+  'tower_ward5': (y: 198 / 320, left: 25 / 180, right: 155 / 180, three: null),
+  'plate_x3': (y: 208 / 320, left: 45 / 180, right: 135 / 180, three: null),
+  'plate_r14': (y: 200 / 320, left: 60 / 180, right: 120 / 180, three: null),
+  'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180, three: null),
+  'plate_x1': (y: 190 / 320, left: 55 / 180, right: 125 / 180, three: null),
+  'plate_x2': (y: 205 / 320, left: 45 / 180, right: 135 / 180, three: null),
+  'plate_h3': (y: .72, left: .36, right: .64, three: null),
+  'descent_high_a': (
+    y: 196 / 320,
+    left: .139,
+    right: .861,
+    three: [40 / 180, 90 / 180, 142 / 180]
+  ),
+  'descent_high_b': (
+    y: 196 / 320,
+    left: 52 / 180,
+    right: 134 / 180,
+    three: [74 / 180, 93 / 180, 117 / 180]
+  ),
+  'descent_high_c': (
+    y: 196 / 320,
+    left: 34 / 180,
+    right: 146 / 180,
+    three: [60 / 180, 90 / 180, 120 / 180]
+  ),
+  'descent_high_d': (
+    y: 196 / 320,
+    left: 46 / 180,
+    right: 150 / 180,
+    three: [62 / 180, 95 / 180, 130 / 180]
+  ),
+  'plate_high_e': (
+    y: 196 / 320,
+    left: 62 / 180,
+    right: 132 / 180,
+    three: [74 / 180, 96 / 180, 118 / 180]
+  ),
+  'descent_hall': (y: .72, left: .38, right: .62, three: null),
+  'descent_nave': (y: .75, left: .30, right: .70, three: null),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
@@ -68,24 +86,50 @@ FarFloor farFloorOf(String asset) =>
 String? simpleFightPlate({required int floor, required bool descent}) {
   if (!simpleFightPage) return null;
   if (descent) {
-    // Descent depths: the hall, the nave, the woods, the ruins (Art's green
-    // plates, with a real floor in them).
+    // Art's high-floor plates (the floor starts at 57%, so a foe stands well
+    // up the scene): forest, roots, vaults, flooded.
     return switch (floor) {
       >= 24 => null,
-      >= 19 => 'assets/visuals/descent/descent_ruins_green.png',
-      >= 13 => 'assets/visuals/descent/descent_woods_green.png',
-      >= 9 => 'assets/visuals/descent/descent_nave.png',
-      _ => 'assets/visuals/descent/descent_hall.png',
+      >= 19 => 'assets/visuals/descent/descent_high_d.png',
+      >= 13 => 'assets/visuals/descent/descent_high_c.png',
+      >= 9 => 'assets/visuals/descent/descent_high_b.png',
+      _ => 'assets/visuals/descent/descent_high_a.png',
     };
   }
   return switch (floor) {
     15 => 'assets/visuals/tower_plates/plate_x3.png',
-    25 => 'assets/visuals/tower_plates/plate_h3.png',
+    25 => 'assets/visuals/tower_plates/plate_high_e.png',
     _ when floor < 5 || (floor > 5 && floor < 10) =>
       'assets/visuals/tower_plates/plate_c6.png',
     _ => null,
   };
 }
+
+/// Art's front (south) views for the foes that had only a side view
+/// (assets/visuals/foes_front): the new page shows every foe facing us.
+String? _frontAssetOf(String enemyId) {
+  const dir = 'assets/visuals/foes_front';
+  return _frontIds.contains(enemyId) ? '$dir/${enemyId}_south.png' : null;
+}
+
+const Set<String> _frontIds = {
+  'angel_sentinel',
+  'bone_sexton',
+  'catacomb_ghoul',
+  'cultist_acolyte',
+  'demon_imp',
+  'drowned_pilgrim',
+  'harbor_rat',
+  'hollow_reflection',
+  'inquisition_auxiliary',
+  'inquisition_soldier',
+  'inquisition_warden',
+  'slum_thug',
+  'street_bandit',
+  'unmade_knight',
+  'void_hound',
+  'void_wisp',
+};
 
 /// The figures' own colours, never the Tower ink's grey: loaded plain, with the
 /// rectangle the figure fills.
@@ -144,7 +188,7 @@ extension _FightSimple on _FightScreenState {
     final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final tight = box.height < 700;
-    final dieZone = tight ? 86.0 : max(150.0, box.height * 0.22);
+    final dieZone = _dieZoneOf(box);
     final ground = box.height - pad.bottom - dieZone - (tight ? 12 : 34);
     final foes = _enemies;
     final crowd = foes.length >= 3 || _party.length >= 3;
@@ -158,61 +202,46 @@ extension _FightSimple on _FightScreenState {
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
 
     final stage = Stack(clipBehavior: Clip.hardEdge, children: [
-      Positioned.fill(child: _buildBackdrop(veil: 0)),
+      // The sky is cropped first on a short screen (the plate grows a little
+      // and loses its top), so the scene gives room to the buttons.
+      Positioned(
+          left: 0,
+          right: 0,
+          top: -_cropOf(box),
+          bottom: 0,
+          child: _buildBackdrop(veil: 0)),
       // The sky tints the plate only, never the figures, lines or die.
-      Positioned.fill(child: _buildAnomalyAtmosphere()),
-      Positioned.fill(child: _buildWeatherOverlay()),
+      // Weather and atmosphere stop at the die strip.
+      Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: pad.bottom + dieZone,
+          child: ClipRect(
+              child: Stack(children: [
+            Positioned.fill(child: _buildAnomalyAtmosphere()),
+            Positioned.fill(child: _buildWeatherOverlay()),
+          ]))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
-      // One thin line over each figure, following it wherever it stands.
-      for (final (i, m) in _party.indexed)
+      // The slanted cut: one pale line just under the foes' feet.
+      FightSlantCut(midY: _farOf(box) + 26),
+      ..._simplePlates(box, pad, dieZone, aimed, heroBlow, items),
+      // Allies keep their thin line (no plate yet).
+      for (final m in _party.where((m) => !m.isPlayer))
         _SimpleFollow(
             key: ValueKey('simple_line_ally_${m.id}'),
             figure: _figureKey(m.id),
             builder: (rect) => _simpleLabel(
                 rect,
                 _simpleLine(m.currentHealth, m.maxHealth,
-                    w: m.isPlayer ? 64 : 48,
+                    w: 48,
                     guard: m.block > 0 ? 1 : 0,
                     afflictions: m.statusEffects.length,
                     statusNames: _statusNames(m.statusEffects),
-                    number: m.isPlayer || aimed?.index == i && !aimed!.foe,
+                    number: true,
                     ts: ts,
                     dim: m.isKnockedOut),
                 gap: 6)),
-      for (final (i, e) in foes.indexed)
-        if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
-          _SimpleFollow(
-              key: ValueKey('simple_line_foe_${e.key}'),
-              figure: _figureKey(e.key),
-              builder: (rect) => _simpleLabel(
-                  rect,
-                  GestureDetector(
-                      key: Key('simple_foe_sheet_${e.key}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _showEnemySheet(e),
-                      child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child:
-                              Column(mainAxisSize: MainAxisSize.min, children: [
-                            _simpleLine(e.currentHealth, e.maxHealth,
-                                w: 56,
-                                afflictions: e.statusEffects.length,
-                                statusNames: _statusNames(e.statusEffects),
-                                number: foes.length == 1 ||
-                                    (aimed != null &&
-                                        aimed.foe &&
-                                        aimed.index == i),
-                                ts: ts,
-                                pale: heroBlow > 0 &&
-                                        _towerAimedFoeKey() == e.key &&
-                                        e.maxHealth > 0
-                                    ? min(heroBlow, e.currentHealth) /
-                                        e.maxHealth
-                                    : 0),
-                            const SizedBox(height: 2),
-                            _simpleNextBlow(e, ts),
-                          ]))),
-                  gap: 0)),
       for (final e in foes)
         _SimpleFollow(
             key: ValueKey('simple_top_${e.key}'),
@@ -247,7 +276,7 @@ extension _FightSimple on _FightScreenState {
                       child: CustomPaint(
                           key: Key('foe_die_acting_${e.key}'),
                           painter: const _CornersPainter(Color(0xFFE0B84C)))))),
-      // The sky and the anomaly: one line of tags at the top left.
+      // The sky and the anomaly: small chips in the top left corner.
       if (_sky.effectKey != null || _anomalyChip() != null)
         Positioned(
             left: 8,
@@ -255,18 +284,20 @@ extension _FightSimple on _FightScreenState {
             right: 64,
             child: Material(
                 type: MaterialType.transparency,
-                child: Wrap(spacing: 6, runSpacing: 2, children: [
-                  if (_sky.effectKey != null)
-                    GestureDetector(
-                        key: const Key('simple_sky_tag'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => showImmersiveNotice(context,
-                            icon: Icons.cloud_outlined,
-                            message: _skyTip() ?? ''),
-                        child: Text(tr(ref, 'weather_${_sky.kind.name}'),
-                            style: ts(12, c: fxSkyText))),
-                  if (_anomalyChip() case final chip?) chip,
-                ]))),
+                child: Align(
+                    alignment: Alignment.topLeft,
+                    child: FightCornerMarks(marks: [
+                      if (_sky.effectKey != null)
+                        GestureDetector(
+                            key: const Key('simple_sky_tag'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => showImmersiveNotice(context,
+                                icon: Icons.cloud_outlined,
+                                message: _skyTip() ?? ''),
+                            child: Text(tr(ref, 'weather_${_sky.kind.name}'),
+                                style: ts(12, c: fxSkyText))),
+                      if (_anomalyChip() case final chip?) chip,
+                    ])))),
       // Whose turn: the foes' turn is named, the die strip dims under it.
       Positioned(
           top: pad.top + 28,
@@ -290,24 +321,37 @@ extension _FightSimple on _FightScreenState {
           height: dieZone,
           child: ColoredBox(
               color: const Color(0xF20E0E14),
-              child: _buildColossusDice(acting, dice, skills, items, canLock,
+              child: _buildSimpleDice(acting, dice, skills, items, canLock,
                   anyDie, rollsLeft, allLocked, preview, heroBlow, ts, tight))),
-      // The calling's gauge and the spells, as small as they go.
+      // The calling's gauge and the spells. On a short screen they scroll
+      // sideways at their own size; elsewhere they fit the width.
       Positioned(
           left: 6,
           right: 6,
           bottom: pad.bottom + 2,
-          height: tight ? 46 : 52,
+          height: tight ? 50 : 60,
           child: Material(
               type: MaterialType.transparency,
-              child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                      width: 340,
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        ..._buildCoreBar(),
-                        _buildManaRow(session, skills, items),
-                      ]))))),
+              child: tight
+                  ? SingleChildScrollView(
+                      key: const Key('simple_bar_scroll'),
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                          width: 460,
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            ..._buildCoreBar(),
+                            _buildManaRow(session, skills, items),
+                          ])))
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                          width: 340,
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            ..._buildCoreBar(),
+                            _buildManaRow(session, skills, items),
+                          ]))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           left: 6,
@@ -382,18 +426,12 @@ extension _FightSimple on _FightScreenState {
       TextStyle Function(double, {Color c}) ts) {
     final foes = _enemies;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    // Whole device pixels per image pixel (nearest neighbour stays crisp):
-    // the hero 0.8 and the foes 0.6 of version C4's three.
-    double snap(double v) => max(1, (v * dpr).round()) / dpr;
-    final k = snap(2.4 * simpleSceneScale);
+    final sc = _sceneScales(box);
+    final k = sc.k;
     final heroH = 44 * k;
     final crowd = foes.length >= 3;
-    final kf = snap(1.8 * simpleSceneScale);
-    final feet = box.height -
-        pad.bottom -
-        (box.height < 700 ? 86.0 : max(150.0, box.height * 0.22)) -
-        14;
+    final kf = sc.kf;
+    final feet = box.height - pad.bottom - _dieZoneOf(box) - 14;
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
     final heroAsset =
@@ -403,13 +441,17 @@ extension _FightSimple on _FightScreenState {
     // apart, three spread over the whole width in a shallow triangle (the
     // middle one a little further back).
     final span = floorLine.right - floorLine.left;
-    final spread = switch (foes.length) {
-      1 => const [.5],
-      2 => const [.2, .8],
-      _ => const [.1, .5, .9],
+    final xs = switch (foes.length) {
+      1 => [floorLine.left + span * .5],
+      2 => [floorLine.left + span * .22, floorLine.left + span * .78],
+      _ => floorLine.three ??
+          [
+            floorLine.left + span * .1,
+            floorLine.left + span * .5,
+            floorLine.left + span * .9,
+          ],
     };
-    final xs = [for (final f in spread) (floorLine.left + span * f)];
-    final far = box.height * floorLine.y;
+    final far = _farOf(box);
     Widget at(double cx, double feetY, Widget child, {double w = 320}) =>
         Positioned(
             left: cx - w / 2,
@@ -440,6 +482,7 @@ extension _FightSimple on _FightScreenState {
                                 hp: e.currentHealth,
                                 child: _SceneFigure(
                                     asset: bossSouthAsset(e.enemyId) ??
+                                        _frontAssetOf(e.enemyId) ??
                                         enemyFightSprite(e.enemyId)
                                             ?.idleAsset ??
                                         heroAsset,
@@ -470,27 +513,7 @@ extension _FightSimple on _FightScreenState {
           GestureDetector(
               key: const Key('simple_hero'),
               behavior: HitTestBehavior.opaque,
-              onTap: () {
-                final scaling = equipmentScalingBonusFor(
-                  hero.equippedItemIds,
-                  items,
-                  strength: hero.strength,
-                  dexterity: hero.dexterity,
-                  constitution: hero.constitution,
-                  intelligence: hero.intelligence,
-                );
-                _showTowerHeroSheet(
-                    hero,
-                    hero.armor +
-                        equipmentBonusFor(
-                            hero.equippedItemIds, items, 'armor') +
-                        scaling.armorBonus,
-                    hero.baseDamage +
-                        equipmentBonusFor(
-                            hero.equippedItemIds, items, 'attackDamage') +
-                        scaling.damageBonus,
-                    _partyEffectIcons(hero));
-              },
+              onTap: () => _openHeroSheet(hero, items),
               child: FigureAnchorMark(
                   figure: _figureKey(hero.id),
                   ally: true,
@@ -501,6 +524,258 @@ extension _FightSimple on _FightScreenState {
                           child: _SceneFigure(asset: heroAsset, k: k))))),
           w: heroH * 1.2),
     ];
+  }
+
+  void _openHeroSheet(_PartyMember hero, Map<String, dynamic> items) {
+    final scaling = equipmentScalingBonusFor(
+      hero.equippedItemIds,
+      items,
+      strength: hero.strength,
+      dexterity: hero.dexterity,
+      constitution: hero.constitution,
+      intelligence: hero.intelligence,
+    );
+    _showTowerHeroSheet(
+        hero,
+        hero.armor +
+            equipmentBonusFor(hero.equippedItemIds, items, 'armor') +
+            scaling.armorBonus,
+        hero.baseDamage +
+            equipmentBonusFor(hero.equippedItemIds, items, 'attackDamage') +
+            scaling.damageBonus,
+        _partyEffectIcons(hero));
+  }
+
+  /// A fighter's statuses as the plates draw them: an icon, the turns left,
+  /// the name for a long press.
+  List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
+        for (final s in effects)
+          FightPlateStatus(
+              icon: switch (s.type) {
+                StatusEffectType.poison => Icons.science_outlined,
+                StatusEffectType.burn => Icons.local_fire_department,
+                StatusEffectType.chill => Icons.ac_unit,
+                StatusEffectType.shock => Icons.bolt,
+                StatusEffectType.frozen => Icons.severe_cold,
+                StatusEffectType.stun => Icons.flash_off,
+                StatusEffectType.weaken => Icons.trending_down,
+              },
+              count: s.remainingTurns,
+              color: switch (s.type) {
+                StatusEffectType.poison => Colors.lightGreenAccent,
+                StatusEffectType.burn => Colors.deepOrangeAccent,
+                StatusEffectType.chill => Colors.lightBlueAccent,
+                StatusEffectType.shock => Colors.yellowAccent,
+                StatusEffectType.frozen => Colors.cyanAccent,
+                StatusEffectType.stun => Colors.amberAccent,
+                StatusEffectType.weaken => Colors.purpleAccent,
+              },
+              tip: tr(ref, 'status_${s.type.name}_label')),
+      ];
+
+  /// The foes' plates in one row above the group, never touching, and the
+  /// hero's above him.
+  List<Widget> _simplePlates(
+      Size box,
+      EdgeInsets pad,
+      double dieZone,
+      ({bool foe, int index})? aimed,
+      int heroBlow,
+      Map<String, dynamic> items) {
+    final foes = _enemies;
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final sc = _sceneScales(box);
+    final floorLine = farFloorOf(_plateHere());
+    final far = _farOf(box);
+    final n = max(1, foes.length);
+    final narrow = FightFoePlate.narrowFor(n, box.width);
+    final plateW = FightFoePlate.widthFor(n, box.width);
+    final centres = switch (n) {
+      1 => [
+          box.width * (floorLine.left + (floorLine.right - floorLine.left) / 2)
+        ],
+      2 => [box.width * .27, box.width * .73],
+      _ => [for (var i = 0; i < 3; i++) box.width * (2 * i + 1) / 6],
+    };
+    // The plates stand over the tallest foe of the group.
+    final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
+    final heroFeet = box.height - pad.bottom - _dieZoneOf(box) - 14;
+    // The foe the hero's die is aimed at: the picked die's target, else the
+    // target chosen for him (one foe: always that one).
+    final aimOn = _awaitingDecision && !_rolling && !_over;
+    final foeAimedKey = !aimOn
+        ? null
+        : (_towerAimedFoeKey() ??
+            (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
+    return [
+      for (final (i, e) in foes.indexed)
+        if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
+          Positioned(
+              left: centres[min(i, centres.length - 1)] - plateW / 2,
+              width: plateW,
+              bottom: box.height - plateBottom,
+              child: FightFoePlate(
+                  key: Key('enemy_slot_${e.key}'),
+                  name: e.displayName,
+                  hp: e.currentHealth,
+                  maxHp: e.maxHealth,
+                  preview:
+                      heroBlow > 0 && (foes.length == 1 || foeAimedKey == e.key)
+                          ? min(heroBlow, e.currentHealth)
+                          : 0,
+                  next: _plateNext(e),
+                  statuses: _plateStatuses(e.statusEffects),
+                  guard: e.guard,
+                  guardTip: tr(ref, 'effect_block_label'),
+                  aimed: foeAimedKey == e.key,
+                  dead: !e.isAlive,
+                  narrow: narrow,
+                  onTap: () => aimed != null
+                      ? _towerTapFigure(true, i)
+                      : _showEnemySheet(e),
+                  onLongPress: () => _showEnemySheet(e))),
+      Positioned(
+          // To the right of the hero at his shoulders, below the cut.
+          left: box.width * .22 + 12 * sc.k + 4,
+          width: FightFoePlate.normalWidth,
+          bottom: box.height - (heroFeet - 18 * sc.k),
+          child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: fxBacking, borderRadius: BorderRadius.circular(4)),
+              child: FightHeroPlate(
+                  key: Key('party_slot_${hero.id}'),
+                  hp: hero.currentHealth,
+                  maxHp: hero.maxHealth,
+                  incoming: _incomingBreakdown(hero, items).net,
+                  armour: hero.armor +
+                      equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
+                  armourTip: tr(ref, 'armor_label'),
+                  statuses: _plateStatuses(hero.statusEffects),
+                  picked: false,
+                  healed: aimed != null && !aimed.foe && aimed.index == 0,
+                  onTap: () => _openHeroSheet(hero, items),
+                  onLongPress: () => _openHeroSheet(hero, items)))),
+    ];
+  }
+
+  FightNextBlow _plateNext(_EnemyMember e) {
+    final m = _foeIntentMark(e);
+    return (icon: m.icon, text: m.text, windUp: m.orange);
+  }
+
+  /// The die strip's height: the buttons need 48 dp, the die 56 at least.
+  double _dieZoneOf(Size box) =>
+      box.height < 700 ? 150.0 : max(170.0, box.height * 0.24);
+
+  /// The rows of sky cropped off the plate on a short screen.
+  double _cropOf(Size box) => box.height < 700 ? 64.0 : 0.0;
+
+  /// The foes' feet line on this screen.
+  double _farOf(Size box) {
+    final crop = _cropOf(box);
+    return -crop + (box.height + crop) * farFloorOf(_plateHere()).y;
+  }
+
+  /// Whole device pixels per image pixel: the hero 0.8 and the foes 0.6 of
+  /// version C4's three.
+  ({double k, double kf}) _sceneScales(Size box) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    double snap(double v) => max(1, (v * dpr).round()) / dpr;
+    return (k: snap(2.4 * simpleSceneScale), kf: snap(1.8 * simpleSceneScale));
+  }
+
+  /// The die strip: the die in the middle with the written buttons round it
+  /// (Reroll, Confirm, Roll: FightDieRow), the swipe up and the screen-reader
+  /// action that confirm the throw, and what the die will do.
+  Widget _buildSimpleDice(
+    List<_PartyMember> acting,
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    bool canLock,
+    bool anyDie,
+    int rollsLeft,
+    bool allLocked,
+    _FacePreview? preview,
+    int heroBlow,
+    TextStyle Function(double, {Color c}) ts,
+    bool tight,
+  ) {
+    if (acting.isEmpty) return const SizedBox.shrink();
+    final rolled = _awaitingDecision || _rolling;
+    final foesTurn = _foePhase || _foeTurn || _foesBusy;
+    final dieSize = tight ? 74.0 : 96.0;
+    final cube = dieSize - 20;
+    final canConfirm =
+        _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
+    final shown = _previewShown(skills, items, ref.read(appLanguageProvider));
+    final Widget die = rolled
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final a in acting)
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: _buildDieTile(
+                        a, dice, skills, items, canLock, shown[a.id],
+                        cube: acting.length > 1 ? cube * .7 : cube,
+                        hideName: true)),
+            ]))
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _buildDieTile(
+                acting.first, dice, skills, items, false, preview,
+                cube: dieSize, hideName: true));
+    final Widget dieAndWord = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          die,
+          if (rolled && heroBlow > 0 && !_rolling)
+            Text('${tr(ref, 'colossus_strike')} $heroBlow',
+                key: const Key('simple_strike_word'), style: ts(14)),
+        ]));
+    return Semantics(
+        // The swipe's twin for a screen reader or a hand that cannot swipe.
+        customSemanticsActions: {
+          if (canConfirm)
+            CustomSemanticsAction(label: tr(ref, 'confirm_roll_button')): () =>
+                _confirmRoll(skills, items),
+        },
+        container: false,
+        child: GestureDetector(
+            key: const Key('colossus_dice_zone'),
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) < -250 && canConfirm) {
+                _confirmRoll(skills, items);
+              }
+            },
+            child: Stack(alignment: Alignment.topCenter, children: [
+              Opacity(
+                  opacity: foesTurn ? .6 : 1,
+                  child: FightDieRow(
+                      die: dieAndWord,
+                      dieSize: dieSize,
+                      deciding: rolled,
+                      rerollLabel: '${tr(ref, 'reroll_button')} ($rollsLeft)',
+                      confirmLabel: tr(ref, 'confirm_roll_button'),
+                      rollLabel: tr(ref, 'roll_dice_button'),
+                      onReroll:
+                          (_rolling || foesTurn || rollsLeft <= 0 || allLocked)
+                              ? null
+                              : () => _rollDice(dice, skills, items),
+                      onConfirm: (_rolling || _foesBusy || !_allTargetsPicked)
+                          ? null
+                          : () => _confirmRoll(skills, items),
+                      onRoll: (!anyDie ||
+                              _rolling ||
+                              _settlingRound ||
+                              _landing ||
+                              _foePhase ||
+                              _foeTurn)
+                          ? null
+                          : () => _rollDice(dice, skills, items))),
+            ])));
   }
 
   /// A box over a foe's head (above its line), where a big word lands.

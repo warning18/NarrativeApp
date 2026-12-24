@@ -56,7 +56,8 @@ class TowerNight extends ConsumerWidget {
       this.floor,
       this.frames = true,
       this.sky = false,
-      this.drift = true});
+      this.drift = true,
+      this.snow = true});
 
   final Widget child;
   final int? floor;
@@ -69,6 +70,10 @@ class TowerNight extends ConsumerWidget {
   /// Whether a sky with no storm adds the light fall layer (the fight's
   /// backdrop draws its own particles).
   final bool drift;
+
+  /// Whether the scope's snow falls over everything under it (the simple
+  /// fight pages draw their own weather and stop it at the die strip).
+  final bool snow;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -126,7 +131,8 @@ class TowerNight extends ConsumerWidget {
         child: WeatherScope(
             id: 'tower',
             season: seasonOnFloor,
-            kind: floorSky?.kind ?? WeatherKind.snow,
+            kind:
+                snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
             fall: floorSky?.fall ??
                 (floorNow <= 10
                     ? 0.4

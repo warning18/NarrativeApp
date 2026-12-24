@@ -175,6 +175,7 @@ import '../widgets/pixel_portrait.dart';
 import '../widgets/pixel_vfx.dart';
 import '../widgets/spoils_chest_dialog.dart';
 import 'death_screen.dart';
+import 'fight/fight_page_style.dart';
 import 'fight/fight_tips.dart';
 import '../widgets/ink_sheet.dart';
 import '../theme/palette.dart';
@@ -201,6 +202,7 @@ import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
     show InkButton, InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
+import 'fight/fight_page_parts.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;

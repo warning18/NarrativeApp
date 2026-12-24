@@ -213,6 +213,9 @@ abstract final class Palette {
   // --- green
   /// Apollo's leaf green (the poison word's edge, the volley's arrows).
   static const Color apolloLeaf = Color(0xFF75A743);
+
+  /// A heal aimed at a fighter: the rim round its plate.
+  static const Color healAim = Color(0xFFD9457A);
   static const Color green40 = Color(0xFF3F8F5A);
   static const Color green43 = Color(0xFF3E9B57);
   static const Color green45 = Color(0xFF43A047);
