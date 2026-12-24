@@ -3,6 +3,19 @@ part of '../fight_screen.dart';
 /// Rolling and confirming the party's dice and the party's round (the
 /// enemies' turn: fight_enemy_turn.dart; the signs: fight_sign_rounds.dart).
 extension _FightRounds on _FightScreenState {
+  /// What the Tower's sky (rules 28) makes of a strike or a heal, after the
+  /// log's own words for the face: ' (Dusty air: 66)'; '' when it changes
+  /// nothing.
+  String _skyNote(PlayerActionResult result, AppLanguage lang) {
+    final strikes = result.damageDealt > 0;
+    final plain = strikes ? result.damageDealt : result.healingDone;
+    final said =
+        strikes ? _sky.strike(plain) : (plain * _sky.healFactor).round();
+    return said == plain
+        ? ''
+        : ' (${trFor(lang, 'weather_${_sky.kind.name}')}: $said)';
+  }
+
   /// What [raw] healing from [actor]'s [face] heals this round: the heal
   /// rule (heal_rules.dart), the same as the simulator's. [count] false:
   /// the round's preview, which counts no heal (fight_dice_rules.dart).
@@ -24,6 +37,7 @@ extension _FightRounds on _FightScreenState {
         source: source,
         raw: raw,
         noHealFaces: noHealFaces,
+        sky: _sky.healFactor,
         shrine: _condition == BattlefieldCondition.shrine,
         watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
         roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
@@ -806,8 +820,10 @@ extension _FightRounds on _FightScreenState {
         guardianId = actor.id;
         guardianBlock = actor.block;
       }
-      newEntries
-          .add(_LogEntry('${_actorPrefix(actor)}${result.message}', kind));
+      newEntries.add(_LogEntry(
+          '${_actorPrefix(actor)}${result.message}'
+          '${_skyNote(result, lang)}',
+          kind));
       if (actor.isPlayer) {
         _applySignFaceExtras(
             actor, face, result, healing, signShield, newEntries, lang);
@@ -848,7 +864,7 @@ extension _FightRounds on _FightScreenState {
       if (target != null) {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
-        final struck = comboDamage(result.damageDealt, combos);
+        final struck = comboDamage(_sky.strike(result.damageDealt), combos);
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1558,8 +1574,9 @@ extension _FightRounds on _FightScreenState {
             result.extras.pierces ||
             _core.piercing;
         final damage = pierce
-            ? result.damageDealt
-            : strikeDamageAfterAffixes(result.damageDealt, face.type,
+            ? _sky.strike(result.damageDealt)
+            : strikeDamageAfterAffixes(
+                _sky.strike(result.damageDealt), face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
         final landed = _landHitOnEnemy(target, damage, element, entries, lang,
             pierce: pierce, edge: true);

@@ -16,7 +16,7 @@ void main() {
 
   test('rules 25 is live and the newest', () {
     expect(towerRulesLive, 25);
-    expect(towerRulesMax, 25);
+    expect(towerRulesMax, 28);
     expect(towerReplayOneRules, 25);
   });
 

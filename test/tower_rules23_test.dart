@@ -50,7 +50,7 @@ void main() {
 
   test('rules 23 was live; 24 is now the newest', () {
     expect(towerRulesLive, 25);
-    expect(towerRulesMax, 25);
+    expect(towerRulesMax, 28);
     expect(towerRareMerchantRules, 23);
   });
 

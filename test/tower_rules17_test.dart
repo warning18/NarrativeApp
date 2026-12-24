@@ -17,7 +17,7 @@ void main() {
 
   test('rules 17 was live; 20 is now the newest', () {
     expect(towerRulesLive, 25);
-    expect(towerRulesMax, 25);
+    expect(towerRulesMax, 28);
     expect(towerLootEveryRules, 17);
   });
 

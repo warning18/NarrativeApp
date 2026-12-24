@@ -493,6 +493,38 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'la cendre et les braises nourrissent les flammes (Feu +20\u00a0%) et le vent (+10\u00a0%), et cachent les intentions de l’ennemi',
   },
+  // The Tower's skies from rules 28 (weather_effects.dart's towerSkyPairs):
+  // {good} and {bad}, the percentages. Core's drafts; Narrative rewords.
+  'tower_weather_rain': {
+    AppLanguage.en:
+        'your healing is worth {good}% more; Fire and Burn do {bad}% less',
+    AppLanguage.fr:
+        'vos soins valent {good}\u00a0% de plus\u00a0; le Feu et la Brûlure font {bad}\u00a0% de moins',
+  },
+  'tower_weather_fog': {
+    AppLanguage.en:
+        'the foes hit {good}% softer; you can’t see what they are about to do',
+    AppLanguage.fr:
+        'les ennemis frappent {good}\u00a0% moins fort\u00a0; vous ne voyez pas ce qu’ils préparent',
+  },
+  'tower_weather_dust': {
+    AppLanguage.en:
+        'your Attack and Skill faces hit {good}% harder; so do the foes, by {bad}%',
+    AppLanguage.fr:
+        'vos faces Attaque et Compétence frappent {good}\u00a0% plus fort\u00a0; les ennemis aussi, de {bad}\u00a0%',
+  },
+  'tower_weather_ash': {
+    AppLanguage.en:
+        'your Attack and Skill faces hit {good}% harder; your healing is worth {bad}% less',
+    AppLanguage.fr:
+        'vos faces Attaque et Compétence frappent {good}\u00a0% plus fort\u00a0; vos soins valent {bad}\u00a0% de moins',
+  },
+  'tower_weather_snow': {
+    AppLanguage.en:
+        'the foes hit {good}% softer; your Attack and Skill faces hit {bad}% softer',
+    AppLanguage.fr:
+        'les ennemis frappent {good}\u00a0% moins fort\u00a0; vos faces Attaque et Compétence aussi, de {bad}\u00a0%',
+  },
   'weather_clear': {AppLanguage.en: 'Clear', AppLanguage.fr: 'Ciel dégagé'},
   'weather_cloud': {AppLanguage.en: 'Overcast', AppLanguage.fr: 'Couvert'},
   'weather_fog': {AppLanguage.en: 'Fog', AppLanguage.fr: 'Brouillard'},

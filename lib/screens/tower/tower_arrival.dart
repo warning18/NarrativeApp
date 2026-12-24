@@ -33,9 +33,11 @@ bool towerArrivalWeatherStays = true;
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
-/// The picture of an effect's row (Art's 16 px icons, drawn 2x).
+/// The picture of an effect's row (Art's 16 px icons, drawn 2x). A told
+/// condition (rules 28, not live) borrows the ambush's until it has its own.
 String towerArrivalAsset(TowerFloorEffectKind kind) =>
-    'assets/visuals/tower_arrival/arrival_${kind.name}.png';
+    'assets/visuals/tower_arrival/arrival_'
+    '${kind == TowerFloorEffectKind.condition ? 'ambush' : kind.name}.png';
 
 /// The vignette of the weather's row (Art's 192 x 128 pictures, v2.10.269), or
 /// null: the weather kinds with a picture (rain, fog, dust, ash, snow) and the

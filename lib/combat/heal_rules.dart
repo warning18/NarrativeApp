@@ -7,7 +7,8 @@
 //
 // The steps, in order:
 // 1. the Anvil-Deaf's wall takes no Heal faces ([noHealFaces], a face only);
-// 2. a shrine heals more ([shrineHealMultiplier]);
+// 2. the Tower's sky (rules 28, [sky]), then a shrine heals more
+//    ([shrineHealMultiplier]);
 // 3. the fight's length rule (the ground: desert heat, rising water, the
 //    sanctified ground: context_rules.dart), [roundRule];
 // 4. healing fatigue (each heal a member gives this fight heals a little
@@ -29,6 +30,7 @@ int healDealt({
   required HealSource source,
   required int raw,
   bool noHealFaces = false,
+  double sky = 1,
   bool shrine = false,
   bool watchfire = false,
   int Function(int amount)? roundRule,
@@ -37,6 +39,7 @@ int healDealt({
   if (source == HealSource.face && noHealFaces) return 0;
   var healing = raw;
   if (healing <= 0) return healing;
+  if (sky != 1) healing = (healing * sky).round();
   if (shrine) healing = (healing * shrineHealMultiplier).round();
   if (roundRule != null) healing = roundRule(healing);
   if (healing <= 0) return healing;

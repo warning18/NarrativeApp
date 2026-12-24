@@ -651,8 +651,8 @@ extension _FightView on _FightScreenState {
         'ash' =>
           // The Tower and the Descent say what the percentages count on for
           // a strike (#1842).
-          '${tr(ref, 'weather_effect_${_sky.kind.name}')}'
-              '${widget.modifiers.tower ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
+          '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
+              '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
         _ => null,
       };
 
