@@ -826,32 +826,58 @@ Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
 /// A number on a drawn figure. A foe's goes beside its head, right then left
 /// then a row lower (its plate is above the head, the next foe a gap away):
 /// several blows in one spread sideways and stay on the foe. The hero's and
-/// an ally's goes above the head, a row higher each (their plate is beside
-/// them). It rises a little: a long rise would run into a plate.
+/// an ally's goes above the head, a row higher each; where its own plate is
+/// there (the giants' page), beside the head. It rises a little, and not at
+/// all where the rise would run into the plate.
 Offset? _figureTextOffset(
     VfxBurst burst, Size text, double t, double jitter, bool reducedMotion) {
   final box = FigureAnchors.boxOf(burst.target);
   final head = FigureAnchors.pointOf(burst.target, FigureAnchor.head);
   final hand = FigureAnchors.pointOf(burst.target, FigureAnchor.hand);
   if (box == null || head == null || hand == null) return null;
-  final rise = reducedMotion ? 0.0 : 12 * _easeOut(t);
+  const lift = 12.0;
   final slot = burst.textSlot;
+  final half = box.width * 0.28;
+  // The fighter's own plate, when it stands apart from the figure.
+  final panel = FigureAnchors.panelOf(burst.target);
+  final plate = panel == null || panel.overlaps(box.deflate(box.width * 0.3))
+      ? null
+      : panel.inflate(2);
+  bool free(Offset at, double rise) =>
+      at.dx >= 2 &&
+      (plate == null ||
+          !plate.overlaps(Rect.fromLTWH(
+              at.dx, at.dy - rise, text.width, text.height + rise)));
+  Offset beside(bool right, int row) => Offset(
+        right
+            ? head.dx + half + jitter.abs() * 0.3
+            : head.dx - half - text.width - jitter.abs() * 0.3,
+        head.dy - text.height / 2 + row * text.height,
+      );
   // The hand is on the side a figure faces: a foe faces left.
   final foe = hand.dx < box.center.dx;
-  if (!foe) {
-    return Offset(
-      head.dx - text.width / 2 + jitter * 0.4,
-      box.top - text.height - 2 - rise - slot * text.height,
-    );
+  final spots = foe
+      ? [beside(slot.isEven, slot ~/ 2)]
+      : [
+          Offset(head.dx - text.width / 2 + jitter * 0.4,
+              box.top - text.height - 2 - slot * text.height),
+          beside(true, slot),
+          beside(false, slot),
+        ];
+  for (final rise in [lift, 0.0]) {
+    for (final at in spots) {
+      if (free(at, rise)) {
+        return at.translate(0, reducedMotion ? 0 : -rise * _easeOut(t));
+      }
+    }
   }
-  final right = slot.isEven;
-  final half = box.width * 0.28;
-  return Offset(
-    right
-        ? head.dx + half + jitter.abs() * 0.3
-        : head.dx - half - text.width - jitter.abs() * 0.3,
-    head.dy - text.height / 2 - rise + (slot ~/ 2) * text.height,
-  );
+  // Nowhere clear of the plate: beside the head, under the plate.
+  final at = spots.length > 1 ? spots[1] : spots.first;
+  return plate != null &&
+          at.dy < plate.bottom &&
+          at.dy + text.height > plate.top
+      ? Offset(at.dx, plate.bottom)
+      : at;
 }
 
 /// The row for [burst]'s number: the first (0, 1, 2...) that no number on
