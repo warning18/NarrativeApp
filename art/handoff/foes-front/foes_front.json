@@ -151,5 +151,25 @@
   ],
   "feet_row": 45,
   "head_top_row": 3
+ },
+ "wreck_scavenger": {
+  "file": "art/handoff/foes-front/wreck_scavenger_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 2,
+  "source": "art/pixellab/wreck_scavenger/Idle/rotations/south.png"
+ },
+ "white_soldier": {
+  "file": "art/handoff/foes-front/white_soldier_south.png",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 45,
+  "head_top_row": 2,
+  "source": "art/pixellab/dominion/white_soldier/rotations/south.png"
  }
 }
