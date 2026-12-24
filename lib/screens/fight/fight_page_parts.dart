@@ -260,6 +260,7 @@ class FightFoePlate extends StatelessWidget {
     this.heavy = false,
     this.heavyLabel = '',
     this.elements = const [],
+    this.onNextTap,
     this.onTap,
     this.onLongPress,
   });
@@ -291,6 +292,9 @@ class FightFoePlate extends StatelessWidget {
   final String guardTip;
   final bool aimed, dead, narrow;
   final VoidCallback? onTap, onLongPress;
+
+  /// A tap on the next-blow tile: one line on what it shows.
+  final VoidCallback? onNextTap;
 
   /// A normal plate's width, and a narrow one's.
   static const double normalWidth = 150, narrowWidth = 104;
@@ -377,7 +381,12 @@ class FightFoePlate extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     hpText,
-                    if (next != null) _NextBlow(next!),
+                    if (next != null)
+                      GestureDetector(
+                          key: const Key('fight_plate_next_tap'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onNextTap ?? onTap,
+                          child: _NextBlow(next!)),
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
@@ -412,6 +421,8 @@ class FightHeroPlate extends StatelessWidget {
     this.incoming = 0,
     this.armour = 0,
     this.armourTip = '',
+    this.block = 0,
+    this.blockTip = '',
     this.statuses = const [],
     this.parry,
     this.picked = false,
@@ -420,7 +431,8 @@ class FightHeroPlate extends StatelessWidget {
     this.onLongPress,
   });
 
-  final int hp, maxHp, incoming, armour;
+  final int hp, maxHp, incoming, armour, block;
+  final String blockTip;
   final String armourTip;
   final List<FightPlateStatus> statuses;
   final Widget? parry;
@@ -430,6 +442,10 @@ class FightHeroPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marks = [
+      // The guard held (a raised block), for as long as it holds.
+      if (block > 0)
+        _Status(FightPlateStatus(
+            icon: Icons.shield, count: block, color: inkIce, tip: blockTip)),
       if (armour > 0)
         _Status(FightPlateStatus(
             icon: Icons.shield_outlined,
