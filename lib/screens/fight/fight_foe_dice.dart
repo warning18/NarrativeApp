@@ -137,6 +137,57 @@ extension _FightFoePacing on _FightScreenState {
     final skip = _foeBeatSkip;
     if (skip != null && !skip.isCompleted) skip.complete();
   }
+
+  /// Waits [wait] while the party's blows play, or until a Tower tap skips
+  /// them ([_skipHeroBlow]). A timer the screen cancels when it goes.
+  Future<void> _settleBeat(Duration wait) {
+    final skip = _settleSkip = Completer<void>();
+    _settleTimer?.cancel();
+    _settleTimer = Timer(wait, () {
+      if (!skip.isCompleted) skip.complete();
+    });
+    return skip.future.whenComplete(() {
+      if (identical(_settleSkip, skip)) {
+        _settleSkip = null;
+        _settleTimer?.cancel();
+        // The tap layer goes with the wait.
+        if (mounted) _update(() {});
+      }
+    });
+  }
+
+  /// Whether a tap on a Tower board skips something now: the hero's dice in
+  /// the air (they land), or the party's blows playing (they jump to their
+  /// numbers). Never while a decision waits: the landing beat before Reroll
+  /// and Confirm stays, and the foes' turn has its own tap (_skipFoeBeat).
+  bool get _towerTapSkips =>
+      widget.modifiers.tower &&
+      _foeActing == null &&
+      !_foePhase &&
+      (_rolling || _settleSkip != null);
+
+  /// A tap on a Tower board: the dice in the air land, or the party's blows
+  /// land now, each number showing at once; the bars drop just after it.
+  /// The same blows, numbers and order: only the waiting is cut.
+  void _towerTap() {
+    if (_rolling) {
+      _landDiceNow();
+      return;
+    }
+    final skip = _settleSkip;
+    if (skip == null || skip.isCompleted) return;
+    _vfx.skipToImpact();
+    if (_hpHold.isNotEmpty) {
+      for (final k in [..._hpTimers.keys]) {
+        if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
+      }
+      _hpTimers['step#end'] = Timer(_foeTime(playerNumberMs), () {
+        _hpHold.clear();
+        if (mounted) _update(() {});
+      });
+    }
+    skip.complete();
+  }
 }
 
 extension _FightFoeDice on _FightScreenState {

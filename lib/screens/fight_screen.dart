@@ -890,6 +890,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// flight is cut short).
   Completer<void>? _landNow;
 
+  /// The wait while the party's blows play (a Tower tap ends it,
+  /// [_skipHeroBlow]), and its timer.
+  Completer<void>? _settleSkip;
+  Timer? _settleTimer;
+
   /// The last round rolled by itself (fight_auto_roll.dart), and the round
   /// whose stamp is up (null, none).
   int _autoRolledRound = 0;
@@ -1153,6 +1158,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
     _foeBeatTimer?.cancel();
+    _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();
     }
