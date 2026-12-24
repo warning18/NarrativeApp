@@ -83,6 +83,8 @@ extension _FightSimple on _FightScreenState {
             allies: [for (final m in _party) _headIdFor(m)],
             foes: [for (final e in foes) e.enemyId],
             height: figureH,
+            allyFlex: 2,
+            foeFlex: foes.length >= 2 ? 3 : 2,
             allyKeys: [for (final m in _party) _figureKey(m.id)],
             foeKeys: [for (final e in foes) _figureKey(e.key)],
             aimedAlly: aimed != null && !aimed.foe ? aimed.index : null,

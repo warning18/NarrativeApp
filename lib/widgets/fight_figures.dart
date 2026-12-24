@@ -113,11 +113,17 @@ class FightFigures extends StatefulWidget {
     this.dragging = false,
     this.heroFast = false,
     this.felled = const {},
+    this.allyFlex = 1,
+    this.foeFlex = 1,
   });
 
   /// The foes (by position) a beaten boss: their figure comes apart in the
   /// Tower's ink, once (foe_crumble.dart).
   final Set<int> felled;
+
+  /// How much of the width each side takes (the simple page gives a pack
+  /// more room than the lone hero).
+  final int allyFlex, foeFlex;
 
   /// The Tower's fast rounds play: the hero breathes but does not walk in.
   final bool heroFast;
@@ -393,6 +399,7 @@ class _FightFiguresState extends State<FightFigures> {
   }
 
   Widget _side(List<String> ids, {required bool ally}) => Expanded(
+        flex: ally ? widget.allyFlex : widget.foeFlex,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.end,
