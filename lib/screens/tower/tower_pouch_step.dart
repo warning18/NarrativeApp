@@ -135,11 +135,7 @@ Widget _towerPouchEmblem(TowerPouch pouch) {
 /// [pouch] as its packet, [width] wide, at [open] (0 sealed, 1 open).
 Widget towerPacketOf(WidgetRef ref, TowerPouch pouch, double width,
         {double open = 0}) =>
-    TowerPacket(
-        pouch: pouch,
-        width: width,
-        open: open,
-        sealColor: towerPacketSealColor(pouch, _towerPouchTint(ref, pouch)));
+    TowerPacket(pouch: pouch, width: width, open: open);
 
 /// One pouch's tall back, [width] logical pixels wide.
 class TowerPouchBack extends ConsumerWidget {
@@ -237,7 +233,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     super.didChangeDependencies();
     // The packet's other states and the seal's halves load before a tap
     // opens one, so the opening never shows a blank packet.
-    if (towerPacketsOn) towerPacketPrecache(context);
+    if (towerPacketsOn) towerPacketPrecache(context, widget.pouches);
   }
 
   void _open(int index) {
@@ -274,10 +270,24 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       final n = pouches.length.clamp(1, 3);
       // The hand fits the column: the cards overlap by a fifth and lean, the
       // widest fits 320 px in French (the ladder takes the left side).
-      // Packets stand side by side, narrower than a card, barely leaning.
-      final fanSpread = towerPacketsOn ? 1.06 : _fanSpread;
-      final width = ((box.maxWidth - 30) / (1 + (n - 1) * fanSpread))
-          .clamp(60.0, towerPacketsOn ? 96.0 : 124.0);
+      // Packets: Art's pictures at twice their pixels (112 wide) when the
+      // column allows, side by side, barely leaning.
+      final double width;
+      final double fanSpread;
+      if (towerPacketsOn) {
+        const packet = 2 * 56.0;
+        final room = box.maxWidth - 16;
+        final fit = n == 1 ? 1.0 : (room / packet - 1) / (n - 1);
+        // Side by side, never hiding a ribbon: as wide as fits, at most 112.
+        fanSpread = 1.04;
+        width = fit >= fanSpread
+            ? packet
+            : (room / (1 + (n - 1) * fanSpread)).clamp(60.0, packet);
+      } else {
+        fanSpread = _fanSpread;
+        width = ((box.maxWidth - 30) / (1 + (n - 1) * _fanSpread))
+            .clamp(60.0, 124.0);
+      }
       final spread = width * fanSpread;
       // The three hints read at one size: the smallest any of them needs.
       final hintStyle =
