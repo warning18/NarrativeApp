@@ -50,17 +50,17 @@ def seal(im,cx,cy,kind,emb=None,cracked=False,r=12,seed=3):
     # stamped ring
     for x,y,d,rr in pts:
         if 7.6<=d<8.6:im.putpixel((x,y),R[1] if (x-cx)+(y-cy)>=0 else R[3])
-    # emblem stamped: dark body, lit edge offset down-right
+    # emblem stamped: dark body (black pixels), lit parts (white pixels), a lit edge offset down-right
     if emb is not None:
         ew,eh=emb.size;ox,oy=cx-ew//2,cy-eh//2
         for y in range(eh):
             for x in range(ew):
-                if emb.getpixel((x,y))[3]>0:
-                    im.putpixel((ox+x+1,oy+y+1),R[3])
+                p=emb.getpixel((x,y))
+                if p[3]>0 and p[:3]==(0,0,0):im.putpixel((ox+x+1,oy+y+1),R[3])
         for y in range(eh):
             for x in range(ew):
-                if emb.getpixel((x,y))[3]>0:
-                    im.putpixel((ox+x,oy+y),R[0])
+                p=emb.getpixel((x,y))
+                if p[3]>0:im.putpixel((ox+x,oy+y),R[0] if p[:3]==(0,0,0) else R[4])
     if cracked:  # a jagged crack through the seal, halves drawn apart by the caller
         pass
 def card_edges(im,x0,x1,y,n=3):
