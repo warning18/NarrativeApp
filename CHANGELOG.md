@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.467+1549]
+
+### Fixed
+- French screens (#1883): « Annuler » on the Tower's two confirms (it was
+  Material's "Cancel"), a spell's and a die face's element in French (« Feu »,
+  « Eau », « Élément : Lumière », with the space before the colon), and the
+  kind word on every die list: ATQ / DÉF / COMP / SOIN / MANA in French
+  (ATK / DEF / SKL / HEAL / MANA in English, unchanged).
+
 ## [2.10.466+1548]
 
 - **Small fixes from the December review** (Core-2). They only help the player, in climbs already begun too.

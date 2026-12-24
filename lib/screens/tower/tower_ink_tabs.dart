@@ -20,14 +20,15 @@ import 'tower_skill_info.dart';
 
 /// The folder of the tabs' pieces.
 /// The short word a face's kind wears on a row (Attack, Defend, Skill, Heal,
-/// Mana), shared by every die list of the Tower.
-const Map<String, String> towerFaceKindAbbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
+/// Mana) in [lang], shared by every die list of the Tower.
+String towerFaceKindAbbr(String type, AppLanguage lang) => switch (type) {
+      'Attack' => trFor(lang, 'atk_abbrev'),
+      'Defend' => trFor(lang, 'face_kind_def_abbr'),
+      'Skill' => trFor(lang, 'face_kind_skill_abbr'),
+      'Heal' => trFor(lang, 'face_kind_heal_abbr'),
+      'Mana' => trFor(lang, 'face_kind_mana_abbr'),
+      _ => '',
+    };
 
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
 
