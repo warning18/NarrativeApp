@@ -120,6 +120,17 @@ DescentStopKind? descentStopKindOf(DescentNode node) => switch (node.kind) {
 Random _stopRandom(TowerRun run, DescentNode node) =>
     towerRandom(run.seed, node.depth * 8 + node.lane, TowerStream.descentStop);
 
+/// The draw of what an event of [node] leads to, after its own draw and its
+/// check's, so that the event drawn does not settle it (#1809): the same
+/// first number made every fig feed. A descent begun before keeps its draw.
+Random _outcomeRandom(TowerRun run, DescentNode node) {
+  final random = _stopRandom(run, node);
+  if (!run.decFixes) return random;
+  return random
+    ..nextInt(DescentEvent.values.length)
+    ..nextInt(20);
+}
+
 /// The event drawn for [node] of [run] (the same whichever way reaches it).
 DescentEvent descentEventAt(TowerRun run, DescentNode node) => DescentEvent
     .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
@@ -243,7 +254,7 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       return _moveOn(passed! ? train(r) : hex, data);
     case (DescentEvent.figFruit, 0):
       // Fed, or hexed: the fig keeps its counsel (seven in ten feed).
-      final fed = _stopRandom(run, node).nextInt(10) < 7;
+      final fed = _outcomeRandom(run, node).nextInt(10) < 7;
       return _moveOn(
           fed ? r.copyWith(health: heal(descentFigHeal)) : hex, data);
     case (DescentEvent.figFruit, 1):
@@ -350,7 +361,7 @@ TowerRun _drop(TowerRun run, TowerData data) {
   final ways = descentWaysOf(moved);
   if (ways.isEmpty) return moved;
   final node = descentNodeOf(run) ?? descentMapOfRun(run).entry;
-  final pick = _stopRandom(run, node).nextInt(ways.length);
+  final pick = _outcomeRandom(run, node).nextInt(ways.length);
   return descentStep(moved, ways[pick].id);
 }
 
@@ -369,7 +380,7 @@ TowerRun _switchBranch(
             if (n.id != node.id) n,
         ];
   if (others.isEmpty) return _moveOn(recorded, data);
-  final pick = _stopRandom(run, node).nextInt(others.length);
+  final pick = _outcomeRandom(run, node).nextInt(others.length);
   return run.copyWith(
     path: [...run.path]..last = others[pick].id,
     descentStops: {...run.descentStops, -run.floor: 'switched'},

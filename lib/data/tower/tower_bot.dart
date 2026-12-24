@@ -242,8 +242,9 @@ SimFightOutcome towerBotFight({
     damageMultiplier:
         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
-    spareAssignments:
-        spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
+    spareAssignments: spare == null
+        ? const {}
+        : towerSpareDiePlaced(hero, spare, data, run: run),
     recap: recap,
     weather: weather?.effects,
     anomaly: weather?.anomaly,

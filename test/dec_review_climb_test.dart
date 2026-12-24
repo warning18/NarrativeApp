@@ -1,7 +1,19 @@
 // The December review's climb bugs (batch 2): #1801, #1805, #1808, #1837 and
 // #1838, on the live rules, one group an issue.
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/descent_map.dart';
+import 'package:narrative_data_app/data/tower/descent_stops.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_mastery.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_merchants.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
@@ -15,6 +27,12 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/screens/tower/tower_face_disc.dart';
+import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
+import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -193,5 +211,243 @@ void main() {
       expect(next.store, 19);
       expect(towerStoreGoodsOf(next, data), isNotEmpty);
     });
+  });
+
+  group('#1835 a banished card is gone for the climb', () {
+    test('at the skill seller and the dice seller', () {
+      final run = climb(floor: 13, crest: 0);
+      final hero = towerHeroOf(run, data);
+      final skills = towerRareFreshCards(run, hero, data, 12);
+      final dice = towerRareClanDiceCards(run, hero, data, 12);
+      expect(skills, isNotEmpty);
+      expect(dice, isNotEmpty);
+      final banned =
+          run.copyWith(banished: {1: skills.first.id, 2: dice.first.id});
+      for (var floor = 6; floor <= 18; floor++) {
+        expect([
+          for (final c in towerRareFreshCards(banned, hero, data, floor)) c.id
+        ], isNot(contains(skills.first.id)));
+        expect([
+          for (final c in towerRareClanDiceCards(banned, hero, data, floor))
+            c.id
+        ], isNot(contains(dice.first.id)));
+      }
+    });
+
+    test('in its clan\'s pouch', () {
+      var dealt = 0;
+      for (var seed = 1; seed <= 300 && dealt < 3; seed++) {
+        // A Level Up's pouches, the clan courted past its die's standing.
+        final run = climb(seed: seed, floor: 7, crest: 6).copyWith(
+            status: TowerStatus.choosing,
+            table: TowerTableKind.levelUp,
+            levelUps: {
+              0: [
+                for (var i = 0; i < 9; i++)
+                  TowerReward(TowerRewardKind.statPick,
+                      id: 'x$i', clan: 'mire'),
+              ],
+            });
+        TowerRun? opened(TowerRun run) {
+          final at =
+              towerPouchesOf(run, data).indexWhere((p) => p.id == 'mire');
+          return at < 0 ? null : towerOpenPouch(run, data, at);
+        }
+
+        final open = opened(run);
+        final die = open?.offer
+            .where((c) => c.kind == TowerRewardKind.die && c.clan == 'mire')
+            .firstOrNull;
+        if (die == null) continue;
+        dealt++;
+        final again = opened(run.copyWith(banished: {3: die.id}))!;
+        expect([for (final c in again.offer) c.id], isNot(contains(die.id)));
+      }
+      expect(dealt, greaterThan(0));
+    });
+  });
+
+  group('#1832 a die not in play keeps the skills placed on it', () {
+    // Power Strike on the first Attack face of the starting die, then a
+    // clan's die in play, Spare die held.
+    TowerRun held() {
+      final bagged = climb(floor: 9, crest: 8).copyWith(taken: {
+        0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil'),
+      }, levelUps: {
+        6: const [
+          TowerReward(TowerRewardKind.rare, id: towerRareSpareDie),
+          TowerReward(TowerRewardKind.skill, id: 'power_strike'),
+        ],
+      });
+      final hero = towerHeroOf(bagged, data);
+      final first = hero.diceId;
+      final face = hero.diceFaces.indexWhere((f) => f['type'] == 'Attack');
+      return bagged.copyWith(skillPlaced: [
+        TowerSkillPlacement(first, face, 'power_strike', '').encode()
+      ], dieChoice: hero.ownedDice.keys.firstWhere((d) => d != first));
+    }
+
+    test('Spare die rolls it with them', () {
+      final run = held();
+      final hero = towerHeroOf(run, data);
+      final spare = towerSpareDieOf(run, hero, data)!;
+      final opening = towerOpeningDieOf(run, data)!;
+      expect(opening.faces, hero.ownedDice[spare]);
+      expect(opening.placed, towerDieAssignmentsOf(run, data, spare));
+      expect(opening.placed.values, contains('power_strike'));
+    });
+
+    testWidgets('the fight\'s list and the Dice tab show them', (tester) async {
+      final run = held();
+      final first = towerHeroOf(climb(), data).diceId;
+      SharedPreferences.resetStatic();
+      SharedPreferences.setMockInitialValues(
+          {towerRunPrefsKey: jsonEncode(run.toJson())});
+      usePhone(tester, const Size(500, 2200));
+      final container = ProviderContainer(overrides: [
+        towerDataProvider.overrideWith((ref) async => data),
+      ]);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ));
+      await settleRounds(tester, rounds: 30, realMs: 40);
+      final row = tester.widget<TowerFaceRow>(
+          find.byKey(Key('tower_fight_faces_$first'), skipOffstage: false));
+      expect(row.assigned.values, contains('power_strike'));
+
+      await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+      await settleRounds(tester, rounds: 10, realMs: 40);
+      await tester.tap(find.byKey(Key('tower_die_$first')));
+      await settleRounds(tester, rounds: 5, realMs: 40);
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('tower_bookmark_panel_dice')),
+              matching: find.byWidgetPredicate(
+                  (w) => w is SkillPixelIcon && w.skillId == 'power_strike')),
+          findsWidgets);
+    });
+  });
+
+  group('#1822 a Twin of two pieces of gear asks for both', () {
+    test('each answer kept, the second against what the first left', () {
+      var asked = 0, sameSlot = 0;
+      final gear = [
+        for (final id in ['sword_t2', 'sword_t3', 'helm_t2'])
+          if (data.items.containsKey(id)) id
+      ];
+      expect(gear.length, greaterThanOrEqualTo(2));
+      for (var seed = 1; seed <= 40; seed++) {
+        final table = towerAfterFight(
+            climb(seed: seed, floor: 7, crest: 6), data,
+            won: true, healthLeft: 20);
+        if (table.table != TowerTableKind.loot) continue;
+        final run = table.copyWith(
+            offer: [
+              const TowerReward(TowerRewardKind.gamble),
+              TowerReward(TowerRewardKind.gear, id: gear[0]),
+              TowerReward(TowerRewardKind.gear, id: gear[1]),
+            ],
+            pouch: 'gamble',
+            gambleOutcomes: const [TowerGambleOutcome.twin],
+            gambleOutcome: TowerGambleOutcome.twin);
+        final first = towerPick(run, data, 0);
+        if (first.pendingGear == null ||
+            !(first.gambles[7] ?? const [])
+                .any((c) => c.kind == TowerRewardKind.gear)) {
+          continue;
+        }
+        final one = first.loot[7]!.id;
+        final two = first.gambles[7]!.last.id;
+        final slot = data.items[one]['equipSlot'];
+        for (final (a, b) in [
+          (true, true),
+          (true, false),
+          (false, true),
+          (false, false)
+        ]) {
+          TowerRun answer(TowerRun r, bool yes) => TowerRun.fromJson(
+              (yes ? towerEquip(r, data) : towerDiscard(r, data)).toJson());
+          final worn = towerHeroOf(first, data).equippedBySlot[slot];
+          final second = answer(first, a);
+          expect(second.pendingGear,
+              TowerPendingGear(floor: 7, itemId: two, twin: true));
+          expect(towerHeroOf(second, data).equippedBySlot[slot], a ? one : worn,
+              reason: 'the second is not worn before its answer');
+          final done = answer(second, b);
+          expect(done.pendingGear, isNull);
+          asked++;
+          if (data.items[two]['equipSlot'] == slot) {
+            sameSlot++;
+            expect(
+                towerHeroOf(done, data).equippedBySlot[slot],
+                b
+                    ? two
+                    : a
+                        ? one
+                        : worn);
+          }
+        }
+        // The bot answers both.
+        expect(towerBotGear(first, data).pendingGear, isNull);
+        if (sameSlot > 0) break;
+      }
+      expect(asked, greaterThan(0));
+      expect(sameSlot, greaterThan(0));
+    });
+  });
+
+  test('#1817 a parley passed earns its clan favour', () {
+    for (var seed = 1; seed < 4000; seed++) {
+      final run = climb(seed: seed, floor: 6, crest: 5);
+      final clan = towerParleyClanOf(run);
+      if (clan == null || run.clanIds.contains(clan)) continue;
+      final next = towerChooseParley(run, data, true);
+      if (next.floor != 7) {
+        expect(next.parleyClans, isEmpty, reason: 'a talk that failed');
+        continue;
+      }
+      final ended = TowerRun.fromJson(towerAbandon(next).toJson());
+      final before = towerFavourOf(towerAbandon(run))[clan] ?? 0;
+      expect(towerFavourOf(ended)[clan], before + towerFavourPerParley);
+      return;
+    }
+    fail('no parley passed');
+  });
+
+  test('#1809 the strangler-fig feeds seven times in ten, and hexes', () {
+    var fed = 0, hexed = 0;
+    for (var seed = 1; seed <= 150; seed++) {
+      final map = descentMapOf(seed);
+      final start = descentStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      for (final node in map.nodes.values) {
+        if (node.kind != DescentNodeKind.event ||
+            descentEventAt(start, node) != DescentEvent.figFruit) {
+          continue;
+        }
+        final path = <String>[node.id];
+        for (var up = node; up.depth > 1;) {
+          up = map.nodes.values.firstWhere(
+              (p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+          path.insert(0, up.id);
+        }
+        final run = start.copyWith(
+            floor: node.depth,
+            path: path,
+            status: TowerStatus.climbing,
+            health: 5);
+        final after = descentChooseStop(run.copyWith(decFixes: true), data, 0);
+        after.health > 5 ? fed++ : hexed++;
+        expect(after.gambles[node.depth]?.contains(towerHexMark) ?? false,
+            after.health <= 5);
+        // A descent begun before keeps its draw.
+        expect(descentChooseStop(run.copyWith(decFixes: false), data, 0).health,
+            greaterThan(5));
+      }
+    }
+    expect(fed + hexed, greaterThan(60));
+    expect(fed / (fed + hexed), closeTo(.7, .12));
   });
 }

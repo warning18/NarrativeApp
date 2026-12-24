@@ -12,8 +12,9 @@
 // [towerDiscard] (never worn). The choice is saved by floor in
 // TowerRun.gearKept, so towerHeroOf replays it; a floor without one wears
 // its gear by the automatic rule, so every run saved before replays as it
-// was. Old friend's start gear, rules 1's spoils and a Twin's second card
-// stay automatic.
+// was. Old friend's start gear and rules 1's spoils stay automatic. A Twin's
+// second card, when it is gear, is asked for in its turn, after the first
+// ([towerTwinGearWaiting], saved in TowerRun.twinGearKept: #1822).
 //
 // The bot (towerBotGear) equips exactly when the automatic rule would wear
 // the piece, so a batch played with the choice on matches one played off.
@@ -22,8 +23,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart' show towerAfterTable;
+import 'tower_rewards.dart' show TowerReward;
 import 'tower_run.dart';
-import 'tower_tables.dart' show TowerTableKind;
+import 'tower_tables.dart' show TowerRewardKind, TowerTableKind;
 
 /// Tests only: the gear choice off (false), for the tests of the automatic
 /// rule played before it; null or true, on, as in the app.
@@ -48,12 +50,32 @@ TowerRun towerDiscard(TowerRun run, TowerData data) =>
 TowerRun _chosen(TowerRun run, TowerData data, bool equip) {
   final pending = run.pendingGear;
   if (pending == null || run.status != TowerStatus.choosing) return run;
-  final next = run.copyWith(
-    clearPendingGear: true,
-    gearKept: {...run.gearKept, pending.floor: equip},
-  );
+  final next = pending.twin
+      ? run.copyWith(
+          clearPendingGear: true,
+          twinGearKept: {...run.twinGearKept, pending.floor: equip},
+        )
+      : run.copyWith(
+          clearPendingGear: true,
+          gearKept: {...run.gearKept, pending.floor: equip},
+        );
+  if (towerTwinGearWaiting(next) case final twin?) {
+    return next.copyWith(pendingGear: twin);
+  }
   return towerAfterTable(
       run, next, data, towerHeroOf(next, data), TowerTableKind.levelUp);
+}
+
+/// The question of the second piece of gear a Twin gamble gave on [run]'s
+/// floor (#1822), when it has not been answered; null otherwise.
+TowerPendingGear? towerTwinGearWaiting(TowerRun run) {
+  if (run.twinGearKept.containsKey(run.floor)) return null;
+  for (final card in run.gambles[run.floor] ?? const <TowerReward>[]) {
+    if (card.kind == TowerRewardKind.gear) {
+      return TowerPendingGear(floor: run.floor, itemId: card.id, twin: true);
+    }
+  }
+  return null;
 }
 
 /// One stat of the gear comparison ([TowerGearCompare.rows]): its key in
@@ -156,9 +178,12 @@ TowerGearCompare towerGearCompareOf(
 /// automatic rule would wear it ([TowerGearCompare.better]), else
 /// discarded. [run] as it is when nothing waits.
 TowerRun towerBotGear(TowerRun run, TowerData data) {
-  final pending = run.pendingGear;
-  if (pending == null) return run;
-  return towerGearCompareOf(run, data, pending.itemId).better
-      ? towerEquip(run, data)
-      : towerDiscard(run, data);
+  while (run.pendingGear != null) {
+    final next = towerGearCompareOf(run, data, run.pendingGear!.itemId).better
+        ? towerEquip(run, data)
+        : towerDiscard(run, data);
+    if (identical(next, run)) break;
+    run = next;
+  }
+  return run;
 }

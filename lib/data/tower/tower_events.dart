@@ -1808,6 +1808,10 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
   final landed = _land(
       run.copyWith(
           lastEvent: result,
+          parleyClans: {
+            ...run.parleyClans,
+            event.clanId: (run.parleyClans[event.clanId] ?? 0) + 1,
+          },
           clearShortcut: true,
           clearParley: true,
           clearStore: true),

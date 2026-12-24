@@ -138,7 +138,9 @@ void main() {
 
   testWidgets('the shop room: Buy spends coins, the fight waits for Leave',
       (tester) async {
-    final run = storeOf(TowerEventKind.merchant);
+    final run = storeOf(TowerEventKind.merchant)
+        // Hurt: a salve is not sold to a hero at full health (#1805).
+        .copyWith(health: 1);
     final coins = run.coins;
     final container = await open(tester, run);
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
