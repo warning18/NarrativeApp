@@ -2311,7 +2311,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Change',
     AppLanguage.fr: 'Changer',
   },
-  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Stats'},
+  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Carac.'},
   'tower_bm_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équip.'},
   'tower_bm_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
   'tower_bm_title_stats': {
@@ -4478,7 +4478,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en atouts, en apparences et en clans.',
   },
   'discover_odds': {
     AppLanguage.en:
