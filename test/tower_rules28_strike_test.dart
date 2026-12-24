@@ -38,7 +38,7 @@ void main() {
       for (final m in RegExp(r'\d+').allMatches(bar)) int.parse(m.group(0)!)
     ];
     // The die's face says its plain number; the strike, a tenth more.
-    final plain = 60;
+    const plain = 60;
     expect(nums[0] - nums[1],
         WeatherEffects.towerPair(WeatherKind.dust).strike(plain));
     await tapWhenEnabled(tester, 'Confirm');
