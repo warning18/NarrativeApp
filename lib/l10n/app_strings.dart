@@ -2311,7 +2311,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Change',
     AppLanguage.fr: 'Changer',
   },
-  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Stats'},
+  'tower_bm_stats': {AppLanguage.en: 'Stats', AppLanguage.fr: 'Carac.'},
   'tower_bm_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équip.'},
   'tower_bm_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
   'tower_bm_title_stats': {
@@ -2802,15 +2802,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_boss_line_20': {
     AppLanguage.en:
-        'He keeps the Great Hall, and asks only that you do not stop.',
+        'It keeps the Great Hall under sand, one eye still lit, and asks only that you do not stop.',
     AppLanguage.fr:
-        'Il garde la Grande Salle et ne demande qu’une chose : que vous ne vous arrêtiez pas.',
+        'Il garde la Grande Salle sous le sable, un œil encore allumé, et ne demande qu’une chose\u00a0: que vous ne vous arrêtiez pas.',
   },
   'tower_boss_line_30': {
     AppLanguage.en:
-        'He waits where the stair runs out, under a crown the tear wore first.',
+        'The stair climbs through its empty chest, and the sand has not stopped pouring.',
     AppLanguage.fr:
-        'Il attend là où l’escalier s’arrête, sous une couronne que la déchirure a portée la première.',
+        'L’escalier monte dans sa poitrine vide, et le sable n’a pas cessé de couler.',
   },
   'tower_band_1': {
     AppLanguage.en: 'The Lower Stairs',
@@ -2832,6 +2832,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'descent_title': {
     AppLanguage.en: 'The Green Descent',
     AppLanguage.fr: 'La Descente verte',
+  },
+  // The Green Descent's sign on the Tower's door, closed until the first win
+  // (#1875; the words are Narrative's).
+  'descent_locked_line': {
+    AppLanguage.en: 'Opens after your first win of the Tower.',
+    AppLanguage.fr: 'S’ouvre après votre première victoire.',
+  },
+  'descent_locked_tap': {
+    AppLanguage.en: 'Win the Tower once, and another way opens.',
+    AppLanguage.fr: 'Gagnez la Tour une fois, et une autre voie s’ouvre.',
   },
   // The Green Descent's entry and its run screen (UX-2).
   'armour_meter_setting_title': {
@@ -3744,6 +3754,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Il garde une terrasse d’os de Titan, et vous compte depuis le premier pas.',
   },
+  // The depth-18 giant, the Root-Crowned (a gate, so the pop-in may read
+  // this line in place of the shared warden line).
+  'descent_boss_line_18': {
+    AppLanguage.en:
+        'Stone under a crown of roots, gold in every crack, only now remembering what it was.',
+    AppLanguage.fr:
+        'De la pierre sous une couronne de racines, de l’or dans chaque fissure, qui se souvient à peine de ce qu’il fut.',
+  },
   'descent_boss_line_24': {
     AppLanguage.en:
         'He tends the roots where the way down ends, and asks only that you do not tread on them.',
@@ -3984,9 +4002,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_grudge_text': {
     AppLanguage.en:
-        'Every setback and every bargain sharpens your blows, before and after.',
+        'Every setback, and any bargain with the Tally-Clerk or the Cup-Factor, sharpens your blows, before and after.',
     AppLanguage.fr:
-        'Chaque revers et chaque marché aiguise vos coups, avant comme après.',
+        'Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après.',
   },
   'tower_rare_hexborn_name': {
     AppLanguage.en: 'Hexborn',
@@ -4321,6 +4339,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
   },
+  'tower_arrival_elite_plain_line': {
+    AppLanguage.en: 'A tougher foe leads this fight: more health.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie.',
+  },
   'tower_arrival_warden_line': {
     AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
     AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
@@ -4473,7 +4496,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en atouts, en apparences et en clans.',
   },
   'discover_odds': {
     AppLanguage.en:
@@ -4851,6 +4874,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
   },
+  'fight_throw_hint': {
+    AppLanguage.en: 'Swipe up to throw',
+    AppLanguage.fr: 'Glissez vers le haut pour lancer',
+  },
+  'fight_your_turn': {
+    AppLanguage.en: 'Your turn',
+    AppLanguage.fr: 'À votre tour',
+  },
+  // The new page's turn word (the word is « ennemis » everywhere on it).
+  'simple_foe_turn': {
+    AppLanguage.en: 'Foe\u2019s turn',
+    AppLanguage.fr: 'Au tour des ennemis',
+  },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
     AppLanguage.fr: 'Au tour des adversaires',
@@ -4865,6 +4901,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A foe winding up a big hit, always shown in the Tower (2.10.441): its
   // chip’s two words, and the sentence a tap opens.
+  'foe_sheet_big_hit': {
+    AppLanguage.en: 'Big hit: {n}, unless you break it',
+    AppLanguage.fr: 'Gros coup\u00a0: {n}, sauf si vous le brisez',
+  },
   'foe_windup_title': {
     AppLanguage.en: 'Big hit!',
     AppLanguage.fr: 'Gros coup\u00a0!',
@@ -8648,6 +8688,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'no_label': {AppLanguage.en: 'No', AppLanguage.fr: 'Non'},
   'equipped_prefix': {AppLanguage.en: 'Equipped', AppLanguage.fr: 'Équipé'},
   'atk_abbrev': {AppLanguage.en: 'ATK', AppLanguage.fr: 'ATQ'},
+  // The short word of a die face's kind on the Tower's die lists (the
+  // attack's is atk_abbrev).
+  'face_kind_def_abbr': {AppLanguage.en: 'DEF', AppLanguage.fr: 'DÉF'},
+  'face_kind_skill_abbr': {AppLanguage.en: 'SKL', AppLanguage.fr: 'COMP'},
+  'face_kind_heal_abbr': {AppLanguage.en: 'HEAL', AppLanguage.fr: 'SOIN'},
+  'face_kind_mana_abbr': {AppLanguage.en: 'MANA', AppLanguage.fr: 'MANA'},
   'arm_abbrev': {AppLanguage.en: 'ARM', AppLanguage.fr: 'ARM'},
   'str_abbrev': {AppLanguage.en: 'STR', AppLanguage.fr: 'FOR'},
   'dex_abbrev': {AppLanguage.en: 'DEX', AppLanguage.fr: 'DEX'},
@@ -10447,6 +10493,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Face what comes',
     AppLanguage.fr: 'Affronter la suite'
   },
+  // The colossus fights (the page under the die): what the kept die will do.
+  'colossus_strike': {AppLanguage.en: 'Strike', AppLanguage.fr: 'Frappe'},
   'roll_dice_button': {
     AppLanguage.en: 'Roll Dice',
     AppLanguage.fr: 'Lancer le dé'
@@ -10460,6 +10508,126 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'rolling_label': {
     AppLanguage.en: 'Rolling…',
     AppLanguage.fr: 'Lancer en cours…'
+  },
+  // The new fight page's potion: the first tap names it, the second drinks.
+  // The new fight page's line after the foes' turn: "Jaguar: 7, blocked 3".
+  'simple_struck_blocked': {
+    AppLanguage.en: 'blocked {n}',
+    AppLanguage.fr: 'bloqué {n}',
+  },
+  'simple_struck_dodged': {
+    AppLanguage.en: 'You dodged {name}',
+    AppLanguage.fr: 'Vous avez esquivé {name}',
+  },
+  'simple_struck_blow': {AppLanguage.en: 'Blow', AppLanguage.fr: 'Coup'},
+  'simple_struck_heavy': {
+    AppLanguage.en: 'Heavy blow',
+    AppLanguage.fr: 'Coup lourd',
+  },
+  // The word under the die when a face does several things.
+  'simple_word_empty': {
+    AppLanguage.en: 'Empty: nothing happens',
+    AppLanguage.fr: 'Vide\u00a0: rien ne se passe',
+  },
+  'simple_word_hits': {
+    AppLanguage.en: 'hits {n}',
+    AppLanguage.fr: 'frappe {n}'
+  },
+  'simple_word_heals': {
+    AppLanguage.en: 'heals {n}',
+    AppLanguage.fr: 'soigne {n}',
+  },
+  'simple_word_guards': {
+    AppLanguage.en: 'guards {n}',
+    AppLanguage.fr: 'garde {n}',
+  },
+  // The sum behind the word: a tap on it.
+  // The parts of the number under the die (a tap on it), one line each.
+  'simple_part_face': {AppLanguage.en: 'Face', AppLanguage.fr: 'Face'},
+  'simple_part_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
+  'simple_part_you': {AppLanguage.en: 'You', AppLanguage.fr: 'Vous'},
+  'simple_part_gear': {AppLanguage.en: 'Gear', AppLanguage.fr: 'Équipement'},
+  'simple_part_bonuses': {AppLanguage.en: 'Bonuses', AppLanguage.fr: 'Bonus'},
+  'simple_part_calling': {
+    AppLanguage.en: 'Calling',
+    AppLanguage.fr: 'Vocation'
+  },
+  'simple_part_weak': {
+    AppLanguage.en: 'Foe\u2019s weakness',
+    AppLanguage.fr: 'Faiblesse ennemie',
+  },
+  'simple_part_armour': {
+    AppLanguage.en: 'Foe\u2019s armour',
+    AppLanguage.fr: 'Armure ennemie',
+  },
+  'simple_sum_line': {
+    AppLanguage.en:
+        '{face} on the face + {rest} from your rank, gear and bonuses',
+    AppLanguage.fr:
+        '{face} sur la face + {rest} de votre rang, équipement et bonus',
+  },
+  'simple_cannot_read': {
+    AppLanguage.en: 'Perception too low to read its next blow.',
+    AppLanguage.fr: 'Perception trop faible pour lire son prochain coup.',
+  },
+  'simple_struck_crit': {
+    AppLanguage.en: 'critical',
+    AppLanguage.fr: 'critique',
+  },
+  'simple_struck_many': {
+    AppLanguage.en: '{n} foes',
+    AppLanguage.fr: '{n} ennemis',
+  },
+  // The foes' turn in words (the new page's block).
+  'simple_ev_guards': {
+    AppLanguage.en: '{name} guards ({n})',
+    AppLanguage.fr: '{name} se garde ({n})',
+  },
+  'simple_ev_broken': {
+    AppLanguage.en: '{name}\u2019s heavy blow is broken',
+    AppLanguage.fr: 'Le coup lourd de {name} est brisé',
+  },
+  'simple_ev_stunned': {
+    AppLanguage.en: '{name} is stunned: its blow is lost',
+    AppLanguage.fr: '{name} est étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick': {
+    AppLanguage.en: '{status}: {name} \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: {name} \u2212{n}',
+  },
+  'simple_ev_guards_one': {
+    AppLanguage.en: 'Guards ({n})',
+    AppLanguage.fr: 'Se garde ({n})',
+  },
+  'simple_ev_broken_one': {
+    AppLanguage.en: 'Its heavy blow is broken',
+    AppLanguage.fr: 'Son coup lourd est brisé',
+  },
+  'simple_ev_stunned_one': {
+    AppLanguage.en: 'Stunned: its blow is lost',
+    AppLanguage.fr: 'Étourdi\u00a0: son coup est perdu',
+  },
+  'simple_ev_tick_one': {
+    AppLanguage.en: '{status}: \u2212{n}',
+    AppLanguage.fr: '{status}\u00a0: \u2212{n}',
+  },
+  'simple_legend_next': {
+    AppLanguage.en:
+        'The foe\u2019s next blow: its mark and its damage. Tap it to see what it is.',
+    AppLanguage.fr:
+        'Le prochain coup de l\u2019ennemi\u00a0: sa marque et ses dégâts. Touchez-le pour voir ce que c\u2019est.',
+  },
+  'simple_hurry_hint': {
+    AppLanguage.en: 'Tap to hurry',
+    AppLanguage.fr: 'Touchez pour accélérer',
+  },
+  'simple_aim_hint': {
+    AppLanguage.en: 'Tap a foe to aim',
+    AppLanguage.fr: 'Touchez un ennemi pour viser',
+  },
+  'simple_tap_again_drink': {
+    AppLanguage.en: 'Tap again to drink',
+    AppLanguage.fr: 'Touchez encore pour boire',
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
@@ -15075,6 +15243,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une fois par tour, à 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
   },
+  // Why a Fury art is dimmed (bastionArtDud, v2.10.474; Narrative's words).
+  'bastion_dud_shoulder': {
+    AppLanguage.en: 'Not enough armour to lean on.',
+    AppLanguage.fr: 'Pas assez d\u2019armure pour s\u2019y appuyer.',
+  },
+  'bastion_dud_brace': {
+    AppLanguage.en: 'Your armour is already full.',
+    AppLanguage.fr: 'Votre armure est déjà pleine.',
+  },
+  'bastion_dud_ram': {
+    AppLanguage.en: 'No armour to ram with.',
+    AppLanguage.fr: 'Pas d\u2019armure pour le Bélier.',
+  },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
     AppLanguage.en: 'Raises your armour meter by 3 (up to its cap).',
@@ -15437,6 +15618,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
   'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  // The core asleep in the Green Descent (towerCoreSleepsOf, v2.10.470):
+  // the slot takes the Edge's or the Aim's label (Narrative's words).
+  'core_sleeps_line': {
+    AppLanguage.en: 'Your {core} has no effect in the Descent.',
+    AppLanguage.fr: 'Votre {core} ne sert à rien dans la Descente.',
+  },
   'aim_called_shot': {
     AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
     AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',
@@ -15599,6 +15786,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
     AppLanguage.fr:
         'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+  },
+  // The Watchfire where the faces feed it but the spells do not (a Green
+  // Descent's Kindler, #1876; Narrative's words).
+  'watchfire_tip_tower_nospell': {
+    AppLanguage.en:
+        'Each face that heals or gives mana adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
+    AppLanguage.fr:
+        'Chaque face qui soigne ou donne du mana ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
   'fury_tip_tower': {
     AppLanguage.en:
@@ -20968,6 +21163,30 @@ const Set<String> towerRuleKeys = {
 /// opens and gives the one before back as it closes).
 bool labelTower = false;
 
+/// Which of the Tower's rules the open Tower fight plays (#1876: a Green
+/// Descent plays older rules than a climb), set with [labelTower]: each
+/// `<key>_tower` of [towerRuleKeys] is read only when its rule plays.
+/// The callings' cores (the Fury, the Watchfire): EncounterModifiers.
+/// towerCarver.
+bool labelTowerCores = true;
+
+/// The Kindler's spells feed the Watchfire (towerKindlerSpells): without
+/// them, a fight with the cores reads `watchfire_tip_tower_nospell`.
+bool labelTowerSpells = true;
+
+/// The armour meter (EncounterModifiers.armourMeter).
+bool labelTowerArmour = true;
+
+/// The hero's Presence (EncounterModifiers.towerPresence > 0).
+bool labelTowerPresence = true;
+
+/// Whether the rule [key]'s Tower wording speaks of plays in the open fight.
+bool _towerRulePlays(String key) => switch (key) {
+      'fury_tip' || 'watchfire_tip' => labelTowerCores,
+      'wavering_tip' => labelTowerPresence,
+      _ => labelTowerArmour,
+    };
+
 /// The calling of the story's hero (player_session_provider.dart), for
 /// [trFor] calls that name none.
 String? labelCalling;
@@ -20983,8 +21202,10 @@ String? get labelCallingInView => labelCallingOverride ?? labelCalling;
 /// [key] in [language]; for a hero of [calling] ([labelCallingInView] when
 /// none is given), its own word for the keys of [callingLabelKeys].
 String trFor(AppLanguage language, String key, {String? calling}) {
-  if (labelTower && towerRuleKeys.contains(key)) {
-    final tower = _strings['${key}_tower'];
+  if (labelTower && towerRuleKeys.contains(key) && _towerRulePlays(key)) {
+    final tower = _strings[key == 'watchfire_tip' && !labelTowerSpells
+        ? 'watchfire_tip_tower_nospell'
+        : '${key}_tower'];
     if (tower != null) return tower[language] ?? tower[AppLanguage.en] ?? key;
   }
   calling ??= labelCallingInView;

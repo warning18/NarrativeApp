@@ -53,6 +53,7 @@ A resumed fight starts again as it was. A target can be chosen among three
 foes by its plate or its figure. Rain, snow, dust, ash and fog stop above the
 strip in a real climb (floor 15's own dust does not, see 9). The feet stand on the floor on every plate,
 with one foe and with three.
+<<<<<<< HEAD
 
 ## The final sheets
 
@@ -66,3 +67,5 @@ six giants, a change of phase and the turn after), each in English and French, a
 `icon-sizes-*`: the icons before (4c0e5c17c) and after (4c0e5c17c + the repo's
 icon scale, b98fa1327): one fight, one giant. Every mark still reads. The cup and
 the plaster look small in their rings; the armour's icon is not in these scenes.
+=======
+>>>>>>> origin/main

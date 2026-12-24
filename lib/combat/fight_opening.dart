@@ -75,10 +75,11 @@ bool rollFightElite({
   Map<String, dynamic>? die, {
   required PoliticsState politics,
   required ClanData clans,
+  List<Map<String, dynamic>>? raw,
 }) {
   final resonance = resonanceOf(die, politics: politics, data: clans);
   return (
-    faces: resonance == Resonance.lit ? resonantFaces(faces) : faces,
+    faces: resonance == Resonance.lit ? resonantFaces(faces, raw: raw) : faces,
     resonance: resonance,
   );
 }

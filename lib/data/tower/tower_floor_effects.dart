@@ -4,6 +4,8 @@
 // Read-only; it changes no rule.
 
 import '../../combat/enemy_affix.dart';
+import 'tower_descent.dart' show towerFloorEmptiedOf;
+import 'tower_doors.dart' show towerDoorEliteOf;
 import 'tower_hero.dart';
 import 'tower_rules4.dart' show towerHexedOf;
 import 'tower_run.dart';
@@ -61,6 +63,7 @@ class TowerFloorEffect {
 const String towerArrivalAmbushKey = 'tower_arrival_ambush';
 const String towerArrivalAmbushLineKey = 'tower_arrival_ambush_line';
 const String towerArrivalEliteLineKey = 'tower_arrival_elite_line';
+const String towerArrivalElitePlainLineKey = 'tower_arrival_elite_plain_line';
 const String towerArrivalWardenLineKey = 'tower_arrival_warden_line';
 const String towerArrivalHexLineKey = 'tower_arrival_hex_line';
 
@@ -90,7 +93,9 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           kind: TowerFloorEffectKind.warden,
           nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
           lineKey: descent
-              ? 'descent_arrival_warden_line'
+              ? (run.floor == 18
+                  ? 'descent_boss_line_18'
+                  : 'descent_arrival_warden_line')
               : towerArrivalWardenLineKey,
           red: true,
           args: n),
@@ -101,10 +106,16 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           lineKey: towerArrivalAmbushLineKey,
           red: true),
     if (floor.elite || floor.elitePack)
-      const TowerFloorEffect(
+      TowerFloorEffect(
           kind: TowerFloorEffectKind.elite,
           nameKey: 'tower_floor_elite',
-          lineKey: towerArrivalEliteLineKey,
+          // No word of a chest where none is dealt (#1792); an Elite door's
+          // waits for the next one.
+          lineKey: towerDoorEliteOf(run) ||
+                  (towerLootFloorOf(run.rules, run.floor) &&
+                      !towerFloorEmptiedOf(run))
+              ? towerArrivalEliteLineKey
+              : towerArrivalElitePlainLineKey,
           red: true),
     if (towerHexedOf(run))
       const TowerFloorEffect(

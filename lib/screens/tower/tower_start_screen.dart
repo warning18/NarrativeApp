@@ -11,7 +11,9 @@ import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart'
     show towerCallingsOpenOn, towerStartOathsFor;
 import '../../data/tower/tower_descent.dart' show descentOn;
+import '../../theme/icon_sizes.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/immersive_notice.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,7 @@ import 'tower_clan_rank_view.dart'
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
+import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_look.dart';
 import '../../data/tower/tower_discovery.dart' show TowerFeature;
@@ -115,7 +118,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         context,
         title: tr(ref, 'tower_climb_over_title'),
         body: _fill(tr(ref, 'tower_climb_over_confirm'), {'n': saved.floor}),
-        cancel: MaterialLocalizations.of(context).cancelButtonLabel,
+        cancel: tr(ref, 'cancel'),
         confirm: tr(ref, 'tower_climb_over'),
         confirmKey: const Key('tower_climb_over_yes'),
       );
@@ -317,6 +320,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                         child: Center(child: child));
                 final descentCard =
                     descentOn && towerLockOpen(TowerFeature.descent, progress);
+                // Until the first win, a small closed sign in its place, once a
+                // climb has been played (the first visit stays bare, #1875).
+                final descentSign = descentOn &&
+                    !descentCard &&
+                    towerLockOpen(TowerFeature.marksShop, progress);
                 // While the door opens the words and buttons are gone, and a
                 // tap on them does nothing (an unseen "Go down" turned the
                 // climb into a Descent; an unseen Enter began the door again).
@@ -382,12 +390,14 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                           Positioned(
                               left: 16,
                               right: 16,
-                              top: descentCard
+                              top: descentCard || descentSign
                                   ? math.min(
                                       y(276),
                                       room.height -
                                           _descentCardBottom -
-                                          _descentCardHeight -
+                                          (descentCard
+                                              ? _descentCardHeight
+                                              : _descentSignHeight) -
                                           8 -
                                           _continueHeight)
                                   : y(276),
@@ -436,6 +446,15 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   ]))),
                         // The Green Descent beside the climb (the setting "Try the
                         // Green Descent", or once the game opens it).
+                        if (descentSign)
+                          Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: _descentCardBottom,
+                              height: _descentSignHeight,
+                              child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: _descentSign(theme))),
                         if (descentCard)
                           Positioned(
                               left: 12,
@@ -458,6 +477,56 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
   /// The Green Descent's card: its height and its gap to the page's foot.
   static const double _descentCardHeight = 108;
   static const double _descentCardBottom = 8;
+
+  /// The closed sign's height (two short lines).
+  static const double _descentSignHeight = 54;
+
+  /// The Green Descent before the first win: a small closed sign in the
+  /// padlocked look of the Heat's closed levels (grey on black, a padlock),
+  /// its name and one line; a tap says how it opens. Nothing of what is
+  /// inside.
+  Widget _descentSign(ThemeData theme) => Semantics(
+        button: true,
+        label: '${tr(ref, 'descent_title')}. ${tr(ref, 'descent_locked_line')}',
+        excludeSemantics: true,
+        child: InkWell(
+          key: const Key('tower_descent_locked'),
+          borderRadius: BorderRadius.circular(towerSeamRadius),
+          onTap: () => showImmersiveNotice(context,
+              icon: Icons.lock_outline, message: tr(ref, 'descent_locked_tap')),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(towerSeamRadius),
+              color: inkBlack.withValues(alpha: 0.85),
+              border: Border.all(color: inkGrey, width: 1.5),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock_outline,
+                  size: IconSize.s16, color: inkGrey),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr(ref, 'descent_title'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                              fontFamily: InkFonts.display, color: inkGrey)),
+                      Text(tr(ref, 'descent_locked_line'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: inkGrey)),
+                    ]),
+              ),
+            ]),
+          ),
+        ),
+      );
 
   /// The resume block (the button and the floor under it).
   static const double _continueHeight = 80;

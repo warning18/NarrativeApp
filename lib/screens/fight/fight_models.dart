@@ -62,6 +62,8 @@ class _FacePreview {
     this.pierces = false,
     this.landed = const {},
     this.sureDamage,
+    this.sureLanded = const {},
+    this.parts,
   });
 
   /// The same preview with a full meter's payoff counted in, for what is
@@ -69,7 +71,8 @@ class _FacePreview {
   /// (the Hex, a mirror) read.
   /// [landed]: what each foe reached loses to it (#1848).
   _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
-          Map<String, int> landed, Map<String, int> sure) =>
+          Map<String, int> landed, Map<String, int> sure,
+          {StrikeParts? parts}) =>
       _FacePreview(
         result: result,
         target: target,
@@ -82,7 +85,13 @@ class _FacePreview {
         pierces: p.pierces,
         landed: landed,
         sureDamage: sure[target?.key],
+        sureLanded: sure,
+        parts: parts,
       );
+
+  /// Where [shown] comes from (strike_parts.dart); its total is [shown]. The
+  /// hero's strike alone: null for a companion or a face that strikes no foe.
+  final StrikeParts? parts;
 
   /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
   /// when the bar is full: null when it is [damage] (no payoff, no hero).
@@ -95,13 +104,17 @@ class _FacePreview {
   final bool pierces;
 
   /// What each foe this blow reaches would lose, by foe key, its splash
-  /// included; empty in the story's fights, which show [damage] alone.
+  /// included.
   final Map<String, int> landed;
 
   /// What [target] loses at the least: [shown], or less when it may resist an
   /// element the party has not tried on it. A KO is promised on it alone.
-  /// Null in the story's fights: [shown].
+  /// Null in the plain plan, which is not shown.
   final int? sureDamage;
+
+  /// What each foe this blow reaches surely loses (an element not tried on
+  /// it yet counted as resisted): a KO on a splashed foe is promised on it.
+  final Map<String, int> sureLanded;
 
   /// What [enemy] would lose to this blow, as its bar shows it.
   int shownOn(_EnemyMember enemy) =>
@@ -135,7 +148,7 @@ class _FacePreview {
   /// True when the blow drops [target] for certain ([sureDamage]).
   bool get lethal => _fells(sureDamage ?? shown);
 
-  /// Whether losing [damage] ends [target]: no health left or, in the Tower,
+  /// Whether losing [damage] ends [target]: no health left or
   /// so little that a struck foe falls (fight_length.dart's [executes]).
   bool _fells(int damage) {
     final foe = target;

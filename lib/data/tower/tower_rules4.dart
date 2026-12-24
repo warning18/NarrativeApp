@@ -29,7 +29,8 @@ import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
-import 'tower_rare_cards.dart' show towerHexbornOutcome, towerMergePartnersOf;
+import 'tower_rare_cards.dart'
+    show towerHexbornOutcome, towerHexbornTiersOf, towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -514,9 +515,10 @@ int towerFlaskOf(TowerRun run) {
 /// The chest tiers [run]'s loot table is raised by, on rules 12, its
 /// doors (Keen eye's better chest on floors 1 to 10 is gone since v2.10.433:
 /// the perk reads the gamble cards instead, towerGambleHintOf) (towerDoorTiersOf: an Elite's floor, the floor after a door's
-/// skill test passed).
+/// skill test passed; towerHexbornTiersOf: a hexed floor with Hexborn).
 int towerLootTierBonusOf(TowerRun run) =>
     towerDoorTiersOf(run) +
+    towerHexbornTiersOf(run) +
     (run.rules >= towerLootEveryRules ? towerLootEveryTiers : 0);
 
 /// The cards [run]'s loot table deals (Fourth card on rules 4, floors 1 to

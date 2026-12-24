@@ -8,6 +8,109 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.479+1561]
+
+- **A new fight page for the Tower and the Descent.** The hero is seen from behind, the foes face you, each with one plate: its name, its health, its next blow, its marks. One die strip holds the gauge, the die, Reroll, Confirm and the calling's arts. A word under the die says what the face does ("Strike 9 KO", "Stoneskin: hits 42, heals 6"); a tap on it shows where the number comes from.
+- **It tells what the old page told.** The blow's loss on every foe it reaches, with KO where it surely fells; the hero's health, armour meter and forecast; what struck you, in a line; a waiting Hex or Silence and the Tide as small tags; the fight log in the hero's sheet; the weather and the first climb's quiet start as before.
+- **The three giants have their own page**, centred in their vaults, with the same words and tags. The Caged Flame and the Empty Hood have their own icon, head and description.
+- **Ram says what it will do**: the strike with the whole meter, the health and the armour left after it, and a reason when there is no armour to ram with.
+- Story fights and the first practice fight keep today's page.
+
+## [2.10.478+1560]
+
+- **The reward cards' names, all three, before any tap.** In the Tower's hand of reward cards the fan hid two names of three; each card's name now sits whole in a label under the fan, and a tap on it takes that card. A name never breaks a word (French on a small phone draws it a little smaller instead). On a short phone, with a card in hand, the names fade out: the card's own words name it.
+- **Take, Change the hand and Not now always on screen.** On the reward cards the three buttons stay fixed at the bottom, always whole: Take on its own line, Change the hand and Not now under it, side by side, or one above the other when a word would not fit. The cards scroll above them on a short phone. Before, on a 640-tall phone Not now fell under the screen's edge once a card was taken.
+- Look only: no rule or number changes.
+
+## [2.10.477+1559]
+
+- **Two blows the number before Confirm left out** (Core-2). Only the number shown changes, not the damage.
+  - Tower and Green Descent: a Carver's Ram counts the armour meter as soon as you arm it.
+  - Story: with the Corsair's Eye, a ranger's Verdict shows its full blow.
+
+## [2.10.476+1558]
+
+- **Skill texts in the Tower show their numbers** (found by Maps). Tapping Dip the Nib (mage) or Prayer (cleric) said "gain {mana} ink"; the skill pop-up and the die sheet now fill in the number, in English and French. No rule or number changes.
+
+## [2.10.475+1557]
+
+- **The Descent's sign before it opens.** On the Tower's first page, the Green Descent's sign stays in place before your first win, dimmed and locked, with "Opens after your first win of the Tower."; a tap says "Win the Tower once, and another way opens.". Before, it was missing until then.
+- **Gear in the Tower's bag shows its rarity.** Each slot and bag tile is framed in its rarity's colour (green, blue, purple, gold), with a soft glow from rare up; common gear keeps a thin grey frame.
+- **Wrath of Dawn** no longer draws a second effect on the hero when it strikes a foe.
+- Look only: no rule or number changes.
+
+## [2.10.474+1556]
+
+- **A Fury art is never spent for nothing** (the Carver's Bastion arts, from QA's round two). Shoulder In with under 4 armour and Brace with the armour already full are dimmed; the art's (i) says why ("Not enough armour to lean on.", "Your armour is already full."). Ram is unchanged: it is paid at the strike, after the round's faces may have filled the meter.
+- **The rule tips say the rules that play** (#1876). In the Green Descent the Kindler's Watchfire tip no longer promises fire from spells: a new Descent's Kindler gets fire from heal and mana faces only, and its tip says so; a descent begun before reads the old tips. The Fury, armour-meter and wavering tips follow the same rule.
+- No number moves: the simulator's bot never spent an art for nothing.
+
+## [2.10.473+1555]
+
+- **Skill effects that read** (Maps, from QA's 157 skills on the new fight page). Look only: no rule or number changes. Story fights get them too.
+  - Every floating number has a dark outline and is drawn over every effect, so none hides a digit.
+  - A blow that also hits the neighbours (Chain Lightning, Stormcaller, Rain of Arrows, a Cleave, a Volley) draws the skill's own effect on them, smaller, where it drew a round target.
+  - A face that only guards or prays (Prayer, Second Dawn, Tidal Wash, Channel, Glacial Ward, Lantern Ward, Thornwall, Winter Hush) no longer draws a miss on the foe.
+  - The serpent of Venomous Ambush is no taller than its target, whoever plays it.
+  - Winter Hush draws on every foe it stuns, and a heal that mends nothing shows no "+0".
+  - Ready for the new fight page: there a number stands beside the figure's head, and several blows in one spread on either side of it.
+
+## [2.10.472+1554]
+
+- **Two English words fixed on French screens, and the Grudge card says what it counts** (Narrative, #1883).
+  - Vica's Marks line says « atouts » and « apparences », and the hero sheet's tag reads « Carac. », in place of "looks" and "Stats".
+  - The Grudge card's text names the two bargains it counts: « Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après. » (English: "Every setback, and any bargain with the Tally-Clerk or the Cup-Factor…"). Only the words changed: the rule is the same.
+
+## [2.10.471+1553]
+
+- **Story fights show the damage you will deal, as the Tower does** (Core-2). Before you confirm, the number under the die, the foe's bar and the KO mark now count the foe's weakness, a resistance once you know it, its armour and a raised guard. A blow that reaches other foes shows on their bars too. A resistance you have not met yet is not given away. KO also shows on a foe the blow leaves under a tenth of its health: it falls, as it already did. Only the display changes: a fight with the same dice plays out exactly as before.
+
+## [2.10.470+1552]
+
+- **Green Descent update** (new descents only; one already begun keeps its rules, the user's choice of 24 December, version A).
+  - An Inker's Edge and a Tracker's Aim have no effect in the Green Descent: the fight says so where the gauge would be ("Your Edge has no effect in the Descent."). The other cores play.
+  - Foes hit 10% harder from depth 13.
+  - A stop's store opens by its fire, on the bonfire scene, with the keeper who sits there and the scene dimmed behind it; Leave goes on to the way down (the trader's, the camp's trade, the pool's bargain).
+  - The rare keepers can stand at a trader's stop (never the Stranger).
+  - The first depths are quiet: no forced ambush.
+- Fixes: a seed planted at depth 22 or 23 pays on the last depth; the den's potion with a full bag is drunk at once (#1770). A rest's Train or an inscription no longer uses up the next Level Up (#1771).
+- Wins on the same seeds, 1,000 descents a calling: no unlocks 2.52 → 2.90%, every unlock 25.96 → 25.98%.
+
+## [2.10.467+1549]
+
+### Fixed
+- French screens (#1883): « Annuler » on the Tower's two confirms (it was
+  Material's "Cancel"), a spell's and a die face's element in French (« Feu »,
+  « Eau », « Élément : Lumière », with the space before the colon), and the
+  kind word on every die list: ATQ / DÉF / COMP / SOIN / MANA in French
+  (ATK / DEF / SKL / HEAL / MANA in English, unchanged).
+
+## [2.10.466+1548]
+
+- **Small fixes from the December review** (Core-2). They only help the player, in climbs already begun too.
+  - Tower, floors 1 to 10: a heavy blow is capped before the Watchfire takes its part, so the fire always saves you something (#1815).
+  - Tower and Green Descent: Hexborn's finer chest reaches the loot pouches. In the Tower, when the hexed floor deals no loot, the next loot table pays it (#1802).
+  - Green Descent: a cache is never empty, at Pyre and Ash too (#1830).
+- Every fight: a foe's sheet shows Chill and Shock as stacks, 1/3 for example, and no longer as "1048576" (#1874).
+- Tower and Green Descent: once you read a foe, its sheet says its big hit under its damage, for example "Big hit: 10, unless you break it". Announced but not read, it shows a "?".
+- For the team: the simulator's new player gets no oath before floor 10, as in the app (#1816).
+
+## [2.10.465+1547]
+
+- **The December review's rule fixes, in the Tower and the Green Descent** (Core and Core-2). Climbs already begun get them too, and none of them can cost a climb anything.
+  - The ranks of Strike, Guard, Mend and Focus count in the fight you play. The die's screen showed them, but the fight rolled the old numbers (#1796).
+  - A face a smith reworked still resonates by its own number (#1800).
+  - The Carver's Carved Guard adds 1 to the Guard, so a Guard of 3 becomes 4. It used to set every Guard to 2 (#1797).
+- **In the Tower:**
+  - The Rival door always brings its rival (#1791).
+  - The finer chest of an Elite door or of a passed skill test waits for the next loot table when its own floor has none. An Elite on a floor without a chest no longer speaks of one (#1792).
+
+## [2.10.464+1546]
+
+- **Skill effects land with their blow** (UX). Look only: no rule or number changes. Found by a sweep of the most used skills on a flying foe and on a giant, on the new Tower and Descent page. Both fixes also reach story fights.
+  - A blow's damage number now appears when the blow lands. Before, a fireball's or an arrow's number was already on the foe while the shot was still leaving the hero's hand.
+  - Holy Light, a beam that strikes, now plays its light on the foe it hits instead of on the hero.
+
 ## [2.10.463+1545]
 
 - **The Tower and the Green Descent say what just happened** (Maps, #1849, #1850, #1855, #1729, one line of #1842). Look and words only: no rule or number changes.

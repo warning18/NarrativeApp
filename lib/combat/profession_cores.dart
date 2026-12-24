@@ -177,7 +177,9 @@ PlayerActionResult coreResult(PlayerActionResult r, {int? damage, int? mana}) =>
 /// [second]: the second hit when it is not worth the first (#1866: the
 /// momentum's sure critical falls on the first alone);
 /// [twist] added after. [shoulder] and [heavyMultiplier] (null: no heavy
-/// blow): the Carver's Shoulder In, then its heavy blow.
+/// blow): the Carver's Shoulder In, then its heavy blow; [ram] (Bastion's
+/// Ram, the armour meter) added last. [verdict]: a Corsair's Eye's last face
+/// of the deck, times that.
 int heroPayoffDamage(
   int raw, {
   bool calledShot = false,
@@ -187,6 +189,8 @@ int heroPayoffDamage(
   int twist = 0,
   int shoulder = 0,
   double? heavyMultiplier,
+  int ram = 0,
+  double? verdict,
 }) {
   if (raw <= 0) return raw;
   var damage = raw;
@@ -197,5 +201,6 @@ int heroPayoffDamage(
   }
   damage += shoulder;
   if (heavyMultiplier != null) damage = (damage * heavyMultiplier).round();
-  return damage;
+  if (verdict != null) damage = (damage * verdict).round();
+  return damage + ram;
 }

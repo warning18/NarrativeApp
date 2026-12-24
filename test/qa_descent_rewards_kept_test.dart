@@ -58,20 +58,19 @@ void main() {
               m.nextOf(n.id).any((x) => descentStopKindOf(x) != null));
       if (at == null) continue;
       seen++;
-      var run = descentChooseStop(at, data, 0);
+      final run = descentChooseStop(at, data, 0);
       expect(towerStoreKindOf(run), isNotNull, reason: 'seed $seed: opened');
-      final next =
-          descentWaysOf(run).firstWhere((n) => descentStopKindOf(n) != null);
-      run = descentStep(run, next.id);
-      // The next stop waits: the store must have been offered before it, or
-      // be there after it.
-      final pending = descentStopPending(run);
-      run = descentChooseStop(run, data, descentStopOf(run)!.options - 1);
-      expect(!pending || towerStoreKindOf(run) != null, isTrue,
-          reason: 'seed $seed: the store is gone after the next stop');
+      // v2.10.452: the store is offered by the stop, before the way down
+      // (descentStoreWaiting), so the next stop can never come first.
+      expect(descentStoreWaiting(run), isTrue,
+          reason: 'seed $seed: the store waits before the way down');
+      expect(
+          descentWaysOf(run).any((n) => descentStopKindOf(n) != null), isTrue);
+      // Left, the way down follows.
+      expect(descentNeedsRoute(descentLeaveStore(run)), isTrue);
     }
     expect(seen, greaterThan(0));
-  }, skip: '#1770: the store is lost before another stop');
+  });
 
   test('training does not use up the next Level Up', () {
     var seen = 0;
@@ -87,5 +86,5 @@ void main() {
           reason: 'seed $seed: Level Ups due after the same fights');
     }
     expect(seen, greaterThan(0));
-  }, skip: '#1771: training counts as a Level Up dealt');
+  });
 }

@@ -416,10 +416,15 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.rare,
     this.keeper,
     this.descent = false,
+    this.atFire = false,
   });
 
   /// In a Green Descent: the stall says the way down (#1760).
   final bool descent;
+
+  /// The stall stands by a bonfire (a Descent stop's store): the card shows
+  /// the keeper who sits by the fire, not the Stair-Chandler.
+  final bool atFire;
 
   /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
   /// standing frame, the Stair-Chandler's own figure when null or bearded
@@ -466,7 +471,9 @@ class TowerMerchantRoom extends ConsumerWidget {
             figure: switch (keeper) {
               null || TowerKeeper.bearded => stranger || rare != null
                   ? const _KeeperFigure(TowerKeeper.hooded)
-                  : const TowerNpcFigure('chandler'),
+                  : atFire
+                      ? const _KeeperFigure(TowerKeeper.bearded)
+                      : const TowerNpcFigure('chandler'),
               final k => _KeeperFigure(k),
             },
             children: [

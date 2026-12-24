@@ -11,6 +11,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
+import 'tower_skill_info.dart' show towerSkillWordsRow;
 import 'tower_ink_tabs.dart' show InkFaceRow, towerFaceKindAbbr;
 import 'tower_offer_view.dart' show towerDieName;
 
@@ -19,8 +20,8 @@ import 'tower_offer_view.dart' show towerDieName;
 String towerFaceEffect(
     Map<String, dynamic> face, TowerData data, AppLanguage lang) {
   final id = faceSkillId(face, null);
-  final skill = id == null ? null : data.skills[id];
-  if (skill is! Map) return '';
+  if (id == null || data.skills[id] is! Map) return '';
+  final skill = towerSkillWordsRow(id, data.skills[id]);
   final raw = skillDescriptionOf(skill, language: lang);
   final cut = raw.indexOf(RegExp(r'[.!?](\s|$)'));
   return (cut < 0 ? raw : raw.substring(0, cut + 1)).trim();
@@ -74,7 +75,7 @@ class TowerDieSheet extends ConsumerWidget {
                         face: faces[i],
                         skillId: faceSkillId(faces[i], null),
                         kindAbbr:
-                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: false,
                         effect: towerFaceEffect(faces[i], data, lang),
                         onTap: () {}),

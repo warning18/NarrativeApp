@@ -328,8 +328,16 @@ extension _FightQueries on _FightScreenState {
   /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
   /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
   /// block is added after, in the foes' turn ([armourMeterRaised]).
+  /// Bastion's Ram, paid, halves the player's meter first when the die on
+  /// the table strikes, as [_applyHeroCore] does before those gains.
   int _meterAfterPlannedFaces(
       _PartyMember member, Map<String, _FacePreview> previews) {
+    var start = member.armourMeter;
+    if (_bastionRam &&
+        member.isPlayer &&
+        (previews[member.id]?.result.damageDealt ?? 0) > 0) {
+      start ~/= 2;
+    }
     var gain = 0;
     for (final entry in previews.entries) {
       final preview = entry.value;
@@ -347,7 +355,7 @@ extension _FightQueries on _FightScreenState {
         }
       }
     }
-    return armourMeterGained(member.armourMeter, gain, member.maxHealth,
+    return armourMeterGained(start, gain, member.maxHealth,
         cap: _meterCapOf(member));
   }
 
@@ -485,10 +493,10 @@ extension _FightQueries on _FightScreenState {
   /// sure minimum. [pierces]: the blow ignores armour; [payoff]: a full bar
   /// changed the number. Null before a roll, or when the hero plays no face.
   /// What the target makes of it (its weakness, its guard) is [_blowsLanding].
+  /// [sum] keeps where the number comes from (strike_parts.dart).
   ({int damage, bool pierces, bool payoff})? _heroPayoffPreview(
-      Map<String, dynamic> skills,
-      Map<String, dynamic> items,
-      AppLanguage lang) {
+      Map<String, dynamic> skills, Map<String, dynamic> items, AppLanguage lang,
+      {StrikeLedger? sum}) {
     final plan = _roundPlan(skills, items, lang);
     final heroes = _actingParty.where((m) => m.isPlayer);
     if (heroes.isEmpty) return null;
@@ -498,6 +506,7 @@ extension _FightQueries on _FightScreenState {
     if (preview == null || face == null) return null;
     final target = preview.target;
     var raw = preview.result.damageDealt;
+    if (sum != null) _sumStrike(sum, hero, face, raw, skills, items);
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
@@ -514,6 +523,10 @@ extension _FightQueries on _FightScreenState {
     }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
+    final verdict = raw > 0 &&
+        _core.core == ProfessionCore.trail &&
+        _core.verdict &&
+        _core.has(Spec.corsairsEye);
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
@@ -531,18 +544,24 @@ extension _FightQueries on _FightScreenState {
               ? vanguardHeavyMultiplier
               : furyHeavyMultiplier)
           : null,
+      ram: fury && _bastionRam ? hero.armourMeter : 0,
+      verdict: verdict ? _core.mods.verdict : null,
     );
     final pierces = calledShot ||
+        verdict ||
         preview.result.extras.pierces ||
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
                 (_carver && _carverOverflow == 0 && _carverEdgeOn)));
+    sum?.reach(StrikePart.calling, dealt);
     final combined = comboDamage(dealt, plan.combos);
+    sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
             ? combined
             : strikeDamageAfterAffixes(combined, face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
+    sum?.reach(StrikePart.foe, damage);
     return (
       damage: damage,
       pierces: pierces,
@@ -587,15 +606,20 @@ extension _FightQueries on _FightScreenState {
     required Map<String, int> guards,
     required List<int> edges,
     bool sure = false,
+    StrikeLedger? sum,
   }) {
     final landed = <String, int>{};
-    void land(_EnemyMember enemy, int blow, {bool edge = false}) {
+    void land(_EnemyMember enemy, int blow,
+        {bool edge = false, StrikeLedger? sum}) {
       if (blow <= 0) return;
       var hit = blow + _rimeHitBonus(enemy, blow, spell: false);
+      sum?.add(StrikePart.calling, hit - blow);
+      final cold = hit;
       hit = _length.rule.blow(hit, _roundsStarted,
           byParty: true,
           element: element,
           bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+      sum?.add(StrikePart.bonuses, hit - cold);
       final secret = enemyResistances(enemy.data).contains(element) &&
           !_knownElementsFor(enemy).resist.contains(element);
       if (sure && _mayResist(enemy, element)) {
@@ -626,7 +650,15 @@ extension _FightQueries on _FightScreenState {
     final blows = max(1, extras.strikes);
     for (var i = 0; i < blows; i++) {
       if (i > 0 && health[target.key]! <= 0) break;
-      land(target, blows > 1 ? (damage / blows).round() : damage, edge: edge);
+      land(target, blows > 1 ? (damage / blows).round() : damage,
+          edge: edge, sum: sum);
+    }
+    if (sum != null) {
+      // The blows rounded one by one, then what the foe makes of them.
+      if (blows > 1) {
+        sum.add(StrikePart.face, (damage / blows).round() * blows - damage);
+      }
+      sum.reach(StrikePart.foe, landed[target.key] ?? damage);
     }
     final share = extras.splashShare > 0
         ? extras.splashShare
@@ -778,6 +810,13 @@ extension _FightQueries on _FightScreenState {
       stage: _stage.name,
       contextRule: _length.rule.name,
       odds: hero == null ? null : heroOddsLine(heroCombatOdds(hero)),
+      strike: hero == null || !_awaitingDecision || _rolling
+          ? null
+          : _shownPlan(
+              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+              ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+              ref.read(appLanguageProvider),
+            ).previews[hero.id]?.parts?.toString(),
     );
   }
 }
