@@ -43,6 +43,7 @@ const Set<String> bossAnimIds = {
   'descent_stone_sentinel',
   'descent_bone_keeper',
   'descent_waking_finger',
+  'descent_gardener',
 };
 
 /// Frames per strip, and the speed of each clip (Art's json).
