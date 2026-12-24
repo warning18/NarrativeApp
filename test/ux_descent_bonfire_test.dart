@@ -74,78 +74,101 @@ void main() {
       'pool': pickNode(
           (s, n) => descentStopOf(on(s, n))?.event == DescentEvent.pool),
     };
-    for (final entry in cases.entries) {
-      final base = on(entry.value.$1, entry.value.$2);
-      final run = switch (entry.key) {
-        'store' || 'camp' => descentChooseStop(base, data, 0),
-        'pool' => descentChooseStop(base, data, 1),
-        _ => base,
-      };
-      SharedPreferences.setMockInitialValues({
-        'app_language': 'fr',
-        'tower_run_v1': jsonEncode(run.toJson()),
-        'tutorial_enabled': false,
-      });
-      usePhone(tester, const Size(360, 740));
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      await container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(AppLanguage.fr);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen(),
-        ),
-      ));
-      await settleRounds(tester, rounds: 24, realMs: 30);
-      expect(find.byType(TowerBonfireStage), findsOneWidget,
-          reason: '${entry.key}: the bonfire scene');
-      if (const ['store', 'camp', 'pool'].contains(entry.key)) {
-        expect(descentStoreWaiting(run), isTrue);
-        final bargain = entry.key == 'pool';
-        final card = Key(bargain ? 'tower_bargain' : 'tower_merchant');
-        final out =
-            Key(bargain ? 'tower_bargain_refuse' : 'tower_merchant_leave');
-        expect(find.byKey(card), findsOneWidget, reason: '${entry.key}: open');
-        expect(find.byKey(const Key('tower_descent_store_dim')), findsOneWidget,
-            reason: 'the scene is dimmed behind the cards');
-        if (!bargain) {
-          expect(find.byKey(const Key('tower_npc_bearded')), findsOneWidget,
-              reason: 'the keeper who sits by the fire');
-        }
-        await tester.ensureVisible(find.byKey(out));
-        await tester.tap(find.byKey(out));
+    // At 740 and at the smallest phone, 360 x 640: every figure is drawn.
+    for (final height in [740.0, 640.0]) {
+      for (final entry in cases.entries) {
+        final base = on(entry.value.$1, entry.value.$2);
+        final run = switch (entry.key) {
+          'store' || 'camp' => descentChooseStop(base, data, 0),
+          'pool' => descentChooseStop(base, data, 1),
+          _ => base,
+        };
+        SharedPreferences.setMockInitialValues({
+          'app_language': 'fr',
+          'tower_run_v1': jsonEncode(run.toJson()),
+          'tutorial_enabled': false,
+        });
+        usePhone(tester, Size(360, height));
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        await container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.fr);
+        await tester.pumpWidget(UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light)),
+            home: const TowerFloorScreen(),
+          ),
+        ));
         await settleRounds(tester, rounds: 24, realMs: 30);
-        expect(find.byKey(card), findsNothing, reason: '${entry.key}: left');
-        expect(descentStoreWaiting(container.read(towerProvider).value!.run!),
-            isFalse,
-            reason: 'Leave closes the store');
-        await tester.pumpWidget(const SizedBox());
-        continue;
-      }
-      expect(
-          find.byWidgetPredicate((w) =>
-              w is Text && (w.data ?? '').toLowerCase().contains('profondeur')),
-          findsWidgets,
-          reason: '${entry.key}: the depth');
-      expect(find.text('Entrer au combat'), findsNothing,
-          reason: '${entry.key}: no old Fight button');
-      // A trader's or rest stop shows the hero's health under the depth, and
-      // Vica sits by him.
-      if (entry.key == 'shop' || entry.key == 'rest') {
-        expect(find.byKey(const Key('tower_descent_health')), findsOneWidget,
-            reason: '${entry.key}: the health band');
+        expect(find.byType(TowerBonfireStage), findsOneWidget,
+            reason: '${entry.key}: the bonfire scene');
+        // The pictures load off the test's clock: let them, then check the
+        // fire, the hero, Vica and the trader are really drawn.
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final drawn = (tester.state(find.byType(TowerBonfireStage)) as dynamic)
+            .drawn as Set<String>;
+        final where = '${entry.key} at 360 x ${height.toInt()}';
+        expect(drawn, containsAll(['fire', 'hero']), reason: where);
+        if (entry.key != 'fight') {
+          expect(drawn, contains('dog'), reason: '$where: Vica');
+        }
+        if (const ['shop', 'store', 'camp'].contains(entry.key)) {
+          expect(drawn, contains('guest'), reason: '$where: the trader');
+        }
+        if (const ['store', 'camp', 'pool'].contains(entry.key)) {
+          expect(descentStoreWaiting(run), isTrue);
+          final bargain = entry.key == 'pool';
+          final card = Key(bargain ? 'tower_bargain' : 'tower_merchant');
+          final out =
+              Key(bargain ? 'tower_bargain_refuse' : 'tower_merchant_leave');
+          expect(find.byKey(card), findsOneWidget,
+              reason: '${entry.key}: open');
+          expect(
+              find.byKey(const Key('tower_descent_store_dim')), findsOneWidget,
+              reason: 'the scene is dimmed behind the cards');
+          if (!bargain) {
+            expect(find.byKey(const Key('tower_npc_bearded')), findsOneWidget,
+                reason: 'the keeper who sits by the fire');
+          }
+          await tester.ensureVisible(find.byKey(out));
+          await tester.tap(find.byKey(out));
+          await settleRounds(tester, rounds: 24, realMs: 30);
+          expect(find.byKey(card), findsNothing, reason: '${entry.key}: left');
+          expect(descentStoreWaiting(container.read(towerProvider).value!.run!),
+              isFalse,
+              reason: 'Leave closes the store');
+          await tester.pumpWidget(const SizedBox());
+          continue;
+        }
         expect(
-            tester
-                .widget<TowerBonfireStage>(find.byType(TowerBonfireStage))
-                .dog,
-            isTrue,
-            reason: '${entry.key}: Vica by the fire');
+            find.byWidgetPredicate((w) =>
+                w is Text &&
+                (w.data ?? '').toLowerCase().contains('profondeur')),
+            findsWidgets,
+            reason: '${entry.key}: the depth');
+        expect(find.text('Entrer au combat'), findsNothing,
+            reason: '${entry.key}: no old Fight button');
+        // A trader's or rest stop shows the hero's health under the depth, and
+        // Vica sits by him.
+        if (entry.key == 'shop' || entry.key == 'rest') {
+          expect(find.byKey(const Key('tower_descent_health')), findsOneWidget,
+              reason: '${entry.key}: the health band');
+          expect(
+              tester
+                  .widget<TowerBonfireStage>(find.byType(TowerBonfireStage))
+                  .dog,
+              isTrue,
+              reason: '${entry.key}: Vica by the fire');
+        }
+        await tester.pumpWidget(const SizedBox());
       }
-      await tester.pumpWidget(const SizedBox());
     }
   });
 }

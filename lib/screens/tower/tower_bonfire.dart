@@ -304,6 +304,16 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
       vsync: this, duration: const Duration(milliseconds: 1200));
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk, _guest, _guestWalk, _dog;
+
+  /// Tests: the figures whose pictures are loaded and drawn (fire, hero,
+  /// guest, dog).
+  @visibleForTesting
+  Set<String> get drawn => {
+        if (_fire != null) 'fire',
+        if (_hero != null) 'hero',
+        if (_guest != null) 'guest',
+        if (_dog != null) 'dog',
+      };
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
