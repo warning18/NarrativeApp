@@ -24,6 +24,13 @@ isn't reconstructable from git history alone.
   - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
 - Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
 
+## [2.10.456+1538]
+
+- **Shorter waits in a Tower fight** (UX-3, QA's timing guards).
+  - Tapping the board, or the greyed Roll and Confirm buttons, during the party's blows and the foes' turn hurries the rest of the turn: every effect lands at once and the foes' glows and pauses go. Each foe's blow still stays on screen long enough to read. The same blows, numbers and order.
+  - Left alone, the first foe starts while the party's words are still finishing, so the turn ends a little sooner.
+  - A tap never carries over: Roll and Confirm ignore a press made just after a hurrying tap.
+
 ## [2.10.455+1537]
 
 - **The Tower says what a card costs before you take it** (UX-3, from the December review; the user's yes).
@@ -774,7 +781,6 @@ isn't reconstructable from git history alone.
 ## [2.10.301+1383]
 
 - Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
-
 
 ## [2.10.300+1382]
 
