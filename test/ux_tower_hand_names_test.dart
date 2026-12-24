@@ -69,6 +69,8 @@ void main() {
         }
 
         void whole(String when) {
+          expect(find.byKey(const Key('tower_pinned_actions')), findsOneWidget,
+              reason: '$where $when: the buttons fixed at the foot');
           for (final k in ['tower_take', 'tower_hand_change', 'tower_refuse']) {
             final f = find.byKey(Key(k));
             expect(f, findsOneWidget, reason: '$where $when $k');

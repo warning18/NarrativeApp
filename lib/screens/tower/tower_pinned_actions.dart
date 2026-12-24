@@ -11,18 +11,6 @@ import 'ink/ink_palette.dart';
 /// under it.
 const double towerPinnedFade = 14;
 
-/// A toast's margin that floats it just under the app bar, [lines] tall:
-/// over the page's header, never on a fixed row's buttons (#1764).
-EdgeInsets towerToastUnderBar(BuildContext context, int lines) {
-  final media = MediaQuery.of(context);
-  // The app keeps 12 px free at the foot (main.dart); a line about 20 px.
-  final page = media.size.height - media.padding.bottom - 12;
-  final top = media.padding.top + kToolbarHeight + 8;
-  final height = 28.0 + 20.0 * lines;
-  final bottom = page - top - height;
-  return EdgeInsets.fromLTRB(16, 0, 16, bottom < 8 ? 8 : bottom);
-}
-
 /// [body] scrolls (it brings its own scroll view); [actions] stay fixed at
 /// the bottom.
 class TowerPinnedActions extends StatelessWidget {

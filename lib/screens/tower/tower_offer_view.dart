@@ -606,9 +606,6 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
   if (lines.isNotEmpty) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         key: const Key('tower_standing_toast'),
-        // Under the app bar: the offer's buttons stay fixed at the foot
-        // (#1764), and a toast there would sit on them.
-        margin: towerToastUnderBar(context, lines.length),
         content: Text(lines.join('\n'))));
   }
 }
@@ -1166,9 +1163,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// The held card's words under the fan (a gift adds what it moves).
   List<Widget> _styledWords(BuildContext context) {
     final theme = Theme.of(context);
-    // A short phone drops the hint: the names under the fan are tappable
-    // and the three choices must show without scrolling (#1882).
-    if (!_has && MediaQuery.sizeOf(context).height < 700) return const [];
     if (!_has) {
       return [
         Text(tr(ref, 'tower_swipe_hint'),
@@ -1441,7 +1435,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           const SizedBox(height: 8),
           TowerShortcutWonLine(widget.event!),
         ],
-        SizedBox(height: MediaQuery.sizeOf(context).height < 700 ? 4 : 12),
+        const SizedBox(height: 12),
         ClanHandFan(
           cards: [
             for (var i = 0; i < offer.length; i++) _styledCard(i),
@@ -1449,7 +1443,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
           // The three names whole before any tap (#1882).
           names: [for (var i = 0; i < offer.length; i++) _cardName(i)],
-          rest: MediaQuery.sizeOf(context).height < 700 ? 0.6 : 0.66,
           lit: _has ? _held : -1,
           // Rules 10: a rule or fuse card, dealt last, is drawn in front;
           // a merge dealt beside a rule (#1779) comes in front of it, and
@@ -1461,8 +1454,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           onSwipeUp: _choose,
         ),
         Padding(
-          padding: EdgeInsets.only(
-              top: MediaQuery.sizeOf(context).height < 700 ? 2 : 6),
+          padding: const EdgeInsets.only(top: 6),
           // The words under the hand: the fall goes behind them too.
           child: InkSeasonBehind(minWidth: 0, child: words),
         ),

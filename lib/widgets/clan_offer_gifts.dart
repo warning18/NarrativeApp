@@ -492,41 +492,58 @@ class ClanHandFan extends StatelessWidget {
             ),
           );
           if (names.length != n) return hand;
+          // A short phone with a card in hand: the row would sit half under
+          // the offer's fixed buttons, so it fades out (its room kept, the
+          // hand never moves under the finger); the card's words name it.
+          final faded = lit >= 0 && MediaQuery.sizeOf(context).height < 700;
           return Column(mainAxisSize: MainAxisSize.min, children: [
             hand,
             const SizedBox(height: 6),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (var i = 0; i < n; i++)
-                Expanded(
-                    child: GestureDetector(
-                  key: ValueKey('hand_name_$i'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap == null ? null : () => onTap!(i),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 36),
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: .55),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
-                            color: lit == i
-                                ? Palette.goldDark
-                                : Colors.white.withValues(alpha: .18),
-                            width: lit == i ? 1.5 : 1)),
-                    // Never a word cut in two (320 wide, French, 1.3x:
-                    // "Jambières"): a little smaller only then.
-                    child: FitWordsText(names[i],
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        style: inkProse(
-                            13, lit == i ? Palette.goldDark : Colors.white,
-                            weight: FontWeight.w700)),
-                  ),
-                )),
-            ]),
+            IgnorePointer(
+                ignoring: faded,
+                child: AnimatedOpacity(
+                    opacity: faded ? 0 : 1,
+                    duration: Motion.fast,
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < n; i++)
+                            Expanded(
+                                child: GestureDetector(
+                              key: ValueKey('hand_name_$i'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: onTap == null ? null : () => onTap!(i),
+                              child: Container(
+                                constraints:
+                                    const BoxConstraints(minHeight: 36),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 4),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: .55),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                        color: lit == i
+                                            ? Palette.goldDark
+                                            : Colors.white
+                                                .withValues(alpha: .18),
+                                        width: lit == i ? 1.5 : 1)),
+                                // Never a word cut in two (320 wide, French, 1.3x:
+                                // "Jambières"): a little smaller only then.
+                                child: FitWordsText(names[i],
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    style: inkProse(
+                                        13,
+                                        lit == i
+                                            ? Palette.goldDark
+                                            : Colors.white,
+                                        weight: FontWeight.w700)),
+                              ),
+                            )),
+                        ]))),
           ]);
         }));
   }
