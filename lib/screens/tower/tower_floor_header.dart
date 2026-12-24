@@ -88,14 +88,16 @@ class TowerFloorHeader extends ConsumerWidget {
                           ]))),
                 ]);
           },
+          // The chips under the title, clear of the tags too (#1881).
+          after: Wrap(spacing: 8, children: [
+            if (towerShows(ref, 'gold'))
+              TowerVicaTarget(
+                  id: 'gold', child: TowerCoinChip(coins: run.coins)),
+            TowerNextLootChip(run: run),
+            TowerMapScrapChip(run: run),
+            if (run.heat > 0) TowerHeatChip(heat: run.heat),
+          ]),
         ),
-        Wrap(spacing: 8, children: [
-          if (towerShows(ref, 'gold'))
-            TowerVicaTarget(id: 'gold', child: TowerCoinChip(coins: run.coins)),
-          TowerNextLootChip(run: run),
-          TowerMapScrapChip(run: run),
-          if (run.heat > 0) TowerHeatChip(heat: run.heat),
-        ]),
       ],
     );
   }
