@@ -816,6 +816,13 @@ int vfxTextSlotFor(VfxBurst burst, Iterable<VfxBurst> others) {
 /// never below 22.
 double _textSize(VfxBurst burst) {
   final size = vfxTextSize(burst.tier);
+  // A page that plays the blows big (the giants', version C) reads its hit
+  // numbers at 22 dp or more.
+  if ((burst.hit || burst.textKind == VfxTextKind.damage) &&
+      burst.power >= 2.5 &&
+      !burst.landed) {
+    return max(size, 22);
+  }
   if (burst.landed) return max(size, 30);
   return burst.big || burst.textKind == VfxTextKind.crit ? max(size, 22) : size;
 }

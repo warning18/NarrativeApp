@@ -102,7 +102,7 @@ extension _FightSimple on _FightScreenState {
     Map<String, dynamic> items,
     PlayerSession session,
   ) {
-    _vfx.powerScale = 1.8;
+    _vfx.powerScale = 3.0;
     final acting = _actingParty;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
     final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
@@ -156,7 +156,7 @@ extension _FightSimple on _FightScreenState {
                     dim: m.isKnockedOut),
                 gap: 6)),
       for (final (i, e) in foes.indexed)
-        if (e.isAlive || _felledBosses.contains(e.key))
+        if (e.isAlive || _vfx.busy || _felledBosses.contains(e.key))
           _SimpleFollow(
               key: ValueKey('simple_line_foe_${e.key}'),
               figure: _figureKey(e.key),
@@ -378,8 +378,9 @@ extension _FightSimple on _FightScreenState {
             xs[min(i, xs.length - 1)] * box.width,
             far + (foes.length >= 3 ? i * 12.0 : (i.isOdd ? 10.0 : 0)),
             AnimatedOpacity(
-                duration: const Duration(milliseconds: 400),
-                opacity: e.isAlive ? 1 : 0,
+                duration: const Duration(milliseconds: 500),
+                // A foe that falls stays until the blow's effect has played.
+                opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
                 child: GestureDetector(
                     key: Key('simple_foe_${e.key}'),
                     behavior: HitTestBehavior.opaque,
@@ -390,11 +391,14 @@ extension _FightSimple on _FightScreenState {
                         ally: false,
                         child: KeyedSubtree(
                             key: _enemyCardKey(e.key),
-                            child: _SceneFigure(
-                                asset: bossSouthAsset(e.enemyId) ??
-                                    enemyFightSprite(e.enemyId)?.idleAsset ??
-                                    heroAsset,
-                                k: kf)))))),
+                            child: _HitFlash(
+                                hp: e.currentHealth,
+                                child: _SceneFigure(
+                                    asset: bossSouthAsset(e.enemyId) ??
+                                        enemyFightSprite(e.enemyId)
+                                            ?.idleAsset ??
+                                        heroAsset,
+                                    k: kf))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
@@ -447,7 +451,9 @@ extension _FightSimple on _FightScreenState {
                   ally: true,
                   child: KeyedSubtree(
                       key: _memberCardKey(hero.id),
-                      child: _SceneFigure(asset: heroAsset, k: k)))),
+                      child: _HitFlash(
+                          hp: hero.currentHealth,
+                          child: _SceneFigure(asset: heroAsset, k: k))))),
           w: heroH * 1.2),
     ];
   }
@@ -560,22 +566,31 @@ Widget _simpleLine(
       ));
   return Opacity(
       opacity: dim ? .4 : 1,
-      child: Semantics(
-          label: '$hp / $maxHp',
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (number) ...[
-              Text('$hp', style: ts(14)),
-              const SizedBox(width: 3),
-            ],
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              bar,
-              const SizedBox(height: 3),
-              Row(children: [
-                for (var i = 0; i < guard; i++) dot(fxGuard),
-                for (var i = 0; i < afflictions; i++) dot(fxAffliction),
-              ]),
-            ]),
-          ])));
+      child: DecoratedBox(
+          decoration: BoxDecoration(
+              color: const Color(0x99101014),
+              borderRadius: BorderRadius.circular(3)),
+          child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: Semantics(
+                  label: '$hp / $maxHp',
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (number) ...[
+                      Text('$hp', style: ts(14)),
+                      const SizedBox(width: 3),
+                    ],
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          bar,
+                          const SizedBox(height: 3),
+                          Row(children: [
+                            for (var i = 0; i < guard; i++) dot(fxGuard),
+                            for (var i = 0; i < afflictions; i++)
+                              dot(fxAffliction),
+                          ]),
+                        ]),
+                  ])))));
 }
 
 Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
@@ -747,4 +762,47 @@ class _CornersPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CornersPainter old) => old.color != color;
+}
+
+/// A white flash over the figure whenever its health drops: the blow landed.
+class _HitFlash extends StatefulWidget {
+  const _HitFlash({required this.hp, required this.child});
+
+  final int hp;
+  final Widget child;
+
+  @override
+  State<_HitFlash> createState() => _HitFlashState();
+}
+
+class _HitFlashState extends State<_HitFlash>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 260));
+
+  @override
+  void didUpdateWidget(_HitFlash old) {
+    super.didUpdateWidget(old);
+    if (widget.hp < old.hp &&
+        !(MediaQuery.maybeOf(context)?.disableAnimations ?? false)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) => ColorFiltered(
+          colorFilter: ColorFilter.mode(
+              Colors.white
+                  .withValues(alpha: _c.isAnimating ? .75 * (1 - _c.value) : 0),
+              BlendMode.srcATop),
+          child: child));
 }
