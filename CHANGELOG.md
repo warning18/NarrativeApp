@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.453+1535]
+- **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
+  - Smoke now says wardens and bosses carry more affixes.
+  - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
+  - The Rival door says the win must come within its round limit.
+  - In a Tower fight, the Wavering tip says the line depends on Charisma.
+  - A Drawer's Chill and Frozen tips now say what happens in its fights: the chill holds, a blot or Fire melts it, the ice holds against a physical blow.
+  - French: « Eau et Foudre », « L'air s'alourdit : … en vue », the parley door says "l'étage sans combattre", « Ascensions : …, victoires : … », and six foes now agree in the feminine (« Expédition des Corneilles venimeuse »).
+  - Only the words changed: the rules are the same.
+
 ## [2.10.452+1534]
 
 - **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
