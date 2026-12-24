@@ -7,6 +7,8 @@ def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
 BASE="chibi pixel art character seen from the front, big head, thick clean dark outline, flat colours, proud and dignified, very dark deep brown skin, invented face, full body, standing, feet at the bottom, "
 P={
+'3c_new':BASE+"a young woman guide and healer with an open friendly young face, NO hat at all, bare head with short dark curly hair and a thin woven straw band across the forehead, gold dots painted on cheeks and brow, a yellow-brown bamboo collar, a silver bead strap across the chest, a dark brown cloth tunic with vertical spotted strips, a round brown gourd hanging at her belt, a long wooden staff in her hand",
+'3b_new':BASE+"a gigantic broad-shouldered brute, a mini-boss, twice as tall and twice as wide as a normal character, filling the whole canvas from top to bottom, a wild untidy bush of straw on his head like a big ragged round straw crown (not a cone) wider than his shoulders with many straw fibres sticking out in all directions, his face clearly visible and lit under it, gold dots painted on cheeks and brow, a bamboo collar, a silver bead strap across the chest, a dark brown cloth tunic with vertical spotted strips, holding two heavy wooden clubs",
 '1a':BASE+"a lean young woman duelist, a tall black cylinder hat with a flat top made of black cloth (not straw), rows of small white cowrie shells sewn on it, and a red band, a band of white paint across the eyes, white marks on lip and chin, thick red beads round the neck, long red ribbons flying from her wrist, black cloth over one shoulder, a thin curved blade in her hand",
 '2a':BASE+"a broad heavy middle-aged man, a huge very wide flat red slab hat like a thick plank seen from the front with straight horizontal edges (not round, not conical), a double string of wooden beads hanging from its brim beside the face, one white shell on the brow, layers of black red and bone beads, bright blue cloth with a bold pattern over one shoulder, holding a long wooden pole with a big axe blade at its top",
 '3a':BASE+"a young lean hunter, a woven straw crown shaped like a wide flat-topped drum wider at the top, with ragged straw fibres sticking up, a spotted band and two shells, gold dots painted on cheeks and brow, a yellow-brown bamboo collar, a silver bead strap across the chest, a dark brown tunic with vertical spotted strips covering the whole torso (no bare chest), a long spear with a steel tip held upright and a small round brown shield held low at the side",
@@ -19,7 +21,9 @@ P={
 }
 k,seed,st=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);base=sys.argv[4] if len(sys.argv)>4 else 'art/pixellab-enemies2/style/ronin_main_south.png'
 src=Image.open(base).convert('RGBA');w,h=src.size
-pad=Image.new('RGBA',(64,64),(0,0,0,0));pad.alpha_composite(src,((64-w)//2,64-h-4))
-r=A.call('create_image_pixflux',{"description":P[k],"width":64,"height":64,"no_background":True,"init_image_base64":b64(pad),"init_image_strength":st,"outline":"single color black outline","shading":"medium shading","detail":"medium detail","seed":seed})
+CS=96 if k.startswith('3b') else 64
+if k.startswith('3b'):src=src.resize((int(w*1.5),int(h*1.5)),Image.NEAREST);w,h=src.size
+pad=Image.new('RGBA',(CS,CS),(0,0,0,0));pad.alpha_composite(src,((CS-w)//2,CS-h-4))
+r=A.call('create_image_pixflux',{"description":P[k],"width":CS,"height":CS,"no_background":True,"init_image_base64":b64(pad),"init_image_strength":st,"outline":"single color black outline","shading":"medium shading","detail":"medium detail","seed":seed})
 jf='art/pixellab-costume/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else {}
 J.setdefault(k,[]).append(dict(job=A.field(r,'job_id'),seed=seed,st=st,base=base));json.dump(J,open(jf,'w'));print(k,seed,st,[l for l in r.split('\n') if 'cost' in l or 'rror' in l])
