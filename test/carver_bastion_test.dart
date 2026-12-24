@@ -16,6 +16,31 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
+  test('Bastion Slam: Heavy Blow, else the Empty Face, else the second Slash',
+      () {
+    Map<String, dynamic> f(String type, [String linked = '']) =>
+        {'faceName': type, 'type': type, 'value': 1, 'linkedSkillID': linked};
+    final starter = [
+      f('Attack'),
+      f('Attack'),
+      f('Attack', 'heavy_attack'),
+      f('Defend'),
+      f('Skill'),
+      f('Skill'),
+    ];
+    expect(bastionSlamFace(starter, const {}), 2);
+    expect(bastionSlamFace(starter, const {'2': 'x'}), 1);
+    final blank = [...starter]..[2] = f('Skill', 'tower_blank');
+    expect(bastionSlamFace(blank, const {}), 2);
+    // A new skill filled the Empty Face: the second Slash takes Slam.
+    expect(bastionSlamFace(blank, const {'2': 'x'}), 1);
+    final out =
+        bastionFaces(blank, const {'2': 'x'}, {BastionSkill.bastionSlam});
+    expect(out[1]['linkedSkillID'], bastionSlamSkillId);
+    expect(out[0]['type'], 'Attack');
+    // One plain attack left: Slam never takes the last one.
+    expect(bastionSlamFace(blank, const {'2': 'x', '1': 'y'}), -1);
+  });
   group('the rules', () {
     test('the kit comes by floor, all of it outside the Tower', () {
       expect(bastionKitAt(1), isEmpty);
