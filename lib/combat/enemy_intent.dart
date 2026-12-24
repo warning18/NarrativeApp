@@ -91,7 +91,7 @@ const int maxRallyStacks = 2;
 /// ×2 until the element dice (v1.615): with an elemental die's element on
 /// all its hits, the die that matches the foe is worth swapping in.
 const double weaknessMultiplier = 3.0;
-const double _resistanceMultiplier = 0.5;
+const double resistanceMultiplier = 0.5;
 
 List<String> enemyWeaknesses(Map<String, dynamic> enemy) =>
     ((enemy['weakTo'] as List?) ?? const []).map((e) => e.toString()).toList();
@@ -100,12 +100,12 @@ List<String> enemyResistances(Map<String, dynamic> enemy) =>
     ((enemy['resists'] as List?) ?? const []).map((e) => e.toString()).toList();
 
 /// How [enemy] takes a hit of [element]: [weaknessMultiplier] when it's
-/// weak to it, [_resistanceMultiplier] when it resists it, 1 otherwise
+/// weak to it, [resistanceMultiplier] when it resists it, 1 otherwise
 /// ('None', a plain blow, is never either).
 double elementMultiplierFor(Map<String, dynamic> enemy, String element) {
   if (element == 'None' || element.isEmpty) return 1.0;
   if (enemyWeaknesses(enemy).contains(element)) return weaknessMultiplier;
-  if (enemyResistances(enemy).contains(element)) return _resistanceMultiplier;
+  if (enemyResistances(enemy).contains(element)) return resistanceMultiplier;
   return 1.0;
 }
 

@@ -86,6 +86,7 @@ extension _FightEnemyTurn on _FightScreenState {
         byParty: true,
         element: element,
         bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+    enemy.triedElements.add(element);
     final multiplier = elementMultiplierFor(enemy.data, element);
     var landed = damageAfterElement(damage, enemy.data, element);
     if (multiplier != 1.0) {
