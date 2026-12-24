@@ -25,7 +25,7 @@ double simpleStripHeightOf(BuildContext context) {
   final box = MediaQuery.sizeOf(context);
   final pad = MediaQuery.paddingOf(context);
   return pad.bottom +
-      (box.height < 700 ? 196.0 : max(212.0, box.height * 0.26));
+      (box.height < 700 ? 208.0 : max(216.0, box.height * 0.26));
 }
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
@@ -343,15 +343,17 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
-      // After the foes' turn: what struck you, until the next roll.
+      // After the foes' turn: what the ground did and what struck you, until
+      // the next roll. Its own place under the foes' feet, right of the hero:
+      // the potion and its hint never cover it, and it is never cut.
       if ((_strikes.isNotEmpty || _notesNow().isNotEmpty) &&
           !_rolling &&
           !_awaitingDecision &&
           !_foesBusy)
         Positioned(
-            left: 12,
-            right: 12,
-            bottom: pad.bottom + dieZone + 4,
+            left: 120,
+            right: 8,
+            top: _farOf(box) + 6,
             child: IgnorePointer(
                 child: Center(
                     child: DecoratedBox(
@@ -364,15 +366,44 @@ extension _FightSimple on _FightScreenState {
                             child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  for (final (i, l) in _strikeLines().indexed)
+                                  for (final (i, l) in [
+                                    ..._notesNow(),
+                                    if (_strikes.isNotEmpty)
+                                      ..._strikeLines(
+                                          compact: _notesNow().isNotEmpty),
+                                  ].indexed)
                                     Text(l,
                                         key: Key('simple_struck_line_$i'),
                                         textAlign: TextAlign.center,
                                         style: ts(13)),
                                 ])))))),
+      // The foes' turn of a first fight: how to hurry it, once.
+      if ((_foePhase || _foeTurn || _foeActing != null) &&
+          !_over &&
+          !ref.watch(hurryHintSeenProvider) &&
+          _armHurryHint())
+        Positioned(
+            left: 0,
+            right: 0,
+            bottom: pad.bottom + dieZone + 64,
+            child: IgnorePointer(
+                child: Center(
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: fxBacking,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 3),
+                            child: Text(tr(ref, 'simple_hurry_hint'),
+                                key: const Key('simple_hurry_hint'),
+                                style: ts(12))))))),
       // A first fight against two foes or more: how to aim, once.
       if (foes.length >= 2 &&
           _awaitingDecision &&
+          _strikerIds().contains(_party
+              .firstWhere((m) => m.isPlayer, orElse: () => _party[0])
+              .id) &&
           !_rolling &&
           !_over &&
           !ref.watch(aimHintSeenProvider))
@@ -788,7 +819,10 @@ extension _FightSimple on _FightScreenState {
     // The foe the hero's die is aimed at: the picked die's target, else the
     // target chosen for him (one foe: always that one).
     final aimOn = _awaitingDecision && !_rolling && !_over;
-    final foeAimedKey = !aimOn
+    // A guard, heal or mana face is for the hero, not for a foe: no foe is
+    // aimed and the hero's plate lights instead.
+    final heroStrikes = _strikerIds().contains(hero.id);
+    final foeAimedKey = (!aimOn || !heroStrikes)
         ? null
         : (_towerAimedFoeKey() ??
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
@@ -864,7 +898,7 @@ extension _FightSimple on _FightScreenState {
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
                   statuses: _plateStatuses(hero.statusEffects),
-                  picked: false,
+                  picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   onTap: () => _openHeroSheet(hero, items),
                   onLongPress: () => _openHeroSheet(hero, items)))),
@@ -963,7 +997,7 @@ extension _FightSimple on _FightScreenState {
         e.pendingSpent ||
         _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) ==
             TelegraphTier.none) {
-      text = tr(ref, 'intent_unknown_label');
+      text = tr(ref, 'simple_cannot_read');
     } else {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
       final skill = skills?[pending.move.skillId];
@@ -1026,14 +1060,21 @@ extension _FightSimple on _FightScreenState {
           int stopped,
           bool dodged,
           bool crit,
+          bool heavy,
           int round
         }) s,
         {bool named = true}) {
+      // "You dodged Bandit" stands whole, with no name before it.
+      if (s.dodged) {
+        return tr(ref, 'simple_struck_dodged').replaceAll('{name}', s.name);
+      }
       final parts = <String>[
         if (s.dodged)
-          tr(ref, 'simple_struck_dodged')
+          ''
         else ...[
-          '${s.dealt}',
+          s.heavy
+              ? '${tr(ref, 'simple_struck_heavy')} ${s.dealt}'
+              : '${s.dealt}',
           if (s.crit) tr(ref, 'simple_struck_crit'),
           if (s.stopped > 0)
             tr(ref, 'simple_struck_blocked').replaceAll('{n}', '${s.stopped}'),
@@ -1052,6 +1093,32 @@ extension _FightSimple on _FightScreenState {
       '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
+  }
+
+  /// Starts the clock that marks the hurry hint as seen (a few seconds after
+  /// it first shows); true so it can sit in a condition.
+  bool _armHurryHint() {
+    _hurryHintTimer ??= Timer(const Duration(seconds: 4), () {
+      if (mounted) ref.read(hurryHintSeenProvider.notifier).setEnabled(true);
+    });
+    return true;
+  }
+
+  /// The gauge's rule, in a few words: what the calling's meter does (the
+  /// Edge, the Fire, the Aim), not the list of first strokes.
+  void _gaugeRule(String calling, String labelKey) {
+    final (hint, icon) = switch (calling) {
+      'rogue' => (tr(ref, 'edge_ready'), Icons.flash_on),
+      'cleric' => (tr(ref, 'fire_hint'), Icons.local_fire_department),
+      _ => (
+          '${tr(ref, 'aim_called_shot')} \u00b7 ${tr(ref, 'aim_scatter_warn')}',
+          Icons.gps_fixed
+        ),
+    };
+    showImmersiveNotice(context,
+        icon: icon,
+        message: '${tr(ref, labelKey)}: $hint',
+        duration: const Duration(milliseconds: 4200));
   }
 
   /// The potion's first tap says what it is and gives; the second drinks.
@@ -1116,7 +1183,7 @@ extension _FightSimple on _FightScreenState {
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
   double _dieZoneOf(Size box) =>
-      box.height < 700 ? 196.0 : max(212.0, box.height * 0.26);
+      box.height < 700 ? 208.0 : max(216.0, box.height * 0.26);
 
   /// The rows of sky cropped off the plate on a short screen.
   double _cropOf(Size box) => box.height < 700 ? 118.0 : 0.0;
@@ -1132,7 +1199,13 @@ extension _FightSimple on _FightScreenState {
   ({double k, double kf}) _sceneScales(Size box) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     double snap(double v) => max(1, (v * dpr).round()) / dpr;
-    return (k: snap(2.4 * simpleSceneScale), kf: snap(1.8 * simpleSceneScale));
+    // A short screen draws the hero a little smaller: the foes keep their
+    // distance from his head.
+    final heroK = box.height < 700 ? 2.0 : 2.4;
+    return (
+      k: snap(heroK * simpleSceneScale),
+      kf: snap(1.8 * simpleSceneScale)
+    );
   }
 
   /// The die strip: the die in the middle with the written buttons round it
@@ -1155,7 +1228,7 @@ extension _FightSimple on _FightScreenState {
     if (acting.isEmpty) return const SizedBox.shrink();
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
-    final dieSize = tight ? 88.0 : 96.0;
+    final dieSize = tight ? 76.0 : 84.0;
     final cube = dieSize - 20;
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
@@ -1183,19 +1256,7 @@ extension _FightSimple on _FightScreenState {
             _buildDieTile(acting.first, dice, skills, items, false, preview,
                 cube: cube, hideName: true),
             cube);
-    final Widget dieAndWord = FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          die,
-          if (rolled && !_rolling && acting.length == 1)
-            if (_outcomeWord(acting.first, preview, heroBlow) case final w?)
-              // Right under the die, big enough to decide the throw.
-              Transform.translate(
-                  offset: const Offset(0, -10),
-                  child: Text(w,
-                      key: const Key('simple_strike_word'), style: ts(17))),
-        ]));
-    return Semantics(
+    final dieZoneWidget = Semantics(
         // The swipe's twin for a screen reader or a hand that cannot swipe.
         customSemanticsActions: {
           if (canConfirm)
@@ -1217,7 +1278,7 @@ extension _FightSimple on _FightScreenState {
               Opacity(
                   opacity: foesTurn ? .6 : 1,
                   child: FightDieRow(
-                      die: dieAndWord,
+                      die: die,
                       dieSize: dieSize,
                       deciding: rolled,
                       rerollLabel: '${tr(ref, 'reroll_button')} ($rollsLeft)',
@@ -1250,6 +1311,34 @@ extension _FightSimple on _FightScreenState {
                               _rollDice(dice, skills, items);
                             })),
             ])));
+    // What the die will do, in a line of its own under the buttons at a
+    // readable size; a tap on it opens the sum.
+    final word = rolled && !_rolling && acting.length == 1
+        ? _outcomeWord(acting.first, preview, heroBlow)
+        : null;
+    final face = _currentFaces[acting.first.id];
+    return Column(children: [
+      Expanded(child: dieZoneWidget),
+      SizedBox(
+          height: 24,
+          child: word == null
+              ? null
+              : GestureDetector(
+                  key: const Key('simple_strike_word_tap'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: face != null && heroBlow > face.value
+                      ? () => showImmersiveNotice(context,
+                          icon: Icons.calculate_outlined,
+                          message: tr(ref, 'simple_sum_line')
+                              .replaceAll('{face}', '${face.value}')
+                              .replaceAll('{rest}', '${heroBlow - face.value}'))
+                      : null,
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(word,
+                          key: const Key('simple_strike_word'),
+                          style: ts(17))))),
+    ]);
   }
 
   /// The strip's height: the gauge line (28) and the button row (48).
@@ -1386,7 +1475,7 @@ extension _FightSimple on _FightScreenState {
                       : GestureDetector(
                           key: const Key('simple_gauge_tap'),
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => _showCoreStarters(core!, infoKey),
+                          onTap: () => _gaugeRule(core!, infoKey),
                           child: line1)),
             if (core != null)
               IconButton(
@@ -1394,7 +1483,7 @@ extension _FightSimple on _FightScreenState {
                   tooltip: tr(ref, infoKey),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.info_outline, color: fxPaper),
-                  onPressed: () => _showCoreStarters(core!, infoKey)),
+                  onPressed: () => _gaugeRule(core!, infoKey)),
             const Spacer(),
             ValueListenableBuilder<int>(
                 valueListenable: _drawerTick,
@@ -1429,34 +1518,49 @@ extension _FightSimple on _FightScreenState {
         face != null && face.faceName.isNotEmpty && face.faceName != face.type
             ? face.faceName
             : null;
-    // Every effect the face has, in one line: "Strike 2, Heal 4".
-    final parts = <String>[];
-    // A full Fury turns the next strike into the heavy blow: said before it
-    // lands ("Heavy 20"), as today's page says it under the die.
-    if (heroBlow > 0 && _carver && (p?.payoff ?? false)) {
-      parts.add('${tr(ref, 'fury_heavy')} $heroBlow');
-    } else if (heroBlow > 0) {
-      parts.add('${named ?? tr(ref, 'colossus_strike')} $heroBlow');
+    // What the face does, in order: damage, heal, guard, mana.
+    final bits = <({String kind, int n})>[
+      if (heroBlow > 0 && _carver && (p?.payoff ?? false))
+        (kind: 'heavy', n: heroBlow)
+      else if (heroBlow > 0)
+        (kind: 'hit', n: heroBlow),
+      if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
+      if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
+      if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
+    ];
+    if (bits.isEmpty) {
+      // A face that does none of these (a silenced one, a prayer, a nib
+      // dipped) still says what it is.
+      return face != null && face.faceName.isNotEmpty ? face.faceName : null;
     }
-    if (face == null) return parts.isEmpty ? null : parts.join(', ');
-    String lead(String kind) => named == null ||
-            parts.isNotEmpty ||
-            named.toLowerCase() == kind.toLowerCase()
-        ? kind
-        : '$named: $kind';
-    if ((p?.healing ?? 0) > 0) {
-      parts.add('${lead(tr(ref, 'face_kind_heal'))} ${p!.healing}');
+    String plain(({String kind, int n}) b) => switch (b.kind) {
+          'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
+          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}',
+          'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
+          'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
+          _ => '${tr(ref, 'face_kind_mana')} +${b.n}',
+        };
+    if (bits.length == 1) {
+      final b = bits.first;
+      // "Ember Ward: Block 4": the name leads a heal or a guard.
+      if (named != null &&
+          (b.kind == 'heal' || b.kind == 'guard') &&
+          named.toLowerCase() != plain(b).split(' ').first.toLowerCase()) {
+        return '$named: ${plain(b)}';
+      }
+      return plain(b);
     }
-    if ((p?.block ?? 0) > 0) {
-      parts.add('${lead(tr(ref, 'face_kind_defend'))} ${p!.block}');
-    }
-    if (face.type == 'Mana' && face.value > 0) {
-      parts.add('${tr(ref, 'face_kind_mana')} +${face.value}');
-    }
-    // A face that does none of these (a silenced one, a prayer, a nib dipped)
-    // still says what it is.
-    if (parts.isEmpty && face.faceName.isNotEmpty) parts.add(face.faceName);
-    return parts.isEmpty ? null : parts.join(', ');
+    // Several things: each named, short ("Stoneskin: hits 42, heals 6").
+    String each(({String kind, int n}) b) => switch (b.kind) {
+          'heavy' => '${tr(ref, 'fury_heavy').toLowerCase()} ${b.n}',
+          'hit' => tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}'),
+          'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
+          'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
+          _ => '${tr(ref, 'face_kind_mana').toLowerCase()} +${b.n}',
+        };
+    final list = bits.map(each).join(', ');
+    return named == null ? list : '$named: $list';
   }
 
   /// A box over a foe's head (above its line), where a big word lands.

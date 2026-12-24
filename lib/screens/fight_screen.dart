@@ -977,6 +977,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
         int stopped,
         bool dodged,
         bool crit,
+        bool heavy,
         int round
       })> _strikes = [];
 
@@ -994,6 +995,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
       })> _notes = [];
 
   bool _potionArmed = false;
+  Timer? _hurryHintTimer;
   Timer? _potionArm;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
@@ -1218,6 +1220,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
     _potionArm?.cancel();
+    _hurryHintTimer?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();

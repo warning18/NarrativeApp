@@ -56,6 +56,10 @@ final faceTipSeenProvider = _flag('fight_face_tip_seen', false);
 /// first fight against two foes or more, once). Off until then.
 final aimHintSeenProvider = _flag('fight_aim_hint_seen', false);
 
+/// Whether the new fight page's "Tap to hurry" hint has been shown (the
+/// foes' turn of a first fight, once). Off until then.
+final hurryHintSeenProvider = _flag('fight_hurry_hint_seen', false);
+
 /// Whether the hero breathes (and walks in) where they stand, from Art's
 /// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
 final heroIdleAnimProvider = _flag('hero_idle_anim', true);

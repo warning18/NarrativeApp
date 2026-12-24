@@ -10501,8 +10501,37 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'paré {n}',
   },
   'simple_struck_dodged': {
-    AppLanguage.en: 'dodged',
-    AppLanguage.fr: 'esquivé',
+    AppLanguage.en: 'You dodged {name}',
+    AppLanguage.fr: 'Vous esquivez {name}',
+  },
+  'simple_struck_heavy': {
+    AppLanguage.en: 'Heavy blow',
+    AppLanguage.fr: 'Coup lourd',
+  },
+  // The word under the die when a face does several things.
+  'simple_word_hits': {
+    AppLanguage.en: 'hits {n}',
+    AppLanguage.fr: 'frappe {n}'
+  },
+  'simple_word_heals': {
+    AppLanguage.en: 'heals {n}',
+    AppLanguage.fr: 'soigne {n}',
+  },
+  'simple_word_guards': {
+    AppLanguage.en: 'guards {n}',
+    AppLanguage.fr: 'garde {n}',
+  },
+  // The sum behind the word: a tap on it.
+  'simple_sum_line': {
+    AppLanguage.en:
+        '{face} on the face + {rest} from your rank, gear and bonuses',
+    AppLanguage.fr:
+        '{face} sur la face + {rest} de votre rang, équipement et bonus',
+  },
+  'simple_cannot_read': {
+    AppLanguage.en: 'Your Perception is too low to read its next blow',
+    AppLanguage.fr:
+        'Votre Perception est trop faible pour lire son prochain coup',
   },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
@@ -10511,6 +10540,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'simple_struck_many': {
     AppLanguage.en: '{n} foes',
     AppLanguage.fr: '{n} ennemis',
+  },
+  'simple_hurry_hint': {
+    AppLanguage.en: 'Tap to hurry',
+    AppLanguage.fr: 'Touchez pour accélérer',
   },
   'simple_aim_hint': {
     AppLanguage.en: 'Tap a foe to aim',

@@ -442,11 +442,11 @@ extension _FightEnemyTurn on _FightScreenState {
             _foeActed.add(lastActed!);
             _foeActing = null;
           });
-          await _foeBeat(foeActPauseMs);
+          await _foeBeat(_simple ? foeActPauseMs - 300 : foeActPauseMs);
           if (!mounted || _over) return;
         }
         _update(() => _foeActing = enemy.key);
-        await _foeBeat(foeActGlowMs);
+        await _foeBeat(_simple ? foeActGlowMs - 300 : foeActGlowMs);
         if (!mounted || _over) return;
         lastActed = enemy.key;
       }
@@ -780,6 +780,7 @@ extension _FightEnemyTurn on _FightScreenState {
           stopped: wasDodged ? 0 : max(0, moveDamage - damageTaken),
           dodged: wasDodged,
           crit: foeBlow.crit,
+          heavy: pending.release,
           round: _roundsStarted,
         ));
         _lastDamagedMemberId = target.id;
