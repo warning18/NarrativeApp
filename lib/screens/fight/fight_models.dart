@@ -102,12 +102,12 @@ class _FacePreview {
   final bool pierces;
 
   /// What each foe this blow reaches would lose, by foe key, its splash
-  /// included; empty in the story's fights, which show [damage] alone.
+  /// included.
   final Map<String, int> landed;
 
   /// What [target] loses at the least: [shown], or less when it may resist an
   /// element the party has not tried on it. A KO is promised on it alone.
-  /// Null in the story's fights: [shown].
+  /// Null in the plain plan, which is not shown.
   final int? sureDamage;
 
   /// What [enemy] would lose to this blow, as its bar shows it.
@@ -142,7 +142,7 @@ class _FacePreview {
   /// True when the blow drops [target] for certain ([sureDamage]).
   bool get lethal => _fells(sureDamage ?? shown);
 
-  /// Whether losing [damage] ends [target]: no health left or, in the Tower,
+  /// Whether losing [damage] ends [target]: no health left or
   /// so little that a struck foe falls (fight_length.dart's [executes]).
   bool _fells(int damage) {
     final foe = target;

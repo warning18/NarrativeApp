@@ -1031,6 +1031,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   StreamSubscription<FightHitEvent>? _fxHitSub;
   StreamSubscription<FightStatusTickEvent>? _fxTickSub;
   StreamSubscription<FightWatchfireBurnEvent>? _fxBurnSub;
+  final List<StreamSubscription<Object?>> _foeEventSubs = [];
+
+  /// What the foes' turn did that no number tells (a guard, a broken or
+  /// stunned wind-up, a burn or poison biting), told in the new page's block.
+  final List<({String text, int round})> _foeNotes = [];
 
   /// The words that pop over a fighter (effect_word.dart), and the events
   /// they are told by (fight_effects.dart).

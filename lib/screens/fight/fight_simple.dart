@@ -346,14 +346,18 @@ extension _FightSimple on _FightScreenState {
       // After the foes' turn: what the ground did and what struck you, until
       // the next roll. Its own place under the foes' feet, right of the hero:
       // the potion and its hint never cover it, and it is never cut.
-      if ((_strikes.isNotEmpty || _notesNow().isNotEmpty) &&
+      if ((_strikes.isNotEmpty ||
+              _notesNow().isNotEmpty ||
+              _foeNotesNow().isNotEmpty) &&
           !_rolling &&
           !_awaitingDecision &&
           !_foesBusy)
         Positioned(
             left: 120,
             right: 8,
-            top: _farOf(box) + 6,
+            // At the foes' feet (a little over them), clear of the hero's
+            // plate below.
+            top: _farOf(box) - 14,
             child: IgnorePointer(child: Center(child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
@@ -1006,7 +1010,7 @@ extension _FightSimple on _FightScreenState {
   /// at most two lines, the ground's line first; null when there is nothing
   /// to say. Shared with the giants' page (which places it itself).
   Widget? _struckBlock(TextStyle Function(double, {Color c}) ts) {
-    final notes = _notesNow();
+    final notes = [..._notesNow(), ..._foeNotesNow()];
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
       ...notes,
@@ -1022,7 +1026,7 @@ extension _FightSimple on _FightScreenState {
                 Text(l,
                     key: Key('simple_struck_line_$i'),
                     textAlign: TextAlign.center,
-                    style: ts(13)),
+                    style: ts(12)),
             ])));
   }
 
@@ -1051,6 +1055,16 @@ extension _FightSimple on _FightScreenState {
             fit: BoxFit.scaleDown,
             child: Text(word,
                 key: const Key('simple_strike_word'), style: ts(17))));
+  }
+
+  /// What the foes' turn did in words (a guard, a broken wind-up, a burn
+  /// biting), in one line of this round.
+  List<String> _foeNotesNow() {
+    final now = [
+      for (final n in _foeNotes)
+        if (n.round == _roundsStarted) n.text
+    ];
+    return now.isEmpty ? const [] : [now.join(' \u00b7 ')];
   }
 
   /// What the ground did as this round opened, in one line:

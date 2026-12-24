@@ -164,6 +164,11 @@ extension _FightEnemyTurn on _FightScreenState {
       enemy.pendingMove = null;
       _chargesBroken++;
       _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: 250, big: true);
+      _events.windupLost(FightWindupLostEvent(
+          target: _foeTarget(enemy),
+          name: enemy.displayName,
+          why: FightWindupEnd.broken,
+          round: _roundsStarted));
       entries.add(_LogEntry(
         '${enemy.displayName} ${trFor(lang, 'charge_broken_suffix')}',
         _LogKind.playerDamage,
@@ -214,6 +219,11 @@ extension _FightEnemyTurn on _FightScreenState {
             delayMs: delay,
             text: '+${move.guardAmount}',
             textKind: VfxTextKind.block);
+        _events.foeGuard(FightFoeGuardEvent(
+            target: _foeTarget(enemy),
+            name: enemy.displayName,
+            amount: move.guardAmount,
+            round: _roundsStarted));
         _update(() {
           enemy.guard = move.guardAmount;
           _log.add(_LogEntry(
@@ -543,6 +553,13 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          if (enemy.chargedBlow != null) {
+            _events.windupLost(FightWindupLostEvent(
+                target: _foeTarget(enemy),
+                name: enemy.displayName,
+                why: FightWindupEnd.stunned,
+                round: _roundsStarted));
+          }
           enemy.chargedBlow = null;
           enemy.staggered = false;
           // The lost turn's blow does not come back on the hero's bar.

@@ -417,9 +417,6 @@ extension _FightDiceRules on _FightScreenState {
     AppLanguage lang,
   ) {
     final plan = _roundPlan(skills, items, lang);
-    // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
-    // tower: true) show the payoff: the story's fights keep the plain number.
-    if (!widget.modifiers.tower) return plan;
     if (plan.previews.isEmpty) return plan;
     final played = _playedFaces();
     final heroId = _party.where((m) => m.isPlayer).firstOrNull?.id;
@@ -467,9 +464,16 @@ extension _FightDiceRules on _FightScreenState {
             sum: sum,
           );
       final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      // The bar's word and colour ("HEAVY 20") are the Tower's and the
+      // Descent's: a story fight shows the number alone.
+      final said = (
+        damage: blow.damage,
+        pierces: blow.pierces,
+        payoff: blow.payoff && widget.modifiers.tower,
+      );
       final told = actor.isPlayer && payoff != null ? sum : null;
       previews[actor.id] = base.withPayoff(
-          blow, landing(health, guards, edges, sum: told), sure,
+          said, landing(health, guards, edges, sum: told), sure,
           parts: told?.parts);
     }
     return _RoundPlan(
