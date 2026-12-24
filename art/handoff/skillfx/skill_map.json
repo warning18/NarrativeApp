@@ -206,7 +206,7 @@
  "cleric_holy_light": {
   "effect": "radiance",
   "element": "Water",
-  "target": "hero",
+  "target": "foe",
   "tier": "uncommon"
  },
  "cleric_smite": {
