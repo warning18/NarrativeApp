@@ -71,7 +71,7 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.doused: _Fam(Color(0xFFA4DDDB), Color(0xFF4F8FBA),
       Color(0xFF253A5E), Palette.apolloNavy),
-  EffectWordKind.poison: _Fam(Color(0xFFD0DA91), Color(0xFF75A743),
+  EffectWordKind.poison: _Fam(Color(0xFFD0DA91), Palette.apolloLeaf,
       Color(0xFF468232), Color(0xFF19332D)),
   EffectWordKind.frozen: _Fam(Palette.apolloCream, Palette.apolloIce,
       Palette.apolloMid, Palette.apolloNavy),

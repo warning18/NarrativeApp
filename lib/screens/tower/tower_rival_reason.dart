@@ -14,6 +14,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerClanName;
 import 'tower_providers.dart' show towerProvider;
+import '../../data/tower/tower_enemy_name.dart';
 
 /// The line naming why the rival came, or null when the climb has no reason
 /// (begun on rules 21) or none is in hand.
@@ -29,7 +30,7 @@ String? towerRivalReasonLine(WidgetRef ref) {
     case TowerRivalReasonKind.hunter:
       final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
           const <String, dynamic>{};
-      final name = '${(enemies[reason.id] as Map?)?['enemyName'] ?? reason.id}';
+      final name = towerEnemyName(enemies[reason.id], reason.id);
       return tr(ref, 'tower_rival_reason_hunter').replaceAll('{enemy}', name);
   }
 }

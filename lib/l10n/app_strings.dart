@@ -4166,6 +4166,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         '{a} et {b} ne font plus qu’une compétence. Leurs rangs sont perdus.',
   },
+  // v2.10.449, the merges' rules (Core's words; Narrative may reword).
+  'tower_fuse_text_both': {
+    AppLanguage.en:
+        '{a} and {b} become one skill, on every face they held. Their ranks are lost.',
+    AppLanguage.fr:
+        '{a} et {b} ne font plus qu’une compétence, sur chaque face qu’elles occupaient. Leurs rangs sont perdus.',
+  },
   // Rules 4: the gamble card's hints, its confirm and reveal, the stat
   // choice, the pedlar and the Hex mark (UX words; Narrative may reword).
   'tower_gamble_confirm_title': {
