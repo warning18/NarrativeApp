@@ -1,0 +1,102 @@
+{
+ "T1": {
+  "zone": "floors 1-9 street to the Tower door",
+  "file": "art/handoff/fight-view-generated/T1.png",
+  "generated": true,
+  "seed": 3,
+  "floor_start_note": "far standing place at 55-62% (y176-198)",
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 44,
+    "floor_right_x": 136
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 42,
+    "floor_right_x": 138
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 40,
+    "floor_right_x": 140
+   }
+  ],
+  "today_plate": "tower_ink/tower_band1.png"
+ },
+ "T2": {
+  "zone": "floors 11-14 inner hall",
+  "file": "art/handoff/fight-view-generated/T2.png",
+  "generated": true,
+  "seed": 3,
+  "floor_start_note": "far standing place at 55-62% (y176-198)",
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 44,
+    "floor_right_x": 138
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 43,
+    "floor_right_x": 139
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 41,
+    "floor_right_x": 141
+   }
+  ],
+  "today_plate": "tower_ink/tower_band2.png"
+ },
+ "T3": {
+  "zone": "floors 16-19 gallery",
+  "file": "art/handoff/fight-view-generated/T3.png",
+  "generated": true,
+  "seed": 3,
+  "floor_start_note": "far standing place at 55-62% (y176-198)",
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 46,
+    "floor_right_x": 134
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 44,
+    "floor_right_x": 136
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 42,
+    "floor_right_x": 138
+   }
+  ],
+  "today_plate": "tower_ink/tower_band2.png"
+ },
+ "T4": {
+  "zone": "floors 21-29 snowy ramparts",
+  "file": "art/handoff/fight-view-generated/T4.png",
+  "generated": true,
+  "seed": 3,
+  "floor_start_note": "far standing place at 55-62% (y176-198)",
+  "foe_slots": [
+   {
+    "feet_y": 184,
+    "floor_left_x": 60,
+    "floor_right_x": 122
+   },
+   {
+    "feet_y": 190,
+    "floor_left_x": 58,
+    "floor_right_x": 124
+   },
+   {
+    "feet_y": 196,
+    "floor_left_x": 56,
+    "floor_right_x": 126
+   }
+  ],
+  "today_plate": "tower_ink/tower_band3.png"
+ }
+}
