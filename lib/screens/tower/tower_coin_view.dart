@@ -109,7 +109,11 @@ class TowerTableCoinRow extends ConsumerWidget {
       required this.held,
       required this.onReroll,
       required this.onBanish,
-      this.onSkip});
+      this.onSkip,
+      this.gap = 12});
+
+  /// The space above the button (none in the offer's fixed foot).
+  final double gap;
 
   final TowerRun run;
 
@@ -203,7 +207,7 @@ class TowerTableCoinRow extends ConsumerWidget {
     final left = towerBanishesPerRun - run.banished.length;
     if (!canReroll && !(canBanish && left > 0)) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: gap),
       child: InkButton(
         buttonKey: const Key('tower_hand_change'),
         label: tr(ref, 'tower_hand_change'),
