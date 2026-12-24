@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show simpleDieSizeOf, simpleDieZoneOf, simpleHeroPxOf;
+    show simpleDieSizeOf, simpleDieZoneOf, simpleFoeLiftOf, simpleHeroPxOf;
 
 void main() {
   test('screens under 700 dp: the hero at 0.83, the die smaller', () {
@@ -22,5 +22,11 @@ void main() {
       expect(simpleDieSizeOf(h), 96.0, reason: '$h');
       expect(simpleDieZoneOf(h), greaterThanOrEqualTo(228.0), reason: '$h');
     }
+  });
+
+  test('tall screens lift the foes so the hero keeps a gap', () {
+    expect(simpleFoeLiftOf(640), 0.0);
+    expect(simpleFoeLiftOf(800), closeTo(20, 0.5));
+    expect(simpleFoeLiftOf(900), closeTo(32, 0.5));
   });
 }

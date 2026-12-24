@@ -34,6 +34,12 @@ double simpleHeroPxOf(double screenHeight) => screenHeight < 700 ? 2.0 : 2.4;
 /// The die's frame (dp) on the simple page: smaller under 700 dp, today's above.
 double simpleDieSizeOf(double screenHeight) => screenHeight < 700 ? 76.0 : 96.0;
 
+/// How far the foes and their plates stand higher than the plate's floor line
+/// on a tall screen (dp): the wall above has room, and the hero's head keeps a
+/// clear gap from every foe's feet (about 20 at 800, 32 at 900; none under 700).
+double simpleFoeLiftOf(double screenHeight) =>
+    screenHeight < 700 ? 0.0 : 8.0 + (screenHeight - 700) * 0.12;
+
 /// The dice zone's height (dp) on the simple page.
 double simpleDieZoneOf(double screenHeight) =>
     screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27);
@@ -1303,7 +1309,9 @@ extension _FightSimple on _FightScreenState {
   /// The foes' feet line on this screen.
   double _farOf(Size box) {
     final crop = _cropOf(box);
-    return -crop + (box.height + crop) * farFloorOf(_plateHere()).y;
+    return -crop +
+        (box.height + crop) * farFloorOf(_plateHere()).y -
+        simpleFoeLiftOf(box.height);
   }
 
   /// Whole device pixels per image pixel: the hero 0.8 and the foes 0.6 of
