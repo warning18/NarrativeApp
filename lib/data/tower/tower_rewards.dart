@@ -16,7 +16,6 @@ import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_rare_cards.dart' show towerSecondHalfChance;
 import 'tower_tables.dart';
-import '../../combat/carver_core.dart' show carverCoreFor;
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
 /// for a heal, and for a clan gift that is a stat point); [amount] is a
@@ -93,13 +92,7 @@ class TowerHeroView {
     this.skillTiers = const {},
     this.skillFace = false,
     this.basicSkills = false,
-    this.castsSpells = true,
   });
-
-  /// The hero can cast a spell in a real fight ([towerCastsSpells]): no
-  /// spell card is dealt to a hero who cannot (#1854: the Carver's Fury row
-  /// stands where the Spells button is).
-  final bool castsSpells;
 
   /// The basic faces are skills (tower_basic_skills.dart): a rank-up card
   /// may raise the basic skill of a numbered face on the die.
@@ -285,13 +278,6 @@ String? towerSecondHalfPick(Iterable<String> pool, TowerHeroView hero,
   return halves[random.nextInt(halves.length)];
 }
 
-/// Whether a hero of [professionId] on a climb of [rules] can cast a spell
-/// in a Tower or Descent fight: not the Carver once its core plays
-/// ([towerCarverRules]), whose Fury row stands where the mana row and its
-/// Spells button are (#1854). The deal, the hero and the bot follow it.
-bool towerCastsSpells(String professionId, int rules) =>
-    !(carverCoreFor(professionId) && rules >= towerCarverRules);
-
 List<TowerReward> towerOfferFor({
   required int seed,
   required int floor,
@@ -415,7 +401,6 @@ List<TowerReward> towerOfferFor({
         // boon's first card: nothing on the table yet).
         return cardOf(id, const []);
       case TowerRewardKind.spell:
-        if (!hero.castsSpells) return null;
         final id = pick([
           for (final MapEntry(:key, :value) in spells.entries)
             if (value is Map &&
