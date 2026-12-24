@@ -353,9 +353,6 @@ extension _FightDiceRules on _FightScreenState {
     AppLanguage lang,
   ) {
     final plan = _roundPlan(skills, items, lang);
-    // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
-    // tower: true) show the payoff: the story's fights keep the plain number.
-    if (!widget.modifiers.tower) return plan;
     if (plan.previews.isEmpty) return plan;
     final payoff = _heroPayoffPreview(skills, items, lang);
     final played = _playedFaces();
@@ -399,8 +396,15 @@ extension _FightDiceRules on _FightScreenState {
             sure: sure,
           );
       final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      // The bar's word and colour ("HEAVY 20") are the Tower's and the
+      // Descent's: a story fight shows the number alone.
+      final said = (
+        damage: blow.damage,
+        pierces: blow.pierces,
+        payoff: blow.payoff && widget.modifiers.tower,
+      );
       previews[actor.id] =
-          base.withPayoff(blow, landing(health, guards, edges), sure);
+          base.withPayoff(said, landing(health, guards, edges), sure);
     }
     return _RoundPlan(
       previews: previews,
@@ -614,8 +618,7 @@ extension _FightDiceRules on _FightScreenState {
             element: element);
       }
       _bestHitThisRound = max(_bestHitThisRound, landed);
-      _fx(VfxStyle.whirl, _enemyAimKey(other.key),
-          delayMs: 200, text: '-$landed', textKind: VfxTextKind.damage);
+      _splashFx(other, landed, face: face, skills: skills, element: element);
       entries.add(_LogEntry(
         trFor(lang, logKey)
             .replaceAll('{name}', other.displayName)
