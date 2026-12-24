@@ -696,7 +696,8 @@ extension _FightSimple on _FightScreenState {
                   elements:
                       e.isAlive && !squeezed ? _elementMarks(e) : const [],
                   heavy: _plateNext(e).windUp,
-                  heavyLabel: tr(ref, 'fury_heavy'),
+                  heavyLabel: '${tr(ref, 'fury_heavy')} '
+                      '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
                   hp: _shownHp('e:${e.key}', e.currentHealth),
                   maxHp: e.maxHealth,
                   preview:
@@ -816,11 +817,13 @@ extension _FightSimple on _FightScreenState {
     ];
   }
 
-  /// "Floor 12 of 30" for a Tower climb, null elsewhere.
+  /// "Floor 12" for a Tower climb, "Depth 3" in the Descent, null elsewhere.
   String? _floorWord() {
     final run = ref.read(towerProvider).value?.run;
-    if (!widget.modifiers.tower || run == null || run.isDescent) return null;
-    return tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
+    if (!widget.modifiers.tower || run == null) return null;
+    return run.isDescent
+        ? tr(ref, 'descent_recap_floor').replaceAll('{floor}', '${run.floor}')
+        : tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${run.floor}');
   }
 
   /// The gold word before a plate's name: a foe that ran, one frozen solid,

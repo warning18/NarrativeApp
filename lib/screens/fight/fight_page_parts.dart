@@ -381,12 +381,12 @@ class FightFoePlate extends StatelessWidget {
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
-                      Text(heavyLabel.toUpperCase(),
+                      Text(heavyLabel,
                           key: const Key('fight_plate_heavy'),
                           maxLines: 1,
                           softWrap: false,
                           style: fightPlateText(11,
-                              color: fxWindUp, weight: FontWeight.w800)),
+                              color: fxRedPale, weight: FontWeight.w800)),
                   ]),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),

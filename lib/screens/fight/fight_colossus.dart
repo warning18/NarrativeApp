@@ -822,13 +822,16 @@ class _ColossusSceneState extends State<_ColossusScene>
               left: 0,
               right: 0,
               top: 0,
-              height: 90,
+              height: 120,
               child: DecoratedBox(
                   decoration: BoxDecoration(
                       gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [veil, veil.withValues(alpha: 0)])))),
+                          // Solid over the plate's top rows (whatever they
+                          // hold), then fading into the vault.
+                          stops: const [0, .6, 1],
+                          colors: [veil, veil, veil.withValues(alpha: 0)])))),
       ]);
 
   @override
@@ -873,8 +876,14 @@ class _ColossusSceneState extends State<_ColossusScene>
                     height: skyH + 2,
                     child: ColoredBox(color: top)),
                 // The plate's own top row, carried up to the screen's edge
-                // (one native row stretched, so the sky has no hard edge).
-                if (skyH > 0 && kind != _Colossus.titan)
+                // (one native row stretched, so the sky has no hard edge); the
+                // vaults of the Judge, the Flame and the Hood are plain dark
+                // above the plate instead.
+                if (skyH > 0 &&
+                    kind != _Colossus.titan &&
+                    kind != _Colossus.judge &&
+                    kind != _Colossus.lantern &&
+                    kind != _Colossus.shroud)
                   Positioned(
                       left: (size.width - 360) / 2,
                       top: 0,
@@ -916,7 +925,8 @@ class _ColossusSceneState extends State<_ColossusScene>
                             offset: Offset(shakeDx, recoil * 2),
                             child: _plate(
                                 veil: kind == _Colossus.shroud ||
-                                        kind == _Colossus.lantern
+                                        kind == _Colossus.lantern ||
+                                        kind == _Colossus.judge
                                     ? top
                                     : null,
                                 () => [
