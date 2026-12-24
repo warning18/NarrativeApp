@@ -49,9 +49,10 @@ void main() {
     // (7, 376).
     // Option A (Edge and Aim asleep in a gated descent): was rogue
     // (3, 365), ranger (6, 371).
+    // Main 2.10.467: was mage (2, 364).
     expect(play(), const {
       'warrior': (3, 352),
-      'mage': (2, 364),
+      'mage': (3, 367),
       'rogue': (2, 335),
       'cleric': (3, 331),
       'ranger': (5, 369),
