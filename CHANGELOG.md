@@ -14,7 +14,7 @@ isn't reconstructable from git history alone.
   - Each kind of loot and each of the six clans has its own packet; a clan's shows its emblem and its name under it.
   - What's inside is written under every packet from the start. The Gear packet says how many pieces it really holds.
   - Choose one: its seal trembles and cracks, the flap opens and the cards rise out of it. A tap skips straight to the cards.
-  - Reduce Motion opens it at once.
+  - With the Tower's motion turned down in the settings, it opens at once.
 
 ## [2.10.455+1537]
 
