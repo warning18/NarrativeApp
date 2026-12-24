@@ -454,11 +454,48 @@ bool towerDoorEliteOf(TowerRun run) =>
     towerDoorTakenAt(run, run.floor) == 'elite' &&
     !run.isOver;
 
-/// The chest tiers the doors raise [run]'s loot table (as its floor is won):
+/// The chest tiers [run]'s loot table is raised by its doors: those its own
+/// floor earns ([towerDoorTiersEarnedOf]) and those earned on the floors won
+/// since the previous loot floor (TowerRun.doorTiers, the December review:
+/// an Elite floor or a passed test with no loot table of its own paid
+/// nothing).
+int towerDoorTiersOf(TowerRun run) {
+  var tiers = towerDoorTiersEarnedOf(run);
+  for (final MapEntry(key: floor, value: t) in run.doorTiers.entries) {
+    if (floor >= run.floor) continue;
+    var since = true;
+    for (var f = floor; f < run.floor; f++) {
+      if (_dealsLoot(run, f)) {
+        since = false;
+        break;
+      }
+    }
+    if (since) tiers += t;
+  }
+  return tiers;
+}
+
+/// Whether [floor] of [run] deals its loot table: not one a high Heat empties
+/// (towerHeatEmptyFloorsOf), nor one jumped over.
+bool _dealsLoot(TowerRun run, int floor) =>
+    towerLootFloorOf(run.rules, floor) &&
+    !towerHeatEmptyFloorsOf(run.heat).contains(floor) &&
+    !run.skippedFloors.contains(floor);
+
+/// [run] with the door tiers its floor earns kept for the next loot table
+/// (TowerRun.doorTiers), when its floor deals none; [run] as it is
+/// otherwise.
+TowerRun towerKeepDoorTiers(TowerRun run) {
+  final t = towerDoorTiersEarnedOf(run);
+  if (t <= 0 || _dealsLoot(run, run.floor)) return run;
+  return run.copyWith(doorTiers: {...run.doorTiers, run.floor: t});
+}
+
+/// The chest tiers the doors raise [run]'s floor won by:
 /// the Elite door's floor [towerDoorEliteTiers]; the floor after a skill
 /// test taken through a door and passed [towerDoorTestTiers] (passed: the
 /// climb went on from the test's floor, so it never stood above it).
-int towerDoorTiersOf(TowerRun run) {
+int towerDoorTiersEarnedOf(TowerRun run) {
   if (!run.doorsOn) return 0;
   if (towerDoorEliteOf(run)) return towerDoorEliteTiers;
   if (run.floor - 1 > run.crest &&
