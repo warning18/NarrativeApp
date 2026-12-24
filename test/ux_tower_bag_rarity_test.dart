@@ -2,6 +2,7 @@
 // Dec 2026): the data writes "Uncommon", "Rare", "Relic"; the ship's colours
 // knew only lower-case names, so every border was grey. The Tower's own
 // tints (the reward cards' halos) now draw them, Common in ink grey.
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart';
@@ -22,5 +23,10 @@ void main() {
         towerGearRarityColor(r)
     };
     expect(four.length, 4, reason: 'four rarities, four colours');
+    // A rarer piece's frame is thicker and glows; a common one does not.
+    expect(towerGearRarityDecoration('Rare').boxShadow, isNotEmpty);
+    expect(towerGearRarityDecoration('Common').boxShadow, isNull);
+    expect(
+        (towerGearRarityDecoration('Uncommon').border! as Border).top.width, 3);
   });
 }

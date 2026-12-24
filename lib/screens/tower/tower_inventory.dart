@@ -83,8 +83,9 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           _piece = null;
         }),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-              border: Border.all(color: tint, width: id == null ? 0 : 2)),
+          decoration: id == null
+              ? BoxDecoration(border: Border.all(color: tint, width: 0))
+              : towerGearRarityDecoration(item?['rarity']?.toString()),
           child: InkSlotToken(
             size: 54,
             silhouette: switch (name) {
@@ -251,13 +252,12 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-              color: inkBlack,
-              border: Border.all(
-                  color: on
-                      ? inkPaper
-                      : towerGearRarityColor(item?['rarity']?.toString()),
-                  width: on ? 2.4 : 1.6)),
+          decoration: on
+              ? BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkPaper, width: 2.4))
+              : towerGearRarityDecoration(item?['rarity']?.toString(),
+                  fill: inkBlack),
           child: Center(
               child: ItemPixelIcon(id, item?['itemType']?.toString(),
                   size: IconSize.s32)),
@@ -335,3 +335,21 @@ Color towerGearRarityColor(String? rarity) =>
       _ => 0,
     }) ??
     inkGrey;
+
+/// A piece's frame in the bag: its rarity's border at 3 dp, a little
+/// brighter than the halo's hue, with a soft glow of the same hue, so the
+/// four rarities tell apart at a glance on a phone (Rare and Uncommon read
+/// as one dull teal at 2 dp). A common piece: the grey border alone.
+BoxDecoration towerGearRarityDecoration(String? rarity, {Color? fill}) {
+  final tint = towerGearRarityColor(rarity);
+  final common = tint == inkGrey;
+  return BoxDecoration(
+    color: fill,
+    border: Border.all(
+        color: common ? tint : Color.lerp(tint, Colors.white, .28)!,
+        width: common ? 1.6 : 3),
+    boxShadow: common
+        ? null
+        : [BoxShadow(color: tint.withValues(alpha: .7), blurRadius: 7)],
+  );
+}
