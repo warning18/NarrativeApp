@@ -261,3 +261,40 @@ The questions: heavy blow a turn ahead: none met one in the fight. Who struck: t
 only foe there is, so yes; how much, from the bar. The healing: seen by 2, taken
 for a wrong number by the third, understood by none. Pace: the giant's turn a bit slow, the
 figure stands still. Taps to hurry: none.
+
+# Third pass: 6.5
+
+24 December 2026, `claude/ux-2-round3b` 8d96e7f9b. Two players, to check the fixes:
+the Drawer gives **6** (5, then 5.5), the Carver **7** (6, then 6; French at 360x640
+for half of it). The two together: 5.5, 5.75, 6.5.
+
+**Fixed, seen by the players:** the spell's price in red, "HEAVY next turn" and
+"Its heavy blow is broken" ("the best moment of the run"), "Blow: 3, blocked 2",
+the health number always free, the hero lit by a guard, the sum under the die for
+the one who tapped the word, no English word left in the French fight.
+
+**To correct, in order** (pictures: `fight-page-playthroughs/round-three.png`):
+
+1. **The shield on the hero's plate is not the armour that counts.** It is the
+   gear's fixed armour (`fight_simple.dart:893`); what stops blows in the Tower,
+   and what Brace, Shoulder In and Ram use, is the armour meter, which starts full
+   and drains. It is nowhere on the page. So: Ram took 4 Fury with "6" showing and
+   added nothing (the meter was empty), "blocked 2" beside a shield of 1, 44 health
+   to 6 without a reason. It answers the armour questions of the earlier rounds
+   too.
+2. **The dead come back.** While any effect plays, every fallen or fled foe is
+   drawn again, figure and plate (2 of 2). Guard: `qa_fight_fallen_foe_test`.
+3. **The sum of a face that does not strike is nonsense**: "Dip the Nib" says
+   "Skill -2, You 2, = 0". Say what it gives ("+2 ink"), under the die as well.
+4. **"Tap to hurry" and "Tap a foe to aim" lie on the hero's health.**
+5. **The Carver's Fury has no rule at a tap**, where the other callings' gauges now
+   have one.
+6. Three foes in one line ("3 foes: 5, blocked 24") name nobody.
+
+Still open by rule or by choice: no number on an unread blow, one bolt for three
+meanings, the sum's tap that only one of two found.
+
+**The questions.** Heavy blow a turn ahead: yes for the Carver, none met by the
+Drawer. Who struck: while watching, by the gold corners; not afterwards with three
+foes. Pace: their own turn quick, the foes' turn still slow for both. Taps to
+hurry: none, though one had read the hint.
