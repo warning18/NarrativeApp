@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.472+1554]
+
+- **Two English words fixed on French screens, and the Grudge card says what it counts** (Narrative, #1883).
+  - Vica's Marks line says « atouts » and « apparences », and the hero sheet's tag reads « Carac. », in place of "looks" and "Stats".
+  - The Grudge card's text names the two bargains it counts: « Chaque revers, et tout marché avec le Greffier des comptes ou le Facteur à la coupe, aiguise vos coups, avant comme après. » (English: "Every setback, and any bargain with the Tally-Clerk or the Cup-Factor…"). Only the words changed: the rule is the same.
+
+## [2.10.471+1553]
+
+- **Story fights show the damage you will deal, as the Tower does** (Core-2). Before you confirm, the number under the die, the foe's bar and the KO mark now count the foe's weakness, a resistance once you know it, its armour and a raised guard. A blow that reaches other foes shows on their bars too. A resistance you have not met yet is not given away. KO also shows on a foe the blow leaves under a tenth of its health: it falls, as it already did. Only the display changes: a fight with the same dice plays out exactly as before.
+
 ## [2.10.470+1552]
 
 - **Green Descent update** (new descents only; one already begun keeps its rules, the user's choice of 24 December, version A).
