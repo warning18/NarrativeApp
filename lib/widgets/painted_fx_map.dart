@@ -23,7 +23,7 @@ const Map<String, PaintedFx> skillFxMap = {
   'cleric_candle_vigil': PaintedFx('radiance', 'Light', onHero: true),
   'cleric_dawn_lance': PaintedFx('pierce', 'Light'),
   'cleric_hallowed_sanctuary': PaintedFx('radiance', 'None', onHero: true),
-  'cleric_holy_light': PaintedFx('radiance', 'Water', onHero: true),
+  'cleric_holy_light': PaintedFx('radiance', 'Water'),
   'cleric_kept_lantern': PaintedFx('sigil_strike', 'Fire'),
   'cleric_lantern_ward': PaintedFx('radiance', 'Light', onHero: true),
   'cleric_prayer': PaintedFx('mana', 'Light', onHero: true),
