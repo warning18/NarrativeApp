@@ -729,8 +729,7 @@ extension _FightCards on _FightScreenState {
                 ),
                 if (bigHit != null)
                   Text(
-                    trFor(lang, 'foe_sheet_big_hit')
-                        .replaceAll('{n}', '$bigHit'),
+                    trFor(lang, 'foe_sheet_big_hit').replaceAll('{n}', bigHit),
                     style: theme.textTheme.bodyMedium,
                   ),
                 if (elementLine.isNotEmpty) ...[
