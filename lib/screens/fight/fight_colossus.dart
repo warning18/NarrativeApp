@@ -314,7 +314,13 @@ extension _FightColossus on _FightScreenState {
                               FightHpText(
                                   hp: foeShown,
                                   maxHp: foe.maxHealth,
-                                  preview: min(heroBlow, foeShown)),
+                                  preview: min(
+                                      preview != null && preview.mayFell
+                                          ? preview.sureDamage ?? heroBlow
+                                          : heroBlow,
+                                      foeShown),
+                                  ko: heroBlow > 0 &&
+                                      (preview?.lethal ?? false)),
                               GestureDetector(
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
@@ -436,7 +442,9 @@ extension _FightColossus on _FightScreenState {
                             key: const Key('colossus_floor_tag'),
                             style: ts(12, c: fxPaper)),
                       ]),
-                    if (_sky.effectKey != null || _anomalyChip() != null)
+                    if (_sky.effectKey != null ||
+                        _anomalyChip() != null ||
+                        _ruleTags().isNotEmpty)
                       Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: FightCornerMarks(marks: [
@@ -451,6 +459,8 @@ extension _FightColossus on _FightScreenState {
                                       tr(ref, 'weather_${_sky.kind.name}'),
                                       style: ts(12, c: fxSkyText))),
                             if (_anomalyChip() case final chip?) chip,
+                            // A waiting Hex or Silence, the Tide.
+                            for (final t in _ruleTags()) _ruleTagMark(t, ts),
                           ])),
                     const SizedBox(height: 6),
                     IgnorePointer(
@@ -466,6 +476,7 @@ extension _FightColossus on _FightScreenState {
                                         style: ts(14))
                                     : const SizedBox.shrink())),
                   ]))),
+      if (_editWinButton(skills, items, pad) case final w?) w,
       // Allies stand beside the hero, each with its thin line.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         Positioned(

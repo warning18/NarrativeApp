@@ -489,6 +489,24 @@ extension _FightSimple on _FightScreenState {
                                   key: const Key('simple_your_turn'),
                                   style: ts(14))
                               : const SizedBox.shrink())))),
+      // The rules at work (a waiting Hex or Silence, the Tide), small tags
+      // after the turn word: the Tide gives way first when the line is short.
+      Positioned(
+          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
+          left: 10 + _turnWordWidth(ts) + 8,
+          right: 60,
+          child: Material(
+              type: MaterialType.transparency,
+              child: Builder(builder: (_) {
+                final tags = _ruleTagsFit(
+                    box.width - 10 - _turnWordWidth(ts) - 8 - 60, ts);
+                return tags.isEmpty
+                    ? const SizedBox.shrink()
+                    : FightCornerMarks(
+                        key: const Key('simple_rule_tags'),
+                        marks: [for (final t in tags) _ruleTagMark(t, ts)]);
+              }))),
+      if (_editWinButton(skills, items, pad) case final w?) w,
       // The dice zone: the dark strip under the ground.
       Positioned(
           left: 0,
@@ -746,6 +764,127 @@ extension _FightSimple on _FightScreenState {
         _partyEffectIcons(hero));
   }
 
+  /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
+  /// tags after it never move.
+  double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
+        for (final k in const ['simple_foe_turn', 'fight_your_turn'])
+          (TextPainter(
+                  text: TextSpan(text: tr(ref, k), style: ts(14)),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1)
+                ..layout())
+              .width
+      ].reduce(max);
+
+  /// The rules at work that the old page shows as chips, said as small tags on
+  /// the new pages: a waiting Hex (the best die is thrown again), Silence (the
+  /// skills go quiet), and the Tide (from round 8 the blows grow, with its
+  /// warning three rounds before). In the order they give way when the line is
+  /// short: the last goes first (the Tide, then Silence, then the Hex).
+  List<({String label, Color color, IconData icon, String tip})> _ruleTags() {
+    final tags = <({String label, Color color, IconData icon, String tip})>[];
+    if (_hexPending) {
+      tags.add((
+        label: tr(ref, 'tamper_hex'),
+        color: Colors.deepPurple.shade200,
+        icon: Icons.auto_fix_off,
+        tip: tr(ref, 'tamper_hex_desc'),
+      ));
+    }
+    if (_silenced || _silencePending) {
+      tags.add((
+        label: tr(ref, 'tamper_silence'),
+        color: Colors.red.shade200,
+        icon: Icons.volume_off,
+        tip: tr(ref, 'tamper_silence_desc'),
+      ));
+    }
+    final rs = _roundsStarted;
+    final level = tideLevel(rs);
+    final boss = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
+    String pct(double step, int n) => '${(step * n * 100).round()}';
+    if (level > 0) {
+      tags.add((
+        label: tr(ref, 'tide_mark').replaceAll('{n}', '$level'),
+        color: Colors.cyan.shade600,
+        icon: Icons.waves,
+        tip: tr(ref, 'tide_mark_tip')
+            .replaceAll('{party}', pct(tidePartyStep, level))
+            .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
+      ));
+    } else if (tideStartRound - rs <= 3 && rs > 0) {
+      tags.add((
+        label: tr(ref, 'tide_soon_mark')
+            .replaceAll('{n}', '${tideStartRound - rs}'),
+        color: Colors.blueGrey.shade300,
+        icon: Icons.waves,
+        tip: tr(ref, 'tide_soon_tip')
+            .replaceAll('{round}', '$tideStartRound')
+            .replaceAll('{party}', pct(tidePartyStep, 1))
+            .replaceAll(
+                '{enemies}', pct(boss ? tideBossEnemyStep : tideEnemyStep, 1)),
+      ));
+    }
+    return tags;
+  }
+
+  /// One rule tag as a mark: its words in its colour, a tap says what it is.
+  Widget _ruleTagMark(
+          ({String label, Color color, IconData icon, String tip}) t,
+          TextStyle Function(double, {Color c}) ts) =>
+      GestureDetector(
+          key: Key('rule_tag_${t.icon.codePoint}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              showImmersiveNotice(context, icon: t.icon, message: t.tip),
+          child: Text(t.label, style: ts(12, c: t.color)));
+
+  /// The rule tags that fit in [room] dp (the Tide gives way first).
+  List<({String label, Color color, IconData icon, String tip})> _ruleTagsFit(
+      double room, TextStyle Function(double, {Color c}) ts) {
+    final tags = _ruleTags();
+    // A corner mark is its 12 dp text drawn 11/9 larger (FightCornerMarks: the
+    // words read at 11 dp or more), on its own chip, 4 dp between.
+    double width(({String label, Color color, IconData icon, String tip}) t) =>
+        (TextPainter(
+                    text: TextSpan(text: t.label, style: ts(12)),
+                    textDirection: TextDirection.ltr,
+                    textScaler: MediaQuery.textScalerOf(context))
+                  ..layout())
+                .width *
+            11 /
+            9 +
+        8;
+    while (tags.isNotEmpty &&
+        tags.fold<double>(0, (a, t) => a + width(t)) > room) {
+      tags.removeLast();
+    }
+    return tags;
+  }
+
+  /// Edit mode only: the button that wins the fight, as the old page's bar
+  /// has it (in the Tower and the Descent only when edit mode was chosen).
+  Widget? _editWinButton(
+      Map<String, dynamic> skills, Map<String, dynamic> items, EdgeInsets pad) {
+    if (ref.watch(appModeProvider) != AppMode.edit ||
+        (widget.modifiers.tower && !ref.watch(appEditChosenProvider)) ||
+        _over) {
+      return null;
+    }
+    return Positioned(
+        right: 8,
+        top: pad.top + 6,
+        child: Material(
+            type: MaterialType.transparency,
+            child: IconButton(
+                key: const Key('simple_edit_win'),
+                icon: const Icon(Icons.emoji_events_outlined,
+                    size: 16, color: fxPaper),
+                tooltip: tr(ref, 'edit_auto_win_tooltip'),
+                visualDensity: VisualDensity.compact,
+                onPressed: _rolling ? null : () => _autoWin(skills, items))));
+  }
+
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
   /// the name for a long press.
   List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
@@ -890,6 +1029,18 @@ extension _FightSimple on _FightScreenState {
                                   : heroBlow,
                               e.currentHealth)
                           : min(heroPreview?.shownOn(e) ?? 0, e.currentHealth),
+                  // A blow that surely fells it says KO after the arrow.
+                  ko: heroBlow > 0 &&
+                      e.isAlive &&
+                      ((foes.length == 1 || foeAimedKey == e.key)
+                          ? (heroPreview?.lethal ?? false)
+                          : (heroPreview?.shownOn(e) ?? 0) > 0 &&
+                              (heroPreview!.shownOn(e) >= e.currentHealth ||
+                                  executes(
+                                      health: e.currentHealth -
+                                          heroPreview.shownOn(e),
+                                      maxHealth: e.maxHealth,
+                                      boss: isBossEnemy(e.enemyId, e.data)))),
                   next: _plateNext(e),
                   statuses: _plateStatuses(e.statusEffects),
                   guard: e.guard,
