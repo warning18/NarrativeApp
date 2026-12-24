@@ -26,15 +26,47 @@ bool towerFramedFight = false;
 bool towerFramedHairline = false;
 
 /// The die's size in the framed fight (today's Tower: 0.75 of the plain one).
-const double _framedDieScale = 0.66;
+const double _framedDieScale = 0.75;
 
 /// The figures' height in the framed fight: about 80% of today's (84 plus a
 /// tall phone's share, about 120); 96 is the sprites' 48 at twice their
 /// pixels.
 const double _framedFigureH = 96;
 
-/// The foes' share of the container (the hero's is the rest).
-const double _framedFoeShare = 0.65;
+/// Art's plates for this view (claude/art, art/handoff/fight-view-plates/
+/// best_per_zone.json): the picture, its far line (y in a 320-high plate)
+/// where the foes' feet go, and the free stretch of it (x in a 180-wide one).
+typedef _FramedPlate = ({String asset, double farY, double left, double right});
+const Map<int, _FramedPlate> _framedPlates = {
+  1: (
+    asset: 'assets/visuals/tower_plates/plate_c6.png',
+    farY: 178,
+    left: 50,
+    right: 130
+  ),
+  2: (
+    asset: 'assets/visuals/tower_ink/tower_band2.png',
+    farY: 188,
+    left: 42,
+    right: 138
+  ),
+  3: (
+    asset: 'assets/visuals/tower_ink/tower_band3.png',
+    farY: 160,
+    left: 52,
+    right: 128
+  ),
+};
+
+/// Pictures only: the band whose plate the framed fight shows.
+int? towerFramedBandOverride;
+
+/// Where the foes' feet stand, as a share of the container's height (the
+/// plate is placed so its far line lands there).
+const double _framedFeetShare = 0.56;
+
+/// The hero, seen from behind, at the container's foot.
+const double _framedHeroH = 120;
 
 /// The gutter's slant, in degrees.
 const double _framedSlantDeg = 6;
@@ -42,11 +74,17 @@ const double _framedSlantDeg = 6;
 /// The height of the row of Reroll, the die and Confirm.
 const double _framedDiceRowH = 104;
 
+/// The die strip and the bottom row together (fog and rain stop above).
+const double _framedBottomH = _framedDiceRowH + 52;
+
 /// The gutter: one thin pale slanted line across the container, and with
 /// [hairline] a hairline round it.
 class _FramedGutterPainter extends CustomPainter {
-  const _FramedGutterPainter({required this.hairline});
+  const _FramedGutterPainter({required this.hairline, this.mid});
   final bool hairline;
+
+  /// The gutter's middle height (under the foes' feet).
+  final double? mid;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -54,7 +92,7 @@ class _FramedGutterPainter extends CustomPainter {
       ..color = inkPaper.withValues(alpha: 0.6)
       ..strokeWidth = 1.25
       ..style = PaintingStyle.stroke;
-    final (l, r) = _framedGutterYs(size);
+    final (l, r) = _framedGutterYs(size, mid: mid);
     canvas.drawLine(Offset(0, l), Offset(size.width, r), line);
     if (hairline) {
       canvas.drawRect((Offset.zero & size).deflate(0.6), line..strokeWidth = 1);
@@ -62,13 +100,14 @@ class _FramedGutterPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FramedGutterPainter old) => old.hairline != hairline;
+  bool shouldRepaint(_FramedGutterPainter old) =>
+      old.hairline != hairline || old.mid != mid;
 }
 
 /// The gutter's height at the container's left and right edges (it rises to
 /// the right).
-(double, double) _framedGutterYs(Size size) {
-  final mid = size.height * _framedFoeShare;
+(double, double) _framedGutterYs(Size size, {double? mid}) {
+  mid ??= size.height * _framedFeetShare + 16;
   final d = size.width / 2 * tan(_framedSlantDeg * pi / 180);
   return (mid + d, mid - d);
 }
@@ -80,8 +119,6 @@ extension _FramedFight on _FightScreenState {
 
   Widget _buildFramedPanels(
       Map<String, dynamic> items, Map<String, _FacePreview> previews) {
-    final plate =
-        towerFightScene(FightPlateOverride.maybeOf(context)?.floor ?? 1);
     final aimedFigure = _towerAimedFigure();
     final hitAllies = _towerHitAllies(items);
     for (final e in _enemies) {
@@ -133,63 +170,82 @@ extension _FramedFight on _FightScreenState {
       );
     }
 
-    Widget foeColumn(int i) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            KeyedSubtree(
-              key: _enemyCardKey(_enemies[i].key),
-              child: TutorialTarget(
-                id: i == 0 ? 'fight.foe' : 'fight.foe.more',
-                child: VfxRecoil(
-                  controller: _vfx,
-                  anchor: _enemyCardKey(_enemies[i].key),
-                  flash: false,
-                  child: _framedFoePlate(_enemies[i], previews),
-                ),
+    Widget foePlate(int i) => KeyedSubtree(
+          key: _enemyCardKey(_enemies[i].key),
+          child: TutorialTarget(
+            id: i == 0 ? 'fight.foe' : 'fight.foe.more',
+            child: VfxRecoil(
+              controller: _vfx,
+              anchor: _enemyCardKey(_enemies[i].key),
+              flash: false,
+              child: _framedFoePlate(_enemies[i], previews),
+            ),
+          ),
+        );
+
+    // FightFigures splits its width between the allies' side (empty here)
+    // and the foes': it is drawn twice as wide and moved left by half, so
+    // the foe stands centred where it is put.
+    Widget foeStanding(int i) => SizedBox(
+          width: _framedFigureH,
+          height: _framedFigureH,
+          child: OverflowBox(
+            maxWidth: _framedFigureH * 2 + 8,
+            child: Transform.translate(
+              offset: const Offset(-(_framedFigureH + 8) / 2, 0),
+              child: SizedBox(
+                width: _framedFigureH * 2 + 8,
+                child: IgnorePointer(
+                    ignoring: aimedFigure == null, child: foeFigure(i)),
               ),
             ),
-            const SizedBox(height: 2),
-            // FightFigures splits its width between the allies' side (empty
-            // here) and the foes': it is drawn twice as wide and moved left
-            // by half, so the foe stands centred under its plate.
-            SizedBox(
-              width: _framedFigureH,
-              height: _framedFigureH,
-              child: OverflowBox(
-                maxWidth: _framedFigureH * 2 + 8,
-                child: Transform.translate(
-                  offset: const Offset(-(_framedFigureH + 8) / 2, 0),
-                  child: SizedBox(
-                    width: _framedFigureH * 2 + 8,
-                    child: IgnorePointer(
-                        ignoring: aimedFigure == null, child: foeFigure(i)),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         );
 
     final n = _enemies.length;
     final top = MediaQuery.paddingOf(context).top;
     final snow = inkSnowFieldOf(context);
+    final band = towerFramedBandOverride ??
+        towerPlateBandOf(FightPlateOverride.maybeOf(context)?.floor ?? 1);
+    final art = _framedPlates[band] ?? _framedPlates[1]!;
+    final hero = _party.isEmpty
+        ? null
+        : _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final heroBack = heroNorthAsset(heroWalkOf(context));
     return LayoutBuilder(builder: (context, box) {
       final size = Size(box.maxWidth, box.maxHeight);
-      final (gl, gr) = _framedGutterYs(size);
-      // The foes stand on the floor just above the gutter, the hero at the
-      // container's foot.
-      final foeFoot = size.height - (gl + gr) / 2 + 10;
+      // The plate covers the container; it is placed so its far line is
+      // where the foes stand, as far as it can while still covering.
+      final k = max(size.width / 180, size.height / 320);
+      final imgW = 180 * k, imgH = 320 * k;
+      final ox = (size.width - imgW) / 2;
+      final oy = (size.height * _framedFeetShare - art.farY * k)
+          .clamp(size.height - imgH, 0.0);
+      final feetY = oy + art.farY * k;
+      // The cut runs just under the foes' feet.
+      final cut = feetY + 18;
+      final freeL = (ox + art.left * k).clamp(4.0, size.width / 2);
+      final freeR = (ox + art.right * k).clamp(size.width / 2, size.width - 4);
+      final centres = [
+        for (var i = 0; i < n; i++) freeL + (freeR - freeL) * (i + 0.5) / n,
+      ];
       return SnowFlakesHandOff(
         child: Stack(fit: StackFit.expand, children: [
-          // One scene for the whole fight: the foes' part and the hero's
-          // are the same place.
           KeyedSubtree(
             key: PanelFxKeys.of(context).foe,
-            child: Image.asset(plate,
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, 0.6),
-                filterQuality: FilterQuality.none,
-                errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep)),
+            child: Stack(children: [
+              Positioned(
+                left: ox,
+                top: oy,
+                width: imgW,
+                height: imgH,
+                child: Image.asset(art.asset,
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                    errorBuilder: (c, e, s) =>
+                        const ColoredBox(color: inkDeep)),
+              ),
+            ]),
           ),
           if (snow != null)
             Positioned.fill(child: SnowFlakesLayer(field: snow, salt: 1)),
@@ -198,7 +254,7 @@ extension _FramedFight on _FightScreenState {
           Positioned.fill(
             child: IgnorePointer(
               child: ClipPath(
-                clipper: _FramedLowerClip(),
+                clipper: _FramedLowerClip(cut),
                 child: ColoredBox(
                     key: PanelFxKeys.of(context).party,
                     color: inkBlack.withValues(alpha: 0.18)),
@@ -208,61 +264,91 @@ extension _FramedFight on _FightScreenState {
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                  painter: _FramedGutterPainter(hairline: towerFramedHairline)),
+                  painter: _FramedGutterPainter(
+                      hairline: towerFramedHairline, mid: cut)),
             ),
           ),
-          // Each foe on the floor, its plate right above it.
+          // Each foe with its feet on the far line, a shadow under it.
+          for (var i = 0; i < n; i++) ...[
+            Positioned(
+              left: centres[i] - 22,
+              top: feetY - 5,
+              width: 44,
+              height: 10,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.elliptical(22, 5)),
+                    color: Color(0x66000000),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: centres[i] - _framedFigureH / 2,
+              top: feetY - _framedFigureH + 4,
+              child: PanelFxShake(foe: true, child: foeStanding(i)),
+            ),
+          ],
+          // Their plates in a row just above the heads (the sprites' box
+          // has air over the head): each over its own foe, as wide as the
+          // row lets it be, never over its neighbour's.
           Positioned(
             left: 6,
             right: 6,
-            bottom: foeFoot,
+            bottom: size.height - (feetY - _framedFigureH + 26),
             child: PanelFxShake(
               foe: true,
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (n == 1) const Spacer(flex: 2),
-                for (var i = 0; i < n; i++) ...[
-                  if (i > 0) const SizedBox(width: 4),
-                  Expanded(flex: 3, child: foeColumn(i)),
-                ],
+                if (n == 1) ...[
+                  Spacer(flex: max(1, (centres[0] - 6 - 90).round())),
+                  SizedBox(width: 180, child: foePlate(0)),
+                  Spacer(
+                      flex: max(1, (size.width - 6 - centres[0] - 90).round())),
+                ] else
+                  for (var i = 0; i < n; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(child: foePlate(i)),
+                  ],
               ]),
             ),
           ),
-          // The hero at the foot, its plate above it.
-          Positioned(
-            left: 8,
-            bottom: 4,
-            child: PanelFxShake(
-              foe: false,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                for (var i = 0; i < _party.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  SizedBox(
-                    width: _party.length == 1 ? 200 : 160,
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      KeyedSubtree(
-                        key: _memberCardKey(_party[i].id),
-                        child: VfxRecoil(
-                          controller: _vfx,
-                          anchor: _memberCardKey(_party[i].id),
-                          child: _framedHeroPlate(_party[i], items),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: SizedBox(
+          // The hero from behind at the foot, facing the foes, the bar and
+          // its marks beside the shoulder.
+          if (hero != null)
+            Positioned(
+              left: 10,
+              bottom: 0,
+              child: PanelFxShake(
+                foe: false,
+                child: FigureAnchorMark(
+                  figure: _figureKey(hero.id),
+                  ally: true,
+                  child: heroBack == null
+                      ? SizedBox(
                           width: _framedFigureH * 2 + 8,
-                          child: IgnorePointer(
-                              ignoring: aimedFigure == null,
-                              child: heroFigure(i)),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ],
-              ]),
+                          child: heroFigure(_party.indexOf(hero)))
+                      : BossSceneFigure(
+                          key: const Key('framed_hero_back'),
+                          asset: heroBack,
+                          height: _framedHeroH),
+                ),
+              ),
             ),
-          ),
+          if (hero != null)
+            Positioned(
+              left: 96,
+              right: 10,
+              bottom: 14,
+              child: KeyedSubtree(
+                key: _memberCardKey(hero.id),
+                child: VfxRecoil(
+                  controller: _vfx,
+                  anchor: _memberCardKey(hero.id),
+                  child: _framedHeroPlate(hero, items),
+                ),
+              ),
+            ),
           // The fight-wide marks, in the corner, off the status bar.
           Positioned(
               left: 6,
@@ -275,7 +361,7 @@ extension _FramedFight on _FightScreenState {
           Positioned(
             left: 8,
             right: 8,
-            bottom: 6,
+            bottom: 60,
             child: IgnorePointer(
                 child: Align(
                     alignment: Alignment.bottomRight,
@@ -337,7 +423,6 @@ extension _FramedFight on _FightScreenState {
   Widget _framedNameRow(String name, int current, int max,
       {String? holdId, int pending = 0}) {
     if (holdId != null) current = _shownHp(holdId, current);
-    final after = current - pending < 0 ? 0 : current - pending;
     return Row(children: [
       Expanded(
           child: Text(name,
@@ -345,15 +430,26 @@ extension _FramedFight on _FightScreenState {
               overflow: TextOverflow.ellipsis,
               style: _framedName)),
       const SizedBox(width: 4),
-      Text(pending > 0 ? '$after/$max' : '$current/$max',
-          maxLines: 1,
-          style: TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: 11,
-              height: 1.1,
-              color: pending > 0 ? inkGold : inkPaper,
-              shadows: const [Shadow(color: inkBlack, blurRadius: 3)])),
+      _framedHpNumber(current, max, pending: pending),
     ]);
+  }
+
+  /// The health's number, full strength (it must read through fog).
+  Widget _framedHpNumber(int current, int max,
+      {String? holdId, int pending = 0}) {
+    if (holdId != null) current = _shownHp(holdId, current);
+    final after = current - pending < 0 ? 0 : current - pending;
+    return Text(pending > 0 ? '$after/$max' : '$current/$max',
+        maxLines: 1,
+        style: TextStyle(
+            fontFamily: InkFonts.display,
+            fontSize: 11,
+            height: 1.1,
+            color: pending > 0 ? inkGold : inkPaper,
+            shadows: const [
+              Shadow(color: inkBlack, blurRadius: 2),
+              Shadow(color: inkBlack, blurRadius: 4),
+            ]));
   }
 
   /// No box: a soft dark fade behind the plate's words; a gold rim only
@@ -600,9 +696,12 @@ extension _FramedFight on _FightScreenState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _framedNameRow(
-                  member.displayName, member.currentHealth, member.maxHealth,
-                  holdId: 'p:${member.id}', pending: breakdown.net),
+              // No name: the hero is the one seen from behind.
+              Align(
+                alignment: Alignment.centerRight,
+                child: _framedHpNumber(member.currentHealth, member.maxHealth,
+                    holdId: 'p:${member.id}', pending: breakdown.net),
+              ),
               const SizedBox(height: 3),
               _framedHp(member.currentHealth, member.maxHealth,
                   holdId: 'p:${member.id}',
@@ -762,9 +861,12 @@ extension _FramedFight on _FightScreenState {
 
 /// The hero's part of the container: under the slanted gutter.
 class _FramedLowerClip extends CustomClipper<Path> {
+  _FramedLowerClip(this.mid);
+  final double mid;
+
   @override
   Path getClip(Size size) {
-    final (l, r) = _framedGutterYs(size);
+    final (l, r) = _framedGutterYs(size, mid: mid);
     return Path()
       ..moveTo(0, l)
       ..lineTo(size.width, r)
@@ -774,5 +876,5 @@ class _FramedLowerClip extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(_FramedLowerClip old) => false;
+  bool shouldReclip(_FramedLowerClip old) => old.mid != mid;
 }

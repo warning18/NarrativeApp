@@ -720,6 +720,12 @@ extension _FightBoardView on _FightScreenState {
   /// Where die number [index] of [count] comes to rest this roll: its seat,
   /// shifted a little by the roll, so no two rolls land alike.
   Offset _seatFor(int index, int count, Size board) {
+    // The framed fight's strip: the die (at the top of its tile) centred
+    // in the strip's height.
+    if (_framed && count == 1) {
+      return Offset(
+          board.width / 2, board.height / 2 + (_tileH - _dieCube + 13) / 2 - 6);
+    }
     final seats = count <= 1
         ? const [Offset(0.5, 0.42)]
         : count == 2

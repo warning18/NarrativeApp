@@ -192,7 +192,7 @@ import 'tower/ink/ink_dice.dart' show inkDieSkin;
 import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
-import 'tower/tower_backdrop.dart' show towerFightScene;
+import 'tower/tower_backdrop.dart' show towerFightScene, towerPlateBandOf;
 import 'tower/tower_death_moment.dart' show TowerDeathMoment;
 import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'

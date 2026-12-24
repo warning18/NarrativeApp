@@ -897,8 +897,14 @@ extension _FightView on _FightScreenState {
               Positioned.fill(child: PanelFxScreenShake(child: battle)),
               // The anomaly's atmosphere: over the panels and the board, under the
               // face row and the action bar.
-              Positioned.fill(child: _buildAnomalyAtmosphere()),
-              Positioned.fill(child: _buildWeatherOverlay()),
+              // The framed fight: fog and rain stay over the scene, never
+              // over the die strip and the buttons.
+              Positioned.fill(
+                  bottom: _framed ? _framedBottomH : 0,
+                  child: ClipRect(child: _buildAnomalyAtmosphere())),
+              Positioned.fill(
+                  bottom: _framed ? _framedBottomH : 0,
+                  child: ClipRect(child: _buildWeatherOverlay())),
               if (TowerPanelStyle.of(context))
                 Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
               Positioned.fill(
