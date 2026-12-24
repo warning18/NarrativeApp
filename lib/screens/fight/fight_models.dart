@@ -62,6 +62,7 @@ class _FacePreview {
     this.pierces = false,
     this.landed = const {},
     this.sureDamage,
+    this.parts,
   });
 
   /// The same preview with a full meter's payoff counted in, for what is
@@ -69,7 +70,8 @@ class _FacePreview {
   /// (the Hex, a mirror) read.
   /// [landed]: what each foe reached loses to it (#1848).
   _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
-          Map<String, int> landed, Map<String, int> sure) =>
+          Map<String, int> landed, Map<String, int> sure,
+          {StrikeParts? parts}) =>
       _FacePreview(
         result: result,
         target: target,
@@ -82,7 +84,12 @@ class _FacePreview {
         pierces: p.pierces,
         landed: landed,
         sureDamage: sure[target?.key],
+        parts: parts,
       );
+
+  /// Where [shown] comes from (strike_parts.dart); its total is [shown]. The
+  /// hero's strike alone: null for a companion or a face that strikes no foe.
+  final StrikeParts? parts;
 
   /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
   /// when the bar is full: null when it is [damage] (no payoff, no hero).

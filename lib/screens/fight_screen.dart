@@ -114,6 +114,7 @@ import '../combat/specialisations.dart';
 import '../combat/fight_numbers.dart';
 import '../combat/gear_effects.dart';
 import '../combat/strike_damage.dart';
+import '../combat/strike_parts.dart';
 import '../combat/loot_box.dart';
 import '../combat/spells.dart';
 import '../combat/status_effect.dart';
