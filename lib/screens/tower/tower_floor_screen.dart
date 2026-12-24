@@ -119,6 +119,7 @@ import '../../combat/battlefield_condition.dart'
 import '../../data/tower/tower_condition.dart' show towerConditionOf;
 import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
 import 'tower_sky_view.dart';
+import 'tower_pinned_actions.dart';
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -1716,7 +1717,7 @@ class _FloorIntro extends ConsumerWidget {
         TowerEventCard(e, onBargain: onBargain),
       _ => null,
     };
-    final scroll = SingleChildScrollView(
+    final scrollView = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2007,23 +2008,41 @@ class _FloorIntro extends ConsumerWidget {
               // By the bonfire the flag is the way into the fight (tap: the
               // next foe, again: the fight); no Fight button there (the
               // user's note of 20 December, v2.10.403). A floor with no flag
-              // (boss, warden, elite, an event) keeps it.
+              // (boss, warden, elite, an event) keeps it, fixed at the foot
+              // below (#1764: on a 640 phone it fell under the screen).
               else if (!bonfire)
-                InkButton(
-                  buttonKey: const Key('tower_fight'),
-                  label: tr(ref, 'tower_fight'),
-                  onPressed: busy ? null : onFight,
-                  primary: true,
-                ),
+                const SizedBox.shrink(key: Key('tower_fight_pinned_slot')),
           ],
         ));
+    final pinFight = !bonfire &&
+        dice.length < 2 &&
+        (!(event?.kind == TowerEventKind.shortcut ||
+                event?.kind == TowerEventKind.parley ||
+                event?.kind == TowerEventKind.bargain) ||
+            event?.accepted != null) &&
+        !((event?.storeOpen ?? false) &&
+            event?.kind == TowerEventKind.merchant);
+    final page = pinFight
+        ? TowerPinnedActions(
+            padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+            body: scrollView,
+            actions: Align(
+              alignment: Alignment.centerLeft,
+              child: InkButton(
+                buttonKey: const Key('tower_fight'),
+                label: tr(ref, 'tower_fight'),
+                onPressed: busy ? null : onFight,
+                primary: true,
+              ),
+            ))
+        : scrollView;
     // The merchant's room is not a sheet, but it too opens behind the card
     // (the user, 7 December 2026: card, then the room, every time).
     if (modalCard == null) {
       final key = '${run.seed}:${run.floor}:merchant';
       if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
         return Stack(fit: StackFit.expand, children: [
-          IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+          IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
           TowerEventIntro(
             key: ValueKey('popin:$key'),
             kind: TowerEventKind.merchant,
@@ -2031,7 +2050,7 @@ class _FloorIntro extends ConsumerWidget {
           ),
         ]);
       }
-      return scroll;
+      return page;
     }
     // A sudden event first shows its card (B); a tap opens the choice.
     final shown = event;
@@ -2041,7 +2060,7 @@ class _FloorIntro extends ConsumerWidget {
         onEventIntro != null &&
         eventIntroSeen != introKey) {
       return Stack(fit: StackFit.expand, children: [
-        IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+        IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
         TowerEventIntro(
           key: ValueKey('popin:$introKey'),
           kind: shown.kind!,
@@ -2057,7 +2076,7 @@ class _FloorIntro extends ConsumerWidget {
             ? 'tower_event_modal_forced'
             : 'tower_event_modal_choose');
     return TowerSheetOverSnow(
-      under: IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+      under: IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
       sheet: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
         child: Center(

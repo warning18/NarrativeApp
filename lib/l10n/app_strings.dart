@@ -535,10 +535,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{sky} up to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
   },
-  'tower_sky_nothing': {
-    AppLanguage.en: 'Nothing gained, nothing lost',
-    AppLanguage.fr: 'Rien de gagné, rien de perdu',
-  },
   'tower_sky_lever_healing': {
     AppLanguage.en: 'Healing',
     AppLanguage.fr: 'Soins',

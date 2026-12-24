@@ -39,22 +39,20 @@ class TowerSkySign extends StatelessWidget {
       );
 }
 
-/// The route's signs for [run]: the sky in force and the next one, each with
-/// the floor it stands by on the rail (the present one two floors above the
-/// hero's head, clear of the head and of its floor tag).
+/// The route's sign for [run]: the coming change of sky, at the floor it
+/// begins (the sky in force is told on the floor's sheet, its sign in the
+/// box). None when the sky holds to the top.
 List<(WeatherKind, int, bool)> towerSkySigns(TowerRun run) {
   final spans = towerSkiesAhead(run);
-  if (spans.isEmpty) return const [];
-  final now = spans.first;
-  return [
-    (now.kind, (run.floor + 2).clamp(now.from, now.until), true),
-    if (spans.length > 1) (spans[1].kind, spans[1].from, false),
-  ];
+  if (spans.length < 2) return const [];
+  return [(spans[1].kind, spans[1].from, false)];
 }
 
-/// The sheet's sky box: "Rain until floor 5, then clear" and what the sky
-/// gives and takes ("Healing +15% · Fire −30%"); a long press reads
-/// Narrative's whole sentence. Nothing on a climb that foretells no sky.
+/// The sheet's sky box: the sky's sign, "Rain until floor 5, then clear" and
+/// what it gives and takes ("Healing +15% · Fire −30%"). Under a clear sky
+/// the second line tells the next harsh sky ahead ("Ash: …"), so the player
+/// can prepare. A long press reads Narrative's whole sentence. Nothing on a
+/// climb that foretells no sky.
 class TowerSkyBox extends ConsumerWidget {
   const TowerSkyBox({super.key, required this.run});
 
@@ -73,7 +71,10 @@ class TowerSkyBox extends ConsumerWidget {
             .replaceAll('{sky}', sky(now.kind))
             .replaceAll('{n}', '${now.until}')
             .replaceAll('{next}', sky(next.kind).toLowerCase());
-    final pair = now.pair;
+    // The line of effects: the sky in force, else the next one when a clear
+    // sky gives way to a harsh one.
+    final told = now.pair != null ? now : next;
+    final pair = told?.pair;
     const style = TextStyle(
         fontFamily: InkFonts.system,
         fontSize: 12,
@@ -96,7 +97,7 @@ class TowerSkyBox extends ConsumerWidget {
 
     final sentence = pair == null
         ? null
-        : tr(ref, 'tower_weather_${now.kind.name}')
+        : tr(ref, 'tower_weather_${told!.kind.name}')
             .replaceAll('{good}', '${pair.good.$2.abs()}')
             .replaceAll('{bad}', '${pair.bad.$2.abs()}');
     final box = Container(
@@ -107,24 +108,30 @@ class TowerSkyBox extends ConsumerWidget {
           color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
       child: DefaultTextStyle.merge(
         style: style,
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(head, key: const Key('tower_sky_head')),
-              if (pair == null)
-                Text(tr(ref, 'tower_sky_nothing'),
-                    key: const Key('tower_sky_effects'))
-              else
-                Wrap(
-                    key: const Key('tower_sky_effects'),
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      lever(pair.good, good: true),
-                      const Text(' \u00b7 '),
-                      lever(pair.bad, good: false),
-                    ]),
-            ]),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // The route's sign, so the box and the rail read as one sky.
+          TowerSkySign(now.kind, now: true),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(head, key: const Key('tower_sky_head')),
+                  if (pair != null)
+                    Wrap(
+                        key: const Key('tower_sky_effects'),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (!identical(told, now))
+                            Text('${sky(told!.kind)}: '),
+                          lever(pair.good, good: true),
+                          const Text(' \u00b7 '),
+                          lever(pair.bad, good: false),
+                        ]),
+                ]),
+          ),
+        ]),
       ),
     );
     if (sentence == null) return box;
