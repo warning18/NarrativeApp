@@ -1098,6 +1098,11 @@ extension _FightSimple on _FightScreenState {
     return rows.join('\n');
   }
 
+  /// The mana's own word: the Drawer's is ink.
+  String _manaWord() => ref.read(playerSessionProvider).professionId == 'mage'
+      ? tr(ref, 'face_kind_mana_mage')
+      : tr(ref, 'face_kind_mana');
+
   /// What the picked die will do, in a line of its own at a readable size,
   /// its number never cut (it scales down whole); a tap opens the sum. Null
   /// until a throw waits. Shared with the giants' page.
@@ -1672,7 +1677,10 @@ extension _FightSimple on _FightScreenState {
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
       if (face != null && face.type == 'Mana' && face.value > 0)
-        (kind: 'mana', n: face.value),
+        (kind: 'mana', n: face.value)
+      // A mana skill (the Drawer's Dip the Nib): the ink it draws.
+      else if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained),
     ];
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
@@ -1680,30 +1688,20 @@ extension _FightSimple on _FightScreenState {
       if (face == null) return null;
       // An empty face (a beginner's die): it says so.
       if (face.faceName.isEmpty) return tr(ref, 'simple_word_empty');
-      // A face that feeds the calling's gauge says so ("Dip the Nib: +2 Edge").
-      final gauge = _inker
-          ? 'edge_label'
-          : _kindler
-              ? 'fire_label'
-              : _tracker
-                  ? 'aim_label'
-                  : null;
-      return gauge != null && face.value > 0
-          ? '${face.faceName}: +${face.value} ${tr(ref, gauge)}'
-          : face.faceName;
+      return face.faceName;
     }
     String plain(({String kind, int n}) b) => switch (b.kind) {
           'heavy' => '${tr(ref, 'fury_heavy')} ${b.n}',
           'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}',
           'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
           'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
-          _ => '${tr(ref, 'face_kind_mana')} +${b.n}',
+          _ => '${_manaWord()} +${b.n}',
         };
     if (bits.length == 1) {
       final b = bits.first;
       // "Ember Ward: Block 4": the name leads a heal or a guard.
       if (named != null &&
-          (b.kind == 'heal' || b.kind == 'guard') &&
+          (b.kind == 'heal' || b.kind == 'guard' || b.kind == 'mana') &&
           named.toLowerCase() != plain(b).split(' ').first.toLowerCase()) {
         return '$named: ${plain(b)}';
       }
@@ -1715,7 +1713,7 @@ extension _FightSimple on _FightScreenState {
           'hit' => tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}'),
           'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
           'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
-          _ => '${tr(ref, 'face_kind_mana').toLowerCase()} +${b.n}',
+          _ => '${_manaWord().toLowerCase()} +${b.n}',
         };
     final list = bits.map(each).join(', ');
     return named == null ? list : '$named: $list';

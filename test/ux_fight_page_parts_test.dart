@@ -288,7 +288,7 @@ void main() {
     expect(await armour(), '12/16');
     expect(await armour(after: 8), '12 \u2192 8');
     expect(await armour(now: 6, max: 16), '6/16', reason: 'after a blow');
-    expect(await armour(now: 18, max: 18), '18/18', reason: 'after Ram');
+    expect(await armour(now: 6, max: 16), '6/16', reason: 'after Ram: half');
     expect(await armour(now: 3, max: 0), '3', reason: 'a flat armour');
   });
 }

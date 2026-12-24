@@ -185,18 +185,21 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _plateStatuses(foe.statusEffects)) FightStatusChip(s),
     ];
-    final heroArmour =
-        hero.armor + equipmentBonusFor(hero.equippedItemIds, items, 'armor');
+    final heroArmour = _armourMeterOn
+        ? hero.armourMeter
+        : hero.armor + equipmentBonusFor(hero.equippedItemIds, items, 'armor');
     final heroMarks = <Widget>[
-      // The armour by the health, as on the Tower's page.
-      if (heroArmour > 0)
-        FightStatusChip(
-            FightPlateStatus(
-                icon: Icons.shield_outlined,
-                count: heroArmour,
-                color: fxPaper,
-                tip: tr(ref, 'armor_label')),
-            key: const Key('colossus_hero_armour')),
+      // The armour by the health, as on the Tower's page: the meter where
+      // the fight plays one ("12/16", "12 → 8"), else the flat armour.
+      if (heroArmour > 0 || (_armourMeterOn && hero.armourOpening > 0))
+        FightArmourChip(
+            key: const Key('colossus_hero_armour'),
+            armour: heroArmour,
+            max: _armourMeterOn ? max(hero.armourOpening, hero.armourMeter) : 0,
+            after: _armourMeterOn
+                ? _incomingBreakdown(hero, items).meterAfter
+                : -1,
+            tip: tr(ref, 'armor_label')),
       if (hero.block > 0)
         FightStatusChip(FightPlateStatus(
             icon: Icons.shield,
@@ -604,10 +607,31 @@ extension _FightColossus on _FightScreenState {
                     // The gauge on its own line at the top of the strip, as on
                     // the Tower's page (on a short screen it stands on the
                     // ledge instead, just above).
+                    // On the same soft dark backing as on a short screen:
+                    // the gauge reads on the snow and the stone.
                     if (!tight)
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(height: 44, child: strip.top)),
+                          child: SizedBox(
+                              height: 44,
+                              child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: backed(ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 36),
+                                      child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: _carver
+                                              ? SizedBox(
+                                                  width: 200,
+                                                  child: _buildFuryRow(
+                                                      part: 'meter'))
+                                              : _oldCoreLine(ts) ??
+                                                  SizedBox(
+                                                      width: box.width - 36,
+                                                      height: 36,
+                                                      child: strip.top))))))),
                     const Spacer(),
                     SizedBox(
                         height: rowArea,

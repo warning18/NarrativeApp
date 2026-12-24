@@ -538,24 +538,8 @@ class FightHeroPlate extends StatelessWidget {
         _Status(FightPlateStatus(
             icon: Icons.shield, count: block, color: inkIce, tip: blockTip)),
       if (armourMax > 0 || armour > 0)
-        Tooltip(
-            message: armourTip,
-            triggerMode: TooltipTriggerMode.longPress,
-            child: Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
-                  Text(
-                      key: const Key('fight_plate_armour'),
-                      armourMax > 0
-                          // The meter: now over its full mark, and what the
-                          // blows will leave of it.
-                          ? (armourAfter >= 0 && armourAfter != armour
-                              ? '$armour \u2192 $armourAfter'
-                              : '$armour/$armourMax')
-                          : '$armour',
-                      style: fightPlateText(11)),
-                ]))),
+        FightArmourChip(
+            armour: armour, max: armourMax, after: armourAfter, tip: armourTip),
       for (final s in statuses) _Status(s),
     ];
     return GestureDetector(
@@ -794,6 +778,37 @@ class FightNextBlowTile extends StatelessWidget {
 }
 
 /// A status: its icon and its count; a long press names it.
+/// The hero's shield: the armour meter ("12/16", "12 → 8" with what the
+/// blows leave of it) or, with no meter ([max] 0), the flat armour.
+class FightArmourChip extends StatelessWidget {
+  const FightArmourChip(
+      {super.key,
+      required this.armour,
+      this.max = 0,
+      this.after = -1,
+      this.tip = ''});
+  final int armour, max, after;
+  final String tip;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+      message: tip,
+      triggerMode: TooltipTriggerMode.longPress,
+      child: Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.shield_outlined, size: 14, color: fxPaper),
+            Text(
+                key: const Key('fight_plate_armour'),
+                max > 0
+                    ? (after >= 0 && after != armour
+                        ? '$armour \u2192 $after'
+                        : '$armour/$max')
+                    : '$armour',
+                style: fightPlateText(11)),
+          ])));
+}
+
 class FightStatusChip extends StatelessWidget {
   const FightStatusChip(this.status, {super.key});
   final FightPlateStatus status;
