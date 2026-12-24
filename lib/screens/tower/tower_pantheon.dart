@@ -15,7 +15,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_clans.dart' show towerClanRipple;
+import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_pouch.dart';
+import '../../data/tower/tower_rewards.dart' show towerClanDieOf;
 import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -23,8 +26,10 @@ import '../../widgets/pixel_banner.dart' show clanBannerId;
 import '../../providers/clans_provider.dart';
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_palette.dart';
-import 'tower_pouch_step.dart'
-    show towerPouchHint, towerPouchLabel, towerPouchTint;
+import 'tower_clan_die_chip.dart';
+import 'tower_offer_view.dart' show towerClanName;
+import 'tower_pouch_step.dart' show towerPouchLabel, towerPouchTint;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 
 /// Art's pantheon C: 180 x 320 source pixels.
 const String towerPantheonAsset =
@@ -61,7 +66,14 @@ class TowerPantheon extends ConsumerStatefulWidget {
     this.professionId = '',
     this.preferredStat = '',
     this.statPace = false,
+    this.data,
+    this.heat = 0,
   });
+
+  /// The Tower's tables: what a clan's gift moves (towerClanRipple) and its
+  /// oath's die. Without them the card says the standing and stats only.
+  final TowerData? data;
+  final int heat;
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
@@ -282,6 +294,47 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             ),
           ));
         }
+        // Each clan's name on a plate at its banner's foot (the user's
+        // December call: the name before choosing).
+        final pitch = n < 2 ? 80.0 : (sx(centres[1]) - sx(centres[0]));
+        for (var i = 0; i < n; i++) {
+          final on = _chosen == i, dim = _chosen >= 0 && !on;
+          final cx = sx(centres[i]);
+          final plateW = math.min(pitch - 4, 84.0);
+          kids.add(Positioned(
+            left: cx - plateW / 2,
+            top: sy(121) + bannerH - 4 * s,
+            width: plateW,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: dim ? 0.4 : 1,
+                child: Center(
+                  child: Container(
+                    key: Key('tower_pantheon_name_$i'),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                        color: inkPaper,
+                        border: Border.all(color: inkBlack, width: 1.5),
+                        boxShadow: const [
+                          BoxShadow(color: inkBlack, offset: Offset(0, 2))
+                        ]),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(towerPouchLabel(ref, pouches[i]),
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 12,
+                              height: 1.1,
+                              color: inkOnPaper)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ));
+        }
         return SizedBox(width: w, height: h, child: Stack(children: kids));
       }
 
@@ -353,7 +406,6 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
     final language = ref.watch(appLanguageProvider);
     final faction = ref.watch(factionsProvider)[p.id];
     final motto = faction?.mottoFor(language).trim() ?? '';
-    final stands = faction?.standsForIn(language).trim() ?? '';
     final many = widget.pouches.length > 1;
     TextStyle prose(Color c, {bool italic = false}) => TextStyle(
         fontFamily: InkFonts.prose,
@@ -382,22 +434,18 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
               child: Text(motto,
                   textAlign: TextAlign.center,
                   style: prose(inkOnPaper, italic: true))),
-        if (stands.isNotEmpty)
-          Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(stands,
-                  textAlign: TextAlign.center, style: prose(inkOnPaper))),
-        Padding(
-            padding: const EdgeInsets.only(top: 5),
-            child: Text(
-                towerPouchHint(
-                    ref, p, widget.professionId, widget.preferredStat,
-                    pace: widget.statPace,
-                    standingLine: p.kind == TowerPouchKind.clan
-                        ? widget.standingLine?.call(p.id)
-                        : null),
-                textAlign: TextAlign.center,
-                style: prose(inkOnPaper))),
+        const SizedBox(height: 8),
+        ..._gains(p),
+        if (widget.data case final data?)
+          if (towerClanDieOf(p.id, data.dice) case final die?)
+            Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: TowerClanDieChip(
+                    key: const Key('tower_pantheon_die'),
+                    dieId: die,
+                    data: data,
+                    label: tr(ref, 'tower_clan_oath_die'),
+                    onPaper: true)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
@@ -424,6 +472,49 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
         ]),
       ]),
     );
+  }
+
+  /// What taking [p]'s gift does, in two short rows of chips: what grows
+  /// (its oath, its allies, the stats its card can give) and what drops
+  /// (its rivals' standing, towerClanRipple).
+  List<Widget> _gains(TowerPouch p) {
+    final ripple = widget.data == null
+        ? const <String, int>{}
+        : towerClanRipple(p.id, widget.data!.clans, heat: widget.heat);
+    final stats = [
+      for (final s in p.spec?.stats ?? const <String>[])
+        if (towerStatCardGives(widget.professionId, widget.preferredStat, s,
+            pace: widget.statPace))
+          tr(ref, abilityAbbrevKey(s)),
+    ];
+    final up = <String>[
+      widget.standingLine?.call(p.id) ?? tr(ref, 'tower_oath_word'),
+      for (final e in ripple.entries)
+        if (e.key != p.id && e.value > 0) towerClanName(ref, e.key),
+      if (stats.isNotEmpty) stats.join(tr(ref, 'tower_clan_or')),
+    ];
+    final down = [
+      for (final e in ripple.entries)
+        if (e.value < 0) towerClanName(ref, e.key),
+    ];
+    return [
+      TowerClanChips(
+          key: const Key('tower_pantheon_gain'),
+          label: tr(ref, 'tower_clan_gain'),
+          words: up,
+          up: true,
+          onPaper: true),
+      if (down.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: TowerClanChips(
+              key: const Key('tower_pantheon_lose'),
+              label: tr(ref, 'tower_clan_lose'),
+              words: down,
+              up: false,
+              onPaper: true),
+        ),
+    ];
   }
 }
 

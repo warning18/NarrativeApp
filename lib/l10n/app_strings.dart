@@ -4301,6 +4301,32 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Swear to {clan}?',
     AppLanguage.fr: 'Prêter serment\u00a0: {clan}\u00a0?',
   },
+  // What a clan gives and takes before choosing (the December clarity
+  // board): short words, the facts from the Tower's tables.
+  'tower_clan_gain': {
+    AppLanguage.en: 'You gain',
+    AppLanguage.fr: 'Vous gagnez',
+  },
+  'tower_clan_lose': {
+    AppLanguage.en: 'You lose',
+    AppLanguage.fr: 'Vous perdez',
+  },
+  'tower_clan_or': {
+    AppLanguage.en: ' or ',
+    AppLanguage.fr: ' ou ',
+  },
+  'tower_clan_oath_die': {
+    AppLanguage.en: 'Their die, if you swear',
+    AppLanguage.fr: 'Leur dé, si vous jurez',
+  },
+  'tower_clan_die_faces': {
+    AppLanguage.en: 'Faces',
+    AppLanguage.fr: 'Faces',
+  },
+  'tower_oath_lose_others': {
+    AppLanguage.en: 'The other clans\' oaths',
+    AppLanguage.fr: 'Les serments des autres clans',
+  },
   'tower_oath_their_die': {
     AppLanguage.en: 'Their die',
     AppLanguage.fr: 'Leur dé',

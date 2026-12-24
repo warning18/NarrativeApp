@@ -14,12 +14,11 @@ import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart';
-import '../../widgets/die_tile.dart';
-import '../../widgets/fit_words_text.dart';
 import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
-import 'tower_offer_view.dart' show towerDieName;
+import 'tower_clan_die_chip.dart';
+import 'tower_face_disc.dart' show TowerFaceRow;
 
 class TowerOathMoment extends ConsumerStatefulWidget {
   const TowerOathMoment({
@@ -44,6 +43,9 @@ class _State extends ConsumerState<TowerOathMoment> {
   /// Which clan due is on show (more than one: one after the other).
   int _at = 0;
   bool _done = false;
+
+  /// The clan die's faces are open (a tap on its box).
+  bool _faces = false;
 
   /// More of the page lies below the scroll's edge (the fade says so).
   final ValueNotifier<bool> _more = ValueNotifier(false);
@@ -78,7 +80,10 @@ class _State extends ConsumerState<TowerOathMoment> {
   void _notNow() {
     if (_done) return;
     if (_at + 1 < _oaths.length) {
-      setState(() => _at++);
+      setState(() {
+        _at++;
+        _faces = false;
+      });
       return;
     }
     setState(() => _done = true);
@@ -96,9 +101,6 @@ class _State extends ConsumerState<TowerOathMoment> {
     final motto = towerClanMotto(ref, id);
     final colour = f == null ? inkRed : Color(f.color | 0xFF000000);
     final dieId = towerClanDieOf(id, widget.data.dice);
-    final faces = dieId == null
-        ? 0
-        : ((widget.data.dice[dieId] as Map)['numberOfFaces'] as int? ?? 0);
     final now = towerOathStandingOf(widget.run, widget.data)[id] ?? 0;
     final step = towerOathStepOf(widget.run);
     final banner = clanBannerId(id);
@@ -159,42 +161,29 @@ class _State extends ConsumerState<TowerOathMoment> {
                                   textAlign: TextAlign.center,
                                   style: inkProse(14, inkGold, height: 1.25)
                                       .copyWith(fontStyle: FontStyle.italic)),
-                            SizedBox(height: compact ? 4 : 8),
-                            Text(tr(ref, 'tower_oath_line_$id'),
-                                textAlign: TextAlign.center,
-                                style: inkProse(13, inkPaper, height: 1.25)),
                             SizedBox(height: compact ? 8 : 14),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(tr(ref, 'tower_clan_gain'),
+                                    key: const Key('tower_oath_gain'),
+                                    style: inkProse(12, inkGold,
+                                        height: 1.2, weight: FontWeight.w700)),
+                              ),
+                            ),
                             Row(children: [
                               if (dieId != null)
                                 Expanded(
-                                  child: _Box(
-                                    child: Row(children: [
-                                      DieTile(
-                                          dieId: dieId,
-                                          faces: faces,
-                                          size: 44,
-                                          cutPaper: true),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                  tr(ref,
-                                                      'tower_oath_their_die'),
-                                                  style: inkProse(10, inkGrey,
-                                                      height: 1.25)),
-                                              FitWordsText(
-                                                  towerDieName(ref, dieId),
-                                                  maxLines: 3,
-                                                  minScale: 0.6,
-                                                  style:
-                                                      inkDisplay(14, inkPaper)),
-                                            ]),
-                                      ),
-                                    ]),
-                                  ),
+                                  child: TowerClanDieChip(
+                                      key: const Key('tower_oath_die'),
+                                      dieId: dieId,
+                                      data: widget.data,
+                                      label: tr(ref, 'tower_oath_their_die'),
+                                      size: 40,
+                                      onOpen: (open) =>
+                                          setState(() => _faces = open),
+                                      external: true),
                                 ),
                               if (dieId != null) const SizedBox(width: 8),
                               Expanded(
@@ -235,6 +224,21 @@ class _State extends ConsumerState<TowerOathMoment> {
                                 ),
                               ),
                             ]),
+                            if (dieId != null && _faces)
+                              Padding(
+                                key: const Key('tower_oath_faces'),
+                                padding: const EdgeInsets.only(top: 8),
+                                child: TowerFaceRow(
+                                    faces: towerDieFacesOf(widget.data, dieId),
+                                    side: 28,
+                                    alignment: WrapAlignment.center),
+                              ),
+                            SizedBox(height: compact ? 8 : 12),
+                            TowerClanChips(
+                                key: const Key('tower_oath_lose'),
+                                label: tr(ref, 'tower_clan_lose'),
+                                words: [tr(ref, 'tower_oath_lose_others')],
+                                up: false),
                           ]),
                         ),
                       ),
