@@ -33,13 +33,6 @@ String? colossusPageOf(String enemyId,
   return _colossusOf(enemyId, floor: floor)?.name;
 }
 
-/// How far to the right the less human giants (the lantern, the shroud) are
-/// drawn, in dp: 0 centres them like the others (the user's wish: "a little
-/// more to the right for winged or less human creatures").
-double giantShiftDp = const int.fromEnvironment('GIANT_SHIFT').toDouble();
-double _giantShift(_Colossus k) =>
-    k == _Colossus.lantern || k == _Colossus.shroud ? giantShiftDp : 0;
-
 extension _FightColossus on _FightScreenState {
   _Colossus? get _colossus {
     final run = ref.read(towerProvider).value?.run;
@@ -57,7 +50,6 @@ extension _FightColossus on _FightScreenState {
     PlayerSession session,
   ) {
     final kind = _colossus!;
-    final shift = _giantShift(kind);
     // A blow on a giant: the effects play at about three times their size.
     _vfx.powerScale = 3.0;
     final acting = _actingParty;
@@ -185,16 +177,15 @@ extension _FightColossus on _FightScreenState {
           child: _ColossusScene(
               key: ValueKey('colossus_scene_$kind'),
               kind: kind,
-              shift: shift,
               foeHealth: foe.currentHealth,
               heroHealth: hero.currentHealth,
               foeTurn: _foeTurn,
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, _colossusSkyH(box.height) + 554),
-              chest: Offset(box.width * .5 + shift, box.height * .41))),
+              chest: Offset(box.width * .5, box.height * .41))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
-          left: box.width * .30 + shift,
+          left: box.width * .30,
           top: pad.top + box.height * .34,
           width: box.width * .40,
           height: box.height * .14,
@@ -210,7 +201,7 @@ extension _FightColossus on _FightScreenState {
                       child: const SizedBox.expand())))),
       // Its line: at the crown, right of the head, over the sky.
       Positioned(
-          left: min(box.width * .56 + shift, box.width - box.width * .27 - 40),
+          left: min(box.width * .56, box.width - box.width * .27 - 40),
           top: pad.top + box.height * (kind == _Colossus.titan ? .105 : .085),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -410,8 +401,17 @@ extension _FightColossus on _FightScreenState {
         keys: _panelFxKeys,
         child: Stack(children: [
           Positioned.fill(child: battle),
-          Positioned.fill(child: _buildAnomalyAtmosphere()),
-          Positioned.fill(child: _buildWeatherOverlay()),
+          // Weather and dust stay in the scene, never over the dice strip.
+          Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: pad.bottom + dieZone - (tight ? 4 : 46),
+              child: ClipRect(
+                  child: Stack(children: [
+                Positioned.fill(child: _buildAnomalyAtmosphere()),
+                Positioned.fill(child: _buildWeatherOverlay()),
+              ]))),
           Positioned.fill(
               child: IgnorePointer(
                   child: CombatVfxLayer(
@@ -684,7 +684,6 @@ class _ColossusScene extends StatefulWidget {
   const _ColossusScene(
       {super.key,
       required this.kind,
-      this.shift = 0,
       required this.foeHealth,
       required this.heroHealth,
       required this.foeTurn,
@@ -693,7 +692,6 @@ class _ColossusScene extends StatefulWidget {
       required this.chest});
 
   final _Colossus kind;
-  final double shift;
   final int foeHealth;
   final int heroHealth;
 
@@ -814,28 +812,24 @@ class _ColossusSceneState extends State<_ColossusScene>
                       filterQuality: FilterQuality.none,
                       gaplessPlayback: true)))));
 
-  /// The plate's layers, moved [dx] dp to the right; the strip that opens on
-  /// the left is filled with the plate's own left edge, mirrored.
-  Widget _shifted(double dx, List<Widget> Function() layers) {
-    Widget plate() => Stack(clipBehavior: Clip.hardEdge, children: layers());
-    if (dx <= 0) return plate();
-    return Stack(clipBehavior: Clip.hardEdge, children: [
-      Positioned(
-          left: 0,
-          top: 0,
-          width: dx,
-          height: 640,
-          child: ClipRect(
-              child: Transform.flip(
-                  flipX: true,
-                  child: OverflowBox(
-                      alignment: Alignment.centerLeft,
-                      minWidth: 360,
-                      maxWidth: 360,
-                      child: plate())))),
-      Transform.translate(offset: Offset(dx, 0), child: plate()),
-    ]);
-  }
+  /// The plate's layers; [veil] darkens the plate's top edge into the colour
+  /// above it, so the vault goes on up instead of ending in a flat cut.
+  Widget _plate(List<Widget> Function() layers, {Color? veil}) =>
+      Stack(clipBehavior: Clip.hardEdge, children: [
+        ...layers(),
+        if (veil != null)
+          Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 90,
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [veil, veil.withValues(alpha: 0)])))),
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -848,7 +842,7 @@ class _ColossusSceneState extends State<_ColossusScene>
       _Colossus.hollow => const Color(0xFF485A67),
       _Colossus.judge => const Color(0xFF181321),
       _Colossus.lantern => const Color(0xFF0E040F),
-      _Colossus.shroud => const Color(0xFF2A2940),
+      _Colossus.shroud => const Color(0xFF171423),
     };
     // The plate is 360 x 640 dp, never stretched: sky above it, the dark
     // ground below, the rest of the screen's height shared between them.
@@ -920,8 +914,11 @@ class _ColossusSceneState extends State<_ColossusScene>
                             BlendMode.srcATop),
                         child: Transform.translate(
                             offset: Offset(shakeDx, recoil * 2),
-                            child: _shifted(
-                                widget.shift,
+                            child: _plate(
+                                veil: kind == _Colossus.shroud ||
+                                        kind == _Colossus.lantern
+                                    ? top
+                                    : null,
                                 () => [
                                       if (titan) ...[
                                         _layer('titan_base'),
