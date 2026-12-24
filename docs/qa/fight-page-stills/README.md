@@ -1,6 +1,6 @@
 # The new fight page, state by state
 
-24 December 2026, `claude/ux-2-colossus` fae0392b6 (main 2.10.460), 360x800,
+24 December 2026, `claude/ux-2-colossus` fae0392b6 (main 2.10.460; UX-2 has fixed 1 and 5 since, in 93215e4f9), 360x800,
 English, real fonts and art. Taken with `test/qa_fight_page_stills_test.dart`
 (branch `claude/qa-fight-page-pins`).
 
@@ -20,7 +20,9 @@ English, real fonts and art. Taken with `test/qa_fight_page_stills_test.dart`
 | 5 | A tap that closes the foes' throw carries over to Roll | the cause is told to UX-2 |
 | 6 | A full Fury that overflows: "OVER" and the die's word lie over one another | open |
 | 7 | An Elite's name is cut before the foe's own name; nothing says Elite | open |
-| 8 | Three foes: over a lantern, a banner or the snow the plates are hard to read, being half see-through | open |
+| 8 | Floor 5, three foes: the outer plates are cut by the screen's edges | open |
+| 9 | Floor 15: the dust still falls over the die and the buttons | open |
+| 10 | Three foes: over a lantern, a banner or the snow the plates are hard to read, being half see-through | open |
 
 ## What today's page shows and the new one does not
 
@@ -48,6 +50,6 @@ In the order a player would miss it.
 ## Fine
 
 A resumed fight starts again as it was. A target can be chosen among three
-foes by its plate or its figure. Rain, snow, dust, ash and fog fall behind the
-strip, no longer over the buttons. The feet stand on the floor on every plate,
+foes by its plate or its figure. Rain, snow, dust, ash and fog stop above the
+strip in a real climb (floor 15's own dust does not, see 9). The feet stand on the floor on every plate,
 with one foe and with three.
