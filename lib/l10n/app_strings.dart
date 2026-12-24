@@ -10498,11 +10498,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The new fight page's line after the foes' turn: "Jaguar: 7, blocked 3".
   'simple_struck_blocked': {
     AppLanguage.en: 'blocked {n}',
-    AppLanguage.fr: 'paré {n}',
+    AppLanguage.fr: 'bloqué {n}',
   },
   'simple_struck_dodged': {
     AppLanguage.en: 'You dodged {name}',
-    AppLanguage.fr: 'Vous esquivez {name}',
+    AppLanguage.fr: 'Vous avez esquivé {name}',
   },
   'simple_struck_heavy': {
     AppLanguage.en: 'Heavy blow',
@@ -10534,11 +10534,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'simple_part_weak': {
     AppLanguage.en: 'Foe\u2019s weakness',
-    AppLanguage.fr: 'Faiblesse ennemie',
+    AppLanguage.fr: 'Faiblesse adverse',
   },
   'simple_part_armour': {
     AppLanguage.en: 'Foe\u2019s armour',
-    AppLanguage.fr: 'Armure ennemie',
+    AppLanguage.fr: 'Armure adverse',
   },
   'simple_sum_line': {
     AppLanguage.en:
@@ -10547,9 +10547,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         '{face} sur la face + {rest} de votre rang, équipement et bonus',
   },
   'simple_cannot_read': {
-    AppLanguage.en: 'Your Perception is too low to read its next blow',
-    AppLanguage.fr:
-        'Votre Perception est trop faible pour lire son prochain coup',
+    AppLanguage.en: 'Perception too low to read its next blow.',
+    AppLanguage.fr: 'Perception trop faible pour lire son prochain coup.',
   },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
@@ -10557,7 +10556,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'simple_struck_many': {
     AppLanguage.en: '{n} foes',
-    AppLanguage.fr: '{n} ennemis',
+    AppLanguage.fr: '{n} adversaires',
   },
   // The foes' turn in words (the new page's block).
   'simple_ev_guards': {
@@ -10594,9 +10593,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'simple_legend_next': {
     AppLanguage.en:
-        'The foe\u2019s next blow: its mark and its damage. A tap on it says what it is.',
+        'The foe\u2019s next blow: its mark and its damage. Tap it to see what it is.',
     AppLanguage.fr:
-        'Le prochain coup de l\u2019ennemi\u00a0: sa marque et ses dégâts. Un toucher dit ce que c\u2019est.',
+        'Le prochain coup de l\u2019adversaire\u00a0: sa marque et ses dégâts. Touchez-le pour voir ce que c\u2019est.',
   },
   'simple_hurry_hint': {
     AppLanguage.en: 'Tap to hurry',
