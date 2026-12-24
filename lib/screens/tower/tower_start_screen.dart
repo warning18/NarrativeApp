@@ -8,15 +8,14 @@ import 'descent_words.dart';
 
 import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
-import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
+import '../../data/tower/tower_clans_open.dart'
+    show towerCallingsOpenOn, towerStartOathsFor;
 import '../../data/tower/tower_descent.dart' show descentOn;
 import '../../widgets/fit_title.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/tower/tower_clan_rank.dart'
-    show towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
@@ -172,8 +171,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     if (towerClanRankSwitchOn(ref) &&
         progress != null &&
         towerLockOpen(TowerFeature.oaths, progress)) {
-      final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
-          pool: progress.clans);
+      // The same pool the climb checks the oath against (TowerController's
+      // towerStartPoolFor, the December review): the record's clans offered
+      // oaths the climb then dropped, and the hero's own were never offered.
+      final data = await ref.read(towerDataProvider.future);
+      if (!mounted) return;
+      final oaths = towerStartOathsFor(progress, race, profession, data);
       if (oaths.isNotEmpty) {
         final pick = await showTowerSwornSheet(context, oaths);
         if (pick == null || !mounted) return;
@@ -212,6 +215,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       _fightLeftShown = true;
       final midway = state.leftMidway;
       final oldRules = state.oldRules;
+      final heatBefore = state.heatBefore;
+      final firstWin = state.firstWinBonus;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
@@ -220,7 +225,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 run: lost,
                 progress: progress,
                 fightLeft: midway,
-                oldRules: oldRules)));
+                oldRules: oldRules,
+                heatBefore: heatBefore,
+                firstWinBonus: firstWin)));
       });
     }
     // A fight the app closed in starts over (towerResumeFight, v2.10.436):

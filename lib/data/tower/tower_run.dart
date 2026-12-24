@@ -133,6 +133,7 @@ class TowerRun {
     this.startGear,
     this.pendingGear,
     this.gearKept = const {},
+    this.twinGearKept = const {},
     this.pouches = false,
     this.lootPouches = false,
     this.pouch,
@@ -167,6 +168,7 @@ class TowerRun {
     this.upperSlope = false,
     this.clanOathPace = false,
     this.decFixes = false,
+    this.wardRanks = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -181,6 +183,7 @@ class TowerRun {
     this.clanRanks = const {},
     this.slain = const {},
     this.antagonised = const {},
+    this.parleyClans = const {},
     this.pastKills = const {},
     this.pastAntagonised = const {},
     this.bargainDeals = const {},
@@ -385,6 +388,13 @@ class TowerRun {
             in ((json['gearKept'] as Map?) ?? const {}).entries)
           if (_floorKey(key) case final f?) f: value == true,
       },
+      // A Twin's second piece (#1822): absent in a run saved before, worn by
+      // the automatic rule.
+      twinGearKept: {
+        for (final MapEntry(:key, :value)
+            in ((json['twinGearKept'] as Map?) ?? const {}).entries)
+          if (_floorKey(key) case final f?) f: value == true,
+      },
       // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
       // before, none.
       pouches: json['pouches'] == true,
@@ -455,6 +465,8 @@ class TowerRun {
       clanOathPace: json['oathPace'] == true,
       // The December review's rules (towerDecFixesOn): absent, off.
       decFixes: json['decFixes'] == true,
+      // A ward's rank adds block (towerWardRanksOn): absent, off.
+      wardRanks: json['wardRanks'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -489,6 +501,11 @@ class TowerRun {
       pastKills: {
         for (final MapEntry(:key, :value)
             in ((json['pastKills'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
+      parleyClans: {
+        for (final MapEntry(:key, :value)
+            in ((json['parleyClans'] as Map?) ?? const {}).entries)
           if (value is num) key.toString(): value.toInt(),
       },
       pastAntagonised: {
@@ -808,6 +825,10 @@ class TowerRun {
   /// saved before).
   final Map<int, bool> gearKept;
 
+  /// The same for a Twin gamble's second piece (TowerRun.gambles), asked for
+  /// after the first (#1822).
+  final Map<int, bool> twinGearKept;
+
   /// Rules 7 (tower_pouch.dart): the climb deals its tables as pouches
   /// (towerPouchOn when it began, kept for the climb). False on a run saved
   /// before and on rules 1 to 6.
@@ -981,6 +1002,11 @@ class TowerRun {
   /// false: as before.
   final bool decFixes;
 
+  /// Whether a ward's rank-up adds a block and never a strike
+  /// ([towerWardRanksOn], combat_engine.dart's applySkillTier), as the climb
+  /// began. A climb saved before it is false: as before.
+  final bool wardRanks;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1029,6 +1055,10 @@ class TowerRun {
   final Set<String> antagonised;
   final Map<String, int> pastKills;
   final Set<String> pastAntagonised;
+
+  /// The guardians talked past this climb, by their clan (towerFavourOf's,
+  /// #1817): empty on a run saved before.
+  final Map<String, int> parleyClans;
 
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
@@ -1189,6 +1219,7 @@ class TowerRun {
     TowerPendingGear? pendingGear,
     bool clearPendingGear = false,
     Map<int, bool>? gearKept,
+    Map<int, bool>? twinGearKept,
     String? pouch,
     bool clearPouch = false,
     List<TowerGambleOutcome>? gambleOutcomes,
@@ -1222,6 +1253,7 @@ class TowerRun {
     bool? upperSlope,
     bool? clanOathPace,
     bool? decFixes,
+    bool? wardRanks,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1238,6 +1270,7 @@ class TowerRun {
     Set<String>? antagonised,
     Map<String, int>? pastKills,
     Set<String>? pastAntagonised,
+    Map<String, int>? parleyClans,
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
@@ -1303,6 +1336,7 @@ class TowerRun {
         startGear: startGear,
         pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
         gearKept: gearKept ?? this.gearKept,
+        twinGearKept: twinGearKept ?? this.twinGearKept,
         pouches: pouches,
         lootPouches: lootPouches,
         pouch: clearPouch ? null : pouch ?? this.pouch,
@@ -1337,6 +1371,7 @@ class TowerRun {
         upperSlope: upperSlope ?? this.upperSlope,
         clanOathPace: clanOathPace ?? this.clanOathPace,
         decFixes: decFixes ?? this.decFixes,
+        wardRanks: wardRanks ?? this.wardRanks,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1353,6 +1388,7 @@ class TowerRun {
         antagonised: antagonised ?? this.antagonised,
         pastKills: pastKills ?? this.pastKills,
         pastAntagonised: pastAntagonised ?? this.pastAntagonised,
+        parleyClans: parleyClans ?? this.parleyClans,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
@@ -1468,6 +1504,11 @@ class TowerRun {
             for (final MapEntry(:key, :value) in gearKept.entries)
               '$key': value,
           },
+        if (twinGearKept.isNotEmpty)
+          'twinGearKept': {
+            for (final MapEntry(:key, :value) in twinGearKept.entries)
+              '$key': value,
+          },
         if (pouches) 'pouches': true,
         if (lootPouches) 'lootPouches': true,
         if (pouch != null) 'pouch': pouch,
@@ -1505,6 +1546,7 @@ class TowerRun {
         if (upperSlope) 'upperSlope': true,
         if (clanOathPace) 'oathPace': true,
         if (decFixes) 'decFixes': true,
+        if (wardRanks) 'wardRanks': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -1530,6 +1572,7 @@ class TowerRun {
           'pastKills': {
             for (final k in pastKills.keys.toList()..sort()) k: pastKills[k],
           },
+        if (parleyClans.isNotEmpty) 'parleyClans': parleyClans,
         if (pastAntagonised.isNotEmpty)
           'pastAntagonised': (pastAntagonised.toList()..sort()),
         if (bargainDeals.isNotEmpty)
@@ -1580,9 +1623,11 @@ List<int> _skippedFloorsFrom(Object? json) => json is List
     : const [];
 
 /// The piece of gear a loot card gave, waiting for the player's choice
-/// (TowerRun.pendingGear): the floor it was taken on and its item id.
+/// (TowerRun.pendingGear): the floor it was taken on and its item id, and
+/// whether it is a Twin gamble's second piece ([twin], #1822).
 class TowerPendingGear {
-  const TowerPendingGear({required this.floor, required this.itemId});
+  const TowerPendingGear(
+      {required this.floor, required this.itemId, this.twin = false});
 
   /// A saved one; null when [json] holds none.
   static TowerPendingGear? fromJson(Object? json) {
@@ -1590,22 +1635,26 @@ class TowerPendingGear {
     final floor = (json['floor'] as num?)?.toInt();
     final item = json['item']?.toString();
     if (floor == null || item == null || item.isEmpty) return null;
-    return TowerPendingGear(floor: floor, itemId: item);
+    return TowerPendingGear(
+        floor: floor, itemId: item, twin: json['twin'] == true);
   }
 
   final int floor;
   final String itemId;
+  final bool twin;
 
-  Map<String, dynamic> toJson() => {'floor': floor, 'item': itemId};
+  Map<String, dynamic> toJson() =>
+      {'floor': floor, 'item': itemId, if (twin) 'twin': true};
 
   @override
   bool operator ==(Object other) =>
       other is TowerPendingGear &&
       other.floor == floor &&
-      other.itemId == itemId;
+      other.itemId == itemId &&
+      other.twin == twin;
 
   @override
-  int get hashCode => Object.hash(floor, itemId);
+  int get hashCode => Object.hash(floor, itemId, twin);
 }
 
 /// The marks of a run that cleared [floorsCleared] floors and refused
@@ -1788,7 +1837,11 @@ TowerRun towerStart({
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   // A descent fights its node (tower_descent.dart).
-  if (run.isDescent) return descentFloorOf(run, data);
+  // Its Hex too (#1757), for a descent begun with the December fixes.
+  if (run.isDescent) {
+    final node = descentFloorOf(run, data);
+    return run.decFixes ? towerHexFloor(run, node) : node;
+  }
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
@@ -1868,9 +1921,14 @@ TowerRun towerAfterFight(
   if (run.fightBegun || run.fightRestarts > 0) {
     run = run.copyWith(fightBegun: false, fightRestarts: 0);
   }
+  // The rival's end, read as the floor stood before this win: its own kills
+  // never bring in a rival nobody announced (#1842).
+  final rival = towerRivalResultOf(run, rounds);
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
-  // A floor skipped and fought after a fall was played: it leaves the list.
+  // A floor skipped and fought after a fall was played: it leaves the list,
+  // its win paid (#1838).
+  final revisit = towerIsRevisit(run);
   if (run.skippedFloors.contains(run.floor)) {
     run =
         run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
@@ -1878,7 +1936,6 @@ TowerRun towerAfterFight(
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
-  final rival = towerRivalResultOf(run, rounds);
   final potions =
       potionsLeft == null ? run.potions : min(run.potions, max(0, potionsLeft));
   final antidotes = antidotesLeft == null
@@ -1898,7 +1955,7 @@ TowerRun towerAfterFight(
     lastEvent: rival,
     clearLastEvent: rival == null,
   );
-  if (towerIsRevisit(run)) {
+  if (revisit) {
     final hero = towerHeroOf(leveled, data);
     // Nothing to choose (the Player's playtest of 4 December: an empty
     // "Choose one reward" screen): the climb goes on to the next floor at
@@ -2033,8 +2090,16 @@ bool towerFightLastRestart(TowerRun run) =>
 /// The seed of the dice the fight of [run]'s floor rolls: the same each time
 /// that fight opens (a fight resumed after the app closed rolls the same
 /// dice, so starting it again gains nothing).
+///
+/// A floor met again after a setback (at or under [TowerRun.crest]) rolls
+/// afresh: the setbacks taken are in its seed, as the bot's fights draw
+/// (towerBotFightDraw; #1858: the replayed floor rolled the very same dice).
 int towerFightSeedOf(TowerRun run) =>
-    (run.seed * 1000003 + run.floor * 7919 + 104729) & 0x7fffffff;
+    (run.seed * 1000003 +
+        run.floor * 7919 +
+        (run.floor <= run.crest ? run.setbacks * 15485863 : 0) +
+        104729) &
+    0x7fffffff;
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
@@ -2086,6 +2151,10 @@ const bool towerClanOathPaceOn = true;
 /// Whether a climb begun now plays the December review's rule fixes
 /// ([TowerRun.decFixes]): on.
 const bool towerDecFixesOn = true;
+
+/// Whether a climb begun now ranks a ward up in block ([TowerRun.wardRanks],
+/// #1842): on.
+const bool towerWardRanksOn = true;
 
 /// The oath's step on a [TowerRun.clanOathPace] climb.
 const int towerOathStepFast = 4;

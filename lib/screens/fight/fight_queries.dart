@@ -251,11 +251,23 @@ extension _FightQueries on _FightScreenState {
     return _firstLivingEnemy();
   }
 
+  /// [enemy]'s effects as its blow will find them: its Chill falls by one
+  /// at its turn, before it strikes (#1842). The story shows them as they
+  /// stand.
+  List<StatusEffect> _effectsAtBlow(_EnemyMember enemy) =>
+      !widget.modifiers.tower ? enemy.statusEffects : _foeDecay(enemy);
+
+  /// [enemy]'s stacks after the fall that opens its turn (element_stacks
+  /// .dart). Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
+  List<StatusEffect> _foeDecay(_EnemyMember enemy) => _rime
+      ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
+      : decayStacks(enemy.statusEffects);
+
   /// What [move] from [enemy] hits for before the target's defences:
   /// Weaken on the enemy, Frenzied when it is low, and a standing pack
   /// leader's boost to the rest of the pack.
   int _incomingDamage(_EnemyMember enemy, EnemyMoveResult move,
-      {required bool leaderStanding, int? mirrorFrom}) {
+      {required bool leaderStanding, int? mirrorFrom, bool announced = false}) {
     // A Mirror sends back the party's best blow of the round (see
     // dice_tamper.dart): the best landed, a spell's included, or while the
     // dice are still on the table, the best they would land.
@@ -264,7 +276,8 @@ extension _FightQueries on _FightScreenState {
             bestPartyHit: mirrorFrom ?? _bestHitThisRound,
             enemyDamage: enemy.damage)
         : move.damage;
-    var damage = applyWeaken(base, enemy.statusEffects);
+    var damage = applyWeaken(
+        base, announced ? _effectsAtBlow(enemy) : enemy.statusEffects);
     // The sky dampens or feeds the enemy's element too (v1.208).
     damage = _groundDamage(damage, move.element, byParty: false);
     if (enemy.hasAffix(EnemyAffix.frenzied) &&
@@ -395,6 +408,7 @@ extension _FightQueries on _FightScreenState {
         : const <String, _FacePreview>{};
     final raw = _incomingDamage(enemy, pending.move,
         leaderStanding: leaderStanding,
+        announced: true,
         mirrorFrom: previews.isEmpty
             ? null
             : previews.values.fold<int>(
@@ -483,17 +497,28 @@ extension _FightQueries on _FightScreenState {
     final face = _playedFaces()[hero.id];
     if (preview == null || face == null) return null;
     final target = preview.target;
-    final raw = preview.result.damageDealt;
+    var raw = preview.result.damageDealt;
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
+    // Each Flurry hit as Confirm resolves it (#1866): a full Edge makes both
+    // sure criticals, the party's momentum the first alone.
+    int? second;
+    if (flurry) {
+      if (edge) {
+        raw = _resolveFor(hero, face, skills, items, lang, surge: true)
+            .damageDealt;
+      }
+      second =
+          _resolveFor(hero, face, skills, items, lang, surge: edge).damageDealt;
+    }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
       flurry: flurry,
-      edge: edge,
+      second: second,
       twist: edge &&
               inkerStarter('twist') &&
               target != null &&
@@ -700,6 +725,7 @@ extension _FightQueries on _FightScreenState {
           entry.key: applySkillTier(
             entry.value as Map<String, dynamic>,
             actor.skillTiers[entry.key] ?? 0,
+            wardRanks: widget.modifiers.towerWardRanks,
           ),
     };
   }

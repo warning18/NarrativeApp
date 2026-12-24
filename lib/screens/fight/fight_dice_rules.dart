@@ -148,43 +148,47 @@ extension _FightDiceRules on _FightScreenState {
     }
   }
 
+  /// [face] as [actor] plays it: an Echo copies [previous] (the face played
+  /// before it this round), else what they played last round.
+  DiceFaceResult _playedFor(_PartyMember actor, DiceFaceResult face,
+      {DiceFaceResult? previous}) {
+    if (!face.hasKeyword(FaceKeyword.echo)) return face;
+    final source = previous ?? _lastPlayedFaces[actor.id];
+    if (source == null) return face;
+    final lang = ref.read(appLanguageProvider);
+    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
+    // An echo of an echo is named once, not once a round.
+    final name = source.faceName.endsWith(echoTag)
+        ? source.faceName.substring(0, source.faceName.length - echoTag.length)
+        : source.faceName;
+    final copy = _tampered(
+        actor,
+        DiceFaceResult(
+          faceIndex: face.faceIndex,
+          faceName: name,
+          type: source.type,
+          value: source.value,
+          linkedSkillID: source.linkedSkillID,
+          element: source.element,
+          channeledFrom: source.channeledFrom,
+          keywords: {...source.keywords}..remove(FaceKeyword.echo),
+        ),
+        lang);
+    return copy.withFaceName('${copy.faceName}$echoTag');
+  }
+
   /// The faces the party plays this round, by member id in acting order:
   /// the landed faces, with an Echo copying the face played before it (the
   /// first in line repeats what they played last round). The copy plays
   /// under this round's tampering like any face that lands now: a Silence
   /// blanks a copied skill, a Curse on the Echo face makes it a Pain strike.
   Map<String, DiceFaceResult> _playedFaces() {
-    final lang = ref.read(appLanguageProvider);
-    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
     final played = <String, DiceFaceResult>{};
     DiceFaceResult? previous;
     for (final actor in _actingParty) {
-      var face = _currentFaces[actor.id];
-      if (face == null) continue;
-      if (face.hasKeyword(FaceKeyword.echo)) {
-        final source = previous ?? _lastPlayedFaces[actor.id];
-        if (source != null) {
-          // An echo of an echo is named once, not once a round.
-          final name = source.faceName.endsWith(echoTag)
-              ? source.faceName
-                  .substring(0, source.faceName.length - echoTag.length)
-              : source.faceName;
-          final copy = _tampered(
-              actor,
-              DiceFaceResult(
-                faceIndex: face.faceIndex,
-                faceName: name,
-                type: source.type,
-                value: source.value,
-                linkedSkillID: source.linkedSkillID,
-                element: source.element,
-                channeledFrom: source.channeledFrom,
-                keywords: {...source.keywords}..remove(FaceKeyword.echo),
-              ),
-              lang);
-          face = copy.withFaceName('${copy.faceName}$echoTag');
-        }
-      }
+      final landed = _currentFaces[actor.id];
+      if (landed == null) continue;
+      final face = _playedFor(actor, landed, previous: previous);
       played[actor.id] = face;
       previous = face;
     }
@@ -1002,7 +1006,7 @@ extension _FightDiceRules on _FightScreenState {
         final foe =
             picked != null && picked.isAlive ? picked : _firstLivingEnemy();
         if (foe != null) {
-          foe.statusEffects = applyStatusEffect(foe.statusEffects, pitchSlow);
+          foe.statusEffects = applyWeakenOver(foe.statusEffects, pitchSlow);
         }
       }
     }
@@ -1044,7 +1048,7 @@ extension _FightDiceRules on _FightScreenState {
               twist = inkerTwistDamage;
             }
             if (inkerStarter('lowblow')) {
-              foe.statusEffects = applyStatusEffect(
+              foe.statusEffects = applyWeakenOver(
                   foe.statusEffects,
                   const StatusEffect(
                       type: StatusEffectType.weaken,

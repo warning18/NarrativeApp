@@ -8,6 +8,54 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.462+1544]
+
+- **Two rules of the Tower and the Green Descent change** (Core-2, #1842).
+  - Ranking up a ward that deals no damage adds 1 block per rank. It used to turn the ward into a 1-damage strike, which could spend a full Fury (new climbs).
+  - A first win pays its 30 marks at whatever Heat you take it, and that Heat's 20 on top. If your first win was at a Heat and your save proves the 30 were never paid, they are added once, without a message.
+- **The December review's smaller fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - The blow announced from a chilled foe is the blow that lands: its Chill falls by one before it strikes.
+  - The Weaken of Low Blow, or of the Tracker's starter, no longer replaces a stronger one.
+  - A Pack Leader that dies on its own turn stops pushing its pack at once.
+  - What a ward lays on its attacker (Frost Margin, Thornwall) lasts all its turns.
+  - The Spare die's block is kept when a fight opens on an ambush.
+  - The Tracker's next face, and its warning about scattered Aim, count a Curse, a Silence and an Echo.
+  - An Echo face feeds the meter for the face it copies (new climbs).
+  - The tips of the sky and of an anomaly say what their percentage counts on for your strikes.
+- **The review's smaller climb bugs.**
+  - Tower: your own kills on a floor no longer bring in a rival nobody announced.
+  - Tower: a Hex already fought is not paid again after a fall.
+  - Tower: leaving at floor 10's table after beating its boss opens Embers.
+  - Tower: a Level Up earned by talking past floor 29 is given before the last floor.
+  - Tower: Purse's pedlar comes to a merchant's landing too, and again on landings climbed after a fall. The map scrap no longer announces merchants that will not open.
+  - The smiths count a face's hones by the face's own number, and the Deaf Smith leaves alone the faces a skill covers (new climbs).
+  - A death by Burn has its own line, and the Descent's death lines no longer speak of the Tower's floors.
+- **In new Descents:** a Hex makes the next fight harder, as in the Tower; until now it did nothing (#1757). A lost path or a rope bridge is met only where there is another branch to take.
+
+## [2.10.461+1543]
+
+- **A failed test sends you back one floor, not two or three, and the replayed floor rolls new dice** (Core; the user's go; QA's #1858). When a skill test on a floor fails, the hero now goes back to replay that one floor, the one failed. Before, a drawn fall sent them back up to three floors, which players met four times out of five and called the worst waste. And a floor met again after a setback rolls fresh dice: before, the replayed fight rolled exactly the same dice as the first time.
+  - Rules 25 for new climbs (`towerReplayOneRules`; `towerSetbackFallOf` reads it for the landing floor, the event's line and the door's skill-test line). A climb begun on rules 24 keeps its fall.
+  - The fresh dice are for every climb (`towerFightSeedOf` counts the setbacks on a floor met again). The simulator already drew fresh dice there, so no number moves for it.
+  - The Green Descent has no skill tests, so it is unchanged.
+  - Measured (1,000 seeds a calling, Heat 0 and 3, with and without unlocks): every average within 0.3 points of 2.10.456, no calling more than 0.8; no counterweight. Live pins re-pinned (the old values in the comment); the guard, the careful pins and the new player's pins are unchanged. Tests: `tower_rules25_test`, the rules tests follow the live rules.
+## [2.10.460+1542]
+
+- **The December review's climb bugs, in the Tower and the Green Descent** (Core-2). Climbs already begun get these too, except where it says new climbs.
+  - A win in the Green Descent at a Heat no longer uses up the Tower's own first-win marks at that Heat (#1801).
+  - A salve is not sold to a hero at full health, and a pair of potions bought with one free place in the bag no longer loses the second: it is drunk (#1805).
+  - Floor 19's merchant is there however you pass the floor: a guardian talked past, or a check failed (#1808).
+  - The strangler-fig's fruit can hex, three times in ten, as its rules say (new descents, #1809).
+  - Talking past a clan's guardian earns that clan's favour, as the Clans tab says (#1817).
+  - A Twin's second piece of gear asks before it replaces what you wear (#1822).
+  - A die that is not in play keeps the skills you placed on it, in the fight's list, in the Dice tab and as a Spare die (#1832).
+  - A banished card stays away: a clan's die, a skill at the skill seller (#1835).
+  - Brimming also counts for the potion won by a check (#1837).
+  - A floor you skipped, then reach by a fall, pays as a floor played for the first time (#1838).
+- **In the fight:** the last reroll waits for Confirm, so you can still nudge, aim, cast or drink (one more tap; #1842). A potion is refused at full health instead of being lost. The Inker's number counts the momentum's critical on the first hit alone, as the blow does (#1866). The omen's chip keeps to itself the side you cannot read.
+- **After closing the app on a won last floor,** the end screen shows the first-win marks you banked, and says a Heat has opened only when it has.
+- Measured with the simulator on the same seeds, before and after: the Tower's win rate goes from 18.40 % to 18.37 % at Heat 0, the Descent's from 30.13 % to 30.27 %.
+
 ## [2.10.459+1541]
 
 - **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. KO also shows on a foe the blow leaves under a tenth of its health: it falls. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
@@ -23,6 +71,21 @@ isn't reconstructable from git history alone.
   - A face changed by a nudge pays its calling's meter. In new climbs, a face the Hex turns pays once, for the face you end with (#1824).
   - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
 - Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
+
+## [2.10.458+1540]
+
+- **Three fixes from the December review** (Core; QA's issues #1793, #1799, #1841). New climbs and Descents only where a climb is concerned; no number changes (the simulator's pins and guard read the same).
+  - **An à la carte Heat picked at the start is the climb's Heat** (#1793): the start screen's à la carte choice was replaced by the highest open Heat. Any open Heat is now kept (`tower_providers.dart`; test `tower_heat_carte_start_test`).
+  - **Clan rank 4's start oath offers the climb's own clans** (#1799): the oath at the start drew from the wrong pool. The start screen and the controller now share `towerStartOathsFor` (`tower_clans_open.dart`, `tower_start_screen.dart`; test `tower_start_oaths_test`).
+  - **Edit mode's win button only for whoever turned edit mode on** (#1841): a player who never chose edit mode saw the trophy button that wins a Tower fight. It now shows only after edit mode was chosen (`app_mode_provider.dart`, `fight_screen.dart`; test `app_edit_chosen_test`).
+
+## [2.10.457+1539]
+
+- **Packets in the Tower** (UX-3, Art's drawings, the user's pick): the rewards come in drawn packets in place of the card backs, side by side.
+  - Each kind of loot and each of the six clans has its own packet; a clan's shows its emblem and its name under it.
+  - What's inside is written under every packet from the start. The Gear packet says how many pieces it really holds.
+  - Choose one: its seal trembles and cracks, the flap opens and the cards rise out of it. A tap skips straight to the cards.
+  - With the Tower's motion turned down in the settings, it opens at once.
 
 ## [2.10.456+1538]
 

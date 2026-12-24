@@ -479,6 +479,17 @@ void main() {
         status: TowerStatus.won,
         heat: heat);
 
+    test('a first win of all taken at Embers: its +30 and the Heat\'s +20', () {
+      const fresh = TowerProgress();
+      expect(fresh.firstWinBonusOf(won(1)),
+          towerFirstWinMarks + towerFirstHeatWinMarks);
+      final after = fresh.afterRun(won(1));
+      expect(after.firstWinBonusOf(won(1)), 0, reason: 'once');
+      expect(after.firstWinBonusOf(won(0)), 0,
+          reason: 'the first win is paid already');
+      expect(after.firstWinBonusOf(won(2)), towerFirstHeatWinMarks);
+    });
+
     test('first win +30, first win at each Heat +20, once each', () {
       const fresh = TowerProgress();
       final first = fresh.afterRun(won(0));

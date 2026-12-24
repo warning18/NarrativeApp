@@ -32,9 +32,15 @@ String fightEffectRule(AppLanguage lang, FightEffect effect) =>
 /// What [effect] does to the fighter now: [n] its strength (a poison's damage,
 /// a weaken's percent, a block's points), [turns] what is left of it, and
 /// [damage] the fighter's own blow (a weaken then says how much it cuts).
-/// '' for an effect with no number to say.
+/// [cutting] the Chill stacks left when the fighter strikes (a foe's falls by
+/// one first), [n] unless said. '' for an effect with no number to say.
 String fightEffectImpact(AppLanguage lang, FightEffect effect,
-    {int n = 0, int turns = 0, int damage = 0, int max = 3, StatusTick? tick}) {
+    {int n = 0,
+    int turns = 0,
+    int damage = 0,
+    int max = 3,
+    int? cutting,
+    StatusTick? tick}) {
   String fill(String key, Map<String, String> values) {
     var out = trFor(lang, key);
     values.forEach((k, v) => out = out.replaceAll('{$k}', v));
@@ -60,10 +66,11 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
       });
     case FightEffect.chill:
       // n stacks out of max: each cuts its hits, at max it freezes.
-      return fill('impact_chill', {
+      final left = cutting ?? n;
+      return fill(left > 0 ? 'impact_chill' : 'impact_chill_fades', {
         'n': '$n',
         'max': '$max',
-        'cut': '${n * chillPercentPerStack}',
+        'cut': '${left * chillPercentPerStack}',
       });
     case FightEffect.shock:
       return fill('impact_shock', {'n': '$n', 'max': '$max'});
