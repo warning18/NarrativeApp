@@ -3155,6 +3155,7 @@
     "description": "A penitent in a porcelain mask who will not stop staring at you.",
     "description_fr": "Un pénitent au masque de porcelaine qui ne cesse de vous fixer.",
     "enemyName_fr": "Pénitente masquée",
+    "gender_fr": "f",
     "biomes": [],
     "hunterClan": "penitents",
     "battleCry": "The porcelain mask tilts, and says, in a voice that is not its own: “You swore.”",
@@ -6232,6 +6233,7 @@
   "descent_howler_pack": {
     "enemyName": "Howler Pack",
     "enemyName_fr": "Bande de hurleurs",
+    "gender_fr": "f",
     "maxHealth": 13,
     "damage": 2,
     "guile": 1,
@@ -6420,6 +6422,7 @@
   "descent_thorn_liana": {
     "enemyName": "Thorn Liana",
     "enemyName_fr": "Liane épineuse",
+    "gender_fr": "f",
     "maxHealth": 24,
     "damage": 2,
     "guile": 1,
@@ -6496,6 +6499,7 @@
   "descent_stone_sentinel": {
     "enemyName": "Stone Sentinel",
     "enemyName_fr": "Sentinelle de pierre",
+    "gender_fr": "f",
     "maxHealth": 30,
     "damage": 4,
     "guile": 3,
@@ -6588,6 +6592,7 @@
   "descent_lantern_husk": {
     "enemyName": "Lantern Husk",
     "enemyName_fr": "Coque de lanterne",
+    "gender_fr": "f",
     "maxHealth": 36,
     "damage": 4,
     "guile": 6,
@@ -6682,6 +6687,7 @@
   "descent_crow_expedition": {
     "enemyName": "Crow Expedition",
     "enemyName_fr": "Expédition des Corneilles",
+    "gender_fr": "f",
     "maxHealth": 22,
     "damage": 3,
     "guile": 1,

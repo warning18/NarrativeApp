@@ -275,7 +275,9 @@ class TowerFloor {
           bool foeRealDice = false,
           bool armourMeter = false,
           bool carver = true,
-          bool kindlerSpells = true}) =>
+          bool kindlerSpells = true,
+          bool decFixes = false,
+          bool wardRanks = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -302,6 +304,9 @@ class TowerFloor {
         // The Carver, for a climb on its rules (tower_tables.dart).
         towerCarver: carver,
         towerKindlerSpells: kindlerSpells,
+        // The December review's rule fixes (TowerRun.decFixes).
+        towerDecFixes: decFixes,
+        towerWardRanks: wardRanks,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

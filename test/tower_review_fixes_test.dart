@@ -6,12 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
 import 'package:narrative_data_app/combat/clan_dice.dart';
-import 'package:narrative_data_app/combat/dice_faces.dart' show isOpenSkillFace;
 import 'package:narrative_data_app/combat/face_smithing.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart';
-import 'package:narrative_data_app/data/sim_policy.dart' show simDieValue;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
@@ -34,12 +33,17 @@ void main() {
           {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
           {'faceName': 'Tower Shield', 'type': 'Defend', 'value': guard},
         ];
-    for (final guard in [1, 2, 3]) {
+    for (final guard in [0, 1, 2, 3]) {
       final faces =
           bastionFaces(die(guard), const {}, {BastionSkill.towerFace});
       expect(faces[1]['value'], guard + bastionTowerFaceBonus,
           reason: 'a Guard of $guard');
       expect(faces[1]['faceName'], 'Carved Guard');
+      // A climb begun before never fights with less than it had.
+      final before = bastionFaces(
+          die(guard), const {}, {BastionSkill.towerFace},
+          atLeast: bastionTowerFaceBefore);
+      expect(before[1]['value'], max(2, guard + 1), reason: 'before, $guard');
     }
   });
 
@@ -114,6 +118,64 @@ void main() {
     expect(towerDoorTiersOf(kept.copyWith(floor: next)), 0);
     // Saved with the climb.
     expect(TowerRun.fromJson(kept.toJson()).doorTiers, {loot - 1: 2});
+    // A loot floor jumped over deals nothing: the next one pays.
+    expect(
+        towerDoorTiersOf(kept.copyWith(floor: next, skippedFloors: [loot])), 2);
+  });
+
+  test("(f) a floor a high Heat empties keeps the door's chest for the next",
+      () {
+    final heat = [
+      for (var h = 0; h <= 5; h++)
+        if (towerHeatEmptyFloorsOf(h).isNotEmpty) h,
+    ].first;
+    final base = towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        heat: heat,
+        data: data);
+    final emptied = [
+      for (final f in towerHeatEmptyFloorsOf(heat))
+        if (towerLootFloorOf(base.rules, f)) f,
+    ];
+    expect(emptied, isNotEmpty);
+    for (final f in emptied) {
+      var next = f + 1;
+      while (next <= towerTop &&
+          (!towerLootFloorOf(base.rules, next) ||
+              towerHeatEmptyFloorsOf(heat).contains(next))) {
+        next++;
+      }
+      if (next > towerTop) continue;
+      final kept = base.copyWith(doorTiers: {f - 1: 1});
+      expect(towerDoorTiersOf(kept.copyWith(floor: next)), 1, reason: '$f');
+    }
+  });
+
+  test('(f) an Elite speaks of a chest only where one is dealt', () {
+    var chest = 0, plain = 0;
+    for (var seed = 1; seed <= 40; seed++) {
+      for (var floor = 4; floor < towerTop; floor++) {
+        final run = towerStart(
+                seed: seed,
+                raceId: 'human',
+                professionId: 'warrior',
+                data: data)
+            .copyWith(floor: floor);
+        if (!towerFloorOf(run, data).elite) continue;
+        final line = towerFloorEffectsOf(run, data)
+            .firstWhere((e) => e.kind == TowerFloorEffectKind.elite)
+            .lineKey;
+        final deals = towerLootFloorOf(run.rules, floor);
+        deals ? chest++ : plain++;
+        expect(line,
+            deals ? towerArrivalEliteLineKey : towerArrivalElitePlainLineKey,
+            reason: 'seed $seed floor $floor');
+      }
+    }
+    expect(chest, greaterThan(0));
+    expect(plain, greaterThan(0));
   });
 
   test("(h) Resonance reads the die's own faces; the smith's work adds on top",
@@ -208,50 +270,6 @@ void main() {
     }
   });
 
-  test(
-      "(c) the preselected face: an empty Skill face first when the skill "
-      "is worth more there; never a weaker die", () {
-    var cases = 0, empty = 0;
-    for (final MapEntry(key: die, value: record) in data.dice.entries) {
-      final faces = [
-        for (final f in (record as Map)['faces'] as List? ?? const [])
-          Map<String, dynamic>.from(f as Map),
-      ];
-      final open = [
-        for (var i = 0; i < faces.length; i++)
-          if (isOpenSkillFace(faces[i])) i,
-      ];
-      if (open.length < 2) continue;
-      final held = {'${open.first}': 'warrior_power_strike'};
-      for (final skill in data.skills.keys) {
-        if (!towerSkillFaceIndexes(faces, held, skill, data.skills)
-            .contains(open[1])) {
-          continue;
-        }
-        cases++;
-        double worth(Map<String, String> a) =>
-            simDieValue(faces, a, data.skills, damage: 6, maxHealth: 40);
-        final base = worth(held);
-        final onEmpty = worth({...held, '${open[1]}': skill}) - base;
-        final pick = towerBestSkillFace(faces, held, skill, data.skills,
-            damage: 6, maxHealth: 40);
-        if (onEmpty > 1e-9) {
-          empty++;
-          expect(open.skip(1), contains(pick),
-              reason: '$die $skill: an empty face, worth more there');
-        }
-        // Never a weaker die than the empty face would give.
-        if (pick >= 0) {
-          expect(worth({...held, '$pick': skill}) - base,
-              greaterThanOrEqualTo(onEmpty - 1e-9),
-              reason: '$die $skill face $pick');
-        }
-      }
-    }
-    expect(cases, greaterThan(50));
-    expect(empty, greaterThan(10));
-  });
-
   test('the Gear pouch deals its count, never short; its line says it', () {
     for (final calling in ['warrior', 'rogue', 'cleric', 'mage', 'ranger']) {
       final run = towerStart(
@@ -274,6 +292,56 @@ void main() {
       expect(full.offer.length, count, reason: '$calling, all owned');
       expect(
           full.offer.map((c) => c.kind), everyElement(TowerRewardKind.bundle));
+    }
+  });
+
+  test('(c) a skill ranked up stays on its face', () {
+    towerSkillFaceOverride = true;
+    addTearDown(() => towerSkillFaceOverride = false);
+    var cases = 0;
+    for (final (race, calling) in [
+      ('human', 'warrior'),
+      ('voidkin', 'mage'),
+      ('dwarf', 'cleric'),
+      ('elf', 'ranger'),
+    ]) {
+      final start =
+          towerStart(seed: 5, raceId: race, professionId: calling, data: data);
+      final hero = towerHeroOf(start, data);
+      for (final card in data.skills.keys) {
+        final record = data.skills[card] as Map;
+        if (card == 'heavy_attack' ||
+            hero.unlockedSkillIds.contains(card) ||
+            record['restrictedProfessionID'] == 'basic') {
+          continue;
+        }
+        final spots = towerSkillFaceIndexes(
+            hero.diceFaces, hero.diceSkillAssignments, card, data.skills);
+        if (spots.isEmpty) continue;
+        final waiting = start.copyWith(floor: 2, taken: {
+          ...start.taken,
+          1: TowerReward(TowerRewardKind.skill, id: card),
+        });
+        for (final spot in spots) {
+          final placed = towerPlaceSkill(waiting, data, spot);
+          final held = towerHeroOf(placed, data).diceSkillAssignments;
+          expect(held['$spot'], card, reason: '$calling $card on $spot');
+          for (final MapEntry(key: face, value: id) in held.entries) {
+            if (id.isEmpty) continue;
+            final ranked = placed.copyWith(floor: 3, taken: {
+              ...placed.taken,
+              2: TowerReward(TowerRewardKind.rankUp, id: id),
+            });
+            expect(towerHeroOf(ranked, data).diceSkillAssignments, held,
+                reason: '$calling, $card on $spot, $id ranked on $face');
+            cases++;
+          }
+        }
+        // A few cards a calling say it.
+        if (cases > 400) break;
+      }
+      expect(cases, greaterThan(0), reason: calling);
+      cases = 0;
     }
   });
 }

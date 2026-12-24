@@ -49,7 +49,10 @@ class _SimFight {
     this.inkerOn = false,
     this.kindlerOn = false,
     this.kindlerSpells = false,
+    this.sigilHoldsShatter = false,
     this.kindlerOverheal = false,
+    this.towerRules = false,
+    this.wardRanks = false,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -124,9 +127,19 @@ class _SimFight {
   /// The Kindler's spells feed the Watchfire (rules 24, kindler_core.dart).
   final bool kindlerSpells;
 
+  /// Whether the Phoenix Sigil answers a blow's shatter or storm critical
+  /// too (the Tower's; the story's fight as before).
+  final bool sigilHoldsShatter;
+
   /// The Tower's cleric overheals on purpose (sim_spell_cast.dart's
   /// simKindlerOverheal): the Tower's bot says so; the story's never does.
   final bool kindlerOverheal;
+
+  /// A Tower or Descent fight (the fight screen's modifiers.tower).
+  final bool towerRules;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks).
+  final bool wardRanks;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).

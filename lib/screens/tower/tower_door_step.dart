@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/tower/tower_change.dart' show towerHealthOf, towerRestFillOf;
 import '../../data/tower/tower_doors.dart';
 import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_tables.dart' show towerRivalRounds;
 import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -118,6 +119,7 @@ String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
       .replaceAll(
           '{clan}', door.clanId == null ? '' : towerClanName(ref, door.clanId!))
       .replaceAll('{to}', '${door.landsOn ?? ''}')
+      .replaceAll('{rounds}', '$towerRivalRounds')
       .replaceAll('{n}', '${door.heal ?? ''}')
       .replaceAll('{coins}', '${door.coins ?? ''}');
 }

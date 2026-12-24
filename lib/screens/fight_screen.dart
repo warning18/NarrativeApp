@@ -923,7 +923,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// player's acts until it ends, as no roll does
   /// (the user's note: no spell while a foe die is rolling).
   bool get _foesBusy =>
-      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+      _foePhase ||
+      _foeTurn ||
+      _foeFlying ||
+      _foeActing != null ||
+      // The Tower's hand played out after Confirm (#1812).
+      (widget.modifiers.tower && _settlingRound);
 
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.
@@ -936,6 +941,20 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Map<String, int> _hpHold = {};
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
+
+  /// The foes' beat in progress: its length (ms at x1), and, for a blow, the
+  /// timer of its readable [foeReadMs] (a hurrying tap waits for it).
+  int _foeBeatMs = 0;
+  Timer? _foeReadTimer;
+
+  /// A Tower tap hurried the turn (v2.10.460): until the next Roll, the
+  /// foes' glows and pauses go and nothing waits for words already seen.
+  bool _hurry = false;
+
+  /// Runs for [towerTapGuard] after a hurrying tap (Roll and Confirm ignore a
+  /// press meanwhile). Timers, not the clock: the same on a phone and in a
+  /// test's simulated time (QA's note).
+  Timer? _tapGuard;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
@@ -976,7 +995,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What the fight waits on before its next action: every word, number and
   /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
   late final FightBeatQueue _beats = FightBeatQueue(
-      words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
+      words: _words,
+      vfx: _vfx,
+      skip: () => !mounted || _quick || !_effectsOn || _hurry);
   StreamSubscription<FightHitEvent>? _wordHitSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
   StreamSubscription<FightStatusEvent>? _wordStatusSub;
@@ -1153,6 +1174,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
     _foeBeatTimer?.cancel();
+    _foeReadTimer?.cancel();
+    _tapGuard?.cancel();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();

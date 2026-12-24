@@ -39,6 +39,7 @@ const Set<String> bossSouthIds = {
   'descent_stone_sentinel',
   'descent_bone_keeper',
   'descent_waking_finger',
+  'descent_gardener',
 };
 
 /// The bosses with a still east frame for the floor screen's foe band

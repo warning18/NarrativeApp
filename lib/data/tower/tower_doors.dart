@@ -465,7 +465,7 @@ int towerDoorTiersOf(TowerRun run) {
     if (floor >= run.floor) continue;
     var since = true;
     for (var f = floor; f < run.floor; f++) {
-      if (towerLootFloorOf(run.rules, f)) {
+      if (_dealsLoot(run, f)) {
         since = false;
         break;
       }
@@ -475,12 +475,19 @@ int towerDoorTiersOf(TowerRun run) {
   return tiers;
 }
 
+/// Whether [floor] of [run] deals its loot table: not one a high Heat empties
+/// (towerHeatEmptyFloorsOf), nor one jumped over.
+bool _dealsLoot(TowerRun run, int floor) =>
+    towerLootFloorOf(run.rules, floor) &&
+    !towerHeatEmptyFloorsOf(run.heat).contains(floor) &&
+    !run.skippedFloors.contains(floor);
+
 /// [run] with the door tiers its floor earns kept for the next loot table
 /// (TowerRun.doorTiers), when its floor deals none; [run] as it is
 /// otherwise.
 TowerRun towerKeepDoorTiers(TowerRun run) {
   final t = towerDoorTiersEarnedOf(run);
-  if (t <= 0 || towerLootFloorOf(run.rules, run.floor)) return run;
+  if (t <= 0 || _dealsLoot(run, run.floor)) return run;
   return run.copyWith(doorTiers: {...run.doorTiers, run.floor: t});
 }
 
@@ -652,7 +659,8 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             chance: checkChance(
                 modifier: towerCheckModifierOf(built, ability), dc: dc),
             tiers: towerDoorTestTiers,
-            fallTo: max(towerFloorAfterGate(floor), floor - numbers.fall + 1),
+            fallTo: max(towerFloorAfterGate(floor),
+                floor - towerSetbackFallOf(run, numbers.fall) + 1),
             setbacksLeft: max(0, towerSetbacksPerRun - run.setbacks));
       case 'parley':
         final ability = towerParleyAbilityOf(floor);

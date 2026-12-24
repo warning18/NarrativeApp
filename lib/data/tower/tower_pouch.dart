@@ -37,7 +37,8 @@ import 'tower_rare_cards.dart'
         towerDealRareCards,
         towerFillerDeadBundles,
         towerFillerGearOf,
-        towerIsRareCard;
+        towerIsRareCard,
+        towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -563,7 +564,7 @@ List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
             standing: standing[clan] ?? 0,
             spec: towerClanPouchSpecs[clan] ?? _towerDefaultPouchSpec,
             hasGift: _giftsOf(run, data, view, clan, standing).isNotEmpty,
-            die: _dieOf(clan, data, built, standing[clan] ?? 0) != null,
+            die: _dieOf(run, clan, data, built, standing[clan] ?? 0) != null,
           ),
       ];
     default:
@@ -899,11 +900,17 @@ List<String> _giftsOf(TowerRun run, TowerData data, TowerHeroView view,
     ];
 
 /// [clan]'s die when it may be in its pouch: standing
-/// [towerPouchDieStanding] or more, the hero not owning it.
-String? _dieOf(String clan, TowerData data, SimCharacter hero, int standing) {
+/// [towerPouchDieStanding] or more, the hero not owning it nor having
+/// banished it (#1835).
+String? _dieOf(TowerRun run, String clan, TowerData data, SimCharacter hero,
+    int standing) {
   if (standing < towerPouchDieStanding) return null;
   final die = towerClanDieOf(clan, data.dice);
-  return die == null || hero.ownedDice.containsKey(die) ? null : die;
+  return die == null ||
+          hero.ownedDice.containsKey(die) ||
+          run.banishedIds.contains(die)
+      ? null
+      : die;
 }
 
 enum _CardKind { skill, stat, gear }
@@ -946,10 +953,18 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
             towerRarityStep(run.floor, random) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in data.skills.entries)
           if (towerSkillInPool(view, key, value, step)) key,
-      ]);
+      ];
+      // The merges' rules (v2.10.449): a second half on a quarter of the
+      // draws.
+      final half = towerSecondHalfPick(stepPool, view, random,
+          towerMergePartnersOf(data, merge: run.mergeRules));
+      if (half != null && !given.contains(half) && !avoid.contains(half)) {
+        return half;
+      }
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;
@@ -1103,7 +1118,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     }
   }
   // The clan's die, now and then, in a card's place (the last one).
-  final die = _dieOf(clan, data, hero, standing);
+  final die = _dieOf(run, clan, data, hero, standing);
   if (die != null && random.nextDouble() < towerPouchDieChance) {
     final card = TowerReward(TowerRewardKind.die, id: die, clan: clan);
     if (cards.isEmpty) {

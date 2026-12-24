@@ -94,6 +94,7 @@ class FoesLook {
     required this.decision,
     required this.roll,
     required this.rollEnabled,
+    this.actor,
   });
 
   /// "Foes' turn" over the board, a foe's blow being played, the beat
@@ -105,6 +106,9 @@ class FoesLook {
 
   /// The Roll button on screen, and taking a tap.
   final bool roll, rollEnabled;
+
+  /// The foe whose blow is being played (its die's key), if one is.
+  final String? actor;
 
   bool get foesTurn => banner || acting || between;
   bool get hand => inAir || faced || decision;
@@ -146,12 +150,15 @@ class FoesFight {
         if (keyed(e.widget, 'die_cube_')) e.widget as Die3D,
     ];
     final roll = rollButton.evaluate();
+    final acting = find
+        .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
+        .evaluate()
+        .firstOrNull;
+    final actor = (acting?.widget.key as ValueKey<String>?)?.value;
     return FoesLook(
       banner: find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty,
-      acting: find
-          .byWidgetPredicate((w) => keyed(w, 'foe_die_acting_'))
-          .evaluate()
-          .isNotEmpty,
+      acting: actor != null,
+      actor: actor,
       between: find
           .byType(FoeDieChip)
           .evaluate()
@@ -285,7 +292,52 @@ class FoesPlay {
     return out;
   }
 
+  /// Each foe's blow watched: whose, and how many steps it was on screen.
+  List<({String foe, int steps})> get blows {
+    final out = <({String foe, int steps})>[];
+    String? last;
+    for (final l in watched) {
+      if (l.actor case final foe?) {
+        if (foe == last) {
+          out.add((foe: foe, steps: out.removeLast().steps + 1));
+        } else {
+          out.add((foe: foe, steps: 1));
+        }
+      }
+      last = l.actor;
+    }
+    return out;
+  }
+
   int count(bool Function(FoesLook) test) => watched.where(test).length;
+}
+
+/// How long a foe's blow stays on screen when taps hurry the turn (2.10.460,
+/// the user's "tapping makes waiting short"): 0.6 s, long enough to read.
+const foesBlowSteps = 12;
+
+/// What the taps of [tapped] took from the foes' turn of [control], in words;
+/// empty when nothing. Since 2.10.460 a tap may shorten the turn: its glows
+/// and pauses go, never a blow. The same foes strike, in the same order, and
+/// each blow stays for [foesBlowSteps] (or as long as untouched, if that is
+/// less).
+List<String> foesBlowsLost(FoesPlay control, FoesPlay tapped) {
+  final wanted = control.blows, had = tapped.blows;
+  String names(List<({String foe, int steps})> l) =>
+      '[${l.map((b) => '${b.foe} x${b.steps}').join(', ')}]';
+  if (wanted.map((b) => b.foe).join(',') != had.map((b) => b.foe).join(',')) {
+    return [
+      'the foes\' blows shown are not those of the untouched turn: '
+          '${names(had)}, untouched ${names(wanted)}'
+    ];
+  }
+  return [
+    for (var k = 0; k < wanted.length; k++)
+      if (had[k].steps < min(foesBlowSteps, wanted[k].steps))
+        'blow ${k + 1} (${had[k].foe}) was on screen for ${had[k].steps} '
+            'step(s) of 50 ms, too short to read: ${names(had)}, untouched '
+            '${names(wanted)}'
+  ];
 }
 
 /// Opens [floor]'s fight of the seeded run through the real app (menu, the
@@ -478,18 +530,17 @@ Future<void> guardFoesTurnRoll(
   expect(both, -1,
       reason: '$name: the player\'s dice are in the air or showing a face '
           'while the foes\' turn is on screen (step $both). $got');
-  // The taps did not cut the foes' turn short (nor end it by a roll).
-  for (var k = 0; k < wanted.length; k++) {
-    if (k < turns.length && turns[k].steps >= wanted[k].steps) continue;
-    fail('$name: a tap on Roll or on the player\'s dice cut the foes\' turn '
-        'short: foes\' turn ${k + 1} of the watch, ${lasted(k)} '
-        '(Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
-        '${tapped.fight.dieTaps}). $got');
-  }
+  // The taps may hurry the foes' turn (2.10.460), never take a blow from it.
+  expect(foesBlowsLost(control, tapped), isEmpty,
+      reason: '$name: Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
+          '${tapped.fight.dieTaps}. $got');
   // The board is the player's again: Roll is found and rolls, so the taps
   // above were on the real button.
   final fight = tapped.fight;
   await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
+  // A press just after a tap that hurried the turn is ignored (450 ms,
+  // towerTapGuard): this one is a new press.
+  await tester.pump(const Duration(milliseconds: 500));
   await tester.tap(fight.rollButton.first);
   await tester.pump(foesStep);
   expect(fight.look().hand, isTrue,

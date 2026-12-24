@@ -34,12 +34,16 @@ void main() {
     towerRareCardsOverride = false;
     towerFuseCardOverride = false;
     towerFillerCutOverride = false;
+    // The rules as they were before the merges' rules (v2.10.449,
+    // tower_merge_rules_test.dart).
+    towerMergeRulesOverride = false;
   });
 
   tearDown(() {
     towerRareCardsOverride = null;
     towerFuseCardOverride = null;
     towerFillerCutOverride = null;
+    towerMergeRulesOverride = null;
     towerPoolTrimOverride = null;
     towerPouchOverride = null;
   });
@@ -63,7 +67,7 @@ void main() {
     towerRareCardsOverride = null;
     towerFuseCardOverride = null;
     towerFillerCutOverride = null;
-    expect(towerRulesMax, 24);
+    expect(towerRulesMax, 25);
     expect(towerRareRules, 10);
     expect(towerRulesLive, greaterThanOrEqualTo(towerRareRules));
     expect(towerRareCardsLive, isTrue);

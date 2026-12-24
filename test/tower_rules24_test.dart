@@ -9,9 +9,9 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 void main() {
-  test('rules 24 is live and the newest', () {
-    expect(towerRulesLive, 24);
-    expect(towerRulesMax, 24);
+  test('rules 24 was live (25 since v2.10.46x)', () {
+    expect(towerRulesLive, greaterThanOrEqualTo(24));
+    expect(towerRulesMax, greaterThanOrEqualTo(24));
     expect(towerKindlerSpellRules, 24);
   });
 

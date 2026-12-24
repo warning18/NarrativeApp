@@ -29,6 +29,7 @@ import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart' show towerHexbornOutcome, towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -166,11 +167,14 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
 }
 
 /// The outcome of the gamble card on [run]'s table when [hero] reads what
-/// it is (towerGambleHintOf kind), else null.
-TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) =>
-    towerGambleHintOf(run, hero) == TowerGambleHint.kind
-        ? run.gambleOutcome
-        : null;
+/// it is (towerGambleHintOf kind), else null: what taking it gives, so a
+/// Wound or a Spill reads as the Hex Hexborn makes of it (#1836).
+TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) {
+  final outcome = run.gambleOutcome;
+  return outcome != null && towerGambleHintOf(run, hero) == TowerGambleHint.kind
+      ? towerHexbornOutcome(run, outcome)
+      : null;
+}
 
 // ---------------------------------------------------------------------------
 // C. The stat-pick card.
@@ -371,7 +375,8 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
 TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
     SimCharacter hero, TowerData data, List<TowerReward?> level) {
   void give(TowerReward card) {
-    towerApplyReward(hero, card, data, bag: run.dieChoice != null);
+    towerApplyReward(hero, card, data,
+        bag: run.dieChoice != null, merge: run.mergeRules);
     towerNudgeOn(hero, card, data, rules: run.rules);
   }
 
@@ -392,6 +397,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
         levelUpOaths: false,
         rules: run.rules,
         rarityBonus: _towerGambleBrightSteps,
+        halves: towerMergePartnersOf(data, merge: run.mergeRules),
       );
       final skills = drawn.where((c) =>
           c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp);
@@ -436,8 +442,11 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
 /// Hex's mark in TowerRun.gambles.
 const TowerReward towerHexMark = TowerReward(TowerRewardKind.gamble, id: 'hex');
 
-/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it.
+/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it,
+/// for that floor's first fight only (met again after a fall, the price is
+/// paid, #1842).
 bool towerHexedOf(TowerRun run) =>
+    (run.isDescent || run.floor > run.crest) &&
     ((towerRoundTwoOf(run.rules) &&
             (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark)) ||
         // Fresher Bargains: the Courtier's promise.

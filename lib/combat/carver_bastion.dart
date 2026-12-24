@@ -91,6 +91,10 @@ const String bastionSlamSkillId = 'warrior_bastion_slam';
 /// and a paid recut bought nothing.
 const int bastionTowerFaceBonus = 1;
 
+/// What the Carved Guard was worth before, whatever the face: a climb begun
+/// then never fights with less (a Guard the Deaf Smith cut to 0).
+const int bastionTowerFaceBefore = 2;
+
 /// Brace: 2 Fury for +3 to the meter.
 const int bastionBraceCost = 2;
 const int bastionBraceMeter = 3;
@@ -119,10 +123,11 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
 /// A Bastion Carver's die for a fight holding [kit]: Tower Face gives the
 /// first Defend face [bastionTowerFaceBonus] more (not Steady: it
 /// doesn't keep itself), and Bastion Slam takes the Heavy Blow face's
-/// place (a face with no skill set on it by [assignments]). [faces] is not
-/// changed.
+/// place (a face with no skill set on it by [assignments]). The Carved Guard
+/// is worth [atLeast] or more. [faces] is not changed.
 List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
-    Map<String, String> assignments, Set<BastionSkill> kit) {
+    Map<String, String> assignments, Set<BastionSkill> kit,
+    {int atLeast = 0}) {
   final out = [for (final f in faces) Map<String, dynamic>.of(f)];
   if (kit.contains(BastionSkill.towerFace)) {
     final i = out.indexWhere((f) => f['type'] == 'Defend');
@@ -131,8 +136,8 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         ...out[i],
         // Its name and line: 'tower_face_name', 'tower_face_desc'.
         'faceName': 'Carved Guard',
-        'value':
-            ((out[i]['value'] as num?)?.toInt() ?? 0) + bastionTowerFaceBonus,
+        'value': max(atLeast,
+            ((out[i]['value'] as num?)?.toInt() ?? 0) + bastionTowerFaceBonus),
       };
     }
   }

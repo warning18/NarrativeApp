@@ -148,43 +148,47 @@ extension _FightDiceRules on _FightScreenState {
     }
   }
 
+  /// [face] as [actor] plays it: an Echo copies [previous] (the face played
+  /// before it this round), else what they played last round.
+  DiceFaceResult _playedFor(_PartyMember actor, DiceFaceResult face,
+      {DiceFaceResult? previous}) {
+    if (!face.hasKeyword(FaceKeyword.echo)) return face;
+    final source = previous ?? _lastPlayedFaces[actor.id];
+    if (source == null) return face;
+    final lang = ref.read(appLanguageProvider);
+    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
+    // An echo of an echo is named once, not once a round.
+    final name = source.faceName.endsWith(echoTag)
+        ? source.faceName.substring(0, source.faceName.length - echoTag.length)
+        : source.faceName;
+    final copy = _tampered(
+        actor,
+        DiceFaceResult(
+          faceIndex: face.faceIndex,
+          faceName: name,
+          type: source.type,
+          value: source.value,
+          linkedSkillID: source.linkedSkillID,
+          element: source.element,
+          channeledFrom: source.channeledFrom,
+          keywords: {...source.keywords}..remove(FaceKeyword.echo),
+        ),
+        lang);
+    return copy.withFaceName('${copy.faceName}$echoTag');
+  }
+
   /// The faces the party plays this round, by member id in acting order:
   /// the landed faces, with an Echo copying the face played before it (the
   /// first in line repeats what they played last round). The copy plays
   /// under this round's tampering like any face that lands now: a Silence
   /// blanks a copied skill, a Curse on the Echo face makes it a Pain strike.
   Map<String, DiceFaceResult> _playedFaces() {
-    final lang = ref.read(appLanguageProvider);
-    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
     final played = <String, DiceFaceResult>{};
     DiceFaceResult? previous;
     for (final actor in _actingParty) {
-      var face = _currentFaces[actor.id];
-      if (face == null) continue;
-      if (face.hasKeyword(FaceKeyword.echo)) {
-        final source = previous ?? _lastPlayedFaces[actor.id];
-        if (source != null) {
-          // An echo of an echo is named once, not once a round.
-          final name = source.faceName.endsWith(echoTag)
-              ? source.faceName
-                  .substring(0, source.faceName.length - echoTag.length)
-              : source.faceName;
-          final copy = _tampered(
-              actor,
-              DiceFaceResult(
-                faceIndex: face.faceIndex,
-                faceName: name,
-                type: source.type,
-                value: source.value,
-                linkedSkillID: source.linkedSkillID,
-                element: source.element,
-                channeledFrom: source.channeledFrom,
-                keywords: {...source.keywords}..remove(FaceKeyword.echo),
-              ),
-              lang);
-          face = copy.withFaceName('${copy.faceName}$echoTag');
-        }
-      }
+      final landed = _currentFaces[actor.id];
+      if (landed == null) continue;
+      final face = _playedFor(actor, landed, previous: previous);
       played[actor.id] = face;
       previous = face;
     }
@@ -341,7 +345,7 @@ extension _FightDiceRules on _FightScreenState {
 
   /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
   /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
-  /// the sure minimum). The rules around the preview (the Hex, a mirror)
+  /// and what the foe makes of it, the sure minimum). The rules around the preview (the Hex, a mirror)
   /// keep reading [_roundPlan]'s plain numbers.
   _RoundPlan _shownPlan(
     Map<String, dynamic> skills,
@@ -352,15 +356,54 @@ extension _FightDiceRules on _FightScreenState {
     // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
     // tower: true) show the payoff: the story's fights keep the plain number.
     if (!widget.modifiers.tower) return plan;
+    if (plan.previews.isEmpty) return plan;
     final payoff = _heroPayoffPreview(skills, items, lang);
-    if (payoff == null) return plan;
-    final heroes = _actingParty.where((m) => m.isPlayer);
-    if (heroes.isEmpty) return plan;
-    final hero = heroes.first;
-    final base = plan.previews[hero.id];
-    if (base == null || base.target == null) return plan;
+    final played = _playedFaces();
+    // Each strike as it will land, in the round's order (#1848).
+    final health = {for (final e in _enemies) e.key: e.currentHealth};
+    final guards = {for (final e in _enemies) e.key: e.guard};
+    final edges = [_edgeCharges];
+    final previews = {...plan.previews};
+    for (final actor in _actingParty) {
+      final base = previews[actor.id];
+      final face = played[actor.id];
+      final target = base?.target;
+      if (base == null || face == null || target == null) continue;
+      final blow = (actor.isPlayer ? payoff : null) ??
+          (
+            damage: base.damage,
+            pierces: base.result.extras.pierces,
+            payoff: false
+          );
+      final vanguard = actor.isPlayer &&
+          blow.payoff &&
+          _core.core == ProfessionCore.fury &&
+          _core.has(Spec.lanternVanguard);
+      Map<String, int> landing(
+              Map<String, int> health, Map<String, int> guards, List<int> edges,
+              {bool sure = false}) =>
+          _blowsLanding(
+            target,
+            blow.damage,
+            vanguard
+                ? vanguardElement
+                : _elementFor(face, _skillsForFace(actor, face, skills)),
+            face: face,
+            extras: base.result.extras,
+            combos: plan.combos,
+            pierce: blow.pierces || face.hasKeyword(FaceKeyword.pierce),
+            edge: actor.isPlayer,
+            health: health,
+            guards: guards,
+            edges: edges,
+            sure: sure,
+          );
+      final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      previews[actor.id] =
+          base.withPayoff(blow, landing(health, guards, edges), sure);
+    }
     return _RoundPlan(
-      previews: {...plan.previews, hero.id: base.withPayoff(payoff)},
+      previews: previews,
       combos: plan.combos,
       duos: plan.duos,
     );
@@ -782,8 +825,13 @@ extension _FightDiceRules on _FightScreenState {
     _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
-      if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
-      if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      // A climb begun before the December fixes keeps its Hex (#1824): both
+      // faces for the Drawer and the Carver; since, _rollDice pays every
+      // calling for the face that stays.
+      if (!widget.modifiers.towerDecFixes) {
+        if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
+        if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      }
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);
@@ -813,6 +861,14 @@ extension _FightDiceRules on _FightScreenState {
     _update(() {
       _nudgesLeft--;
       _currentFaces[actor.id] = flipped;
+      // The face pays the calling's meter as a rolled one does (#1824). At
+      // the top of the Aim a nudge is a steady hand: nothing scatters, and
+      // the strike it turns to is the Called Shot.
+      if (widget.modifiers.tower &&
+          !(_tracker && trackerShotReady(_trackerAim))) {
+        _faceLanded(actor, flipped,
+            ref.read(localizedDbProvider(skillsSchema)).value ?? const {});
+      }
       _lockedActorIds.add(actor.id);
       _noteSteadyFaces([actor.id]);
       _autoAssignTargets();
@@ -953,7 +1009,7 @@ extension _FightDiceRules on _FightScreenState {
         final foe =
             picked != null && picked.isAlive ? picked : _firstLivingEnemy();
         if (foe != null) {
-          foe.statusEffects = applyStatusEffect(foe.statusEffects, pitchSlow);
+          foe.statusEffects = applyWeakenOver(foe.statusEffects, pitchSlow);
         }
       }
     }
@@ -995,7 +1051,7 @@ extension _FightDiceRules on _FightScreenState {
               twist = inkerTwistDamage;
             }
             if (inkerStarter('lowblow')) {
-              foe.statusEffects = applyStatusEffect(
+              foe.statusEffects = applyWeakenOver(
                   foe.statusEffects,
                   const StatusEffect(
                       type: StatusEffectType.weaken,

@@ -82,6 +82,8 @@ class EncounterModifiers {
     this.armourMeter = false,
     this.towerCarver = true,
     this.towerKindlerSpells = true,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -246,6 +248,16 @@ class EncounterModifiers {
   /// Read only with [tower].
   final bool towerKindlerSpells;
 
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -355,6 +367,8 @@ class EncounterModifiers {
         armourMeter: armourMeter,
         towerCarver: towerCarver,
         towerKindlerSpells: towerKindlerSpells,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

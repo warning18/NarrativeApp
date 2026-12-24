@@ -103,6 +103,24 @@ List<StatusEffect> applyStatusEffect(
   ];
 }
 
+/// [incoming] (a Weaken a calling's starter lays: the Inker's Low Blow, the
+/// Tracker's Hobble) over [current]'s, never against the player: a stronger
+/// Weaken still running stays, and the longer of the two is kept (#1842).
+List<StatusEffect> applyWeakenOver(
+    List<StatusEffect> current, StatusEffect incoming) {
+  final held =
+      current.where((e) => e.type == StatusEffectType.weaken).firstOrNull;
+  if (held == null) return applyStatusEffect(current, incoming);
+  final best = held.magnitude > incoming.magnitude ? held : incoming;
+  return applyStatusEffect(
+      current,
+      StatusEffect(
+          type: StatusEffectType.weaken,
+          remainingTurns: max(held.remainingTurns, incoming.remainingTurns),
+          magnitude: best.magnitude,
+          source: best.source));
+}
+
 /// Total Poison damage to apply this round, from every Poison effect
 /// active on the combatant. [applyStatusEffect] never leaves more than one
 /// of the same type active at once, but this stays a sum rather than

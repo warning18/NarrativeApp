@@ -86,6 +86,7 @@ extension _FightEnemyTurn on _FightScreenState {
         byParty: true,
         element: element,
         bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+    enemy.triedElements.add(element);
     final multiplier = elementMultiplierFor(enemy.data, element);
     var landed = damageAfterElement(damage, enemy.data, element);
     if (multiplier != 1.0) {
@@ -286,7 +287,11 @@ extension _FightEnemyTurn on _FightScreenState {
       }
       if (entered) {
         enemy.nextMove = null;
+        final acted = enemy.pendingSpent;
         _preRollMoveFor(enemy, skills);
+        // Its die turns to the new move (#1825); one that has acted keeps
+        // the face it played, its next move rolled as the round closes.
+        if (!acted) _turnFoeDie(enemy, skills);
         _fx(VfxStyle.phase, _enemyAimKey(enemy.key), delayMs: 300, big: true);
       }
     }
@@ -364,8 +369,11 @@ extension _FightEnemyTurn on _FightScreenState {
     final lang = ref.read(appLanguageProvider);
     // Rime: a foe Frozen as the foes act is not frozen again next round.
     if (_rime) rimeNoteFrozen(_enemies, (e) => e.statusEffects, _roundsStarted);
-    final leaderStanding =
+    // A Pack Leader's push, as the turn opens; in the Tower read again before
+    // each blow, so a leader dead on its own turn pushes no one (#1842).
+    bool leads() =>
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
+    final leaderAtOpen = leads();
 
     // Cramped: only so many enemies can reach the party each round; the
     // rest hold back, rotating so the same one isn't always the one waiting.
@@ -421,8 +429,9 @@ extension _FightEnemyTurn on _FightScreenState {
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
       // The one before has finished playing (its blow, its words, its
-      // ticks) before this one moves.
-      await _beatsIdle();
+      // ticks) before this one moves; the first foe starts while the party's
+      // words finish (_wordsOverlapFoe).
+      if (lastActed != null || !_wordsOverlapFoe) await _beatsIdle();
       if (!mounted || _over) return;
       if (!enemy.isAlive) continue;
       if (paced) {
@@ -478,10 +487,7 @@ extension _FightEnemyTurn on _FightScreenState {
 
       // The foe's Chill and Charge fall by one at its turn
       // (element_stacks.dart).
-      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
-      enemy.statusEffects = _rime
-          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
-          : decayStacks(enemy.statusEffects);
+      enemy.statusEffects = _foeDecay(enemy);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
@@ -561,8 +567,8 @@ extension _FightEnemyTurn on _FightScreenState {
         continue;
       }
       if (pending.release) enemy.chargedBlow = null;
-      final moveDamage =
-          _incomingDamage(enemy, move, leaderStanding: leaderStanding);
+      final moveDamage = _incomingDamage(enemy, move,
+          leaderStanding: widget.modifiers.tower ? leads() : leaderAtOpen);
       enemy.provoked = false;
       enemy.pressing = false;
 
@@ -747,8 +753,12 @@ extension _FightEnemyTurn on _FightScreenState {
         target.block = 0;
         target.reflect = null;
         if (wardBite != null && enemy.isAlive) {
-          enemy.statusEffects =
-              applyStatusEffect(enemy.statusEffects, wardBite);
+          // In the Tower it is laid once this turn's statuses have ticked
+          // (below), so it covers all its turns (#1842).
+          if (!widget.modifiers.tower) {
+            enemy.statusEffects =
+                applyStatusEffect(enemy.statusEffects, wardBite);
+          }
           _log.add(_LogEntry(
             trFor(lang, 'skill_ward_bites')
                 .replaceAll('{name}', enemy.displayName),
@@ -851,8 +861,17 @@ extension _FightEnemyTurn on _FightScreenState {
                 roll: _random.nextDouble);
             target.statusEffects = stacked.effects;
             if (stacked.bonus > 0) {
+              // The Phoenix Sigil answers the whole blow, its shatter or
+              // storm critical included (the Tower's, #1839).
+              final sigil = widget.modifiers.tower &&
+                  stacked.bonus >= target.currentHealth &&
+                  (secondWind || target.secondWindAvailable);
+              if (sigil) {
+                target.secondWindAvailable = false;
+                secondWind = true;
+              }
               target.currentHealth =
-                  max(0, target.currentHealth - stacked.bonus);
+                  sigil ? 1 : max(0, target.currentHealth - stacked.bonus);
             }
             final stackEvents = statusEventsOf(
                 _memberTarget(target), stacked.events, _roundsStarted);
@@ -910,6 +929,10 @@ extension _FightEnemyTurn on _FightScreenState {
           }
         }
         enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+        if (wardBite != null && enemy.isAlive && widget.modifiers.tower) {
+          enemy.statusEffects =
+              applyStatusEffect(enemy.statusEffects, wardBite);
+        }
       });
       if (_events.hasHitListener) {
         _events.hit(FightHitEvent(
@@ -1023,6 +1046,8 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActed.clear();
       _settlingRound = false;
       _foeTurn = false;
+      // The next round is the player's: the hurry ends with the turn.
+      _hurry = false;
     });
 
     if (_enemies.every((e) => !e.isAlive)) {

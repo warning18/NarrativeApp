@@ -2621,7 +2621,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_runs_line': {
     AppLanguage.en: '{r} climbs, {w} won',
-    AppLanguage.fr: '{r} ascensions, {w} victoires',
+    AppLanguage.fr: 'Ascensions\u00a0: {r}, victoires\u00a0: {w}',
   },
   'tower_group_peoples': {
     AppLanguage.en: 'Callings and peoples',
@@ -3858,6 +3858,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Healing {from} to {to}',
     AppLanguage.fr: 'Soin {from} \u00e0 {to}',
   },
+  'tower_rank_die_block': {
+    AppLanguage.en: 'Block {from} to {to}',
+    AppLanguage.fr: 'Blocage {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
@@ -3916,6 +3920,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_purse_name': {
     AppLanguage.en: '{n} coins',
     AppLanguage.fr: '{n} pièces',
+  },
+  // The large purse's catch, said in red on its card and its confirm page:
+  // the health it really takes now.
+  'tower_purse_catch_cost': {
+    AppLanguage.en: '\u2212{n} health',
+    AppLanguage.fr: '\u2212{n} de santé',
   },
   // Rules 4's cards (Core's placeholders; Narrative's words to come).
   'tower_kind_gamble': {
@@ -4063,11 +4073,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_figure_parley': {
     AppLanguage.en: 'Guardian ({clan}), {chance}%: skip a floor.',
     AppLanguage.fr:
-        'Gardien ({clan}), {chance}\u00a0%\u00a0: un étage de moins.',
+        'Gardien ({clan}), {chance}\u00a0%\u00a0: l’étage sans combattre.',
   },
   'tower_door_figure_rival': {
-    AppLanguage.en: 'Win to land on floor {to}.',
-    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
+    AppLanguage.en: 'Win within {rounds} rounds to land on floor {to}.',
+    AppLanguage.fr:
+        'Gagnez en {rounds} tours au plus et montez à l’étage {to}.',
   },
   'tower_door_figure_shortcut': {
     AppLanguage.en: 'Win to land on floor {to}.',
@@ -4157,6 +4168,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         '{a} et {b} ne font plus qu’une compétence. Leurs rangs sont perdus.',
   },
+  // v2.10.449, the merges' rules (Core's words; Narrative may reword).
+  'tower_fuse_text_both': {
+    AppLanguage.en:
+        '{a} and {b} become one skill, on every face they held. Their ranks are lost.',
+    AppLanguage.fr:
+        '{a} et {b} ne font plus qu’une compétence, sur chaque face qu’elles occupaient. Leurs rangs sont perdus.',
+  },
   // Rules 4: the gamble card's hints, its confirm and reveal, the stat
   // choice, the pedlar and the Hex mark (UX words; Narrative may reword).
   'tower_gamble_confirm_title': {
@@ -4184,6 +4202,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',
   },
+  // A clan's stat card: the stat it names, no choice.
+  // A clan's stat card that lets you choose between its stats (v2.10.450).
+  'tower_stat_card_choice': {
+    AppLanguage.en: 'Put +1 in one of these: {stats}.',
+    AppLanguage.fr:
+        'Mettez +1 dans l’une de ces caractéristiques\u00a0: {stats}.',
+  },
+  'tower_stat_card_text': {
+    AppLanguage.en: 'Your {stat} rises by 1.',
+    AppLanguage.fr: 'Votre {stat} augmente de 1.',
+  },
   'tower_stat_choose': {
     AppLanguage.en: 'Choose a stat',
     AppLanguage.fr: 'Choisissez une caractéristique',
@@ -4205,9 +4234,25 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Équiper {new}\u00a0?',
   },
   'tower_gear_lost_line': {
-    AppLanguage.en: 'The piece you wear is lost: the Tower has no inventory.',
+    AppLanguage.en:
+        'The piece you wear goes to your bag for good: you can\'t put it back on.',
     AppLanguage.fr:
-        'La pièce portée est perdue\u00a0: la Tour n’a pas d’inventaire.',
+        'La pièce portée finit dans votre sac\u00a0: vous ne pourrez plus la porter.',
+  },
+  // A piece's set, as the gear card and the replace sheet say it: the
+  // pieces worn with it, and the bonus reached, or the next one.
+  'tower_gear_set_on': {
+    AppLanguage.en: '{set} {n}/{max}: {bonus}',
+    AppLanguage.fr: '{set} {n}/{max}\u00a0: {bonus}',
+  },
+  'tower_gear_set_next': {
+    AppLanguage.en: '{set} {n}/{max}. At {k}: {bonus}',
+    AppLanguage.fr: '{set} {n}/{max}. À {k}\u00a0: {bonus}',
+  },
+  // What a swap gives up besides the numbers (a worn unique, a set bonus).
+  'tower_gear_lost_effect': {
+    AppLanguage.en: 'You lose: {effect}',
+    AppLanguage.fr: 'Vous perdez\u00a0: {effect}',
   },
   'tower_gear_worn': {AppLanguage.en: 'Worn', AppLanguage.fr: 'Portée'},
   'tower_gear_new': {AppLanguage.en: 'New', AppLanguage.fr: 'Nouvelle'},
@@ -4266,6 +4311,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'A tougher foe leads this fight: more health, a bigger chest.',
     AppLanguage.fr:
         'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
+  },
+  'tower_arrival_elite_plain_line': {
+    AppLanguage.en: 'A tougher foe leads this fight: more health.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie.',
   },
   'tower_arrival_warden_line': {
     AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
@@ -4536,9 +4586,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
   'tower_pouch_pick': {
-    AppLanguage.en: 'Choose a pouch',
-    AppLanguage.fr: 'Choisissez une sacoche',
+    AppLanguage.en: 'Choose a packet',
+    AppLanguage.fr: 'Choisissez un paquet',
   },
+
   // The clan choice of a Level Up as a pantheon.
   'tower_pantheon_title': {
     AppLanguage.en: 'Choose a clan',
@@ -4549,9 +4600,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Ouvrir',
   },
   'tower_pouch_opened': {
-    AppLanguage.en: '{name} pouch opened',
-    AppLanguage.fr: 'Sacoche {name} ouverte',
+    AppLanguage.en: '{name} packet opened',
+    AppLanguage.fr: 'Paquet {name} ouvert',
   },
+
   'tower_pouch_gear': {
     AppLanguage.en: 'Gear',
     AppLanguage.fr: 'Équipement',
@@ -4569,21 +4621,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: 'Three pieces of gear',
-    AppLanguage.fr: 'Trois pièces d’équipement',
-  },
-  // The Gear pouch's true count, when it is not three (towerGearPouchCountOf).
-  'tower_pouch_gear_hint_1': {
-    AppLanguage.en: 'One piece of gear',
-    AppLanguage.fr: 'Une pièce d’équipement',
-  },
-  'tower_pouch_gear_hint_2': {
-    AppLanguage.en: 'Two pieces of gear',
-    AppLanguage.fr: 'Deux pièces d’équipement',
-  },
-  'tower_pouch_gear_hint_4': {
-    AppLanguage.en: 'Four pieces of gear',
-    AppLanguage.fr: 'Quatre pièces d’équipement',
+    AppLanguage.en: '{n} pieces of gear',
+    AppLanguage.fr: '{n} pièces d’équipement',
   },
   'tower_pouch_supplies_hint': {
     AppLanguage.en: 'Potions and one piece of gear',
@@ -4941,8 +4980,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Fumée',
   },
   'tower_heat_smoke_line': {
-    AppLanguage.en: 'Wardens and bosses carry one affix more.',
-    AppLanguage.fr: 'Les gardiens et les boss portent un affixe de plus.',
+    AppLanguage.en: 'Wardens and bosses carry more affixes.',
+    AppLanguage.fr: 'Les gardiens et les boss portent plus d’affixes.',
   },
   'tower_heat_flame': {
     AppLanguage.en: 'Flame',
@@ -5126,9 +5165,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_fourth_card_line_r4': {
     AppLanguage.en:
-        'Loot tables show a fourth card on the lower and middle floors.',
+        'One more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.',
     AppLanguage.fr:
-        'Les tables de butin montrent une quatrième carte dans les étages bas et moyens.',
+        'Une pièce de plus dans la bourse d’Équipement aux étages bas et moyens, et une carte de plus à vos premières montées de niveau.',
   },
   // Rules 4: what lies under the gamble card (a name for the Perception hint
   // that reads the kind, a line when it is turned over) and the hints.
@@ -5643,6 +5682,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_ware_rare_desc': {
     AppLanguage.en: 'A rare card, the kind the Tower keeps for itself.',
     AppLanguage.fr: 'Une carte rare, de celles que la Tour garde pour elle.',
+  },
+  // The rule held back, to a hero who already carries a rare card.
+  'tower_ware_rare_held': {
+    AppLanguage.en: 'You already carry a rule card.',
+    AppLanguage.fr: 'Vous portez déjà une carte de règle.',
   },
   'tower_ware_sealed': {
     AppLanguage.en: 'The sealed bundle',
@@ -10316,6 +10360,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Failed to load achievements',
     AppLanguage.fr: 'Échec du chargement des hauts faits',
   },
+  'potion_full_health': {
+    AppLanguage.en: 'You are at full health: the potion stays in the bag.',
+    AppLanguage.fr:
+        'Votre santé est au plus haut\u00a0: la potion reste dans le sac.',
+  },
   'drink_potion_prefix': {
     AppLanguage.en: 'You drink a potion and recover',
     AppLanguage.fr: 'Vous buvez une potion et récupérez',
@@ -10397,6 +10446,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'drawer_starters_title': {
     AppLanguage.en: 'First strokes',
     AppLanguage.fr: 'Premiers traits',
+  },
+  // A Drawer's line one drop of ink short, paid in health (Open Nib).
+  'spell_blood_cost': {
+    AppLanguage.en: '\u2212{n} health',
+    AppLanguage.fr: '\u2212{n} de santé',
   },
   'drawer_starter_ready': {AppLanguage.en: 'ready', AppLanguage.fr: 'prêt'},
   'drawer_starter_used': {
@@ -10692,6 +10746,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_place_lost': {
     AppLanguage.en: '{what} is lost for the rest of the climb.',
     AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
+  },
+  // After tower_place_lost on a Guard or Mana face: the skill's power there.
+  'tower_place_channeled': {
+    AppLanguage.en: 'The skill works at {n}% here.',
+    AppLanguage.fr: 'La compétence agit à {n}\u00a0% ici.',
   },
   'tower_place_open': {
     AppLanguage.en: 'Face {n} is open: nothing is lost.',
@@ -14454,9 +14513,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'reaction_conduct_desc': {
     AppLanguage.en:
-        'Water and Electricity: the hit does half again, and arcs to the others.',
+        'Water and Lightning: the hit does half again, and arcs to the others.',
     AppLanguage.fr:
-        'Eau et Électricité : le coup fait moitié plus et se propage aux autres.',
+        'Eau et Foudre : le coup fait moitié plus et se propage aux autres.',
   },
   'reaction_shatter': {
     AppLanguage.en: 'Shatter',
@@ -14941,6 +15000,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Under a quarter of its health: it may flee each round.',
     AppLanguage.fr:
         'Sous le quart de sa santé\u00a0: il peut fuir à chaque manche.',
+  },
+  'wavering_tip_tower': {
+    AppLanguage.en:
+        'Low on health: it may flee each round. Charisma raises the line.',
+    AppLanguage.fr:
+        'Peu de santé\u00a0: il peut fuir à chaque manche. Le Charisme relève ce seuil.',
+  },
+  'chill_tip_mage': {
+    AppLanguage.en:
+        'Chilled ({n}): its hits are weaker. Enough chill freezes it, and it loses a turn. The chill holds (a boss\u2019s fades); a blot, or Fire, melts it.',
+    AppLanguage.fr:
+        'Transi ({n})\u00a0: ses coups sont plus faibles. Assez de froid le gèle et lui fait perdre un tour. Le froid tient (celui d\u2019un boss s\u2019atténue)\u00a0; un pâté, ou le Feu, le fait fondre.',
+  },
+  'frozen_tip_mage': {
+    AppLanguage.en:
+        'Frozen: it loses its next turn. A physical blow lands as a critical, and the ice holds.',
+    AppLanguage.fr:
+        'Gelé\u00a0: il perd son prochain tour. Un coup physique frappe en critique, et la glace tient.',
   },
   'heal_fatigue_tip': {
     AppLanguage.en: 'Healing fatigue: this heal gives {pct}% of its worth.',
@@ -15821,7 +15898,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'anomaly_omen_storm': {
     AppLanguage.en: 'The air turns heavy: {name} is coming.',
-    AppLanguage.fr: 'L’air s’alourdit : {name} approche.',
+    AppLanguage.fr: 'L’air s’alourdit\u00a0: {name} en vue.',
   },
   'anomaly_omen_ground': {
     AppLanguage.en: 'The ground shudders underfoot: {name} is near.',
@@ -15886,6 +15963,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'anomaly_damage_word': {
     AppLanguage.en: 'damage',
     AppLanguage.fr: 'dégâts',
+  },
+  'ground_strike_note': {
+    AppLanguage.en:
+        'On your strikes, the percentage counts on your base damage only, not on the die or a skill. On spells and the enemy’s blows, it counts in full.',
+    AppLanguage.fr:
+        'Sur vos frappes, le pourcentage ne joue que sur vos dégâts de base, pas sur le dé ni sur une compétence. Sur vos sorts et les coups de l’ennemi, il joue en entier.',
   },
   'anomaly_health_round': {
     AppLanguage.en: 'health each round',
@@ -16096,6 +16179,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         '{n}/{max} chill: its hits do −{cut}%; at {max} it freezes.',
     AppLanguage.fr:
         '{n}/{max} de froid\u00a0: ses coups font −{cut}\u00a0%\u00a0; à {max} il gèle.',
+  },
+  'impact_chill_fades': {
+    AppLanguage.en:
+        '{n}/{max} chill: one point fades before its next hit; at {max} it freezes.',
+    AppLanguage.fr:
+        '{n}/{max} de froid\u00a0: un point s’efface avant son prochain coup\u00a0; à {max} il gèle.',
   },
   'impact_shock': {
     AppLanguage.en:
@@ -16921,9 +17010,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_motion_setting_desc': {
     AppLanguage.en:
-        'Doors that open, pouches that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
+        'Doors that open, packets that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
     AppLanguage.fr:
-        'Portes qui s’ouvrent, bourses qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
+        'Portes qui s’ouvrent, paquets qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
   },
   'tower_door_rest_fills': {
     AppLanguage.en: 'Health fills to {n} / {max}',
@@ -20765,6 +20854,8 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 /// read in place of `<key>` for a hero of that calling. Every other calling
 /// keeps `<key>`.
 const Set<String> callingLabelKeys = {
+  'chill_tip',
+  'frozen_tip',
   'ash_well_tip',
   'combo_wellspring_desc',
   'discover_spells',
@@ -20836,6 +20927,7 @@ const Set<String> towerRuleKeys = {
   'gloss_defend',
   'impact_block',
   'watchfire_tip',
+  'wavering_tip',
 };
 
 /// Whether a Tower fight is open (fight_screen.dart sets it as the fight

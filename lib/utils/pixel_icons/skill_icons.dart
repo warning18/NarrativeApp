@@ -20,6 +20,11 @@ class SkillIcons {
     'hex_of_ill_luck': 'voidkin_entropy_touch',
     'rotting_mark': 'plague_bite',
     'shroud_reflection': 'celestial_ward',
+    // The Tower's copies of three merged skills (Core, v2.10.449: the
+    // Tower's own numbers), drawn as their originals.
+    'tower_unbreakable_will': 'unbreakable_will',
+    'tower_venomous_ambush': 'venomous_ambush',
+    'tower_wrath_of_dawn': 'wrath_of_dawn',
   };
 
   /// Every skill id with a generated icon -- checked at the call site so a
@@ -163,6 +168,9 @@ class SkillIcons {
     'stalker_ambush',
     'steady_aim',
     'stone_resolve',
+    'tower_unbreakable_will',
+    'tower_venomous_ambush',
+    'tower_wrath_of_dawn',
     'unbreakable_will',
     'venomous_ambush',
     'void_blast',
