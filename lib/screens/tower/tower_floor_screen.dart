@@ -856,7 +856,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         builder: (_) => TowerNight(
             child: DescentMapScreen(
                 progress: progress,
-                onGo: descentNeedsRoute(run)
+                // No way down while a stop's store waits (Leave first).
+                onGo: descentNeedsRoute(run) && !descentStoreWaiting(run)
                     ? (node) => _descentGo(run, node)
                     : null))));
   }
