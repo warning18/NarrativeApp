@@ -90,4 +90,19 @@ void main() {
     expect(find.byKey(const Key('tower_end_close')), findsOneWidget);
     expect(find.textContaining('had 6 health left'), findsOneWidget);
   });
+
+  testWidgets('a Descent boss: the green keeps its own, not the Tower',
+      (tester) async {
+    mockTts();
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(360, 780));
+    final run = _dead(killer: _k([20], [200], boss: true), descent: true);
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: TowerEndScreen(
+                run: run, progress: const TowerProgress(bestFloor: 14)))));
+    await settleRounds(tester, rounds: 10, realMs: 30);
+    expect(find.textContaining('The green keeps its own'), findsOneWidget);
+    expect(find.textContaining('Tower keeps'), findsNothing);
+  });
 }

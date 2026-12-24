@@ -211,6 +211,8 @@ abstract final class Palette {
   static const Color amber91 = Color(0xFFF1EBDD);
 
   // --- green
+  /// Apollo's leaf green (the poison word's edge, the volley's arrows).
+  static const Color apolloLeaf = Color(0xFF75A743);
   static const Color green40 = Color(0xFF3F8F5A);
   static const Color green43 = Color(0xFF3E9B57);
   static const Color green45 = Color(0xFF43A047);

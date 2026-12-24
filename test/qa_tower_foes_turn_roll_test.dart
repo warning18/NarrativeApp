@@ -19,10 +19,12 @@
 // At every step of the foes' turn the test taps the Roll button and the
 // player's dice, each only when the tap reaches it: the foes' own tray
 // (`foe_dice_tray`) and the tap-skip layer (`foe_turn_skip`) lie over the
-// board and are never tapped, so a tap that lands the foes' dice at once or
-// skips a beat (the Tower's tap-skip rule) is not what is judged here. Each
-// case is played twice from the same seed, untouched and tapped: no hand may
-// begin from those taps, and the foes' turn must last as long as untouched.
+// board and are never tapped. Each case is played twice from the same seed,
+// untouched and tapped: no hand may begin from those taps, and the same foes
+// must strike in the same order, each blow on screen for 0.6 s at least.
+// (Until 2.10.460 the turn had to last as long as untouched; since then a tap
+// on the greyed Roll row hurries it, the user's "tapping makes waiting
+// short".)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,29 +92,11 @@ void main() {
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('4. fast rounds: a tap during the foes\' turn rolls nothing',
-      (tester) async {
-    await guardFoesTurnRoll(
-      tester,
-      name: 'Plain floor, fast rounds on',
-      floor: foesPlainFloor,
-      fast: true,
-      minBanner: 20,
-      minActing: 5,
-      scene: (fight, poking) async {
-        // The first throw, then two rounds the fast rounds play: the foes
-        // act and throw again after each.
-        await fight.watchFoesTurn(poking: poking, stopAtHand: false, turns: 3);
-        return FoesPlay(fight, 0);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
-
   // Seen while writing the cases above, fixed with them (v2.10.191): in the
   // beat between the dice landing and Reroll/Confirm coming up, the Roll
   // button still took a tap and that tap spent a reroll without a word.
   testWidgets(
-      '5. the landing beat: Roll takes no tap as the dice land, and no reroll is spent',
+      '4. the landing beat: Roll takes no tap as the dice land, and no reroll is spent',
       (tester) async {
     addTearDown(() => closeFoesApp(tester));
     String rerollLabel(FoesFight fight) => [

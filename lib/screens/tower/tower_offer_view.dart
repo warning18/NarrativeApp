@@ -4,9 +4,11 @@
 // or leave them all for a mark.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
+import 'tower_gear_effects.dart';
 import 'ink/ink_reward_leaves.dart';
 
 import '../../widgets/fit_words_text.dart';
@@ -25,13 +27,25 @@ import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
-    show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
-import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
+    show
+        towerGambleHintOf,
+        towerGambleIsGood,
+        towerGambleOutcomeShown,
+        towerLootCardsOf;
+import '../../data/tower/tower_pouch.dart'
+    show
+        towerClanStatChoices,
+        towerGearPouchFewerOf,
+        towerPouchesOf,
+        towerPurseCatchId,
+        towerPurseCatchShare;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
+import 'tower_oath_line.dart';
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../../l10n/app_locale.dart';
 import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
@@ -79,6 +93,11 @@ class TowerCardText {
 /// A die's name in the reader's language: its English name is its id
 /// ("lantern_die"), worded as a title.
 String towerDieName(WidgetRef ref, String id) {
+  // A calling's mastery die is in no table: its own name (#1763), never
+  // "Rogue Mastery Die".
+  for (final die in towerMasteryDice.values) {
+    if (die.id == id) return tr(ref, die.nameKey);
+  }
   // In French the dice have their own names (dice_names_fr.dart): the table's
   // row is English only, so the oath said "Court Die" under "Leur dé".
   final lang = ref.watch(appLanguageProvider);
@@ -183,10 +202,13 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
                 const [])
           skillDisplayName('$id', language: lang),
       ];
+      // The merges' rules (v2.10.449): the merged skill takes every face its
+      // halves held.
+      final both = ref.read(towerProvider).value?.run?.mergeRules ?? false;
       return TowerCardText(
           tr(ref, 'tower_kind_fuse'),
           skillDisplayName(reward.id, language: lang),
-          tr(ref, 'tower_fuse_text')
+          tr(ref, both ? 'tower_fuse_text_both' : 'tower_fuse_text')
               .replaceAll('{a}', inputs.isEmpty ? '' : inputs.first)
               .replaceAll('{b}', inputs.length < 2 ? '' : inputs[1]));
   }
@@ -201,13 +223,27 @@ String towerClanName(WidgetRef ref, String clanId) =>
 
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
-String _towerRippleLine(WidgetRef ref, String clanId, TowerData data,
-        {int heat = 0}) =>
-    [
-      for (final MapEntry(:key, :value)
-          in towerClanRipple(clanId, data.clans, heat: heat).entries)
-        '${towerClanName(ref, key)} ${value > 0 ? '+' : ''}$value',
-    ].join(' · ');
+String _towerRippleLine(
+    WidgetRef ref, String clanId, TowerRun run, TowerData data) {
+  // What the card really moves, as the clan line beside it counts
+  // (tower_oath_line.dart): the oath's way before an oath is sworn (a gift
+  // counts double there since 2.10.450), the skill rank after it. The
+  // standing after the card, less the standing now (#1803).
+  Map<String, int> count(TowerRun r) => towerOathSworn(run)
+      ? towerStandingOf(r, data)
+      : towerOathStandingOf(r, data);
+  final before = count(run);
+  final after = count(run.copyWith(taken: {
+    ...run.taken,
+    // After every floor taken, so the card counts last.
+    1 << 20: TowerReward(TowerRewardKind.skill, clan: clanId),
+  }));
+  return [
+    for (final key in towerClanRipple(clanId, data.clans, heat: run.heat).keys)
+      if ((after[key] ?? 0) - (before[key] ?? 0) case final n when n != 0)
+        '${towerClanName(ref, key)} ${n > 0 ? '+' : ''}$n',
+  ].join(' · ');
+}
 
 /// The toast's lines when a clan's gift is taken: each clan whose standing
 /// moved, the one that rose with its Narrative line, "from to to".
@@ -220,11 +256,27 @@ List<String> _towerStandingToast(
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
 
-/// The standing line of a clan's card: "Standing 4/6".
-String towerStandingLabel(WidgetRef ref, int n) =>
+/// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
+/// step of the run when the line is about the oath: 4 on a climb whose oath
+/// moves at its own pace, v2.10.447).
+String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
     tr(ref, 'tower_standing_line')
         .replaceAll('{n}', '$n')
-        .replaceAll('{max}', '$towerOathStep');
+        .replaceAll('{max}', '$max');
+
+/// The pips of a gift card of [clan] (tower_oath_line.dart), null after an oath.
+({String word, int now, int gain, int max})? _oathPipsOf(
+    WidgetRef ref, TowerRun run, TowerData data, String clan) {
+  final p = towerOathPipsFor(run, data, clan);
+  return p == null
+      ? null
+      : (
+          word: tr(ref, 'tower_oath_word'),
+          now: p.now,
+          gain: p.gain,
+          max: p.max
+        );
+}
 
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
@@ -255,19 +307,25 @@ Widget _styledCardFor(
   }
   if (reward.kind == TowerRewardKind.statPick) {
     final t = towerCardText(ref, reward);
+    final choices = towerStatCardChoicesOf(run, data, reward);
+    final words = _towerStatCardWords(ref, run, data, reward);
     return TowerStyledCard(
       key: key,
       style: TowerCardStyle.statPick,
       kind: t.kind,
-      name: reward.id.isEmpty
-          ? tr(ref, 'tower_stat_pick_card')
-          : '+1 ${tr(ref, abilityAbbrevKey(reward.id))}',
-      text: tr(ref, 'tower_stat_pick_text'),
+      // What the card gives, said as it plays (the December review: "+1
+      // WIS" over "a stat of your choice"): a clan's card names its stat, or
+      // the clan's stats it lets you choose between (v2.10.450); any other
+      // stat card is a free choice, and its title names none.
+      name: words?.name ?? tr(ref, 'tower_stat_pick_card'),
+      text: words?.text ?? tr(ref, 'tower_stat_pick_text'),
       vignette: 'assets/visuals/tower_cards/stat_point.png',
       badge: const PixelIcon('assets/visuals/tower_icons/offer_stat.png',
           size: IconSize.s16,
           fallback: Icon(Icons.add, size: IconSize.s16, color: inkOnPaper)),
-      nudge: '+1 ?',
+      nudge: choices.length == 1
+          ? '+1 ${tr(ref, abilityAbbrevKey(choices.single))}'
+          : '+1 ?',
     );
   }
   // Rules 10's cards: a rare rule card and the fuse card, each with its own
@@ -430,18 +488,24 @@ Widget _styledCardFor(
                         ? inkGrey
                         : Color(faction.color | 0xFF000000))))
         : null,
-    note: gift
-        ? [
-            towerStandingLabel(
-                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
-            // Rules 11: a weak branch's gift adds max health (the share is
-            // Core's, towerGiftHealthOf).
-            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, 'tower_gift_health'),
-          ].join('\n')
-        : null,
+    // A piece with a unique effect or a set says so on its face, briefly
+    // (the words under the hand say what it does).
+    note: reward.kind == TowerRewardKind.gear
+        ? _towerGearNote(ref, run, data, reward.id)
+        : gift
+            ? [
+                towerClanLine(ref, run, data, reward.clan),
+                // Rules 11: a weak branch's gift adds max health (the share is
+                // Core's, towerGiftHealthOf).
+                if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
+                  tr(ref,
+                      towerKeyFor('tower_gift_health', descent: run.isDescent)),
+              ].join('\n')
+            : null,
+    notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+    cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
 }
@@ -791,8 +855,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     ? tr(ref, 'tower_oath_late_${reward.id}')
                     : faction?.mottoFor(lang) ?? '',
                 clanName: clan,
-                standing: towerStandingLabel(
-                    ref, _standing[reward.id] ?? towerOathStep),
+                standing: towerOathLabel(
+                    ref, _oathStanding[reward.id] ?? _oathStep, _oathStep),
                 selected: _held == i,
                 onTap: () => setState(() => _held = i),
               ));
@@ -845,10 +909,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   ],
                   greeting: faction?.mottoFor(lang) ?? '',
                   clanName: faction?.shortFor(lang) ?? reward.clan,
-                  ripple: _towerRippleLine(ref, reward.clan, widget.data,
-                      heat: widget.run.heat),
+                  ripple: _towerRippleLine(
+                      ref, reward.clan, widget.run, widget.data),
                   standing:
-                      towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+                      towerClanLine(ref, widget.run, widget.data, reward.clan),
                   backdropId: reward.clan,
                   lit: _held == i,
                 );
@@ -979,19 +1043,24 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         const {};
   }
 
-  /// The clans' standing in the run (docs/simulation/tower-clan-offers.md).
-  Map<String, int> get _standing => towerStandingOf(widget.run, widget.data);
+  /// The clans' way to their oath (v2.10.447): the skills' standing on an older climb;
+  /// on a newer one gifts count double towards it and it is due at 4.
+  Map<String, int> get _oathStanding =>
+      towerOathStandingOf(widget.run, widget.data);
+
+  /// The standing at which the run's oath is dealt.
+  int get _oathStep => towerOathStepOf(widget.run);
 
   /// A clan's oath card's words: at the oath's step its banner and standing,
   /// its own oath line and "One oath a climb" (the clans' offers), else the
   /// plain oath text.
   List<String> _oathLines(String clanId) {
     if (!towerClans.contains(clanId)) return [tr(ref, 'tower_oath_text')];
-    final n = _standing[clanId] ?? 0;
+    final n = _oathStanding[clanId] ?? 0;
     return [
       if (_late(clanId)) tr(ref, 'tower_oath_late_$clanId'),
-      if (n >= towerOathStep)
-        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerStandingLabel(ref, n)}.',
+      if (n >= _oathStep)
+        '${tr(ref, 'tower_unlock_banner_$clanId')} ${towerOathLabel(ref, n, _oathStep)}.',
       tr(ref, 'tower_oath_line_$clanId'),
       tr(ref, 'tower_one_oath'),
     ];
@@ -1000,16 +1069,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// Whether [clanId]'s oath is offered early (v2.8.0): the clan is below the
   /// oath's step.
   bool _late(String clanId) =>
-      towerClans.contains(clanId) && (_standing[clanId] ?? 0) < towerOathStep;
+      towerClans.contains(clanId) && (_oathStanding[clanId] ?? 0) < _oathStep;
 
   /// A clan's gift's words: what it moves and the clan's standing now.
   String _withClan(TowerReward reward, String text) => reward.clan.isEmpty
       ? text
       : [
           if (text.isNotEmpty) text,
-          _towerRippleLine(ref, reward.clan, widget.data,
-              heat: widget.run.heat),
-          towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+          _towerRippleLine(ref, reward.clan, widget.run, widget.data),
+          towerClanLine(ref, widget.run, widget.data, reward.clan),
         ].join('\n');
 
   void _pick(int? index) {
@@ -1032,16 +1100,27 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// The stat each card of the table raises for this hero (null: none, or its
-  /// cap is reached), worked out once: the hero is replayed from the run, so
-  /// it is not rebuilt on every frame.
-  late final List<String?> _nudges = [
-    for (final card in widget.run.offer)
-      card.kind == TowerRewardKind.skill || card.kind == TowerRewardKind.rankUp
-          ? towerNudgeOn(
-              towerHeroOf(widget.run, widget.data), card, widget.data,
-              rules: widget.run.rules)
-          : null,
-  ];
+  /// cap is reached), worked out once per table: the hero is replayed from
+  /// the run, so it is not rebuilt on every frame. A table that changes (a
+  /// card banished, a reroll) is worked out again, so no card keeps the stat
+  /// of the card that sat in its place.
+  List<TowerReward>? _nudgesOffer;
+  List<String?> _nudgesCache = const [];
+  List<String?> get _nudges {
+    final offer = widget.run.offer;
+    if (!identical(offer, _nudgesOffer)) {
+      _nudgesOffer = offer;
+      final hero = towerHeroOf(widget.run, widget.data);
+      _nudgesCache = [
+        for (final card in offer)
+          card.kind == TowerRewardKind.skill ||
+                  card.kind == TowerRewardKind.rankUp
+              ? towerNudgeOn(hero, card, widget.data, rules: widget.run.rules)
+              : null,
+      ];
+    }
+    return _nudgesCache;
+  }
 
   String? _nudgeOf(TowerReward reward) {
     final i = widget.run.offer.indexOf(reward);
@@ -1080,7 +1159,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ];
     }
     final reward = widget.run.offer[_held];
-    final t = towerCardText(ref, reward, tier: _tierOf(reward));
+    final words = _towerStatCardWords(ref, widget.run, widget.data, reward);
+    final t0 = towerCardText(ref, reward, tier: _tierOf(reward));
+    // A clan's stat card says what it gives here too.
+    final t =
+        words == null ? t0 : TowerCardText(t0.kind, words.name, words.text);
     final nudge = _nudgeOf(reward);
     final text = reward.kind == TowerRewardKind.gamble
         ? _towerGambleHintLine(ref, widget.run, widget.data)
@@ -1092,6 +1175,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           key: const Key('tower_card_detail'),
           style: theme.textTheme.titleSmall),
       if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
+      // A piece's unique effect and set (the December review).
+      if (reward.kind == TowerRewardKind.gear)
+        for (final line
+            in towerGearEffectLines(ref, widget.run, widget.data, reward.id))
+          Text(line,
+              key: const Key('tower_card_gear_effect'),
+              style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
       if (nudge != null)
         Text(
@@ -1099,11 +1189,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 .replaceAll('{stat}', tr(ref, '${nudge}_label')),
             style: theme.textTheme.bodyMedium),
       if (reward.clan.isNotEmpty) ...[
-        Text(
-            _towerRippleLine(ref, reward.clan, widget.data,
-                heat: widget.run.heat),
+        Text(_towerRippleLine(ref, reward.clan, widget.run, widget.data),
             style: theme.textTheme.bodySmall),
-        Text(towerStandingLabel(ref, _standing[reward.clan] ?? 0),
+        Text(towerClanLine(ref, widget.run, widget.data, reward.clan),
             style: theme.textTheme.bodySmall),
       ],
     ];
@@ -1136,7 +1224,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             (
               widget.boon
                   ? tr(ref, 'tower_boon_title')
-                  : tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  : tr(ref,
+                          towerKeyFor('tower_cleared', descent: run.isDescent))
+                      .replaceAll('{n}', '${run.floor}'),
               theme.textTheme.headlineSmall
             ),
           ],
@@ -1152,7 +1242,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   child: Text(
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       key: const Key('tower_cleared'),
                       style: theme.textTheme.headlineSmall),
@@ -1172,7 +1265,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1225,9 +1321,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       return KeyedSubtree(
         key: const Key('tower_pouch_step'),
         child: TowerPantheon(
+            standingLine: (clan) => towerClanLine(ref, run, widget.data, clan),
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       );
     }
@@ -1240,9 +1338,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             'tower_pouch_pick'),
         const SizedBox(height: 14),
         TowerPouchStep(
+            standingLine: (clan) => towerClanLine(ref, run, widget.data, clan),
             pouches: pouches,
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            statPace: run.clanOathPace,
+            gearPieces:
+                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );
@@ -1321,12 +1423,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           ],
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
           lit: _has ? _held : -1,
-          // Rules 10: a rule or fuse card, dealt last, is drawn in front.
-          front: [
-                for (var i = 0; i < offer.length; i++)
-                  if (towerIsRareCard(offer[i])) i,
-              ].firstOrNull ??
-              offer.length ~/ 2,
+          // Rules 10: a rule or fuse card, dealt last, is drawn in front;
+          // a merge dealt beside a rule (#1779) comes in front of it, and
+          // the rule under it keeps a wider strip.
+          front: towerHandFrontOf(offer),
+          roomy: towerHandRoomyOf(offer),
           onTap: (k) => setState(() => _held = k),
           onLift: (k) => setState(() => _held = k),
           onSwipeUp: _choose,
@@ -1435,7 +1536,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: widget.run.isDescent))
                               .replaceAll('{n}', '${widget.run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1456,8 +1560,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                 child: Text(
                                     widget.boon
                                         ? tr(ref, 'tower_boon_title')
-                                        : tr(ref, 'tower_cleared').replaceAll(
-                                            '{n}', '${widget.run.floor}'),
+                                        : tr(
+                                                ref,
+                                                towerKeyFor('tower_cleared',
+                                                    descent:
+                                                        widget.run.isDescent))
+                                            .replaceAll(
+                                                '{n}', '${widget.run.floor}'),
                                     key: const Key('tower_cleared'),
                                     style: theme.textTheme.headlineSmall),
                               )),
@@ -1657,6 +1766,68 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
       ),
     );
 
+/// A gear card's short note: "Unique", its set's pieces ("Harbourwatch
+/// 2/3"), or both; null for a plain piece.
+String? _towerGearNote(
+    WidgetRef ref, TowerRun run, TowerData data, String itemId) {
+  final lines = towerGearEffectLines(ref, run, data, itemId);
+  if (lines.isEmpty) return null;
+  // The label part of each line (before the colon): "Unique", "Set 2/3".
+  return lines
+      .map((l) => l.split(RegExp(r'\u00a0?:|\.')).first.trim())
+      .join(' · ');
+}
+
+/// A clan stat card's title and words, as it plays ([towerStatCardChoicesOf]):
+/// "+1 DEX" and "Your Dexterity rises by 1.", or "+1 STR / DEX" and "Put +1
+/// in one of these: …"; null for the free stat pick.
+({String name, String text})? _towerStatCardWords(
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  final choices = towerStatCardChoicesOf(run, data, reward);
+  if (choices.isEmpty) return null;
+  return (
+    name: '+1 ${choices.map((c) => tr(ref, abilityAbbrevKey(c))).join(' / ')}',
+    text: choices.length == 1
+        ? tr(ref, 'tower_stat_card_text')
+            .replaceAll('{stat}', tr(ref, '${choices.single}_label'))
+        : tr(ref, 'tower_stat_card_choice').replaceAll(
+            '{stats}', choices.map((c) => tr(ref, '${c}_label')).join(', ')),
+  );
+}
+
+/// The stats a stat card lets the player choose between: none for the free
+/// choice (any stat), a clan's card its clan's (Core's towerClanStatChoices:
+/// the card's own stat alone on a climb begun before v2.10.450).
+List<String> towerStatCardChoicesOf(
+        TowerRun run, TowerData data, TowerReward reward) =>
+    reward.kind != TowerRewardKind.statPick || reward.clan.isEmpty
+        ? const []
+        : towerClanStatChoices(reward.clan, reward.id, run.professionId,
+            towerHeroOf(run, data).preferredStat,
+            pace: run.clanOathPace);
+
+/// The health the large purse takes if it is taken now (Core's catch,
+/// towerPurseCatchShare of max health, never below 1 health); 0 for any
+/// other card.
+int towerPurseCatchHealth(TowerRun run, TowerData data, TowerReward reward) {
+  if (reward.kind != TowerRewardKind.purse || reward.id != towerPurseCatchId) {
+    return 0;
+  }
+  final hero = towerHeroOf(run, data);
+  final loss = (hero.maxHealth * towerPurseCatchShare).round();
+  return math.max(0, math.min(loss, hero.currentHealth - 1));
+}
+
+/// A card's price in health, as its red line ("\u22128 health"); null when it
+/// costs none.
+String? towerCardCostLine(
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  final n = towerPurseCatchHealth(run, data, reward);
+  return n <= 0
+      ? null
+      : tr(ref, 'tower_purse_catch_cost').replaceAll('{n}', '$n');
+}
+
 /// A purse's coins and a supplies card's flasks and antidotes as icons and
 /// numbers (v2.10.414). A purse shows one coin each up to four, then a coin
 /// and its count; a card with one kind of flask shows that kind alone.
@@ -1691,4 +1862,25 @@ List<({Widget icon, int count, bool always})>? towerCardContentsOf(
     default:
       return null;
   }
+}
+
+/// The card a hand draws in front while none is lifted.
+int towerHandFrontOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  if (rare.isEmpty) return offer.length ~/ 2;
+  // The last one: a merge, dealt after a rule (#1779, the user's pick).
+  return rare.last;
+}
+
+/// With two rare cards (a rule and a merge), the last one: the gap before it
+/// widens so the card under it reads. -1 otherwise.
+int towerHandRoomyOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  return rare.length >= 2 ? rare.last : -1;
 }

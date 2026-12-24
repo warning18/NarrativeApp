@@ -4,17 +4,18 @@
 // one (the ones not bought yet lie locked), then Climb.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
+
 import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
-import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
+import '../../data/tower/tower_clans_open.dart'
+    show towerCallingsOpenOn, towerStartOathsFor;
 import '../../data/tower/tower_descent.dart' show descentOn;
 import '../../widgets/fit_title.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/tower/tower_clan_rank.dart'
-    show towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
@@ -130,7 +131,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     _heat = 0;
     if (progress != null && progress.heatOpen > 0) {
       final heat = await Navigator.of(context).push<int>(MaterialPageRoute(
-          builder: (_) => TowerHeatStepScreen(progress: progress)));
+          builder: (_) =>
+              TowerHeatStepScreen(progress: progress, descent: _descent)));
       if (heat == null || !mounted) {
         if (mounted) _entry.value = 0;
         return;
@@ -152,6 +154,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: RaceProfessionScreen(
           locks: locks,
           onChosen: _begin,
+          descent: _descent,
         ),
       ),
     ));
@@ -168,8 +171,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     if (towerClanRankSwitchOn(ref) &&
         progress != null &&
         towerLockOpen(TowerFeature.oaths, progress)) {
-      final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
-          pool: progress.clans);
+      // The same pool the climb checks the oath against (TowerController's
+      // towerStartPoolFor, the December review): the record's clans offered
+      // oaths the climb then dropped, and the hero's own were never offered.
+      final data = await ref.read(towerDataProvider.future);
+      if (!mounted) return;
+      final oaths = towerStartOathsFor(progress, race, profession, data);
       if (oaths.isNotEmpty) {
         final pick = await showTowerSwornSheet(context, oaths);
         if (pick == null || !mounted) return;
@@ -208,6 +215,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       _fightLeftShown = true;
       final midway = state.leftMidway;
       final oldRules = state.oldRules;
+      final heatBefore = state.heatBefore;
+      final firstWin = state.firstWinBonus;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
@@ -216,7 +225,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 run: lost,
                 progress: progress,
                 fightLeft: midway,
-                oldRules: oldRules)));
+                oldRules: oldRules,
+                heatBefore: heatBefore,
+                firstWinBonus: firstWin)));
       });
     }
     // A fight the app closed in starts over (towerResumeFight, v2.10.436):
@@ -230,7 +241,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
             content: Text(tr(
                 ref,
                 state.run != null && towerFightLastRestart(state.run!)
-                    ? 'tower_fight_resumed_last'
+                    ? towerKeyFor('tower_fight_resumed_last',
+                        descent: state.run!.isDescent)
                     : 'tower_fight_resumed'))));
       });
     }
@@ -305,104 +317,134 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                         child: Center(child: child));
                 final descentCard =
                     descentOn && towerLockOpen(TowerFeature.descent, progress);
-                return Opacity(
-                  opacity: words,
-                  child: Stack(children: [
-                    // The calm wall above the door: the question, then Enter.
-                    band(
-                        44,
-                        64,
-                        Text(tr(ref, 'tower_enter_question'),
-                            key: const Key('tower_enter_question'),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                                fontFamily: InkFonts.display,
-                                color: inkPaper,
-                                shadows: const [
-                                  Shadow(color: inkBlack, blurRadius: 6)
-                                ]))),
-                    band(
-                        88,
-                        52,
-                        SizedBox(
-                          width: 190,
-                          child: TowerVicaTarget(
-                              id: 'climb',
-                              child: InkButton(
-                                buttonKey: const Key('tower_climb'),
-                                primary: true,
-                                height: 48,
-                                minWidth: 190,
-                                label: tr(ref, 'tower_enter'),
-                                onPressed: _starting ? null : _create,
-                              )),
-                        )),
-                    // The snow below the door: a saved climb goes on from here.
-                    // With the Green Descent's card at the bottom, the button
-                    // rises above it where the snow is too short (#1758): both
-                    // stay in sight and tappable.
-                    if (run != null && !run.isOver)
-                      Positioned(
-                          left: 16,
-                          right: 16,
-                          top: descentCard
-                              ? math.min(
-                                  y(276),
-                                  room.height -
-                                      _descentCardBottom -
-                                      _descentCardHeight -
-                                      8 -
-                                      _continueHeight)
-                              : y(276),
-                          height: _continueHeight,
-                          child: Center(
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                SizedBox(
-                                  width: 190,
+                // While the door opens the words and buttons are gone, and a
+                // tap on them does nothing (an unseen "Go down" turned the
+                // climb into a Descent; an unseen Enter began the door again).
+                return IgnorePointer(
+                    ignoring: _entry.value > 0,
+                    child: Opacity(
+                      opacity: words,
+                      child: Stack(children: [
+                        // The calm wall above the door: the question, then Enter.
+                        // The goal, under the question (2.10.445: a newcomer is
+                        // told what the climb is for).
+                        band(
+                            62,
+                            50,
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 34),
+                              child: Text(
+                                  tr(ref, 'tower_door_goal')
+                                      .replaceAll('{n}', '$towerTop'),
+                                  key: const Key('tower_door_goal'),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: inkPaper,
+                                      height: 1.25,
+                                      shadows: const [
+                                        Shadow(color: inkBlack, blurRadius: 6)
+                                      ])),
+                            )),
+                        band(
+                            30,
+                            40,
+                            Text(tr(ref, 'tower_enter_question'),
+                                key: const Key('tower_enter_question'),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                    fontFamily: InkFonts.display,
+                                    color: inkPaper,
+                                    shadows: const [
+                                      Shadow(color: inkBlack, blurRadius: 6)
+                                    ]))),
+                        band(
+                            106,
+                            52,
+                            SizedBox(
+                              width: 190,
+                              child: TowerVicaTarget(
+                                  id: 'climb',
                                   child: InkButton(
-                                    buttonKey: const Key('tower_continue'),
+                                    buttonKey: const Key('tower_climb'),
+                                    primary: true,
+                                    height: 48,
                                     minWidth: 190,
-                                    label: tr(
-                                        ref,
+                                    label: tr(ref, 'tower_enter'),
+                                    onPressed: _starting ? null : _create,
+                                  )),
+                            )),
+                        // The snow below the door: a saved climb goes on from here.
+                        // With the Green Descent's card at the bottom, the button
+                        // rises above it where the snow is too short (#1758): both
+                        // stay in sight and tappable.
+                        if (run != null && !run.isOver)
+                          Positioned(
+                              left: 16,
+                              right: 16,
+                              top: descentCard
+                                  ? math.min(
+                                      y(276),
+                                      room.height -
+                                          _descentCardBottom -
+                                          _descentCardHeight -
+                                          8 -
+                                          _continueHeight)
+                                  : y(276),
+                              height: _continueHeight,
+                              child: Center(
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                    SizedBox(
+                                      width: 190,
+                                      child: InkButton(
+                                        buttonKey: const Key('tower_continue'),
+                                        minWidth: 190,
+                                        label: tr(
+                                            ref,
+                                            run.isDescent
+                                                ? 'descent_continue'
+                                                : 'tower_continue'),
+                                        onPressed: () => Navigator.of(context)
+                                            .push(MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const TowerFloorScreen())),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
                                         run.isDescent
-                                            ? 'descent_continue'
-                                            : 'tower_continue'),
-                                    onPressed: () => Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                            builder: (_) =>
-                                                const TowerFloorScreen())),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                    run.isDescent
-                                        ? _fill(
-                                            tr(ref, 'descent_depth_short'), {
-                                            'n': run.floor,
-                                            'max': descentDepths
-                                          })
-                                        : _fill(tr(ref, 'tower_floor_of'),
-                                            {'n': run.floor}),
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                        color: inkPaper,
-                                        shadows: const [
-                                          Shadow(color: inkBlack, blurRadius: 4)
-                                        ])),
-                              ]))),
-                    // The Green Descent beside the climb (the setting "Try the
-                    // Green Descent", or once the game opens it).
-                    if (descentCard)
-                      Positioned(
-                          left: 12,
-                          right: 12,
-                          bottom: _descentCardBottom,
-                          child: TowerVicaTarget(
-                              id: 'descent', child: _descentCard(theme))),
-                  ]),
-                );
+                                            ? _fill(
+                                                tr(ref, 'descent_depth_short'),
+                                                {
+                                                    'n': run.floor,
+                                                    'max': descentDepths
+                                                  })
+                                            : _fill(tr(ref, 'tower_floor_of'),
+                                                {'n': run.floor}),
+                                        textAlign: TextAlign.center,
+                                        style:
+                                            theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                    color: inkPaper,
+                                                    shadows: const [
+                                              Shadow(
+                                                  color: inkBlack,
+                                                  blurRadius: 4)
+                                            ])),
+                                  ]))),
+                        // The Green Descent beside the climb (the setting "Try the
+                        // Green Descent", or once the game opens it).
+                        if (descentCard)
+                          Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: _descentCardBottom,
+                              child: TowerVicaTarget(
+                                  id: 'descent', child: _descentCard(theme))),
+                      ]),
+                    ));
               },
             );
           },
@@ -458,13 +500,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                     color: inkPaper)),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                              _fill(tr(ref, 'descent_start_line'),
-                                  {'max': descentDepths}),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: inkGrey)),
+                          // Larger text (x1.3) shortens the line rather than
+                          // overflow the card's 108 px.
+                          Flexible(
+                            child: Text(
+                                _fill(tr(ref, 'descent_start_line'),
+                                    {'max': descentDepths}),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: inkGrey)),
+                          ),
                         ]),
                   ),
                   const SizedBox(width: 10),

@@ -8,6 +8,185 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.462+1544]
+
+- **Two rules of the Tower and the Green Descent change** (Core-2, #1842).
+  - Ranking up a ward that deals no damage adds 1 block per rank. It used to turn the ward into a 1-damage strike, which could spend a full Fury (new climbs).
+  - A first win pays its 30 marks at whatever Heat you take it, and that Heat's 20 on top. If your first win was at a Heat and your save proves the 30 were never paid, they are added once, without a message.
+- **The December review's smaller fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - The blow announced from a chilled foe is the blow that lands: its Chill falls by one before it strikes.
+  - The Weaken of Low Blow, or of the Tracker's starter, no longer replaces a stronger one.
+  - A Pack Leader that dies on its own turn stops pushing its pack at once.
+  - What a ward lays on its attacker (Frost Margin, Thornwall) lasts all its turns.
+  - The Spare die's block is kept when a fight opens on an ambush.
+  - The Tracker's next face, and its warning about scattered Aim, count a Curse, a Silence and an Echo.
+  - An Echo face feeds the meter for the face it copies (new climbs).
+  - The tips of the sky and of an anomaly say what their percentage counts on for your strikes.
+- **The review's smaller climb bugs.**
+  - Tower: your own kills on a floor no longer bring in a rival nobody announced.
+  - Tower: a Hex already fought is not paid again after a fall.
+  - Tower: leaving at floor 10's table after beating its boss opens Embers.
+  - Tower: a Level Up earned by talking past floor 29 is given before the last floor.
+  - Tower: Purse's pedlar comes to a merchant's landing too, and again on landings climbed after a fall. The map scrap no longer announces merchants that will not open.
+  - The smiths count a face's hones by the face's own number, and the Deaf Smith leaves alone the faces a skill covers (new climbs).
+  - A death by Burn has its own line, and the Descent's death lines no longer speak of the Tower's floors.
+- **In new Descents:** a Hex makes the next fight harder, as in the Tower; until now it did nothing (#1757). A lost path or a rope bridge is met only where there is another branch to take.
+
+## [2.10.461+1543]
+
+- **A failed test sends you back one floor, not two or three, and the replayed floor rolls new dice** (Core; the user's go; QA's #1858). When a skill test on a floor fails, the hero now goes back to replay that one floor, the one failed. Before, a drawn fall sent them back up to three floors, which players met four times out of five and called the worst waste. And a floor met again after a setback rolls fresh dice: before, the replayed fight rolled exactly the same dice as the first time.
+  - Rules 25 for new climbs (`towerReplayOneRules`; `towerSetbackFallOf` reads it for the landing floor, the event's line and the door's skill-test line). A climb begun on rules 24 keeps its fall.
+  - The fresh dice are for every climb (`towerFightSeedOf` counts the setbacks on a floor met again). The simulator already drew fresh dice there, so no number moves for it.
+  - The Green Descent has no skill tests, so it is unchanged.
+  - Measured (1,000 seeds a calling, Heat 0 and 3, with and without unlocks): every average within 0.3 points of 2.10.456, no calling more than 0.8; no counterweight. Live pins re-pinned (the old values in the comment); the guard, the careful pins and the new player's pins are unchanged. Tests: `tower_rules25_test`, the rules tests follow the live rules.
+## [2.10.460+1542]
+
+- **The December review's climb bugs, in the Tower and the Green Descent** (Core-2). Climbs already begun get these too, except where it says new climbs.
+  - A win in the Green Descent at a Heat no longer uses up the Tower's own first-win marks at that Heat (#1801).
+  - A salve is not sold to a hero at full health, and a pair of potions bought with one free place in the bag no longer loses the second: it is drunk (#1805).
+  - Floor 19's merchant is there however you pass the floor: a guardian talked past, or a check failed (#1808).
+  - The strangler-fig's fruit can hex, three times in ten, as its rules say (new descents, #1809).
+  - Talking past a clan's guardian earns that clan's favour, as the Clans tab says (#1817).
+  - A Twin's second piece of gear asks before it replaces what you wear (#1822).
+  - A die that is not in play keeps the skills you placed on it, in the fight's list, in the Dice tab and as a Spare die (#1832).
+  - A banished card stays away: a clan's die, a skill at the skill seller (#1835).
+  - Brimming also counts for the potion won by a check (#1837).
+  - A floor you skipped, then reach by a fall, pays as a floor played for the first time (#1838).
+- **In the fight:** the last reroll waits for Confirm, so you can still nudge, aim, cast or drink (one more tap; #1842). A potion is refused at full health instead of being lost. The Inker's number counts the momentum's critical on the first hit alone, as the blow does (#1866). The omen's chip keeps to itself the side you cannot read.
+- **After closing the app on a won last floor,** the end screen shows the first-win marks you banked, and says a Heat has opened only when it has.
+- Measured with the simulator on the same seeds, before and after: the Tower's win rate goes from 18.40 % to 18.37 % at Heat 0, the Descent's from 30.13 % to 30.27 %.
+
+## [2.10.459+1541]
+
+- **The damage shown before you confirm is the damage you deal, in the Tower and the Green Descent** (Core-2, #1848). The number under the die, the foe's bar and the KO mark now count a foe's weakness, a resistance once you know it, a raised guard and the cover of a pack's guard. A blow that also reaches the other foes shows on their bars too. A resistance you have not met yet is not given away, but KO is no longer promised when one could save the foe. KO also shows on a foe the blow leaves under a tenth of its health: it falls. Critical hits and what follows a blow (a Burn, a Shatter) are still not counted. Story fights are as before.
+- **A new skill is first offered an empty face** when it is worth more there than the Heavy Blow that face throws (#1852); then a plain numbered one, and a face holding a skill you learned after those. You can still pick any face.
+- **The December review's fight bugs, in the Tower and the Green Descent.** Climbs already begun get these too, except where it says new climbs.
+  - While your hand plays out after Confirm, spells, potions and the Carver's arts wait for the next round: Fury and mana are no longer spent for nothing (#1812).
+  - Your health bar no longer counts last round's block twice when it says what the next blow will take (#1813).
+  - CALLED SHOT shows only when the face on the table will fire it (#1814).
+  - A boss that changes stance turns its die to its new move (#1825).
+  - The Phoenix Sigil also holds when the ice shattering on you is what would kill (#1839).
+  - The Watchfire's burn is counted in the round it happens, so a rival it burns down as round 3 closes is beaten in 3 (#1840).
+  - With Hexborn, Keen Eye reads a gamble as the Hex it will be (#1836).
+  - A face changed by a nudge pays its calling's meter. In new climbs, a face the Hex turns pays once, for the face you end with (#1824).
+  - In new climbs, an anomaly or the weather changes what a spell hits for, never what it heals or blocks (#1828).
+- Measured with the simulator on the same seeds, before and after: no win rate moves, in the Tower or the Descent.
+
+## [2.10.458+1540]
+
+- **Three fixes from the December review** (Core; QA's issues #1793, #1799, #1841). New climbs and Descents only where a climb is concerned; no number changes (the simulator's pins and guard read the same).
+  - **An à la carte Heat picked at the start is the climb's Heat** (#1793): the start screen's à la carte choice was replaced by the highest open Heat. Any open Heat is now kept (`tower_providers.dart`; test `tower_heat_carte_start_test`).
+  - **Clan rank 4's start oath offers the climb's own clans** (#1799): the oath at the start drew from the wrong pool. The start screen and the controller now share `towerStartOathsFor` (`tower_clans_open.dart`, `tower_start_screen.dart`; test `tower_start_oaths_test`).
+  - **Edit mode's win button only for whoever turned edit mode on** (#1841): a player who never chose edit mode saw the trophy button that wins a Tower fight. It now shows only after edit mode was chosen (`app_mode_provider.dart`, `fight_screen.dart`; test `app_edit_chosen_test`).
+
+## [2.10.457+1539]
+
+- **Packets in the Tower** (UX-3, Art's drawings, the user's pick): the rewards come in drawn packets in place of the card backs, side by side.
+  - Each kind of loot and each of the six clans has its own packet; a clan's shows its emblem and its name under it.
+  - What's inside is written under every packet from the start. The Gear packet says how many pieces it really holds.
+  - Choose one: its seal trembles and cracks, the flap opens and the cards rise out of it. A tap skips straight to the cards.
+  - With the Tower's motion turned down in the settings, it opens at once.
+
+## [2.10.456+1538]
+
+- **Shorter waits in a Tower fight** (UX-3, QA's timing guards).
+  - Tapping the board, or the greyed Roll and Confirm buttons, during the party's blows and the foes' turn hurries the rest of the turn: every effect lands at once and the foes' glows and pauses go. Each foe's blow still stays on screen long enough to read. The same blows, numbers and order.
+  - Left alone, the first foe starts while the party's words are still finishing, so the turn ends a little sooner.
+  - A tap never carries over: Roll and Confirm ignore a press made just after a hurrying tap.
+
+## [2.10.455+1537]
+
+- **The Tower says what a card costs before you take it** (UX-3, from the December review; the user's yes).
+  - The large purse shows, in red, the health it takes ("−8 health"), on its card and on the page where you confirm it.
+  - A Drawer's line one drop of ink short says "−6 health" on its row, the missing drop drawn hollow.
+  - Placing a skill on a Guard face now says it works at 70% there.
+  - A clan's stat card names the stat it gives, or the clan's stats you choose between; a free stat card is a "Stat point".
+  - Gear cards show a piece's unique effect and its set (how many pieces you'd wear, the bonus reached or the next one). The replace sheet says what a swap loses, and that a replaced piece goes to your bag for good; its buttons stay on screen on small phones.
+  - A clan gift's line shows the standing it really gives.
+- **Fixes in the Tower and the Green Descent:** the Stranger's held-back rule no longer shows a code name; "Back to the menu" in the perk picker keeps the perk you wear; a skill on a numbered face no longer reads "not on a face yet"; after a Banish the other cards show their own stat; the Dice tab no longer shows another die's skill; the hidden buttons do nothing while the Tower's door opens (a stray tap could start a Green Descent); a boon bought by the fire waits for your pick before the fight can start; Leave waits while a check's die rolls or an ambush begins; the potion pedlar no longer covers a check's die; placing a skill in the Descent keeps the jungle behind it.
+
+## [2.10.454+1536]
+
+- **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
+  - Once you hold both halves of a merge, its fuse card comes on every Level Up table until you take one, and a second half turns up more often (a quarter of the skill draws). The merged skill sits on every face its halves held.
+  - Venomous Ambush, Wrath of Dawn and Unbreakable Will hit and heal with the Tower's own numbers.
+  - Each merged skill shows both of the skills it came from: Venomous Ambush strikes in a venom cross, Blazing Shadow's violet slash crosses its burst, Unbreakable Will raises its stone slabs and ring.
+  - When a merge comes beside a rule card, the merge sits in front and the rule keeps a wider strip, so both read.
+
+## [2.10.453+1535]
+- **Tower and Descent texts that said less or more than the game does** (Narrative, the December review):
+  - Smoke now says wardens and bosses carry more affixes.
+  - The Fourth card perk says what it does: one more piece in the Gear pouch on the lower and middle floors, and one more card on your first Level Ups.
+  - The Rival door says the win must come within its round limit.
+  - In a Tower fight, the Wavering tip says the line depends on Charisma.
+  - A Drawer's Chill and Frozen tips now say what happens in its fights: the chill holds, a blot or Fire melts it, the ice holds against a physical blow.
+  - French: « Eau et Foudre », « L'air s'alourdit : … en vue », the parley door says "l'étage sans combattre", « Ascensions : …, victoires : … », and six foes now agree in the feminine (« Expédition des Corneilles venimeuse »).
+  - Only the words changed: the rules are the same.
+
+## [2.10.452+1534]
+
+- **The Gardener stands in his fight** (UX; Art's figure, the user's go on the moving attack). The Green Descent's last boss, at depth 24, had no figure in the boss scene. He now stands facing the hero like the other three guardians: his lantern and his moss breathe in a loop, and when he strikes he lifts his staff and slams it into the ground. The hero stands in the scene with him. Nothing about the fight's numbers changes; the Descent's map band uses his calmer east view.
+  - `descent_gardener` joins `bossSouthIds` and `bossAnimIds` (`fight_boss_scene.dart`, `fight_boss_anim.dart`); files in `assets/visuals/boss_south/`. Guard: `ux_descent_foes_art_test` now includes him.
+
+## [2.10.451+1533]
+
+- **A tap hurries the whole fight in the Tower and the Green Descent** (UX-3, the user's yes). A tap on the board now also lands your dice while they tumble, and plays your blows straight to their numbers: the numbers show at once, the bars drop just after, then the foes take their turn. The foes' own dice and turns already answered a tap. A tap never presses Roll, Reroll or Confirm, never changes a number, and the short pause with your dice at rest before Reroll and Confirm stays. Story fights are as before.
+
+## [2.10.450+1532]
+
+- **The clans at their own pace, and the Drawer gets its Intelligence** (Core, with UX-2's oath line; the user's go on the clans study and on "clans do not propose intelligence for mages"). New climbs and descents only; a climb begun before plays as it did.
+  - The oath comes sooner: a clan's gifts count double towards its oath (due at 4 standing, was 6), while the clans' skills keep today's pace; heroes the story backs with three clans get a fourth.
+  - A clan's stat card now lets you choose between that clan's stats, and the stat you choose is the one you get (before, the card's own stat landed whatever was picked). The Drawer can be dealt Intelligence again: only the Dominion's card holds it. The Kindler and the Tracker keep the old rule.
+  - Measured (1,000 seeds a calling): the Drawer with every unlock 21.4 → 21.0 % at Heat 0, 11.1 → 9.8 % at Heat 3, in the Descent 41.8 → 41.6 % and 28.5 → 26.6 %; the other callings unchanged. No unlocks: 1.78 % over 5,000 climbs at Heat 0 (447's rule, seeds 0–999), under the 2 % cap.
+  - QA's "top with no unlocks" guard now reads seeds 1 to 2,000 (one win no longer decides it), the same 2 % cap.
+
+## [2.10.449+1531]
+
+- **No more FAST button in Tower and Descent fights** (the user's call). The FAST pill and the rounds it played by themselves are gone, with Vica's line about them on floor 3: a tap on the board still shortens the foes' turn, beat by beat, as before. A climb saved with FAST on simply plays normally.
+- **The mastery dice are named** (#1763). The "Fight with" buttons now give a calling's mastery die its own name ("Fight with Edge Die", « Combattre avec Dé du tranchant ») instead of "Rogue Mastery Die".
+- **Two foes on a small phone keep readable names** (#1766). With two foes on a phone under 400 px wide, each plate shows the foe's plain name ("Inquisition Auxiliary") on its own line, its marks under it, so a long title no longer shrinks to a few pixels; the full title stays in the foe's sheet. The two bars sit level, and the foes' panel is a line taller there.
+- **A rare error opening a boss's fight is gone** (#1765): the fight's effects no longer read the board while it is being rebuilt. Players never saw it; it only stopped test builds.
+
+## [2.10.448+1530]
+
+- **The Green Descent speaks for itself** (UX with Narrative's words; #1760, #1761, #1778). A descent no longer borrows the Tower's words:
+  - **Its stops say what each choice does.** Under every choice of a stop (a rest, a lost path, a rope bridge, a fig tree, a mirror pool...) a short line says what it does, on a dark plate that reads over the scenery ("Heals 35% of your health", "A Dexterity test: pass and you go on; fail and you fall a depth, hurt"). Once you choose, one gold line says what happened, in plain words ("You heal 35%", "You take 12 coins; the mother comes"). The numbers are the game's own.
+  - **Its screens name the descent, not the climb.** The end of a run, the tally, leaving, the offers, the merchant and the Bargain, the class pick, the Heat step and the app-closed warnings now say "descent", "depth" and "the way down" instead of "climb", "floor" and "the stair".
+  - **Its gates have their own words.** At depths 6, 12, 18 and 24 the arrival panel and the page name the depth and the Descent's own guardian ("Depth 24 · Boss", the Gardener's line) instead of a Tower floor and boss; depths 12 and 24 no longer show a raw string key.
+  - **A close fall to its last guardian** reads "The green keeps its own", not "The Tower keeps its own".
+  - A stop's result no longer vanishes when the depth changes band, and the door's card text no longer overflows at large text.
+  - In the Tower nothing changes.
+
+## [2.10.447+1529]
+
+- **The damage preview counts a full Fury, Edge or Aim** (UX; #1745). With a full bar, the next strike pays it off (a heavy blow, two sure criticals, a Called Shot), but the plate's preview and the number under the die showed only the plain strike, about half of what landed. They now show what Confirm will deal, in the bar's own word and colour ("HEAVY 20", "EDGE 13", "AIM 12"; LOURD, FIL, VISÉE in French), with "KO" when it drops the foe, and the payoff line is a size up. The number is the sure minimum (a critical roll or a dodge can still change it). Only the Tower shows it: the story's fights keep their number. The rules and numbers are Core's (`heroPayoffPreview`, and its tests); the rules around the preview, such as the Hex and the mirror, keep reading the plain strike. The die's number line also shrinks to its tile.
+
+## [2.10.446+1528]
+- **The Tower's rule texts say the Tower's rules** (Narrative, the user's go). In a Tower fight, the tips and glossary now describe how the Tower really plays:
+  - The Carver's Fury: each striking face adds 1 as it lands (rerolls too), and so does a blow that gets through, once a turn.
+  - Block and Defend faces fill your armour meter: blows drain it first, it carries from round to round up to its cap, and it is gone when the fight ends.
+  - The Kindler's Watchfire: each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more.
+  - Only the words changed: the rules themselves are the same. Story fights keep their old texts.
+  - On large text, the tips that open over a fight icon no longer run off the screen: they open under or over the icon, wherever they fit (UX).
+
+## [2.10.445+1527]
+
+- **A first climb that explains itself** (UX; QA's play of a new player, the user's go). For a player's very first climb of the Tower:
+  - The door says what the climb is for: "Reach the top of the Tower: 30 floors."
+  - When Vica asks for a gesture (hold a die to read it, tap the flag to fight), there is no "Next" button to skip it: the step goes on once the gesture is done.
+  - Vica points at the flag ("Tap the flag to fight.") and, from floor 3, at the enemy's die: "That ? is the enemy's next move. With more Perception, you can read it."
+  - On floors 1 and 2 the fight is lighter to read: the row of buttons at the top of the fight and the enemy's unread "?" die stay hidden (a big hit on its way always shows).
+  - Vica's hint bubble no longer catches taps meant for the board under its tail.
+  - Players who have already climbed see no change.
+
+## [2.10.444+1526]
+
+- **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). The story's fights are unchanged.
+  - **A class bar pays off.** When a bar's big hit lands (the Carver's heavy blow, the Inker's Edge strike, the Tracker's called shot), the bar's word (HEAVY, EDGE or AIM; LOURD, FIL or VISÉE) and the damage burst on the foe it hit, and the bar flares. The Drawer and the Kindler have no such big hit, so they show none.
+  - **Two skills merge into one.** Their two cards slide together, a ring pulses, and the new skill's card stands under a FUSION ribbon. A tap closes it, and it closes by itself after a breath.
+  - **A boss falls.** It crumbles and a ribbon reads BOSS DEFEATED (BOSS VAINCU).
+  - `PayoffFlare`, `FoeCrumble`, `BossRibbon` (`lib/widgets/`), `tower_fuse_moment.dart`; the Tower gate in `_markPayoff` (`fight_dice_rules.dart`) and `_finishFight` (`fight_rewards.dart`) keeps the story's number as it was. Guards: `ux_payoff_flare`, `ux_boss_moment`, `ux_tower_fuse_moment` (a tap just before the timer leaves the floor screen), `ux_story_payoff_unchanged`, `ux_story_boss_unchanged`.
+
 ## [2.10.443+1525]
 
 - **The Kindler's spells feed the Watchfire** (Core; rules 24, the user's option A). In the Tower and the Green Descent, a spell the Kindler casts now adds to the Watchfire, and the Kindler's foes are a little stronger to match (×1.11, was ×1.10). A climb begun before keeps its old rules.
@@ -665,7 +844,6 @@ isn't reconstructable from git history alone.
 ## [2.10.301+1383]
 
 - Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
-
 
 ## [2.10.300+1382]
 

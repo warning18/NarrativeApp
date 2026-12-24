@@ -3,12 +3,15 @@
 // in play. The die's faces go round it; a tap picks one, the red strip says
 // what that face loses (its skill, or its number, for the rest of the climb)
 // before "Place it here". A special die's own face shows a padlock. A gold
-// thumb marks the bot's pick ("Let the die decide"); "Keep my die as it is"
+// thumb marks the face offered first; "Keep my die as it is"
 // declines and the new skill is lost too. Looks only: the rule is
 // tower_skill_face.dart's.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
+
+import '../../combat/combat_engine.dart' show channeledPower;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
@@ -63,7 +66,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final offered = {
       for (final f in towerSkillFacesOf(run, data, hero: hero)) f.index: f,
     };
-    final pick = towerBotSkillFace(hero, skillId, data);
+    final pick = towerOfferedSkillFace(hero, skillId, data);
     final sel = (_sel != null && offered[_sel]?.locked == false)
         ? _sel!
         : (pick >= 0
@@ -238,11 +241,20 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
     } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
       final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
-      line = tr(ref, 'tower_place_lost').replaceAll(
-          '{what}', '${skillDisplayName(cur.skillId!, language: lang)}$tier');
+      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+          .replaceAll('{what}',
+              '${skillDisplayName(cur.skillId!, language: lang)}$tier');
     } else {
-      line = tr(ref, 'tower_place_lost')
+      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
           .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
+      // On a Guard or Mana face the skill plays at 70% with no floor (an
+      // Attack or Heal face keeps at least its own number): said here, where
+      // the face is picked (the December review).
+      final type = '${face['type'] ?? ''}';
+      if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
+        line =
+            '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+      }
     }
 
     // What the chosen face holds now, small, before the arrow.

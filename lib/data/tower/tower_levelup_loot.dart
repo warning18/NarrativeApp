@@ -33,10 +33,14 @@ import 'tower_coins.dart';
 import 'tower_doors.dart' show towerDoorCoinsOf;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
-import 'tower_gear_choice.dart' show towerGearChoiceOn;
+import 'tower_gear_choice.dart' show towerGearChoiceOn, towerTwinGearWaiting;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
-    show towerPouchesOf, towerPurseCatchId, towerPurseCatchShare;
+    show
+        towerClanStatChoices,
+        towerPouchesOf,
+        towerPurseCatchId,
+        towerPurseCatchShare;
 import 'tower_rare_cards.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
@@ -609,7 +613,8 @@ TowerRun towerDealTable(
     final oaths = towerOathCardsFor(
       hero: towerHeroView(run, hero),
       clanPool: run.clanPool,
-      standing: towerStandingOf(run, data),
+      standing: towerOathStandingOf(run, data),
+      oathStep: towerOathStepOf(run),
       oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       floor: run.floor,
       heat: run.heat,
@@ -716,6 +721,18 @@ TowerRun towerTakeLoot(
   return next;
 }
 
+/// The stats the stat card [index] of [run]'s offer lets the player choose
+/// between: null, every stat (the Level Up's own stat pick); a clan's card,
+/// towerClanStatChoices (the card's own stat alone before v2.10.450).
+List<String>? towerStatChoicesOf(TowerRun run, TowerData data, int index) {
+  if (index < 0 || index >= run.offer.length) return null;
+  final card = run.offer[index];
+  if (card.kind != TowerRewardKind.statPick || card.clan.isEmpty) return null;
+  return towerClanStatChoices(card.clan, card.id, run.professionId,
+      towerHeroOf(run, data).preferredStat,
+      pace: run.clanOathPace);
+}
+
 /// [run] after its table on rules 2 (towerPick): card [index] taken, or
 /// none (null). The loot table's card goes to the hero (towerTakeLoot; all
 /// refused, a mark), then the Level Ups. A Level Up's card is given with
@@ -741,6 +758,18 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final chosen = stat ?? towerBotStatChoice(built);
     if (!towerStatPickStats.contains(chosen)) return run;
     card = TowerReward(TowerRewardKind.statPick, id: chosen);
+  } else if (card != null &&
+      card.kind == TowerRewardKind.statPick &&
+      run.clanOathPace) {
+    // A clan's stat card (v2.10.450): the chosen stat among the clan's
+    // own (towerClanStatChoices), the bot's its damage stat when offered;
+    // anything else, the card's stat.
+    final choices = towerClanStatChoices(
+        card.clan, card.id, run.professionId, built.preferredStat,
+        pace: true);
+    final want = stat ?? towerBotStatChoice(built);
+    final chosen = choices.contains(want) ? want : card.id;
+    card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
   }
   // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   // Rules 10's Hexborn: a Wound or a Spill is a Hex (towerHexbornOutcome).
@@ -828,6 +857,12 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     if (card != null && got != null && got.kind == TowerRewardKind.gear) {
       return next.copyWith(
           pendingGear: TowerPendingGear(floor: run.floor, itemId: got.id));
+    }
+    // A Twin whose first card is no gear: its second asks at once (#1822).
+    if (card != null) {
+      if (towerTwinGearWaiting(next) case final twin?) {
+        return next.copyWith(pendingGear: twin);
+      }
     }
   }
   return towerAfterTable(run, next, data, built, from, oathShown: oathShown);

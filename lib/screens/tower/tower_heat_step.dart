@@ -3,6 +3,7 @@
 // (the plain climb and the open levels) and à la carte (2 or 3 of the five
 // rules, once a win at Smoke or more has opened it). One Climb button answers
 // the step with the climb's Heat (TowerRun.heat) or backs out with null.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,17 +28,23 @@ import 'tower_vica.dart';
 
 /// The Heat step, in the Tower's night theme; pops with the Heat chosen.
 class TowerHeatStepScreen extends StatelessWidget {
-  const TowerHeatStepScreen({super.key, required this.progress});
+  const TowerHeatStepScreen(
+      {super.key, required this.progress, this.descent = false});
 
   final TowerProgress progress;
 
+  /// The Heat of a Green Descent: its words (#1760).
+  final bool descent;
+
   @override
   Widget build(BuildContext context) =>
-      TowerNight(child: _HeatStepBody(progress: progress));
+      TowerNight(child: _HeatStepBody(progress: progress, descent: descent));
 }
 
 class _HeatStepBody extends ConsumerStatefulWidget {
-  const _HeatStepBody({required this.progress});
+  const _HeatStepBody({required this.progress, this.descent = false});
+
+  final bool descent;
 
   final TowerProgress progress;
 
@@ -171,7 +178,10 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Text(
-              tr(ref, 'tower_carte_locked')
+              tr(
+                      ref,
+                      towerKeyFor('tower_carte_locked',
+                          descent: widget.descent))
                   .replaceAll('{heat}', towerHeatName(ref, towerCarteOpenHeat)),
               key: const Key('tower_carte_locked'),
               textAlign: TextAlign.center,
@@ -263,6 +273,7 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
                         child: TowerHeatPicker(
                             open: progress.heatOpen,
                             selected: _ladder,
+                            descent: widget.descent,
                             onChanged: (h) => setState(() => _ladder = h)),
                       ),
                     ],
@@ -275,7 +286,8 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
                   buttonKey: const Key('tower_heat_climb'),
                   primary: true,
                   height: 46,
-                  label: tr(ref, 'tower_climb'),
+                  label: tr(
+                      ref, towerKeyFor('tower_climb', descent: widget.descent)),
                   onPressed: heat == null
                       ? null
                       : () => Navigator.of(context).pop(heat),

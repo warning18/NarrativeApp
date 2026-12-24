@@ -57,7 +57,55 @@ class _FacePreview {
     required this.healing,
     required this.block,
     required this.surge,
+    this.payoffDamage,
+    this.payoff = false,
+    this.pierces = false,
+    this.landed = const {},
+    this.sureDamage,
   });
+
+  /// The same preview with a full meter's payoff counted in, for what is
+  /// shown only (#1745): [damage] stays what the rules around the preview
+  /// (the Hex, a mirror) read.
+  /// [landed]: what each foe reached loses to it (#1848).
+  _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
+          Map<String, int> landed, Map<String, int> sure) =>
+      _FacePreview(
+        result: result,
+        target: target,
+        damage: damage,
+        healing: healing,
+        block: block,
+        surge: surge,
+        payoffDamage: landed[target?.key] ?? p.damage,
+        payoff: p.payoff,
+        pierces: p.pierces,
+        landed: landed,
+        sureDamage: sure[target?.key],
+      );
+
+  /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
+  /// when the bar is full: null when it is [damage] (no payoff, no hero).
+  final int? payoffDamage;
+
+  /// True when a full bar changed the number shown (the meter's colour).
+  final bool payoff;
+
+  /// The blow ignores armour (a Called Shot, a Carver's True Edge).
+  final bool pierces;
+
+  /// What each foe this blow reaches would lose, by foe key, its splash
+  /// included; empty in the story's fights, which show [damage] alone.
+  final Map<String, int> landed;
+
+  /// What [target] loses at the least: [shown], or less when it may resist an
+  /// element the party has not tried on it. A KO is promised on it alone.
+  /// Null in the story's fights: [shown].
+  final int? sureDamage;
+
+  /// What [enemy] would lose to this blow, as its bar shows it.
+  int shownOn(_EnemyMember enemy) =>
+      landed[enemy.key] ?? (target?.key == enemy.key ? shown : 0);
 
   /// The face resolved with no random critical.
   final PlayerActionResult result;
@@ -81,8 +129,29 @@ class _FacePreview {
   /// critical (only the round's first strike does).
   final bool surge;
 
-  /// True when [damage] would drop [target].
-  bool get lethal => target != null && damage >= target!.currentHealth;
+  /// The damage to show: [damage] with the payoff counted in.
+  int get shown => payoffDamage ?? damage;
+
+  /// True when the blow drops [target] for certain ([sureDamage]).
+  bool get lethal => _fells(sureDamage ?? shown);
+
+  /// Whether losing [damage] ends [target]: no health left or, in the Tower,
+  /// so little that a struck foe falls (fight_length.dart's [executes]).
+  bool _fells(int damage) {
+    final foe = target;
+    if (foe == null) return false;
+    return damage >= foe.currentHealth ||
+        (sureDamage != null &&
+            damage > 0 &&
+            executes(
+                health: foe.currentHealth - damage,
+                maxHealth: foe.maxHealth,
+                boss: isBossEnemy(foe.enemyId, foe.data)));
+  }
+
+  /// True when what is shown would drop [target], but a resistance the party
+  /// has not met yet could save it: no KO is promised, nor any health left.
+  bool get mayFell => !lethal && _fells(shown);
 }
 
 /// The skill a rolled 'Skill' face actually resolves to — mirrors
@@ -486,6 +555,10 @@ class _EnemyMember {
   /// Elements this enemy was hit with this fight that turned out to be a
   /// weakness or a resistance: shown on its card from then on.
   final Set<String> revealedElements = {};
+
+  /// The elements the party has struck it with, whatever they did: what it
+  /// makes of them is no secret any more (the forecast's KO, #1848).
+  final Set<String> triedElements = {};
 
   /// The enemy's unscaled max health in enemies.json -- what its heals
   /// scale from (see scaledEnemyHeal).

@@ -36,12 +36,17 @@ class TowerStatChoice extends ConsumerStatefulWidget {
     required this.data,
     required this.onConfirm,
     required this.onChange,
+    this.stats,
   });
 
   final TowerRun run;
   final TowerData data;
   final void Function(String stat) onConfirm;
   final VoidCallback onChange;
+
+  /// The stats offered (a clan's stat card: towerClanStatChoices); null,
+  /// every stat (the Level Up's own stat pick).
+  final List<String>? stats;
 
   @override
   ConsumerState<TowerStatChoice> createState() => _StatChoiceState();
@@ -97,7 +102,7 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
                 style: inkProse(12, inkGrey, height: 1.25)),
           ),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final s in towerStatPickStats)
+          for (final s in widget.stats ?? towerStatPickStats)
             GestureDetector(
               key: Key('tower_stat_$s'),
               onTap: () => setState(() => _stat = s),

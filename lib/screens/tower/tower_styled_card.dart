@@ -21,6 +21,7 @@ import 'tower_halo.dart';
 import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
+import 'tower_oath_line.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -199,6 +200,8 @@ class TowerStyledCard extends StatelessWidget {
     required this.badge,
     this.nudge,
     this.note,
+    this.cost,
+    this.notePips,
     this.stamp,
     this.hue,
     this.round = false,
@@ -262,6 +265,14 @@ class TowerStyledCard extends StatelessWidget {
 
   /// A small line under the words (a gift's standing).
   final String? note;
+
+  /// What taking the card costs, in red under its words (the large purse's
+  /// "\u22128 health"); null, nothing.
+  final String? cost;
+
+  /// Pips for the note's first line (a gift's way to its oath): they take the
+  /// place of that line's numbers.
+  final ({String word, int now, int gain, int max})? notePips;
 
   /// The gold stamp of a rank-up ("+1").
   final String? stamp;
@@ -429,13 +440,42 @@ class TowerStyledCard extends StatelessWidget {
                           const SizedBox(width: 3)
                         ],
                         Flexible(
-                          child: Text(note!,
-                              textAlign: TextAlign.center,
-                              maxLines: _longNote ? 3 : 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: inkProse(8, ink.withValues(alpha: 0.85))),
+                          child: notePips == null
+                              ? Text(note!,
+                                  textAlign: TextAlign.center,
+                                  maxLines: _longNote ? 3 : 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      inkProse(8, ink.withValues(alpha: 0.85)))
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TowerOathPips(
+                                        word: notePips!.word,
+                                        now: notePips!.now,
+                                        gain: notePips!.gain,
+                                        max: notePips!.max,
+                                        color: ink.withValues(alpha: 0.85)),
+                                    if (_longNote)
+                                      Text(note!.split('\n').skip(1).join('\n'),
+                                          textAlign: TextAlign.center,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: inkProse(
+                                              8, ink.withValues(alpha: 0.85))),
+                                  ],
+                                ),
                         ),
                       ]),
+                ),
+              if (cost != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(cost!,
+                      key: const Key('tower_card_cost'),
+                      textAlign: TextAlign.center,
+                      style: inkProse(10, inkRed)
+                          .copyWith(fontWeight: FontWeight.w800)),
                 ),
               if (nudge != null)
                 Container(

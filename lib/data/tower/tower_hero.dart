@@ -23,6 +23,7 @@ import 'tower_levelup_loot.dart';
 import 'tower_rare_cards.dart'
     show
         towerApplyFuse,
+        towerApplyFuseBothFaces,
         towerFusedSkillsOf,
         towerGrudgePointsOf,
         towerPoolTrim,
@@ -246,8 +247,11 @@ void _towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
 /// [reward] given to [hero]. [bag]: a die gained goes to the bag, the one
 /// in play stays (a run with [TowerRun.dieChoice]); else it is rolled when
 /// the simulator's worth rates it higher (a run saved before).
+///
+/// [merge]: the climb plays the merges' rules (TowerRun.mergeRules): a fuse
+/// gives the Tower's copy of its skill.
 void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
-    {bool bag = false}) {
+    {bool bag = false, bool merge = false}) {
   switch (reward.kind) {
     case TowerRewardKind.die:
       _takeDie(hero, reward.id, data, bag: bag);
@@ -305,7 +309,7 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     case TowerRewardKind.rare:
       break;
     case TowerRewardKind.fuse:
-      towerApplyFuse(hero, reward.id, data);
+      towerApplyFuse(hero, reward.id, data, merge: merge);
   }
 }
 
@@ -337,7 +341,11 @@ String _gearChoiceKey(TowerRun run, int floor) =>
       true => '=k',
       false => '=d',
       null => '',
-    }}${run.pendingGear?.floor == floor ? '=?' : ''}';
+    }}${switch (run.twinGearKept[floor]) {
+      true => '=tk',
+      false => '=td',
+      null => '',
+    }}${run.pendingGear?.floor == floor ? run.pendingGear!.twin ? '=t?' : '=?' : ''}';
 
 void _wear(SimCharacter hero, String itemId, TowerData data) {
   final item = data.items[itemId] as Map<String, dynamic>?;
@@ -413,7 +421,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         '${run.masteryDie.isEmpty ? '' : '|m${run.masteryDie}'}'
         '${run.startGear == null ? '' : '|${run.startGear}'}'
         // Rules 3's hero differs from the start (its unlocks' health).
-        '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}',
+        '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}'
+        // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
+        '${run.mergeRules ? '|merge' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
@@ -467,11 +477,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         armour: run.armourMeter);
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
-      towerApplyReward(hero, oath, data, bag: bag);
+      towerApplyReward(hero, oath, data, bag: bag, merge: run.mergeRules);
     }
     // Old friend's gear (rules 4), worn from the start.
     if (run.startGear case final gear?) {
-      towerApplyReward(hero, gear, data, bag: bag);
+      towerApplyReward(hero, gear, data, bag: bag, merge: run.mergeRules);
     }
     // Calling mastery's sidegrade die (rank 2), in the bag from the start.
     if (run.masteryDie.isNotEmpty) {
@@ -489,39 +499,49 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       // table bought).
       // The gear choice (tower_gear_choice.dart): a piece waiting is not
       // worn yet; one equipped is worn, one discarded never is.
-      final waits = run.pendingGear?.floor == floor;
+      final asked = run.pendingGear?.floor == floor ? run.pendingGear : null;
+      final waits = asked != null && !asked.twin;
       if (run.loot[floor] case final card?) {
         final kept = run.gearKept[floor];
         if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
-          towerApplyReward(hero, card, data, bag: bag);
+          towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
         } else if (!waits) {
           _towerWearChosen(hero, card.id, data, kept!);
         }
       }
       if (run.taken[floor] case final card?) {
-        towerApplyReward(hero, card, data, bag: bag);
+        towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
       }
       for (final card in run.levelUps[floor] ?? const <TowerReward?>[]) {
         if (card == null) continue;
-        towerApplyReward(hero, card, data, bag: bag);
+        towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, card, data, rules: run.rules);
       }
       if (run.stallBoons[floor] case final boon?) {
-        towerApplyReward(hero, boon, data, bag: bag);
+        towerApplyReward(hero, boon, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, boon, data, rules: run.rules);
       }
       // The coin sink's 2nd and 3rd boons, after the first.
       for (final boon in run.stallExtra[floor] ?? const <TowerReward>[]) {
-        towerApplyReward(hero, boon, data, bag: bag);
+        towerApplyReward(hero, boon, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, boon, data, rules: run.rules);
       }
       // Rules 4: a gamble's Twin card (with its nudge); Hex's mark gives
       // nothing.
+      var twin = run.twinGearKept[floor];
       for (final card in run.gambles[floor] ?? const <TowerReward>[]) {
         // A Twin's second gear waits behind the loot card's choice, so the
         // choice compares with what was worn before the floor's loot.
-        if (waits && card.kind == TowerRewardKind.gear) continue;
-        towerApplyReward(hero, card, data, bag: bag);
+        // Then it is asked for itself (#1822).
+        if (card.kind == TowerRewardKind.gear) {
+          if (asked != null) continue;
+          if (twin != null) {
+            _towerWearChosen(hero, card.id, data, twin);
+            twin = null;
+            continue;
+          }
+        }
+        towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, card, data, rules: run.rules);
       }
       _keep(built, keys[floor], hero);
@@ -539,13 +559,15 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     // The floor's spoils (v1.860): its gear worn when better.
     towerWearSpoils(hero, run.spoils[floor] ?? const [], data);
     final card = run.taken[floor];
-    if (card != null) towerApplyReward(hero, card, data, bag: bag);
+    if (card != null) {
+      towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
+    }
     // The boon bought at the stall on this floor's landing (v2.10.0).
     if (run.stallBoons[floor] case final boon?) {
-      towerApplyReward(hero, boon, data, bag: bag);
+      towerApplyReward(hero, boon, data, bag: bag, merge: run.mergeRules);
     }
     for (final boon in run.stallExtra[floor] ?? const <TowerReward>[]) {
-      towerApplyReward(hero, boon, data, bag: bag);
+      towerApplyReward(hero, boon, data, bag: bag, merge: run.mergeRules);
     }
     _keep(built, keys[floor], hero);
   }
@@ -605,6 +627,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).
   if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
+  // The merges' rules (tower_rare_cards.dart, v2.10.449): the merged skill
+  // on every face its halves held, last.
+  if (run.mergeRules) towerApplyFuseBothFaces(hero, data);
   return hero;
 }
 

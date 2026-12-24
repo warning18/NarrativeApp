@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
-import 'package:narrative_data_app/data/tower/tower_fast_rounds.dart';
 import 'package:narrative_data_app/data/tower/tower_heat_carte.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -24,8 +23,8 @@ void main() {
   final heat = towerCarteHeatOf(smokeAsh)!;
 
   test('rules 16 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 24);
-    expect(towerRulesMax, 24);
+    expect(towerRulesLive, 25);
+    expect(towerRulesMax, 25);
     expect(towerCarteRules, 16);
   });
 
@@ -65,10 +64,8 @@ void main() {
     expect(towerEliteChanceOf(heat, 15, .1), towerEliteChanceOf(0, 15, .1));
     expect(towerBoonFloorsOf(heat), towerBoonFloorsOf(0));
     expect(towerPityOathFloorOf(heat), towerPityOathFloorOf(0));
-    // Ash picked: no fast rounds; Embers and Flame only: offered.
-    expect(towerFastRoundsOffered(TowerFloorKind.fight, heat), isFalse);
+    // Embers and Flame only: they play as their ladder levels.
     final low = towerCarteHeatOf({TowerHeatRule.embers, TowerHeatRule.flame})!;
-    expect(towerFastRoundsOffered(TowerFloorKind.fight, low), isTrue);
     expect(towerHeatScaleOf(low, 5), towerHeatScaleOf(1, 5));
     expect(towerRecoveryShareOf(low), towerRecoveryShareOf(3));
     // The curse rows: the picked ones only.

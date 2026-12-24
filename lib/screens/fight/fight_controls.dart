@@ -335,99 +335,106 @@ extension _FightControls on _FightScreenState {
             ),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              _buildConsumableButton(
-                icon: Icons.local_drink,
-                count: session.potionCount,
-                tooltip: tr(ref, 'potion_button_prefix'),
-                enabled: session.potionCount > 0 &&
-                    !_rolling &&
-                    !_fastRunning &&
-                    !_foesBusy,
-                onTap: _usePotion,
-              ),
-              if (session.inventoryItemIds.contains(fireballScrollId)) ...[
-                const SizedBox(width: 6),
+          // A tap on the row's greyed buttons during the turn counts as a
+          // tap on the board (v2.10.460): a lit button always takes its own
+          // tap first.
+          GestureDetector(
+            key: const Key('fight_grey_row'),
+            behavior: HitTestBehavior.translucent,
+            onTap: _greyRowTap,
+            child: Row(
+              children: [
                 _buildConsumableButton(
-                  icon: Icons.local_fire_department,
-                  count: session.inventoryItemIds
-                      .where((id) => id == fireballScrollId)
-                      .length,
-                  tooltip:
-                      fireballScroll.nameFor(ref.watch(appLanguageProvider)),
-                  enabled: !_rolling && !_over && !_fastRunning && !_foesBusy,
-                  onTap: () => _castSpell(fireballScroll, skills, items,
-                      scrollItemId: fireballScrollId),
+                  icon: Icons.local_drink,
+                  count: session.potionCount,
+                  tooltip: tr(ref, 'potion_button_prefix'),
+                  enabled: session.potionCount > 0 && !_rolling && !_foesBusy,
+                  onTap: _usePotion,
                 ),
-              ],
-              if (_party.first.statusEffects.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                _buildConsumableButton(
-                  icon: Icons.healing,
-                  count: session.antidoteCount,
-                  tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled: session.antidoteCount > 0 &&
-                      !_rolling &&
-                      !_fastRunning &&
-                      !_foesBusy,
-                  onTap: _useAntidote,
-                ),
-              ],
-              const SizedBox(width: 8),
-              if (_awaitingDecision) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: (_rolling ||
-                            _foePhase ||
-                            _foeTurn ||
-                            _fastRunning ||
-                            rollsLeft <= 0 ||
-                            allLocked)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.refresh, size: IconSize.s16),
-                    label: _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
+                if (session.inventoryItemIds.contains(fireballScrollId)) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.local_fire_department,
+                    count: session.inventoryItemIds
+                        .where((id) => id == fireballScrollId)
+                        .length,
+                    tooltip:
+                        fireballScroll.nameFor(ref.watch(appLanguageProvider)),
+                    enabled: !_rolling && !_over && !_foesBusy,
+                    onTap: () => _castSpell(fireballScroll, skills, items,
+                        scrollItemId: fireballScrollId),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (_rolling ||
-                            _foesBusy ||
-                            _fastRunning ||
-                            !_allTargetsPicked)
-                        ? null
-                        : () => _confirmRoll(skills, items),
-                    icon: const Icon(Icons.check, size: IconSize.s16),
-                    label: _oneLine(tr(ref, 'confirm_roll_button')),
+                ],
+                if (_party.first.statusEffects.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.healing,
+                    count: session.antidoteCount,
+                    tooltip: tr(ref, 'antidote_button_prefix'),
+                    enabled:
+                        session.antidoteCount > 0 && !_rolling && !_foesBusy,
+                    onTap: _useAntidote,
                   ),
-                ),
-              ] else
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (!anyDieAvailable ||
-                            _rolling ||
-                            _settlingRound ||
-                            _landing ||
-                            _foePhase ||
-                            _foeTurn ||
-                            _fastRunning)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.casino, size: IconSize.s16),
-                    // The Tower's automatic first roll: the round rolls
-                    // itself (a tap still rolls at once).
-                    label: _oneLine(
-                      widget.modifiers.autoFirstRoll || _fastRunning
-                          ? tr(ref, 'fight_auto_rolling')
-                          : acting.length > 1
-                              ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                              : tr(ref, 'roll_dice_button'),
+                ],
+                const SizedBox(width: 8),
+                if (_awaitingDecision) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: (_rolling ||
+                              _foePhase ||
+                              _foeTurn ||
+                              rollsLeft <= 0 ||
+                              allLocked)
+                          ? null
+                          : () => _rollDice(dice, skills, items),
+                      icon: const Icon(Icons.refresh, size: IconSize.s16),
+                      label:
+                          _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (_rolling || _foesBusy || !_allTargetsPicked)
+                          ? null
+                          : () {
+                              if (_justHurried) return;
+                              _confirmRoll(skills, items);
+                            },
+                      icon: const Icon(Icons.check, size: IconSize.s16),
+                      label: _oneLine(tr(ref, 'confirm_roll_button')),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (!anyDieAvailable ||
+                              _rolling ||
+                              _settlingRound ||
+                              _landing ||
+                              _foePhase ||
+                              _foeTurn)
+                          ? null
+                          : () {
+                              // A tap that hurried the turn never presses Roll
+                              // as it lights (v2.10.460).
+                              if (_justHurried) return;
+                              _rollDice(dice, skills, items);
+                            },
+                      icon: const Icon(Icons.casino, size: IconSize.s16),
+                      // The Tower's automatic first roll: the round rolls
+                      // itself (a tap still rolls at once).
+                      label: _oneLine(
+                        widget.modifiers.autoFirstRoll
+                            ? tr(ref, 'fight_auto_rolling')
+                            : acting.length > 1
+                                ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                                : tr(ref, 'roll_dice_button'),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -626,6 +633,12 @@ extension _FightControls on _FightScreenState {
                           affordable: _canPaySpell(spell),
                           needsLabel:
                               '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                          // Ink one drop short: Open Nib pays it in health,
+                          // said on the row (the December review).
+                          blood: _mana < _spellCost(spell) && _veinPays(spell)
+                              ? tr(ref, 'spell_blood_cost')
+                                  .replaceAll('{n}', '$drawerVeinHealth')
+                              : null,
                           onCast: () {
                             Navigator.of(dialogContext).pop();
                             _castSpell(spell, skills, items);
@@ -847,74 +860,80 @@ extension _FightControls on _FightScreenState {
           anchor: _memberAimKey(heroes.first.id),
           middle: !FigureAnchors.hasSprite(_figureKey(heroes.first.id)),
         ),
-      ValueListenableBuilder<int>(
-        valueListenable: tick,
-        builder: (context, _, __) {
-          if (_inker) {
-            return CoreBar(
-              onDark: TowerPanelStyle.of(context),
-              title: tr(ref, 'edge_label'),
-              pip: CorePip.dagger,
-              count: _inkerEdge,
-              top: inkerEdgeTop,
-              color: Palette.edgeSteel,
-              readyLabel: tr(ref, 'edge_ready'),
-              captions: _startersCaption(
-                  'rogue', const ['quick', 'twist', 'lowblow']),
-              starters: _coreStarters('rogue', {
-                'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
-                'twist': (Icons.content_cut, null),
-                'lowblow': (Icons.trending_down, null),
-              }),
-              onInfo: () => _showCoreStarters('rogue', 'edge_label'),
-            );
-          }
-          if (_kindler) {
-            final cap = _fireApi?.cap() ?? 0;
-            return CoreBar(
-              onDark: TowerPanelStyle.of(context),
-              title: tr(ref, 'fire_label'),
-              pip: CorePip.flame,
-              count: _core.fire.clamp(0, cap),
-              top: cap,
-              color: Palette.flame.shade900,
-              showCount: true,
-              readyLabel: tr(ref, 'fire_full'),
-              captions: [
-                if (_core.fire > 0) tr(ref, 'fire_hint'),
-                ..._startersCaption(
-                    'cleric', const ['ward', 'coals', 'sanctuary']),
-              ],
-              starters: _coreStarters('cleric', {
-                'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
-                'coals': (Icons.local_fire_department_outlined, null),
-                'sanctuary': (Icons.add_circle_outline, null),
-              }),
-              onInfo: () => _showCoreStarters('cleric', 'fire_label'),
-            );
-          }
-          return CoreBar(
-            onDark: TowerPanelStyle.of(context),
-            title: tr(ref, 'aim_label'),
-            pip: CorePip.reticle,
-            count: _trackerAim,
-            top: trackerAimTop,
-            color: Palette.aimGreen,
-            readyLabel: tr(ref, 'aim_called_shot'),
-            warn: (_aimApi?.nextScatters() ?? false)
-                ? tr(ref, 'aim_scatter_warn')
-                : null,
-            captions: _startersCaption(
-                'ranger', const ['breath', 'hobble', 'patience']),
-            starters: _coreStarters('ranger', {
-              'breath': (Icons.air, _aimApi?.breathUsed()),
-              'hobble': (Icons.call_split, null),
-              'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
-            }),
-            onInfo: () => _showCoreStarters('ranger', 'aim_label'),
-          );
-        },
-      ),
+      PayoffFlare(
+          trigger: _payoffFlare,
+          enabled: _effectsOn,
+          child: ValueListenableBuilder<int>(
+            valueListenable: tick,
+            builder: (context, _, __) {
+              if (_inker) {
+                return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
+                  title: tr(ref, 'edge_label'),
+                  pip: CorePip.dagger,
+                  count: _inkerEdge,
+                  top: inkerEdgeTop,
+                  color: Palette.edgeSteel,
+                  readyLabel: tr(ref, 'edge_ready'),
+                  captions: _startersCaption(
+                      'rogue', const ['quick', 'twist', 'lowblow']),
+                  starters: _coreStarters('rogue', {
+                    'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
+                    'twist': (Icons.content_cut, null),
+                    'lowblow': (Icons.trending_down, null),
+                  }),
+                  onInfo: () => _showCoreStarters('rogue', 'edge_label'),
+                );
+              }
+              if (_kindler) {
+                final cap = _fireApi?.cap() ?? 0;
+                return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
+                  title: tr(ref, 'fire_label'),
+                  pip: CorePip.flame,
+                  count: _core.fire.clamp(0, cap),
+                  top: cap,
+                  color: Palette.flame.shade900,
+                  showCount: true,
+                  readyLabel: tr(ref, 'fire_full'),
+                  captions: [
+                    if (_core.fire > 0) tr(ref, 'fire_hint'),
+                    ..._startersCaption(
+                        'cleric', const ['ward', 'coals', 'sanctuary']),
+                  ],
+                  starters: _coreStarters('cleric', {
+                    'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
+                    'coals': (Icons.local_fire_department_outlined, null),
+                    'sanctuary': (Icons.add_circle_outline, null),
+                  }),
+                  onInfo: () => _showCoreStarters('cleric', 'fire_label'),
+                );
+              }
+              return CoreBar(
+                onDark: TowerPanelStyle.of(context),
+                title: tr(ref, 'aim_label'),
+                pip: CorePip.reticle,
+                count: _trackerAim,
+                top: trackerAimTop,
+                color: Palette.aimGreen,
+                // Only while the face on the table would fire it (#1814): the
+                // next strike to land scatters a full Aim.
+                readyLabel:
+                    _trackerShotOnTable() ? tr(ref, 'aim_called_shot') : null,
+                warn: (_aimApi?.nextScatters() ?? false)
+                    ? tr(ref, 'aim_scatter_warn')
+                    : null,
+                captions: _startersCaption(
+                    'ranger', const ['breath', 'hobble', 'patience']),
+                starters: _coreStarters('ranger', {
+                  'breath': (Icons.air, _aimApi?.breathUsed()),
+                  'hobble': (Icons.call_split, null),
+                  'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
+                }),
+                onInfo: () => _showCoreStarters('ranger', 'aim_label'),
+              );
+            },
+          )),
       const SizedBox(height: 4),
     ];
   }
@@ -990,18 +1009,21 @@ extension _FightControls on _FightScreenState {
               crossAxisAlignment: WrapCrossAlignment.center,
               runSpacing: 6,
               children: [
-                FuryMeter(
-                  onDark: TowerPanelStyle.of(context),
-                  fury: fury,
-                  overflow: _carverOverflow,
-                  spend: spend,
-                  gain: _furyGainPreview ? furyMax - fury : 0,
-                  title: tr(ref, 'fury_label').toUpperCase(),
-                  heavyLabel: tr(ref, 'fury_heavy'),
-                  overLabel: tr(ref, 'fury_over'),
-                  line: line,
-                  lineHot: hot,
-                ),
+                PayoffFlare(
+                    trigger: _payoffFlare,
+                    enabled: _effectsOn,
+                    child: FuryMeter(
+                      onDark: TowerPanelStyle.of(context),
+                      fury: fury,
+                      overflow: _carverOverflow,
+                      spend: spend,
+                      gain: _furyGainPreview ? furyMax - fury : 0,
+                      title: tr(ref, 'fury_label').toUpperCase(),
+                      heavyLabel: tr(ref, 'fury_heavy'),
+                      overLabel: tr(ref, 'fury_over'),
+                      line: line,
+                      lineHot: hot,
+                    )),
                 const SizedBox(width: 8),
                 if (price != null) price,
               ],

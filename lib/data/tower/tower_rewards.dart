@@ -14,6 +14,7 @@ import '../sim_policy.dart' show simSkillAssignments;
 import 'tower_basic_skills.dart' show towerBasicRankUps;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
+import 'tower_rare_cards.dart' show towerSecondHalfChance;
 import 'tower_tables.dart';
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
@@ -256,12 +257,35 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
 /// only (the die was a trap: forced, it cost 4 points of top); when no
 /// spell is left, the fill deals a skill, then a spell, and a die only when
 /// nothing else is left, so the table still deals three.
+/// A skill of [pool] whose recipe partner [hero] holds (not taken), drawn
+/// with [random] on [towerSecondHalfChance] of the draws; null otherwise,
+/// or with no [partners] (a climb without the merges' rules,
+/// tower_rare_cards.dart's towerMergePartnersOf). The chance is drawn only
+/// when such a skill is in [pool].
+String? towerSecondHalfPick(Iterable<String> pool, TowerHeroView hero,
+    Random random, Map<String, Set<String>> partners) {
+  if (partners.isEmpty) return null;
+  final halves = [
+    for (final id in pool)
+      if (!hero.takenIds.contains(id) &&
+          (partners[id] ?? const <String>{})
+              .any(hero.unlockedSkillIds.contains))
+        id,
+  ]..sort();
+  if (halves.isEmpty || random.nextDouble() >= towerSecondHalfChance) {
+    return null;
+  }
+  return halves[random.nextInt(halves.length)];
+}
+
 List<TowerReward> towerOfferFor({
   required int seed,
   required int floor,
   required TowerHeroView hero,
   List<String> clanPool = const [],
   Map<String, int> standing = const {},
+  Map<String, int>? oathStanding,
+  int oathStep = towerOathStep,
   bool oathOpen = true,
   bool clansDue = false,
   int heat = 0,
@@ -279,6 +303,7 @@ List<TowerReward> towerOfferFor({
   bool levelUp = false,
   bool levelUpOaths = true,
   int rules = 1,
+  Map<String, Set<String>> halves = const {},
 }) {
   final spellSlot = levelUp && rules >= towerRetuneRules;
   final drawn = random ?? towerRandom(seed, floor, TowerStream.offer);
@@ -323,10 +348,15 @@ List<TowerReward> towerOfferFor({
             min(towerRarityStep(floor, drawn) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in skills.entries)
           if (inPool(key, value, step, besides)) key,
-      ]);
+      ];
+      // The merges' rules (v2.10.449): a second half on a quarter of the
+      // draws.
+      final half = towerSecondHalfPick(stepPool, hero, drawn, halves);
+      if (half != null && !avoid.contains(half)) return half;
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;
@@ -420,7 +450,8 @@ List<TowerReward> towerOfferFor({
   List<TowerReward> oathsDue() => towerOathCardsFor(
       hero: hero,
       clanPool: clanPool,
-      standing: standing,
+      standing: oathStanding ?? standing,
+      oathStep: oathStep,
       oathOpen: oathOpen,
       floor: floor,
       heat: heat,
@@ -625,11 +656,12 @@ List<TowerReward> towerOathCardsFor({
   required int floor,
   int heat = 0,
   int oathSooner = 0,
+  int oathStep = towerOathStep,
 }) {
   final oaths = [
     if (oathOpen && hero.clanIds.isEmpty)
       for (final clan in clanPool)
-        if ((standing[clan] ?? 0) >= towerOathStep)
+        if ((standing[clan] ?? 0) >= oathStep)
           TowerReward(TowerRewardKind.clanOath, id: clan),
   ];
   // From [towerPityOathFloor] (#1153, the user's call): a climb with no

@@ -37,7 +37,8 @@ class PracticeHint extends StatefulWidget {
   final String counter;
   final String nextLabel;
 
-  /// Empty: no Skip, only [nextLabel] (the Tower's one-line moments).
+  /// Empty: no Skip, only [nextLabel] (the Tower's one-line moments). An
+  /// empty [nextLabel]: no Next either (the bubble waits for a gesture).
   final String skipLabel;
   final VoidCallback onNext;
   final VoidCallback onSkip;
@@ -376,7 +377,9 @@ class _Bubble extends StatelessWidget {
               const SizedBox(height: 8),
               if (skipLabel.isEmpty && counter.isEmpty)
                 // One button (the Tower's lines): at the bubble's right edge.
-                Align(alignment: Alignment.centerRight, child: next)
+                Align(
+                    alignment: Alignment.centerRight,
+                    child: nextLabel.isEmpty ? const SizedBox.shrink() : next)
               else
                 Row(children: [
                   Text(counter,
@@ -399,7 +402,8 @@ class _Bubble extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                         ],
-                        next,
+                        // No Next while a gesture moves the bubble on.
+                        if (nextLabel.isNotEmpty) next,
                       ]),
                     ),
                   ),
@@ -412,10 +416,14 @@ class _Bubble extends StatelessWidget {
     ]);
   }
 
-  Widget _tail({required bool up}) => SizedBox(
-        height: 14,
-        width: double.infinity,
-        child: CustomPaint(painter: _TailPainter(tailX, up)),
+  // The tail only points: a touch on it reaches what it points at (the die
+  // a gesture step asks to hold, 2.10.445).
+  Widget _tail({required bool up}) => IgnorePointer(
+        child: SizedBox(
+          height: 14,
+          width: double.infinity,
+          child: CustomPaint(painter: _TailPainter(tailX, up)),
+        ),
       );
 }
 

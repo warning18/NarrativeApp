@@ -178,9 +178,11 @@ Random _rareRandom(TowerRun run, int floor, int n) =>
 
 /// The skill seller's fuse: one card per recipe [hero] can fuse, at most
 /// [towerRareChoiceCards], in id order. Empty when it can fuse none.
-List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data) => [
-      for (final r
-          in towerFuseRecipesFor(hero, data).take(towerRareChoiceCards))
+List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data,
+        {bool merge = false}) =>
+    [
+      for (final r in towerFuseRecipesFor(hero, data, merge: merge)
+          .take(towerRareChoiceCards))
         TowerReward(TowerRewardKind.fuse, id: r.id),
     ];
 
@@ -206,15 +208,19 @@ List<TowerReward> towerRareFreshCards(
   final random = _rareRandom(run, floor, 1);
   final step = min(maxRarityStep, towerRarityStep(floor, random) + 1);
   final view = towerHeroView(run, hero);
+  // Banished or fused away: gone for the climb (#1835).
+  bool gone(String id) => view.takenIds.contains(id);
   final pool = [
     for (final MapEntry(:key, :value) in data.skills.entries)
-      if (towerSkillInPool(view, key, value, step)) key,
+      if (!gone(key) && towerSkillInPool(view, key, value, step)) key,
   ]..sort();
   // The pool a step lower when the step's is too thin.
   if (pool.length < towerRareChoiceCards && step > 0) {
     pool.addAll([
       for (final MapEntry(:key, :value) in data.skills.entries)
-        if (!pool.contains(key) && towerSkillInPool(view, key, value, step - 1))
+        if (!gone(key) &&
+            !pool.contains(key) &&
+            towerSkillInPool(view, key, value, step - 1))
           key,
     ]..sort());
   }
@@ -242,10 +248,14 @@ String? towerRareMasteryDieOf(SimCharacter hero, TowerData data) {
 List<TowerReward> towerRareClanDiceCards(
     TowerRun run, SimCharacter hero, TowerData data, int floor) {
   final dice = <String>{
-    for (final clan in towerClanPoolOf(run.raceId, run.professionId, data))
+    for (final clan in towerClanPoolOf(run.raceId, run.professionId, data,
+        fourth: run.clanOathPace))
       if (!run.clanIds.contains(clan))
         if (towerClanDieOf(clan, data.dice) case final die?)
-          if (!hero.ownedDice.containsKey(die) && hero.diceId != die) die,
+          if (!hero.ownedDice.containsKey(die) &&
+              hero.diceId != die &&
+              !run.banishedIds.contains(die))
+            die,
   }.toList()
     ..sort();
   final random = _rareRandom(run, floor, 2);

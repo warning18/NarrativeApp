@@ -216,9 +216,14 @@ SimFightOutcome towerBotFight({
     kindlerOn: kindlerCoreFor(hero.professionId) && towerCoresOf(run),
     // Rules 24: the Kindler's spells feed the Watchfire.
     kindlerSpells: run.rules >= towerKindlerSpellRules,
+    // The Phoenix Sigil holds through the blow's shatter, as the app's
+    // Tower fight.
+    sigilHoldsShatter: true,
     // The cleric's overheal on purpose, the Tower's bot only (the story's
     // simulator keeps its heal-below-half rule, boss_balance_test).
     kindlerOverheal: kindlerCoreFor(hero.professionId),
+    towerRules: true,
+    wardRanks: run.wardRanks,
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn: trackerCoreFor(hero.professionId) && towerCoresOf(run),
 
@@ -240,8 +245,9 @@ SimFightOutcome towerBotFight({
     damageMultiplier:
         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
-    spareAssignments:
-        spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
+    spareAssignments: spare == null
+        ? const {}
+        : towerSpareDiePlaced(hero, spare, data, run: run),
     recap: recap,
     weather: weather?.effects,
     anomaly: weather?.anomaly,
@@ -356,6 +362,10 @@ TowerRun playTowerRun({
   run = run.copyWith(firstLegate: !down && towerFirstLegateFor(progress));
   // Floor 21 as a slope (tower_upper_slope.dart), as the app's start.
   run = run.copyWith(upperSlope: towerUpperSlopeOn);
+  // The oath's own pace (tower_run.dart, v2.10.447), as the app's start.
+  run = run.copyWith(clanOathPace: towerClanOathPaceOn);
+  // The December review's rule fixes, as the app's start.
+  run = run.copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,

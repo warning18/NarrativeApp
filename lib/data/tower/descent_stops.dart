@@ -90,6 +90,20 @@ const int descentSeedCoins = 15;
 /// A planted seed's gift comes this many depths below it.
 const int descentSeedDepths = 3;
 
+/// The events' figures (shares of the max health, counts), named so the
+/// stop's effect and outcome lines read them (2.10.451, #1761): the lost
+/// path's way back, the collapse's failed leap and its fall, the bridge's
+/// failed crossing; the fig's, the pool's and the diary's heals; the camp's
+/// potions.
+const double descentLostPathCost = 0.05;
+const double descentCollapseFailCost = 0.10;
+const double descentCollapseFallCost = 0.05;
+const double descentBridgeFailCost = 0.15;
+const double descentFigHeal = 0.30;
+const double descentPoolHeal = 0.30;
+const double descentDiaryHeal = 0.10;
+const int descentCampPotions = 2;
+
 /// A stop node standing in front of [run]: a descent climbing on a stop it
 /// has not played (TowerRun.descentStops has no entry for the depth).
 /// Whether [run] has the store of the stop it just left open and waiting
@@ -141,9 +155,43 @@ DescentStopKind? descentStopKindOf(DescentNode node) => switch (node.kind) {
 Random _stopRandom(TowerRun run, DescentNode node) =>
     towerRandom(run.seed, node.depth * 8 + node.lane, TowerStream.descentStop);
 
-/// The event drawn for [node] of [run] (the same whichever way reaches it).
-DescentEvent descentEventAt(TowerRun run, DescentNode node) => DescentEvent
-    .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+/// The draw of what an event of [node] leads to, after its own draw and its
+/// check's, so that the event drawn does not settle it (#1809): the same
+/// first number made every fig feed. A descent begun before keeps its draw.
+Random _outcomeRandom(TowerRun run, DescentNode node) {
+  final random = _stopRandom(run, node);
+  if (!run.decFixes) return random;
+  return random
+    ..nextInt(DescentEvent.values.length)
+    ..nextInt(20);
+}
+
+/// The events with a choice that leads to another branch of the depth.
+const Set<DescentEvent> _branchEvents = {
+  DescentEvent.lostPath,
+  DescentEvent.bridge,
+};
+
+/// The event drawn for [node] of [run], the same whichever way reaches it.
+/// A descent under the December fixes that has no other branch to take
+/// there draws one of the other events in place of a lost path or a bridge
+/// (#1842): their branch led one depth down, free, and said otherwise.
+DescentEvent descentEventAt(TowerRun run, DescentNode node) {
+  final event = DescentEvent
+      .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+  if (!run.decFixes ||
+      !_branchEvents.contains(event) ||
+      _otherBranchesOf(run, node).isNotEmpty) {
+    return event;
+  }
+  final others = [
+    for (final e in DescentEvent.values)
+      if (!_branchEvents.contains(e)) e,
+  ];
+  // Its own number, after the check's and the outcome's.
+  final random = _outcomeRandom(run, node)..nextInt(10);
+  return others[random.nextInt(others.length)];
+}
 
 /// What the screen shows of a stop waiting for its choice.
 class DescentStopView {
@@ -253,23 +301,25 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       // too) moves on, so two such nodes never send the hero back and forth.
       return _switchBranch(run, node, data, r);
     case (DescentEvent.lostPath, _):
-      return _moveOn(r.copyWith(health: hurt(0.05)), data);
+      return _moveOn(r.copyWith(health: hurt(descentLostPathCost)), data);
     case (DescentEvent.collapse, 0):
       return passed!
           ? _moveOn(r, data)
-          : _drop(r.copyWith(health: hurt(0.10)), data);
+          : _drop(r.copyWith(health: hurt(descentCollapseFailCost)), data);
     case (DescentEvent.collapse, _):
-      return _drop(r.copyWith(health: hurt(0.05)), data);
+      return _drop(r.copyWith(health: hurt(descentCollapseFallCost)), data);
     case (DescentEvent.inscription, 0):
       return _moveOn(passed! ? train(r) : hex, data);
     case (DescentEvent.figFruit, 0):
       // Fed, or hexed: the fig keeps its counsel (seven in ten feed).
-      final fed = _stopRandom(run, node).nextInt(10) < 7;
-      return _moveOn(fed ? r.copyWith(health: heal(0.30)) : hex, data);
+      final fed = _outcomeRandom(run, node).nextInt(10) < 7;
+      return _moveOn(
+          fed ? r.copyWith(health: heal(descentFigHeal)) : hex, data);
     case (DescentEvent.figFruit, 1):
       return _moveOn(r.copyWith(potions: bag(r.potions + 1)), data);
     case (DescentEvent.bridge, 0):
-      return _moveOn(passed! ? r : r.copyWith(health: hurt(0.15)), data);
+      return _moveOn(
+          passed! ? r : r.copyWith(health: hurt(descentBridgeFailCost)), data);
     case (DescentEvent.den, 0):
       // Spared: a potion left for the hero on the next depth.
       return _moveOn(r, data);
@@ -283,9 +333,9 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       return _moveOn(r, data);
     case (DescentEvent.camp, _):
       // Their goods, then their owners: the node's fight.
-      return r.copyWith(potions: bag(r.potions + 2));
+      return r.copyWith(potions: bag(r.potions + descentCampPotions));
     case (DescentEvent.pool, 0):
-      return _moveOn(r.copyWith(health: heal(0.30)), data);
+      return _moveOn(r.copyWith(health: heal(descentPoolHeal)), data);
     case (DescentEvent.pool, 1):
       // A Bargain on the landing below.
       return _moveOn(r, data);
@@ -297,7 +347,7 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
     case (DescentEvent.diary, 0):
       // The whole map is in sight already (the user's call): the last page
       // gives a moment's rest instead.
-      return _moveOn(r.copyWith(health: heal(0.10)), data);
+      return _moveOn(r.copyWith(health: heal(descentDiaryHeal)), data);
     case (DescentEvent.diary, _):
       return _moveOn(
           r.copyWith(
@@ -391,9 +441,20 @@ TowerRun _drop(TowerRun run, TowerData data) {
   final ways = descentWaysOf(moved);
   if (ways.isEmpty) return moved;
   final node = descentNodeOf(run) ?? descentMapOfRun(run).entry;
-  final pick = _stopRandom(run, node).nextInt(ways.length);
+  final pick = _outcomeRandom(run, node).nextInt(ways.length);
   return descentStep(moved, ways[pick].id, data: data);
 }
+
+/// The other nodes of [node]'s depth that [run], standing on it, can switch
+/// to: none once the depth has switched.
+List<DescentNode> _otherBranchesOf(TowerRun run, DescentNode node) =>
+    run.path.length < 2 || descentSwitchedAt(run, run.floor)
+        ? const []
+        : [
+            for (final n
+                in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
+              if (n.id != node.id) n,
+          ];
 
 /// [run] on another branch of [node]'s depth (the lost path's going on,
 /// the bridge refused): a sibling reached from the same node above, seeded,
@@ -402,15 +463,9 @@ TowerRun _drop(TowerRun run, TowerData data) {
 /// cost, when the depth has switched already or has no other branch.
 TowerRun _switchBranch(
     TowerRun run, DescentNode node, TowerData data, TowerRun recorded) {
-  final others = run.path.length < 2 || descentSwitchedAt(run, run.floor)
-      ? const <DescentNode>[]
-      : [
-          for (final n
-              in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
-            if (n.id != node.id) n,
-        ];
+  final others = _otherBranchesOf(run, node);
   if (others.isEmpty) return _moveOn(recorded, data);
-  final pick = _stopRandom(run, node).nextInt(others.length);
+  final pick = _outcomeRandom(run, node).nextInt(others.length);
   return run.copyWith(
     path: [...run.path]..last = others[pick].id,
     descentStops: {...run.descentStops, -run.floor: 'switched'},

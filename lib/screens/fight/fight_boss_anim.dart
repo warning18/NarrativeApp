@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../widgets/foe_crumble.dart';
 import '../tower/ink/ink_sprites.dart';
 import 'fight_boss_scene.dart';
 
@@ -42,6 +43,7 @@ const Set<String> bossAnimIds = {
   'descent_stone_sentinel',
   'descent_bone_keeper',
   'descent_waking_finger',
+  'descent_gardener',
 };
 
 /// Frames per strip, and the speed of each clip (Art's json).
@@ -82,7 +84,14 @@ class BossAnimFigure extends StatefulWidget {
     required this.enemyId,
     required this.height,
     this.attacking = false,
+    this.felled = false,
+    this.still = false,
   });
+
+  /// The boss beaten: the figure comes apart (foe_crumble.dart); [still]
+  /// (FAST) shows only the last frame, nothing.
+  final bool felled;
+  final bool still;
 
   final String asset;
   final String enemyId;
@@ -205,6 +214,23 @@ class _BossAnimFigureState extends State<BossAnimFigure>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.felled) {
+      return IgnorePointer(
+        child: FutureBuilder<BossFrame>(
+          future: bossFrameOf(widget.asset),
+          builder: (context, snap) {
+            final f = snap.data;
+            if (f == null) return SizedBox(height: widget.height);
+            return FoeCrumble(
+                image: f.image,
+                src: f.box,
+                size: Size(
+                    widget.height * f.box.width / f.box.height, widget.height),
+                still: widget.still || _still);
+          },
+        ),
+      );
+    }
     final strips = _strips;
     if (strips == null || _still) {
       // No strips (yet, or at all) or less motion: the still.

@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/field_anomaly.dart' show FightStage;
-import '../../data/tower/tower_fast_rounds.dart' show towerFastRoundsOffered;
 import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
 import '../../data/tower/tower_death_line.dart' show towerDeathLineKeyOf;
@@ -76,7 +75,8 @@ FightScreen towerFightScreen(
         armourMeter: run.armourMeter,
         carver: towerCoresOf(run),
         kindlerSpells: run.rules >= towerKindlerSpellRules,
-        fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
+        decFixes: run.decFixes,
+        wardRanks: run.wardRanks,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
@@ -143,7 +143,8 @@ Future<TowerFightResult?> towerFightFor(
           final over = fight.after(run,
               won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
           if (!won && over.killer != null) {
-            deathKey = towerDeathLineKeyOf(over.killer!, run.seed);
+            deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
+                descent: run.isDescent);
           }
           ref.read(towerProvider.notifier).fightOver(over);
         },

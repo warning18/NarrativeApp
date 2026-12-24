@@ -48,6 +48,12 @@ extension _TowerPanels on _FightScreenState {
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
             : (_shortPhone ? 84.0 : 96.0)) +
+        // Two foes on a narrow phone: their plates show the plain name with
+        // the marks on a line under it (#1766).
+        (_enemies.length == 2 &&
+                MediaQuery.sizeOf(context).width < towerTwoFoesNarrowW
+            ? 24.0
+            : 0.0) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
@@ -136,7 +142,12 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
-            heroFast: _fastRunning,
+            felled: foes
+                ? {
+                    for (var i = 0; i < _enemies.length; i++)
+                      if (_felledBosses.contains(_enemies[i].key)) i,
+                  }
+                : const {},
             canDrop: _towerCanDrop,
             onDrop: _towerDrop,
           );
@@ -276,6 +287,13 @@ extension _TowerPanels on _FightScreenState {
     for (final m in _party) {
       FigureAnchors.setCard(_figureKey(m.id), _memberCardKey(m.id));
     }
+    // The boss scene (a lone boss with its art, the hero's back view, room for
+    // figures) draws the beaten boss's ribbon over its figure.
+    _bossSceneOn = layout == TowerPanelLayout.boss &&
+        _enemies.length == 1 &&
+        bossSouthAsset(_enemies.first.enemyId) != null &&
+        heroNorthAsset(heroWalkOf(context)) != null &&
+        figures;
     final foeCards = [
       for (final e in _enemies)
         KeyedSubtree(
@@ -375,6 +393,7 @@ extension _TowerPanels on _FightScreenState {
                             asset: bossFrame,
                             enemyId: _enemies.first.enemyId,
                             attacking: _foeActing == _enemies.first.key,
+                            felled: _felledBosses.contains(_enemies.first.key),
                             // Under the nameplate: its name and health bar
                             // (about 46 px at the top of the panel) stay clear.
                             height: bh - 56),
@@ -383,6 +402,19 @@ extension _TowerPanels on _FightScreenState {
                   ),
                 ),
               ),
+              // The beaten boss's ribbon, over its figure.
+              if (_felledBosses.contains(_enemies.first.key))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 14,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: BossRibbon(
+                          word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
+                    ),
+                  ),
+                ),
               // The hero, over the seam (outside the panels' clip).
               Positioned(
                 left: 0,
@@ -865,10 +897,9 @@ extension _TowerVica on _FightScreenState {
     }
     return TowerVicaDock(
         tipUp: tipUp,
-        calm: _started &&
-            !_rolling &&
-            !_over &&
-            !_fastRunning &&
-            _foeActing == null);
+        calm: _started && !_rolling && !_over && _foeActing == null);
   }
 }
+
+/// Under this width, two foes' slim panel is a line taller (#1766).
+const double towerTwoFoesNarrowW = 400;

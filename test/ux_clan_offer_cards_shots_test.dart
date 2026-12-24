@@ -16,6 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/screens/tower/tower_oath_line.dart'
+    show TowerOathPips;
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
@@ -180,11 +182,10 @@ void main() {
           // (The frame title of the plain table of rules 1 is not on the
           // styled table of rules 2: its cards carry the standing line.)
           expect(find.byKey(const Key('tower_offer_frame')), findsNothing);
-          expect(
-              find.text(trFor(lang, 'tower_standing_line')
-                  .replaceAll('{n}', '0')
-                  .replaceAll('{max}', '$towerOathStep')),
-              findsWidgets);
+          // v2.10.450 (UX-2's oath line): before an oath a gift card shows
+          // the oath's way, its word and pips (tower_oath_line.dart), no
+          // longer the standing line.
+          expect(find.byType(TowerOathPips), findsWidgets);
         } else if (name == 'oath') {
           // The styled card sets the kind in capitals.
           final kind = trFor(lang, 'tower_kind_oath').toLowerCase();

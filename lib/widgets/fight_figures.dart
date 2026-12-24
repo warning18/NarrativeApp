@@ -17,6 +17,7 @@ import 'fight_sprites.dart';
 import 'figure_anchors.dart';
 import 'foe_breath.dart';
 import 'hero_anim.dart';
+import 'foe_crumble.dart';
 import 'hero_sprite.dart';
 
 /// The height of the figure row for a board [width] in logical pixels: 62 on a
@@ -111,7 +112,12 @@ class FightFigures extends StatefulWidget {
     this.onDrop,
     this.dragging = false,
     this.heroFast = false,
+    this.felled = const {},
   });
+
+  /// The foes (by position) a beaten boss: their figure comes apart in the
+  /// Tower's ink, once (foe_crumble.dart).
+  final Set<int> felled;
 
   /// The Tower's fast rounds play: the hero breathes but does not walk in.
   final bool heroFast;
@@ -191,6 +197,28 @@ class _FightFiguresState extends State<FightFigures> {
         final w = use.frameWidth * k;
         final h = use.frameHeight * k;
         final ids = heroIdsOf(context);
+        if (!ally && inked && widget.felled.contains(index)) {
+          final stillFrame = widget.heroFast ||
+              (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
+          return SizedBox(
+            key: Key('fight_figure_$id'),
+            width: w,
+            height: widget.height,
+            child: FutureBuilder<ui.Image>(
+              future: InkSprites.of(use.idleAsset),
+              builder: (context, snap) => snap.data == null
+                  ? const SizedBox.shrink()
+                  : _stand(w, h, use, ally, null,
+                      index: index,
+                      child: FoeCrumble(
+                          image: snap.data!,
+                          src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
+                              use.frameHeight.toDouble()),
+                          size: Size(w, h),
+                          still: stillFrame)),
+            ),
+          );
+        }
         final still = inked
             // The Tower's ink (v1.1006): the sprite recoloured, cached.
             ? FutureBuilder<ui.Image>(

@@ -21,6 +21,11 @@ import 'support/tower_sweep.dart';
 
 const _seeds = 60;
 
+/// The careful mage's seeds (v2.10.447): on 60 its top moved 14 to 16 with
+/// the fourth clan while 240 seeds put it at 21-22 % with or without it, so
+/// its ceiling reads 240 seeds (the same 25 %, not looser).
+const _mageSeeds = 240;
+
 /// The careful cleric's seeds (v2.10.440): on 60 its top reached 16, one
 /// over its ceiling, while 240 seeds put it at 18 % (43 of 240), so its
 /// ceiling reads 240 seeds (the same 25 %, not looser).
@@ -70,12 +75,18 @@ void main() {
     // them).
     // v2.10.443, rules 24 (the Kindler's spells, its foes 1.11): was
     // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
-    expect(pin, (top: 50, floorSum: 5988));
+    // v2.10.447 (the clans by oath): was 50 / 5988.
+    // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
+    // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
+    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+    // 47 / 6045. Rules 25 (a failed test replays one floor): was 47 / 6047
+    // with those, 49 / 6043 without.
+    expect(pin, (top: 49, floorSum: 6045));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
-    final pin = _careful('mage');
-    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+    final pin = _careful('mage', seeds: _mageSeeds);
+    expect(pin.top, lessThanOrEqualTo(_mageSeeds * 0.25),
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.
@@ -91,6 +102,17 @@ void main() {
     // v2.10.430 (floor 21 as a slope): was 14 / 1418.
     // v2.10.440 (the preselected face rates a skill on a plain face): was
     // 14 / 1412.
-    expect(pin, (top: 13, floorSum: 1441));
+    // v2.10.447 (the clans by oath, read on 240 seeds from here, the same
+    // 25 %): was 13 / 1441 on 60 seeds (51 of 240 now, under the 60 of the
+    // ceiling).
+    // v2.10.450 (the Drawer's Intelligence card, the clan's stat chosen):
+    // was 51 / 5766.
+    // v2.10.454: was 45 / 5589.
+    // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
+    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+    // 44 / 5587 (49 of 240, under the 60 of the ceiling; the greedy
+    // Drawer's 600 seeds: 20.00 -> 19.83 %).
+    // Rules 25: was 49 / 5595 with those, 45 / 5625 without.
+    expect(pin, (top: 50, floorSum: 5633));
   });
 }

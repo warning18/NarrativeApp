@@ -239,6 +239,13 @@ bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
 
+/// The seeds the top with no unlocks is read on (v2.10.447, the manager's
+/// rule fixed before the numbers): on the 500 guard seeds one win moved it
+/// over the 2% cap (11 of 500, 10 on main) while 5,000 climbs at Heat 0 on
+/// seeds 0 to 999 a calling read 1.80% (main 1.96%). The same 2% cap, read
+/// on seeds 1 to 2,000 so one win (0.05%) no longer decides it.
+const _topNoneSeeds = 2000;
+
 final _data = towerDataFromAssets();
 
 List<TowerRun> _play(int first, int count, TowerProgress progress,
@@ -376,7 +383,8 @@ void main() {
   });
 
   /// [none] and [all] played with the pouches as [towerPouchOn] says now.
-  void balance(List<TowerRun> none, List<TowerRun> all) {
+  void balance(List<TowerRun> none, List<TowerRun> all,
+      {List<TowerRun>? noneTop}) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
@@ -392,9 +400,11 @@ void main() {
     expect(_share(none, (r) => r.floorReached >= 20),
         inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
-    expect(_share(none, (r) => r.status == TowerStatus.won),
+    final top = noneTop ?? none;
+    expect(_share(top, (r) => r.status == TowerStatus.won),
         inInclusiveRange(topNone.min, topNone.max),
-        reason: reason);
+        reason: '$reason; the top with none on ${top.length} seeds '
+            '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%');
     expect(_share(all, (r) => r.status == TowerStatus.won),
         inInclusiveRange(topAll.min, topAll.max),
         reason: reason);
@@ -405,7 +415,11 @@ void main() {
   }
 
   test('the balance holds what the design asks (tower-mechanics.md §11)', () {
-    balance(none, all);
+    balance(none, all, noneTop: [
+      ...none,
+      ..._play(
+          _guardSeeds + 1, _topNoneSeeds - _guardSeeds, const TowerProgress()),
+    ]);
   });
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events

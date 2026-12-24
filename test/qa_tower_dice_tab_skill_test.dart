@@ -121,10 +121,16 @@ void main() {
     InkSprites.reset();
   });
 
+  // A numbered face: an Attack whose number the disc showed (the user's
+  // case). A mage's one Attack is the face the step offers first (#1852).
+  bool isTarget(TowerSkillFace f) =>
+      !f.locked && f.kind == TowerSkillFaceKind.number && f.type == 'Attack';
+
   // The first Level Up table of the seeded climb (live rules, the bot's
-  // play) that deals a skill card a face can take; [twoDice]: with a second
-  // die in the bag.
-  _Table tableOf(String calling, int seed, {bool twoDice = false}) {
+  // play) that deals a skill card a face can take, and a plain Attack face to
+  // put it on ([guard] picks its target so); [twoDice]: with a second die in
+  // the bag. Null when the climb never reaches one.
+  _Table? tableOfSeed(String calling, int seed, {required bool twoDice}) {
     _Table? found;
     try {
       playTowerRun(
@@ -140,6 +146,7 @@ void main() {
               if (run.offer[i].kind != TowerRewardKind.skill) continue;
               final taken = towerPick(run, data, i);
               if (towerPendingSkillOf(taken, data) != run.offer[i].id) continue;
+              if (!towerSkillFacesOf(taken, data).any(isTarget)) continue;
               found = _Table(run, i);
               throw _Stop();
             }
@@ -147,10 +154,19 @@ void main() {
     } on _Stop {
       // The table is found: the rest of the climb is not played.
     }
-    expect(found, isNotNull,
-        reason: 'the $calling of seed $seed never drew a skill card at a '
-            'Level Up table: pick another seed');
-    return found!;
+    return found;
+  }
+
+  // The first such table over seeds 1 to 60: a change to the rules moves the
+  // bot's climbs, so no seed is written here (it was changed by hand in
+  // v2.10.382, 440 and 447).
+  _Table tableOf(String calling, {bool twoDice = false}) {
+    for (var seed = 1; seed <= 60; seed++) {
+      final found = tableOfSeed(calling, seed, twoDice: twoDice);
+      if (found != null) return found;
+    }
+    fail('no $calling of seeds 1 to 60 drew a skill card it could place at a '
+        'Level Up table');
   }
 
   // The faces of the die in play as the fight builds them (fight_setup.dart:
@@ -267,9 +283,9 @@ void main() {
         reason: 'the Dice tab shows as many faces as the die of the fight');
   }
 
-  Future<void> guard(WidgetTester tester, String calling, int seed,
+  Future<void> guard(WidgetTester tester, String calling,
       {bool twoDice = false}) async {
-    final table = tableOf(calling, seed, twoDice: twoDice);
+    final table = tableOf(calling, twoDice: twoDice);
     final skill = table.skill;
     final name = skillDisplayName(skill);
 
@@ -308,17 +324,8 @@ void main() {
     final waiting = await savedRun(tester);
     expect(towerPendingSkillOf(waiting, data), skill);
 
-    // A numbered face, not the one the step offers first: an Attack whose
-    // number the disc showed (the user's case), the last one the step offers
-    // that is not the bot's pick.
-    final offered = towerSkillFacesOf(waiting, data);
-    final target = offered
-        .lastWhere((f) =>
-            !f.locked &&
-            !f.recommended &&
-            f.kind == TowerSkillFaceKind.number &&
-            f.type == 'Attack')
-        .index;
+    // The last such face the step offers.
+    final target = towerSkillFacesOf(waiting, data).lastWhere(isTarget).index;
     final old = before[target];
     expect(old.skill, isNull);
     expect(discsBefore[target].drawsNumber(old.type, old.value), isTrue,
@@ -424,16 +431,10 @@ void main() {
   testWidgets(
       'a mage (a second die in the bag) places a skill on a numbered face: '
       'the Dice tab shows it, as the fight rolls it, after a reload too',
-      // Seed 10 since v2.10.382 (the Tower's skill pools no longer deal the
-      // skills a hero never earns that way): seed 4's mage with two dice
-      // never drew a skill card at a Level Up table after it. Seed 11 since
-      // v2.10.440 (the preselected face sets new skills on a plain face, so
-      // the bot's climb changes): seed 10's mage with two dice no longer
-      // reaches a Level Up table that deals a skill card.
-      (tester) => guard(tester, 'mage', 11, twoDice: true));
+      (tester) => guard(tester, 'mage', twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '
       'as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'warrior', 1));
+      (tester) => guard(tester, 'warrior'));
 }

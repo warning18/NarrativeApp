@@ -2,6 +2,8 @@
 // acting on a fighter (a poison, a block, a Fury at 3...) as a 9 x 9 pixel
 // icon in one colour, a corner number for the turns left or the value, and a
 // pop-in that explains it on a tap. Drawn in code: no image to ship.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
@@ -544,7 +546,6 @@ Future<void> showFightEffectPopin(
       final screen = MediaQuery.of(context).size;
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
-      final below = anchor.bottom + 160 < screen.height;
       final theme = Theme.of(context);
       final card = Material(
         key: const Key('fight_effect_popin'),
@@ -580,9 +581,14 @@ Future<void> showFightEffectPopin(
                 ],
               ),
               const SizedBox(height: 8),
-              Text(body,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: const Color(0xFFE8E2D2), height: 1.35)),
+              // A body taller than the screen scrolls (very large text).
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(body,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFFE8E2D2), height: 1.35)),
+                ),
+              ),
               const SizedBox(height: 8),
               Text(closeHint,
                   style: theme.textTheme.labelSmall
@@ -591,19 +597,61 @@ Future<void> showFightEffectPopin(
           ),
         ),
       );
-      return Stack(
-        children: [
-          Positioned(
-            left: left,
-            width: width,
-            top: below ? anchor.bottom + 6 : null,
-            bottom: below ? null : screen.height - anchor.top + 6,
-            child: card,
-          ),
-        ],
+      // Measured, then placed: under the icon when the whole card fits there,
+      // else over it, else kept inside the screen (a long rule at text x1.3
+      // used to open under the icon and run off the bottom).
+      return CustomSingleChildLayout(
+        delegate: FightPopinPlacement(anchor: anchor, left: left, width: width),
+        child: card,
       );
     },
   );
+}
+
+/// Where a fight pop-in [width] wide stands for the icon at [anchor]: under
+/// it when the card fits below, over it when it fits above, else pinned
+/// inside the screen on the side with more room. [margin] is kept from the
+/// screen's edges and [gap] from the icon.
+class FightPopinPlacement extends SingleChildLayoutDelegate {
+  FightPopinPlacement(
+      {required this.anchor, required this.left, required this.width});
+
+  final Rect anchor;
+  final double left;
+  final double width;
+
+  static const double margin = 10;
+  static const double gap = 6;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+          minWidth: width,
+          maxWidth: width,
+          maxHeight: math.max(0, constraints.maxHeight - 2 * margin));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final below = anchor.bottom + gap;
+    final above = anchor.top - gap - childSize.height;
+    final double top;
+    if (below + childSize.height <= size.height - margin) {
+      top = below;
+    } else if (above >= margin) {
+      top = above;
+    } else {
+      // Neither side holds it whole: the side with more room, kept inside.
+      final roomBelow = size.height - anchor.bottom;
+      final wanted = roomBelow >= anchor.top ? below : above;
+      top = wanted.clamp(
+          margin, math.max(margin, size.height - margin - childSize.height));
+    }
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(FightPopinPlacement old) =>
+      old.anchor != anchor || old.left != left || old.width != width;
 }
 
 /// One line of the effects pop-in: an effect of a fighter, with what it does.

@@ -62,6 +62,9 @@ void main() {
     expect(towerRankDieLitFaces(faces, const {'2': 'a'}, 'a'), [1, 2, 3]);
     expect(towerRankDieLitFaces(faces, const {'1': 'b'}, 'a'), [3]);
     expect(towerRankDieLitFaces(faces, const {}, 'zz'), isEmpty);
+    // A skill set on a numbered face (the die's own pick, often Guard) is on
+    // that face (the December review: "not on a face yet" when it was).
+    expect(towerRankDieLitFaces(faces, const {'0': 'a'}, 'a'), [0, 1, 3]);
   });
 
   testWidgets('the die under a rank-up card, EN, FR 320, and a skill not on it',

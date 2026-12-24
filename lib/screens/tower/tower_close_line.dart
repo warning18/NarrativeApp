@@ -12,6 +12,7 @@ import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
+import 'descent_words.dart';
 
 /// At most this share of a boss's health left counts as close.
 const double towerCloseBossShare = 0.10;
@@ -64,7 +65,7 @@ String? towerCloseLine(WidgetRef ref, TowerRun run) {
     TowerCloseKind.boss => 'tower_close_boss',
     TowerCloseKind.had => 'tower_close_had',
   };
-  return tr(ref, key)
+  return tr(ref, towerKeyFor(key, descent: run.isDescent))
       .replaceAll('{enemy}', name)
       .replaceAll('{n}', '${close.left}');
 }

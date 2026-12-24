@@ -8,6 +8,7 @@ import '../../data/tower/tower_fresh.dart'
     show TowerBargainDeal, towerCroupierStat;
 import 'dart:ui' as ui;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -414,7 +415,11 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.stranger = false,
     this.rare,
     this.keeper,
+    this.descent = false,
   });
+
+  /// In a Green Descent: the stall says the way down (#1760).
+  final bool descent;
 
   /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
   /// standing frame, the Stair-Chandler's own figure when null or bearded
@@ -475,7 +480,8 @@ class TowerMerchantRoom extends ConsumerWidget {
                           ? 'tower_rare_${rare}_name'
                           : stranger
                               ? 'tower_stranger_name'
-                              : 'tower_merchant_title'),
+                              : towerKeyFor('tower_merchant_title',
+                                  descent: descent)),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontFamily: InkFonts.display)),
               Text(
@@ -485,7 +491,8 @@ class TowerMerchantRoom extends ConsumerWidget {
                           ? 'tower_rare_${rare}_body'
                           : stranger
                               ? 'tower_stranger_body'
-                              : 'tower_merchant_body'),
+                              : towerKeyFor('tower_merchant_body',
+                                  descent: descent)),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
@@ -581,7 +588,8 @@ class TowerMerchantRoom extends ConsumerWidget {
           style: OutlinedButton.styleFrom(
               backgroundColor: theme.colorScheme.surface),
           onPressed: onLeave,
-          child: Text(tr(ref, 'tower_merchant_leave')),
+          child: Text(
+              tr(ref, towerKeyFor('tower_merchant_leave', descent: descent))),
         ),
       ),
     ]);
@@ -601,7 +609,11 @@ class TowerBargainCard extends ConsumerWidget {
     this.lead,
     this.onAccept,
     this.onRefuse,
+    this.descent = false,
   });
+
+  /// In a Green Descent: the Bargain's words say the way down (#1760).
+  final bool descent;
 
   /// The maximum health given up, and the stat that gains a point.
   final int maxHealthCost;
@@ -622,8 +634,9 @@ class TowerBargainCard extends ConsumerWidget {
   bool get _fresh => deal != null && deal != TowerBargainDeal.tally;
 
   /// The key of [part] of this Bargain's texts.
-  String _key(String part) =>
-      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part';
+  String _key(String part) => towerKeyFor(
+      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
+      descent: descent);
 
   String _gainText(WidgetRef ref) => _sub(ref, _key('gain_text'), {
         'n': dealGain,
@@ -686,7 +699,11 @@ class TowerBargainCard extends ConsumerWidget {
             Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
-            Text(_fresh ? _freshBody(ref) : tr(ref, 'tower_bargain_body'),
+            Text(
+                _fresh
+                    ? _freshBody(ref)
+                    : tr(ref,
+                        towerKeyFor('tower_bargain_body', descent: descent)),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],

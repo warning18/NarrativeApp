@@ -3,6 +3,7 @@
 // coins left (lost) and the next perk. Core's numbers (TowerRun,
 // TowerProgress.firstWinBonusOf, nextPerk), Narrative's words; plain rows in
 // the prose face, no colour.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,7 +62,8 @@ class TowerEndTally extends ConsumerWidget {
         : null;
     final next = after.treeFull ? after.nextPerk : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      line('tower_end_floors', run.floorsCleared),
+      line(towerKeyFor('tower_end_floors', descent: run.isDescent),
+          run.floorsCleared),
       line('tower_end_wardens', wardens),
       line('tower_end_bosses', bosses),
       line('tower_end_refusals', run.refused.length),

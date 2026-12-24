@@ -82,8 +82,9 @@ class EncounterModifiers {
     this.armourMeter = false,
     this.towerCarver = true,
     this.towerKindlerSpells = true,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
     this.towerBlowCap,
-    this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
     this.towerFloor = 0,
@@ -247,14 +248,19 @@ class EncounterModifiers {
   /// Read only with [tower].
   final bool towerKindlerSpells;
 
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
-
-  /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
-  /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
-  /// every other fight.
-  final bool towerFastRounds;
 
   /// The Tower hero's Presence on an ordinary floor (fight_length.dart's
   /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
@@ -361,8 +367,9 @@ class EncounterModifiers {
         armourMeter: armourMeter,
         towerCarver: towerCarver,
         towerKindlerSpells: towerKindlerSpells,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
         towerBlowCap: towerBlowCap,
-        towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
         towerFloor: towerFloor,

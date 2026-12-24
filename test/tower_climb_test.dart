@@ -219,14 +219,18 @@ void main() {
     // Core's rule (docs/simulation/tower-clan-offers.md): the first floor
     // won always deals the clans, each a gift; no clan stands at the
     // oath's step yet, so no oath.
-    final offer = (await TowerSave.open()).loadRun()!.offer;
+    final atTable = (await TowerSave.open()).loadRun()!;
+    final offer = atTable.offer;
     expect(offer, isNotEmpty);
     expect(offer.every((r) => r.clan.isNotEmpty), isTrue);
     expect(offer.where((r) => r.kind == TowerRewardKind.clanOath), isEmpty);
     expect(find.byKey(const Key('tower_offer_frame')), findsOneWidget);
-    // Each gift card says what it moves (its clan +2) and the standing.
+    // Each gift card says what it moves (its clan +2) and the oath's way
+    // (v2.10.450, UX-2's oath line: "Oath 0/4" on a climb at the oath's own
+    // pace; the standing once sworn).
     expect(find.textContaining('+$towerGiftStanding'), findsWidgets);
-    expect(find.textContaining('Standing 0/$towerOathStep'), findsWidgets);
+    expect(find.textContaining('Oath 0/${towerOathStepOf(atTable)}'),
+        findsWidgets);
     expect(find.text('Not now (+2 coins)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await tester.pump();
@@ -259,13 +263,15 @@ void main() {
     await _settle(tester);
     await _pastLevelUp(tester);
     await _takeSpoils(tester);
-    final offer = (await TowerSave.open()).loadRun()!.offer;
+    final atTable = (await TowerSave.open()).loadRun()!;
+    final offer = atTable.offer;
     final at = offer.indexWhere((r) => r.kind == TowerRewardKind.clanOath);
     expect(at, 0, reason: 'the oath first');
     expect(offer[at].id, 'mire');
-    // The oath card shows the clan at the oath's step.
-    expect(find.textContaining('Standing $towerOathStep/$towerOathStep'),
-        findsWidgets);
+    // The oath card shows the clan at the oath's step (v2.10.450: the oath's
+    // way, "Oath 4/4" on a climb at the oath's own pace).
+    final step = towerOathStepOf(atTable);
+    expect(find.textContaining('Oath $step/$step'), findsWidgets);
     await tester.tap(find.byKey(Key('tower_card_$at')));
     await tester.pump();
     expect(find.text('Swear'), findsOneWidget);

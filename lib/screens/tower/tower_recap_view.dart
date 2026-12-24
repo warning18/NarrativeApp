@@ -2,6 +2,7 @@
 // tower-round-core.md; the data is Core's, tower_recap.dart): what killed the
 // climb, the last blows, and the hint the bot's table gives for next time.
 // A panel in the end screen's column.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,7 +50,8 @@ class TowerRecapWords {
 
 /// [killer]'s words for the reader (the hint of [run] through its table).
 TowerRecapWords towerRecapWordsOf(
-    WidgetRef ref, TowerKiller killer, String hint) {
+    WidgetRef ref, TowerKiller killer, String hint,
+    {bool descent = false}) {
   final lang = ref.watch(appLanguageProvider);
   final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
@@ -67,10 +69,11 @@ TowerRecapWords towerRecapWordsOf(
   return TowerRecapWords(
     foe: foeName(killer.foeId),
     place: killer.round > 0
-        ? tr(ref, 'tower_recap_place')
+        ? tr(ref, towerKeyFor('tower_recap_place', descent: descent))
             .replaceAll('{floor}', '${killer.floor}')
             .replaceAll('{round}', '${killer.round}')
-        : tr(ref, 'tower_recap_floor').replaceAll('{floor}', '${killer.floor}'),
+        : tr(ref, towerKeyFor('tower_recap_floor', descent: descent))
+            .replaceAll('{floor}', '${killer.floor}'),
     tags: tags,
     blows: [
       for (final h in killer.hits)
@@ -128,14 +131,21 @@ class _Blows extends StatelessWidget {
 /// The recap as a panel of the end screen: the picture and the killer on
 /// top, the last blows, the potions left and the hint under them.
 class TowerRecapPanel extends ConsumerWidget {
-  const TowerRecapPanel({super.key, required this.killer, required this.hint});
+  const TowerRecapPanel(
+      {super.key,
+      required this.killer,
+      required this.hint,
+      this.descent = false});
 
   final TowerKiller killer;
   final String hint;
 
+  /// After a Green Descent: depths, not floors (#1760).
+  final bool descent;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final w = towerRecapWordsOf(ref, killer, hint);
+    final w = towerRecapWordsOf(ref, killer, hint, descent: descent);
     final paper = towerEndText(context);
     return TowerEndSlab(
       key: const Key('tower_recap_panel'),

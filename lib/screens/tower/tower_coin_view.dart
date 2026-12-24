@@ -3,6 +3,7 @@
 // Core's and Narrative's (tower_coins.dart, tower_* strings); this file draws
 // them. Coins are the fate coin's picture, marks the ash scrap, so the two
 // never read alike; numbers are in the prose face (the pixel face reads a 5 like an S).
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,7 +89,9 @@ class TowerNextLootChip extends ConsumerWidget {
           borderRadius: BorderRadius.circular(towerSeamRadius),
           color: inkBlack,
           border: Border.all(color: inkGold, width: 1.5)),
-      child: Text(tr(ref, 'tower_next_loot').replaceAll('{n}', '$next'),
+      child: Text(
+          tr(ref, towerKeyFor('tower_next_loot', descent: run.isDescent))
+              .replaceAll('{n}', '$next'),
           style: Theme.of(context)
               .textTheme
               .labelLarge

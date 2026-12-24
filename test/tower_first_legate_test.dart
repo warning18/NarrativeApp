@@ -68,8 +68,12 @@ void main() {
     // v2.10.439 (the Carver's Tower Face no longer keeps itself): was
     // 23 / 3 / 2930. v2.10.440 (the preselected face sets new skills on a
     // plain face): was 19 / 3 / 2964. v2.10.443, rules 24 (the Kindler's
-    // spells, its foes 1.11): was 22 / 1 / 2969.
-    expect((wall: wall, top: top, floorSum: floorSum),
-        (wall: 21, top: 1, floorSum: 3092));
+    // spells, its foes 1.11): was 22 / 1 / 2969. v2.10.447 (the clans by
+    // oath): was 21 / 1 / 3092. v2.10.450 (the clans' stat cards): was
+    // 19 / 2 / 3109.
+    expect(
+        (wall: wall, top: top, floorSum: floorSum),
+        // v2.10.454 (the merged skills' rules): was 19 / 1 / 3103.
+        (wall: 19, top: 0, floorSum: 3213));
   });
 }
