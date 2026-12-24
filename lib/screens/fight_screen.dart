@@ -923,7 +923,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// player's acts until it ends, as no roll does
   /// (the user's note: no spell while a foe die is rolling).
   bool get _foesBusy =>
-      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+      _foePhase ||
+      _foeTurn ||
+      _foeFlying ||
+      _foeActing != null ||
+      // The Tower's hand played out after Confirm (#1812).
+      (widget.modifiers.tower && _settlingRound);
 
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.
@@ -1401,8 +1406,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 tooltip: tr(ref, 'retreat_button'),
                 onPressed: _rolling ? null : _retreat,
               ),
-            // Edit mode only: skip a fight while testing the story.
-            if (ref.watch(appModeProvider) == AppMode.edit && !_over)
+            // Edit mode only: skip a fight while testing the story. In the
+            // Tower and the Descent, only when edit mode was turned on in
+            // Settings (appEditChosenProvider): a player never sees it.
+            if (ref.watch(appModeProvider) == AppMode.edit &&
+                (!widget.modifiers.tower || ref.watch(appEditChosenProvider)) &&
+                !_over)
               IconButton(
                 icon: const Icon(Icons.emoji_events_outlined),
                 tooltip: tr(ref, 'edit_auto_win_tooltip'),
