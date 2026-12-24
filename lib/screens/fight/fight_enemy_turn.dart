@@ -421,8 +421,9 @@ extension _FightEnemyTurn on _FightScreenState {
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
       // The one before has finished playing (its blow, its words, its
-      // ticks) before this one moves.
-      await _beatsIdle();
+      // ticks) before this one moves; the first foe starts while the party's
+      // words finish (_wordsOverlapFoe).
+      if (lastActed != null || !_wordsOverlapFoe) await _beatsIdle();
       if (!mounted || _over) return;
       if (!enemy.isAlive) continue;
       if (paced) {
@@ -1023,6 +1024,8 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActed.clear();
       _settlingRound = false;
       _foeTurn = false;
+      // The next round is the player's: the hurry ends with the turn.
+      _hurry = false;
     });
 
     if (_enemies.every((e) => !e.isAlive)) {
