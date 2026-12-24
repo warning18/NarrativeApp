@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.457+1539]
+
+- **Packets in the Tower** (UX-3, Art's drawings, the user's pick): the rewards come in drawn packets in place of the card backs, side by side.
+  - Each kind of loot and each of the six clans has its own packet; a clan's shows its emblem and its name under it.
+  - What's inside is written under every packet from the start. The Gear packet says how many pieces it really holds.
+  - Choose one: its seal trembles and cracks, the flap opens and the cards rise out of it. A tap skips straight to the cards.
+  - With the Tower's motion turned down in the settings, it opens at once.
+
 ## [2.10.456+1538]
 
 - **Shorter waits in a Tower fight** (UX-3, QA's timing guards).
