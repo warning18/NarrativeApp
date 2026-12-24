@@ -723,7 +723,7 @@ extension _FightColossus on _FightScreenState {
     // The die keeps 80 dp on a short screen (the thing the player reads):
     // where the strip is shorter, it stands up over the ledge in front of the
     // giant instead of shrinking; the buttons keep their row.
-    final dieBox = tight ? 80.0 : (area - 26).clamp(64.0, 100.0).toDouble();
+    final dieBox = tight ? 80.0 : (area - 26).clamp(64.0, 100.0);
     final cube = dieBox * .8;
     final rowH = min(area - (tight ? 2 : 6), dieBox + 18);
     Widget circle(IconData ic, VoidCallback? onTap, Key key,
