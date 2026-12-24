@@ -105,6 +105,26 @@ void main() {
     expect(run.emptyFace, isTrue);
     expect(run.rules, lessThan(towerEmptyFaceRules));
     expect(towerHeroOf(run, data).diceFaces[2]['faceName'], 'Empty Face');
+    // Its depths past 5: the casters' scale only.
+    const node = TowerFloor(
+        floor: 6,
+        kind: TowerFloorKind.fight,
+        chapter: 1,
+        extra: 1,
+        enemyIds: []);
+    for (final (calling, scale) in [
+      ('mage', 1.10),
+      ('cleric', 1.05),
+      ('warrior', 1.0),
+      ('rogue', 1.0),
+      ('ranger', 1.0),
+    ]) {
+      final d = descentStart(
+              seed: 7, raceId: 'human', professionId: calling, data: data)
+          .copyWith(floor: 6);
+      expect(towerEmptyFaceFloorOf(d, node).foeScale, closeTo(scale, 1e-9),
+          reason: '$calling in the Descent');
+    }
   });
 
   test(
