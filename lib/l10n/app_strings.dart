@@ -4613,19 +4613,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Three pieces of gear',
     AppLanguage.fr: 'Trois pièces d’équipement',
   },
-  // The Gear pouch's true count, when it is not three (towerGearPouchCountOf).
-  'tower_pouch_gear_hint_1': {
-    AppLanguage.en: 'One piece of gear',
-    AppLanguage.fr: 'Une pièce d’équipement',
-  },
-  'tower_pouch_gear_hint_2': {
-    AppLanguage.en: 'Two pieces of gear',
-    AppLanguage.fr: 'Deux pièces d’équipement',
-  },
-  'tower_pouch_gear_hint_4': {
-    AppLanguage.en: 'Four pieces of gear',
-    AppLanguage.fr: 'Quatre pièces d’équipement',
-  },
   'tower_pouch_supplies_hint': {
     AppLanguage.en: 'Potions and one piece of gear',
     AppLanguage.fr: 'Des potions et une pièce d’équipement',

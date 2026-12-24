@@ -31,7 +31,6 @@ import '../../data/tower/tower_rules4.dart'
 import '../../data/tower/tower_pouch.dart'
     show
         towerClanStatChoices,
-        towerGearPouchCountOf,
         towerPouchesOf,
         towerPurseCatchId,
         towerPurseCatchShare;
@@ -1339,7 +1338,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
             statPace: run.clanOathPace,
-            gearCount: towerGearPouchCountOf(run),
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );
