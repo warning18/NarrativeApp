@@ -2090,8 +2090,16 @@ bool towerFightLastRestart(TowerRun run) =>
 /// The seed of the dice the fight of [run]'s floor rolls: the same each time
 /// that fight opens (a fight resumed after the app closed rolls the same
 /// dice, so starting it again gains nothing).
+///
+/// A floor met again after a setback (at or under [TowerRun.crest]) rolls
+/// afresh: the setbacks taken are in its seed, as the bot's fights draw
+/// (towerBotFightDraw; #1858: the replayed floor rolled the very same dice).
 int towerFightSeedOf(TowerRun run) =>
-    (run.seed * 1000003 + run.floor * 7919 + 104729) & 0x7fffffff;
+    (run.seed * 1000003 +
+        run.floor * 7919 +
+        (run.floor <= run.crest ? run.setbacks * 15485863 : 0) +
+        104729) &
+    0x7fffffff;
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its

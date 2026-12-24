@@ -1854,6 +1854,11 @@ int towerFloorAfterGate(int floor) {
 int _towerSetbackFallTo(int floor, int fall) =>
     max(towerFloorAfterGate(floor), floor - fall + 1);
 
+/// The fall a failed test of [run] takes: one floor (the one failed, to
+/// replay) on rules [towerReplayOneRules] and up, the drawn [fall] before.
+int towerSetbackFallOf(TowerRun run, int fall) =>
+    run.rules >= towerReplayOneRules ? 1 : fall;
+
 /// What the floor screen shows of [run]'s floor and its event (floor events
 /// PR 1, the proposal's "State for UX-2"). Null when the run's events are
 /// off (TowerRun.events 0, a run saved before) or over, or when there is
@@ -1890,7 +1895,8 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         modifier: modifier,
         picksBeforeCheck: towerPicksBeforeSetback(run),
         chance: checkChance(modifier: modifier, dc: dc),
-        fallTo: _towerSetbackFallTo(floor, event!.fall),
+        fallTo:
+            _towerSetbackFallTo(floor, towerSetbackFallOf(run, event!.fall)),
         gain: 1,
         background: _towerEventBackgroundOf(TowerEventKind.test),
         result: run.lastEvent,
@@ -2235,7 +2241,9 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       // TowerEventView.picksBeforeCheck).
       final modifier = towerCheckModifierOf(hero, ability);
       final passed = checkPasses(event.roll, modifier, dc);
-      final to = passed ? from + 1 : _towerSetbackFallTo(from, event.fall);
+      final to = passed
+          ? from + 1
+          : _towerSetbackFallTo(from, towerSetbackFallOf(next, event.fall));
       final result = TowerEventResult(
         kind: TowerEventKind.test,
         roll: event.roll,
