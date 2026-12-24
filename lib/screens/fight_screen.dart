@@ -970,8 +970,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// gives, the second (within a few seconds) drinks it.
   /// What struck the party in the foes' turn, until the next roll (the new
   /// page's one line: "Jaguar: 7, blocked 3").
-  final List<({String name, int dealt, int stopped, bool dodged, bool crit})>
-      _strikes = [];
+  final List<
+      ({
+        String name,
+        int dealt,
+        int stopped,
+        bool dodged,
+        bool crit,
+        int round
+      })> _strikes = [];
 
   bool _potionArmed = false;
   Timer? _potionArm;

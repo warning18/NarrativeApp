@@ -954,8 +954,18 @@ extension _FightSimple on _FightScreenState {
   /// What struck the party since the last roll, one short line a foe (two at
   /// most; three or more foes in one total): "Jaguar: 7, blocked 3".
   List<String> _strikeLines() {
+    // Only the last foes' turn: an older round's blows are not shown again.
+    final last = _strikes.last.round;
+    final strikes = _strikes.where((s) => s.round == last).toList();
     String one(
-        ({String name, int dealt, int stopped, bool dodged, bool crit}) s,
+        ({
+          String name,
+          int dealt,
+          int stopped,
+          bool dodged,
+          bool crit,
+          int round
+        }) s,
         {bool named = true}) {
       final parts = <String>[
         if (s.dodged)
@@ -970,11 +980,11 @@ extension _FightSimple on _FightScreenState {
       return named ? '${s.name}: ${parts.join(', ')}' : parts.join(', ');
     }
 
-    if (_strikes.length <= 2) return [for (final s in _strikes) one(s)];
-    final dealt = _strikes.fold(0, (a, s) => a + s.dealt);
-    final stopped = _strikes.fold(0, (a, s) => a + s.stopped);
+    if (strikes.length <= 2) return [for (final s in strikes) one(s)];
+    final dealt = strikes.fold(0, (a, s) => a + s.dealt);
+    final stopped = strikes.fold(0, (a, s) => a + s.stopped);
     return [
-      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${_strikes.length}')}: '
+      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
   }

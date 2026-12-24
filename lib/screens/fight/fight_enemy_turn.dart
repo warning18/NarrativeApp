@@ -778,6 +778,7 @@ extension _FightEnemyTurn on _FightScreenState {
           stopped: wasDodged ? 0 : max(0, moveDamage - damageTaken),
           dodged: wasDodged,
           crit: foeBlow.crit,
+          round: _roundsStarted,
         ));
         _lastDamagedMemberId = target.id;
         // A blow that got through feeds the warrior's Fury; with the
