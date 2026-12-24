@@ -5,12 +5,17 @@ part of '../fight_screen.dart';
 /// dark strip under the ledge for the die. Look only: the rules, the numbers,
 /// the dice and the foes' turns are the fight's own (this page calls the same
 /// handlers as the bottom bar).
-enum _Colossus { titan, statue }
+enum _Colossus { titan, statue, hollow }
 
-/// The colossus of [enemyId] (Tower floor 20, Descent depth 18), or null.
+/// The sky above a colossus plate (360 x 640 dp, never stretched) on a screen
+/// [height] dp tall: two fifths of the spare height, at most 100 dp.
+double _colossusSkyH(double height) => min(max(0.0, height - 640) * .4, 100.0);
+
+/// The colossus of [enemyId] (Tower floors 20 and 30, Descent depth 18), or null.
 _Colossus? _colossusOf(String enemyId) => switch (enemyId) {
       'descent_waking_finger' => _Colossus.titan,
       'claimant_morrow' => _Colossus.statue,
+      'void_sovereign' => _Colossus.hollow,
       _ => null,
     };
 
@@ -140,16 +145,15 @@ extension _FightColossus on _FightScreenState {
               dots(foeAfflictions > 0 ? 0 : 0, foeAfflictions),
             ]),
             const SizedBox(width: 5),
-            if (nextBlow != null)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.flare, size: 14, color: Color(0xFFECE4D0)),
-                Text(' $nextBlow', style: ts(13)),
-              ]),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.flare, size: 14, color: Color(0xFFECE4D0)),
+              Text(' ${nextBlow ?? '?'}', style: ts(13)),
+            ]),
           ])),
       // The hero: small, on the ledge at the left; one thin line over him.
       Positioned(
-          left: 36,
-          bottom: dieZone + pad.bottom + box.height * .012,
+          left: 60,
+          top: _colossusSkyH(box.height) + 554 - 96,
           child: GestureDetector(
               key: const Key('colossus_hero'),
               behavior: HitTestBehavior.opaque,
@@ -181,7 +185,7 @@ extension _FightColossus on _FightScreenState {
                   Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        line(86, heroFrac),
+                        line(52, heroFrac),
                         const SizedBox(height: 3),
                         dots(heroGuard, heroAfflictions),
                       ]),
@@ -196,6 +200,7 @@ extension _FightColossus on _FightScreenState {
                             'assets/visuals/colossus/hero_back.png',
                             width: 36,
                             height: 68,
+                            fit: BoxFit.fill,
                             filterQuality: FilterQuality.none))),
               ]))),
       // The dice zone: the dark strip under the ledge.
@@ -407,6 +412,9 @@ class _ColossusSceneState extends State<_ColossusScene>
   late final AnimationController _breath = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 3400))
     ..repeat(reverse: true);
+  late final AnimationController _loop =
+      AnimationController(vsync: this, duration: const Duration(seconds: 8))
+        ..repeat();
   late final AnimationController _hand = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
   late final AnimationController _hurt = AnimationController(
@@ -422,6 +430,7 @@ class _ColossusSceneState extends State<_ColossusScene>
   @override
   void dispose() {
     _breath.dispose();
+    _loop.dispose();
     _hand.dispose();
     _hurt.dispose();
     super.dispose();
@@ -442,22 +451,51 @@ class _ColossusSceneState extends State<_ColossusScene>
                   filterQuality: FilterQuality.none,
                   gaplessPlayback: true)));
 
+  /// A strip of four 180 x 320 frames (Art's `_4f` files), frame [i] shown.
+  Widget _strip(String name, int i) => Positioned(
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 640,
+      child: ClipRect(
+          child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: 1440,
+              maxWidth: 1440,
+              minHeight: 640,
+              maxHeight: 640,
+              child: Transform.translate(
+                  offset: Offset(-360.0 * i, 0),
+                  child: Image.asset('$_dir$name.png',
+                      width: 1440,
+                      height: 640,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                      gaplessPlayback: true)))));
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final titan = widget.kind == _Colossus.titan;
-    final top = titan ? const Color(0xFFAFC2AF) : const Color(0xFF131023);
+    final kind = widget.kind;
+    final top = switch (kind) {
+      _Colossus.titan => const Color(0xFFAFC2AF),
+      _Colossus.statue => const Color(0xFF131023),
+      _Colossus.hollow => const Color(0xFF485A67),
+    };
     // The plate is 360 x 640 dp, never stretched: sky above it, the dark
     // ground below, the rest of the screen's height shared between them.
-    final spare = max(0.0, size.height - 640);
-    final skyH = min(spare * .4, 100.0);
+    final skyH = _colossusSkyH(size.height);
     final reduced = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
-        animation: Listenable.merge([_breath, _hand, _hurt]),
+        animation: Listenable.merge([_breath, _loop, _hand, _hurt]),
         builder: (context, _) {
           final b = reduced ? 0.0 : _breath.value;
           final hk = reduced ? 0.0 : sin(_hand.value * pi);
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
+          // Frames of a running strip: about 6 fps over the 8 s loop.
+          final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
+          final turn = reduced ? 0.0 : sin(_loop.value * 2 * pi);
           return ColoredBox(
               color: const Color(0xFF0F0B15),
               child: Stack(children: [
@@ -484,10 +522,19 @@ class _ColossusSceneState extends State<_ColossusScene>
                                 alpha: .15 + .85 * b),
                             _layer('titan_hand',
                                 shift: Offset(-2 * hk, 3 * hk)),
-                          ] else ...[
+                          ] else if (kind == _Colossus.statue) ...[
                             _layer('crumb_base'),
+                            _strip('crumb_trickle_4f', frame),
                             _layer('crumb_eye_lit', alpha: .3 + .7 * b),
                             _layer('crumb_hand', shift: Offset(0, 1.5 * hk)),
+                          ] else ...[
+                            _layer('hollow_base'),
+                            _layer('hollow_mask', shift: Offset(turn * .5, 0)),
+                            _layer('hollow_stairs'),
+                            _layer('hollow_stairs_glow', alpha: .5 + .5 * turn),
+                            _strip('hollow_sand_column_4f', frame),
+                            _layer('hollow_arm',
+                                shift: Offset(-4 * hk, 8 * hk)),
                           ],
                         ]))),
               ]));
