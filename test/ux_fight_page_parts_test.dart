@@ -160,7 +160,11 @@ void main() {
           expect(tester.getSize(find.byKey(const Key('hero_plate'))).width,
               FightFoePlate.normalWidth);
           // Every button takes a 44 dp tap.
-          for (final k in ['fight_reroll', 'fight_confirm', 'fight_roll']) {
+          for (final k in [
+            'colossus_reroll',
+            'colossus_keep',
+            'colossus_roll'
+          ]) {
             expect(tester.getSize(find.byKey(Key(k))).height,
                 greaterThanOrEqualTo(44),
                 reason: k);

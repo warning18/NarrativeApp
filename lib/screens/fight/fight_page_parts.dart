@@ -9,7 +9,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import '../tower/ink/ink_palette.dart';
+import '../../theme/palette.dart' show Palette;
+import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
+import 'fight_page_style.dart';
 
 /// A foe's next blow on its plate: what its die shows (an icon and its
 /// number), orange on a wind-up.
@@ -33,29 +35,13 @@ class FightPlateStatus {
 // --- The look ---------------------------------------------------------------
 
 /// The plates' backing: solid enough to read on a pale sky.
-const Color fightPlateBacking = Color(0x99101014);
-const Color _blood = Color(0xFF461014);
-const Color _red = Color(0xFFCD2828);
-const Color _redPale = Color(0xFFE79090);
-const Color _outline = Color(0xFF08080C);
-const Color _windUp = Color(0xFFFFB36B);
-const Color _heal = Color(0xFFD9457A);
+const Color fightPlateBacking = fxBacking;
 
-/// The plates' words: never under 11 dp, an outline so they read anywhere.
+/// The plates' words: never under 11 dp (the page's [fightText]).
 TextStyle fightPlateText(double size,
-        {Color color = inkPaper, FontWeight weight = FontWeight.w600}) =>
-    TextStyle(
-        fontFamily: 'PixelifySans',
-        fontSize: math.max(11, size),
-        height: 1.1,
-        color: color,
-        fontWeight: weight,
-        shadows: const [
-          Shadow(color: _outline, offset: Offset(1, 0)),
-          Shadow(color: _outline, offset: Offset(-1, 0)),
-          Shadow(color: _outline, offset: Offset(0, 1)),
-          Shadow(color: _outline, offset: Offset(0, -1)),
-        ]);
+        {Color color = fxPaper, FontWeight weight = FontWeight.w600}) =>
+    fightText(math.max(11, size), color)
+        .copyWith(height: 1.1, fontWeight: weight);
 
 // --- The cut ----------------------------------------------------------------
 
@@ -95,7 +81,7 @@ class _CutPainter extends CustomPainter {
         Offset(0, l),
         Offset(size.width, r),
         Paint()
-          ..color = inkPaper.withValues(alpha: 0.6)
+          ..color = fxPaper.withValues(alpha: 0.6)
           ..strokeWidth = 1.25);
   }
 
@@ -118,7 +104,7 @@ class _Bar extends StatelessWidget {
       height: 6,
       child: DecoratedBox(
         decoration: BoxDecoration(
-            color: _blood, border: Border.all(color: _outline, width: 1)),
+            color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
         child: LayoutBuilder(
           builder: (context, box) => Stack(children: [
             Positioned(
@@ -126,7 +112,7 @@ class _Bar extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: box.maxWidth * frac,
-                child: const ColoredBox(color: _red)),
+                child: const ColoredBox(color: fxRed)),
             if (preview > 0 && frac > after)
               Positioned(
                   key: const Key('fight_plate_preview'),
@@ -134,7 +120,7 @@ class _Bar extends StatelessWidget {
                   width: box.maxWidth * (frac - after),
                   top: 0,
                   bottom: 0,
-                  child: const ColoredBox(color: _redPale)),
+                  child: const ColoredBox(color: fxRedPale)),
           ]),
         ),
       ),
@@ -185,13 +171,13 @@ class _NextBlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = next.windUp ? _windUp : inkPaper;
+    final c = next.windUp ? fxWindUp : fxPaper;
     return Container(
       key: const Key('fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
           color: next.windUp
-              ? _windUp.withValues(alpha: 0.18)
+              ? fxWindUp.withValues(alpha: 0.18)
               : inkBlack.withValues(alpha: 0.5),
           border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
           borderRadius: BorderRadius.circular(3)),
@@ -354,7 +340,7 @@ class FightHeroPlate extends StatelessWidget {
         _Status(FightPlateStatus(
             icon: Icons.shield_outlined,
             count: armour,
-            color: inkPaper,
+            color: fxPaper,
             tip: armourTip)),
       for (final s in statuses) _Status(s),
     ];
@@ -367,7 +353,7 @@ class FightHeroPlate extends StatelessWidget {
         rim: picked
             ? inkGold
             : healed
-                ? _heal
+                ? Palette.healAim
                 : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -439,7 +425,7 @@ class FightDieRow extends StatelessWidget {
         fit: BoxFit.scaleDown, child: Text(s, maxLines: 1, softWrap: false));
     final left = deciding
         ? written(OutlinedButton.icon(
-            key: const Key('fight_reroll'),
+            key: const Key('colossus_reroll'),
             style: style,
             onPressed: onReroll,
             icon: const Icon(Icons.refresh, size: 16),
@@ -447,13 +433,13 @@ class FightDieRow extends StatelessWidget {
         : const SizedBox.shrink();
     final right = written(deciding
         ? ElevatedButton.icon(
-            key: const Key('fight_confirm'),
+            key: const Key('colossus_keep'),
             style: style,
             onPressed: onConfirm,
             icon: const Icon(Icons.check, size: 16),
             label: label(confirmLabel))
         : ElevatedButton.icon(
-            key: const Key('fight_roll'),
+            key: const Key('colossus_roll'),
             style: style,
             onPressed: onRoll,
             icon: const Icon(Icons.casino, size: 16),
