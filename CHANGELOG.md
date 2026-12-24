@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.460+1542]
+
+- **Shorter waits in a Tower fight** (UX-3, QA's timing guards).
+  - Tapping the board, or the greyed Roll and Confirm buttons, during the party's blows and the foes' turn hurries the rest of the turn: every effect lands at once and the foes' glows and pauses go. Each foe's blow still stays on screen long enough to read. The same blows, numbers and order.
+  - Left alone, the first foe starts while the party's words are still finishing, so the turn ends a little sooner.
+  - A tap never carries over: Roll and Confirm ignore a press made just after a hurrying tap.
+
 ## [2.10.454+1536]
 
 - **Merged skills, as they should play** (Core's rules, UX-3's effects; new climbs and descents only, a climb begun before plays as it did).
