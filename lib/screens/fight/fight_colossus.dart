@@ -150,6 +150,9 @@ extension _FightColossus on _FightScreenState {
     final heroLeft = zoneH > dieZone + 2 ? 14.0 : 52.0;
     // Above the die where it stands up over the ledge (short screens).
     final dieTop = pad.bottom + 2 + buttonsH + wordH + max(rowArea, dieBox);
+    // The hero stands on the ledge; where the strip rises over it (short
+    // screens) he stands on the strip's row, never behind Reroll.
+    final heroFeet = min(feet, box.height - dieTop);
     final gaugeBottom = dieTop + 4;
     final plateBottom = gaugeBottom + (_carver ? 30 : 56);
 
@@ -223,7 +226,7 @@ extension _FightColossus on _FightScreenState {
               heroHealth: hero.currentHealth,
               foeTurn: _foeTurn,
               striking: _foeActing == foe.key,
-              hero: Offset(60 + 18, feet),
+              hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
@@ -347,7 +350,7 @@ extension _FightColossus on _FightScreenState {
       // line, then his guard and statuses on one row.
       Positioned(
           left: heroLeft,
-          top: feet - 150,
+          top: heroFeet - 150,
           height: 150,
           child: GestureDetector(
               key: const Key('colossus_hero'),
@@ -460,7 +463,7 @@ extension _FightColossus on _FightScreenState {
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         Positioned(
             left: 60 + 52.0 * (i + 1) + 24,
-            top: feet - 84,
+            top: heroFeet - 84,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               line(
                   40,
