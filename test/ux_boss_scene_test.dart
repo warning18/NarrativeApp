@@ -119,9 +119,10 @@ void main() {
 
   for (final (floor, w, scene) in [
     (1, 412.0, false),
-    // Floors 20 and 30 are the colossus pages now (ux_colossus_page_test).
-    (10, 412.0, true),
-    (10, 360.0, true),
+    // Floors 10, 15, 20, 25 and 30 are the colossus pages now
+    // (ux_colossus_page_test); the wardens' scene stays on floor 5.
+    (10, 412.0, false),
+    (10, 360.0, false),
     (5, 412.0, true),
   ]) {
     testWidgets('floor $floor at ${w.toInt()}: the boss scene is $scene',
