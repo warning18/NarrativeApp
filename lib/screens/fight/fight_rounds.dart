@@ -1161,8 +1161,11 @@ extension _FightRounds on _FightScreenState {
                 : (400 * PaceNow.action).round()));
     if (!mounted) return;
     // Every word and number of the party's turn has played before the foes
-    // answer or the fight ends.
-    await _beatsIdle();
+    // answer or the fight ends (in the Tower the first foe starts while the
+    // words finish: _wordsOverlapFoe).
+    if (!_wordsOverlapFoe || _enemies.every((e) => !e.isAlive)) {
+      await _beatsIdle();
+    }
     if (!mounted || _over) return;
     _settlingRound = false;
 
