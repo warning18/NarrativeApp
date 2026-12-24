@@ -266,7 +266,9 @@ extension _FightSimple on _FightScreenState {
                           key: Key('foe_die_acting_${e.key}'),
                           painter: const _CornersPainter(Color(0xFFE0B84C)))))),
       // The sky and the anomaly: small chips in the top left corner.
-      if (_sky.effectKey != null || _anomalyChip() != null)
+      if (_sky.effectKey != null ||
+          _anomalyChip() != null ||
+          _floorWord() != null)
         Positioned(
             left: 8,
             top: pad.top + 4,
@@ -276,6 +278,10 @@ extension _FightSimple on _FightScreenState {
                 child: Align(
                     alignment: Alignment.topLeft,
                     child: FightCornerMarks(marks: [
+                      if (_floorWord() case final f?)
+                        Text(f,
+                            key: const Key('simple_floor_tag'),
+                            style: ts(12, c: fxPaper)),
                       if (_sky.effectKey != null)
                         GestureDetector(
                             key: const Key('simple_sky_tag'),
@@ -287,6 +293,16 @@ extension _FightSimple on _FightScreenState {
                                 style: ts(12, c: fxSkyText))),
                       if (_anomalyChip() case final chip?) chip,
                     ])))),
+      // The Tower: one line when a pack breaks (#1849), at the foot of the
+      // scene, clear of the dice strip.
+      if (widget.modifiers.tower)
+        Positioned(
+            left: 10,
+            right: 10,
+            bottom: pad.bottom + dieZone + 4,
+            child: PackBreakLine(
+                broken: _length.packBroken && _enemies.any((e) => e.fled),
+                text: tr(ref, 'pack_breaks_log'))),
       // Whose turn: the foes' turn is named, "Your turn" while Roll waits and
       // while the dice are on the table; nothing while a blow plays.
       Positioned(
@@ -456,7 +472,11 @@ extension _FightSimple on _FightScreenState {
                 child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 500),
                     // A foe that falls stays until the blow's effect has played.
-                    opacity: (e.isAlive || _vfx.busy) ? 1 : 0,
+                    opacity: e.fled
+                        ? .4
+                        : (e.isAlive || _vfx.busy)
+                            ? 1
+                            : 0,
                     child: GestureDetector(
                         key: Key('simple_foe_${e.key}'),
                         behavior: HitTestBehavior.opaque,
@@ -470,15 +490,21 @@ extension _FightSimple on _FightScreenState {
                                 ally: false,
                                 child: KeyedSubtree(
                                     key: _enemyCardKey(e.key),
-                                    child: _HitFlash(
-                                        hp: e.currentHealth,
-                                        child: _SceneFigure(
-                                            asset: bossSouthAsset(e.enemyId) ??
-                                                _frontAssetOf(e.enemyId) ??
-                                                enemyFightSprite(e.enemyId)
-                                                    ?.idleAsset ??
-                                                heroAsset,
-                                            k: kf))))))))),
+                                    child: FoeFlight(
+                                        // A foe that runs says so (#1849).
+                                        fled: widget.modifiers.tower && e.fled,
+                                        word: tr(ref, 'foe_flees_word'),
+                                        tag: tr(ref, 'foe_fled_tag'),
+                                        child: _HitFlash(
+                                            hp: e.currentHealth,
+                                            child: _SceneFigure(
+                                                asset: bossSouthAsset(
+                                                        e.enemyId) ??
+                                                    _frontAssetOf(e.enemyId) ??
+                                                    enemyFightSprite(e.enemyId)
+                                                        ?.idleAsset ??
+                                                    heroAsset,
+                                                k: kf)))))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
         at(
@@ -597,6 +623,12 @@ extension _FightSimple on _FightScreenState {
       plateX[0] = min(plateX[0], mid - half);
       plateX[1] = max(plateX[1], mid + half);
     }
+    // The middle plate of three stands a row higher; a row with a tag or an
+    // affix line is a little taller.
+    final midRaise =
+        foes.any((e) => e.affixes.isNotEmpty || _plateTag(e) != null)
+            ? 96.0
+            : 76.0;
     // The plates stand over the tallest foe of the group.
     final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
     final heroFeet = box.height - pad.bottom - _dieZoneOf(box) - 14;
@@ -615,11 +647,22 @@ extension _FightSimple on _FightScreenState {
               width: plateW,
               // Three foes: the middle plate stands a row higher.
               bottom: box.height -
-                  min(plateBottom, spots[i].feetY - 54 * sc.kf - 4) +
-                  (foes.length >= 3 && i == 1 ? 76 : 0),
+                  // A high flyer's plate never leaves the screen: it keeps
+                  // below the corner marks and the turn word.
+                  max(min(plateBottom, spots[i].feetY - 54 * sc.kf - 4),
+                      pad.top + 134) +
+                  (foes.length >= 3 && i == 1 ? midRaise : 0),
               child: FightFoePlate(
                   key: Key('enemy_slot_${e.key}'),
-                  name: e.displayName,
+                  name: e.plateName.isNotEmpty ? e.plateName : e.displayName,
+                  tag: _plateTag(e),
+                  affixes: e.affixes.isEmpty
+                      ? null
+                      : e.affixes
+                          .map((a) => tr(ref, affixLabelKey(a)))
+                          .join(', '),
+                  heavy: _plateNext(e).windUp,
+                  heavyLabel: tr(ref, 'fury_heavy'),
                   hp: _shownHp('e:${e.key}', e.currentHealth),
                   maxHp: e.maxHealth,
                   preview:
@@ -724,13 +767,37 @@ extension _FightSimple on _FightScreenState {
             look: e.enemyId,
             stance: stance,
             cx: crowded ? base : spot.cx,
-            feetY: stance == FoeStance.winged && grounded
-                ? min(spot.feetY, rowTop)
-                : spot.feetY,
+            // A flyer rises clear of the plate row, but never so high that
+            // its plate (kept below the corner marks) would cover it.
+            feetY: max(
+                stance == FoeStance.winged && grounded
+                    ? min(spot.feetY, rowTop)
+                    : spot.feetY,
+                stance == FoeStance.winged
+                    ? MediaQuery.paddingOf(context).top + 134 + 54 * kf + 4
+                    : 0.0),
             floorY: floorY
           );
         }(),
     ];
+  }
+
+  /// "Floor 12 of 30" for a Tower climb, null elsewhere.
+  String? _floorWord() {
+    final run = ref.read(towerProvider).value?.run;
+    if (!widget.modifiers.tower || run == null || run.isDescent) return null;
+    return tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
+  }
+
+  /// The gold word before a plate's name: a foe that ran, one frozen solid,
+  /// an elite (in that order: the passing state first).
+  String? _plateTag(_EnemyMember e) {
+    if (e.fled) return tr(ref, 'foe_fled_tag');
+    if (e.statusEffects.any((x) => x.type == StatusEffectType.frozen)) {
+      return tr(ref, 'frost_frozen');
+    }
+    if (_isElite && e.isAlive) return tr(ref, 'elite_prefix');
+    return null;
   }
 
   FightNextBlow _plateNext(_EnemyMember e) {
@@ -1003,19 +1070,27 @@ extension _FightSimple on _FightScreenState {
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
+    final face = _currentFaces[a.id];
+    // The skill's own name leads when the face has one ("Cleave 7").
+    final named =
+        face != null && face.faceName.isNotEmpty && face.faceName != face.type
+            ? face.faceName
+            : null;
     // A full Fury turns the next strike into the heavy blow: said before it
     // lands ("Heavy 20"), as today's page says it under the die.
     if (heroBlow > 0 && _carver && (p?.payoff ?? false)) {
       return '${tr(ref, 'fury_heavy')} $heroBlow';
     }
-    if (heroBlow > 0) return '${tr(ref, 'colossus_strike')} $heroBlow';
-    final face = _currentFaces[a.id];
+    if (heroBlow > 0) {
+      return '${named ?? tr(ref, 'colossus_strike')} $heroBlow';
+    }
     if (face == null) return null;
+    String lead(String kind) => named == null ? kind : '$named: $kind';
     if ((p?.healing ?? 0) > 0) {
-      return '${tr(ref, 'face_kind_heal')} ${p!.healing}';
+      return '${lead(tr(ref, 'face_kind_heal'))} ${p!.healing}';
     }
     if ((p?.block ?? 0) > 0) {
-      return '${tr(ref, 'face_kind_defend')} ${p!.block}';
+      return '${lead(tr(ref, 'face_kind_defend'))} ${p!.block}';
     }
     if (face.type == 'Mana' && face.value > 0) {
       return '${tr(ref, 'face_kind_mana')} +${face.value}';
