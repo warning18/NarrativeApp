@@ -132,6 +132,7 @@ extension _FightColossus on _FightScreenState {
     // The next blow of the giant, one number: what its die shows (read at the
     // party's tier), else nothing.
     final nextBlow = _colossusNextBlow(foe);
+    final windingUp = _foeWindingUp(foe);
 
     final battle = Stack(clipBehavior: Clip.hardEdge, children: [
       Positioned.fill(
@@ -166,10 +167,25 @@ extension _FightColossus on _FightScreenState {
               dots(foeAfflictions > 0 ? 0 : 0, foeAfflictions),
             ]),
             const SizedBox(width: 5),
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.flare, size: 14, color: Color(0xFFECE4D0)),
-              Text(' ${nextBlow ?? '?'}', style: ts(13)),
-            ]),
+            // A wind-up (a blow being charged) shows an hourglass in orange and
+            // the damage it will release; a plain blow, its mark.
+            Semantics(
+                label: windingUp
+                    ? '${tr(ref, 'foe_windup_title')} ${foe.chargedBlow?.damage ?? ''}'
+                    : null,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(windingUp ? Icons.hourglass_bottom : Icons.flare,
+                      size: 14,
+                      color: windingUp
+                          ? const Color(0xFFEE8C28)
+                          : const Color(0xFFECE4D0)),
+                  Text(
+                      ' ${windingUp ? (foe.chargedBlow?.damage ?? nextBlow ?? '?') : (nextBlow ?? '?')}',
+                      style: ts(13,
+                          c: windingUp
+                              ? const Color(0xFFFFB36B)
+                              : const Color(0xFFECE4D0))),
+                ])),
           ])),
       // The hero: small, on the ledge at the left; one thin line over him.
       Positioned(
