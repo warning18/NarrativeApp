@@ -216,7 +216,7 @@ extension _FightColossus on _FightScreenState {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     decoration: BoxDecoration(
-                        color: const Color(0x99101014),
+                        color: fxBacking,
                         borderRadius: BorderRadius.circular(4)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(mark.icon,

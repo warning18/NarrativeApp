@@ -15,6 +15,7 @@ const fxBlood = Color(0xFF461014);
 const fxOutline = Color(0xFF08080C);
 const fxRed = Color(0xFFCD2828);
 const fxRedPale = Color(0xFFE79090);
+const fxBacking = Color(0x99101014);
 const fxPaper = Color(0xFFECE4D0);
 const fxShadow = Color(0xFF0A0A0E);
 const fxGuard = Color(0xFF468CEB);
@@ -484,8 +485,7 @@ extension _FightSimple on _FightScreenState {
             : null,
         child: DecoratedBox(
             decoration: BoxDecoration(
-                color: const Color(0xAA101014),
-                borderRadius: BorderRadius.circular(4)),
+                color: fxBacking, borderRadius: BorderRadius.circular(4)),
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -568,8 +568,7 @@ Widget _simpleLine(
       opacity: dim ? .4 : 1,
       child: DecoratedBox(
           decoration: BoxDecoration(
-              color: const Color(0x99101014),
-              borderRadius: BorderRadius.circular(3)),
+              color: fxBacking, borderRadius: BorderRadius.circular(3)),
           child: Padding(
               padding: const EdgeInsets.all(3),
               child: Semantics(
