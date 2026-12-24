@@ -73,6 +73,10 @@ bool? descentGateOverride;
 /// before plays without it.
 const double descentLateFoeDamage = 1.10;
 
+/// The simulator only: in place of [descentLateFoeDamage].
+@visibleForTesting
+double? descentLateFoeDamageOverride;
+
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
 /// No floor events and so no doors: the map's nodes take their place.
@@ -308,7 +312,9 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           foeScale: standIn.foeScale * descentScaleOf(node.depth),
           armour: standIn.armour,
           quietEarly: run.descentGate,
-          lateDamage: run.descentGate ? descentLateFoeDamage : 1.0,
+          lateDamage: run.descentGate
+              ? descentLateFoeDamageOverride ?? descentLateFoeDamage
+              : 1.0,
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

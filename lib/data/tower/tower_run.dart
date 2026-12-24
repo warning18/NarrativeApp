@@ -894,6 +894,7 @@ class TowerRun {
   /// TowerFloor.quietEarly) whatever its rules (the Descent keeps rules 16).
   /// False on a Tower climb and on a descent begun before.
   final bool descentGate;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
