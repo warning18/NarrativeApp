@@ -496,3 +496,6 @@ All ten approved by the user: T1, T2, T3, T4 (Tower floors 1-9, 11-14, 16-19, 21
 
 ## Head-on Descent animals (jaguar, caiman, leafcutters), 24 Dec 2026: NOT USED
 6 gens (`art/pixellab-descent-fronts/`, files in `art/handoff/descent-fronts/`, strip `docs/art/boards/descent-fronts-old-new.png`). The user kept today's three-quarter stills (the new ones lost the caiman's teeth and eye, the jaguar's rosettes, the ants' eyes). Nothing wired. Also made, 0 gens: `white_soldier_south.png`, `wreck_scavenger_south.png` (art/handoff/foes-front/), for the Tower.
+
+## Practice dummy, front view (candidates), 25 Dec 2026
+`art/handoff/practice-dummy/dummy_{D,E,F}_south.png` (48x48), 6 gens: create_image_pixflux text-to-image, Apollo forced palette, seed 1 (A-E) and 2 (F). A, B, C (first prompt) drew small living people on a stump: dropped. Raw in `art/pixellab-dummy/raw/`, prompts in `gen.py`. Board `docs/art/boards/practice-dummy-candidates.png`. Not wired; the user picks.
