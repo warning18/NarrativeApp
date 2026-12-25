@@ -19,6 +19,8 @@ import 'package:narrative_data_app/data/tower/tower_sky_news.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
+import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/screens/tower/tower_sky_view.dart'
     show TowerSkyBox, towerStormSignFloor;
 
@@ -116,6 +118,20 @@ void main() {
         expect(words, contains('${towerSkiesAhead(run).first.storm!.floor}'));
         expect(words, isNot(contains('{')));
       }
+      // The storm's sign is drawn whole, inside the rail (never clipped at
+      // its edge), and never on the next sky's sign.
+      final storm = find.byKey(const Key('tower_ladder_sky_storm'));
+      if (storm.evaluate().isNotEmpty) {
+        final rail = tester.getRect(find.byKey(const Key('tower_ladder')));
+        final r = tester.getRect(storm);
+        expect(rail.intersect(r), r, reason: 'storm $r leaves the rail $rail');
+      }
+      final nextSky = find.byKey(const Key('tower_ladder_sky_next'));
+      if (storm.evaluate().isNotEmpty && nextSky.evaluate().isNotEmpty) {
+        expect(tester.getRect(storm).overlaps(tester.getRect(nextSky)), isFalse,
+            reason: 'storm ${tester.getRect(storm)} next '
+                '${tester.getRect(nextSky)}');
+      }
       // The floor's main button is still on screen.
       final fight = find.byKey(const Key('tower_fight'));
       if (fight.evaluate().isNotEmpty) {
@@ -146,6 +162,54 @@ void main() {
       await settleRounds(tester, rounds: 6, realMs: 30);
       expect(find.byKey(const Key('tower_sky_storm')), findsOneWidget,
           reason: 'floor $f');
+    }
+  });
+
+  // Every floor and both rail heights: the storm stays inside the rail; on
+  // the next sky's own floor it rides that sign's corner, still inside.
+  testWidgets('the storm\'s sign is never clipped by the rail', (tester) async {
+    for (final h in [420.0, 640.0]) {
+      for (final (storm, sky) in [
+        (5, 6),
+        (6, 6),
+        (10, 12),
+        (20, 20),
+        (29, 30)
+      ]) {
+        await tester.pumpWidget(MaterialApp(
+            home: Scaffold(
+                body: Align(
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                        height: h,
+                        child: ClipRect(
+                            child: TowerLadder(
+                                key: ValueKey('$h $storm $sky'),
+                                floor: 2,
+                                skies: [(WeatherKind.clear, sky, false)],
+                                storm: storm)))))));
+        await tester.pump();
+        final why = 'height $h storm $storm sky $sky';
+        final mark = find.byKey(const Key('tower_ladder_sky_storm'));
+        expect(mark, findsOneWidget, reason: why);
+        final rail = tester.getRect(find.byKey(const Key('tower_ladder')));
+        final r = tester.getRect(mark);
+        expect(rail.intersect(r), r, reason: '$why: $r leaves $rail');
+        // Rows under 18 px leave no room beside a neighbouring sign: the
+        // storm rides its corner, towards the storm's floor.
+        final rides = storm == sky || (storm - sky).abs() == 1 && h / 30 < 18;
+        final next =
+            tester.getRect(find.byKey(const Key('tower_ladder_sky_next')));
+        if (rides) {
+          expect(
+              storm < sky ? r.bottom > next.bottom : r.top < next.top, isTrue,
+              reason: '$why: $r on the wrong side of $next');
+        } else {
+          final next =
+              tester.getRect(find.byKey(const Key('tower_ladder_sky_next')));
+          expect(r.overlaps(next), isFalse, reason: '$why: on the sign $next');
+        }
+      }
     }
   });
 }

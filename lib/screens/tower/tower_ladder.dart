@@ -11,11 +11,12 @@ import '../../data/tower/tower_doors.dart' show TowerDoorKind;
 import '../../data/tower/tower_tables.dart';
 import '../../widgets/head_avatar.dart';
 import '../../theme/motion.dart';
+import '../../theme/palette.dart' show Palette;
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_door_signs.dart';
 import '../../data/climate.dart' show WeatherKind;
-import 'tower_sky_view.dart' show TowerSkySign;
+import 'tower_sky_view.dart' show TowerSkySign, towerSkySignAsset;
 
 /// The width the ladder takes.
 const double towerLadderWidth = 40;
@@ -133,7 +134,19 @@ class TowerLadderState extends State<TowerLadder>
     final floor = widget.floor;
     const isBoss = TowerLadder.isBoss;
     const isWarden = TowerLadder.isWarden;
-    Widget stone(int n) {
+    // The sky's sign the storm rides, if any: the one on its floor, or on
+    // the floor next to it when the rows are too short for both (a 20 px
+    // sign beside a 14 px storm needs rows of 18 px).
+    int? ridden(double row) {
+      final at = widget.storm;
+      if (at == null || at == floor) return null;
+      for (final (_, n, _) in widget.skies) {
+        if (n == at || ((n - at).abs() == 1 && row < 18)) return n;
+      }
+      return null;
+    }
+
+    Widget stone(int n, bool rides) {
       final here = n == floor;
       final lit = n <= floor;
       final w = isBoss(n)
@@ -141,12 +154,22 @@ class TowerLadderState extends State<TowerLadder>
           : isWarden(n)
               ? 28.0
               : 20.0;
+      // The guardian's storm ahead (rules 29): drawn inside its own notch,
+      // edged in the warning red, so it never leaves the rail. When the next
+      // sky's sign stands on that floor, the storm rides its corner instead.
+      final storm = n == widget.storm && n != floor && !rides;
       return Container(
         width: w,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: night,
-          border: Border.all(color: isBoss(n) ? inkRed : dark, width: 1.2),
+          border: Border.all(
+              color: storm
+                  ? Palette.warnRed
+                  : isBoss(n)
+                      ? inkRed
+                      : dark,
+              width: 1.2),
           boxShadow:
               here ? const [BoxShadow(color: inkRed, blurRadius: 6)] : null,
         ),
@@ -154,59 +177,73 @@ class TowerLadderState extends State<TowerLadder>
         // above carries it.
         child: here
             ? const SizedBox.shrink()
-            : isBoss(n)
-                ? Text('$n', style: label?.copyWith(color: inkGrey, height: 1))
-                : isWarden(n)
-                    // A ward floor: a red diamond in its wider notch, so the
-                    // rail shows where the wardens stand (5, 15, 25).
-                    ? Transform.rotate(
-                        angle: pi / 4,
-                        child: Container(
-                          key: Key('tower_ladder_ward_$n'),
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: lit ? inkRed : inkRedDeep,
-                            border: Border.all(
-                                color: lit ? inkPaper : dark, width: 0.8),
-                          ),
-                        ),
-                      )
-                    : widget.skipped.contains(n) && lit
-                        // Passed, not fought: a slash in place of the bar.
-                        ? CustomPaint(
-                            key: Key('tower_ladder_skipped_$n'),
-                            size: Size(w * 0.4, 8),
-                            painter: const _SlashPainter())
-                        : Container(
-                            width: w * 0.36,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: lit ? inkPaper : dark,
+            : storm
+                ? Row(mainAxisSize: MainAxisSize.min, children: [
+                    const _StormMark(),
+                    if (isBoss(n)) ...[
+                      const SizedBox(width: 2),
+                      Text('$n',
+                          style: label?.copyWith(color: inkGrey, height: 1)),
+                    ],
+                  ])
+                : isBoss(n)
+                    ? Text('$n',
+                        style: label?.copyWith(color: inkGrey, height: 1))
+                    : isWarden(n)
+                        // A ward floor: a red diamond in its wider notch, so the
+                        // rail shows where the wardens stand (5, 15, 25).
+                        ? Transform.rotate(
+                            angle: pi / 4,
+                            child: Container(
+                              key: Key('tower_ladder_ward_$n'),
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: lit ? inkRed : inkRedDeep,
+                                border: Border.all(
+                                    color: lit ? inkPaper : dark, width: 0.8),
+                              ),
                             ),
-                          ),
+                          )
+                        : widget.skipped.contains(n) && lit
+                            // Passed, not fought: a slash in place of the bar.
+                            ? CustomPaint(
+                                key: Key('tower_ladder_skipped_$n'),
+                                size: Size(w * 0.4, 8),
+                                painter: const _SlashPainter())
+                            : Container(
+                                width: w * 0.36,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: lit ? inkPaper : dark,
+                                ),
+                              ),
       );
     }
 
     final rail = SizedBox(
       key: const Key('tower_ladder'),
       width: towerLadderWidth,
-      child: Column(
-        children: [
-          for (var n = towerTop; n >= 1; n--)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1),
-                child: Center(
-                  child: n == floor
-                      ? KeyedSubtree(
-                          key: const Key('tower_ladder_here'), child: stone(n))
-                      : stone(n),
+      child: LayoutBuilder(builder: (context, box) {
+        final rides = ridden(box.maxHeight / towerTop) != null;
+        return Column(
+          children: [
+            for (var n = towerTop; n >= 1; n--)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: Center(
+                    child: n == floor
+                        ? KeyedSubtree(
+                            key: const Key('tower_ladder_here'),
+                            child: stone(n, rides))
+                        : stone(n, rides),
+                  ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
     final jump = widget.jump;
     final best = widget.best;
@@ -246,25 +283,31 @@ class TowerLadderState extends State<TowerLadder>
                     painter:
                         _JumpPainter(jump.$1, jump.$2, inkPaper, inkRed)))),
       // The weather's signs (rules 28): the sky in force and the next.
-      if (widget.skies.isNotEmpty || widget.storm != null)
+      if (widget.skies.isNotEmpty)
         Positioned.fill(
           child: IgnorePointer(
             child: LayoutBuilder(builder: (context, box) {
               final row = box.maxHeight / towerTop;
               return Stack(clipBehavior: Clip.none, children: [
-                if (widget.storm case final at?)
-                  Positioned(
-                    key: const Key('tower_ladder_sky_storm'),
-                    left: ((box.maxWidth - 20) / 2).roundToDouble(),
-                    top: ((towerTop - at) * row + row / 2 - 10).roundToDouble(),
-                    child: const TowerSkySign(WeatherKind.rain, storm: true),
-                  ),
                 for (final (kind, at, now) in widget.skies)
                   Positioned(
                     key: Key('tower_ladder_sky_${now ? 'now' : 'next'}'),
                     left: ((box.maxWidth - 20) / 2).roundToDouble(),
                     top: ((towerTop - at) * row + row / 2 - 10).roundToDouble(),
                     child: TowerSkySign(kind, now: now),
+                  ),
+                if ((ridden(row), widget.storm) case (final sky?, final at?))
+                  Positioned(
+                    key: const Key('tower_ladder_sky_storm'),
+                    // Riding the next sky's sign: a small storm at its right
+                    // corner on the side of the storm's floor (the top when
+                    // they share it), still inside the rail.
+                    left: ((box.maxWidth - 20) / 2 + 13).roundToDouble(),
+                    top: ((towerTop - sky) * row +
+                            row / 2 +
+                            (at < sky ? 3 : -15))
+                        .roundToDouble(),
+                    child: const _StormMark(size: 12, edged: true),
                   ),
               ]);
             }),
@@ -559,4 +602,33 @@ class _SlashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SlashPainter old) => false;
+}
+
+/// The storm's own picture on the rail, at 1x when it fits; [edged] gives it
+/// a warning-red frame on a black ground, for the corner of a sky's sign.
+class _StormMark extends StatelessWidget {
+  const _StormMark({this.size = 14, this.edged = false});
+
+  final double size;
+  final bool edged;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = Image.asset(
+        towerSkySignAsset(WeatherKind.rain, storm: true),
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.none);
+    if (!edged) {
+      return KeyedSubtree(
+          key: const Key('tower_ladder_sky_storm'), child: picture);
+    }
+    return Container(
+      padding: const EdgeInsets.all(0.5),
+      decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: Palette.warnRed, width: 1)),
+      child: picture,
+    );
+  }
 }
