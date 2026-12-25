@@ -115,14 +115,34 @@ void main() {
                   .map((e) =>
                       tester.getRect(find.byElementPredicate((x) => x == e)))
                   .where((row) =>
-                      row.top >= panel.top && row.bottom <= panel.bottom)
+                      row.top >= panel.top + 10 &&
+                      row.bottom <= panel.bottom - 10)
                   .length;
               if (shots != null) {
                 debugPrint('ROOM $tag panel ${panel.height.round()} dp, '
                     '$rows whole rows');
               }
-              expect(rows, greaterThanOrEqualTo(spells < 2 ? spells : 2),
+              expect(
+                  rows,
+                  greaterThanOrEqualTo(spells < 4
+                      ? spells
+                      : giant
+                          ? 3
+                          : size.height > 700
+                              ? 6
+                              : 4),
                   reason: 'room for the rows: panel $panel');
+              // The way out is outside the list's rows: 48 dp, never over an (i).
+              final close = r('spells_close');
+              expect(close.width, greaterThanOrEqualTo(48));
+              expect(close.height, greaterThanOrEqualTo(48));
+              for (final e
+                  in keyed((k) => k.startsWith('spell_info_')).evaluate()) {
+                final i =
+                    tester.getRect(find.byElementPredicate((x) => x == e));
+                expect(close.overlaps(i), isFalse,
+                    reason: 'the way out $close lies over an (i) $i');
+              }
               // More than fits: a fade says so.
               if (spells == 10) {
                 expect(keyed((k) => k == 'spells_fade'), findsOneWidget,
@@ -154,6 +174,80 @@ void main() {
           }
         }
       }
+    }
+  }
+
+  // The longest French names of every calling's spells, in two columns: one
+  // line each, shrunk to their cell and never cut; large text: one column.
+  const longest = [
+    'spell_sundering_roar', // Rugissement fracassant (warrior)
+    'spell_smite_the_wicked', // Châtiment des impies (cleric)
+    'spell_venom_hex', // Malédiction venimeuse (rogue)
+    'spell_hunters_mark', // Marque du chasseur (ranger)
+    'spell_ember_wave', // Balayage de cendre (mage)
+    'spell_mending_light', // Lumière réparatrice (cleric)
+  ];
+  for (final (size, bars) in [
+    (const Size(384, 832), (41.0, 48.0)),
+    (const Size(360, 640), (24.0, 48.0)),
+  ]) {
+    for (final scale in [1.0, 1.6]) {
+      testWidgets(
+          'the longest French names, ${size.width.toInt()}x${size.height.toInt()}'
+          ' text x$scale: ${scale > 1 ? "one column" : "two, uncut"}',
+          (tester) async {
+        await tester.runAsync(loadAppFonts);
+        rootBundle.clear();
+        InkSprites.reset();
+        final was = simpleFightPage;
+        simpleFightPage = true;
+        addTearDown(() => simpleFightPage = was);
+        if (shots != null) Directory(shots).createSync(recursive: true);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final scene = await openStill(
+            tester,
+            Still('longest-$scale', (_) async {},
+                calling: 'mage',
+                floor: 4,
+                session: {'knownSpellIds': longest},
+                faces: [attack()],
+                foes: [('harbor_rat', foe('harbor_rat', health: 90))]),
+            AppLanguage.fr,
+            shots ?? '',
+            size: size,
+            bars: bars);
+        await scene.roll();
+        await tester.tap(keyed((k) => k == 'spells_button').first);
+        await scene.tick(12);
+        if (shots != null) await scene.shot('longest');
+        final rows = [
+          for (final e in keyed((k) => k.startsWith('spell_row_')).evaluate())
+            tester.getRect(find.byElementPredicate((x) => x == e)),
+        ];
+        final lefts = {for (final r in rows) r.left.round()};
+        expect(lefts.length, scale > 1 ? 1 : 2,
+            reason: 'columns: $lefts for the rows $rows');
+        // One line, inside its cell: no name is wider than its row.
+        for (final name in [
+          'Rugissement fracassant',
+          'Malédiction venimeuse',
+          'Châtiment des impies',
+          'Marque du chasseur',
+          'Lumière réparatrice',
+        ]) {
+          final text = find.text(name);
+          if (text.evaluate().isEmpty) continue; // scrolled out
+          final t = tester.getRect(text.first);
+          expect(t.height, lessThan(22 * scale), reason: '$name wraps: $t');
+          final cell = rows.firstWhere((r) => r.contains(t.center),
+              orElse: () => Rect.zero);
+          expect(cell.width, greaterThan(0), reason: '$name is in no row');
+          if (scale > 1) continue;
+          expect(t.right, lessThanOrEqualTo(cell.right + 0.5),
+              reason: '$name $t is cut by its cell $cell');
+        }
+      });
     }
   }
 }

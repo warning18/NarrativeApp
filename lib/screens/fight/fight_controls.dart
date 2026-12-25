@@ -623,6 +623,39 @@ extension _FightControls on _FightScreenState {
               child: child)),
       pageBuilder: (dialogContext, _, __) {
         final scheme = Theme.of(dialogContext).colorScheme;
+        Widget rowOf(SpellSpec spell, bool compact) => SpellRow(
+              key: Key('spell_row_${spell.id}'),
+              infoKey: Key('spell_info_${spell.id}'),
+              compact: compact,
+              name: spell.nameFor(lang),
+              cost: _spellCost(spell),
+              color: look == null
+                  ? spellEffectColor(spell.effect)
+                  : spellEffectColorOnIron(spell.effect),
+              enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
+              affordable: _canPaySpell(spell),
+              needsLabel:
+                  '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+              // Ink one drop short: Open Nib pays it in health,
+              // said on the row (the December review).
+              blood: _mana < _spellCost(spell) && _veinPays(spell)
+                  ? tr(ref, 'spell_blood_cost')
+                      .replaceAll('{n}', '$drawerVeinHealth')
+                  : null,
+              onCast: () {
+                Navigator.of(dialogContext).pop();
+                _castSpell(spell, skills, items);
+              },
+              onHold: (held) {
+                _update(() => _poolPreview = held && _drawer ? spell : null);
+              },
+              onInfo: () => _showSpellSheet(spell, items),
+            );
+        // Two columns from four spells (one while the text is large: the names
+        // would be cut); the old page's list stays one.
+        final twoCols = down &&
+            known.length >= 4 &&
+            MediaQuery.textScalerOf(dialogContext).scale(14) <= 14 * 1.15;
         final scroller = Scrollbar(
           thumbVisibility: true,
           child: SingleChildScrollView(
@@ -631,38 +664,17 @@ extension _FightControls on _FightScreenState {
               builder: (_, __) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final spell in known)
-                    SpellRow(
-                      key: Key('spell_row_${spell.id}'),
-                      infoKey: Key('spell_info_${spell.id}'),
-                      name: spell.nameFor(lang),
-                      cost: _spellCost(spell),
-                      color: look == null
-                          ? spellEffectColor(spell.effect)
-                          : spellEffectColorOnIron(spell.effect),
-                      enabled: _canPaySpell(spell) &&
-                          !_rolling &&
-                          !_over &&
-                          !_foesBusy,
-                      affordable: _canPaySpell(spell),
-                      needsLabel:
-                          '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-                      // Ink one drop short: Open Nib pays it in health,
-                      // said on the row (the December review).
-                      blood: _mana < _spellCost(spell) && _veinPays(spell)
-                          ? tr(ref, 'spell_blood_cost')
-                              .replaceAll('{n}', '$drawerVeinHealth')
-                          : null,
-                      onCast: () {
-                        Navigator.of(dialogContext).pop();
-                        _castSpell(spell, skills, items);
-                      },
-                      onHold: (held) {
-                        _update(() =>
-                            _poolPreview = held && _drawer ? spell : null);
-                      },
-                      onInfo: () => _showSpellSheet(spell, items),
-                    ),
+                  if (twoCols)
+                    for (var i = 0; i < known.length; i += 2)
+                      Row(children: [
+                        Expanded(child: rowOf(known[i], true)),
+                        Expanded(
+                            child: i + 1 < known.length
+                                ? rowOf(known[i + 1], true)
+                                : const SizedBox.shrink()),
+                      ])
+                  else
+                    for (final spell in known) rowOf(spell, false),
                 ],
               ),
             ),
@@ -703,10 +715,17 @@ extension _FightControls on _FightScreenState {
                 // A long list stays on screen: it scrolls under the page's
                 // top, its bar shown so one knows there is more.
                 child: down
-                    ? Column(children: [
-                        _spellsHeader(dialogContext, scheme),
-                        Expanded(child: _FadeAtFoot(child: scroller)),
-                      ])
+                    ? Padding(
+                        // The frame's drawn ring clips what lies under it: the
+                        // viewport stands inside it.
+                        padding: EdgeInsets.symmetric(
+                            vertical: look == null
+                                ? 0
+                                : max(
+                                    0.0,
+                                    InkPopupBorder(pixel: look.pixel).inset -
+                                        6)),
+                        child: _FadeAtFoot(child: scroller))
                     : ConstrainedBox(
                         constraints:
                             BoxConstraints(maxHeight: max(120.0, top - 24)),
@@ -714,37 +733,36 @@ extension _FightControls on _FightScreenState {
               ),
             ),
           ),
+          // The way out sits on the frame's top edge, in the meter row's free
+          // middle (the list covers the button that opened it).
+          if (down)
+            Positioned(
+                top: downTop - 24,
+                left: (overlaySizeOf(dialogContext).width - 48) / 2,
+                width: 48,
+                height: 48,
+                child: IconButton(
+                    key: const Key('spells_close'),
+                    tooltip: tr(ref, 'close_button'),
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    icon: const DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: Color(0xFF0E1018),
+                            shape: BoxShape.circle,
+                            border: Border.fromBorderSide(BorderSide(
+                                color: Color(0xFF6B7F8C), width: 2))),
+                        child: SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: Icon(Icons.close,
+                                size: 18, color: Colors.white70))))),
         ]);
       },
     ).whenComplete(() {
       if (mounted) _update(() => _poolPreview = null);
     });
   }
-
-  /// The open list's own head when it opens downward: its name and a visible
-  /// way out (it covers the button that opened it).
-  Widget _spellsHeader(BuildContext dialogContext, ColorScheme scheme) =>
-      SizedBox(
-          height: 34,
-          child: Row(children: [
-            const SizedBox(width: 10),
-            Expanded(
-                child: Text(tr(ref, 'spells_button_label'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: manaColor.withValues(alpha: 0.9)))),
-            IconButton(
-                key: const Key('spells_close'),
-                tooltip: tr(ref, 'close_button'),
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 34),
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.close, size: 20, color: Colors.white70),
-                onPressed: () => Navigator.of(dialogContext).pop()),
-          ]));
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;

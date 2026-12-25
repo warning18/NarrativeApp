@@ -147,6 +147,7 @@ class SpellRow extends StatefulWidget {
     required this.onInfo,
     this.infoKey,
     this.blood,
+    this.compact = false,
   });
 
   final String name;
@@ -169,12 +170,99 @@ class SpellRow extends StatefulWidget {
   /// pays it all.
   final String? blood;
 
+  /// A half-width cell of the two-column list: the name alone on its line
+  /// (shrunk to fit, never cut), the drops, the price and the (i) under it.
+  final bool compact;
+
   @override
   State<SpellRow> createState() => _SpellRowState();
 }
 
 class _SpellRowState extends State<SpellRow> {
   DateTime? _down;
+
+  List<Widget> _drops() => [
+        for (var i = 0; i < widget.cost; i++)
+          Container(
+            width: 7,
+            height: 7,
+            margin: const EdgeInsets.only(right: 3),
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: widget.blood != null && i == widget.cost - 1
+                    ? Border.all(color: Colors.red.shade700, width: 1.4)
+                    : null,
+                color: widget.blood != null && i == widget.cost - 1
+                    ? Colors.transparent
+                    : widget.affordable
+                        ? manaColor
+                        : manaColor.withValues(alpha: 0.35)),
+          ),
+      ];
+
+  /// The half-width cell (two columns): name on its own line, one line, shrunk
+  /// to the cell rather than cut; the drops, the price and the (i) under it.
+  Widget _compact(Color c) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 2, 2, 2),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(widget.name,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: c)))),
+                Row(children: [
+                  ..._drops(),
+                  if (widget.blood case final blood?)
+                    Flexible(
+                        child: Padding(
+                            padding: const EdgeInsets.only(left: 3),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(blood,
+                                    key: const Key('spell_blood_cost'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.red.shade700)))))
+                  else if (!widget.affordable)
+                    Flexible(
+                        child: Padding(
+                            padding: const EdgeInsets.only(left: 3),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(widget.needsLabel,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.red.shade700))))),
+                  const Spacer(),
+                  GestureDetector(
+                    key: widget.infoKey,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onInfo,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+                      child: Icon(Icons.info_outline,
+                          size: IconSize.s16, color: c),
+                    ),
+                  ),
+                ]),
+              ])));
 
   @override
   Widget build(BuildContext context) {
@@ -192,67 +280,74 @@ class _SpellRowState extends State<SpellRow> {
         if (widget.enabled && !held) widget.onCast();
       },
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        child: Row(children: [
-          // The name shortens first; the drops and the red price in health
-          // ("-6 health") are never cut (a player lost 6 health on a tap
-          // that did not show it). The (i) stays at the end.
-          Expanded(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(widget.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.bold, color: c)),
-              ),
-              const SizedBox(width: 10),
-              for (var i = 0; i < widget.cost; i++)
-                Container(
-                  width: 7,
-                  height: 7,
-                  margin: const EdgeInsets.only(right: 3),
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      // The drop paid in blood: hollow, ringed in red.
-                      border: widget.blood != null && i == widget.cost - 1
-                          ? Border.all(color: Colors.red.shade700, width: 1.4)
-                          : null,
-                      color: widget.blood != null && i == widget.cost - 1
-                          ? Colors.transparent
-                          : widget.affordable
-                              ? manaColor
-                              : manaColor.withValues(alpha: 0.35)),
+      child: widget.compact
+          ? _compact(c)
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              child: Row(children: [
+                // The name shortens first; the drops and the red price in health
+                // ("-6 health") are never cut (a player lost 6 health on a tap
+                // that did not show it). The (i) stays at the end.
+                Expanded(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(widget.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
+                    ),
+                    const SizedBox(width: 10),
+                    for (var i = 0; i < widget.cost; i++)
+                      Container(
+                        width: 7,
+                        height: 7,
+                        margin: const EdgeInsets.only(right: 3),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            // The drop paid in blood: hollow, ringed in red.
+                            border: widget.blood != null && i == widget.cost - 1
+                                ? Border.all(
+                                    color: Colors.red.shade700, width: 1.4)
+                                : null,
+                            color: widget.blood != null && i == widget.cost - 1
+                                ? Colors.transparent
+                                : widget.affordable
+                                    ? manaColor
+                                    : manaColor.withValues(alpha: 0.35)),
+                      ),
+                    if (widget.blood case final blood?) ...[
+                      const SizedBox(width: 6),
+                      Text(blood,
+                          key: const Key('spell_blood_cost'),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red.shade700)),
+                    ] else if (!widget.affordable) ...[
+                      const SizedBox(width: 6),
+                      Text(widget.needsLabel,
+                          style: TextStyle(
+                              fontSize: 12, color: Colors.red.shade700)),
+                    ],
+                  ]),
                 ),
-              if (widget.blood case final blood?) ...[
-                const SizedBox(width: 6),
-                Text(blood,
-                    key: const Key('spell_blood_cost'),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.red.shade700)),
-              ] else if (!widget.affordable) ...[
-                const SizedBox(width: 6),
-                Text(widget.needsLabel,
-                    style: TextStyle(fontSize: 12, color: Colors.red.shade700)),
-              ],
-            ]),
-          ),
-          GestureDetector(
-            key: widget.infoKey,
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onInfo,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Icon(Icons.info_outline, size: IconSize.s16, color: c),
+                GestureDetector(
+                  key: widget.infoKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onInfo,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child:
+                        Icon(Icons.info_outline, size: IconSize.s16, color: c),
+                  ),
+                ),
+              ]),
             ),
-          ),
-        ]),
-      ),
     );
   }
 }
