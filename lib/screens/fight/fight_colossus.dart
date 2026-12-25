@@ -248,6 +248,19 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
+      // Weather and dust lie over the giant and its picture, never over the
+      // plates, the hero, the gauge or the buttons (drawn after it), nor the
+      // dice strip: as on the ordinary page.
+      Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: pad.bottom + dieZone,
+          child: ClipRect(
+              child: Stack(children: [
+            Positioned.fill(child: _buildAnomalyAtmosphere()),
+            Positioned.fill(child: _colossusWeather()),
+          ]))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
           left: box.width * .30,
@@ -756,17 +769,6 @@ extension _FightColossus on _FightScreenState {
         keys: _panelFxKeys,
         child: Stack(children: [
           Positioned.fill(child: battle),
-          // Weather and dust stay in the scene, never over the dice strip.
-          Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: pad.bottom + dieZone,
-              child: ClipRect(
-                  child: Stack(children: [
-                Positioned.fill(child: _buildAnomalyAtmosphere()),
-                Positioned.fill(child: _colossusWeather()),
-              ]))),
           Positioned.fill(
               child: IgnorePointer(
                   child: CombatVfxLayer(
