@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.491+1573]
+
+- **The Tower's standing note no longer hides the buttons.** After a clan's offer, the note telling how your standing moved now shows near the top, under the tabs, for four seconds. Taps go straight through it, so the button under it still works. A new note replaces the old one, and it goes when you leave the page.
+- **The confirm step of a Tower prize keeps its buttons in sight.** On a small phone, "Change" and "Confirm" stay pinned at the bottom while the card above scrolls.
+
 ## [2.10.490+1572]
 
 - **The fight's spells list wears the iron frame in the Tower.** The dark iron panel replaces the pale paper one, at the same place and height, so the foe's health above stays in sight. The spell names take lighter tones of their schools, easy to read on the dark.
