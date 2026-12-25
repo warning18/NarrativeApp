@@ -139,7 +139,9 @@ class TowerGearReplace extends ConsumerWidget {
           // them, on screen at 360 x 640 in French too.
           child: Container(
             key: const Key('tower_gear_replace'),
-            padding: inkPopupInside(context, gap: 2),
+            // The ring's own width, as the old 14 + 2 border: the two
+            // pieces keep their room at 320 and 360 x 640 in French.
+            padding: inkPopupInside(context, gap: 0),
             decoration: inkPopupPanel(context),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

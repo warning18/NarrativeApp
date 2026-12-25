@@ -252,15 +252,17 @@ ShapeDecoration inkPopupPanel(BuildContext context, {bool thin = false}) {
           : InkPopupBorder(pixel: pixel));
 }
 
-/// Inside a single box: [gap] clear of the iron ring.
+/// Inside a single box: the padding of a Container wearing [inkPopupPanel],
+/// [gap] clear of the iron ring. The Container adds the shape's own edge
+/// (its dimensions) itself, so only the rest of the ring is asked here.
 EdgeInsets inkPopupInside(BuildContext context,
     {double gap = 6, bool thin = false}) {
   final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
-  final ring = (thin
-          ? InkPopupBorder.notice(pixel: pixel)
-          : InkPopupBorder(pixel: pixel))
-      .inset;
-  return EdgeInsets.all(ring + gap);
+  final border = thin
+      ? InkPopupBorder.notice(pixel: pixel)
+      : InkPopupBorder(pixel: pixel);
+  final edge = (border.dimensions as EdgeInsets).top;
+  return EdgeInsets.all(border.inset - edge + gap);
 }
 
 /// [child] inside the nine-slice picture [asset] ([size] art pixels, its
