@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.496+1578]
+
+- **In the Descent, the warrior's and the cleric's foes past depth 5 are a little tougher, to bring both back to the balance intended.** New descents only.
+
 ## [2.10.495+1577]
 
 - **The Tower's weather lasts five floors and changes after each guardian (rules 29).** Half the stretches are clear, and the same weather never comes twice in a row. New climbs only: a climb already begun, the Descent and the story keep theirs.
