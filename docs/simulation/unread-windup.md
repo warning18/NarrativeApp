@@ -4,7 +4,8 @@ In the Tower a wind-up is meant to show whatever the party reads
 (`foeWindupShown`, v2.10.441). The new fight page said it only once the foe was
 read a little; on a wholly unread foe the plate stayed "?" until the turn the
 blow landed. Now it says "HEAVY next turn" with its number
-(`unread-windup.png`, before and after). An Ambush's opening round stays blind.
+(`unread-windup.png`, before and after: one foe, two that wind up together,
+a giant). An Ambush's opening round stays blind.
 
 ## Does it move the win rates?
 

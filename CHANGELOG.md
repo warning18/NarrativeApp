@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.509+1591]
+
+- **A heavy blow is always announced a turn ahead.** In the Tower and the Descent, a foe you cannot read now says "HEAVY next turn" with its number as soon as it winds up, where its plate said only "?". An ambush's first round still takes you by surprise.
+- **Two foes winding up together tell the right numbers.** The second one's number now counts the armour the first one's blow will use up.
+- **Your own plate counts poison and burns.** The loss it shows is all you will have lost by your next roll: the foes' blows, then the poison and the burn. Each foe's plate still tells its own blow.
+
 ## [2.10.507+1589]
 
 - **The spells list opens downward over the die strip, in two columns from four spells.** Up to six spells at once on a tall phone, four on a small one; the foes, the hero and the plates stay in sight, a close button shuts it. *(La liste des sorts s'ouvre vers le bas, sur deux colonnes dès quatre sorts : jusqu'à six sorts d'un coup sur un grand téléphone, quatre sur un petit ; les ennemis, le héros et les plaques restent visibles, un bouton de fermeture la ferme.)*
