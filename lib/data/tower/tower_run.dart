@@ -2482,9 +2482,11 @@ const int _towerLeadingClanMinStanding = 4;
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
 /// Not the calm first fight's floor 1 (the floor screen's banner and tag
 /// showed an ambush there; the user's hand test, v2.10.335), and none from
-/// rules 22 (towerForcedAmbushOf).
+/// rules 22 (towerForcedAmbushOf), nor in a gated Green Descent, whose first
+/// depths are quiet as those rules have them (TowerFloor.quietEarly, #1829).
 bool towerAmbushFloor(TowerRun run) =>
-    towerForcedAmbushOf(run.rules, run.floor) &&
+    towerForcedAmbushOf(
+        run.descentGate ? towerQuietEarlyRules : run.rules, run.floor) &&
     !(run.calmFirst && run.floor == 1);
 
 /// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
