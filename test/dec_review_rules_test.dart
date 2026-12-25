@@ -109,7 +109,14 @@ void main() {
               reason: '$calling, $id: ${faces.map((f) => f.kind.name)}');
           expect(gain(first), greaterThan(0), reason: 'never a weaker die');
         }
-        final bot = towerBotSkillFace(hero, id, data);
+        // The old bot's pick (towerBestSkillFace): the simulator now
+        // places as this offer does (towerBotSkillFace, 2.10.487).
+        final bot = towerBestSkillFace(
+            hero.diceFaces, hero.diceSkillAssignments, id, data.skills,
+            tiers: hero.skillTiers,
+            damage: hero.baseDamage,
+            caster: hero.knownSpells.isNotEmpty,
+            maxHealth: hero.maxHealth);
         if (first.kind != TowerSkillFaceKind.skill &&
             faces.any(
                 (f) => f.index == bot && f.kind == TowerSkillFaceKind.skill)) {

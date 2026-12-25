@@ -176,8 +176,29 @@ bool isAssignableFace(Map<String, dynamic> face) {
 bool isSignatureFace(Map<String, dynamic> face) {
   if (face['type'] != 'Skill') return false;
   final linked = face['linkedSkillID']?.toString() ?? '';
-  return linked.isNotEmpty && linked != 'heavy_attack';
+  return linked.isNotEmpty &&
+      linked != 'heavy_attack' &&
+      linked != 'tower_blank';
 }
+
+/// Whether [face] is the Tower's Empty Face (rules 28, tower_tables.dart's
+/// towerEmptyFace) with no skill set on it ([assigned], the die's skill
+/// assignments, its index [index]): it fizzles if rolled. Once a skill is
+/// set on it, it reads as that skill's face.
+bool isTowerEmptyFace(Map<String, dynamic> face,
+        {Map<String, String> assigned = const {}, int? index}) =>
+    face['linkedSkillID'] == 'tower_blank' &&
+    (index == null || (assigned['$index'] ?? '').isEmpty);
+
+/// The Tower's Empty Face (rules 28) in place of [face], its weight kept:
+/// a Skill face of no skill ('tower_blank'), number 0.
+Map<String, dynamic> emptyFaceOf(Map<String, dynamic> face) => {
+      'faceName': 'Empty Face',
+      'type': 'Skill',
+      'linkedSkillID': 'tower_blank',
+      'value': 0,
+      'weight': face['weight'] ?? 1.0,
+    };
 
 /// Whether [face] is an open Skill face: a Skill face with no skill of its
 /// own (or the generic Heavy Attack), not fixed. Where the simulator's

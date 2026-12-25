@@ -37,6 +37,7 @@ import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rare_cards.dart'
     show
+        towerEmptyFaceFloorOf,
         towerFillerCutOn,
         towerFuseCardOn,
         towerMergeRulesOn,
@@ -150,6 +151,7 @@ class TowerRun {
     this.rareCards = false,
     this.fuseCards = false,
     this.descentGate = false,
+    this.emptyFace = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -429,6 +431,7 @@ class TowerRun {
       fuseCards: json['fuseCards'] == true,
       // The Descent's gate (v2.10.452): absent, off.
       descentGate: json['descentGate'] == true,
+      emptyFace: json['emptyFace'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -905,6 +908,13 @@ class TowerRun {
   /// False on a Tower climb and on a descent begun before.
   final bool descentGate;
 
+  /// Rules 28's dice (towerEmptyFaceRules, the user's go of 24 December
+  /// 2026): the start die's one Empty Face (towerEmptyFaceOf) and each
+  /// calling's foes past floor 5 (towerEmptyFaceLateScale). On for a climb
+  /// begun on rules 28 and for a descent begun since; a climb begun before
+  /// keeps its die.
+  final bool emptyFace;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1379,6 +1389,7 @@ class TowerRun {
         rareCards: rareCards,
         fuseCards: fuseCards,
         descentGate: descentGate,
+        emptyFace: emptyFace,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1556,6 +1567,7 @@ class TowerRun {
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (descentGate) 'descentGate': true,
+        if (emptyFace) 'emptyFace': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -1807,6 +1819,7 @@ TowerRun towerStart({
         ? (pool.contains(friend) ? friend : pool[seed.abs() % pool.length])
         : '',
     rules: rules.clamp(1, towerRulesMax),
+    emptyFace: rules.clamp(1, towerRulesMax) >= towerEmptyFaceRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
@@ -1875,7 +1888,10 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   // Its Hex too (#1757), for a descent begun with the December fixes.
   if (run.isDescent) {
     final node = descentFloorOf(run, data);
-    return run.decFixes ? towerHexFloor(run, node) : node;
+    // Rules 28's foes too, as the bot's descent meets them
+    // (towerRareFloorOf).
+    return towerEmptyFaceFloorOf(
+        run, run.decFixes ? towerHexFloor(run, node) : node);
   }
   final floor = towerFloorsFor(
     run.seed,

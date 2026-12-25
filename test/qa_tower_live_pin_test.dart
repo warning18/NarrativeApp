@@ -309,7 +309,9 @@ void main() {
   // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 5 / 133 / 7820.
   // The giants on 2.10.474 (with #1884's five Tower fixes): was 5 / 138 / 7913.
   // Rules 27 (#1854: no spell dealt to the Carver): was 4 / 140 / 7887.
-  const none = (top: 8, floor20: 153, floorSum: 8080);
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 8 / 153 / 8080.
+  const none = (top: 18, floor20: 138, floorSum: 7921);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -320,7 +322,9 @@ void main() {
   // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
   // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 100 / 391 / 12155.
   // Rules 27 (#1854: no spell dealt to the Carver): was 88 / 390 / 12109.
-  const all = (top: 97, floor20: 392, floorSum: 12190);
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 97 / 392 / 12190.
+  const all = (top: 113, floor20: 380, floorSum: 12076);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

@@ -265,15 +265,24 @@ TowerSkillFace _faceOf(SimCharacter hero, int i, bool recommended) {
   );
 }
 
-/// The bot's face for [skillId] on [hero]'s die ("Let the die decide"):
-/// [towerBestSkillFace].
+/// The bot's face for [skillId] on [hero]'s die: the face the app offers
+/// the player first ([towerOfferedSkillFace]), as "Let the die decide"
+/// places it. Before the honest bot (24 December 2026) the bot took
+/// [towerBestSkillFace], which kept a skill off (lost it) when no face
+/// gained by its rating, where the app always places it: every win rate
+/// read a little low. [towerBotOldPickOverride] brings that back (studies).
 int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
-    towerBestSkillFace(
-        hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
-        tiers: hero.skillTiers,
-        damage: hero.baseDamage,
-        caster: hero.knownSpells.isNotEmpty,
-        maxHealth: hero.maxHealth);
+    towerBotOldPickOverride
+        ? towerBestSkillFace(
+            hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
+            tiers: hero.skillTiers,
+            damage: hero.baseDamage,
+            caster: hero.knownSpells.isNotEmpty,
+            maxHealth: hero.maxHealth)
+        : towerOfferedSkillFace(hero, skillId, data);
+
+/// Sim only: the bot places with the old pick ([towerBestSkillFace]).
+bool towerBotOldPickOverride = false;
 
 /// The face the player is offered first for [skillId] on [hero]'s die
 /// (#1852), so that confirming without a look never weakens the die: an empty

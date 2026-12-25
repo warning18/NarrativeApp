@@ -81,6 +81,8 @@ void main() {
         // The giants on 2.10.474 (with #1884's five Tower fixes): was
         // 19 / 1 / 3216.
         // Rules 27 (#1854: no spell dealt to the Carver): was 21 / 1 / 3214.
-        (wall: 19, top: 2, floorSum: 3300));
+        // 2.10.487 (rules 28's Empty Face; the simulator placing a skill
+        // as the app's offer does): was 19 / 2 / 3300.
+        (wall: 19, top: 5, floorSum: 3200));
   });
 }
