@@ -288,6 +288,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
             ? [for (final r in _redButtons()) r.shift(-origin)]
             : const <Rect>[];
         return PracticeStripCoach(
+          last: _last,
           lineTop: yourTurn?.top,
           lineSlot: slot,
           veils: veils,

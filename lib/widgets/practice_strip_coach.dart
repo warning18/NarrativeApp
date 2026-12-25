@@ -41,7 +41,11 @@ class PracticeStripCoach extends StatelessWidget {
     this.lineTop,
     this.lineSlot,
     this.veils = const [],
+    this.last = false,
   });
+
+  /// The last step: its End practice is the one way out (no Skip beside it).
+  final bool last;
 
   /// Where the line's top stands: over the page's "Your turn" word, which it
   /// hides while it is there (null: under the title bar).
@@ -220,9 +224,10 @@ class PracticeStripCoach extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(counter,
-                        style: _words(context, 11)
-                            .copyWith(color: inkPopupTextOff)),
-                    _skip(context),
+                        style: _words(context, 12)
+                            .copyWith(fontWeight: FontWeight.w600)),
+                    // The last step's End practice does what Skip does.
+                    if (!last) _skip(context),
                   ]),
                 ),
               ),
