@@ -217,11 +217,14 @@ extension _FightGround on _FightScreenState {
 
   /// [amount] of [element] after the day's sky and the anomaly (when it is
   /// upon the fight), struck by the party or by an enemy.
-  int _groundDamage(int amount, String element, {required bool byParty}) {
+  /// [round]: the round it lands in, this one when not said.
+  int _groundDamage(int amount, String element,
+      {required bool byParty, int? round}) {
     final skied = _sky.damage(amount, element);
     final plan = _anomaly;
     if (plan == null) return skied;
-    return plan.damage(skied, element, byParty: byParty, round: _roundsStarted);
+    return plan.damage(skied, element,
+        byParty: byParty, round: round ?? _roundsStarted);
   }
 
   /// What is taken off the party's Perception by the sky and the anomaly.

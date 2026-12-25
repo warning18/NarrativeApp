@@ -819,14 +819,11 @@ extension _FightSimple on _FightScreenState {
         _partyEffectIcons(hero));
   }
 
-  /// What a splash takes off [e] as its plate tells it: the loss, or only the
-  /// sure part of it when an element not tried on it yet may be resisted and
-  /// the foe would fall on the full loss alone.
+  /// What a splash takes off [e] as its plate tells it: only the sure part
+  /// when an element not tried on it yet may be resisted (#1918).
   int _splashLoss(_FacePreview? p, _EnemyMember e) {
     final shown = p?.shownOn(e) ?? 0;
-    if (shown <= 0) return 0;
-    final sure = p!.sureLanded[e.key] ?? shown;
-    return shown >= e.currentHealth && !_splashFells(p, e) ? sure : shown;
+    return shown <= 0 ? 0 : p!.sureLanded[e.key] ?? shown;
   }
 
   /// Whether the splash surely fells [e] (the KO rule included).
@@ -1153,19 +1150,18 @@ extension _FightSimple on _FightScreenState {
                       hp: _shownHp('e:${e.key}', e.currentHealth),
                       maxHp: e.maxHealth,
                       // The aimed foe loses the blow (a resistance not yet met may
-                      // halve it: only what it surely loses is told then); the
+                      // halve it: only the sure loss is told then, "?"); the
                       // others lose their splash (a Cleave on two foes), told the
                       // same way.
                       preview: heroBlow <= 0
                           ? 0
                           : (foes.length == 1 || foeAimedKey == e.key)
-                              ? min(
-                                  heroPreview != null && heroPreview.mayFell
-                                      ? heroPreview.sureDamage ?? heroBlow
-                                      : heroBlow,
+                              ? min(heroPreview?.sureDamage ?? heroBlow,
                                   e.currentHealth)
                               : min(
                                   _splashLoss(heroPreview, e), e.currentHealth),
+                      unsure:
+                          heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                       // A blow that surely fells it says KO after the arrow.
                       ko: heroBlow > 0 &&
                           e.isAlive &&
@@ -1633,7 +1629,7 @@ extension _FightSimple on _FightScreenState {
             TelegraphTier.none) {
       return (
         icon: Icons.hourglass_top,
-        text: '${pending.move.damage}',
+        text: switch (_toldLoss(e)) { final n? => '$n', _ => null },
         windUp: true
       );
     }
