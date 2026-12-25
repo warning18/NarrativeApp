@@ -160,6 +160,7 @@ flutter:
     - assets/ui/frames/iron/
     - assets/ui/frames/silver/
     - assets/ui/frames/gilt/
+    - assets/ui/frames/popup_iron/
     - assets/ui/frames/env/
     - assets/visuals/heads/
     - assets/visuals/keepers/
