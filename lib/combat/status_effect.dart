@@ -37,17 +37,6 @@ StatusEffectType? statusEffectTypeFromString(String? value) {
   }
 }
 
-/// The turns a lasting status is set with (an element's stacks, the
-/// Drawer's Chill held by Rime): it lasts until a rule takes it away, and
-/// never runs out by turns.
-const int statusLastingTurns = 1 << 20;
-
-/// Whether [effect] is a lasting one ([statusLastingTurns]): a screen
-/// prints no count of turns for it (the frost text that read
-/// "1048576 more turns", #1850).
-bool isLastingStatus(StatusEffect effect) =>
-    effect.remainingTurns > statusLastingTurns ~/ 2;
-
 /// One active affliction on a combatant, on either side of a fight.
 /// Immutable — [tick] returns a new instance rather than mutating in
 /// place, so the fight screen's per-member effect lists stay in charge of
