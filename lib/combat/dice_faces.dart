@@ -190,6 +190,16 @@ bool isTowerEmptyFace(Map<String, dynamic> face,
     face['linkedSkillID'] == 'tower_blank' &&
     (index == null || (assigned['$index'] ?? '').isEmpty);
 
+/// The Tower's Empty Face (rules 28) in place of [face], its weight kept:
+/// a Skill face of no skill ('tower_blank'), number 0.
+Map<String, dynamic> emptyFaceOf(Map<String, dynamic> face) => {
+      'faceName': 'Empty Face',
+      'type': 'Skill',
+      'linkedSkillID': 'tower_blank',
+      'value': 0,
+      'weight': face['weight'] ?? 1.0,
+    };
+
 /// Whether [face] is an open Skill face: a Skill face with no skill of its
 /// own (or the generic Heavy Attack), not fixed. Where the simulator's
 /// players put their learned skills.

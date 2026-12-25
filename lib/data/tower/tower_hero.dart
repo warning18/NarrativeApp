@@ -8,6 +8,7 @@ import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
 import 'dart:math';
 
+import '../../combat/dice_faces.dart' show emptyFaceOf;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
@@ -388,7 +389,7 @@ void towerApplyEmptyFace(SimCharacter hero) {
     if (i < 0) return faces;
     return [
       for (var j = 0; j < faces.length; j++)
-        j == i ? {...towerEmptyFace} : faces[j],
+        j == i ? emptyFaceOf(faces[j]) : faces[j],
     ];
   }
 

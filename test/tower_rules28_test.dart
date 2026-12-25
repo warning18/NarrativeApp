@@ -117,7 +117,9 @@ void main() {
     expect(run.emptyFace, isTrue);
     expect(run.rules, lessThan(towerEmptyFaceRules));
     expect(towerHeroOf(run, data).diceFaces[2]['faceName'], 'Empty Face');
-    // Its depths past 5: the casters' scale only.
+    // Its depths past 5: the casters' scale, and the warrior's a little
+    // weaker foes (the user's choice of 25 December 2026); the rogue and
+    // the ranger play today's.
     const node = TowerFloor(
         floor: 6,
         kind: TowerFloorKind.fight,
@@ -127,7 +129,7 @@ void main() {
     for (final (calling, scale) in [
       ('mage', 1.10),
       ('cleric', 1.05),
-      ('warrior', 1.0),
+      ('warrior', 0.97),
       ('rogue', 1.0),
       ('ranger', 1.0),
     ]) {
@@ -136,26 +138,43 @@ void main() {
           .copyWith(floor: 6);
       expect(towerEmptyFaceFloorOf(d, node).foeScale, closeTo(scale, 1e-9),
           reason: '$calling in the Descent');
+      // Depth 5 and above it: today's foes.
+      expect(towerEmptyFaceFloorOf(d.copyWith(floor: 5), node).foeScale, 1.0,
+          reason: '$calling at depth 5');
     }
+    expect(towerEmptyFaceDescentScale['warrior'], lessThan(1.0));
+    // The app's own descent fight (towerFloorOf) carries the warrior's.
+    final warrior = descentStart(
+            seed: 7, raceId: 'human', professionId: 'warrior', data: data)
+        .copyWith(floor: 6);
+    final old = TowerRun.fromJson({...warrior.toJson()}..remove('emptyFace'));
+    expect(
+        towerFloorOf(warrior, data).foeScale / towerFloorOf(old, data).foeScale,
+        closeTo(0.97, 1e-9));
   });
 
   test(
-      'Bastion Slam: Heavy Blow, else on a rules-28 die the Empty Face, '
-      'else the second Slash', () {
+      'Bastion Slam: Heavy Blow, else on a rules-28 die its last plain '
+      'Attack, never the Empty Face', () {
     Map<String, dynamic> f(String type, [String linked = '']) =>
         {'faceName': type, 'type': type, 'value': 1, 'linkedSkillID': linked};
     final starter = [
       f('Attack'),
-      f('Attack', 'tower_blank'),
-      f('Attack', 'heavy_attack'),
+      f('Skill', 'tower_blank'),
+      f('Skill', 'heavy_attack'),
       f('Defend'),
       f('Skill'),
       f('Skill'),
     ];
     expect(bastionSlamFace(starter, const {}), 2);
-    expect(bastionSlamFace(starter, const {'2': 'x'}), 1);
-    expect(bastionSlamFace(starter, const {'2': 'x', '1': 'y'}), -1,
-        reason: 'never the last plain attack');
+    // Heavy Blow covered: the one Slash, not the Empty Face (the user's
+    // rule of 25 December 2026).
+    expect(bastionSlamFace(starter, const {'2': 'x'}), 0);
+    expect(bastionSlamFace(starter, const {'2': 'x', '0': 'y'}), -1,
+        reason: 'never the Empty Face');
+    // Even with an Attack-typed blank, never it.
+    final attackBlank = [...starter]..[1] = f('Attack', 'tower_blank');
+    expect(bastionSlamFace(attackBlank, const {'2': 'x'}), 0);
     final today = [...starter]..[1] = f('Attack');
     expect(bastionSlamFace(today, const {'2': 'x'}), -1,
         reason: 'a die from before rules 28 keeps its rule');

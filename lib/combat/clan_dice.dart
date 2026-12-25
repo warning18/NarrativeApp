@@ -5,6 +5,7 @@
 // you stand Friend or better with it: its faces of value 1 to
 // [resonanceMaxFace] count [resonanceBonus] more. Below Friend, or with
 // another main clan, it still rolls, without the bonus.
+import 'dice_faces.dart' show isTowerEmptyFace;
 import '../data/clan_crisis.dart' show mainClanOf;
 import '../data/factions.dart';
 
@@ -77,8 +78,10 @@ List<Map<String, dynamic>> resonantFaces(List<Map<String, dynamic>> faces,
         {List<Map<String, dynamic>>? raw}) =>
     [
       for (var i = 0; i < faces.length; i++)
-        if (_resonates(faces[i]) ||
-            (raw != null && i < raw.length && _resonates(raw[i])))
+        // Rules 28's Empty Face keeps its 0 (nothing resolves through it).
+        if (!isTowerEmptyFace(faces[i]) &&
+            (_resonates(faces[i]) ||
+                (raw != null && i < raw.length && _resonates(raw[i]))))
           {
             ...faces[i],
             'value':

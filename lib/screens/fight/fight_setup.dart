@@ -1,5 +1,14 @@
 part of '../fight_screen.dart';
 
+/// Tests only: the player's die as the last fight built it (its faces and
+/// the skills set on them), so a test can hold the played fight's die
+/// against the hero's sheet and the simulator (rules 28's Empty Face).
+@visibleForTesting
+({
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments
+})? debugFightPlayerDie;
+
 /// Building the enemies and the party, and starting the fight.
 extension _FightSetup on _FightScreenState {
   /// The story chapter this fight belongs to: the caller's (an expedition
@@ -413,6 +422,10 @@ extension _FightSetup on _FightScreenState {
                   raw: facesOf(_selectedDiceId)),
               playerDiceAssignments,
               _bastionKit),
+    );
+    debugFightPlayerDie = (
+      faces: [for (final f in player.dieFaces) Map.of(f)],
+      assignments: Map.of(playerDiceAssignments),
     );
 
     // A companion as they fight this one.
