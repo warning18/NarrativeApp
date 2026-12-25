@@ -16,6 +16,7 @@ import '../../widgets/ink_popup.dart'
     show InkPopupBorder, inkPopupFill, inkPopupPixel, inkPopupText;
 import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
 import 'fight_page_style.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
 
 /// A foe's next blow on its plate: what its die shows (an icon and its
 /// number), orange on a wind-up.
@@ -145,8 +146,12 @@ class _HpNumber extends StatelessWidget {
       this.preview = 0,
       this.showLoss = false,
       this.ko = false,
+      this.unsure = false,
       this.gain = 0});
   final int hp, maxHp, preview, gain;
+
+  /// The loss told is the least it can be: "?" after the health left (#1918).
+  final bool unsure;
 
   /// The blow fells it for certain: "KO" where the health after it stands.
   final bool ko;
@@ -192,6 +197,15 @@ class _HpNumber extends StatelessWidget {
           style: ko
               ? fightPlateText(11, color: fxRedPale, weight: FontWeight.w800)
               : style),
+      // In the digits' font: the pixel font's "?" reads as a 9 beside them.
+      if (unsure && !ko && preview > 0)
+        Padding(
+            padding: const EdgeInsets.only(left: 2),
+            child: Text('?',
+                key: const Key('fight_plate_unsure'),
+                style:
+                    fightPlateText(12, color: inkGold, weight: FontWeight.w800)
+                        .copyWith(fontFamily: InkFonts.prose))),
       if (showLoss && preview > 0)
         Padding(
             padding: const EdgeInsets.only(left: 4),
@@ -352,6 +366,7 @@ class FightFoePlate extends StatelessWidget {
     required this.maxHp,
     this.preview = 0,
     this.ko = false,
+    this.unsure = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -403,6 +418,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// The blow fells it for certain: its number says "KO" after the arrow.
   final bool ko;
+
+  /// [preview] is the least it loses (a resistance not met yet): "?" after.
+  final bool unsure;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -468,7 +486,8 @@ class FightFoePlate extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: fightPlateText(12));
-    final hpText = _HpNumber(hp: hp, maxHp: maxHp, preview: preview, ko: ko);
+    final hpText = _HpNumber(
+        hp: hp, maxHp: maxHp, preview: preview, ko: ko, unsure: unsure);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: dead ? null : onTap,
@@ -800,8 +819,10 @@ class FightHpText extends StatelessWidget {
       required this.maxHp,
       this.preview = 0,
       this.ko = false,
+      this.unsure = false,
       this.showLoss = false});
   final int hp, maxHp, preview;
+  final bool unsure;
   final bool showLoss;
 
   /// The blow fells it for certain: "KO" after the arrow.
@@ -809,7 +830,12 @@ class FightHpText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _HpNumber(
-      hp: hp, maxHp: maxHp, preview: preview, showLoss: showLoss, ko: ko);
+      hp: hp,
+      maxHp: maxHp,
+      preview: preview,
+      showLoss: showLoss,
+      ko: ko,
+      unsure: unsure);
 }
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
