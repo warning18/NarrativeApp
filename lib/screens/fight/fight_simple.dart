@@ -1872,6 +1872,12 @@ extension _FightSimple on _FightScreenState {
   /// guard, a heal or mana (today's words for each).
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
     final face = _currentFaces[a.id];
+    // The new dice's empty face (rules 28) says only that.
+    if (face != null &&
+        face.type == 'Skill' &&
+        towerShowsEmpty(face.linkedSkillID)) {
+      return tr(ref, 'fight_face_empty');
+    }
     // The skill's own name leads when the face has one ("Cleave 7").
     final named =
         face != null && face.faceName.isNotEmpty && face.faceName != face.type

@@ -35,6 +35,8 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
@@ -121,10 +123,13 @@ void main() {
     InkSprites.reset();
   });
 
-  // A numbered face: an Attack whose number the disc showed (the user's
-  // case). A mage's one Attack is the face the step offers first (#1852).
+  // A numbered face: one whose number the disc showed (the user's case, an
+  // Attack). An Attack when the die has one free; from rules 28 a mage's
+  // one Attack is its Empty Face, so its next numbered face (v2.10.487).
   bool isTarget(TowerSkillFace f) =>
-      !f.locked && f.kind == TowerSkillFaceKind.number && f.type == 'Attack';
+      !f.locked &&
+      f.kind == TowerSkillFaceKind.number &&
+      _kindAbbr.containsKey(f.type);
 
   // The first Level Up table of the seeded climb (live rules, the bot's
   // play) that deals a skill card a face can take, and a plain Attack face to
@@ -237,7 +242,14 @@ void main() {
         for (final w in all<PixelIcon>())
           if (w.assetPath.startsWith('assets/icons/skills/')) w.assetPath,
       },
-      [for (final w in all<Text>()) w.data ?? w.textSpan?.toPlainText() ?? ''],
+      // The row's own face number (its first text, ${i + 1}) is not the
+      // face's: a skill set on face 1 of a die whose old face was a 1 read
+      // as still drawing its number (rules 28's warrior, v2.10.487).
+      [
+        for (final (n, w) in all<Text>().indexed)
+          if (!(n == 0 && w.data == '${i + 1}'))
+            w.data ?? w.textSpan?.toPlainText() ?? ''
+      ],
       [
         for (final w in all<Tooltip>()) w.message ?? '',
         for (final w in all<Semantics>())
@@ -262,7 +274,17 @@ void main() {
       final want = rolled[i];
       final disc = discOf(i);
       final face = 'face ${i + 1} of $die ($when)';
-      if (want.skill case final skill?) {
+      if (want.skill == towerBlankSkillId) {
+        // Rules 28's Empty Face: nothing is cast there; the disc says so
+        // and shows no skill (lib/widgets/empty_face.dart).
+        expect(disc.texts, contains(trFor(AppLanguage.en, 'die_face_empty')),
+            reason: '$face is the Empty Face; its disc: $disc');
+        expect(disc.othersThan(null), isEmpty,
+            reason: '$face is the Empty Face and shows a skill: $disc');
+      } else if (want.skill case final skill?) {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face rolls $skill but its disc says empty: $disc');
         expect(disc.names(skill), isTrue,
             reason: '$face: the fight rolls ${skillDisplayName(skill)} '
                 '($skill) there, the Dice tab does not show it; its disc: '
@@ -271,6 +293,10 @@ void main() {
             reason: '$face shows another skill than the one the fight '
                 'rolls ($skill); its disc: $disc');
       } else {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face is a plain ${want.type} but its disc says empty: '
+                '$disc');
         expect(disc.texts, contains(want.value),
             reason: '$face is a plain ${want.type} ${want.value} in the '
                 'fight; its disc: $disc');
@@ -287,7 +313,6 @@ void main() {
       {bool twoDice = false}) async {
     final table = tableOf(calling, twoDice: twoDice);
     final skill = table.skill;
-    final name = skillDisplayName(skill);
 
     await tester.runAsync(loadAppFonts);
     mockTts();
@@ -298,6 +323,9 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     await pumpFloor(tester);
+    // The skill's name as the climb's screens name it, once the app has
+    // registered its calling's names (a mage's Meteor is Falling Ink).
+    final name = skillDisplayName(skill);
 
     // The die before the card: its discs, to compare the other faces with.
     final start = towerHeroOf(table.run, data);
@@ -325,7 +353,10 @@ void main() {
     expect(towerPendingSkillOf(waiting, data), skill);
 
     // The last such face the step offers.
-    final target = towerSkillFacesOf(waiting, data).lastWhere(isTarget).index;
+    final targets = towerSkillFacesOf(waiting, data).where(isTarget).toList();
+    final target =
+        (targets.where((f) => f.type == 'Attack').lastOrNull ?? targets.last)
+            .index;
     final old = before[target];
     expect(old.skill, isNull);
     expect(discsBefore[target].drawsNumber(old.type, old.value), isTrue,

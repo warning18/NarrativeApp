@@ -164,6 +164,20 @@ extension _SimFightEnemyTurn on _SimFight {
         );
       }
     }
+    // Cramped: only so many foes reach the party each round, in turn (the
+    // fight screen's _takeEnemyTurn).
+    final heldBack = <_SimEnemy>{};
+    if (condition == BattlefieldCondition.cramped) {
+      final living = [
+        for (final e in ens)
+          if (e.isAlive) e
+      ];
+      if (living.length > crampedMaxActingEnemies) {
+        final from = rounds % living.length;
+        heldBack.addAll([...living.skip(from), ...living.take(from)]
+            .skip(crampedMaxActingEnemies));
+      }
+    }
     for (final e in ens) {
       if (!e.isAlive) continue;
       final plannedMove = e.planned;
@@ -200,6 +214,11 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       if (e.staggered) {
         e.staggered = false;
+        e.statusEffects = tickStatusEffects(e.statusEffects);
+        continue;
+      }
+      if (heldBack.contains(e)) {
+        e.parryBlock = 0;
         e.statusEffects = tickStatusEffects(e.statusEffects);
         continue;
       }

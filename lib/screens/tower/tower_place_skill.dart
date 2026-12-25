@@ -34,6 +34,7 @@ import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_skill_info.dart';
 import 'tower_face_disc.dart';
 import 'tower_place_ring.dart';
+import '../../widgets/empty_face.dart';
 
 class TowerPlaceSkill extends ConsumerStatefulWidget {
   const TowerPlaceSkill({
@@ -103,9 +104,13 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final chosen = i == sel;
       final locked = o != null && o.locked;
       final small = t < 56;
+      // The new dice's empty face (rules 28), while nothing is set on it.
+      final empty = !chosen && towerFaceShowsEmpty(f, setSkill: held);
       Widget glyph;
       if (chosen) {
         glyph = SkillPixelIcon(skillId, size: t * 0.62);
+      } else if (empty) {
+        glyph = EmptyFaceMark(size: t * 0.62);
       } else if (held != null) {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
@@ -115,6 +120,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final String label;
       if (chosen) {
         label = name;
+      } else if (empty) {
+        label = towerFaceLine(f, lang, ownName: true);
       } else if (held != null) {
         label = skillDisplayName(held, language: lang);
       } else {
@@ -236,7 +243,11 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final face = faces[sel];
     String line;
     var losing = true;
-    if (cur == null || cur.kind == TowerSkillFaceKind.open) {
+    if (towerFaceShowsEmpty(face, setSkill: heldSkill(sel))) {
+      // The new dice's empty face (rules 28): nothing is lost there.
+      losing = false;
+      line = tr(ref, 'tower_place_empty');
+    } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
       losing = false;
       line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
     } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
