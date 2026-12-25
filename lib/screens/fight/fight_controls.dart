@@ -586,6 +586,9 @@ extension _FightControls on _FightScreenState {
         ? MediaQuery.sizeOf(context).height * 0.66
         : box.localToGlobal(Offset.zero).dy;
     final lang = ref.read(appLanguageProvider);
+    // The Tower's pages wear the iron frame (consistency PR 6), read from
+    // the page: a general dialog does not carry its theme.
+    final look = InkPopupLook.of(context);
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -607,16 +610,22 @@ extension _FightControls on _FightScreenState {
             bottom: MediaQuery.of(dialogContext).size.height - top + 6,
             child: Material(
               key: const Key('spells_panel'),
-              color: scheme.surface,
-              elevation: 3,
-              borderRadius: BorderRadius.circular(14),
+              color: look == null ? scheme.surface : inkPopupFill,
+              elevation: look == null ? 3 : 0,
+              borderRadius: look == null ? BorderRadius.circular(14) : null,
+              shape: look == null ? null : InkPopupBorder(pixel: look.pixel),
               clipBehavior: Clip.antiAlias,
               child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: manaColor.withValues(alpha: 0.7)),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: look == null
+                    ? BoxDecoration(
+                        border:
+                            Border.all(color: manaColor.withValues(alpha: 0.7)),
+                        borderRadius: BorderRadius.circular(14),
+                      )
+                    : null,
+                padding: look == null
+                    ? const EdgeInsets.symmetric(vertical: 6)
+                    : EdgeInsets.all(InkPopupBorder(pixel: look.pixel).inset),
                 child: AnimatedBuilder(
                   animation: _drawerTick,
                   builder: (_, __) => Column(
