@@ -258,9 +258,8 @@ ShapeDecoration inkPopupPanel(BuildContext context, {bool thin = false}) {
 EdgeInsets inkPopupInside(BuildContext context,
     {double gap = 6, bool thin = false}) {
   final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
-  final border = thin
-      ? InkPopupBorder.notice(pixel: pixel)
-      : InkPopupBorder(pixel: pixel);
+  final border =
+      thin ? InkPopupBorder.notice(pixel: pixel) : InkPopupBorder(pixel: pixel);
   final edge = (border.dimensions as EdgeInsets).top;
   return EdgeInsets.all(border.inset - edge + gap);
 }
