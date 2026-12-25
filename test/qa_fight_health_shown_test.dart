@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/combat_engine.dart'
+    show BossPhase, bossPhaseIndexFor, healthAfterPhaseHeal, parseBossPhases;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart'
     show towerBotGear;
@@ -153,9 +155,34 @@ void main() {
             };
           }
 
+          /// Each foe's full health, by its plate.
+          final most = <String, int>{
+            for (final (i, f) in (now()['foes'] ?? '').split(', ').indexed)
+              if (RegExp(r'\d+/(\d+)').firstMatch(f) case final m?)
+                'enemy_slot_enemy_$i': int.parse(m[1]!),
+          };
           final shownBefore = <String, int>{}, realBefore = <String, int>{};
           // What a figure really won back and its number has yet to show.
           final owed = <String, int>{};
+          // The phases each foe has crossed: a giant wins back a share of its
+          // health as it crosses one, in the same round as the blow that took
+          // it there, so its real health alone never shows the rise.
+          final phasesOf = <String, List<BossPhase>>{
+            for (final (i, id) in towerFloorOf(scene, data152).enemyIds.indexed)
+              'enemy_slot_enemy_$i': parseBossPhases(
+                  data152.enemies[id] as Map<String, dynamic>? ?? const {}),
+          };
+          final crossed = <String, int>{};
+          int phaseHeal(String slot, int health, int max) {
+            final phases = phasesOf[slot] ?? const [];
+            final at = crossed[slot] ?? 0;
+            if (health <= 0 || at >= phases.length) return 0;
+            final heal = healthAfterPhaseHeal(phases[at], 0, max);
+            if (bossPhaseIndexFor(phases, health - heal, max) <= at) return 0;
+            crossed[slot] = at + 1;
+            return heal;
+          }
+
           var frame = 0;
           Future<void> tick() async {
             await tester.pump(const Duration(milliseconds: 32));
@@ -167,6 +194,9 @@ void main() {
               final before = realBefore[slot] ?? health;
               if (health > before) {
                 owed[slot] = (owed[slot] ?? 0) + health - before;
+              } else if (health < before) {
+                owed[slot] = (owed[slot] ?? 0) +
+                    phaseHeal(slot, health, most[slot] ?? 0);
               }
               realBefore[slot] = health;
               final shown = _shown(tester, slot);

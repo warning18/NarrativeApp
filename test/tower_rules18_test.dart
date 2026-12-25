@@ -22,7 +22,7 @@ void main() {
       for (var floor = 1; floor <= towerTop; floor++) {
         final spell = towerSpellSkyFor(seed, floor);
         final old = towerFloorSkyFor(seed, floor);
-        final now = towerSkyFor(seed, floor);
+        final now = towerSkyFor(seed, floor, rules: 18);
         final kept = towerSkyFor(seed, floor, rules: 17);
         expect((now.kind, now.storm, now.fall),
             (spell.kind, spell.storm, spell.fall));

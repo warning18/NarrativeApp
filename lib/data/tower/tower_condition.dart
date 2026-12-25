@@ -1,5 +1,5 @@
 // The battlefield condition of a Tower floor, told before the fight (rules
-// 28, the user's go: an Ambush, and the Dark, the High Ground and the Shrine
+// 29, the user's go: an Ambush, and the Dark, the High Ground and the Shrine
 // the same way): drawn from the climb's seed, so the floor's sheet names the
 // one the fight plays. Before rules 29 the fight rolls its own as it opens
 // (fight_setup.dart), and nothing tells it.
