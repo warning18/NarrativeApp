@@ -27,13 +27,11 @@ double simpleStripHeightOf(BuildContext context) =>
     MediaQuery.paddingOf(context).bottom +
     simpleDieZoneOf(simplePageHeightOf(context));
 
-/// The height the fight page really has: the screen's, less the status and
-/// navigation bars and the 12 dp the app's root SafeArea keeps (main.dart),
-/// so a place counted from it is the place on the screen.
+/// The height the fight page really has: the app's root (main.dart) tells
+/// every page its room, less the status and navigation bars and the 12 dp it
+/// keeps at the foot, so a place counted from it is the place on the screen.
 double simplePageHeightOf(BuildContext context) =>
-    MediaQuery.sizeOf(context).height -
-    MediaQueryData.fromView(View.of(context)).padding.vertical -
-    12;
+    MediaQuery.sizeOf(context).height;
 
 /// The hero's size on the simple page, in dp per image pixel: a little smaller
 /// under 700 dp high (the user, 24 Dec 2026: 0.83), today's size above.
