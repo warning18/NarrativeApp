@@ -493,6 +493,108 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'la cendre et les braises nourrissent les flammes (Feu +20\u00a0%) et le vent (+10\u00a0%), et cachent les intentions de l’ennemi',
   },
+  // The Tower's skies from rules 29 (weather_effects.dart's towerSkyPairs):
+  // the slots are the percentages of what it gives and takes. Narrative's words.
+  'tower_weather_rain': {
+    AppLanguage.en:
+        'your healing is worth {good}% more; Fire and Burn do {bad}% less, for everyone',
+    AppLanguage.fr:
+        'vos soins valent {good}\u00a0% de plus\u00a0; le Feu et la Brûlure font {bad}\u00a0% de moins, pour tous',
+  },
+  'tower_weather_fog': {
+    AppLanguage.en:
+        'the foes hit {good}% softer, but their next move is hidden',
+    AppLanguage.fr:
+        'les ennemis frappent {good}\u00a0% moins fort, mais leur prochain coup est caché',
+  },
+  'tower_weather_dust': {
+    AppLanguage.en:
+        'your Attack and Skill faces hit {good}% harder; so do the foes, by {bad}%',
+    AppLanguage.fr:
+        'vos faces Attaque et Compétence frappent {good}\u00a0% plus fort\u00a0; les ennemis aussi, de {bad}\u00a0%',
+  },
+  'tower_weather_ash': {
+    AppLanguage.en:
+        'your Attack and Skill faces hit {good}% harder; your healing is worth {bad}% less',
+    AppLanguage.fr:
+        'vos faces Attaque et Compétence frappent {good}\u00a0% plus fort\u00a0; vos soins valent {bad}\u00a0% de moins',
+  },
+  'tower_weather_snow': {
+    AppLanguage.en:
+        'the foes hit {good}% softer; your Attack and Skill faces hit {bad}% softer',
+    AppLanguage.fr:
+        'les ennemis frappent {good}\u00a0% moins fort\u00a0; vos faces Attaque et Compétence aussi, de {bad}\u00a0%',
+  },
+  // The sky as the floor's sheet foretells it (rules 29, Maps' mock-up;
+  // Narrative's words, docs/proposals/tower-weather-words.md): the line, then
+  // one row of what each sky gives and takes, good first.
+  'tower_forecast_until': {
+    AppLanguage.en: '{sky} until floor {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
+  },
+  'tower_forecast_last': {
+    AppLanguage.en: '{sky} to the top',
+    AppLanguage.fr: '{sky} jusqu’au sommet',
+  },
+  // A guardian's storm, told ahead of time (thunderstorm on floor 5 or 10,
+  // sandstorm on 15 or 20); its name is the anomaly's own. One line for the
+  // present stretch and the next alike, as it names the floor.
+  'tower_forecast_storm': {
+    AppLanguage.en: '{name} on floor {n}, from round 2',
+    AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
+  },
+  // The long press: what each storm does (n: the share of health).
+  'tower_storm_thunderstorm': {
+    AppLanguage.en:
+        'From round 2 to round 4, a bolt takes {n}% of one fighter\u2019s health each round, on a side drawn for the whole storm. Lightning hits harder, Fire weaker. It never kills.',
+    AppLanguage.fr:
+        'Du 2e au 4e tour, un éclair retire {n}\u00a0% de la santé d\u2019un combattant à chaque tour, dans un camp tiré au sort pour tout l\u2019orage. La foudre frappe plus fort, le Feu moins. Il ne tue jamais.',
+  },
+  'tower_storm_sandstorm': {
+    AppLanguage.en:
+        'From round 2 to round 4, the sand takes {n}% of everyone\u2019s health each round, on both sides. Wind and Fire hit harder, Water less, and the foes are harder to read. It never kills.',
+    AppLanguage.fr:
+        'Du 2e au 4e tour, le sable retire {n}\u00a0% de la santé de chacun à chaque tour, des deux côtés. Le Vent et le Feu frappent plus fort, l\u2019Eau moins, et les ennemis se lisent moins bien. Il ne tue jamais.',
+  },
+  'tower_forecast_rain_effect': {
+    AppLanguage.en: 'Healing +{n}% · Fire and Burn −{n}%',
+    AppLanguage.fr: 'Soins +{n}\u00a0% · Feu et Brûlure −{n}\u00a0%',
+  },
+  'tower_forecast_fog_effect': {
+    AppLanguage.en: 'Foes’ blows −{n}% · their next move hidden',
+    AppLanguage.fr: 'Coups ennemis −{n}\u00a0% · leur prochain coup caché',
+  },
+  'tower_forecast_dust_effect': {
+    AppLanguage.en: 'Your blows +{n}% · foes’ blows +{n}%',
+    AppLanguage.fr: 'Vos coups +{n}\u00a0% · coups ennemis +{n}\u00a0%',
+  },
+  'tower_forecast_ash_effect': {
+    AppLanguage.en: 'Your blows +{n}% · Healing −{n}%',
+    AppLanguage.fr: 'Vos coups +{n}\u00a0% · Soins −{n}\u00a0%',
+  },
+  'tower_forecast_snow_effect': {
+    AppLanguage.en: 'Foes’ blows −{n}% · your blows −{n}%',
+    AppLanguage.fr: 'Coups ennemis −{n}\u00a0% · vos coups −{n}\u00a0%',
+  },
+  // Vica by the fire, when the next sky is a hard one (fog, ash, snow).
+  'vica_weather_fog': {
+    AppLanguage.en:
+        'Woof! Fog ahead: neither of us will see their next move. Come in with health to spare.',
+    AppLanguage.fr:
+        'Wouf\u00a0! Du brouillard devant\u00a0: ni vous ni moi ne verrons leur prochain coup. Entrez avec de la santé en réserve.',
+  },
+  'vica_weather_ash': {
+    AppLanguage.en:
+        'Woof! Ash ahead: healing is weaker there. Mend before it falls, not in it.',
+    AppLanguage.fr:
+        'Wouf\u00a0! De la cendre devant\u00a0: on y soigne moins. Soignez-vous avant qu’elle tombe, pas dedans.',
+  },
+  'vica_weather_snow': {
+    AppLanguage.en:
+        'Woof! Snow ahead: your blows are weaker in it, so the fights run long. Bring your health and your patience.',
+    AppLanguage.fr:
+        'Wouf\u00a0! De la neige devant\u00a0: vos coups y sont plus faibles, les combats s’allongent. Gardez votre santé, et votre patience.',
+  },
   'weather_clear': {AppLanguage.en: 'Clear', AppLanguage.fr: 'Ciel dégagé'},
   'weather_cloud': {AppLanguage.en: 'Overcast', AppLanguage.fr: 'Couvert'},
   'weather_fog': {AppLanguage.en: 'Fog', AppLanguage.fr: 'Brouillard'},
@@ -15927,6 +16029,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'condition_shrine_desc': {
     AppLanguage.en: 'Every Heal face and potion restores half again as much.',
     AppLanguage.fr: 'Chaque face Soin et chaque potion soigne moitié plus.',
+  },
+  // The conditions as the Tower's red tags tell them before the fight
+  // (rules 28; Narrative's words, under 30 characters).
+  'condition_ambush_tag': {
+    AppLanguage.en: 'Foes strike first',
+    AppLanguage.fr: 'Les ennemis frappent d’abord',
+  },
+  'condition_dark_tag': {
+    AppLanguage.en: 'Foes harder to read',
+    AppLanguage.fr: 'Ennemis plus durs à lire',
+  },
+  'condition_high_ground_tag': {
+    AppLanguage.en: 'Your blocks +{n}%',
+    AppLanguage.fr: 'Vos blocages +{n}\u00a0%',
+  },
+  'condition_shrine_tag': {
+    AppLanguage.en: 'Your heals +{n}%',
+    AppLanguage.fr: 'Vos soins +{n}\u00a0%',
+  },
+  'condition_cramped_tag': {
+    AppLanguage.en: 'Only {n} foes reach you',
+    AppLanguage.fr: '{n} ennemis vous atteignent',
   },
   // The eight newer stages' own anomalies (v1.688; Narrative may reword).
   'anomaly_crumbling_walls': {

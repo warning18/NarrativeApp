@@ -43,6 +43,12 @@ abstract final class Palette {
   static const Color apolloMid = Color(0xFF4F8FBA);
   static const Color apolloSlate = Color(0xFF202E37);
 
+  /// What a thing gives and takes, on the Tower's dark pages: a soft green
+  /// for the good half (the weather's figures), a soft red for the bad and
+  /// for a warning (the Elite door).
+  static const Color gainGreen = Color(0xFF8FD694);
+  static const Color warnRed = Color(0xFFFF7A6E);
+
   /// Apollo's night (the iron pop-ups' centre, the clan cards' ground) and
   /// its steel grey (the iron pop-ups' disabled text).
   static const Color apolloNight = Color(0xFF10141F);

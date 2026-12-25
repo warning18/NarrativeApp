@@ -360,6 +360,7 @@ class _SimFight {
       source: source,
       raw: raw,
       noHealFaces: noHealFaces,
+      sky: weather?.healFactor ?? 1,
       shrine: condition == BattlefieldCondition.shrine,
       watchfire: core == ProfessionCore.watchfire,
       roundRule: switch (ctx) {

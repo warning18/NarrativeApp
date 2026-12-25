@@ -643,7 +643,16 @@ extension _FightView on _FightScreenState {
   /// battlefield condition (if any) and the momentum meter.
   /// What the sky does to the fight (the same sentence the Journey gives
   /// its weather), when it does anything.
-  String? _skyTip() => switch (_sky.kind.name) {
+  String? _skyTip() {
+    final tip = _skyWords();
+    // The Tower's sentence is written to follow a colon; alone, it starts
+    // with a capital.
+    return tip == null || _sky.pair == null
+        ? tip
+        : tip[0].toUpperCase() + tip.substring(1);
+  }
+
+  String? _skyWords() => switch (_sky.kind.name) {
         'rain' ||
         'snow' ||
         'fog' ||
@@ -651,8 +660,8 @@ extension _FightView on _FightScreenState {
         'ash' =>
           // The Tower and the Descent say what the percentages count on for
           // a strike (#1842).
-          '${tr(ref, 'weather_effect_${_sky.kind.name}')}'
-              '${widget.modifiers.tower ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
+          '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
+              '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
         _ => null,
       };
 

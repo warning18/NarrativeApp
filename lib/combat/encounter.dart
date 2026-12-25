@@ -92,6 +92,8 @@ class EncounterModifiers {
     this.openingDieAssignments = const {},
     this.sky,
     this.skyStorm = false,
+    this.towerSkyPairs = false,
+    this.conditionTold = false,
     this.practiceFaces = const [],
   });
 
@@ -291,6 +293,15 @@ class EncounterModifiers {
   /// out each round (status_effect.dart's stormDouse).
   final bool skyStorm;
 
+  /// The [sky] gives and takes by the Tower's pairs (rules 29,
+  /// weather_effects.dart's towerSkyPairs), not by its elements.
+  final bool towerSkyPairs;
+
+  /// The battlefield condition was told before the fight (rules 29,
+  /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
+  /// other.
+  final bool conditionTold;
+
   /// The Tower's practice fight (lib/tutorial/practice_fight.dart): the
   /// hero's first rolls land on these face indices, in order, rerolls
   /// included, so that the lesson shows its payoff (the user's "keep the
@@ -382,6 +393,8 @@ class EncounterModifiers {
         towerFloor: towerFloor,
         sky: sky,
         skyStorm: skyStorm,
+        towerSkyPairs: towerSkyPairs,
+        conditionTold: conditionTold,
         practiceFaces: practiceFaces,
       );
 
