@@ -70,7 +70,8 @@ void main() {
     expect(carverClimbs, 25, reason: 'the Tower Carver climbs');
     expect(mageSpells, greaterThan(0));
   });
-  test('a new climb is on rules 27; a climb on 26 keeps its Carver\'s spells',
+  test(
+      'a new climb is on rules 27 or later; a climb on 26 keeps its Carver\'s spells',
       () {
     expect(
         playTowerRun(
@@ -79,7 +80,7 @@ void main() {
                 professionId: 'warrior',
                 progress: towerAllUnlocked)
             .rules,
-        towerCarverNoSpellsRules);
+        greaterThanOrEqualTo(towerCarverNoSpellsRules));
     // On rules 26 the Carver is still dealt spells and learns some.
     var dealt = 0;
     for (var seed = 1; seed <= 25; seed++) {
