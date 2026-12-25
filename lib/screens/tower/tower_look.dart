@@ -22,6 +22,7 @@ import 'tower_sky.dart';
 import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Whether the panels under it wear the Tower's double ink line and bevel.
 class TowerPanelStyle extends InheritedWidget {
@@ -120,17 +121,22 @@ class TowerNight extends ConsumerWidget {
     if (!ready) FrameImages.preload(material, env);
     // The ink frames (v1.1004), the same way: loaded once, ahead.
     if (!InkImages.ready) unawaited(InkImages.preload());
+    // The fight's dialogs wear the iron pop-up frame (consistency plan, PR 2).
+    if (!frames) InkPopupBorder.preload();
+    final popupPixel = inkPopupPixel(context);
     return ValueListenableBuilder<int>(
       valueListenable: FrameImages.loaded,
       builder: (context, _, __) => Theme(
-        data: _inkButtons(buildAppTheme(palette.schemeFor(Brightness.dark),
-            frames: frames && FrameImages.ready(material, env)
-                ? FrameStyle(
-                    material: material,
-                    env: env,
-                    compactScale: 2,
-                    seed: floorNow)
-                : null)),
+        data: _popups(
+            _inkButtons(buildAppTheme(palette.schemeFor(Brightness.dark),
+                frames: frames && FrameImages.ready(material, env)
+                    ? FrameStyle(
+                        material: material,
+                        env: env,
+                        compactScale: 2,
+                        seed: floorNow)
+                    : null)),
+            frames ? null : popupPixel),
         // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0; on the
         // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
@@ -196,6 +202,11 @@ const InkColors _towerInkColors = InkColors(
 Widget _behindSeason(
         BuildContext context, Set<WidgetState> states, Widget? child) =>
     InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+
+/// The fight's theme (no frames) with its dialogs in the iron pop-up frame,
+/// [pixel] logical pixels per art pixel; [t] as it is when null.
+ThemeData _popups(ThemeData t, double? pixel) =>
+    pixel == null ? t : inkPopupDialogs(t, pixel: pixel);
 
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();
