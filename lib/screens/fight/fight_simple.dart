@@ -22,6 +22,17 @@ bool simpleFightPage =
 double simpleSceneScale =
     const int.fromEnvironment('SIMPLE_SCALE_PCT', defaultValue: 100) / 100;
 
+/// The scene's size step: 0 today's, 1 about -15%, 2 about -25% (the hero and
+/// the foes shrink together, each to a whole number of device pixels per image
+/// pixel so the pixel art stays clean).
+int simpleSceneStep =
+    const int.fromEnvironment('SIMPLE_STEP', defaultValue: 0);
+/// What the smaller figures give back to the die strip (dp): the spells list
+/// there gets it.
+const _stepRoom = [0.0, 14.0, 26.0];
+const _heroStepFactor = [1.0, 0.85, 0.72];
+const _foeStepFactor = [1.0, 0.80, 0.75];
+
 /// The die strip's height on this screen (the weather stops above it).
 double simpleStripHeightOf(BuildContext context) =>
     MediaQuery.paddingOf(context).bottom +
@@ -48,7 +59,8 @@ double simpleFoeLiftOf(double screenHeight) =>
 
 /// The dice zone's height (dp) on the simple page.
 double simpleDieZoneOf(double screenHeight) =>
-    screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27);
+    (screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
+    _stepRoom[simpleSceneStep];
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), never against a giant alone and never the practice
@@ -1683,8 +1695,8 @@ extension _FightSimple on _FightScreenState {
     // distance from his head.
     final heroK = simpleHeroPxOf(box.height);
     return (
-      k: snap(heroK * simpleSceneScale),
-      kf: snap(1.8 * simpleSceneScale)
+      k: snap(heroK * simpleSceneScale * _heroStepFactor[simpleSceneStep]),
+      kf: snap(1.8 * simpleSceneScale * _foeStepFactor[simpleSceneStep])
     );
   }
 
