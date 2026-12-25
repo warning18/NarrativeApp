@@ -65,7 +65,7 @@ void main() {
             attack()
           ], foes: [
             (id, foe(id, health: 90)),
-            ('slum_thug', foe('slum_thug', health: 90)),
+            ('inquisition_auxiliary', foe('inquisition_auxiliary', health: 90)),
           ]),
           AppLanguage.fr,
           '',
