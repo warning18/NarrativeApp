@@ -152,6 +152,27 @@ const Set<String> _frontIds = {
   'void_wisp',
 };
 
+/// How tall, in image pixels, the foes whose sprite stands above the 54 px
+/// the plates were laid out for really are (the figure's own rectangle, hood
+/// and horns included): a plate stands over the real top, never over it. Foes
+/// not listed are 54 or less. test/ux_foe_tops_test.dart checks every foe.
+const Map<String, int> foeTallPx = {
+  'white_admiral': 61,
+  'claimant_morrow': 60,
+  'tear_spawn': 60,
+  'cultist_acolyte': 60,
+  'rat_matriarch': 58,
+  'void_sovereign': 58,
+  'plague_hound': 58,
+  'harbor_rat': 57,
+  'iron_golem': 56,
+  'void_hound': 55,
+};
+
+/// A foe sprite's height in image pixels for the plates' place (54 at least).
+double foeTopPxOf(String enemyId) =>
+    max(54, foeTallPx[enemyId] ?? 54).toDouble();
+
 /// The figures' own colours, never the Tower ink's grey: loaded plain, with the
 /// rectangle the figure fills.
 final Map<String, Future<BossFrame>> _plainFrames = {};
@@ -1016,8 +1037,13 @@ extension _FightSimple on _FightScreenState {
       plateX[1] = box.width / 2;
       plateX[2] = box.width - 6 - plateW / 2;
     }
-    // The plates stand over the tallest foe of the group.
-    final plateBottom = far - 54 * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
+    // Three plates stand in one row over the tallest foe of the group; in a
+    // pair each stands over its own (a tall neighbour would push a long name
+    // up under the sky's label on a small phone).
+    final tallest = foes.length < 3
+        ? 54.0
+        : foes.map((e) => foeTopPxOf(e.enemyId)).fold(54.0, max);
+    final plateBottom = far - tallest * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
     final heroFeet =
         box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     // The foe the hero's die is aimed at: the picked die's target, else the
@@ -1040,7 +1066,9 @@ extension _FightSimple on _FightScreenState {
               bottom: box.height -
                   // A high flyer's plate never leaves the screen: it keeps
                   // below the corner marks and the turn word.
-                  max(min(plateBottom, spots[i].feetY - 54 * sc.kf - 4),
+                  max(
+                      min(plateBottom,
+                          spots[i].feetY - foeTopPxOf(e.enemyId) * sc.kf - 4),
                       pad.top + 134) +
                   (foes.length >= 3 && i == 1 ? midRaise : 0) -
                   // The short screen's row of three sits a little lower, clear
@@ -1204,8 +1232,10 @@ extension _FightSimple on _FightScreenState {
                 for (var j = 0; j < foes.length; j++)
                   if (j != i) xs[min(j, xs.length - 1)] * box.width
               ].any((x) => (x - spot.cx).abs() < 52 * kf);
+          final tallest =
+              foes.map((f) => foeTopPxOf(f.enemyId)).fold(54.0, max);
           final rowTop =
-              far - 54 * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
+              far - tallest * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
           return (
             look: e.enemyId,
             stance: stance,
@@ -1217,7 +1247,10 @@ extension _FightSimple on _FightScreenState {
                     ? min(spot.feetY, rowTop)
                     : spot.feetY,
                 stance == FoeStance.winged
-                    ? MediaQuery.paddingOf(context).top + 134 + 54 * kf + 4
+                    ? MediaQuery.paddingOf(context).top +
+                        134 +
+                        foeTopPxOf(e.enemyId) * kf +
+                        4
                     : 0.0),
             floorY: floorY
           );
