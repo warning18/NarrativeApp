@@ -232,6 +232,8 @@ ThemeData inkPopupNotices(ThemeData theme, {required double pixel}) =>
         decoration: ShapeDecoration(
             color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: pixel)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        // Never to the screen's very edge.
+        margin: const EdgeInsets.symmetric(horizontal: 12),
         textStyle: (theme.tooltipTheme.textStyle ?? theme.textTheme.bodySmall)
             ?.copyWith(color: inkPopupText),
       ),
