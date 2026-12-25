@@ -293,9 +293,12 @@ class InkFaceRow extends ConsumerWidget {
             ]),
           ),
           const SizedBox(width: 10),
-          Text(empty ? '' : kindAbbr,
-              style: inkProse(11, inkGrey, weight: FontWeight.w700)),
-          const SizedBox(width: 10),
+          // The empty face has no kind: its word stands at the kind's place.
+          if (!empty) ...[
+            Text(kindAbbr,
+                style: inkProse(11, inkGrey, weight: FontWeight.w700)),
+            const SizedBox(width: 10),
+          ],
           Expanded(
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
