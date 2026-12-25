@@ -6,10 +6,9 @@
 // pictures: the text-heavy screens keep upright paper panels.
 
 import 'package:flutter/material.dart';
+import '../../../widgets/ink_button.dart' show inkSkew;
 
 import '../../../widgets/effect_values.dart';
-
-import '../../../widgets/fit_words_text.dart';
 
 import '../../../theme/stitched_ink.dart';
 import 'ink_images.dart';
@@ -18,8 +17,7 @@ import 'ink_seed.dart';
 import 'ink_weather.dart';
 import 'ink_worn.dart';
 
-/// How far the brush lettering and the buttons lean.
-const double inkSkew = 0.2;
+export '../../../widgets/ink_button.dart' show InkButton, inkSkew;
 
 /// Art's wide frame: the paper inside starts 26, 22, 24 and 22 px in from the
 /// edges of its 160 x 96 sheet; drawn at [scale] of its size so the ragged
@@ -162,104 +160,6 @@ class InkTab extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// The Tower's button: a [FilledButton] (so it behaves as one) leaning like
-/// the brush lettering. The one that goes on is [primary] (red); the others
-/// are black with a paper line, or ink on a paper panel ([onPaper]); [paper]
-/// is a sheet of paper in a thick ink stroke, its word in ink (the Tower's
-/// Enter Battle, v2.10.391).
-class InkButton extends StatelessWidget {
-  const InkButton({
-    super.key,
-    this.buttonKey,
-    required this.label,
-    required this.onPressed,
-    this.primary = false,
-    this.onPaper = false,
-    this.paper = false,
-    this.height = 40,
-    this.minWidth = 0,
-    this.intrinsicSafe = false,
-  });
-
-  /// True where the button sits in an intrinsic-size box (a dialog's actions).
-  final bool intrinsicSafe;
-
-  /// The key of the [FilledButton] itself, which the screens and tests read
-  /// as one (the wrapper carries none).
-  final Key? buttonKey;
-  final String label;
-  final VoidCallback? onPressed;
-  final bool primary;
-  final bool onPaper;
-  final bool paper;
-  final double height;
-
-  /// The button's least width (0: as wide as its word).
-  final double minWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final seed = inkSeedOf(buttonKey ?? key, label);
-    final red = seed.red;
-    final fill = paper
-        ? inkPaper
-        : primary
-            ? red
-            : (onPaper ? inkOnPaper : inkBlack);
-    final line = paper
-        ? inkOnPaper
-        : primary
-            ? red
-            : (onPaper ? inkOnPaper : seed.paper);
-    // The piece is as wide as the button (left, as the button always sat), not
-    // the row it is in: the snow rests on the button, never on a rule of the
-    // screen's width.
-    return Align(
-        alignment: Alignment.centerLeft,
-        heightFactor: 1,
-        child: InkWeatherPiece(
-            seed: seed,
-            child: InkWorn(
-                // No stains on the paper one: they read as dirt on it.
-                seed: seed,
-                marks: !paper,
-                child: _button(fill, line))));
-  }
-
-  Widget _button(Color fill, Color line) {
-    return Transform(
-      transform: Matrix4.skewX(-inkSkew),
-      child: FilledButton(
-        key: buttonKey,
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          minimumSize: Size(minWidth, height),
-          // Side padding that leaves a long word its room in a half row.
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          backgroundColor: fill,
-          disabledBackgroundColor: inkDark,
-          foregroundColor: paper ? inkOnPaper : inkPaper,
-          disabledForegroundColor: inkGrey,
-          shape: RoundedRectangleBorder(
-              side: BorderSide(
-                  color: onPressed == null ? inkSlate : line,
-                  width: paper ? 3 : 1.5)),
-          textStyle: TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: paper ? 18 : 14,
-              height: 1.05),
-        ),
-        child: Transform(
-            transform: Matrix4.skewX(inkSkew),
-            child: FitWordsText(label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                intrinsicSafe: intrinsicSafe)),
-      ),
-    );
-  }
 }
 
 /// A health bar: dark track, deep red fill.

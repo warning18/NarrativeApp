@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.482+1564]
+
+- **The Carver is no longer dealt spell cards.** Its Fury row stands where the Spells button is, so it could never cast them; those picks now go to skills and rank-ups. New climbs only: a climb already under way keeps its deal (rules 27).
+- **What it does to the Carver** (measured as a player plays, Heat 0): with every unlock its wins go from about 16% to 25%; with none, from about 1% to 2%.
+
+## [2.10.481+1563]
+
+- **The Tower's pop-ups wear the iron frame.** The dialogs of the Tower's fights and of the practice fight (Retreat and the others), Banish, the curses in force and the perk slot's pick: Art's dark iron frame, drawn sharp at whole pixels, its words kept clear of the frame.
+- **Their buttons read the same way.** Banish is a flat red button beside a gold "Cancel" (no more "Back to the menu": nothing goes to a menu); the curses' "Continue the climb" is a flat line, no longer cut by the frame; the perk slot's pick has a title ("A perk for slot 1") and ends with a gold "Cancel".
+- **In a Green Descent, the Inker and the Tracker say what they play there.** On the hero page, the Inker: "each blow strikes twice, each with its own chance to crit"; the Tracker: "sees the die's next face before it comes" (Edge and Aim sleep in the Descent).
+- Behind it: the iron pop-up kit (frame, sheet, notice, tooltip, buttons, close mark) that the next screens will use.
+
 ## [2.10.480+1562]
 
 - **The Tower's tabs no longer cover the words.** On a floor, the title, the floor number and the door's name stand beside the Stats, Gear, Dice and Spells tabs, shrinking a little if needed, or go below them when they would have to shrink too much.

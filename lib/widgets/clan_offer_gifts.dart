@@ -74,7 +74,7 @@ bool giftRaises(
 }
 
 const Color _outline = Palette.apolloOutline;
-const Color _night = Color(0xFF10141F);
+const Color _night = Palette.apolloNight;
 const Color _navy = Color(0xFF172038);
 const Color _cream = Palette.apolloCream;
 const Color _gold = Color(0xFFE8C170);

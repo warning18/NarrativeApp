@@ -174,7 +174,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     final story = ref.watch(choiceBookProvider);
     if (story == null) return const InkLoading();
     // The Tower names its callings its own way (tower_calling_name.dart).
-    final book = _tower ? story.forTower() : story;
+    // In a Green Descent the Inker and the Tracker play the story's old cores
+    // (Flurry, the Trail), and their lines say so (#1756).
+    final book = _tower
+        ? story.forTower(
+            playstyles: widget.descent
+                ? {
+                    for (final id in const ['rogue', 'ranger'])
+                      id: tr(ref, 'descent_playstyle_$id'),
+                  }
+                : const {})
+        : story;
     final raceIds = races.keys.toList()..sort();
     final professionIds = professions.keys.toList()..sort();
     final theme = Theme.of(context);

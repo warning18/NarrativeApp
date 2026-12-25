@@ -126,7 +126,13 @@ import 'support/tower_data.dart';
 // (the cleric's climbs reach it more often; the top with none 0.020, still
 // within its own band). Re-centred, as wide as before (it was 0.14 to 0.24).
 const _medianFloor = (min: 8, max: 16);
-const _floor20Pouches = (min: 0.18, max: 0.28);
+// Rules 27 (#1854, the user's go of 24 December 2026: no spell dealt to the
+// Carver, who cannot cast one): the game, not the instrument. 0.280 -> 0.306
+// on the guard seeds (0.264 with main's bot made unable to cast for the
+// Carver, as a player cannot); the Carver's floor 20 with no unlocks
+// 22.9 -> 29.1% on 2,000 climbs, its top 1.1 -> 2.1%. Re-centred, as wide as
+// before (it was 0.18 to 0.28).
+const _floor20Pouches = (min: 0.26, max: 0.36);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
@@ -150,8 +156,11 @@ const _floor20 = (min: 0.12, max: 0.18);
 // v2.10.335, rules 22 (no ambush on floors 1 to 3, the calm first floor
 // played by the bot, rivals with a reason, more merchants): 0.004 on the
 // guard seeds, the band re-centred at its width (was 0.01 to 0.03).
-const _topNonePouches = (min: 0.0, max: 0.02);
-const _topNone = (min: 0.0, max: 0.02);
+// The new-player cap 2% -> 4%: the user's decision of 24 December 2026,
+// read with the honest bot (the simulator places a new skill on the face
+// the app offers, and plays the four fight conditions); it was 0.0 to 0.02.
+const _topNonePouches = (min: 0.0, max: 0.04);
+const _topNone = (min: 0.0, max: 0.04);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
 // rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).
@@ -238,13 +247,6 @@ bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
 
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
-
-/// The seeds the top with no unlocks is read on (v2.10.447, the manager's
-/// rule fixed before the numbers): on the 500 guard seeds one win moved it
-/// over the 2% cap (11 of 500, 10 on main) while 5,000 climbs at Heat 0 on
-/// seeds 0 to 999 a calling read 1.80% (main 1.96%). The same 2% cap, read
-/// on seeds 1 to 2,000 so one win (0.05%) no longer decides it.
-const _topNoneSeeds = 2000;
 
 final _data = towerDataFromAssets();
 
@@ -384,7 +386,7 @@ void main() {
 
   /// [none] and [all] played with the pouches as [towerPouchOn] says now.
   void balance(List<TowerRun> none, List<TowerRun> all,
-      {List<TowerRun>? noneTop}) {
+      {List<TowerRun>? noneTop, bool topNoneHere = true}) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
@@ -401,10 +403,12 @@ void main() {
         inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
     final top = noneTop ?? none;
-    expect(_share(top, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(topNone.min, topNone.max),
-        reason: '$reason; the top with none on ${top.length} seeds '
-            '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%');
+    if (topNoneHere) {
+      expect(_share(top, (r) => r.status == TowerStatus.won),
+          inInclusiveRange(topNone.min, topNone.max),
+          reason: '$reason; the top with none on ${top.length} seeds '
+              '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%');
+    }
     expect(_share(all, (r) => r.status == TowerStatus.won),
         inInclusiveRange(topAll.min, topAll.max),
         reason: reason);
@@ -414,12 +418,11 @@ void main() {
         reason: reason);
   }
 
+  // The top with none (the new-player cap, 4%) is read on 8,000 seeds in
+  // its own file, qa_tower_new_player_cap_test.dart (the user's decision of
+  // 24 December 2026: on 2,000 seeds, about 3.7% against 4% flickered).
   test('the balance holds what the design asks (tower-mechanics.md §11)', () {
-    balance(none, all, noneTop: [
-      ...none,
-      ..._play(
-          _guardSeeds + 1, _topNoneSeeds - _guardSeeds, const TowerProgress()),
-    ]);
+    balance(none, all, topNoneHere: false);
   });
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events

@@ -63,6 +63,10 @@ const int towerDescentRules = towerLootEveryRules - 1;
 /// v2.10.452): on.
 const bool descentGateOn = true;
 
+/// Tests only: false starts a descent as before rules 28's dice.
+@visibleForTesting
+bool? descentEmptyFaceOverride;
+
 /// Tests only: in place of [descentGateOn] (a descent begun before it).
 @visibleForTesting
 bool? descentGateOverride;
@@ -121,6 +125,8 @@ TowerRun descentStart({
     ...run.toJson(),
     // The gate (v2.10.452): cores and quiet first depths, new descents.
     if (descentGateOverride ?? descentGateOn) 'descentGate': true,
+    // Rules 28's dice: a descent begun now (the Descent keeps rules 16).
+    if (descentEmptyFaceOverride ?? true) 'emptyFace': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

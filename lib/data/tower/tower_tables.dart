@@ -194,7 +194,58 @@ const Map<String, double> towerProfessionPeakScale = {
 /// ([towerGiantWardens]) in place of the drawn warden, with the strength of
 /// the pool's average warden. A climb begun on rules 25 keeps its warden.
 /// Live: a new climb plays rules 26 (25 is the switch back).
-const int towerRulesLive = 26;
+///
+/// 27, no spell for the Carver (towerCarverNoSpellsRules, the user's go of
+/// 24 December 2026, #1854): the Carver, whose Fury row stands where the
+/// Spells button is, is dealt no spell card and knows none. A climb begun
+/// on rules 26 keeps its deal. Live: a new climb plays rules 27 (26 is the
+/// switch back).
+///
+/// 28, the one Empty Face (towerEmptyFaceRules, the user's go of 24
+/// December 2026): the start die has one Empty Face (the starter die's
+/// second Slash, the apprentice die's Arcane Jab), a new skill goes there
+/// first, the people's technique stays; each calling's foes past floor 5
+/// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
+/// die. Live: a new climb plays rules 28 (27 is the switch back).
+const int towerRulesLive = 28;
+
+/// The Empty Face's own "skill": no skill of that id, so it fizzles while
+/// nothing is set on it; it is no signature face, so a learned skill may
+/// be set on it (dice_faces.dart's isTowerEmptyFace).
+const String towerBlankSkillId = 'tower_blank';
+
+/// The Empty Face (rules 28): an open Skill face, nothing set, worth 0.
+const Map<String, Object> towerEmptyFace = {
+  'faceName': 'Empty Face',
+  'type': 'Skill',
+  'linkedSkillID': towerBlankSkillId,
+  'value': 0,
+  'weight': 1.0,
+};
+
+/// The first rules of the one Empty Face (TowerRun.emptyFace).
+const int towerEmptyFaceRules = 28;
+
+/// Rules 28: each calling's foes past floor 5 (Tower floors, Descent
+/// depths), health in full and blows about half as much (the curve), so no
+/// calling runs away with the Empty Face (the user's targets, 24 December
+/// 2026: warrior ~25, rogue ~28, ranger ~24, mage ~23, cleric ~20 % wins,
+/// every unlock, Heat 0). The ranger plays today's foes.
+const Map<String, double> towerEmptyFaceLateScale = {
+  'warrior': 1.045,
+  'rogue': 1.015,
+  'cleric': 1.05,
+  'mage': 1.10,
+};
+
+/// The callings whose Descent depths take [towerEmptyFaceLateScale] too:
+/// the casters, who gain from the Empty Face there (unscaled: mage +10,
+/// cleric +8 points); the warrior and the rogue play the Descent unscaled
+/// (scaled, the warrior lost 7.6). The user's choice, 24 December 2026.
+const Set<String> towerEmptyFaceDescentScaled = {'mage', 'cleric'};
+
+/// The first rules whose Carver is dealt no spell (#1854).
+const int towerCarverNoSpellsRules = 27;
 
 /// The first rules whose floors 15 and 25 hold the giants.
 const int towerGiantWardensRules = 26;
