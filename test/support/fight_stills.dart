@@ -38,6 +38,13 @@ import 'tower_screens_152.dart' show runPrefs152;
 
 final _env = Platform.environment;
 
+/// QA_STILLS_BARS=24,48: the phone's status and navigation bars (none said:
+/// none, a page taller than any real phone's).
+final _bars = switch ((_env['QA_STILLS_BARS'] ?? '0,0').split(',')) {
+  [final top, final bottom] => (double.parse(top), double.parse(bottom)),
+  _ => (0.0, 0.0),
+};
+
 Map<String, dynamic> gameData(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -191,7 +198,7 @@ class Still {
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
     WidgetTester tester, Still still, AppLanguage lang, String folder,
-    {Size? size, EdgeInsets? insets, double pixelRatio = 1}) async {
+    {Size? size, (double, double)? bars}) async {
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
@@ -207,20 +214,7 @@ Future<Scene> openStill(
       },
     }),
   });
-  usePhone(tester, Size(page.width * pixelRatio, page.height * pixelRatio),
-      pixelRatio: pixelRatio);
-  // A status bar and a navigation bar, in logical px.
-  if (insets != null) {
-    final pad = FakeViewPadding(
-        left: insets.left * pixelRatio,
-        top: insets.top * pixelRatio,
-        right: insets.right * pixelRatio,
-        bottom: insets.bottom * pixelRatio);
-    tester.view.padding = pad;
-    tester.view.viewPadding = pad;
-    addTearDown(tester.view.resetPadding);
-    addTearDown(tester.view.resetViewPadding);
-  }
+  usePhone(tester, page, bars: bars ?? _bars);
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(ProviderScope(
@@ -322,7 +316,8 @@ Future<Scene> openStillRun(WidgetTester tester, String name, TowerRun run,
     'tower_auto_first_roll': false,
     ...runPrefs152(run),
   });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])));
+  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])),
+      bars: _bars);
   await tester.pumpWidget(const SizedBox());
   final scene = Scene(tester, name, lang, folder, boundary);
   await reopenStill(scene);
