@@ -25,7 +25,6 @@ Future<({int die, int face})?> showTowerBloodPicker(
 }) =>
     showModalBottomSheet<({int die, int face})>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
@@ -61,7 +60,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
     return SafeArea(
       key: const Key('tower_blood_picker'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(widget.title,
               style: const TextStyle(
@@ -138,15 +138,11 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
           ),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                key: const Key('tower_blood_back'),
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: inkPaper,
-                    side: const BorderSide(color: inkSlate)),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(tr(ref, 'tower_merchant_back')),
-              ),
+            // It only closes: a gold line, the price flat red beside it.
+            TextButton(
+              key: const Key('tower_blood_back'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr(ref, 'cancel')),
             ),
             const SizedBox(width: 10),
             Expanded(

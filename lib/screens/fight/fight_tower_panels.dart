@@ -781,15 +781,14 @@ extension _TowerPanels on _FightScreenState {
     final theme = Theme.of(context);
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: inkBlack,
-      shape: const RoundedRectangleBorder(),
       builder: (sheet) => Theme(
         data: theme,
         child: TowerPanelStyle(
           child: SafeArea(
             child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              // Clear of the iron sheet's frame (16 at its top and sides).
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -39,7 +39,6 @@ Future<void> showTowerMapScrap(
         BuildContext context, TowerRun run, TowerData data) =>
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
@@ -84,7 +83,8 @@ class TowerMapScrapSheet extends ConsumerWidget {
     return SafeArea(
       key: const Key('tower_map_scrap'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(tr(ref, 'tower_ware_map'),
               style: const TextStyle(
