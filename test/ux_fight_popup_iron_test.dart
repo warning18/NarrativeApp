@@ -7,8 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/providers/palette_provider.dart';
+import 'package:narrative_data_app/combat/spells.dart' show SpellEffectKind;
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'package:narrative_data_app/utils/game_icons.dart'
+    show manaColor, spellEffectColorOnIron;
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
 
@@ -76,5 +79,32 @@ void main() {
     final decoration = tip.decoration as ShapeDecoration;
     expect(decoration.shape, isA<InkPopupBorder>());
     expect(decoration.color, inkPopupFill);
+  });
+
+  // WCAG contrast of [a] on [b].
+  double contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  test('every spell school reads on the iron centre (4.5:1 or more)', () {
+    for (final kind in SpellEffectKind.values) {
+      expect(contrast(spellEffectColorOnIron(kind), inkPopupFill),
+          greaterThanOrEqualTo(4.5),
+          reason: '$kind: its name and (i)');
+    }
+    expect(contrast(manaColor, inkPopupFill), greaterThanOrEqualTo(4.5),
+        reason: 'the cost dots');
+  });
+
+  testWidgets('a plate\'s tip keeps 12 from the screen\'s edges',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        theme: theme(tower: true),
+        home: const Scaffold(
+            body: Center(child: FightArmourChip(armour: 12, tip: 'Armour')))));
+    final tip = tester.widget<Tooltip>(find.byType(Tooltip));
+    expect(tip.margin, const EdgeInsets.symmetric(horizontal: 12));
   });
 }

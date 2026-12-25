@@ -226,6 +226,8 @@ class FightIronTip extends StatelessWidget {
               const TextStyle())
           .copyWith(color: inkPopupText, fontSize: 12),
       padding: EdgeInsets.all(5 * px + 3),
+      // Never to the screen's very edge, as the Tower's own tips.
+      margin: const EdgeInsets.symmetric(horizontal: 12),
       child: child,
     );
   }

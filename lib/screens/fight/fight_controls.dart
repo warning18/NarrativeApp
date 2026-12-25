@@ -625,43 +625,66 @@ extension _FightControls on _FightScreenState {
                     : null,
                 padding: look == null
                     ? const EdgeInsets.symmetric(vertical: 6)
-                    : EdgeInsets.all(InkPopupBorder(pixel: look.pixel).inset),
-                child: AnimatedBuilder(
-                  animation: _drawerTick,
-                  builder: (_, __) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final spell in known)
-                        SpellRow(
-                          key: Key('spell_row_${spell.id}'),
-                          infoKey: Key('spell_info_${spell.id}'),
-                          name: spell.nameFor(lang),
-                          cost: _spellCost(spell),
-                          color: spellEffectColor(spell.effect),
-                          enabled: _canPaySpell(spell) &&
-                              !_rolling &&
-                              !_over &&
-                              !_foesBusy,
-                          affordable: _canPaySpell(spell),
-                          needsLabel:
-                              '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-                          // Ink one drop short: Open Nib pays it in health,
-                          // said on the row (the December review).
-                          blood: _mana < _spellCost(spell) && _veinPays(spell)
-                              ? tr(ref, 'spell_blood_cost')
-                                  .replaceAll('{n}', '$drawerVeinHealth')
-                              : null,
-                          onCast: () {
-                            Navigator.of(dialogContext).pop();
-                            _castSpell(spell, skills, items);
-                          },
-                          onHold: (held) {
-                            _update(() =>
-                                _poolPreview = held && _drawer ? spell : null);
-                          },
-                          onInfo: () => _showSpellSheet(spell, items),
+                    // The ring's drawn edge at the sides; above and below
+                    // the paper's own 6, the rows' padding keeping the
+                    // words clear: the list stands no taller than the
+                    // paper did, so the foe's health above stays in sight.
+                    : EdgeInsets.symmetric(
+                        horizontal: (InkPopupBorder(pixel: look.pixel)
+                                .dimensions as EdgeInsets)
+                            .left,
+                        vertical: 6),
+                // A long list stays on screen: it scrolls under the page's
+                // top, its bar shown so one knows there is more.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: max(120.0,
+                          top - MediaQuery.of(dialogContext).padding.top - 24)),
+                  child: Scrollbar(
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      child: AnimatedBuilder(
+                        animation: _drawerTick,
+                        builder: (_, __) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final spell in known)
+                              SpellRow(
+                                key: Key('spell_row_${spell.id}'),
+                                infoKey: Key('spell_info_${spell.id}'),
+                                name: spell.nameFor(lang),
+                                cost: _spellCost(spell),
+                                color: look == null
+                                    ? spellEffectColor(spell.effect)
+                                    : spellEffectColorOnIron(spell.effect),
+                                enabled: _canPaySpell(spell) &&
+                                    !_rolling &&
+                                    !_over &&
+                                    !_foesBusy,
+                                affordable: _canPaySpell(spell),
+                                needsLabel:
+                                    '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                                // Ink one drop short: Open Nib pays it in health,
+                                // said on the row (the December review).
+                                blood: _mana < _spellCost(spell) &&
+                                        _veinPays(spell)
+                                    ? tr(ref, 'spell_blood_cost')
+                                        .replaceAll('{n}', '$drawerVeinHealth')
+                                    : null,
+                                onCast: () {
+                                  Navigator.of(dialogContext).pop();
+                                  _castSpell(spell, skills, items);
+                                },
+                                onHold: (held) {
+                                  _update(() => _poolPreview =
+                                      held && _drawer ? spell : null);
+                                },
+                                onInfo: () => _showSpellSheet(spell, items),
+                              ),
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),
