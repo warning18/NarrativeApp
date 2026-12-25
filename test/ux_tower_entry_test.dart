@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart';
 import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
+import 'package:narrative_data_app/widgets/ink_button.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -58,11 +59,19 @@ void main() {
     expect(enter.bottom, lessThan(scene.top + scene.height * 130 / 320));
   });
 
-  testWidgets('a saved climb adds Continue below the door', (tester) async {
+  testWidgets('a saved climb: Continue is the main button, a new climb below',
+      (tester) async {
     await boot(tester, saved: true);
     final cont = tester.getRect(find.byKey(const Key('tower_continue')));
-    final scene = tester.getRect(find.byKey(const Key('tower_entry_scene')));
-    expect(cont.top, greaterThan(scene.top + scene.height * 250 / 320));
+    final enter = tester.getRect(find.byKey(const Key('tower_climb')));
+    // Continue stands in Enter's place under the question; the new climb is
+    // the second choice, lower down.
+    expect(cont.bottom, lessThanOrEqualTo(enter.top));
+    InkButton button(String k) => tester.widget<InkButton>(find
+        .ancestor(of: find.byKey(Key(k)), matching: find.byType(InkButton))
+        .first);
+    expect(button('tower_continue').primary, isTrue);
+    expect(button('tower_climb').primary, isFalse);
   });
 
   testWidgets('the record line leads the Marks screen', (tester) async {

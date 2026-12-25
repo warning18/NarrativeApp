@@ -20,7 +20,7 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  for (final size in const [Size(360, 640), Size(412, 892)]) {
+  for (final size in const [Size(360, 640), Size(360, 780), Size(412, 892)]) {
     testWidgets('${size.width.toInt()} x ${size.height.toInt()} (fr)',
         (tester) async {
       await tester.runAsync(loadAppFonts);
