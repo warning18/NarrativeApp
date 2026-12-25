@@ -12104,6 +12104,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Battle log',
     AppLanguage.fr: 'Journal du combat',
   },
+  'battle_log_empty': {
+    AppLanguage.en: 'Nothing yet.',
+    AppLanguage.fr: 'Rien pour l’instant.',
+  },
+  'hero_next_hits': {
+    AppLanguage.en: 'Next hits',
+    AppLanguage.fr: 'Prochains coups',
+  },
   'no_spells_hint': {
     AppLanguage.en: 'No spells known -- spellbooks are sold in shops.',
     AppLanguage.fr: 'Aucun sort connu -- les grimoires se vendent en boutique.',
