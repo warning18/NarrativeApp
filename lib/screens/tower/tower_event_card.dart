@@ -309,10 +309,17 @@ const double towerEventPinBelow = 700;
 /// and outcomes, and the words above scroll under a fade. Set by the modal.
 
 class TowerEventPin extends InheritedWidget {
-  const TowerEventPin({super.key, required super.child});
+  const TowerEventPin({super.key, this.lead, required super.child});
+
+  /// The sheet's own line (choose your way), which scrolls with the words
+  /// instead of standing above them.
+  final Widget? lead;
 
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TowerEventPin>() != null;
+
+  static Widget? leadOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TowerEventPin>()?.lead;
 
   @override
   bool updateShouldNotify(TowerEventPin oldWidget) => false;
@@ -335,7 +342,12 @@ EdgeInsets towerEventPad(BuildContext context) => TowerEventPin.of(context)
 
 /// An event card's column: as it is, or under [TowerEventPin] the words up to
 /// its first answer in a scroll with a fade, its answers pinned below.
-Widget towerEventColumn(BuildContext context, List<Widget> children) {
+Widget towerEventColumn(BuildContext context, List<Widget> words) {
+  final lead = TowerEventPin.leadOf(context);
+  final children = [
+    if (lead != null) ...[lead, const SizedBox(height: 6)],
+    ...words,
+  ];
   final at = TowerEventPin.of(context)
       ? children.indexWhere((w) => w is TowerPinnedChoice)
       : -1;
@@ -408,7 +420,7 @@ class _TowerScrollFadeState extends State<TowerScrollFade> {
       key: const Key('tower_event_scroll_fade'),
       blendMode: BlendMode.dstIn,
       shaderCallback: (rect) {
-        final edge = (28 / rect.height).clamp(0.0, 0.4);
+        final edge = (20 / rect.height).clamp(0.0, 0.3);
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,

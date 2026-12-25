@@ -31,6 +31,7 @@ import 'tower_event_card.dart'
     show
         TowerChoiceBlock,
         TowerEventOutcome,
+        TowerEventPin,
         TowerEventTag,
         TowerPinnedChoice,
         towerEventColumn,
@@ -337,7 +338,9 @@ class TowerParleyCard extends ConsumerWidget {
         if (onTalk != null || onFight != null)
           _Choice(
             firstKey: const Key('tower_parley_talk'),
-            first: oathPass
+            // Pinned on a short screen, the button says only Talk: the
+            // odds under it already name the stat and its bonus.
+            first: oathPass || TowerEventPin.of(context)
                 ? tr(ref, 'tower_parley_talk')
                 : '${tr(ref, 'tower_parley_talk')}  ·  '
                     '${tr(ref, '${ability}_label')} $signed',

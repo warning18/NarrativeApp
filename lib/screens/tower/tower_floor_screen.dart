@@ -2045,12 +2045,16 @@ class _FloorIntro extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(noteText, style: note),
-          const SizedBox(height: 8),
+          // Pinned, the line scrolls with the card's words.
           if (pin)
-            Flexible(child: TowerEventPin(child: modalCard))
-          else
+            Flexible(
+                child: TowerEventPin(
+                    lead: Text(noteText, style: note), child: modalCard))
+          else ...[
+            Text(noteText, style: note),
+            const SizedBox(height: 8),
             modalCard,
+          ],
         ],
       ),
     );
