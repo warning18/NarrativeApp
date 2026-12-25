@@ -60,7 +60,7 @@ import 'tower_tables.dart';
 import '../../combat/battlefield_condition.dart';
 import 'tower_condition.dart' show towerFightDrawOf, towerRevisitSalt;
 import 'tower_weather.dart' show towerFightWeatherOf;
-import 'tower_gentle_start.dart' show towerBlowCapOf;
+import 'tower_gentle_start.dart' show towerBlowCapOf, towerFoeDiceReadOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'descent_map.dart' show DescentNode, DescentNodeKind;
@@ -211,6 +211,7 @@ SimFightOutcome towerBotFight({
   final carver = carverCoreFor(hero.professionId) && towerCoresOf(run);
   final uncast = [if (carver) ...hero.knownSpells];
   if (carver) hero.knownSpells.clear();
+  simFoeRead = towerFoeDiceReadOf(floor.floor);
   final outcome = simulateSimFight(
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.

@@ -1625,8 +1625,10 @@ extension _FightSimple on _FightScreenState {
         !e.pendingSpent &&
         !pending.release &&
         categoryFor(pending.move) == MoveCategory.charge &&
-        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) !=
-            TelegraphTier.none) {
+        // In the Tower whatever the party's read ([_foeWindingUp]).
+        (_foeWindingUp(e) ||
+            _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) !=
+                TelegraphTier.none)) {
       return (
         icon: Icons.hourglass_top,
         text: switch (_toldLoss(e)) { final n? => '$n', _ => null },

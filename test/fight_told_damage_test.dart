@@ -185,7 +185,7 @@ void main() {
                 armourMeter: true,
                 sky: skies[(i + (giant ? 1 : 0)) % 3],
                 skyPairs: true,
-                // Unread, or read (then the wind-up is told a turn ahead).
+                // Unread, or read: the wind-up is told a turn ahead on both.
                 read: i.isEven == giant ? 20 : 0,
                 faces: faces,
                 foes: [
@@ -201,9 +201,7 @@ void main() {
         expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
         expect(r.heavy, greaterThan(5), reason: 'heavy blows told');
         expect(r.exact, greaterThan(3), reason: 'blows told and landed');
-        if (i.isEven == giant) {
-          expect(r.ahead, greaterThan(4), reason: 'told a turn ahead');
-        }
+        expect(r.ahead, greaterThan(4), reason: 'told a turn ahead');
         expect(r.raised, greaterThan(1), reason: 'not all stopped by armour');
       }, timeout: const Timeout(Duration(minutes: 3)));
     }
@@ -259,6 +257,32 @@ void main() {
     expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
     expect(r.exact, greaterThan(6));
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets(
+      'a wind-up on a foe not read at all: "HEAVY next turn", its number',
+      (tester) async {
+    final still = Still('unread_windup', (_) async {},
+        floor: 34,
+        read: 0,
+        faces: faces,
+        foes: [
+          (
+            'bone_warden',
+            foe('bone_warden',
+                health: 4000, move: 'heavy_windup', also: const {'guile': 99})
+          ),
+        ],
+        session: hero);
+    final scene = await openStill(tester, still, AppLanguage.en, '',
+        size: const Size(384, 832));
+    await scene.roll();
+    final told = _told(0);
+    expect(told.next, isTrue);
+    expect(told.n, greaterThan(0));
+    expect(_heroLoss(), 0, reason: 'nothing lands this turn');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
 
   testWidgets('an unread plain blow stays "?": nothing on either plate',
       (tester) async {
