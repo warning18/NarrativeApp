@@ -764,6 +764,150 @@ extension _FightControls on _FightScreenState {
     });
   }
 
+  /// What a tap on a mark, a tag or a sign says: on the new pages over the die
+  /// strip (same place and frame as the spells list), the scene untouched;
+  /// elsewhere the centred card.
+  void _fightNotice(BuildContext c,
+      {required IconData icon, required String message, Duration? duration}) {
+    if (!(_simple || _colossus != null)) {
+      showImmersiveNotice(c,
+          icon: icon,
+          message: message,
+          duration: duration ?? const Duration(milliseconds: 2200));
+      return;
+    }
+    _fightNoticeShow(icon, message);
+  }
+
+  void _fightNoticeShow(IconData icon, String message) {
+    unawaited(_openStripSheet<void>(
+        builder: (c, close) =>
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                  padding: const EdgeInsets.only(top: 2, right: 12),
+                  child: Icon(icon, size: 24, color: Colors.white70)),
+              Expanded(
+                  child: Text(message,
+                      style: const TextStyle(
+                          fontSize: 15, height: 1.3, color: Colors.white))),
+            ])));
+  }
+
+  /// Where a sheet over the die strip starts: 4 dp under the mana row, and
+  /// under every fighter's feet (the hero stands on that row on the giants'
+  /// page).
+  double? _stripSheetTop() {
+    final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return null;
+    var top = rectOnOverlay(context, box).bottom + 4;
+    final room = overlaySizeOf(context).height;
+    for (final key in [
+      for (final m in _party) _figureKey(m.id),
+      for (final e in _enemies) _figureKey(e.key),
+    ]) {
+      final b = FigureAnchors.boxOf(key);
+      if (b == null) continue;
+      final feet = rectToOverlay(context, b).bottom;
+      if (feet < room * 0.9) top = max(top, feet + 2);
+    }
+    return top;
+  }
+
+  /// A sheet over the die strip, in the spells list's place and iron frame,
+  /// only as tall as [builder]'s content (it scrolls when that is longer than
+  /// the room). A tap outside or the ✕ on the frame's edge closes it; with
+  /// [pickAt] a tap in the scene may choose instead: it gets the place tapped
+  /// (the overlay's) and returns the result, or null to just close.
+  Future<T?> _openStripSheet<T>({
+    required Widget Function(
+            BuildContext dialogContext, void Function([T?]) close)
+        builder,
+    T? Function(Offset overlayPoint)? pickAt,
+    String? label,
+  }) {
+    final top = _stripSheetTop();
+    final look = InkPopupLook.of(context);
+    return showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: pickAt == null,
+      barrierLabel: label ?? tr(ref, 'close_button'),
+      barrierColor: Colors.transparent,
+      transitionDuration: Motion.fast,
+      transitionBuilder: (c, anim, _, child) =>
+          FadeTransition(opacity: anim, child: child),
+      pageBuilder: (dialogContext, _, __) {
+        final size = overlaySizeOf(dialogContext);
+        final at = top ?? size.height * 0.5;
+        void close([T? value]) => Navigator.of(dialogContext).pop(value);
+        final ringV = look == null
+            ? 0.0
+            : max(0.0, InkPopupBorder(pixel: look.pixel).inset - 6);
+        return Stack(children: [
+          if (pickAt != null)
+            Positioned.fill(
+                child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => close(pickAt(d.localPosition)))),
+          Positioned(
+              left: 12,
+              right: 12,
+              top: at,
+              child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: max(80.0, size.height - at - 6)),
+                  child: Material(
+                      key: const Key('strip_sheet'),
+                      color: look == null
+                          ? Theme.of(dialogContext).colorScheme.surface
+                          : inkPopupFill,
+                      shape: look == null
+                          ? null
+                          : InkPopupBorder(pixel: look.pixel),
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              look == null
+                                  ? 12
+                                  : (InkPopupBorder(pixel: look.pixel).dimensions as EdgeInsets)
+                                          .left +
+                                      8,
+                              6 + ringV + 6,
+                              look == null
+                                  ? 12
+                                  : (InkPopupBorder(pixel: look.pixel)
+                                              .dimensions as EdgeInsets)
+                                          .right +
+                                      8,
+                              6 + ringV + 6),
+                          child: Scrollbar(
+                              child: SingleChildScrollView(
+                                  child: builder(dialogContext, close))))))),
+          Positioned(
+              top: at - 24,
+              left: (size.width - 48) / 2,
+              width: 48,
+              height: 48,
+              child: IconButton(
+                  key: const Key('strip_sheet_close'),
+                  tooltip: tr(ref, 'close_button'),
+                  padding: EdgeInsets.zero,
+                  onPressed: close,
+                  icon: const DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: Color(0xFF0E1018),
+                          shape: BoxShape.circle,
+                          border: Border.fromBorderSide(
+                              BorderSide(color: Color(0xFF6B7F8C), width: 2))),
+                      child: SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: Icon(Icons.close,
+                              size: 18, color: Colors.white70))))),
+        ]);
+      },
+    );
+  }
+
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;
     // The Drawer's pool is plain Mana, not the Ash Well of its old core.
@@ -1272,8 +1416,8 @@ extension _FightControls on _FightScreenState {
       onDisabledTap: (_simple || _colossus != null) &&
               !enabled &&
               tipKey.startsWith('bastion_dud')
-          ? () => showImmersiveNotice(context,
-              icon: Icons.block, message: tr(ref, tipKey))
+          ? () =>
+              _fightNotice(context, icon: Icons.block, message: tr(ref, tipKey))
           : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;

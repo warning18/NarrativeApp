@@ -479,7 +479,7 @@ extension _FightColossus on _FightScreenState {
                               GestureDetector(
                                   key: const Key('colossus_sky_tag'),
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => showImmersiveNotice(context,
+                                  onTap: () => _fightNotice(context,
                                       icon: Icons.cloud_outlined,
                                       message: _skyTip() ?? ''),
                                   child: Text(

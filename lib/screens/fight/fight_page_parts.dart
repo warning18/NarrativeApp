@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
-import '../../widgets/immersive_notice.dart';
+import '../../widgets/fight_notice.dart';
 import '../../widgets/ink_popup.dart'
     show InkPopupBorder, inkPopupFill, inkPopupPixel, inkPopupText;
 import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
@@ -244,7 +244,7 @@ class _Status extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: s.body.isEmpty
             ? null
-            : () => showImmersiveNotice(context,
+            : () => showFightNotice(context,
                 icon: s.icon,
                 message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
         child: FightIronTip(

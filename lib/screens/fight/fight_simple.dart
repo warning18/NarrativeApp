@@ -391,8 +391,7 @@ extension _FightSimple on _FightScreenState {
                                     GestureDetector(
                                         key: const Key('simple_sky_tag'),
                                         behavior: HitTestBehavior.opaque,
-                                        onTap: () => showImmersiveNotice(
-                                            context,
+                                        onTap: () => _fightNotice(context,
                                             icon: Icons.cloud_outlined,
                                             message: _skyTip() ?? ''),
                                         child: Text(
@@ -969,8 +968,7 @@ extension _FightSimple on _FightScreenState {
       GestureDetector(
           key: Key('rule_tag_${t.icon.codePoint}'),
           behavior: HitTestBehavior.opaque,
-          onTap: () =>
-              showImmersiveNotice(context, icon: t.icon, message: t.tip),
+          onTap: () => _fightNotice(context, icon: t.icon, message: t.tip),
           child: Text(t.label, style: ts(12, c: t.color)));
 
   /// The rule tags that fit in [room] dp (the Tide gives way first).
@@ -1356,7 +1354,7 @@ extension _FightSimple on _FightScreenState {
       final kind = tr(ref, foeCategoryKey(categoryFor(pending.move)));
       text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
     }
-    showImmersiveNotice(context, icon: icon, message: text);
+    _fightNotice(context, icon: icon, message: text);
   }
 
   /// A tap on a foe (its figure or its plate) aims the die outright, with no
@@ -1443,7 +1441,7 @@ extension _FightSimple on _FightScreenState {
         behavior: HitTestBehavior.opaque,
         onTap: parts == null
             ? null
-            : () => showImmersiveNotice(context,
+            : () => _fightNotice(context,
                 icon: Icons.calculate_outlined,
                 message: _partsLines(parts),
                 duration: const Duration(milliseconds: 4200)),
@@ -1587,7 +1585,7 @@ extension _FightSimple on _FightScreenState {
   }
 
   void _gaugeRule(String calling, String labelKey) {
-    showImmersiveNotice(context,
+    _fightNotice(context,
         icon: switch (calling) {
           'rogue' => Icons.flash_on,
           'cleric' => Icons.local_fire_department,
@@ -1833,7 +1831,7 @@ extension _FightSimple on _FightScreenState {
                 child: GestureDetector(
                     key: const Key('simple_fury_tap'),
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => showImmersiveNotice(context,
+                    onTap: () => _fightNotice(context,
                         icon: Icons.local_fire_department,
                         message: tr(
                             ref,

@@ -170,6 +170,7 @@ import '../utils/face_style.dart';
 import '../utils/future_cache.dart';
 import '../utils/game_icons.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
+import '../widgets/fight_notice.dart';
 import '../widgets/immersive_notice.dart';
 import '../widgets/level_up_dialog.dart';
 import '../widgets/fight_entrance.dart';
@@ -1522,9 +1523,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
             : _colossus != null
-                ? _buildColossusBattle(dice, skills, items, session)
+                ? FightNoticeScope(
+                    show: _fightNoticeShow,
+                    child: _buildColossusBattle(dice, skills, items, session))
                 : _simple
-                    ? _buildSimpleBattle(dice, skills, items, session)
+                    ? FightNoticeScope(
+                        show: _fightNoticeShow,
+                        child: _buildSimpleBattle(dice, skills, items, session))
                     : _buildBattle(dice, skills, items, session))),
       ),
     );
