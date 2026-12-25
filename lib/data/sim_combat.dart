@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'ability_check.dart' show checkBonusFor;
 
 import '../combat/armour_meter.dart';
@@ -1151,6 +1153,14 @@ class SimFightOutcome {
 const Map<int, double> _packStatMultipliers = packStatMultipliers;
 const int _potionHeal = potionHealAmount;
 const int _maxRolls = maxRollsPerTurn;
+
+/// Tests only: how often the simulated hero rolled rules 28's Empty Face
+/// with nothing set on it, and how often it kept one while a roll was left
+/// (a player never does: it casts nothing).
+@visibleForTesting
+int debugSimEmptyFaceRolled = 0;
+@visibleForTesting
+int debugSimEmptyFaceKeptEarly = 0;
 
 /// Plays one fight of [character] against [enemies] (id -> record; a pack
 /// when more than one) in [chapter], mutating the character (health, mana,
