@@ -16,6 +16,7 @@ import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart' show FightStage;
 import 'package:narrative_data_app/combat/fight_goal.dart';
+import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
@@ -177,6 +178,7 @@ class Still {
       this.elite = false,
       this.session = const {},
       this.armourMeter = false,
+      this.sky,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -192,6 +194,9 @@ class Still {
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
   final List<EnemyAffix> affixes;
+
+  /// The weather the fight is fought under.
+  final WeatherKind? sky;
   final Map<String, dynamic> session;
 }
 
@@ -225,6 +230,17 @@ Future<Scene> openStill(
       child: RepaintBoundary(key: boundary, child: const MyApp())));
   final scene = Scene(tester, still.name, lang, folder, boundary);
   await settleRounds(tester, rounds: 14, realMs: 60);
+  await pushStill(scene, still);
+  return scene;
+}
+
+/// Opens [still]'s fight in the app [scene] already runs, as a player goes
+/// from one fight to the next (what the app keeps is kept); [onFrame] is told
+/// of every frame drawn from the entrance to the first Roll.
+Future<void> pushStill(Scene scene, Still still,
+    {void Function()? onFrame}) async {
+  final tester = scene.tester;
+  final lang = scene.lang;
   final c = scene.container;
   await tester
       .runAsync(() => c.read(appLanguageProvider.notifier).setLanguage(lang));
@@ -281,6 +297,7 @@ Future<Scene> openStill(
                       forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,
                       forceElite: still.elite,
+                      sky: still.sky,
                       forcedAffixes: still.affixes,
                       foeDice: true,
                       foeDiceRead: still.read,
@@ -295,12 +312,14 @@ Future<Scene> openStill(
   // A giant's entrance may swallow the first press.
   for (var i = 0; i < 6 && find.text(enter).evaluate().isNotEmpty; i++) {
     await scene.page.enter();
-    await scene.tick(10);
+    for (var j = 0; j < 10; j++) {
+      await scene.tick();
+      onFrame?.call();
+    }
   }
   await scene.until(() => scene.page.canRoll);
   // The pictures' own time to load.
   await settleRounds(tester, rounds: 6, realMs: 60);
-  return scene;
 }
 
 /// The fight of [run], opened as a player does; [again]: left after the first
