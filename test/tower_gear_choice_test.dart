@@ -242,7 +242,10 @@ void main() {
         for (final key in on.gearKept.keys) {
           expect(on.loot[key]?.kind, TowerRewardKind.gear);
         }
-        final json = on.toJson()..remove('gearKept');
+        // The choices themselves (the Copyist's twin's too, #1822) apart.
+        final json = on.toJson()
+          ..remove('gearKept')
+          ..remove('twinGearKept');
         expect(jsonEncode(json), jsonEncode(off.toJson()),
             reason: 'rules $rules seed $seed');
         // The replays agree too.

@@ -37,6 +37,7 @@ import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
+import 'tower_discovery.dart' show towerOathsLateFor;
 import 'tower_doors.dart';
 import 'tower_events.dart';
 import 'tower_floors.dart';
@@ -56,13 +57,19 @@ import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_stranger.dart';
 import 'tower_tables.dart';
+import '../../combat/battlefield_condition.dart';
+import 'tower_condition.dart' show towerFightDrawOf, towerRevisitSalt;
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'descent_map.dart' show DescentNode, DescentNodeKind;
 import 'descent_stops.dart'
-    show descentBotStopChoice, descentChooseStop, descentStopPending;
+    show
+        descentBotStopChoice,
+        descentChooseStop,
+        descentStopPending,
+        descentStoreWaiting;
 import 'tower_descent.dart'
     show
         descentFloorOf,
@@ -89,9 +96,13 @@ export 'tower_records.dart';
 /// - on rules 5's early floors, the ambush forced (the foes' turn before
 ///   round 1) and the foes' damage times the hero's unlock health factor
 ///   (TowerFloor.damageFor, EncounterModifiers.damageMultiplier).
-/// Not played (the headless fight has none): the battlefield conditions
-/// the screen rolls (a forced ambush is played), the ambush's hidden
-/// intents (the bot never reads them), momentum, Quick Resolve.
+/// - the battlefield condition the screen rolls (fight_setup.dart), from
+///   [conditionRandom], a stream of its own so that a fight's other rolls
+///   stay the same; none when it is null (the bot's trial fights: a player
+///   doesn't know what the next fight brings) or on the calm first fight.
+/// Not played (the headless fight has none): the hidden intents of an
+/// Ambush and of the Dark (the bot never reads them), momentum, Quick
+/// Resolve.
 /// [clans], when given, are the clans' records the standings read; else
 /// [data]'s (TowerData.clanData).
 /// [onRolled], when given, is told the fight's Elite and affixes as rolled
@@ -108,6 +119,7 @@ SimFightOutcome towerBotFight({
   ClanData? clans,
   void Function(bool elite, List<List<EnemyAffix>> affixes)? onRolled,
   FightRecapRecorder? recap,
+  Random? conditionRandom,
 }) {
   final clanData = clans ?? data.clanData;
   final politics = towerPoliticsOf(run);
@@ -137,7 +149,7 @@ SimFightOutcome towerBotFight({
   final ownFaces = hero.diceFaces;
   hero.diceFaces = resonatingFaces(
           ownFaces, data.dice[hero.diceId] as Map<String, dynamic>?,
-          politics: politics, clans: clanData)
+          politics: politics, clans: clanData, raw: data.facesOf(hero.diceId))
       .faces;
   // The die's signature skills, lent for the fight (fight_setup.dart): the
   // headless fight casts only the skills learned.
@@ -168,8 +180,7 @@ SimFightOutcome towerBotFight({
   // chosen at creation, the sweep gives its kit by floor; Tower Face takes
   // the first Guard's place on the die, Bastion Slam the first plain
   // Attack's, for the fight.
-  final bastion =
-      carverBastionFor(hero.professionId) && run.rules >= towerCarverRules;
+  final bastion = carverBastionFor(hero.professionId) && towerCoresOf(run);
   simBastionKit = bastion ? bastionKitAt(floor.floor) : const {};
   simBastionUnbrokenUsed = false;
   if (bastion) {
@@ -184,6 +195,22 @@ SimFightOutcome towerBotFight({
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
   final weather = towerFightWeatherOf(run, floor);
+  // The played fight's battlefield condition (fight_setup.dart), under the
+  // same modifiers.
+  final condition = floor.ambush
+      ? BattlefieldCondition.ambush
+      : conditionRandom == null || floor.calm
+          ? null
+          : rollBattlefieldCondition(
+              enemyCount: enemies.length,
+              random: conditionRandom,
+              ambush: !floor.modifiersFor(run.professionId).noAmbush);
+  // The Carver casts nothing: its Fury row stands where the Spells button is
+  // (#1854). A spell card the game deals it is dead in its hand, so the bot
+  // holds none in the fight either.
+  final carver = carverCoreFor(hero.professionId) && towerCoresOf(run);
+  final uncast = [if (carver) ...hero.knownSpells];
+  if (carver) hero.knownSpells.clear();
   final outcome = simulateSimFight(
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
@@ -206,20 +233,23 @@ SimFightOutcome towerBotFight({
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
-    carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    carverOn: carver,
     // The Inker, as the app's Tower fight (the same rules).
-    inkerOn: inkerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    inkerOn: inkerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
     // The Kindler, as the app's Tower fight (the same rules).
-    kindlerOn:
-        kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    kindlerOn: kindlerCoreFor(hero.professionId) && towerCoresOf(run),
     // Rules 24: the Kindler's spells feed the Watchfire.
     kindlerSpells: run.rules >= towerKindlerSpellRules,
+    // The Phoenix Sigil holds through the blow's shatter, as the app's
+    // Tower fight.
+    sigilHoldsShatter: true,
     // The cleric's overheal on purpose, the Tower's bot only (the story's
     // simulator keeps its heal-below-half rule, boss_balance_test).
     kindlerOverheal: kindlerCoreFor(hero.professionId),
+    towerRules: true,
+    wardRanks: run.wardRanks,
     // The Tracker, as the app's Tower fight (the same rules).
-    trackerOn:
-        trackerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
@@ -235,16 +265,18 @@ SimFightOutcome towerBotFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: true,
-    ambush: floor.ambush,
+    condition: condition,
     damageMultiplier:
         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
-    spareAssignments:
-        spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
+    spareAssignments: spare == null
+        ? const {}
+        : towerSpareDiePlaced(hero, spare, data, run: run),
     recap: recap,
     weather: weather?.effects,
     anomaly: weather?.anomaly,
   );
+  hero.knownSpells.addAll(uncast);
   hero.diceFaces = ownFaces;
   starterTowerFloor = 0;
   hero.unlockedSkillIds.removeAll(lent);
@@ -343,6 +375,8 @@ TowerRun playTowerRun({
           clanPool: clans,
           startUnlocks: progress.startUnlocks,
           unlocksOwned: progress.unlocksOwned,
+          // A new player's oaths held back (#1816), as the app's start.
+          oathsLate: towerOathsLateFor(progress),
           events: events,
           heat: heat,
           perks: perks ?? progress.wornPerks,
@@ -357,6 +391,8 @@ TowerRun playTowerRun({
   run = run.copyWith(upperSlope: towerUpperSlopeOn);
   // The oath's own pace (tower_run.dart, v2.10.447), as the app's start.
   run = run.copyWith(clanOathPace: towerClanOathPaceOn);
+  // The December review's rule fixes, as the app's start.
+  run = run.copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
@@ -389,7 +425,7 @@ TowerRun playTowerRun({
     }
     // A descent's fork: the bot's way down (towerBotWayOf).
     if (descentNeedsRoute(run)) {
-      run = descentStep(run, towerBotWayOf(run, data).id);
+      run = descentStep(run, towerBotWayOf(run, data).id, data: data);
       continue;
     }
     // A stop node (descent_stops.dart): its choice, no fight.
@@ -398,6 +434,12 @@ TowerRun playTowerRun({
           descentChooseStop(run, data, descentBotStopChoice(run, data));
       if (!identical(played, run)) {
         run = played;
+        // The stop's store (a trader, the camp's trade, the pool's
+        // bargain; v2.10.452): shopped by the fire before the way down, as
+        // the screen opens it (descentStoreWaiting).
+        if (descentStoreWaiting(run)) {
+          run = _botStore(run, data, floors, coins, onEvent);
+        }
         continue;
       }
     }
@@ -433,25 +475,29 @@ TowerRun playTowerRun({
         hero = towerHeroOf(run, data);
       }
       // Hexed (rules 4) and behind an Elite door (rules 12) as the app's
-      // fight is (towerFloorOf).
-      final floor = towerRareFloorOf(
-          run,
-          towerCallingBandFloorOf(
+      // fight is (towerFloorOf). A descent meets the app's own node
+      // (towerFloorOf's descent branch): the Tower's door, band, late-wall
+      // and rare-card scales are the Tower's floors', not the Descent's.
+      final floor = run.isDescent
+          ? towerFloorOf(run, data)
+          : towerRareFloorOf(
               run,
-              towerDoorFloorOf(
+              towerCallingBandFloorOf(
                   run,
-                  towerHexFloor(
+                  towerDoorFloorOf(
                       run,
-                      run.isDescent
-                          // A descent fights its node (descentFloorOf).
-                          ? descentFloorOf(run, data)
-                          : (run.shortcut ?? false) || towerDoorEliteOf(run)
-                              ? towerShortcutFloor(floors[run.floor - 1])
-                              // The calm first fight, as the game's
-                              // (towerFloorOf; v2.10.335).
-                              : run.calmFirst && run.floor == 1
-                                  ? floors[0].calmed()
-                                  : floors[run.floor - 1]))));
+                      towerHexFloor(
+                          run,
+                          run.isDescent
+                              // A descent fights its node (descentFloorOf).
+                              ? descentFloorOf(run, data)
+                              : (run.shortcut ?? false) || towerDoorEliteOf(run)
+                                  ? towerShortcutFloor(floors[run.floor - 1])
+                                  // The calm first fight, as the game's
+                                  // (towerFloorOf; v2.10.335).
+                                  : run.calmFirst && run.floor == 1
+                                      ? floors[0].calmed()
+                                      : floors[run.floor - 1]))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;
@@ -463,6 +509,9 @@ TowerRun playTowerRun({
         hero: hero,
         data: data,
         random: towerRandom(seed, towerBotFightDraw(run), TowerStream.fight),
+        conditionRandom: towerBotConditions
+            ? towerRandom(seed, towerBotFightDraw(run), TowerStream.condition)
+            : null,
         // The death recap (tower_recap.dart): the blows the hero takes.
         recap: FightRecapRecorder(),
         onRolled: onFight == null
@@ -972,14 +1021,17 @@ const int towerBotDoorMarketCoins = 15;
 /// again after the run's nth setback draws floor + n x this (floor events
 /// PR 1, as the proposal's harness drew them), so a refight is a fresh
 /// fight, not the one won before.
-const int towerBotRevisitSalt = 1000;
+const int towerBotRevisitSalt = towerRevisitSalt;
+
+/// Whether the bot's climbs roll the battlefield conditions the played
+/// fight rolls (Ambush, Dark, Cramped, High Ground, Shrine). A measure may
+/// put it off to compare; put it back after.
+bool towerBotConditions = true;
 
 /// The fight stream's index of [run]'s fight (towerRandom's floor): its
 /// floor, or on a floor met again (at or below TowerRun.crest) its floor
 /// salted by the setbacks taken, so a refight is a fresh fight.
-int towerBotFightDraw(TowerRun run) => run.floor <= run.crest
-    ? run.floor + towerBotRevisitSalt * run.setbacks
-    : run.floor;
+int towerBotFightDraw(TowerRun run) => towerFightDrawOf(run);
 
 /// The health share at which the bot takes a shortcut (floor events PR 2;
 /// the proposal measured 70, 80 and 90%: at 80% it took 57 to 64% of the

@@ -162,6 +162,35 @@ class FightStatusTickEvent {
       'FightStatusTickEvent($target -$amount $statusId r$round)';
 }
 
+/// The Watchfire's burn at the round's end (the Kindler's fire, a cleric's
+/// Watchfire), after it was applied: one event per foe it burned (one, or
+/// every foe standing under the Beacon). Display data only.
+class FightWatchfireBurnEvent {
+  const FightWatchfireBurnEvent({
+    required this.target,
+    required this.amount,
+    required this.round,
+    this.light = false,
+  });
+
+  final FightTarget target;
+
+  /// The health it took off [target].
+  final int amount;
+
+  /// The burn is Light (the Beacon, the Road Exorcists).
+  final bool light;
+
+  /// The round it opens: the fire of round n burns as round n + 1 begins,
+  /// after the foes' turn.
+  final int round;
+
+  @override
+  String toString() =>
+      'FightWatchfireBurnEvent($target -$amount${light ? ' light' : ''} '
+      'r$round)';
+}
+
 /// What a status event says happened ([FightStatusEvent]): a Burn set;
 /// a Chill stack (its stacks in power), a freeze or a boss shrugging it off,
 /// a shatter (its bonus in power), a melt; a Charge stack, a shock or a
@@ -202,6 +231,56 @@ class FightStatusEvent {
   @override
   String toString() =>
       'FightStatusEvent(${kind.name} $target $power×$turns r$round)';
+}
+
+/// A foe raised its guard on its turn: [amount] of block until its next
+/// turn. View only.
+class FightFoeGuardEvent {
+  const FightFoeGuardEvent({
+    required this.target,
+    required this.name,
+    required this.amount,
+    required this.round,
+  });
+
+  final FightTarget target;
+
+  /// The foe's name as the fight shows it.
+  final String name;
+  final int amount;
+  final int round;
+
+  @override
+  String toString() => 'FightFoeGuardEvent($target $name +$amount r$round)';
+}
+
+/// Why a foe's wind-up ended without its heavy blow.
+enum FightWindupEnd {
+  /// The party dealt enough to it in a round (chargeBroken): it reels and
+  /// loses its next turn too.
+  broken,
+
+  /// It was stunned when its turn came: the held blow is lost.
+  stunned,
+}
+
+/// A foe's wind-up ended without its heavy blow ([why]). View only.
+class FightWindupLostEvent {
+  const FightWindupLostEvent({
+    required this.target,
+    required this.name,
+    required this.why,
+    required this.round,
+  });
+
+  final FightTarget target;
+  final String name;
+  final FightWindupEnd why;
+  final int round;
+
+  @override
+  String toString() =>
+      'FightWindupLostEvent($target $name ${why.name} r$round)';
 }
 
 /// A Burn put out on [target] by a hit of [cause] ('Water' or 'Ice'):
@@ -276,6 +355,22 @@ class FightEvents {
 
   final StreamController<FightStatusEvent> _statuses =
       StreamController<FightStatusEvent>.broadcast(sync: true);
+  final StreamController<FightFoeGuardEvent> _guards =
+      StreamController<FightFoeGuardEvent>.broadcast(sync: true);
+  final StreamController<FightWindupLostEvent> _windupsLost =
+      StreamController<FightWindupLostEvent>.broadcast(sync: true);
+
+  /// Every guard a foe raises ([FightFoeGuardEvent]).
+  Stream<FightFoeGuardEvent> get guards => _guards.stream;
+
+  /// Every wind-up broken or lost ([FightWindupLostEvent]).
+  Stream<FightWindupLostEvent> get windupsLost => _windupsLost.stream;
+
+  final StreamController<FightWatchfireBurnEvent> _burns =
+      StreamController<FightWatchfireBurnEvent>.broadcast(sync: true);
+
+  /// Every Watchfire burn at a round's end ([FightWatchfireBurnEvent]).
+  Stream<FightWatchfireBurnEvent> get burns => _burns.stream;
 
   /// Every status set ([FightStatusEvent]), right after the hit that set it.
   Stream<FightStatusEvent> get statuses => _statuses.stream;
@@ -332,6 +427,21 @@ class FightEvents {
     if (_statuses.hasListener) _statuses.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as a foe raises its guard).
+  void foeGuard(FightFoeGuardEvent event) {
+    if (_guards.hasListener) _guards.add(event);
+  }
+
+  /// Publishes [event] (the fight calls it as a wind-up ends unspent).
+  void windupLost(FightWindupLostEvent event) {
+    if (_windupsLost.hasListener) _windupsLost.add(event);
+  }
+
+  /// Publishes [event] (the fight calls it as the Watchfire burns).
+  void burn(FightWatchfireBurnEvent event) {
+    if (_burns.hasListener) _burns.add(event);
+  }
+
   /// Publishes [event] (the fight calls it as a Burn goes out).
   void douse(FightDouseEvent event) {
     if (_douses.hasListener) _douses.add(event);
@@ -348,6 +458,9 @@ class FightEvents {
     _rolled.close();
     _douses.close();
     _ended.close();
+    _burns.close();
+    _guards.close();
+    _windupsLost.close();
     _statuses.close();
   }
 }

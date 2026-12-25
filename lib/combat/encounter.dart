@@ -82,6 +82,9 @@ class EncounterModifiers {
     this.armourMeter = false,
     this.towerCarver = true,
     this.towerKindlerSpells = true,
+    this.towerCoreSleeps = false,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -89,6 +92,8 @@ class EncounterModifiers {
     this.openingDieAssignments = const {},
     this.sky,
     this.skyStorm = false,
+    this.towerSkyPairs = false,
+    this.conditionTold = false,
     this.practiceFaces = const [],
   });
 
@@ -241,10 +246,25 @@ class EncounterModifiers {
   /// warrior it began with. Read only with [tower].
   final bool towerCarver;
 
+  /// The hero's core sleeps in this fight (an Inker's Edge or a Tracker's
+  /// Aim in a gated Green Descent, tower_run.dart's towerCoreSleepsOf): the
+  /// fight says so where the core's bar would be. Read only with [tower].
+  final bool towerCoreSleeps;
+
   /// The Kindler's spells feed the Watchfire (kindler_core.dart): false for a
   /// climb begun on rules before towerKindlerSpellRules (tower_tables.dart).
   /// Read only with [tower].
   final bool towerKindlerSpells;
+
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
 
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
@@ -272,6 +292,15 @@ class EncounterModifiers {
   /// The [sky] is a storm (TowerSky.storm): under rain, it puts every Burn
   /// out each round (status_effect.dart's stormDouse).
   final bool skyStorm;
+
+  /// The [sky] gives and takes by the Tower's pairs (rules 29,
+  /// weather_effects.dart's towerSkyPairs), not by its elements.
+  final bool towerSkyPairs;
+
+  /// The battlefield condition was told before the fight (rules 29,
+  /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
+  /// other.
+  final bool conditionTold;
 
   /// The Tower's practice fight (lib/tutorial/practice_fight.dart): the
   /// hero's first rolls land on these face indices, in order, rerolls
@@ -355,12 +384,17 @@ class EncounterModifiers {
         armourMeter: armourMeter,
         towerCarver: towerCarver,
         towerKindlerSpells: towerKindlerSpells,
+        towerCoreSleeps: towerCoreSleeps,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
         towerFloor: towerFloor,
         sky: sky,
         skyStorm: skyStorm,
+        towerSkyPairs: towerSkyPairs,
+        conditionTold: conditionTold,
         practiceFaces: practiceFaces,
       );
 

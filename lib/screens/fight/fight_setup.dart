@@ -1,5 +1,14 @@
 part of '../fight_screen.dart';
 
+/// Tests only: the player's die as the last fight built it (its faces and
+/// the skills set on them), so a test can hold the played fight's die
+/// against the hero's sheet and the simulator (rules 28's Empty Face).
+@visibleForTesting
+({
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments
+})? debugFightPlayerDie;
+
 /// Building the enemies and the party, and starting the fight.
 extension _FightSetup on _FightScreenState {
   /// The story chapter this fight belongs to: the caller's (an expedition
@@ -19,9 +28,16 @@ extension _FightSetup on _FightScreenState {
   /// every enemy's affixes (see [rollEncounterAffixes]) and this fight's
   /// battlefield condition (see [rollBattlefieldCondition]).
   void _ensureEnemiesBuilt() {
-    final entries = widget._allEnemyEntries;
-    final lang = ref.read(appLanguageProvider);
     final modifiers = widget.modifiers;
+    // A Tower or Descent fight names a foe by its towerName when set (the
+    // three giants, tower_enemy_name.dart); a story fight, by its own.
+    final entries = modifiers.tower
+        ? [
+            for (final e in widget._allEnemyEntries)
+              MapEntry(e.key, towerEnemyData(e.value)),
+          ]
+        : widget._allEnemyEntries;
+    final lang = ref.read(appLanguageProvider);
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
@@ -45,7 +61,9 @@ extension _FightSetup on _FightScreenState {
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
     _condition = modifiers.forcedCondition ??
-        (plain || !session.featureOpen(GameFeature.conditions)
+        (plain ||
+                modifiers.conditionTold ||
+                !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length,
@@ -55,8 +73,10 @@ extension _FightSetup on _FightScreenState {
     // The day's sky over the party (v1.208): none for a lesson or a test;
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
-        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
-            storm: modifiers.tower && modifiers.skyStorm)
+        ? (modifiers.tower && modifiers.towerSkyPairs
+            ? WeatherEffects.towerPair(modifiers.sky)
+            : WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
+                storm: modifiers.tower && modifiers.skyStorm))
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 
@@ -395,11 +415,17 @@ extension _FightSetup on _FightScreenState {
           .over(gearEffectsFor(session.equippedItemIds, items, itemSets))),
       // A Bastion Carver's kit puts its faces on the die (carver_bastion.dart).
       dieFaces: _bastionKit.isEmpty
-          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session)
+          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+              raw: facesOf(_selectedDiceId))
           : bastionFaces(
-              _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
+              _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+                  raw: facesOf(_selectedDiceId)),
               playerDiceAssignments,
               _bastionKit),
+    );
+    debugFightPlayerDie = (
+      faces: [for (final f in player.dieFaces) Map.of(f)],
+      assignments: Map.of(playerDiceAssignments),
     );
 
     // A companion as they fight this one.
@@ -583,11 +609,17 @@ extension _FightSetup on _FightScreenState {
   /// die with its Resonance lit counts its low faces one more
   /// (clan_dice.dart); [_dieResonance] says how it stands, for the tray.
   List<Map<String, dynamic>> _resonating(
-      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
+      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session,
+      {List<Map<String, dynamic>>? raw}) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    final rolled = resonatingFaces(
-        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
-        politics: session.politics, clans: ref.read(clanDataProvider));
+    final rolled =
+        resonatingFaces(faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+            politics: session.politics,
+            clans: ref.read(clanDataProvider),
+            // The Tower's: Resonance by the die's own faces ([raw], before the
+            // smith's work), the work on top (the December review: a paid
+            // recut of a 3 bought nothing). The story's as before.
+            raw: widget.modifiers.tower ? raw : null);
     _dieResonance = rolled.resonance;
     return rolled.faces;
   }
@@ -654,7 +686,7 @@ extension _FightSetup on _FightScreenState {
       }
       if (_sky.effectKey case final key?) {
         _log.add(_LogEntry(
-          '${trFor(lang, 'weather_${_sky.kind.name}')}: ${trFor(lang, key)}',
+          '${_skyName(lang)}${_sky.fill(trFor(lang, key))}',
           _LogKind.info,
         ));
       }

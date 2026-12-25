@@ -19,6 +19,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_heat_view.dart' show towerSeamRadius;
+import '../../widgets/ink_popup.dart';
 
 /// The coin: the fate coin's pixel picture (assets/icons/items/fate_coin.png).
 class TowerCoinDisc extends StatelessWidget {
@@ -109,7 +110,11 @@ class TowerTableCoinRow extends ConsumerWidget {
       required this.held,
       required this.onReroll,
       required this.onBanish,
-      this.onSkip});
+      this.onSkip,
+      this.gap = 12});
+
+  /// The space above the button (none in the offer's fixed foot).
+  final double gap;
 
   final TowerRun run;
 
@@ -125,24 +130,22 @@ class TowerTableCoinRow extends ConsumerWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: inkBlack,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2)),
+        backgroundColor: inkPopupFill,
+        shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
         content: Text(tr(ref, 'tower_banish_confirm'),
             style:
                 Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper)),
         actions: [
+          // Cancel in gold, Banish flat red beside it, right-aligned in the
+          // frame like the fight's Retreat (consistency PR 2).
           TextButton(
               key: const Key('tower_banish_no'),
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(tr(ref, 'tower_back'))),
-          InkButton(
-              buttonKey: const Key('tower_banish_yes'),
-              primary: true,
-              intrinsicSafe: true,
-              label: tr(ref, 'tower_banish'),
-              onPressed: () => Navigator.of(ctx).pop(true)),
+              child: Text(tr(ref, 'cancel'))),
+          FilledButton(
+              key: const Key('tower_banish_yes'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(tr(ref, 'tower_banish'))),
         ],
       ),
     );
@@ -203,7 +206,7 @@ class TowerTableCoinRow extends ConsumerWidget {
     final left = towerBanishesPerRun - run.banished.length;
     if (!canReroll && !(canBanish && left > 0)) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: gap),
       child: InkButton(
         buttonKey: const Key('tower_hand_change'),
         label: tr(ref, 'tower_hand_change'),

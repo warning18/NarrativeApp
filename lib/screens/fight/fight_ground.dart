@@ -217,11 +217,14 @@ extension _FightGround on _FightScreenState {
 
   /// [amount] of [element] after the day's sky and the anomaly (when it is
   /// upon the fight), struck by the party or by an enemy.
-  int _groundDamage(int amount, String element, {required bool byParty}) {
+  /// [round]: the round it lands in, this one when not said.
+  int _groundDamage(int amount, String element,
+      {required bool byParty, int? round}) {
     final skied = _sky.damage(amount, element);
     final plan = _anomaly;
     if (plan == null) return skied;
-    return plan.damage(skied, element, byParty: byParty, round: _roundsStarted);
+    return plan.damage(skied, element,
+        byParty: byParty, round: round ?? _roundsStarted);
   }
 
   /// What is taken off the party's Perception by the sky and the anomaly.
@@ -301,6 +304,15 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            name: name,
+            who: member.displayName,
+            foe: false,
+            you: member.isPlayer,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
@@ -321,8 +333,19 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            name: name,
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
-              delayMs: delay += 140,
+              // Never over a wind-up's ring: a foe holding a blow takes its
+              // heal a beat later.
+              delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
           entries.add(_tickEntry(lang, hit.mend, name, enemy.displayName,
@@ -708,7 +731,12 @@ extension _FightGround on _FightScreenState {
       color: colour,
       badge: phase == AnomalyPhase.omen ? '!' : '$left',
       subtitle: soon,
-      tip: anomalyEffectText(plan, lang).join('\n'),
+      // The Tower and the Descent: the side stays unsaid here too while the
+      // omen cannot be read (#1842).
+      tip: anomalyEffectText(plan, lang,
+              knowsSide: reads || !widget.modifiers.tower,
+              strikeNote: widget.modifiers.tower)
+          .join('\n'),
     );
   }
 
@@ -765,8 +793,12 @@ extension _FightGround on _FightScreenState {
 }
 
 /// The effect of the anomaly shown for each side, one clause per line, in
-/// [lang]: elements, what a side deals, Perception, and the tick.
-List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
+/// [lang]: elements, what a side deals, Perception, and the tick. Without
+/// [knowsSide] the lines of the side it picks give way to
+/// 'anomaly_for_unknown'. [strikeNote] adds what a percentage counts on for
+/// the party's strikes, when one reaches them (#1842).
+List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang,
+    {bool knowsSide = true, bool strikeNote = false}) {
   final anomaly = plan.anomaly;
   String pct(num factor) {
     final n = ((factor - 1) * 100).round();
@@ -787,7 +819,7 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
       for (final e in elements.entries) '${element(e.key)} ${pct(e.value)}',
     ].join(', '));
   }
-  if (anomaly.picksSide) {
+  if (anomaly.picksSide && knowsSide) {
     final side = plan.side;
     final sideLine = <String>[
       for (final e in anomaly.sideElements.entries)
@@ -799,16 +831,25 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
       lines.add('${who(side)}$colon ${sideLine.join(', ')}');
     }
   }
+  final onParty = elements.isNotEmpty ||
+      (anomaly.picksSide &&
+          knowsSide &&
+          plan.side != AnomalySide.enemies &&
+          (anomaly.sideElements.isNotEmpty || anomaly.sideDamage != 1));
+  if (strikeNote && onParty) lines.add(trFor(lang, 'ground_strike_note'));
   if (anomaly.perception > 0) {
     lines.add('${trFor(lang, 'perception_label')} −${anomaly.perception}');
   }
   final tick = anomaly.tick;
-  if (tick != null) {
+  if (tick != null && (knowsSide || !anomaly.picksSide)) {
     final n = '${tick.mend ? '+' : '−'}${tick.percent}'
         '${lang == AppLanguage.fr ? ' ' : ''}%';
     final one = tick.one ? trFor(lang, 'anomaly_one_suffix') : '';
     lines.add('${who(plan.side)}${lang == AppLanguage.fr ? ' ' : ''}: '
         '$n ${trFor(lang, 'anomaly_health_round')}$one');
+  }
+  if (!knowsSide && anomaly.picksSide) {
+    lines.add(trFor(lang, 'anomaly_for_unknown'));
   }
   return lines;
 }

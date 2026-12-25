@@ -58,7 +58,7 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
 /// read on it (Art's notes, art/handoff/card-panels).
 class TowerCardPanel {
   const TowerCardPanel(this.asset, this.ink,
-      {this.padding = const EdgeInsets.fromLTRB(10, 8, 10, 8)});
+      {this.padding = const EdgeInsets.fromLTRB(10, 11, 10, 8)});
   final String asset;
   final Color ink;
 
@@ -201,6 +201,8 @@ class TowerStyledCard extends StatelessWidget {
     this.nudge,
     this.power,
     this.note,
+    this.noteColor,
+    this.cost,
     this.notePips,
     this.stamp,
     this.hue,
@@ -270,6 +272,15 @@ class TowerStyledCard extends StatelessWidget {
   /// A small line under the words (a gift's standing).
   final String? note;
 
+  /// The note as a warning (a caster's die with no Mana face, #1861): its
+  /// own colour at full strength, a gap from the dice above; null, the card's
+  /// soft ink.
+  final Color? noteColor;
+
+  /// What taking the card costs, in red under its words (the large purse's
+  /// "\u22128 health"); null, nothing.
+  final String? cost;
+
   /// Pips for the note's first line (a gift's way to its oath): they take the
   /// place of that line's numbers.
   final ({String word, int now, int gain, int max})? notePips;
@@ -302,6 +313,11 @@ class TowerStyledCard extends StatelessWidget {
   /// above it steps down a size and may take four lines, so nothing is cut.
   bool get _longNote => note != null && note!.contains('\n');
 
+  /// The details take a larger share of the card (the art a smaller one) for
+  /// a note of two lines or a warning note (#1861): the dice above it keep
+  /// their size.
+  bool get _roomy => _longNote || (note != null && noteColor != null);
+
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
@@ -314,7 +330,7 @@ class TowerStyledCard extends StatelessWidget {
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
+        flex: big ? (_roomy ? 5 : 6) : (_roomy ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
           if (ground != null)
             Image.asset(ground!,
@@ -368,7 +384,7 @@ class TowerStyledCard extends StatelessWidget {
             style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(
-        flex: (_longNote || (small && panel != null)) ? 10 : 8,
+        flex: (_roomy || (small && panel != null)) ? 10 : 8,
         child: DecoratedBox(
           decoration: panel == null
               ? const BoxDecoration()
@@ -379,9 +395,10 @@ class TowerStyledCard extends StatelessWidget {
                       filterQuality: FilterQuality.none)),
           child: Padding(
             // On a panel the text keeps to Art's safe area (about 8 px in from
-            // the sides and 6 from the top and bottom, in the panel's 96 px).
+            // the sides and 6 from the top and bottom, in the panel's 96 px);
+            // the kind word clears the parchment's top frame (it was cut).
             padding: panel == null
-                ? const EdgeInsets.fromLTRB(6, 4, 6, 8)
+                ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
                 : panel!.padding,
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -452,7 +469,8 @@ class TowerStyledCard extends StatelessWidget {
               ),
               if (note != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
+                  padding: EdgeInsets.only(
+                      top: noteColor == null ? 0 : 6, bottom: 3),
                   child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -466,8 +484,8 @@ class TowerStyledCard extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   maxLines: _longNote ? 3 : 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style:
-                                      inkProse(8, ink.withValues(alpha: 0.85)))
+                                  style: inkProse(8,
+                                      noteColor ?? ink.withValues(alpha: 0.85)))
                               : Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -488,6 +506,15 @@ class TowerStyledCard extends StatelessWidget {
                                 ),
                         ),
                       ]),
+                ),
+              if (cost != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(cost!,
+                      key: const Key('tower_card_cost'),
+                      textAlign: TextAlign.center,
+                      style: inkProse(10, inkRed)
+                          .copyWith(fontWeight: FontWeight.w800)),
                 ),
               if (nudge != null)
                 Container(

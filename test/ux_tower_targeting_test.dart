@@ -33,8 +33,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();
@@ -225,13 +227,15 @@ void main() {
     for (final (name, lang, size) in [
       ('pack-360', AppLanguage.en, const Size(360, 800)),
       ('pack-fr-360', AppLanguage.fr, const Size(360, 800)),
-      ('pack-fr-320', AppLanguage.fr, const Size(320, towerTagsUnderH)),
+      // A room of towerTagsUnderH: the app keeps 12 dp at the foot
+      // (main.dart), so the screen is 12 taller.
+      ('pack-fr-320', AppLanguage.fr, const Size(320, towerTagsUnderH + 12)),
       ('pack-fr-320-short', AppLanguage.fr, const Size(320, 640)),
     ]) {
       await boot(3, 23, size, lang: lang);
       await tester.tap(tile.first);
       await settleRounds(tester, rounds: 12, realMs: 40);
-      if (size.height < towerTagsUnderH) {
+      if (size.height - 12 < towerTagsUnderH) {
         expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
             reason: '$name: a short board shows no odds plates');
         expect(find.byKey(const Key('foe_blow_preview')), findsWidgets,

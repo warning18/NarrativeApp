@@ -24,6 +24,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -138,7 +139,8 @@ void main() {
     final before = (await savedRun())!;
     expect(before.containsKey('fighting'), isFalse);
     await enterFight(tester);
-    await tester.tap(find.textContaining(t('roll_dice_button')).first);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
     // The marker is on the disk from the first roll.
     expect((await savedRun())!['fighting'], isTrue);
@@ -182,7 +184,8 @@ void main() {
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
     await enterFight(tester);
-    await tester.tap(find.textContaining(t('roll_dice_button')).first);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
     // Killed, then the app opened twice on the game's menu without visiting
     // the Tower: the run still stands before its fight.
@@ -234,11 +237,9 @@ void main() {
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
+    final end = FightEnd(tester);
     await enterFight(tester);
-    final back = find.text(t('victory_return_button'));
-    for (var i = 0; i < 400 && back.evaluate().isEmpty; i++) {
-      final confirm = find.text(t('confirm_roll_button'));
-      final roll = find.textContaining(t('roll_dice_button'));
+    for (var i = 0; i < 400 && end.won == null; i++) {
       // The foes' turn plays out first (their throw, each foe's blow): a tap
       // in the middle of it would play another hand.
       final foesAct = find.byWidgetPredicate((w) =>
@@ -249,29 +250,15 @@ void main() {
                   .startsWith('foe_die_acting_')));
       if (foesAct.evaluate().isNotEmpty) {
         // wait
-      } else if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm.first);
-      } else if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
+      } else {
+        await FightPageDriver.of(tester).playOn();
       }
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
-    expect(back, findsWidgets, reason: 'floor 1 was not won');
-    for (var i = 0; i < 120; i++) {
-      final b = find.ancestor(
-          of: back,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-      if (b.evaluate().isNotEmpty &&
-          (b.evaluate().first.widget as ButtonStyleButton).enabled) {
-        break;
-      }
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
-      await tester.pump(const Duration(milliseconds: 250));
-    }
-    await tester.tap(back.first);
+    expect(end.won, isTrue, reason: 'floor 1 was not won');
+    expect(await end.leave(), isTrue, reason: 'the won fight cannot be left');
     await settle(tester, 20);
 
     // Killed on the floors' stand: nothing was left mid-fight.

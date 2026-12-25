@@ -14,8 +14,6 @@ const _unreferenced = <String>{
   'tower_banish_no',
   'tower_bm_nudges',
   'tower_check_modal',
-  'tower_door_pick_',
-  'tower_door_pick_none',
   'tower_end_coins_lost',
   'tower_end_earned',
   'tower_end_heat_ash',
@@ -28,7 +26,6 @@ const _unreferenced = <String>{
   'tower_ladder_bands',
   'tower_ladder_ward_',
   'tower_merchant_half_price',
-  'tower_parley_forgo',
 };
 
 void main() {

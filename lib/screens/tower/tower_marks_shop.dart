@@ -17,6 +17,7 @@ import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Unlocks | Perks | Looks.
 class TowerMarksTabs extends ConsumerWidget {
@@ -283,10 +284,19 @@ class TowerDoorPerks extends ConsumerWidget {
     final chosen = await showDialog<String?>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: inkBlack,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2)),
+        backgroundColor: inkPopupFill,
+        shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
+        // What one picks, then the perks, then Cancel; clear of the frame's
+        // rivets at the top and foot.
+        title: Text(
+            tr(ref, 'tower_door_pick_title').replaceAll('{n}', '${slot + 1}'),
+            key: const Key('tower_door_pick_title'),
+            style: Theme.of(ctx)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+        titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
         children: [
           for (final id in progress.perks)
             SimpleDialogOption(
@@ -300,12 +310,15 @@ class TowerDoorPerks extends ConsumerWidget {
             ),
           SimpleDialogOption(
             key: const Key('tower_door_pick_none'),
-            onPressed: () => Navigator.of(ctx).pop(''),
-            child: Text(tr(ref, 'tower_back'),
+            // "Back to the menu" leaves the slot as it was (it took the
+            // worn perk off, the December review).
+            onPressed: () => Navigator.of(ctx).pop(),
+            // Gold, as every Cancel of the Tower's pop-ups (a TextButton's).
+            child: Text(tr(ref, 'cancel'),
                 style: Theme.of(ctx)
                     .textTheme
                     .titleSmall
-                    ?.copyWith(color: inkGrey)),
+                    ?.copyWith(color: Theme.of(ctx).colorScheme.primary)),
           ),
         ],
       ),

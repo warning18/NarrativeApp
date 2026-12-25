@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'ability_check.dart' show checkBonusFor;
 
 import '../combat/armour_meter.dart';
@@ -26,6 +28,7 @@ import 'character_start.dart';
 import '../combat/squad.dart';
 import '../combat/fight_numbers.dart';
 import '../combat/gear_effects.dart';
+import '../combat/battlefield_condition.dart';
 import '../combat/heal_rules.dart';
 import '../combat/heal_target.dart';
 import '../combat/strike_damage.dart';
@@ -1151,6 +1154,14 @@ const Map<int, double> _packStatMultipliers = packStatMultipliers;
 const int _potionHeal = potionHealAmount;
 const int _maxRolls = maxRollsPerTurn;
 
+/// Tests only: how often the simulated hero rolled rules 28's Empty Face
+/// with nothing set on it, and how often it kept one while a roll was left
+/// (a player never does: it casts nothing).
+@visibleForTesting
+int debugSimEmptyFaceRolled = 0;
+@visibleForTesting
+int debugSimEmptyFaceKeptEarly = 0;
+
 /// Plays one fight of [character] against [enemies] (id -> record; a pack
 /// when more than one) in [chapter], mutating the character (health, mana,
 /// potions, tallies) the way the app's own fight leaves the session. On a
@@ -1166,7 +1177,9 @@ const int _maxRolls = maxRollsPerTurn;
 /// only an empty one. [ambush] opens the fight with the enemies' turn
 /// before the party's first roll (the fight screen's
 /// BattlefieldCondition.ambush; its hidden intents are not modelled: the
-/// hero here never reads them); [damageMultiplier] is the fight screen's
+/// hero here never reads them); [condition] is any battlefield condition,
+/// as the fight screen plays it (Dark does nothing: it only hides intents);
+/// [damageMultiplier] is the fight screen's
 /// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
 /// the curve). [spareFaces], when given, is a second die rolled once as
 /// the first round's die is played, its face played before it, with the
@@ -1204,6 +1217,7 @@ SimFightOutcome simulateSimFight({
   bool elite = false,
   bool rerollWeakFaces = false,
   bool ambush = false,
+  BattlefieldCondition? condition,
   double damageMultiplier = 1.0,
   List<Map<String, dynamic>> spareFaces = const [],
   Map<String, String> spareAssignments = const {},
@@ -1220,7 +1234,10 @@ SimFightOutcome simulateSimFight({
   bool inkerOn = false,
   bool kindlerOn = false,
   bool kindlerSpells = false,
+  bool sigilHoldsShatter = false,
   bool kindlerOverheal = false,
+  bool towerRules = false,
+  bool wardRanks = false,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
@@ -1252,7 +1269,7 @@ SimFightOutcome simulateSimFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: rerollWeakFaces,
-    ambush: ambush,
+    condition: ambush ? BattlefieldCondition.ambush : condition,
     damageMultiplier: damageMultiplier,
     spareFaces: spareFaces,
     spareAssignments: spareAssignments,
@@ -1269,7 +1286,10 @@ SimFightOutcome simulateSimFight({
     inkerOn: inkerOn,
     kindlerOn: kindlerOn,
     kindlerSpells: kindlerSpells,
+    sigilHoldsShatter: sigilHoldsShatter,
     kindlerOverheal: kindlerOverheal,
+    towerRules: towerRules,
+    wardRanks: wardRanks,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();

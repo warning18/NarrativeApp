@@ -28,14 +28,16 @@ import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart' show towerBasicUnitKey;
 import 'tower_skill_info.dart';
 
-/// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
-/// the skill set on it ([assigned], by index) or else linked to it.
+/// The indexes of the faces of [faces] that hold [skillId]: any face the
+/// skill is set on ([assigned], by index: a numbered face such as Guard
+/// too), or else a Skill face linked to it.
 List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
     Map<String, String> assigned, String skillId) {
   return [
     for (final (i, f) in faces.indexed)
-      if (f['type'] == 'Skill' &&
-          (assigned['$i'] ?? '${f['linkedSkillID'] ?? ''}') == skillId)
+      if (assigned.containsKey('$i')
+          ? assigned['$i'] == skillId
+          : f['type'] == 'Skill' && '${f['linkedSkillID'] ?? ''}' == skillId)
         i,
   ];
 }
@@ -46,27 +48,29 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
     Map<String, dynamic> skill, int tier,
-    {int? baseDamage}) {
+    {int? baseDamage, bool wardRanks = false}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
   // With the hero's base damage: the whole blow, as the fight resolves it
   // (#1856: the skill's own addition alone read "3 to 4" at every rank).
   if (baseDamage != null) {
     final a = skillPowerAt(skill, tier, baseDamage: baseDamage);
     final b = skillPowerAt(skill, next, baseDamage: baseDamage);
-    if (a != null && b != null) {
+    if (a != null &&
+        b != null &&
+        (a.kind == SkillPowerKind.damage || a.kind == SkillPowerKind.heal)) {
       return [
         (
-          key: switch (a.kind) {
-            SkillPowerKind.heal => 'tower_rank_die_heal',
-            _ => 'tower_rank_die_damage',
-          },
+          key: a.kind == SkillPowerKind.heal
+              ? 'tower_rank_die_heal'
+              : 'tower_rank_die_damage',
           from: '${a.value}',
           to: '${b.value}'
         )
       ];
     }
   }
-  final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
+  final a = applySkillTier(skill, tier, wardRanks: wardRanks),
+      b = applySkillTier(skill, next, wardRanks: wardRanks);
   int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
   final rows = <({String key, String from, String to})>[];
   if (n(b, 'damageMod') != n(a, 'damageMod')) {
@@ -81,6 +85,13 @@ List<({String key, String from, String to})> towerRankDieNumbers(
       key: 'tower_rank_die_heal',
       from: '${n(a, 'healAmount')}',
       to: '${n(b, 'healAmount')}'
+    ));
+  }
+  if (n(b, 'blockAmount') != n(a, 'blockAmount')) {
+    rows.add((
+      key: 'tower_rank_die_block',
+      from: '${n(a, 'blockAmount')}',
+      to: '${n(b, 'blockAmount')}'
     ));
   }
   if (rows.isEmpty) {
@@ -147,7 +158,8 @@ class TowerRankDie extends ConsumerWidget {
           ]
         : skillRow == null
             ? const <({String key, String from, String to})>[]
-            : towerRankDieNumbers(skillRow, tier, baseDamage: hero.baseDamage);
+            : towerRankDieNumbers(skillRow, tier,
+                baseDamage: hero.baseDamage, wardRanks: run.wardRanks);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);

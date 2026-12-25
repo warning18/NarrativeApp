@@ -146,6 +146,7 @@ class SpellRow extends StatefulWidget {
     required this.onHold,
     required this.onInfo,
     this.infoKey,
+    this.blood,
   });
 
   final String name;
@@ -162,6 +163,11 @@ class SpellRow extends StatefulWidget {
   final void Function(bool held) onHold;
   final VoidCallback onInfo;
   final Key? infoKey;
+
+  /// The health paid for the one drop of ink short (the Drawer's Open Nib),
+  /// in red where the drop is missing ("\u22126 health"); null when the ink
+  /// pays it all.
+  final String? blood;
 
   @override
   State<SpellRow> createState() => _SpellRowState();
@@ -189,27 +195,53 @@ class _SpellRowState extends State<SpellRow> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         child: Row(children: [
-          Text(widget.name,
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.bold, color: c)),
-          const SizedBox(width: 10),
-          for (var i = 0; i < widget.cost; i++)
-            Container(
-              width: 7,
-              height: 7,
-              margin: const EdgeInsets.only(right: 3),
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.affordable
-                      ? manaColor
-                      : manaColor.withValues(alpha: 0.35)),
-            ),
-          if (!widget.affordable) ...[
-            const SizedBox(width: 6),
-            Text(widget.needsLabel,
-                style: TextStyle(fontSize: 12, color: Colors.red.shade700)),
-          ],
-          const Spacer(),
+          // The name shortens first; the drops and the red price in health
+          // ("-6 health") are never cut (a player lost 6 health on a tap
+          // that did not show it). The (i) stays at the end.
+          Expanded(
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(widget.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.bold, color: c)),
+              ),
+              const SizedBox(width: 10),
+              for (var i = 0; i < widget.cost; i++)
+                Container(
+                  width: 7,
+                  height: 7,
+                  margin: const EdgeInsets.only(right: 3),
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      // The drop paid in blood: hollow, ringed in red.
+                      border: widget.blood != null && i == widget.cost - 1
+                          ? Border.all(color: Colors.red.shade700, width: 1.4)
+                          : null,
+                      color: widget.blood != null && i == widget.cost - 1
+                          ? Colors.transparent
+                          : widget.affordable
+                              ? manaColor
+                              : manaColor.withValues(alpha: 0.35)),
+                ),
+              if (widget.blood case final blood?) ...[
+                const SizedBox(width: 6),
+                Text(blood,
+                    key: const Key('spell_blood_cost'),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.red.shade700)),
+              ] else if (!widget.affordable) ...[
+                const SizedBox(width: 6),
+                Text(widget.needsLabel,
+                    style: TextStyle(fontSize: 12, color: Colors.red.shade700)),
+              ],
+            ]),
+          ),
           GestureDetector(
             key: widget.infoKey,
             behavior: HitTestBehavior.opaque,

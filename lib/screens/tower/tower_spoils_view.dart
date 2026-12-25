@@ -23,6 +23,7 @@ import '../../widgets/loot_sheet.dart';
 import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import '../../theme/motion.dart';
+import 'tower_pinned_actions.dart';
 import 'tower_tabs_clear.dart' show towerTabsReach;
 import 'tower_coin_view.dart';
 import 'tower_offer_view.dart' show towerCardText, towerStyledCardFor;
@@ -180,7 +181,9 @@ class TowerPickConfirm extends ConsumerWidget {
                 opacity: ((v - 0.86) / 0.14).clamp(0.0, 1.0),
                 child: Transform.scale(scale: v, child: c)),
             child: child);
-    return ListView(
+    // Change and Confirm stay pinned at the foot, in reach on a short phone
+    // (360 x 640 cut them in half); the card and its words scroll above.
+    final list = ListView(
       key: const Key('tower_pick_confirm'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
@@ -252,7 +255,11 @@ class TowerPickConfirm extends ConsumerWidget {
                 Text(t.text, style: theme.textTheme.bodyMedium),
             ]),
           ),
-        if (loot && coinsGained > 0) ...[
+        // The floor's own coins (already in the purse); not beside a purse
+        // card, whose coins the card says: one number on the page.
+        if (loot &&
+            coinsGained > 0 &&
+            reward.kind != TowerRewardKind.purse) ...[
           const SizedBox(height: 14),
           // The floor's coins on a soft ink scrim over the floor.
           Container(
@@ -275,36 +282,39 @@ class TowerPickConfirm extends ConsumerWidget {
             ]),
           ),
         ],
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(
-            child: OutlinedButton(
-              key: const Key('tower_change'),
-              // Little side padding: a long French word fits the half row.
-              style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8)),
-              onPressed: onChange,
-              child: FitWordsText(
-                  tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
-                  maxLines: 2,
-                  textAlign: TextAlign.center),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton(
-              key: const Key('tower_confirm'),
-              style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8)),
-              onPressed: onConfirm,
-              child: FitWordsText(
-                  tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
-                  maxLines: 2,
-                  textAlign: TextAlign.center),
-            ),
-          ),
-        ]),
       ],
+    );
+    return TowerPinnedActions(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      body: list,
+      actions: Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            key: const Key('tower_change'),
+            // Little side padding: a long French word fits the half row.
+            style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onChange,
+            child: FitWordsText(
+                tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
+                maxLines: 2,
+                textAlign: TextAlign.center),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            key: const Key('tower_confirm'),
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onConfirm,
+            child: FitWordsText(
+                tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
+                maxLines: 2,
+                textAlign: TextAlign.center),
+          ),
+        ),
+      ]),
     );
   }
 }

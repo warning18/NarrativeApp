@@ -14,7 +14,7 @@ import '../combat/combat_engine.dart'
         channeledPower,
         elementFieldPrefixes,
         elementMultiplierFor;
-import '../combat/dice_faces.dart' show isOpenSkillFace;
+import '../combat/dice_faces.dart' show isOpenSkillFace, isTowerEmptyFace;
 import '../combat/face_element.dart' show faceHitElement;
 import '../combat/face_keywords.dart';
 import '../combat/gear_effects.dart';
@@ -204,7 +204,10 @@ Map<String, String> simSkillAssignments({
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) && !isTowerEmptyFace(faces[i])) i,
+    // Rules 28's Empty Face last: the technique's face keeps its skill.
+    for (var i = 0; i < faces.length; i++)
+      if (isTowerEmptyFace(faces[i])) i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};
@@ -367,6 +370,8 @@ double simFaceValue(
         final linked = face['linkedSkillID']?.toString() ?? '';
         final id =
             assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        // Rules 28's Empty Face with nothing set: it casts nothing.
+        if (id == 'tower_blank') return 0.0;
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
             damage + simSkillScore(skills[id] as Map<String, dynamic>?));

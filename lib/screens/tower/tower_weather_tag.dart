@@ -53,7 +53,7 @@ class TowerWeatherTags extends ConsumerWidget {
               id: 'weather',
               child: _Tapped(
                 key: const Key('tower_weather_tag'),
-                message: tr(ref, effectKey),
+                message: weather.effects.fill(tr(ref, effectKey)),
                 child: towerTagBehind(InkTag(towerShows(ref, 'weather')
                     ? towerWeatherLine(ref, weather)
                     : tr(ref, 'weather_${weather.sky.kind.name}'))),

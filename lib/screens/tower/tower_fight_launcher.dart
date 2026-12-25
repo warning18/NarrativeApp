@@ -17,7 +17,8 @@ import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerCarverRules, towerEnemyRecord, towerKindlerSpellRules;
+    show towerEnemyRecord, towerKindlerSpellRules;
+import '../../data/tower/tower_condition.dart';
 import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
@@ -64,6 +65,8 @@ FightScreen towerFightScreen(
         openingDieFaces: spare?.faces ?? const [],
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
+        condition: towerConditionOf(run, floor),
+        conditionTold: towerConditionTold(run),
         autoFirstRoll: run.autoFirstRoll,
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
         shortWardens: run.shortWardens,
@@ -73,8 +76,13 @@ FightScreen towerFightScreen(
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
         foeRealDice: run.foeRealDice,
         armourMeter: run.armourMeter,
-        carver: run.rules >= towerCarverRules,
+        // The calling's core; an Inker's or Tracker's sleeps in a gated
+        // descent (towerCoreSleepsOf).
+        carver: towerCoreAwakeOf(run),
+        coreSleeps: towerCoreSleepsOf(run),
         kindlerSpells: run.rules >= towerKindlerSpellRules,
+        decFixes: run.decFixes,
+        wardRanks: run.wardRanks,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
@@ -141,7 +149,8 @@ Future<TowerFightResult?> towerFightFor(
           final over = fight.after(run,
               won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
           if (!won && over.killer != null) {
-            deathKey = towerDeathLineKeyOf(over.killer!, run.seed);
+            deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
+                descent: run.isDescent);
           }
           ref.read(towerProvider.notifier).fightOver(over);
         },
@@ -154,12 +163,19 @@ Future<TowerFightResult?> towerFightFor(
       return TowerNight(
         floor: run.floor,
         frames: false,
+        // The simple pages draw their own weather, stopped at the die strip.
         sky: true,
+        snow: !simpleFightPage,
+        // The new pages draw the storm between their scene and their words.
+        skyOverlay: !simpleFightPage,
+        skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
         drift: false,
         child: FightPlateOverride(
             asset: run.isDescent
-                ? descentPlate(run.floor)
-                : towerFloorPlate(run.floor) ??
+                ? simpleFightPlate(floor: run.floor, descent: true) ??
+                    descentPlate(run.floor)
+                : simpleFightPlate(floor: run.floor, descent: false) ??
+                    towerFloorPlate(run.floor) ??
                     towerBackdropAsset(towerPlateBandOf(run.floor)),
             boardStage: FightStage.hall,
             floor: run.floor,

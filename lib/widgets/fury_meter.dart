@@ -158,7 +158,20 @@ class FuryChip extends StatefulWidget {
     this.short = false,
     this.infoKey,
     this.onDark = false,
+    this.tapPad = 0,
+    this.compact = false,
+    this.onDisabledTap,
   });
+
+  /// Extra room round the chip that still takes the tap (the colossus page's
+  /// 44 dp minimum, the chip itself drawn as before).
+  final double tapPad;
+
+  /// A tap on a dimmed chip (it would do nothing now): says why.
+  final VoidCallback? onDisabledTap;
+
+  /// Tighter padding and a smaller (i), so three chips fit a narrow phone.
+  final bool compact;
 
   final String name;
   final int cost;
@@ -186,8 +199,9 @@ class _FuryChipState extends State<FuryChip> {
   Widget build(BuildContext context) {
     final c = widget.color;
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: EdgeInsets.only(right: widget.compact ? 4 : 6),
       child: InkWell(
+        // The chip is drawn inside its tap area: the area grows by [tapPad].
         onTapDown: (_) {
           _down = DateTime.now();
           widget.onHold(true);
@@ -197,48 +211,58 @@ class _FuryChipState extends State<FuryChip> {
           final held =
               _down != null && isPoolHold(DateTime.now().difference(_down!));
           widget.onHold(false);
-          if (widget.enabled && !held) widget.onUse();
+          if (widget.enabled && !held) {
+            widget.onUse();
+          } else if (!widget.enabled && !held) {
+            widget.onDisabledTap?.call();
+          }
         },
         borderRadius: BorderRadius.circular(8),
-        child: Opacity(
-          opacity: widget.enabled ? 1 : 0.5,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                  color: widget.short
-                      ? Colors.red.shade700
-                      : c.withValues(alpha: 0.7)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(widget.name,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: coreReadable(context, c, onDark: widget.onDark))),
-              const SizedBox(width: 5),
-              for (var i = 0; i < widget.cost; i++)
-                Container(
-                  width: 4,
-                  height: 4,
-                  margin: const EdgeInsets.only(left: 2),
-                  transform: Matrix4.rotationZ(0.785398),
-                  transformAlignment: Alignment.center,
-                  color: FuryMeter.notch,
-                ),
-              GestureDetector(
-                key: widget.infoKey,
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onInfo,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 5),
-                  child: Icon(Icons.info_outline,
-                      size: IconSize.s16, color: c.withValues(alpha: 0.8)),
-                ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: widget.tapPad),
+          child: Opacity(
+            opacity: widget.enabled ? 1 : 0.5,
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                  horizontal: widget.compact ? 5 : 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: c.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: widget.short
+                        ? Colors.red.shade700
+                        : c.withValues(alpha: 0.7)),
               ),
-            ]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(widget.name,
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            coreReadable(context, c, onDark: widget.onDark))),
+                SizedBox(width: widget.compact ? 3 : 5),
+                for (var i = 0; i < widget.cost; i++)
+                  Container(
+                    width: 4,
+                    height: 4,
+                    margin: const EdgeInsets.only(left: 2),
+                    transform: Matrix4.rotationZ(0.785398),
+                    transformAlignment: Alignment.center,
+                    color: FuryMeter.notch,
+                  ),
+                GestureDetector(
+                  key: widget.infoKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onInfo,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: widget.compact ? 3 : 5),
+                    child: Icon(Icons.info_outline,
+                        size: widget.compact ? 14 : IconSize.s16,
+                        color: c.withValues(alpha: 0.8)),
+                  ),
+                ),
+              ]),
+            ),
           ),
         ),
       ),

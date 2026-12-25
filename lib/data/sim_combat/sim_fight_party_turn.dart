@@ -187,7 +187,7 @@ extension _SimFightPartyTurn on _SimFight {
     // Watchfire, as the fight screen's.
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
-      final block = castOnceRaw();
+      final block = highGround(castOnceRaw());
       if (kindlerOn &&
           kindlerSpells &&
           kindlerSpellKindle > 0 &&
@@ -436,8 +436,16 @@ extension _SimFightPartyTurn on _SimFight {
           simDrawerFish > 0 &&
           c.mana < c.maxMana &&
           (simDrawerFish >= 2 || face.type == 'Mana');
+      // Rules 28's Empty Face with nothing set casts nothing: a player
+      // always rolls it again while a roll is left.
+      final emptyFace = !spareTurn &&
+          face.faceIndex < c.diceFaces.length &&
+          isTowerEmptyFace(c.diceFaces[face.faceIndex],
+              assigned: c.diceSkillAssignments, index: face.faceIndex);
+      if (emptyFace) debugSimEmptyFaceRolled++;
       again = !spareTurn &&
           (blank(face) ||
+              emptyFace ||
               redraw ||
               weak(face) ||
               fish ||
@@ -553,6 +561,16 @@ extension _SimFightPartyTurn on _SimFight {
         if (again) feet(face);
       }
     } while (again);
+    // Tests only: an unset Empty Face kept with a roll left (a Tracker at
+    // full Aim keeps what it rolls, its Aim at stake).
+    if (!spareTurn &&
+        rolls < _maxRolls &&
+        face.faceIndex < c.diceFaces.length &&
+        !(aimTop > 0 && core == ProfessionCore.trail && fury >= aimTop) &&
+        isTowerEmptyFace(c.diceFaces[face.faceIndex],
+            assigned: c.diceSkillAssignments, index: face.faceIndex)) {
+      debugSimEmptyFaceKeptEarly++;
+    }
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],
@@ -869,6 +887,10 @@ extension _SimFightPartyTurn on _SimFight {
     final pain = face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0;
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
+    // The Tower's sky (rules 29), an Attack or Skill face's.
+    if (weather != null && (attack || face.type == 'Skill')) {
+      dealt = weather!.strike(dealt);
+    }
     if (ctx != null) {
       dealt = ctx.blow(dealt, rounds,
           byParty: true, element: element, bossFight: bossFlags.any((b) => b));
@@ -965,7 +987,7 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // Low Blow (an Inker starter): an Edge strike Weakens its target.
       if (edgeCrit && inkSt('lowblow') && target.isAlive) {
-        target.statusEffects = applyStatusEffect(
+        target.statusEffects = applyWeakenOver(
             target.statusEffects,
             StatusEffect(
                 type: StatusEffectType.weaken,
@@ -985,8 +1007,7 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // Hobble (a Tracker starter): a Called Shot slows its target.
       if (called && aimSt('hobble') && target.isAlive) {
-        target.statusEffects =
-            applyStatusEffect(target.statusEffects, pitchSlow);
+        target.statusEffects = applyWeakenOver(target.statusEffects, pitchSlow);
       }
       if (pitched && target.isAlive) {
         target.statusEffects =
@@ -1128,6 +1149,8 @@ extension _SimFightPartyTurn on _SimFight {
     }
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
+    // The High Ground: what the face blocks, before the parry and the meter.
+    final faceBlock = highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;
@@ -1144,7 +1167,7 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       if (mark != null) {
-        mark.parryBlock += parryAmount(result.blockAmount);
+        mark.parryBlock += parryAmount(faceBlock);
         parried = true;
       }
     }
@@ -1153,14 +1176,13 @@ extension _SimFightPartyTurn on _SimFight {
     final doubled = armourMeter &&
         (face.linkedSkillID == glacialWardSkillId ||
             (verdict && face.type == 'Defend'));
-    if (!parried) block += result.blockAmount * (doubled ? 2 : 1);
+    if (!parried) block += faceBlock * (doubled ? 2 : 1);
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&
         mods.defendFeedsFire &&
         result.blockAmount > 0) {
-      fire = min(
-          (c.maxHealth * watchfireCapShare).round(), fire + result.blockAmount);
+      fire = min((c.maxHealth * watchfireCapShare).round(), fire + faceBlock);
     }
     // A Defend face arms the guard signs, and may heal.
     if (face.type == 'Defend' && result.blockAmount > 0) {
@@ -1297,7 +1319,11 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects =
             applyStatusEffect(target.statusEffects, inflicted);
       }
-      var heal = ctx?.heal(result.healingDone, rounds) ?? result.healingDone;
+      var heal = result.healingDone;
+      if (condition == BattlefieldCondition.shrine) {
+        heal = (heal * shrineHealMultiplier).round();
+      }
+      heal = ctx?.heal(heal, rounds) ?? heal;
       if (on('fatigue') && heal > 0) heal = fatiguedHeal(heal, a.healsGiven++);
       // A companion's heal mends the most wounded member standing too.
       final allyIndex = allies.indexOf(a) + 1;
@@ -1306,7 +1332,7 @@ extension _SimFightPartyTurn on _SimFight {
               ? healTargetOf(allyIndex)
               : allyIndex;
       mend(allyHealTo < 0 ? allyIndex : allyHealTo, heal);
-      a.block += result.blockAmount;
+      a.block += highGround(result.blockAmount);
       if (face.type == 'Defend' && result.blockAmount > 0) {
         alliesDefending++;
         if (guardian == null || a.block > guardian!.block) guardian = a;

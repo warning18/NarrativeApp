@@ -28,6 +28,20 @@ const int foeActPauseMs = 450;
 /// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
 /// the caster glows (0.30), the skill flies (0.35) and the number pops at the
 /// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+/// Whether, in the Tower, the first foe starts while the party's words and
+/// numbers finish instead of after them (v2.10.460, the user's yes: an
+/// untouched turn 17.6 -> 15.1 s on a two-foe floor). The words still play in
+/// full; only the wait for them goes. Between two foes nothing changes.
+bool towerWordsOverlapFoe = true;
+
+/// How long a foe's blow stays when a tap hurries the turn (v2.10.460): the
+/// blow, its number and the bar, readable; the glow and the pause go.
+const int foeReadMs = 600;
+
+/// After a hurrying tap, Roll and Confirm wait this long before a press
+/// counts, so a tap meant for the board never presses them as they light.
+const Duration towerTapGuard = Duration(milliseconds: 450);
+
 const int playerActGlowMs = 300;
 const int playerFlightMs = 350;
 const int playerNumberMs = 450;
@@ -60,7 +74,21 @@ extension _FightFoePacing on _FightScreenState {
   /// The health a bar shows for [id] (`m:` plus a member's id or `e:` plus a foe's key): held at what
   /// it was while a blow's effect plays, so the number reads before the bar
   /// moves.
-  int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+  int _shownHp(String id, int actual) =>
+      // A hold lives only while a timer will let it go: with none pending the
+      // real health shows (a hold that outlived its timers once kept an old
+      // number on a giant's bar).
+      _hpTimers.isEmpty ? actual : (_hpHold[id] ?? actual);
+
+  /// Lets every hold go and cancels the timers that would have: at a round's
+  /// start, so no health from an earlier round stays on a bar.
+  void _clearHpHolds() {
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
+    _hpTimers.clear();
+    _hpHold.clear();
+  }
 
   /// The health of every fighter now, by bar id.
   Map<String, int> _hpSnapshot() => {
@@ -81,12 +109,17 @@ extension _FightFoePacing on _FightScreenState {
         if (e.value != before[e.key]) e.key,
     ];
     if (ids.isEmpty) return;
+    // The last round's steps are over: none of them may move this round's bars.
+    for (final k in [..._hpTimers.keys]) {
+      if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
+    }
     for (final id in ids) {
       _hpHold[id] = before[id]!;
-      _hpTimers[id]?.cancel();
+      _hpTimers.remove(id)?.cancel();
     }
     for (final (k, step) in steps.indexed) {
       _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        _hpTimers.remove('step#$k');
         for (final id in ids) {
           if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
         }
@@ -94,6 +127,7 @@ extension _FightFoePacing on _FightScreenState {
       });
     }
     _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      _hpTimers.remove('step#end');
       for (final id in ids) {
         _hpHold.remove(id);
       }
@@ -117,17 +151,33 @@ extension _FightFoePacing on _FightScreenState {
 
   /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
   /// The wait is a timer the screen cancels when it goes ([_skipFoeBeat]):
-  /// no timer is left pending when the fight is left mid-turn.
+  /// no timer is left pending when the fight is left mid-turn. Once a Tower
+  /// tap has hurried the turn ([_hurry]), a foe's blow keeps only its
+  /// readable [foeReadMs] (the blow, its number, the bar) and the glow and the
+  /// pause go.
   Future<void> _foeBeat(int ms) {
+    if (_hurry) {
+      ms = ms == foeActBlowMs ? min(ms, foeReadMs) : 0;
+      if (ms == 0) return Future<void>.value();
+    }
     final skip = _foeBeatSkip = Completer<void>();
+    _foeBeatMs = ms;
     _foeBeatTimer?.cancel();
+    _foeReadTimer?.cancel();
     _foeBeatTimer = Timer(_foeTime(ms), () {
       if (!skip.isCompleted) skip.complete();
     });
+    // A blow's readable part: once it has passed, a hurried turn moves on.
+    _foeReadTimer = ms == foeActBlowMs
+        ? Timer(_foeTime(foeReadMs), () {
+            if (_hurry && !skip.isCompleted) skip.complete();
+          })
+        : null;
     return skip.future.whenComplete(() {
       if (identical(_foeBeatSkip, skip)) {
         _foeBeatSkip = null;
         _foeBeatTimer?.cancel();
+        _foeReadTimer?.cancel();
       }
     });
   }
@@ -136,6 +186,23 @@ extension _FightFoePacing on _FightScreenState {
   void _skipFoeBeat() {
     final skip = _foeBeatSkip;
     if (skip != null && !skip.isCompleted) skip.complete();
+  }
+
+  /// Whether this fight's first foe starts while the party's words finish
+  /// ([towerWordsOverlapFoe]).
+  bool get _wordsOverlapFoe =>
+      towerWordsOverlapFoe && widget.modifiers.tower && _foePaced;
+
+  /// A Tower tap during the foes' turn: the beat in progress ends, but a
+  /// blow whose number has shown for less than [foeReadMs] keeps the rest of
+  /// it (the number is never cut before it reads).
+  void _hurryFoeBeat() {
+    final skip = _foeBeatSkip;
+    if (skip == null || skip.isCompleted) return;
+    // A blow still inside its readable part ends with it (its read timer);
+    // a hurried blow of [foeReadMs] runs to its end.
+    if (_foeReadTimer?.isActive ?? _foeBeatMs == foeReadMs) return;
+    skip.complete();
   }
 
   /// Waits [wait] while the party's blows play, or until a Tower tap skips
@@ -164,7 +231,7 @@ extension _FightFoePacing on _FightScreenState {
       widget.modifiers.tower &&
       _foeActing == null &&
       !_foePhase &&
-      (_rolling || _settleSkip != null);
+      (_rolling || _settleSkip != null || _settlingRound || _foeTurn);
 
   /// A tap on a Tower board: the dice in the air land, or the party's blows
   /// land now, each number showing at once; the bars drop just after it.
@@ -174,19 +241,57 @@ extension _FightFoePacing on _FightScreenState {
       _landDiceNow();
       return;
     }
+    _hurryTower();
+  }
+
+  /// A Tower tap between Confirm and the next Roll (v2.10.460, the user's
+  /// "tapping makes waiting short"): the rest of the turn hurries. Every
+  /// effect lands now, the words and numbers already playing are no longer
+  /// waited for, and the foes' glows and pauses go; each foe's blow keeps
+  /// its readable [foeReadMs]. The same blows, numbers and order.
+  void _hurryTower() {
+    if (!widget.modifiers.tower || _over) return;
+    _tapGuard?.cancel();
+    _tapGuard = Timer(towerTapGuard, () {});
+    _hurry = true;
+    _beats.release();
+    _hurryFoeBeat();
     final skip = _settleSkip;
-    if (skip == null || skip.isCompleted) return;
     _vfx.skipToImpact();
     if (_hpHold.isNotEmpty) {
       for (final k in [..._hpTimers.keys]) {
         if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
       }
       _hpTimers['step#end'] = Timer(_foeTime(playerNumberMs), () {
+        _hpTimers.remove('step#end');
         _hpHold.clear();
         if (mounted) _update(() {});
       });
     }
-    skip.complete();
+    if (skip != null && !skip.isCompleted) skip.complete();
+  }
+
+  /// Whether a tap just hurried the turn: Roll and Confirm ignore a press in
+  /// the [towerTapGuard] after it (a tap never carries over to them as they
+  /// light up).
+  bool get _justHurried => _tapGuard?.isActive ?? false;
+
+  /// A tap on the greyed Roll / Confirm row during the turn counts as a tap
+  /// on the board (they never take it once lit: a lit button wins the tap).
+  void _greyRowTap() {
+    if (_towerTapSkips) _towerTap();
+    if (_foeActing != null) _hurryTower();
+    if (_foePhase) _foeTrayTap();
+  }
+
+  /// A tap closing the foes' dice tray: in the Tower it also starts the
+  /// [towerTapGuard], so the press never carries to Roll lighting up.
+  void _foeTrayTap() {
+    if (widget.modifiers.tower) {
+      _tapGuard?.cancel();
+      _tapGuard = Timer(towerTapGuard, () {});
+    }
+    _closeFoePhase();
   }
 }
 
@@ -199,51 +304,14 @@ extension _FightFoeDice on _FightScreenState {
   void _openFoePhase() {
     if (!widget.modifiers.foeDice || _over) return;
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
-    final faces = <String, List<FoeDieFace>>{};
-    final landed = <String, int?>{};
-    final locked = <String>{};
+    _foeDieFaces = {};
+    _foeDieLanded = {};
+    _foeDieLocked = {};
     for (final enemy in _enemies) {
-      if (!enemy.isAlive) continue;
-      final pending = enemy.pendingMove;
-      if (pending == null) {
-        // Rolled at its own turn: face down until then.
-        faces[enemy.key] = const [];
-        landed[enemy.key] = null;
-        continue;
-      }
-      final rolled = foeDieFaceOfMove(pending.move);
-      if (pending.release || skills == null) {
-        if (pending.release) locked.add(enemy.key);
-        faces[enemy.key] = [rolled];
-        landed[enemy.key] = 0;
-        continue;
-      }
-      var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
-          healthPercent: enemy.maxHealth <= 0
-              ? 100
-              : enemy.currentHealth / enemy.maxHealth * 100,
-          elementsHit: enemy.elementsHitThisRound);
-      final seed = Object.hash(_roundsStarted, enemy.key);
-      var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
-      if (at == null || die[at] != rolled) {
-        // A move the odds didn't put on the die (a reaction), or one its
-        // numbers moved since: the face shows what was rolled.
-        at ??= die.isEmpty ? 0 : seed.abs() % die.length;
-        die = [...die];
-        if (die.isEmpty) {
-          die.add(rolled);
-        } else {
-          die[at] = rolled;
-        }
-      }
-      faces[enemy.key] = die;
-      landed[enemy.key] = at;
+      if (enemy.isAlive) _setFoeDie(enemy, skills);
     }
-    _foeDieFaces = faces;
-    _foeDieLanded = landed;
-    _foeDieLocked = locked;
     final done = _foePhaseDone = Completer<void>();
-    final instant = _quick || _still || faces.isEmpty;
+    final instant = _quick || _still || _foeDieFaces.isEmpty;
     if (instant) {
       _closeFoePhase();
       return;
@@ -256,8 +324,18 @@ extension _FightFoeDice on _FightScreenState {
     _foePhaseTimer?.cancel();
     // The foes' own dice are thrown one after another (foe_real_die_throw).
     final thrown = widget.modifiers.foeRealDice
-        ? _enemies.where((e) => e.isAlive && !locked.contains(e.key)).length
+        ? _enemies
+            .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
+            .length
         : 0;
+    // The new page turns every next-blow tile over once, all foes together
+    // (a flicker on each plate), then reads the result: under a second.
+    if (_simple) {
+      _foePhaseTimer = Timer(_foeTime(800), () {
+        if (identical(_foePhaseDone, done)) _closeFoePhase();
+      });
+      return;
+    }
     _foePhaseTimer = Timer(
         _foeTime(foeThrowBannerMs +
             foeThrowTumbleMs +
@@ -265,6 +343,112 @@ extension _FightFoeDice on _FightScreenState {
             (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0)), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
+  }
+
+  /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
+  /// face says (enemyDieFacesOf); null without one, and in the story. Only
+  /// once the foe's die is fully read; '?' while the board announces its big
+  /// hit unread ([_foeWindingUp]), as the board gives no number then.
+  String? _bigHitOf(_EnemyMember enemy) {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+    if (!widget.modifiers.tower || skills == null) return null;
+    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+        TelegraphTier.full) {
+      return _foeWindingUp(enemy) ? '?' : null;
+    }
+    final faces = enemyDieFacesOf(
+        {...enemy.data, 'damage': enemy.damage}, skills,
+        healthPercent: enemy.maxHealth <= 0
+            ? 100
+            : enemy.currentHealth / enemy.maxHealth * 100,
+        elementsHit: enemy.elementsHitThisRound);
+    // The round it can land in at the soonest: now when it is held, the next
+    // while it winds up, else the one after.
+    final pending = enemy.pendingMove;
+    final ahead = pending?.release ?? false
+        ? 0
+        : pending?.move.intent == EnemyIntent.charge
+            ? 1
+            : 2;
+    final hits = [
+      for (final f in faces)
+        if (f.category == MoveCategory.charge)
+          _toldFace(enemy, f, round: _roundsStarted + ahead).damage,
+    ];
+    return hits.isEmpty ? null : '${hits.reduce(max)}';
+  }
+
+  /// [face] of [enemy]'s die with the damage its blow really has, before the
+  /// hero's armour: the weather, the Tide of the round it lands in and all the
+  /// rest ([_incomingDamage], #1827).
+  FoeDieFace _toldFace(_EnemyMember enemy, FoeDieFace face, {int? round}) =>
+      face.damage <= 0
+          ? face
+          : FoeDieFace(
+              skillId: face.skillId,
+              intent: face.intent,
+              category: face.category,
+              element: face.element,
+              damage: _incomingDamage(
+                  enemy,
+                  EnemyMoveResult(
+                      damage: face.damage, message: '', element: face.element),
+                  leaderStanding: _leaderStanding,
+                  announced: true,
+                  plan: _plannedFaces(
+                      ref.read(localizedDbProvider(skillsSchema)).value ??
+                          const {},
+                      ref.read(localizedDbProvider(itemsSchema)).value ??
+                          const {}),
+                  round: round ??
+                      _roundsStarted +
+                          (face.intent == EnemyIntent.charge ? 1 : 0)));
+
+  /// [enemy]'s die built from its moves and set on the one it rolled; face
+  /// down when it rolls at its own turn (a reactive foe).
+  void _setFoeDie(_EnemyMember enemy, Map<String, dynamic>? skills) {
+    final pending = enemy.pendingMove;
+    _foeDieLocked.remove(enemy.key);
+    if (pending == null) {
+      // Rolled at its own turn: face down until then.
+      _foeDieFaces[enemy.key] = const [];
+      _foeDieLanded[enemy.key] = null;
+      return;
+    }
+    final rolled = foeDieFaceOfMove(pending.move);
+    if (pending.release || skills == null) {
+      if (pending.release) _foeDieLocked.add(enemy.key);
+      _foeDieFaces[enemy.key] = [rolled];
+      _foeDieLanded[enemy.key] = 0;
+      return;
+    }
+    var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
+        healthPercent: enemy.maxHealth <= 0
+            ? 100
+            : enemy.currentHealth / enemy.maxHealth * 100,
+        elementsHit: enemy.elementsHitThisRound);
+    final seed = Object.hash(_roundsStarted, enemy.key);
+    var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
+    if (at == null || die[at] != rolled) {
+      // A move the odds didn't put on the die (a reaction), or one its
+      // numbers moved since: the face shows what was rolled.
+      at ??= die.isEmpty ? 0 : seed.abs() % die.length;
+      die = [...die];
+      if (die.isEmpty) {
+        die.add(rolled);
+      } else {
+        die[at] = rolled;
+      }
+    }
+    _foeDieFaces[enemy.key] = die;
+    _foeDieLanded[enemy.key] = at;
+  }
+
+  /// [enemy]'s move rolled again mid-round (a boss that changes phase): its
+  /// die, if it threw one this round, shows the new move (#1825).
+  void _turnFoeDie(_EnemyMember enemy, Map<String, dynamic> skills) {
+    if (!_foeDieFaces.containsKey(enemy.key)) return;
+    _setFoeDie(enemy, skills);
   }
 
   /// The foes' dice landed: the player's turn (Roll, Roll for me, the fast
@@ -308,14 +492,18 @@ extension _FightFoeDice on _FightScreenState {
               // only, not the telegraph badges.
               tier:
                   _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
-              faces: faces,
+              faces: [for (final f in faces) _toldFace(enemy, f)],
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
               locked: _foeDieLocked.contains(enemy.key),
               live: faces.isEmpty,
               next: enemy.nextMove == null
                   ? null
-                  : foeDieFaceOfMove(enemy.nextMove!.move),
+                  : _toldFace(enemy, foeDieFaceOfMove(enemy.nextMove!.move),
+                      round: _roundsStarted +
+                          (enemy.nextMove!.move.intent == EnemyIntent.charge
+                              ? 2
+                              : 1)),
               broken: _foeDieLocked.contains(enemy.key) &&
                   enemy.isAlive &&
                   enemy.chargedBlow == null,
@@ -342,7 +530,11 @@ extension _FightFoeFlight on _FightScreenState {
       final from = _globalRectOf(_foeTrayKeys[view.enemyKey]);
       final to = _globalRectOf(_foeChipKeys[view.enemyKey]);
       if (from == null || to == null) continue;
-      flights.add((from: from, to: to, face: foeLandedFaceOf(view)));
+      flights.add((
+        from: rectToOverlay(context, from),
+        to: rectToOverlay(context, to),
+        face: foeLandedFaceOf(view)
+      ));
     }
     if (flights.isEmpty) return;
     _foeFlying = true;

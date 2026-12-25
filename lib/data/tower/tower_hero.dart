@@ -8,6 +8,7 @@ import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
 import 'dart:math';
 
+import '../../combat/dice_faces.dart' show emptyFaceOf;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
@@ -341,7 +342,11 @@ String _gearChoiceKey(TowerRun run, int floor) =>
       true => '=k',
       false => '=d',
       null => '',
-    }}${run.pendingGear?.floor == floor ? '=?' : ''}';
+    }}${switch (run.twinGearKept[floor]) {
+      true => '=tk',
+      false => '=td',
+      null => '',
+    }}${run.pendingGear?.floor == floor ? run.pendingGear!.twin ? '=t?' : '=?' : ''}';
 
 void _wear(SimCharacter hero, String itemId, TowerData data) {
   final item = data.items[itemId] as Map<String, dynamic>?;
@@ -364,6 +369,34 @@ int _gearScore(String itemId, TowerData data) {
   final item = data.items[itemId] as Map?;
   int n(String key) => (item?[key] as num?)?.toInt() ?? 0;
   return n('attackDamage') + n('damage') + n('armor');
+}
+
+/// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
+/// Face (towerEmptyFace): the starter die's second Slash, the apprentice
+/// die's Arcane Jab (and the mage's mastery die's, built from it). Other
+/// dice, and a face already changed, as they are.
+void towerApplyEmptyFace(SimCharacter hero) {
+  List<Map<String, dynamic>> emptied(
+      String id, List<Map<String, dynamic>> faces) {
+    final i = switch (id) {
+      'starter_die' =>
+        faces.length > 1 && faces[1]['faceName'] == 'Slash' ? 1 : -1,
+      'apprentice_die' ||
+      'mage_mastery_die' =>
+        faces.indexWhere((f) => f['faceName'] == 'Arcane Jab'),
+      _ => -1,
+    };
+    if (i < 0) return faces;
+    return [
+      for (var j = 0; j < faces.length; j++)
+        j == i ? emptyFaceOf(faces[j]) : faces[j],
+    ];
+  }
+
+  for (final id in hero.ownedDice.keys.toList()) {
+    hero.ownedDice[id] = emptied(id, hero.ownedDice[id]!);
+  }
+  hero.diceFaces = emptied(hero.diceId, hero.diceFaces);
 }
 
 void _takeDie(SimCharacter hero, String dieId, TowerData data,
@@ -419,7 +452,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         // Rules 3's hero differs from the start (its unlocks' health).
         '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}'
         // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
-        '${run.mergeRules ? '|merge' : ''}',
+        '${run.mergeRules ? '|merge' : ''}'
+        '${run.emptyFace ? '|empty' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
@@ -495,7 +529,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       // table bought).
       // The gear choice (tower_gear_choice.dart): a piece waiting is not
       // worn yet; one equipped is worn, one discarded never is.
-      final waits = run.pendingGear?.floor == floor;
+      final asked = run.pendingGear?.floor == floor ? run.pendingGear : null;
+      final waits = asked != null && !asked.twin;
       if (run.loot[floor] case final card?) {
         final kept = run.gearKept[floor];
         if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
@@ -523,10 +558,19 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       }
       // Rules 4: a gamble's Twin card (with its nudge); Hex's mark gives
       // nothing.
+      var twin = run.twinGearKept[floor];
       for (final card in run.gambles[floor] ?? const <TowerReward>[]) {
         // A Twin's second gear waits behind the loot card's choice, so the
         // choice compares with what was worn before the floor's loot.
-        if (waits && card.kind == TowerRewardKind.gear) continue;
+        // Then it is asked for itself (#1822).
+        if (card.kind == TowerRewardKind.gear) {
+          if (asked != null) continue;
+          if (twin != null) {
+            _towerWearChosen(hero, card.id, data, twin);
+            twin = null;
+            continue;
+          }
+        }
         towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
         towerNudgeOn(hero, card, data, rules: run.rules);
       }
@@ -609,10 +653,16 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // Bargain, the coin sink's hones; tower_die_upgrades.dart), on the hero
   // returned only.
   towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
+  // Rules 28's one Empty Face (TowerRun.emptyFace): the start dice's.
+  if (run.emptyFace) towerApplyEmptyFace(hero);
   // The basic faces as skills (tower_basic_skills.dart): each worth its
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).
   if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
+  // A hero who cannot cast in a real fight (the Carver, towerCastsSpells)
+  // knows no spell: a card taken on a save from before, or a start spell,
+  // is never cast by the bot either (#1854).
+  if (!towerCastsSpells(run.professionId, run.rules)) hero.knownSpells.clear();
   // The merges' rules (tower_rare_cards.dart, v2.10.449): the merged skill
   // on every face its halves held, last.
   if (run.mergeRules) towerApplyFuseBothFaces(hero, data);
@@ -648,6 +698,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       skillTiers: hero.skillTiers,
       skillFace: run.skillFace,
       basicSkills: run.basicSkills,
+      castsSpells: towerCastsSpells(run.professionId, run.rules),
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

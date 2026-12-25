@@ -12,6 +12,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'fit_words_text.dart';
+
 import '../data/offers.dart';
 import '../data/signs.dart' show SignRarity;
 import '../combat/dice_faces.dart' show SkillRarity;
@@ -72,7 +74,7 @@ bool giftRaises(
 }
 
 const Color _outline = Palette.apolloOutline;
-const Color _night = Color(0xFF10141F);
+const Color _night = Palette.apolloNight;
 const Color _navy = Color(0xFF172038);
 const Color _cream = Palette.apolloCream;
 const Color _gold = Color(0xFFE8C170);
@@ -352,7 +354,18 @@ class ClanHandFan extends StatelessWidget {
     this.roomy = -1,
     this.onLift,
     this.onSwipeUp,
+    this.names = const [],
+    this.rest = _rest,
   });
+
+  /// How big the resting cards draw (of a card's own size): a short phone
+  /// passes a little less so the hand and its buttons fit (#1882).
+  final double rest;
+
+  /// The cards' names, left to right (#1882): drawn whole in a row under the
+  /// fan, one per card, the one in hand in gold, a tap picks it. The fan lays
+  /// the cards over each other and hid two names of three. Empty: none.
+  final List<String> names;
 
   /// The cards, left to right ([ClanCardView]s drawn at their own size).
   final List<Widget> cards;
@@ -401,7 +414,7 @@ class ClanHandFan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth;
-          const restW = _clanCardWidth * _rest;
+          final restW = _clanCardWidth * rest;
           const upW = _clanCardWidth * _up;
           final step =
               n <= 1 ? 0.0 : ((width - restW) / (n - 1)).clamp(0.0, 104.0);
@@ -425,7 +438,7 @@ class ClanHandFan extends StatelessWidget {
           final left0 = (width - total) / 2;
           Widget one(int i) {
             final isUp = lit == i;
-            final k = isUp ? _up : _rest;
+            final k = isUp ? _up : rest;
             final centre = (n - 1) / 2;
             final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
             final dim = dimOthers && lit >= 0 && !isUp;
@@ -469,15 +482,69 @@ class ClanHandFan extends StatelessWidget {
               if (i != top) i,
             if (top >= 0 && top < n) top,
           ];
-          return AnimatedContainer(
+          final hand = AnimatedContainer(
             duration: Motion.fast,
             curve: Curves.easeOut,
-            height: lit >= 0 ? liftedHeight : restHeight,
+            height: lit >= 0 ? liftedHeight : _clanCardHeight * rest + 22,
             child: Stack(
               clipBehavior: Clip.none,
               children: [for (final i in order) one(i)],
             ),
           );
+          if (names.length != n) return hand;
+          // A short phone with a card in hand: the row would sit half under
+          // the offer's fixed buttons, so it fades out (its room kept, the
+          // hand never moves under the finger); the card's words name it.
+          final faded = lit >= 0 && MediaQuery.sizeOf(context).height < 700;
+          return Column(mainAxisSize: MainAxisSize.min, children: [
+            hand,
+            const SizedBox(height: 6),
+            IgnorePointer(
+                ignoring: faded,
+                child: AnimatedOpacity(
+                    opacity: faded ? 0 : 1,
+                    duration: Motion.fast,
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < n; i++)
+                            Expanded(
+                                child: GestureDetector(
+                              key: ValueKey('hand_name_$i'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: onTap == null ? null : () => onTap!(i),
+                              child: Container(
+                                constraints:
+                                    const BoxConstraints(minHeight: 36),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 4),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: .55),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                        color: lit == i
+                                            ? Palette.goldDark
+                                            : Colors.white
+                                                .withValues(alpha: .18),
+                                        width: lit == i ? 1.5 : 1)),
+                                // Never a word cut in two (320 wide, French, 1.3x:
+                                // "Jambières"): a little smaller only then.
+                                child: FitWordsText(names[i],
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    style: inkProse(
+                                        13,
+                                        lit == i
+                                            ? Palette.goldDark
+                                            : Colors.white,
+                                        weight: FontWeight.w700)),
+                              ),
+                            )),
+                        ]))),
+          ]);
         }));
   }
 }

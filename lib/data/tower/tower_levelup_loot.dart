@@ -28,11 +28,13 @@ import 'dart:math';
 import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
+import 'descent_stops.dart' show descentTrainingsOf;
 import 'tower_coins.dart';
-import 'tower_doors.dart' show towerDoorCoinsOf;
+import 'tower_descent.dart' show towerFloorEmptiedOf;
+import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
-import 'tower_gear_choice.dart' show towerGearChoiceOn;
+import 'tower_gear_choice.dart' show towerGearChoiceOn, towerTwinGearWaiting;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
     show
@@ -114,8 +116,13 @@ int towerXpOf(TowerRun run) =>
 
 /// The Level Ups [run] has been dealt (each a card taken, refused, or an
 /// oath in its place).
+///
+/// A descent's trainings (a rest's Train, an inscription read; #1771) sit in
+/// TowerRun.levelUps too and are no Level Up: left out
+/// (descentTrainingsOf).
 int towerLevelUpsTaken(TowerRun run) =>
-    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length);
+    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length) -
+    descentTrainingsOf(run);
 
 /// The Level Ups [run] has earned and not yet been dealt: on rules 2 only.
 int towerLevelUpsPending(TowerRun run) => run.rules < 2 || run.isOver
@@ -481,8 +488,7 @@ List<TowerReward> towerRunLootFor(
       items: data.items,
       random: random,
       avoid: avoid,
-      tierBonus:
-          tierBonus + towerLootTierBonusOf(run) + towerHexbornTiersOf(run),
+      tierBonus: tierBonus + towerLootTierBonusOf(run),
       cardCount: towerLootCardsOf(run),
       fillerCut: run.fillerCut,
     );
@@ -578,7 +584,10 @@ int? towerNextLootFloor(TowerRun run) {
 TowerRun towerDealTable(
     TowerRun run, TowerData data, SimCharacter hero, TowerTableKind from,
     {bool oathShown = false}) {
-  final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
+  // A door's finer chest on a floor with no loot table waits for the next
+  // one (towerKeepDoorTiers, the December review).
+  if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
+  final empty = towerFloorEmptiedOf(run);
   final ownStep = towerOathOwnStepOf(run.rules);
   // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.
@@ -851,6 +860,12 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     if (card != null && got != null && got.kind == TowerRewardKind.gear) {
       return next.copyWith(
           pendingGear: TowerPendingGear(floor: run.floor, itemId: got.id));
+    }
+    // A Twin whose first card is no gear: its second asks at once (#1822).
+    if (card != null) {
+      if (towerTwinGearWaiting(next) case final twin?) {
+        return next.copyWith(pendingGear: twin);
+      }
     }
   }
   return towerAfterTable(run, next, data, built, from, oathShown: oathShown);

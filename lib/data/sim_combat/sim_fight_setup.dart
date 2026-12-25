@@ -229,8 +229,9 @@ extension _SimFightSetup on _SimFight {
                 false) ||
             c.unlockedSkillIds.contains(entry.key))
           // A skill ranked up (the Tower's rank-up cards) plays at its tier.
-          entry.key: applySkillTier(entry.value as Map<String, dynamic>,
-              c.skillTiers[entry.key] ?? 0),
+          entry.key: applySkillTier(
+              entry.value as Map<String, dynamic>, c.skillTiers[entry.key] ?? 0,
+              wardRanks: wardRanks),
     };
     casts = <String, int>{};
     manaGained = 0;

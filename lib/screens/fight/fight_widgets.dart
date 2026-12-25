@@ -72,9 +72,10 @@ const Color _skillColor = Color(0xFF9270DA);
 /// paired with the log lines [_FightScreenState] writes when one is
 /// inflicted or ticks.
 class _StatusEffectChip extends StatelessWidget {
-  const _StatusEffectChip({required this.effect});
+  const _StatusEffectChip({required this.effect, required this.sky});
 
   final StatusEffect effect;
+  final WeatherEffects sky;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +101,14 @@ class _StatusEffectChip extends StatelessWidget {
           Icon(icon, size: IconSize.inline, color: color),
           const SizedBox(width: 3),
           Text(
-            '${effect.remainingTurns}',
+            // Chill and Shock are counted in stacks, as on the board: they
+            // have no turns of their own (#1874).
+            switch (effect.type) {
+              StatusEffectType.chill ||
+              StatusEffectType.shock =>
+                '${effect.magnitude}/${stacksToTrigger(effect.type, sky: sky)}',
+              _ => '${effect.remainingTurns}',
+            },
             style: TextStyle(
                 fontSize: 11, color: color, fontWeight: FontWeight.bold),
           ),

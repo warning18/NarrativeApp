@@ -19,11 +19,12 @@
 // At every step of the foes' turn the test taps the Roll button and the
 // player's dice, each only when the tap reaches it: the foes' own tray
 // (`foe_dice_tray`) and the tap-skip layer (`foe_turn_skip`) lie over the
-// board and are never tapped, so a tap that lands the foes' dice at once or
-// skips a beat (the Tower's tap-skip rule) is not what is judged here. Each
-// case is played twice from the same seed, untouched and tapped: no hand may
-// begin from those taps, and the foes' turn must last as long as untouched.
-import 'package:flutter/material.dart';
+// board and are never tapped. Each case is played twice from the same seed,
+// untouched and tapped: no hand may begin from those taps, and the same foes
+// must strike in the same order, each blow on screen for 0.6 s at least.
+// (Until 2.10.460 the turn had to last as long as untouched; since then a tap
+// on the greyed Roll row hurries it, the user's "tapping makes waiting
+// short".)
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -97,13 +98,8 @@ void main() {
       '4. the landing beat: Roll takes no tap as the dice land, and no reroll is spent',
       (tester) async {
     addTearDown(() => closeFoesApp(tester));
-    String rerollLabel(FoesFight fight) => [
-          for (final e in find
-              .descendant(
-                  of: fight.rerollButton.first, matching: find.byType(Text))
-              .evaluate())
-            (e.widget as Text).data ?? ''
-        ].join();
+    String rerollLabel(FoesFight fight) =>
+        fight.page.said().firstWhere((s) => s.startsWith('Reroll'));
     Future<({String label, int beat, int taps})> hand(bool poking) async {
       final fight =
           await openFoesFight(tester, floor: foesPlainFloor, ambush: false);

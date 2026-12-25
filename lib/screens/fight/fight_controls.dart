@@ -335,88 +335,106 @@ extension _FightControls on _FightScreenState {
             ),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              _buildConsumableButton(
-                icon: Icons.local_drink,
-                count: session.potionCount,
-                tooltip: tr(ref, 'potion_button_prefix'),
-                enabled: session.potionCount > 0 && !_rolling && !_foesBusy,
-                onTap: _usePotion,
-              ),
-              if (session.inventoryItemIds.contains(fireballScrollId)) ...[
-                const SizedBox(width: 6),
+          // A tap on the row's greyed buttons during the turn counts as a
+          // tap on the board (v2.10.460): a lit button always takes its own
+          // tap first.
+          GestureDetector(
+            key: const Key('fight_grey_row'),
+            behavior: HitTestBehavior.translucent,
+            onTap: _greyRowTap,
+            child: Row(
+              children: [
                 _buildConsumableButton(
-                  icon: Icons.local_fire_department,
-                  count: session.inventoryItemIds
-                      .where((id) => id == fireballScrollId)
-                      .length,
-                  tooltip:
-                      fireballScroll.nameFor(ref.watch(appLanguageProvider)),
-                  enabled: !_rolling && !_over && !_foesBusy,
-                  onTap: () => _castSpell(fireballScroll, skills, items,
-                      scrollItemId: fireballScrollId),
+                  icon: Icons.local_drink,
+                  count: session.potionCount,
+                  tooltip: tr(ref, 'potion_button_prefix'),
+                  enabled: session.potionCount > 0 && !_rolling && !_foesBusy,
+                  onTap: _usePotion,
                 ),
-              ],
-              if (_party.first.statusEffects.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                _buildConsumableButton(
-                  icon: Icons.healing,
-                  count: session.antidoteCount,
-                  tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled: session.antidoteCount > 0 && !_rolling && !_foesBusy,
-                  onTap: _useAntidote,
-                ),
-              ],
-              const SizedBox(width: 8),
-              if (_awaitingDecision) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: (_rolling ||
-                            _foePhase ||
-                            _foeTurn ||
-                            rollsLeft <= 0 ||
-                            allLocked)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.refresh, size: IconSize.s16),
-                    label: _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
+                if (session.inventoryItemIds.contains(fireballScrollId)) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.local_fire_department,
+                    count: session.inventoryItemIds
+                        .where((id) => id == fireballScrollId)
+                        .length,
+                    tooltip:
+                        fireballScroll.nameFor(ref.watch(appLanguageProvider)),
+                    enabled: !_rolling && !_over && !_foesBusy,
+                    onTap: () => _castSpell(fireballScroll, skills, items,
+                        scrollItemId: fireballScrollId),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (_rolling || _foesBusy || !_allTargetsPicked)
-                        ? null
-                        : () => _confirmRoll(skills, items),
-                    icon: const Icon(Icons.check, size: IconSize.s16),
-                    label: _oneLine(tr(ref, 'confirm_roll_button')),
+                ],
+                if (_party.first.statusEffects.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  _buildConsumableButton(
+                    icon: Icons.healing,
+                    count: session.antidoteCount,
+                    tooltip: tr(ref, 'antidote_button_prefix'),
+                    enabled:
+                        session.antidoteCount > 0 && !_rolling && !_foesBusy,
+                    onTap: _useAntidote,
                   ),
-                ),
-              ] else
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: (!anyDieAvailable ||
-                            _rolling ||
-                            _settlingRound ||
-                            _landing ||
-                            _foePhase ||
-                            _foeTurn)
-                        ? null
-                        : () => _rollDice(dice, skills, items),
-                    icon: const Icon(Icons.casino, size: IconSize.s16),
-                    // The Tower's automatic first roll: the round rolls
-                    // itself (a tap still rolls at once).
-                    label: _oneLine(
-                      widget.modifiers.autoFirstRoll
-                          ? tr(ref, 'fight_auto_rolling')
-                          : acting.length > 1
-                              ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                              : tr(ref, 'roll_dice_button'),
+                ],
+                const SizedBox(width: 8),
+                if (_awaitingDecision) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: (_rolling ||
+                              _foePhase ||
+                              _foeTurn ||
+                              rollsLeft <= 0 ||
+                              allLocked)
+                          ? null
+                          : () => _rollDice(dice, skills, items),
+                      icon: const Icon(Icons.refresh, size: IconSize.s16),
+                      label:
+                          _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (_rolling || _foesBusy || !_allTargetsPicked)
+                          ? null
+                          : () {
+                              if (_justHurried) return;
+                              _confirmRoll(skills, items);
+                            },
+                      icon: const Icon(Icons.check, size: IconSize.s16),
+                      label: _oneLine(tr(ref, 'confirm_roll_button')),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: (!anyDieAvailable ||
+                              _rolling ||
+                              _settlingRound ||
+                              _landing ||
+                              _foePhase ||
+                              _foeTurn)
+                          ? null
+                          : () {
+                              // A tap that hurried the turn never presses Roll
+                              // as it lights (v2.10.460).
+                              if (_justHurried) return;
+                              _rollDice(dice, skills, items);
+                            },
+                      icon: const Icon(Icons.casino, size: IconSize.s16),
+                      // The Tower's automatic first roll: the round rolls
+                      // itself (a tap still rolls at once).
+                      label: _oneLine(
+                        widget.modifiers.autoFirstRoll
+                            ? tr(ref, 'fight_auto_rolling')
+                            : acting.length > 1
+                                ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                                : tr(ref, 'roll_dice_button'),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -563,8 +581,15 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
-    final top = box == null ? 0.0 : box.localToGlobal(Offset.zero).dy;
+    // Without the meter on screen the list rises from the lower third. Places
+    // are the overlay's, never the screen's (the app lies between the bars).
+    final top = box == null
+        ? overlaySizeOf(context).height * 0.66
+        : rectOnOverlay(context, box).top;
     final lang = ref.read(appLanguageProvider);
+    // The Tower's pages wear the iron frame (consistency PR 6), read from
+    // the page: a general dialog does not carry its theme.
+    final look = InkPopupLook.of(context);
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -583,49 +608,82 @@ extension _FightControls on _FightScreenState {
           Positioned(
             left: 12,
             right: 12,
-            bottom: MediaQuery.of(dialogContext).size.height - top + 6,
+            bottom: overlaySizeOf(dialogContext).height - top + 6,
             child: Material(
               key: const Key('spells_panel'),
-              color: scheme.surface,
-              elevation: 3,
-              borderRadius: BorderRadius.circular(14),
+              color: look == null ? scheme.surface : inkPopupFill,
+              elevation: look == null ? 3 : 0,
+              borderRadius: look == null ? BorderRadius.circular(14) : null,
+              shape: look == null ? null : InkPopupBorder(pixel: look.pixel),
               clipBehavior: Clip.antiAlias,
               child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: manaColor.withValues(alpha: 0.7)),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: AnimatedBuilder(
-                  animation: _drawerTick,
-                  builder: (_, __) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final spell in known)
-                        SpellRow(
-                          key: Key('spell_row_${spell.id}'),
-                          infoKey: Key('spell_info_${spell.id}'),
-                          name: spell.nameFor(lang),
-                          cost: _spellCost(spell),
-                          color: spellEffectColor(spell.effect),
-                          enabled: _canPaySpell(spell) &&
-                              !_rolling &&
-                              !_over &&
-                              !_foesBusy,
-                          affordable: _canPaySpell(spell),
-                          needsLabel:
-                              '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-                          onCast: () {
-                            Navigator.of(dialogContext).pop();
-                            _castSpell(spell, skills, items);
-                          },
-                          onHold: (held) {
-                            _update(() =>
-                                _poolPreview = held && _drawer ? spell : null);
-                          },
-                          onInfo: () => _showSpellSheet(spell, items),
+                decoration: look == null
+                    ? BoxDecoration(
+                        border:
+                            Border.all(color: manaColor.withValues(alpha: 0.7)),
+                        borderRadius: BorderRadius.circular(14),
+                      )
+                    : null,
+                padding: look == null
+                    ? const EdgeInsets.symmetric(vertical: 6)
+                    // The ring's drawn edge at the sides; above and below
+                    // the paper's own 6, the rows' padding keeping the
+                    // words clear: the list stands no taller than the
+                    // paper did, so the foe's health above stays in sight.
+                    : EdgeInsets.symmetric(
+                        horizontal: (InkPopupBorder(pixel: look.pixel)
+                                .dimensions as EdgeInsets)
+                            .left,
+                        vertical: 6),
+                // A long list stays on screen: it scrolls under the page's
+                // top, its bar shown so one knows there is more.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: max(120.0, top - 24)),
+                  child: Scrollbar(
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      child: AnimatedBuilder(
+                        animation: _drawerTick,
+                        builder: (_, __) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final spell in known)
+                              SpellRow(
+                                key: Key('spell_row_${spell.id}'),
+                                infoKey: Key('spell_info_${spell.id}'),
+                                name: spell.nameFor(lang),
+                                cost: _spellCost(spell),
+                                color: look == null
+                                    ? spellEffectColor(spell.effect)
+                                    : spellEffectColorOnIron(spell.effect),
+                                enabled: _canPaySpell(spell) &&
+                                    !_rolling &&
+                                    !_over &&
+                                    !_foesBusy,
+                                affordable: _canPaySpell(spell),
+                                needsLabel:
+                                    '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                                // Ink one drop short: Open Nib pays it in health,
+                                // said on the row (the December review).
+                                blood: _mana < _spellCost(spell) &&
+                                        _veinPays(spell)
+                                    ? tr(ref, 'spell_blood_cost')
+                                        .replaceAll('{n}', '$drawerVeinHealth')
+                                    : null,
+                                onCast: () {
+                                  Navigator.of(dialogContext).pop();
+                                  _castSpell(spell, skills, items);
+                                },
+                                onHold: (held) {
+                                  _update(() => _poolPreview =
+                                      held && _drawer ? spell : null);
+                                },
+                                onInfo: () => _showSpellSheet(spell, items),
+                              ),
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -750,7 +808,8 @@ extension _FightControls on _FightScreenState {
   }
 
   /// The sheet that names a calling's three starters (its (i)).
-  Future<void> _showCoreStarters(String calling, String titleKey) {
+  Future<void> _showCoreStarters(String calling, String titleKey,
+      {String? rule}) {
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -764,6 +823,11 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The calling's rule first, when the page has it (the new page).
+                if (rule != null) ...[
+                  Text(rule, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                ],
                 Text(tr(ref, 'drawer_starters_title'),
                     style: theme.textTheme.titleMedium),
                 for (final id in starterOrder[calling] ?? const <String>[]) ...[
@@ -804,6 +868,30 @@ extension _FightControls on _FightScreenState {
   /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
   /// only while its calling's core is live in this fight.
   List<Widget> _buildCoreBar() {
+    // An Inker's Edge or a Tracker's Aim asleep in the Green Descent
+    // (EncounterModifiers.towerCoreSleeps): one line in the bar's place.
+    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
+      return [
+        Padding(
+          key: const Key('fight_core_sleeps'),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            tr(ref, 'core_sleeps_line').replaceAll(
+                '{core}',
+                tr(
+                    ref,
+                    ref.read(playerSessionProvider).professionId ==
+                            inkerCallingId
+                        ? 'edge_label'
+                        : 'aim_label')),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ];
+    }
     if (!_inker && !_kindler && !_tracker) return const [];
     final tick = _inker
         ? _inkerTick
@@ -892,7 +980,10 @@ extension _FightControls on _FightScreenState {
                 count: _trackerAim,
                 top: trackerAimTop,
                 color: Palette.aimGreen,
-                readyLabel: tr(ref, 'aim_called_shot'),
+                // Only while the face on the table would fire it (#1814): the
+                // next strike to land scatters a full Aim.
+                readyLabel:
+                    _trackerShotOnTable() ? tr(ref, 'aim_called_shot') : null,
                 warn: (_aimApi?.nextScatters() ?? false)
                     ? tr(ref, 'aim_scatter_warn')
                     : null,
@@ -911,9 +1002,38 @@ extension _FightControls on _FightScreenState {
     ];
   }
 
+  /// How many chips the Fury row shows now (Blood Price and the arts), as
+  /// [_buildFuryRow] builds them.
+  int _furyChipCount() {
+    final api = _furyApi;
+    if (api == null) return 0;
+    return (_carverPriceOn && api.canPayPrice() ? 1 : 0) +
+        [
+          'brace',
+          'shoulderIn',
+          'ram',
+        ].where(api.isArtUnlocked).length;
+  }
+
+  /// Whether the giants' page draws the arts on two rows: four chips on a
+  /// phone narrower than 400 dp (QA's last giants' sheets).
+  bool get _colossusArtRows =>
+      _colossus != null &&
+      _carver &&
+      MediaQuery.sizeOf(context).width < 400 &&
+      _furyChipCount() >= 4;
+
+  /// [child], scaled down to its slot's width when [fit] (never up).
+  Widget _fitIf(bool fit, Widget child) => fit
+      ? FittedBox(
+          fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+      : child;
+
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
   /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
-  Widget _buildFuryRow() {
+  /// [part]: on the simple page the meter line and the arts row are placed
+  /// apart: 'meter' draws the meter (and Blood Price) alone, 'arts' the arts.
+  Widget _buildFuryRow({bool scrollArts = false, String? part}) {
     final api = _furyApi;
     return ValueListenableBuilder<int>(
       valueListenable: _carverTick,
@@ -955,7 +1075,8 @@ extension _FightControls on _FightScreenState {
                 _furyChip(
                   keyName: art.$1,
                   name: tr(ref, art.$2),
-                  tipKey: '${art.$2}_tip',
+                  // Dimmed because it would do nothing now: its reason.
+                  tipKey: api.artDud(art.$1) ?? '${art.$2}_tip',
                   cost: art.$3,
                   color: switch (art.$1) {
                     'brace' => const Color(0xFF3C6E96),
@@ -974,6 +1095,34 @@ extension _FightControls on _FightScreenState {
             ? chips.first
             : null;
         final arts = price == null ? chips : chips.sublist(1);
+        if (part == 'arts') {
+          // The split row (the Tower's page, the giants'): Blood Price is a
+          // chip among the arts, never a second line under the meter (it
+          // broke the 44 dp gauge line by 6 px).
+          // Every chip whole (QA's last giants' sheets: "Ram" ran off at
+          // 800 in English, four chips at 640 in French): the row draws a
+          // little smaller where it would not fit, never past the edge.
+          final row = [if (price != null) price, ...arts];
+          if (_colossus != null) {
+            // The giants' page: never under 10 dp of text (a chip's 11 drawn
+            // at 10/11 at least); what would need more goes to a second row.
+            return LayoutBuilder(
+                builder: (context, box) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(maxWidth: box.maxWidth * 11 / 10),
+                        child: Wrap(
+                            key: const Key('fury_arts_rows'),
+                            runSpacing: 2,
+                            children: row))));
+          }
+          return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(children: row));
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -985,27 +1134,38 @@ extension _FightControls on _FightScreenState {
                 PayoffFlare(
                     trigger: _payoffFlare,
                     enabled: _effectsOn,
-                    child: FuryMeter(
-                      onDark: TowerPanelStyle.of(context),
-                      fury: fury,
-                      overflow: _carverOverflow,
-                      spend: spend,
-                      gain: _furyGainPreview ? furyMax - fury : 0,
-                      title: tr(ref, 'fury_label').toUpperCase(),
-                      heavyLabel: tr(ref, 'fury_heavy'),
-                      overLabel: tr(ref, 'fury_over'),
-                      line: line,
-                      lineHot: hot,
-                    )),
+                    // The meter alone in its slot (the Tower's and giants'
+                    // pages): a long word after the notches ("LOURD…") draws
+                    // it a little smaller rather than past the slot.
+                    child: _fitIf(
+                        part == 'meter',
+                        FuryMeter(
+                          onDark: TowerPanelStyle.of(context),
+                          fury: fury,
+                          overflow: _carverOverflow,
+                          spend: spend,
+                          gain: _furyGainPreview ? furyMax - fury : 0,
+                          title: tr(ref, 'fury_label').toUpperCase(),
+                          heavyLabel: tr(ref, 'fury_heavy'),
+                          overLabel: tr(ref, 'fury_over'),
+                          line: line,
+                          lineHot: hot,
+                        ))),
                 const SizedBox(width: 8),
-                if (price != null) price,
+                if (price != null && part == null) price,
               ],
             ),
-            if (arts.isNotEmpty) ...[
+            if (arts.isNotEmpty && part == null) ...[
               const SizedBox(height: 6),
               // The arts stay direct chips (once a round, the decision itself):
-              // they wrap rather than hide behind a swipe.
-              Wrap(runSpacing: 6, children: arts),
+              // they wrap rather than hide behind a swipe; on the simple
+              // page they are one row that scrolls.
+              if (scrollArts)
+                SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: arts))
+              else
+                Wrap(runSpacing: 6, children: arts),
             ],
           ],
         );
@@ -1026,6 +1186,12 @@ extension _FightControls on _FightScreenState {
   }) {
     return FuryChip(
       onDark: TowerPanelStyle.of(context),
+      // Two rows of arts on the giants' page: a thin tap margin, so both
+      // rows stand whole in the strip (each chip as tall as on the page).
+      tapPad:
+          _colossus != null ? (_colossusArtRows ? 3 : 9) : (_simple ? 7 : 0),
+      compact: (_simple || _colossus != null) &&
+          MediaQuery.sizeOf(context).width < 400,
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
@@ -1034,6 +1200,13 @@ extension _FightControls on _FightScreenState {
       enabled: enabled,
       short: short,
       onUse: onUse,
+      // The new pages: a dimmed art says why at a tap (Core's artDud reason).
+      onDisabledTap: (_simple || _colossus != null) &&
+              !enabled &&
+              tipKey.startsWith('bastion_dud')
+          ? () => showImmersiveNotice(context,
+              icon: Icons.block, message: tr(ref, tipKey))
+          : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
         _furyGainPreview = held && gain;
@@ -1146,7 +1319,7 @@ extension _FightControls on _FightScreenState {
                   '${trFor(lang, spellEffectLabelKey(spell.effect))}'
                   '${amount > 0 ? ' $amount' : ''}'
                   ' · ${trFor(lang, spellTargetLabelKey(spell.target))}'
-                  '${spell.element != 'None' ? ' · ${spell.element}' : ''}',
+                  '${spell.element != 'None' ? ' · ${elementLabel(spell.element, lang)}' : ''}',
                   style: theme.textTheme.bodySmall,
                 ),
                 if (status != null)

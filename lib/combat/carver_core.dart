@@ -121,7 +121,10 @@ class CarverFuryApi {
     required this.useArt,
     required this.isArtUnlocked,
     required this.changes,
+    this.artDud = _noDud,
   });
+
+  static String? _noDud(String art) => null;
 
   /// Fires whenever Fury, the round's overflow, Blood Price or an art moves
   /// (a carve, a payment, an art, a heavy blow, the foes' notches, the
@@ -147,6 +150,11 @@ class CarverFuryApi {
   /// Whether [art] is in this fight's kit (Bastion's, by Tower floor), so
   /// the bar can tell "locked" from "can't use now" ([canUseArt]).
   final bool Function(String art) isArtUnlocked;
+
+  /// Why [art] is dimmed though paid for and in the kit: it would do
+  /// nothing now (carver_bastion.dart's bastionArtDud), a string key for the
+  /// chip's reason; null when it would do something.
+  final String? Function(String art) artDud;
 }
 
 /// The open fight's Fury hooks (null with no Carver fight open).

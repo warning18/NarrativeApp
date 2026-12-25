@@ -44,7 +44,11 @@ import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexedOf, towerRoundTwoOf;
 import 'tower_run.dart';
 import 'tower_skill_face.dart'
-    show towerBotSkillFace, towerSkillFaceIndexes, towerSkillKeptOff;
+    show
+        towerBotSkillFace,
+        towerDieAssignmentsOf,
+        towerSkillFaceIndexes,
+        towerSkillKeptOff;
 import 'tower_tables.dart';
 
 // ---------------------------------------------------------------------------
@@ -84,6 +88,20 @@ const Map<String, double> towerRareCallingScale = {
 @visibleForTesting
 Map<String, double>? towerRareCallingScaleOverride;
 
+/// [floor] with rules 28's foes (TowerRun.emptyFace): each calling's
+/// towerEmptyFaceLateScale past floor 5; past depth 5 of the Descent, its
+/// [towerEmptyFaceDescentScale]; as it is otherwise.
+TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
+  if (!run.emptyFace || run.floor <= 5) return floor;
+  // The Descent: its own scales (towerEmptyFaceDescentScale).
+  final scale = run.isDescent
+      ? (run.descentRetune
+          ? towerEmptyFaceDescentScale30
+          : towerEmptyFaceDescentScale)[run.professionId]
+      : towerEmptyFaceLateScale[run.professionId];
+  return scale == null ? floor : floor.scaledBy(scale);
+}
+
 /// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
 /// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
 /// fight).
@@ -92,7 +110,9 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
-  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  // Rules 28's foes (TowerRun.emptyFace), the bot's descent included.
+  return towerEmptyFaceFloorOf(
+      run, scale == null || scale == 1.0 ? floor : floor.scaledBy(scale));
 }
 
 /// The fuse card in the app: on.
@@ -447,8 +467,8 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
   var value = double.negativeInfinity;
   for (final id in hero.ownedDice.keys.toList()..sort()) {
     if (id == hero.diceId) continue;
-    final v = simDieValue(
-        hero.ownedDice[id]!, towerSpareDiePlaced(hero, id, data), data.skills,
+    final v = simDieValue(hero.ownedDice[id]!,
+        towerSpareDiePlaced(hero, id, data, run: run), data.skills,
         damage: hero.baseDamage,
         caster: hero.knownSpells.isNotEmpty,
         maxHealth: hero.maxHealth);
@@ -473,19 +493,23 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
   if (id == null) return null;
   return (
     faces: hero.ownedDice[id]!,
-    placed: towerSpareDiePlaced(hero, id, data),
+    placed: towerSpareDiePlaced(hero, id, data, run: run),
   );
 }
 
-/// The skills on spare die [dieId]'s faces, placed as when it is rolled.
+/// The skills on spare die [dieId]'s faces: of [run], the ones that die
+/// plays, the player's placements with them (#1832); without it, the die
+/// filled afresh.
 Map<String, String> towerSpareDiePlaced(
-        SimCharacter hero, String dieId, TowerData data) =>
-    simSkillAssignments(
-        faces: hero.ownedDice[dieId] ?? const [],
-        current: const {},
-        unlocked: hero.unlockedSkillIds,
-        skills: data.skills,
-        tiers: hero.skillTiers);
+        SimCharacter hero, String dieId, TowerData data, {TowerRun? run}) =>
+    run != null
+        ? towerDieAssignmentsOf(run, data, dieId)
+        : simSkillAssignments(
+            faces: hero.ownedDice[dieId] ?? const [],
+            current: const {},
+            unlocked: hero.unlockedSkillIds,
+            skills: data.skills,
+            tiers: hero.skillTiers);
 
 // ---------------------------------------------------------------------------
 // The filler cut.

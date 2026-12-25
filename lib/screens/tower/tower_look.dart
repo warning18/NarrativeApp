@@ -22,6 +22,7 @@ import 'tower_sky.dart';
 import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Whether the panels under it wear the Tower's double ink line and bevel.
 class TowerPanelStyle extends InheritedWidget {
@@ -56,7 +57,10 @@ class TowerNight extends ConsumerWidget {
       this.floor,
       this.frames = true,
       this.sky = false,
-      this.drift = true});
+      this.drift = true,
+      this.snow = true,
+      this.skyOverlay = true,
+      this.skyBottom = 0});
 
   final Widget child;
   final int? floor;
@@ -69,6 +73,19 @@ class TowerNight extends ConsumerWidget {
   /// Whether a sky with no storm adds the light fall layer (the fight's
   /// backdrop draws its own particles).
   final bool drift;
+
+  /// Whether the scope's snow falls over everything under it (the simple
+  /// fight pages draw their own weather and stop it at the die strip).
+  final bool snow;
+
+  /// Whether the Tower's storm (and sandstorm) streaks are drawn over [child]
+  /// here. The fight's new pages draw them themselves, between their scene
+  /// and their words and buttons, so they turn it off.
+  final bool skyOverlay;
+
+  /// How far above the bottom the floor's sky stops (the simple fight page's
+  /// die strip is never rained on).
+  final double skyBottom;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -110,23 +127,31 @@ class TowerNight extends ConsumerWidget {
     if (!ready) FrameImages.preload(material, env);
     // The ink frames (v1.1004), the same way: loaded once, ahead.
     if (!InkImages.ready) unawaited(InkImages.preload());
+    // The fight's dialogs wear the iron pop-up frame (consistency plan, PR 2).
+    InkPopupBorder.preload();
+    final popupPixel = inkPopupPixel(context);
     return ValueListenableBuilder<int>(
       valueListenable: FrameImages.loaded,
       builder: (context, _, __) => Theme(
-        data: _inkButtons(buildAppTheme(palette.schemeFor(Brightness.dark),
-            frames: frames && FrameImages.ready(material, env)
-                ? FrameStyle(
-                    material: material,
-                    env: env,
-                    compactScale: 2,
-                    seed: floorNow)
-                : null)),
+        data: _sheets(
+            _popups(
+                _inkButtons(buildAppTheme(palette.schemeFor(Brightness.dark),
+                    frames: frames && FrameImages.ready(material, env)
+                        ? FrameStyle(
+                            material: material,
+                            env: env,
+                            compactScale: 2,
+                            seed: floorNow)
+                        : null)),
+                frames ? null : popupPixel),
+            popupPixel),
         // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0; on the
         // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
             id: 'tower',
             season: seasonOnFloor,
-            kind: floorSky?.kind ?? WeatherKind.snow,
+            kind:
+                snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
             fall: floorSky?.fall ??
                 (floorNow <= 10
                     ? 0.4
@@ -142,13 +167,19 @@ class TowerNight extends ConsumerWidget {
               // drifting and building (tower_sky_overlay.dart).
               // The weather and the embers move all the time: each on its
               // own layer, so they never repaint the page under them.
-              Positioned.fill(
-                  child: RepaintBoundary(
-                      child: TowerSkyOverlay(
-                          sky: floorSky,
-                          seed: runSeed,
-                          floor: floorNow,
-                          drift: drift))),
+              if (skyOverlay)
+                Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: skyBottom,
+                    child: ClipRect(
+                        child: RepaintBoundary(
+                            child: TowerSkyOverlay(
+                                sky: floorSky,
+                                seed: runSeed,
+                                floor: floorNow,
+                                drift: drift)))),
               if (embers > 0)
                 Positioned.fill(
                     child:
@@ -180,6 +211,16 @@ const InkColors _towerInkColors = InkColors(
 Widget _behindSeason(
         BuildContext context, Set<WidgetState> states, Widget? child) =>
     InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+
+/// The fight's theme (no frames) with its dialogs in the iron pop-up frame,
+/// [pixel] logical pixels per art pixel; [t] as it is when null.
+ThemeData _popups(ThemeData t, double? pixel) =>
+    pixel == null ? t : inkPopupDialogs(t, pixel: pixel);
+
+/// The Tower's and the Descent's bottom sheets in the iron sheet frame, on
+/// every Tower page (consistency PR 3).
+ThemeData _sheets(ThemeData t, double pixel) =>
+    inkPopupNotices(inkPopupSheets(t, pixel: pixel), pixel: pixel);
 
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();

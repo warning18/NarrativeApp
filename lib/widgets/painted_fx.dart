@@ -466,9 +466,11 @@ Set<String> paintedAssetsFor(PaintedFx fx) => {
 // ----------------------------------------------------------------- painting
 
 /// The size a strip is drawn at, for a target of size [s] (40 to 110): about
-/// 1.5 times the target in half pixels, so 64 pixels read at x1 to x3.
+/// 1.5 times the target in half pixels, so 64 pixels read at x1 to x3. A
+/// target under 32 (an effect brought down by [VfxBurst.scale]) reads at
+/// x0.5.
 double paintedScaleFor(double s) =>
-    ((s * 1.5 / 64 * 2).round() / 2).clamp(1.0, 3.0);
+    ((s * 1.5 / 64 * 2).round() / 2).clamp(s < 32 ? 0.5 : 1.0, 3.0);
 
 void _blit(Canvas canvas, ui.Image image, int frame, Offset center,
     double scale, Paint paint,

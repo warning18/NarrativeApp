@@ -297,9 +297,42 @@ void main() {
   // clan's stat card honouring the stat chosen): these were 11 / 128 / 7794
   // and 97 / 385 / 12112.
   // v2.10.454 (the merged skills' rules, new climbs): was 9 / 126 / 7757.
-  const none = (top: 5, floor20: 132, floorSum: 7814);
-  // v2.10.454: was 90 / 380 / 12012.
-  const all = (top: 94, floor20: 388, floorSum: 12120);
+  // The December review's climb fixes (#1801 to #1838: a skipped floor pays
+  // when fought, no salve at full health, a fixed shop after a talk): was
+  // 5 / 132 / 7814.
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 5 / 131 / 7804. Rules 25 (a failed test replays one floor): was
+  // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
+  // The December review's rule fixes (#1791, #1792, #1797, #1800): was
+  // 7 / 133 / 7833.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 5 / 133 / 7820.
+  // The giants on 2.10.474 (with #1884's five Tower fixes): was 5 / 138 / 7913.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 4 / 140 / 7887.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 8 / 153 / 8080.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 18 / 138 / 7921.
+  const none = (top: 15, floor20: 145, floorSum: 8074);
+  // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
+  // 94 / 388 / 12120.
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 95 / 388 / 12122. Rules 25: was 96 / 387 / 12112 with those,
+  // 96 / 392 / 12165 without.
+  // The December review's rule fixes (#1791, #1792, #1797, #1800): was
+  // 98 / 391 / 12153.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 100 / 391 / 12155.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 88 / 390 / 12109.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 97 / 392 / 12190.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 113 / 380 / 12076.
+  const all = (top: 115, floor20: 385, floorSum: 12121);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

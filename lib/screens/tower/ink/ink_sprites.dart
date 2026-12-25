@@ -10,6 +10,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../../utils/future_cache.dart';
+
 // The five greys and the red, as 0xRRGGBB.
 const List<int> _greys = [0x090A14, 0x202E37, 0x394A50, 0x8B9BA0, 0xEBEDE9];
 const int _red = 0xB0141C;
@@ -141,7 +143,7 @@ class InkSprites {
   /// The ink version of the sprite at [asset]; the second ask for the same
   /// asset is the same future, never a second decode.
   static Future<ui.Image> of(String asset) =>
-      _cache.putIfAbsent(asset, () => _make(asset));
+      cachedFuture(_cache, asset, () => _make(asset));
 
   static Future<ui.Image> _make(String asset) async {
     final data = await rootBundle.load(asset);
@@ -160,7 +162,7 @@ class InkSprites {
   /// A strip of [frames] frames in ink (the hero's idle and walk, v2.10.173):
   /// each frame recoloured on its own, laid side by side, each (w + 2) wide.
   static Future<ui.Image> strip(String asset, int frames) =>
-      _cache.putIfAbsent('$asset#$frames', () => _makeStrip(asset, frames));
+      cachedFuture(_cache, '$asset#$frames', () => _makeStrip(asset, frames));
 
   static Future<ui.Image> _makeStrip(String asset, int frames) async {
     final data = await rootBundle.load(asset);
