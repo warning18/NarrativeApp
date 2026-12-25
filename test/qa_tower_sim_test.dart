@@ -212,7 +212,11 @@ const _topAllPouches = (min: 0.13, max: 0.23);
 // foes and health an unlock retuned for the 2% cap): with the floor events
 // off, every unlock's top on the guard seeds 0.054, under the band's edge.
 // Re-centred, as wide as before (it was 0.06 to 0.15).
-const _topAll = (min: 0.05, max: 0.14);
+// 2.10.487: re-centred as wide as before (it was 0.05 to 0.14) on 0.152,
+// the honest bot (it places a learned skill as the app's offer does) on
+// rules 16's climbs, which have no Empty Face; read by the events-off test
+// alone (the live balance takes _topAllPouches).
+const _topAll = (min: 0.10, max: 0.19);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
 /// the foes' scale and the floors' extras of floor events PR 2 are set for
