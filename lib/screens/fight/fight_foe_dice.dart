@@ -491,7 +491,11 @@ extension _FightFoeFlight on _FightScreenState {
       final from = _globalRectOf(_foeTrayKeys[view.enemyKey]);
       final to = _globalRectOf(_foeChipKeys[view.enemyKey]);
       if (from == null || to == null) continue;
-      flights.add((from: from, to: to, face: foeLandedFaceOf(view)));
+      flights.add((
+        from: rectToOverlay(context, from),
+        to: rectToOverlay(context, to),
+        face: foeLandedFaceOf(view)
+      ));
     }
     if (flights.isEmpty) return;
     _foeFlying = true;
