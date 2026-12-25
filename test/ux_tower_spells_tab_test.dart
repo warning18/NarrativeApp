@@ -20,7 +20,9 @@ void main() {
   testWidgets('the Spells tab lists the known spells and opens their info',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    final run = climb152(5).copyWith(floor: 5, taken: {
+    // A calling that starts with no spell and may learn some: the Carver
+    // casts none from rules 27 (#1854), the mage starts with two.
+    final run = climb152(5, calling: 'rogue').copyWith(floor: 5, taken: {
       1: const TowerReward(TowerRewardKind.spell, id: 'spell_arcane_bolt'),
       2: const TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
     });
