@@ -1647,6 +1647,10 @@ extension _FightView on _FightScreenState {
   /// a pale plaque ringed in what the skill does so the pixel art reads on
   /// the dark stone (v1.214); any other face, its type icon over its value.
   Widget _cubeGlyph(DiceFaceResult face, {bool plated = false}) {
+    // The new dice's empty face (rules 28): a dark inset and a dash.
+    if (face.type == 'Skill' && towerShowsEmpty(face.linkedSkillID)) {
+      return const EmptyFaceMark(size: 40);
+    }
     // On a plate (v2.10.186) the type icon and value are cream with a dark
     // edge so they read on any texture; the kind is the tile's border.
     if (face.type != 'Skill') {
