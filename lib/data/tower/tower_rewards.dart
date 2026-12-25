@@ -215,7 +215,7 @@ int towerRarityStep(int floor, Random random) {
     }
     roll -= odds[i];
   }
-  final kind = towerBudgetOf(floor).kind;
+  final kind = towerRarityKindOverride?.call(floor) ?? towerRewardKindOf(floor);
   return kind == TowerFloorKind.fight ? step : min(step + 1, odds.length - 1);
 }
 

@@ -1218,6 +1218,20 @@ const List<TowerBudget> towerBudgets = [
 /// Floor [floor]'s budget (1..[towerTop]).
 TowerBudget towerBudgetOf(int floor) => towerBudgets[floor - 1];
 
+/// Study (#1810): in place of towerBudgetOf(floor).kind for Second wind,
+/// Early word and a card's rarity (a descent's guardians at their depths).
+@visibleForTesting
+TowerFloorKind Function(int floor)? towerRewardKindOverride;
+
+/// Study (#1810): in place of towerBudgetOf(floor).kind for a card's rarity
+/// alone (null: as [towerRewardKindOverride]).
+@visibleForTesting
+TowerFloorKind Function(int floor)? towerRarityKindOverride;
+
+/// The kind Second wind, Early word and a card's rarity read for [floor].
+TowerFloorKind towerRewardKindOf(int floor) =>
+    towerRewardKindOverride?.call(floor) ?? towerBudgetOf(floor).kind;
+
 /// The boss of each boss floor (Narrative's picks, the-tower-names.md).
 const Map<int, String> towerBosses = {
   10: 'inquisition_legate',

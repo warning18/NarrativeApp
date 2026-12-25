@@ -911,6 +911,13 @@ extension _SimFightPartyTurn on _SimFight {
     }
     var piercing = face.hasKeyword(FaceKeyword.pierce);
     if (called) piercing = true;
+    final extras = result.extras;
+    void countExtra(String key) =>
+        debugSimExtras.update(key, (n) => n + 1, ifAbsent: () => 1);
+    if (simSkillExtras && extras.pierces && result.damageDealt > 0) {
+      piercing = true;
+      countExtra('pierce');
+    }
     // True Edge: a heavy blow with no overflow this round Pierces.
     if (heavy && cleanEdge) {
       piercing = true;
@@ -1139,6 +1146,27 @@ extension _SimFightPartyTurn on _SimFight {
           }
         }
       }
+      // A skill's splash (#1798 study): the other foes standing take a
+      // share, all of them or as many as it names.
+      if (simSkillExtras && extras.splashShare > 0) {
+        var hit = 0;
+        for (final other in ens) {
+          if (identical(other, target) || !other.isAlive) continue;
+          if (extras.splashTargets > 0 && hit >= extras.splashTargets) break;
+          hit++;
+          final splash = (dealt * extras.splashShare).round();
+          if (splash <= 0) continue;
+          if (clash) {
+            other.landHit(splash, element, rounds, react: on('reaction'));
+          } else {
+            other.health = max(
+              0,
+              other.health - other.takeHit(splash, element),
+            );
+          }
+        }
+        if (hit > 0) countExtra('splash');
+      }
       if (attack && landed > 0) rollStatuses(s.strikeStatuses, target);
     }
     final inflicted = result.inflictedStatus;
@@ -1147,6 +1175,33 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects,
         s.playerInflicted(inflicted),
       );
+    }
+    // A skill's status on every foe, its second status, its cleanse (#1798
+    // study), as the fight plays them (fight_rounds.dart).
+    if (simSkillExtras && target != null) {
+      final laid = [
+        if (inflicted != null) s.playerInflicted(inflicted),
+        if (extras.secondStatus != null) extras.secondStatus!,
+      ];
+      if (extras.secondStatus != null) countExtra('second');
+      if (extras.statusAll && laid.isNotEmpty) countExtra('statusAll');
+      for (final enemy in extras.statusAll ? ens : [target]) {
+        if (!enemy.isAlive) continue;
+        for (final status in laid) {
+          // The struck foe has its first status already.
+          if (identical(enemy, target) &&
+              inflicted != null &&
+              identical(status, laid.first)) {
+            continue;
+          }
+          enemy.statusEffects = applyStatusEffect(enemy.statusEffects, status);
+        }
+      }
+    }
+    if (simSkillExtras && extras.cleanse.isNotEmpty) {
+      final before = c.statusEffects.length;
+      c.statusEffects = extras.cleansed(c.statusEffects);
+      if (c.statusEffects.length < before) countExtra('cleanse');
     }
     // A heal mends the most wounded member standing (heal_target.dart),
     // and what heals past full counts on them.

@@ -1159,6 +1159,15 @@ const int _maxRolls = maxRollsPerTurn;
 /// (a player never does: it casts nothing).
 @visibleForTesting
 int debugSimEmptyFaceRolled = 0;
+
+/// Study (#1798): the simulated hero plays a skill's extras as the fight
+/// does (pierce, splash, status on every foe, a second status, cleanse).
+@visibleForTesting
+bool simSkillExtras = false;
+
+/// Study (#1798): how often each extra was played.
+@visibleForTesting
+final Map<String, int> debugSimExtras = {};
 @visibleForTesting
 int debugSimEmptyFaceKeptEarly = 0;
 

@@ -506,7 +506,7 @@ int towerFlaskOf(TowerRun run) {
   if (!towerRoundTwoOf(run.rules)) return flask;
   if (run.wears(towerPerkDeepPockets)) flask += _towerDeepPocketsFlask;
   if (run.wears(towerPerkEarlyWord) &&
-      towerBudgetOf(run.floor).kind != TowerFloorKind.fight) {
+      towerRewardKindOf(run.floor) != TowerFloorKind.fight) {
     flask += _towerEarlyWordFlask;
   }
   return flask;

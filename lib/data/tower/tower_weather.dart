@@ -135,6 +135,62 @@ List<WeatherKind> towerStretchKindsOf(int seed) {
   return kinds;
 }
 
+/// Study (#1831): a descent plays its own sky ([descentSkyFor]).
+@visibleForTesting
+bool descentSkyStudy = false;
+
+/// Study (#1831): the Descent's sky by stretch of [descentSkyStretch]
+/// depths, a guardian closing each (6, 12, 18, 24): the jungle's rain and
+/// mist, wetter at the top, mistier in the deep.
+const List<Map<WeatherKind, double>> descentSkyPalettes = [
+  {WeatherKind.rain: 0.55, WeatherKind.fog: 0.45},
+  {WeatherKind.rain: 0.50, WeatherKind.fog: 0.50},
+  {WeatherKind.rain: 0.45, WeatherKind.fog: 0.55},
+  {WeatherKind.rain: 0.40, WeatherKind.fog: 0.60},
+];
+
+/// Study (#1831): the depths one Descent sky holds.
+const int descentSkyStretch = 6;
+
+/// Study (#1831): the kinds of a descent's four stretches, half clear,
+/// never the same weather twice running.
+List<WeatherKind> descentSkyKindsOf(int seed) {
+  final random = Random(seed * 6151 + 977);
+  final kinds = <WeatherKind>[];
+  for (var stretch = 0; stretch < descentSkyPalettes.length; stretch++) {
+    if (random.nextDouble() < towerStretchClear) {
+      kinds.add(WeatherKind.clear);
+      continue;
+    }
+    final palette = {
+      for (final e in descentSkyPalettes[stretch].entries)
+        if (kinds.isEmpty || e.key != kinds.last) e.key: e.value,
+    };
+    var roll = random.nextDouble() * palette.values.reduce((a, b) => a + b);
+    var kind = palette.keys.last;
+    for (final e in palette.entries) {
+      roll -= e.value;
+      if (roll <= 0) {
+        kind = e.key;
+        break;
+      }
+    }
+    kinds.add(kind);
+  }
+  return kinds;
+}
+
+/// Study (#1831): the sky of [depth] in the descent of [seed]: a
+/// thunderstorm on a guardian's depth when its stretch is rain.
+TowerSky descentSkyFor(int seed, int depth) {
+  final stretch = ((depth - 1) ~/ descentSkyStretch)
+      .clamp(0, descentSkyPalettes.length - 1);
+  final kind = descentSkyKindsOf(seed)[stretch];
+  final storm = depth % descentSkyStretch == 0 && kind == WeatherKind.rain;
+  return TowerSky(kind,
+      storm: storm, fall: storm ? 1.0 : const [0.5, 0.6, 0.75, 0.9][stretch]);
+}
+
 /// The sky floor by floor (rules 13 to 17): each floor rolls its own.
 TowerSky towerFloorSkyFor(int seed, int floor) {
   final roll = Random(seed * 7919 + floor * 104729).nextDouble();
@@ -394,9 +450,15 @@ const Set<int> towerSnowstormFloors = {25, 30};
 /// (towerForetoldSkyRules), or [foretold] (a descent begun since), an
 /// ordinary floor rolls none either: only the storm's anomaly is left.
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
-    {bool ambush = false, int rules = towerRulesLive, bool foretold = false}) {
-  final sky = towerSkyFor(seed, floor, rules: rules);
-  final pairs = rules >= towerStretchWeatherRules;
+    {bool ambush = false,
+    int rules = towerRulesLive,
+    bool foretold = false,
+    bool descentSky = false}) {
+  final sky = descentSky
+      ? descentSkyFor(seed, floor)
+      : towerSkyFor(seed, floor, rules: rules);
+  final pairs = descentSky || rules >= towerStretchWeatherRules;
+  if (descentSky) foretold = true;
   final snowstorm =
       sky.kind == WeatherKind.snow && towerSnowstormFloors.contains(floor);
   if (ambush) {
@@ -443,7 +505,10 @@ TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
     return const TowerFightWeather(sky: TowerSky(WeatherKind.clear));
   }
   return towerFightWeatherFor(run.seed, floor,
-      ambush: ambush, rules: run.rules, foretold: run.descentForetold);
+      ambush: ambush,
+      rules: run.rules,
+      foretold: run.descentForetold,
+      descentSky: descentSkyStudy && run.isDescent);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,
