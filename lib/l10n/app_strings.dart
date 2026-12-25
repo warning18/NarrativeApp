@@ -537,24 +537,33 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{sky} jusqu’au sommet',
   },
   // A guardian's storm, told ahead of time (thunderstorm on floor 5 or 10,
-  // sandstorm on 15 or 20); {name} is the anomaly's own name. One line for the
-  // present stretch and the next alike, as it names the floor.
-  'tower_forecast_storm': {
-    AppLanguage.en: '{name} on floor {n}, from round 2',
-    AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
-  },
-  // The long press: what each storm does ({n}: the share of health).
-  'tower_storm_thunderstorm': {
-    AppLanguage.en:
-        'From round 2 to round 4, a bolt takes {n}% of one fighter\u2019s health each round, on one side or the other: you will not know which. Lightning hits harder, Fire weaker. It never kills.',
+  // sandstorm on 15 or 20; certain whenever the guardian's stretch is rain or
+  // dust). {storm} is the anomaly's own name; the line names the floor, so it
+  // reads the same for the present stretch and the next.
+  'tower_forecast_until_storm': {
+    AppLanguage.en: '{sky} until floor {n}, {storm} at the guardian',
     AppLanguage.fr:
-        'Du 2e au 4e tour, un éclair retire {n}\u00a0% de la santé d\u2019un combattant à chaque tour, d\u2019un camp ou de l\u2019autre\u00a0: vous ne saurez pas lequel. La foudre frappe plus fort, le Feu moins. Il ne tue jamais.',
+        '{sky} jusqu\u2019à l\u2019étage {n}, {storm} au gardien',
   },
-  'tower_storm_sandstorm': {
+  'tower_forecast_until_storm_then': {
     AppLanguage.en:
-        'From round 2 to round 4, the sand takes {n}% of everyone\u2019s health each round, on both sides. Wind and Fire hit harder, Water less, and the foes are harder to read. It never kills.',
+        '{sky} until floor {n}, {storm} at the guardian, then {next}',
     AppLanguage.fr:
-        'Du 2e au 4e tour, le sable retire {n}\u00a0% de la santé de chacun à chaque tour, des deux côtés. Le Vent et le Feu frappent plus fort, l\u2019Eau moins, et les ennemis se lisent moins bien. Elle ne tue jamais.',
+        '{sky} jusqu\u2019à l\u2019étage {n}, {storm} au gardien, puis {next}',
+  },
+  // The long press: what each storm does (rounds 2 to 4; both sides read the
+  // elements; neither storm can finish anyone).
+  'tower_storm_thunderstorm_effect': {
+    AppLanguage.en:
+        'Rounds 2 to 4: Lightning +{a}%, Fire \u2212{b}% for both sides. Each round a bolt takes {c}% of one fighter\u2019s maximum health, on a side drawn for the whole storm. It never kills.',
+    AppLanguage.fr:
+        'Tours 2 à 4\u00a0: Foudre +{a}\u00a0%, Feu \u2212{b}\u00a0% pour les deux camps. Chaque tour, un éclair retire {c}\u00a0% de la santé maximale d\u2019un combattant, d\u2019un camp tiré au sort pour tout l\u2019orage. Il ne tue jamais.',
+  },
+  'tower_storm_sandstorm_effect': {
+    AppLanguage.en:
+        'Rounds 2 to 4: Wind +{a}%, Fire +{b}%, Water \u2212{c}% for both sides; the foes are harder to read. Each round the sand takes {d}% of everyone\u2019s maximum health. It never kills.',
+    AppLanguage.fr:
+        'Tours 2 à 4\u00a0: Vent +{a}\u00a0%, Feu +{b}\u00a0%, Eau \u2212{c}\u00a0% pour les deux camps\u00a0; les ennemis se lisent moins bien. Chaque tour, le sable retire {d}\u00a0% de la santé maximale de chacun. Elle ne tue jamais.',
   },
   'tower_forecast_rain_effect': {
     AppLanguage.en: 'Healing +{n}% · Fire and Burn −{n}%',
