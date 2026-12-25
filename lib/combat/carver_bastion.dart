@@ -175,9 +175,9 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
 /// The face Bastion Slam takes on a die of [faces] with the skills
 /// [assignments] set on it, -1 when none is free: Heavy Blow's face. On a
 /// die with rules 28's Empty Face (linkedSkillID 'tower_blank'), failing
-/// that the Empty Face, else the second plain Slash (the last of two or
-/// more Attack faces with no skill set on them), so Slam is never lost to
-/// a skill set on the empty face first.
+/// that its last plain Attack face (no skill set on it), never the Empty
+/// Face: the user's rule of 25 December 2026, nothing hides on a face that
+/// shows empty, and the first new skill finds it free.
 int bastionSlamFace(
     List<Map<String, dynamic>> faces, Map<String, String> assignments) {
   bool free(int i) => !assignments.containsKey('$i');
@@ -185,14 +185,14 @@ int bastionSlamFace(
     if (faces[i]['linkedSkillID'] == 'heavy_attack' && free(i)) return i;
   }
   if (!faces.any((f) => f['linkedSkillID'] == 'tower_blank')) return -1;
-  for (var i = 0; i < faces.length; i++) {
-    if (faces[i]['linkedSkillID'] == 'tower_blank' && free(i)) return i;
+  for (var i = faces.length - 1; i >= 0; i--) {
+    if (faces[i]['type'] == 'Attack' &&
+        faces[i]['linkedSkillID'] != 'tower_blank' &&
+        free(i)) {
+      return i;
+    }
   }
-  final attacks = [
-    for (var i = 0; i < faces.length; i++)
-      if (faces[i]['type'] == 'Attack' && free(i)) i,
-  ];
-  return attacks.length >= 2 ? attacks.last : -1;
+  return -1;
 }
 
 /// Overbuilt: the Fury [block] past the meter's [cap] carves, from a meter
