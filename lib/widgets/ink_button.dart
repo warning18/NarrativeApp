@@ -31,7 +31,12 @@ class InkButton extends StatelessWidget {
     this.height = 40,
     this.minWidth = 0,
     this.intrinsicSafe = false,
+    this.maxLines = 2,
   });
+
+  /// The word's lines at most: it shrinks to fit them (a short phone's row
+  /// of two keeps each word on one line).
+  final int maxLines;
 
   /// True where the button sits in an intrinsic-size box (a dialog's actions).
   final bool intrinsicSafe;
@@ -104,7 +109,7 @@ class InkButton extends StatelessWidget {
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
             child: FitWordsText(label,
-                maxLines: 2,
+                maxLines: maxLines,
                 textAlign: TextAlign.center,
                 intrinsicSafe: intrinsicSafe)),
       ),

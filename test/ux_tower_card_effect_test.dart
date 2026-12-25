@@ -109,6 +109,49 @@ void main() {
     expect(textOf(tester, find.byKey(const Key('tower_place_power'))), onCard);
   });
 
+  for (final size in const [Size(360, 640), Size(384, 832)]) {
+    final tag = '${size.width.toInt()}x${size.height.toInt()}';
+    testWidgets('$tag: every face of the placing step is in reach at rest',
+        (tester) async {
+      final rig = await open(
+          tester,
+          table(
+              const [TowerReward(TowerRewardKind.skill, id: 'infernal_pact')]),
+          size);
+      await tester.tap(find.byKey(const Key('tower_card_0')),
+          warnIfMissed: false);
+      await rig.settle(10);
+      await tester.tap(find.byKey(const Key('tower_take')));
+      await rig.settle(14);
+      if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('tower_confirm')));
+        await rig.settle(16);
+      }
+      final pin =
+          tester.getRect(find.byKey(const Key('tower_pinned_actions')).last);
+      // Place it here, pinned, inside the page.
+      final place =
+          tester.getRect(find.byKey(const Key('tower_place_confirm')));
+      expect(place.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5));
+      for (var i = 0; i < 6; i++) {
+        // The face and its name above the pinned foot, a finger wide.
+        final slot = tester.getRect(find.byKey(Key('tower_place_slot_$i')));
+        expect(slot.bottom, lessThanOrEqualTo(pin.top + 0.5),
+            reason: 'face $i $slot under the foot $pin');
+        final face = tester.getRect(find.byKey(Key('tower_place_face_$i')));
+        expect(face.width, greaterThanOrEqualTo(44 - 0.5),
+            reason: 'face $i $face');
+      }
+      // What the choice keeps or loses, read at rest: in the foot on a tall
+      // phone, just above it on a short one.
+      final line = tester.getRect(find.byKey(const Key('tower_place_line')));
+      expect(line.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5));
+      if (size.height < 700) {
+        expect(line.bottom, lessThanOrEqualTo(pin.top + 0.5));
+      }
+    });
+  }
+
   testWidgets('the oath card says the clan\'s die, then its cost',
       (tester) async {
     final rig = await open(
