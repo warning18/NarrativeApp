@@ -50,7 +50,7 @@ class TowerLadder extends StatefulWidget {
       this.skies = const [],
       this.storm});
 
-  /// The weather's signs on the rail (rules 28): the sky, the floor it stands
+  /// The weather's signs on the rail (rules 29): the sky, the floor it stands
   /// by, and whether it is the one in force (gold edge) or the next (paper).
   final List<(WeatherKind, int, bool)> skies;
 
@@ -287,7 +287,7 @@ class TowerLadderState extends State<TowerLadder>
                 child: CustomPaint(
                     painter:
                         _JumpPainter(jump.$1, jump.$2, inkPaper, inkRed)))),
-      // The weather's signs (rules 28): the sky in force and the next.
+      // The weather's signs (rules 29): the sky in force and the next.
       if (widget.skies.isNotEmpty)
         Positioned.fill(
           child: IgnorePointer(

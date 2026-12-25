@@ -311,10 +311,11 @@ void main() {
   // Rules 27 (#1854: no spell dealt to the Carver): was 4 / 140 / 7887.
   // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
   // foes; the simulator placing a skill as the app's offer does): was 8 / 153 / 8080.
-  // 2.10.491 (rules 29: the weather in stretches of five floors, the fight's
-  // condition told before it): was
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
   // 18 / 138 / 7921.
-  const none = (top: 15, floor20: 141, floorSum: 7926);
+  const none = (top: 15, floor20: 145, floorSum: 8074);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -327,10 +328,11 @@ void main() {
   // Rules 27 (#1854: no spell dealt to the Carver): was 88 / 390 / 12109.
   // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
   // foes; the simulator placing a skill as the app's offer does): was 97 / 392 / 12190.
-  // 2.10.491 (rules 29: the weather in stretches of five floors, the fight's
-  // condition told before it): was
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
   // 113 / 380 / 12076.
-  const all = (top: 111, floor20: 380, floorSum: 12017);
+  const all = (top: 115, floor20: 385, floorSum: 12121);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

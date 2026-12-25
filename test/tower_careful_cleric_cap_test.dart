@@ -73,6 +73,9 @@ void main() {
     // Rules 27 (#1854) with the simulator placing a skill as the app's
     // offer does: was 40 / 5940 on 240 seeds. Rules 28: 61 / 5982 on 240.
     // Read on 2,400 seeds from 2.10.487.
-    expect(pin, (top: 601, floorSum: 59174));
+    // 2.10.494 (rules 29: the weather in stretches of five floors; the
+    // simulated hero rolling the Empty Face again as a player does): was
+    // 601 / 59174 (25.0 -> 24.6 %).
+    expect(pin, (top: 590, floorSum: 60029));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
