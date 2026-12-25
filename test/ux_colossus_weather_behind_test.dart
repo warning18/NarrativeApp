@@ -54,13 +54,13 @@ bool paintedUnder(WidgetTester tester, Finder a, Finder b) {
 }
 
 void main() {
-  // (floor, giant?) : floor 5's sky is a thunderstorm (the weather lasts five
-  // floors, v2.10.495); 15's is clear and 21's snow.
+  // (floor, giant?) : floors 15 and 20 are a sandstorm (a climb of rules 13: the
+  // weather lasts five floors, v2.10.495); 21 is snow.
   for (final (floor, giant) in [
-    (5, true),
     (15, true),
+    (20, true),
     (21, true),
-    (5, false),
+    (15, false),
     (21, false)
   ]) {
     for (final calling in ['warrior', 'mage']) {
@@ -79,6 +79,7 @@ void main() {
             Still('weather', (_) async {},
                 calling: calling,
                 floor: floor,
+                runRules: 13,
                 faces: [attack()],
                 foes: giant
                     ? [
@@ -101,8 +102,8 @@ void main() {
             reason: 'two storm layers');
         final weather = keyed((k) => k == 'fight_weather');
         final storm = keyed((k) => k == 'fight_storm');
-        if (floor == 5) {
-          expect(storm, findsOneWidget, reason: 'floor 5 is a thunderstorm');
+        if (floor == 15 || floor == 20) {
+          expect(storm, findsOneWidget, reason: 'floor $floor is a sandstorm');
         }
         final strip = keyed((k) => k == 'simple_strip').evaluate().isNotEmpty
             ? tester.getRect(keyed((k) => k == 'simple_strip').first).top
