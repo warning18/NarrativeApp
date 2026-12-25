@@ -211,6 +211,27 @@ void main() {
           }
         }
       }
+      // Nor over another word: the gauge's, a plate's (#1933: "Blow: 7" over
+      // "Fury", and over the Kindler's Watchfire).
+      final told = keyed((k) => k.startsWith('simple_struck_line_'));
+      if (told.evaluate().isNotEmpty) {
+        final own =
+            find.descendant(of: told, matching: find.byType(Text)).evaluate();
+        final line = tester.getRect(told.first).deflate(2);
+        for (final e in find.byType(Text).hitTestable().evaluate()) {
+          final said = (e.widget as Text).data ?? '';
+          if (own.contains(e) ||
+              told.evaluate().contains(e) ||
+              said.trim().isEmpty) {
+            continue;
+          }
+          final at = tester.getRect(find.byElementPredicate((x) => x == e));
+          final i = at.intersect(line);
+          if (i.width > 2 && i.height > 2) {
+            faults.add('$phone: the round\'s line lies on "$said"');
+          }
+        }
+      }
       // The round's line stands clear of everyone, before anything opens.
       for (final line in figures.entries.where((e) => e.key.contains('line'))) {
         // (A giant fills the page: its line stands on its robe.)
