@@ -538,8 +538,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A guardian's storm, told ahead of time (thunderstorm on floor 5 or 10,
   // sandstorm on 15 or 20; certain whenever the guardian's stretch is rain or
-  // dust). {storm} is the anomaly's own name; the line names the floor, so it
-  // reads the same for the present stretch and the next.
+  // dust). The storm slot is the anomaly's own name; the line names the floor,
+  // so it reads the same for the present stretch and the next.
   'tower_forecast_until_storm': {
     AppLanguage.en: '{sky} until floor {n}, {storm} at the guardian',
     AppLanguage.fr:
@@ -563,7 +563,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'Rounds 2 to 4: Wind +{a}%, Fire +{b}%, Water \u2212{c}% for both sides; the foes are harder to read. Each round the sand takes {d}% of everyone\u2019s maximum health. It never kills.',
     AppLanguage.fr:
-        'Tours 2 à 4\u00a0: Vent +{a}\u00a0%, Feu +{b}\u00a0%, Eau \u2212{c}\u00a0% pour les deux camps\u00a0; les ennemis se lisent moins bien. Chaque tour, le sable retire {d}\u00a0% de la santé maximale de chacun. Elle ne tue jamais.',
+        'Tours 2 à 4\u00a0: Vent +{a}\u00a0%, Feu +{b}\u00a0%, Eau \u2212{c}\u00a0% pour les deux camps\u00a0; les ennemis se lisent moins bien. Chaque tour, le sable retire {d}\u00a0% de la santé maximale de chacun. Il ne tue jamais.',
   },
   'tower_forecast_rain_effect': {
     AppLanguage.en: 'Healing +{n}% · Fire and Burn −{n}%',
