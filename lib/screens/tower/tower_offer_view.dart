@@ -1364,15 +1364,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
-      if (text.isNotEmpty)
-        Text(text,
-            // A skill's words come after its effect, smaller (Narrative's
-            // card-effect-lines note); an oath's cost keeps its size.
-            style: _poetryUnderEffect(reward)
-                ? theme.textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: theme.colorScheme.onSurfaceVariant)
-                : theme.textTheme.bodyMedium),
+      // A skill's own words are on its card, under its effect: here the
+      // name and the effect alone, so nothing is cut by Take below (D).
+      if (text.isNotEmpty && !_poetryUnderEffect(reward))
+        Text(text, style: theme.textTheme.bodyMedium),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
         for (final line
@@ -1381,7 +1376,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               key: const Key('tower_card_gear_effect'),
               style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
-      if (nudge != null)
+      // The +1 is on the card's own badge: under a skill's effect line it
+      // is not said twice, so the words end whole above Take (D).
+      if (nudge != null && !_poetryUnderEffect(reward))
         Text(
             tr(ref, 'tower_nudge_line')
                 .replaceAll('{stat}', tr(ref, '${nudge}_label')),
@@ -1599,6 +1596,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       Widget words) {
     final offer = run.offer;
     final tower = ref.read(towerProvider.notifier);
+    final short = MediaQuery.sizeOf(context).height < 600;
     // Take, Change the hand and Not now stay fixed at the foot, always whole
     // (#1764, #1882); the hand and its names scroll above them if they must.
     final list = ListView(
@@ -1619,8 +1617,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           const SizedBox(height: 8),
           TowerShortcutWonLine(widget.event!),
         ],
-        const SizedBox(height: 12),
+        SizedBox(height: short ? 0 : 12),
         ClanHandFan(
+          // A short room (360 x 640 with the phone's bars): the card in hand
+          // a little smaller and lower, so it stands whole above Take.
+          up: short ? 0.71 : 0.84,
+          lift: short ? 8 : 24,
           cards: [
             for (var i = 0; i < offer.length; i++) _styledCard(i),
           ],

@@ -3993,7 +3993,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Votre d\u00e9 \u00b7 la face mont\u00e9e est \u00e9clair\u00e9e',
   },
   // A skill card's numbers for this hero (one line in bold over its words):
-  // {n} is a number, or a rank-up's "14 → 18".
+  // The slot n is a number, or a rank-up's "14 → 18".
   'tower_card_power_damage': {
     AppLanguage.en: 'Damage {n}',
     AppLanguage.fr: 'Dégâts {n}',
@@ -4558,9 +4558,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The oath card's effect first, then its cost (Narrative's
   // card-effect-lines note, from clan-gains-and-costs.md).
   'tower_oath_card_gain': {
-    AppLanguage.en: 'Gain: its die, a free parley, half-price stalls.',
+    AppLanguage.en: 'Gain: the clan\'s die, a free parley, half-price stalls.',
     AppLanguage.fr:
-        'Gain\u00a0: son dé, un pourparler offert, des étals à moitié prix.',
+        'Gain\u00a0: le dé du clan, un pourparler offert, des étals à moitié prix.',
   },
   'tower_oath_card_cost': {
     AppLanguage.en: 'Cost: only one oath a climb.',

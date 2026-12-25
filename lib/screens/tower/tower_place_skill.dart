@@ -14,6 +14,8 @@ import 'package:flutter/material.dart';
 import '../../combat/combat_engine.dart' show channeledPower;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_rewards.dart' show TowerReward;
+import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
@@ -35,6 +37,7 @@ import 'tower_skill_info.dart';
 import 'tower_face_disc.dart';
 import 'tower_place_ring.dart';
 import '../../widgets/empty_face.dart';
+import 'tower_offer_view.dart' show towerCardPowerLine;
 
 class TowerPlaceSkill extends ConsumerStatefulWidget {
   const TowerPlaceSkill({
@@ -328,6 +331,23 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                                               fontFamily: InkFonts.display,
                                               fontSize: 17,
                                               color: inkPaper)),
+                                      // What it does, the card's own words
+                                      // (D: the same line everywhere).
+                                      if (towerCardPowerLine(
+                                              ref,
+                                              run,
+                                              data,
+                                              TowerReward(TowerRewardKind.skill,
+                                                  id: skillId))
+                                          case final power?)
+                                        Text(power,
+                                            key: const Key('tower_place_power'),
+                                            style: const TextStyle(
+                                                fontFamily: InkFonts.prose,
+                                                fontSize: 13,
+                                                height: 1.2,
+                                                fontWeight: FontWeight.w700,
+                                                color: inkGold)),
                                       Text(tr(ref, 'tower_place_hint'),
                                           style: const TextStyle(
                                               fontFamily: InkFonts.prose,
