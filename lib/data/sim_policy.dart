@@ -195,19 +195,26 @@ bool _isManaSkill(Map<String, dynamic> skills, String skillId) {
 /// skill with no tier, the ranked by their score at their tier, so a tier
 /// once given keeps its face while the die has one (#1147: a later skill,
 /// or the die rolled afresh, no longer pushes it off).
+///
+/// [taken]: faces already spoken for (a skill the player set there): left
+/// out, no skill dealt to them (#1795).
 Map<String, String> simSkillAssignments({
   required List<Map<String, dynamic>> faces,
   required Map<String, String> current,
   required Iterable<String> unlocked,
   required Map<String, dynamic> skills,
   Map<String, int> tiers = const {},
+  Set<int> taken = const {},
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i]) && !isTowerEmptyFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) &&
+          !isTowerEmptyFace(faces[i]) &&
+          !taken.contains(i))
+        i,
     // Rules 28's Empty Face last: the technique's face keeps its skill.
     for (var i = 0; i < faces.length; i++)
-      if (isTowerEmptyFace(faces[i])) i,
+      if (isTowerEmptyFace(faces[i]) && !taken.contains(i)) i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};

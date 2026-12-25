@@ -11162,6 +11162,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{what} is lost for the rest of the climb.',
     AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
   },
+  // A climb begun before 2.10.511: another skill the choice pushes off (#1795).
+  'tower_place_pushed': {
+    AppLanguage.en: 'Also off the die: {what}.',
+    AppLanguage.fr: 'Quitte aussi le dé\u00a0: {what}.',
+  },
   // After tower_place_lost when the face holds a Bastion Carver's Slam
   // (#1902): the face the Slam moves to.
   'tower_place_slam_moves': {
