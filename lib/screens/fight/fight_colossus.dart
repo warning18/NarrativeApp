@@ -666,7 +666,10 @@ extension _FightColossus on _FightScreenState {
                           // at the left, as on a short screen), never across
                           // him; the other callings' rows lie under his feet.
                           padding: EdgeInsets.only(
-                              left: _carver ? 136 : 12, right: 12),
+                              left: _carver || _oldCoreLine(ts) != null
+                                  ? 136
+                                  : 12,
+                              right: 12),
                           child: SizedBox(
                               height: 44,
                               child: Align(
