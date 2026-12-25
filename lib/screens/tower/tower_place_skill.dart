@@ -105,7 +105,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final locked = o != null && o.locked;
       final small = t < 56;
       // The new dice's empty face (rules 28), while nothing is set on it.
-      final empty = !chosen && towerFaceShowsEmpty(f);
+      final empty = !chosen && towerFaceShowsEmpty(f, setSkill: held);
       Widget glyph;
       if (chosen) {
         glyph = SkillPixelIcon(skillId, size: t * 0.62);
@@ -243,7 +243,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final face = faces[sel];
     String line;
     var losing = true;
-    if (towerFaceShowsEmpty(face)) {
+    if (towerFaceShowsEmpty(face, setSkill: heldSkill(sel))) {
       // The new dice's empty face (rules 28): nothing is lost there.
       losing = false;
       line = tr(ref, 'tower_place_empty');

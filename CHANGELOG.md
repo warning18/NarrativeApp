@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.487+1569]
 
-- **One Empty Face on the starting die.** A new Tower climb or Descent starts with one face of the die blank: the warrior's second Slash, the mage's Arcane Jab. It does nothing when rolled, and it says so: "Empty" on the dice, « Vide » in French. Your first new skill goes there, so it no longer replaces one of your die's own faces. Nothing else ever lands on that face: no smith, no clan bonus, no Bastion Slam.
+- **One Empty Face on the starting die.** A new Tower climb or Descent starts with one face of the die blank: the starting die's second Slash, or the apprentice's die's Arcane Jab. It does nothing when rolled, and it says so: "Empty" on the dice, « Vide » in French. Your first new skill goes there, so it no longer replaces one of your die's own faces. Nothing else ever lands on that face: no smith, no clan bonus, no Bastion Slam.
 - **The foes past floor 5 are a little tougher to match**, by calling, so no one runs away with the extra skill: the mage most, then the cleric and the warrior, the rogue a touch; the ranger as before. In the Descent, the mage and the cleric meet that too, and the warrior's foes are a little weaker, so its Descent stays as it was.
 - **The Deaf Smith's bargain** still turns up when your die has a single Slash.
 - **New climbs and descents only**: a climb or descent already under way keeps its die and its foes (rules 28).
