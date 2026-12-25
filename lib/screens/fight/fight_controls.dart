@@ -1435,7 +1435,7 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 40,
+              height: 12,
               child: IgnorePointer(
                   child: DecoratedBox(
                       key: const Key('spells_fade'),
@@ -1444,7 +1444,7 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                            inkPopupFill.withValues(alpha: 0),
+                            inkPopupFill.withValues(alpha: 0.1),
                             inkPopupFill,
                           ]))))),
       ]);
