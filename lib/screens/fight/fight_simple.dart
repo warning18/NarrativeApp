@@ -1092,8 +1092,12 @@ extension _FightSimple on _FightScreenState {
       plateX[1] = box.width / 2;
       plateX[2] = box.width - 6 - plateW / 2;
     }
-    // The plates stand over the tallest foe of the group.
-    final tallest = foes.map((e) => foeTopPxOf(e.enemyId)).fold(54.0, max);
+    // Three plates stand in one row over the tallest foe of the group; in a
+    // pair each stands over its own (a tall neighbour would push a long name
+    // up under the sky's label on a small phone).
+    final tallest = foes.length < 3
+        ? 54.0
+        : foes.map((e) => foeTopPxOf(e.enemyId)).fold(54.0, max);
     final plateBottom = far - tallest * sc.kf - (foes.length >= 3 ? 14 : 0) - 4;
     final heroFeet =
         box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);

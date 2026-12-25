@@ -18,6 +18,7 @@ import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart'
     show towerEnemyRecord, towerKindlerSpellRules;
+import '../../data/tower/tower_condition.dart';
 import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
@@ -64,6 +65,8 @@ FightScreen towerFightScreen(
         openingDieFaces: spare?.faces ?? const [],
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
+        condition: towerConditionOf(run, floor),
+        conditionTold: towerConditionTold(run),
         autoFirstRoll: run.autoFirstRoll,
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
         shortWardens: run.shortWardens,

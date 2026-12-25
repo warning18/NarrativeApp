@@ -360,6 +360,7 @@ extension _SimFightEnemyTurn on _SimFight {
       // The sky and the anomaly on the enemy's element (the fight screen's
       // _incomingDamage, after the Weaken); unchanged without them.
       weakened = ground(weakened, move.element, byParty: false);
+      weakened = weather?.foeBlow(weakened) ?? weakened;
       // Frenzied below half health, and a standing Pack Leader's boost to
       // the rest (the fight screen's _incomingDamage, in its order).
       if (e.has(EnemyAffix.frenzied) &&

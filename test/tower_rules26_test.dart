@@ -17,9 +17,9 @@ void main() {
       jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
           as Map<String, dynamic>;
 
-  test('rules 26 holds the giants; 28 is live and the newest', () {
-    expect(towerRulesLive, 28);
-    expect(towerRulesMax, 28);
+  test('rules 26 holds the giants; 29 is live', () {
+    expect(towerRulesLive, 29);
+    expect(towerRulesMax, 29);
     expect(towerGiantWardensRules, 26);
   });
 

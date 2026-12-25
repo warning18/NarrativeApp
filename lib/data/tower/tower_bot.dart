@@ -58,6 +58,7 @@ import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_stranger.dart';
 import 'tower_tables.dart';
 import '../../combat/battlefield_condition.dart';
+import 'tower_condition.dart' show towerFightDrawOf, towerRevisitSalt;
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
@@ -1020,7 +1021,7 @@ const int towerBotDoorMarketCoins = 15;
 /// again after the run's nth setback draws floor + n x this (floor events
 /// PR 1, as the proposal's harness drew them), so a refight is a fresh
 /// fight, not the one won before.
-const int towerBotRevisitSalt = 1000;
+const int towerBotRevisitSalt = towerRevisitSalt;
 
 /// Whether the bot's climbs roll the battlefield conditions the played
 /// fight rolls (Ambush, Dark, Cramped, High Ground, Shrine). A measure may
@@ -1030,9 +1031,7 @@ bool towerBotConditions = true;
 /// The fight stream's index of [run]'s fight (towerRandom's floor): its
 /// floor, or on a floor met again (at or below TowerRun.crest) its floor
 /// salted by the setbacks taken, so a refight is a fresh fight.
-int towerBotFightDraw(TowerRun run) => run.floor <= run.crest
-    ? run.floor + towerBotRevisitSalt * run.setbacks
-    : run.floor;
+int towerBotFightDraw(TowerRun run) => towerFightDrawOf(run);
 
 /// The health share at which the bot takes a shortcut (floor events PR 2;
 /// the proposal measured 70, 80 and 90%: at 80% it took 57 to 64% of the

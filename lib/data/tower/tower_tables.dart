@@ -207,7 +207,14 @@ const Map<String, double> towerProfessionPeakScale = {
 /// first, the people's technique stays; each calling's foes past floor 5
 /// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
 /// die. Live: a new climb plays rules 28 (27 is the switch back).
-const int towerRulesLive = 28;
+///
+/// 29, the weather in stretches (towerStretchWeatherRules, the user's go of
+/// 24 December 2026): one sky per five floors, told ahead, each with one good
+/// and one bad thing (weather_effects.dart's towerSkyPairs), and the fight's
+/// condition told before it (tower_condition.dart). A climb begun on rules 28
+/// keeps its skies; the Descent keeps today's. Live: a new climb plays rules
+/// 29 (28 is the switch back).
+const int towerRulesLive = 29;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -321,7 +328,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 28;
+const int towerRulesMax = 29;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

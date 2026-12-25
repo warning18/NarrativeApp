@@ -61,7 +61,9 @@ extension _FightSetup on _FightScreenState {
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
     _condition = modifiers.forcedCondition ??
-        (plain || !session.featureOpen(GameFeature.conditions)
+        (plain ||
+                modifiers.conditionTold ||
+                !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length,
@@ -71,8 +73,10 @@ extension _FightSetup on _FightScreenState {
     // The day's sky over the party (v1.208): none for a lesson or a test;
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
-        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
-            storm: modifiers.tower && modifiers.skyStorm)
+        ? (modifiers.tower && modifiers.towerSkyPairs
+            ? WeatherEffects.towerPair(modifiers.sky)
+            : WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
+                storm: modifiers.tower && modifiers.skyStorm))
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 
@@ -682,7 +686,7 @@ extension _FightSetup on _FightScreenState {
       }
       if (_sky.effectKey case final key?) {
         _log.add(_LogEntry(
-          '${trFor(lang, 'weather_${_sky.kind.name}')}: ${trFor(lang, key)}',
+          '${_skyName(lang)}${_sky.fill(trFor(lang, key))}',
           _LogKind.info,
         ));
       }

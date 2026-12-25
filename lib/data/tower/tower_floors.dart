@@ -280,13 +280,17 @@ class TowerFloor {
   /// with [unlocksOwned] unlocks (none given: ×1). [openingDieFaces] and
   /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
   /// [weather]: rules 13's (towerFightWeatherOf), the floor's sky and its
-  /// anomaly; null, no sky (the fight as before rules 13).
+  /// anomaly; null, no sky (the fight as before rules 13). [condition]:
+  /// rules 29's, told before the fight (towerConditionOf) when
+  /// [conditionTold].
   EncounterModifiers modifiersFor(String professionId,
           {String raceId = '',
           int unlocksOwned = 0,
           List<Map<String, dynamic>> openingDieFaces = const [],
           Map<String, String> openingDieAssignments = const {},
           TowerFightWeather? weather,
+          BattlefieldCondition? condition,
+          bool conditionTold = false,
           bool autoFirstRoll = false,
           int presence = 0,
           int mageMana = 0,
@@ -307,7 +311,8 @@ class TowerFloor {
         difficultyMultiplier:
             extraFor(professionId) * (weather?.foeScale ?? 1.0),
         damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
-        forcedCondition: ambush ? BattlefieldCondition.ambush : null,
+        forcedCondition: ambush ? BattlefieldCondition.ambush : condition,
+        conditionTold: conditionTold,
         forcedAffixes: affixes,
         forceElite: elite,
         // The calm first fight: no Elite or affix rolled, no condition.
@@ -352,6 +357,7 @@ class TowerFloor {
                 firstLegate: firstLegate, floor: floor, kind: kind),
         sky: weather?.sky.kind,
         skyStorm: weather?.effects.storm ?? false,
+        towerSkyPairs: weather?.pairs ?? false,
         forcedAnomaly: weather?.anomaly,
       );
 }

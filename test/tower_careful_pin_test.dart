@@ -90,6 +90,10 @@ void main() {
     // 2.10.487 (rules 28's Empty Face with the mage's late foes x1.10; the
     // simulator placing a skill as the app's offer does): was 44 / 5804
     // (45 of 240 now; 63 on rules 27 with that simulator, over the 60).
-    expect(pin, (top: 45, floorSum: 5799));
+    // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+    // condition told before it): was
+    // 45 / 5799 (53 of 240 now, under the 60; on 2,400 seeds 22.5 -> 22.0 %, the
+    // simulated hero rolling the Empty Face again as a player does).
+    expect(pin, (top: 53, floorSum: 5835));
   });
 }
