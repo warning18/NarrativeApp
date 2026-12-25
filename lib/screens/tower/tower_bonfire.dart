@@ -128,8 +128,10 @@ const double _fireK = 1.6;
 const double _fireDrop = 6;
 
 /// The room the fire scene keeps under its ground line, inside its box: the
-/// lit ellipse round the fire's foot reaches about this far below it.
-const double towerStageFoot = 40;
+/// fire and the shadows stay whole (the lit ellipse round the fire's foot is
+/// clipped at the box's foot), the scene as low as it can stand, clear of
+/// the floor's content above it.
+const double towerStageFoot = 14;
 
 /// The ground line of the fire scene on a box of height [h], the plate
 /// covering it with scale [s] from top [dy]: the plate's own floor, but never
