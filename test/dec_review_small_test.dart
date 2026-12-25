@@ -129,10 +129,9 @@ void main() {
 
     // A plain blow of 5 (the 4 scaled); the big hit lands (5 + 1) x 2.
     const line = 'Big hit: 12, unless you break it';
-    // It winds up now: the board says so, read or not; the number only read.
+    // It winds up now: the board says so with its number, read or not.
     expect(await sheetOf([always('heavy_windup')], read: 100), contains(line));
-    expect(await sheetOf([always('heavy_windup')]),
-        contains('Big hit: ?, unless you break it'));
+    expect(await sheetOf([always('heavy_windup')]), contains(line));
     // A big hit on its die it does not make now: only when the die is read.
     final held = [
       {...always('heavy_windup'), 'chance': 0.0001},
