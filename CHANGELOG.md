@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.506+1588]
+
+- **No more hidden storms in the Tower and the Descent.** An ordinary floor no longer brings a surprise hailstorm, earth break or other weather event: you only meet the sky the floor's box tells and the storm it announces at the guardian. New climbs and new descents only; one already begun keeps its old rules.
+
 ## [2.10.500+1582]
 
 - **The number on a foe's plate is now the health its blow will take from you.** It left out the Tide, the weather and the rest, so a giant told at 14 could hit for 29. The plate now counts everything known when it is shown: the Tide, the weather, a pack leader, a frenzy, a Weaken, your armour and the die on the table. A blow told as "HEAVY next turn" is counted for the turn it lands.
