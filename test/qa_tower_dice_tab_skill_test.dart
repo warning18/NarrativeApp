@@ -282,6 +282,9 @@ void main() {
         expect(disc.othersThan(null), isEmpty,
             reason: '$face is the Empty Face and shows a skill: $disc');
       } else if (want.skill case final skill?) {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face rolls $skill but its disc says empty: $disc');
         expect(disc.names(skill), isTrue,
             reason: '$face: the fight rolls ${skillDisplayName(skill)} '
                 '($skill) there, the Dice tab does not show it; its disc: '
@@ -290,6 +293,10 @@ void main() {
             reason: '$face shows another skill than the one the fight '
                 'rolls ($skill); its disc: $disc');
       } else {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face is a plain ${want.type} but its disc says empty: '
+                '$disc');
         expect(disc.texts, contains(want.value),
             reason: '$face is a plain ${want.type} ${want.value} in the '
                 'fight; its disc: $disc');

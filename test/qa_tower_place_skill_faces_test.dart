@@ -139,6 +139,8 @@ class _Shown {
     final skill = t.skill;
     // Rules 28's Empty Face, nothing set on it: its own mark, no skill.
     if (skill == towerBlankSkillId) return empty && !anySkill && !star;
+    // A real face drawn with the Empty Face's mark (QA's addition).
+    if (empty) return false;
     if (skill == null) return isPlain(t.type, t.value);
     if (t.open && openStar && !anySkill) return true;
     return isSkill(skill);
