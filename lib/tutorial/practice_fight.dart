@@ -233,6 +233,7 @@ List<PracticeStep> practiceStepsNewPageFor(String calling) => [
 /// practice reads them out (Fury's for the Carver; the others' own).
 String practiceGaugeTipKey(String calling) => switch (calling) {
       'warrior' => 'fury_tip_tower',
+      'cleric' => 'watchfire_tip_tower',
       _ => 'practice_${calling}_meter',
     };
 

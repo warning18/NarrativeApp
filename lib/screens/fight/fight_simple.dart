@@ -170,6 +170,8 @@ const Set<String> _frontIds = {
   'unmade_knight',
   'void_hound',
   'void_wisp',
+  // The practice fight's straw dummy (Art, #1747).
+  'practice_dummy',
 };
 
 /// How tall, in image pixels, the foes whose sprite stands above the 54 px

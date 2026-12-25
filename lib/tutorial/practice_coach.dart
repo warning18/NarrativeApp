@@ -258,12 +258,14 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         // A step to read about a part of the scene, on a short phone: in the
         // strip sheet, so the line never lies on the scene (the foe's plate
         // stands right under the title bar there).
+        final words = tr(ref, _step.textKey);
         final sheet = _step.sheet ||
             (_step.until == null &&
                 size.height < 700 &&
                 _target != null &&
                 top != null &&
-                _target!.bottom < top);
+                // About the scene, or too long for the strip's free row.
+                (_target!.bottom < top || words.length > 110));
         // A sheet about the gauge opens under it, the gauge lit above.
         if (sheet &&
             _target != null &&
@@ -278,10 +280,15 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         // so the foe's plate stays readable.
         final row = local(_globalOf(_keyedType('FightDieRow')));
         final pad = MediaQuery.paddingOf(context);
-        final slot = !sheet && size.height < 700 && row != null
+        final free = !sheet && size.height < 700 && row != null
             ? Rect.fromLTRB(
                 8, row.bottom - 6, size.width - 8, size.height - pad.bottom - 2)
             : null;
+        // Never over the part it asks for (the spells button stands in that
+        // row): at the top of the scene then.
+        final slot = free != null && _target != null && free.overlaps(_target!)
+            ? null
+            : free;
         final asksNext = !sheet && (_step.until == null || _last);
         // While Next is asked, the game's own red buttons are veiled grey.
         final veils = asksNext
