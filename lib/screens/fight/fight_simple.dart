@@ -28,7 +28,9 @@ double simpleSceneScale =
 int simpleSceneStep = const int.fromEnvironment('SIMPLE_STEP', defaultValue: 0);
 
 /// What the smaller figures give back to the die strip (dp): the spells list
-/// there gets it.
+/// there gets it. The foes (and their plates) stand that much higher, as the
+/// hero does, so the gap between them stays and the scene never moves when
+/// the list opens.
 const _stepRoom = [0.0, 14.0, 26.0];
 const _heroStepFactor = [1.0, 0.85, 0.72];
 const _foeStepFactor = [1.0, 0.80, 0.75];
@@ -1673,7 +1675,8 @@ extension _FightSimple on _FightScreenState {
     final crop = _cropOf(box);
     final line = -crop +
         (box.height + crop) * farFloorOf(_plateHere()).y -
-        simpleFoeLiftOf(box.height);
+        simpleFoeLiftOf(box.height) -
+        _stepRoom[simpleSceneStep];
     // A plate whose floor line lies low (the wards' and bosses' older plates)
     // would put the foes' feet level with the hero's head and the hero's plate
     // (which stands 70 under the feet) behind the die strip: the foes' feet

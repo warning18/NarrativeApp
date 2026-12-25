@@ -711,6 +711,7 @@
  "ux_prebattle_test.dart": 5.4,
  "ux_quest_plates_shots_test.dart": 0.7,
  "ux_scene_bands_shots_test.dart": 0.6,
+ "ux_scene_sizes_test.dart": 130,
  "ux_screen_backgrounds_shots_test.dart": 0.6,
  "ux_settings_dropdown_shot_test.dart": 0.7,
  "ux_shortcut_pack_shots_test.dart": 0.8,
