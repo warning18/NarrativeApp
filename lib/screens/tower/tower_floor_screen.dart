@@ -304,6 +304,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   bool _arrivalLoaded = false;
   String? _arrivalUp;
 
+  /// The arrival pop-in was opened by a tap on the sky box: it tells the
+  /// weather alone (#1863).
+  bool _arrivalSky = false;
+
   /// The ambush's banner up now (`seed:floor`), in place of the arrival
   /// pop-in on an ambush floor (A of the user's pick of 6 December); and the
   /// sudden event whose card (B) has been tapped (it opens the choice).
@@ -313,6 +317,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   @override
   void initState() {
     super.initState();
+    // A new visit: Vica may speak again on the floor she stands on.
+    towerVicaNewVisit();
     _loadArrival();
     // The climb's hero words the calling's labels (the Drawer's ink) on
     // its screens: the build menu, the tips, the sheets opened from here.
@@ -1350,6 +1356,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                                               onEventIntro: (key) => setState(() => _eventIntroSeen = key),
                                                                                                               onFight: () => _fight(run, data),
                                                                                                               onFightWith: (id) => _fightWith(id, data),
+                                                                                                              onSkyOpen: () => setState(() {
+                                                                                                                _arrivalUp = '${run.seed}:${run.floor}';
+                                                                                                                _arrivalSky = true;
+                                                                                                              }),
                                                                                                               onParley: (talk) => _parley(run, data, talk),
                                                                                                               onBuy: (id) => _buy(run, data, id),
                                                                                                               // By the fire, Back to the stair only closes the
@@ -1437,9 +1447,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 child: TowerArrival(
                   key: ValueKey('tower_arrival_$_arrivalUp'),
                   floor: run.floor,
-                  effects: towerFloorEffectsOf(run, data),
+                  effects: _arrivalSky
+                      ? towerSkyRowsOf(run, data)
+                      : towerArrivalEffectsOf(
+                          run, towerFloorEffectsOf(run, data)),
                   dicePerceptionHint: towerDiceUnreadable(run, data),
-                  onClose: () => setState(() => _arrivalUp = null),
+                  onClose: () => setState(() {
+                    _arrivalUp = null;
+                    _arrivalSky = false;
+                  }),
                 ),
               ),
             // The ambush's banner: over the floor; when it closes the fight
@@ -1505,6 +1521,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   // Her hint on the hero waits while the merchant's store
                   // is open: it would lie on the store's buttons.
                   child: TowerVicaGuide(
+                      floorKey: '${run.seed}:${run.floor}',
                       heroHint: bonfire || (merchant && _storeUp != storeKey))),
             if (_bookmark != null)
               Positioned(
@@ -1597,7 +1614,11 @@ class _FloorIntro extends ConsumerWidget {
     this.onFace,
     this.event,
     this.storeShown = true,
+    this.onSkyOpen,
   });
+
+  /// A tap on the sky box: the weather's pop-in.
+  final VoidCallback? onSkyOpen;
 
   /// Whether an open merchant's panel is up (v2.10.406): on a merchant's
   /// landing by the fire it opens by a tap on the merchant and closes back
@@ -1910,7 +1931,11 @@ class _FloorIntro extends ConsumerWidget {
               if (towerSkiesAhead(run).isEmpty)
                 TowerWeatherTags(run: run, data: data)
               else
-                TowerSkyBox(run: run, fire: bonfire),
+                TowerSkyBox(
+                    run: run,
+                    fire: bonfire,
+                    onOpen:
+                        towerSkyRowsOf(run, data).isEmpty ? null : onSkyOpen),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
               // Elite pack (the shortcut's tougher fight) its own.

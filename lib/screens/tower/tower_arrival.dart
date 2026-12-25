@@ -13,6 +13,9 @@ import '../../widgets/effect_values.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_floor_effects.dart';
+import '../../data/tower/tower_weather.dart' show towerRunWeatherAt;
+import '../../data/tower/tower_run.dart' show TowerRun;
+import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -57,6 +60,32 @@ String? towerArrivalVignetteOf(TowerFloorEffect e) {
       ? kind
       : null;
 }
+
+/// The floor's effects as the pop-in tells them (#1863, QA's finding 8): the
+/// weather's row only on the first floor, when the sky changes from the floor
+/// below, or when a guardian's storm is certain here. Otherwise the sky box's
+/// small sign keeps it, and a tap on the sign opens it ([TowerSkyBox]).
+List<TowerFloorEffect> towerArrivalEffectsOf(
+    TowerRun run, List<TowerFloorEffect> effects) {
+  final storm = effects.any((e) => e.kind == TowerFloorEffectKind.storm);
+  if (storm || run.floor <= 1) return effects;
+  final here = towerRunWeatherAt(run, run.floor)?.sky.kind;
+  final below = towerRunWeatherAt(run, run.floor - 1)?.sky.kind;
+  if (here != below) return effects;
+  return [
+    for (final e in effects)
+      if (e.kind != TowerFloorEffectKind.weather) e,
+  ];
+}
+
+/// The weather's rows of [run]'s floor (its sky and a certain storm): what a
+/// tap on the sky box opens.
+List<TowerFloorEffect> towerSkyRowsOf(TowerRun run, TowerData data) => [
+      for (final e in towerFloorEffectsOf(run, data))
+        if (e.kind == TowerFloorEffectKind.weather ||
+            e.kind == TowerFloorEffectKind.storm)
+          e,
+    ];
 
 /// Where the pop-in's panel starts: under the floor's header and its Stats,
 /// Gear and Dice chips (the L3 of v2.10.152 found them over its first row).
