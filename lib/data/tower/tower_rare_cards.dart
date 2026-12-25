@@ -88,23 +88,21 @@ const Map<String, double> towerRareCallingScale = {
 @visibleForTesting
 Map<String, double>? towerRareCallingScaleOverride;
 
-/// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
-/// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
-/// fight).
 /// [floor] with rules 28's foes (TowerRun.emptyFace): each calling's
-/// towerEmptyFaceLateScale past floor (depth) 5; in the Descent only for
-/// [towerEmptyFaceDescentScaled]; as it is otherwise.
+/// towerEmptyFaceLateScale past floor 5; past depth 5 of the Descent, its
+/// [towerEmptyFaceDescentScale]; as it is otherwise.
 TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
   if (!run.emptyFace || run.floor <= 5) return floor;
-  // The Descent: the casters' only (towerEmptyFaceDescentScaled).
-  if (run.isDescent &&
-      !towerEmptyFaceDescentScaled.contains(run.professionId)) {
-    return floor;
-  }
-  final scale = towerEmptyFaceLateScale[run.professionId];
+  // The Descent: its own scales (towerEmptyFaceDescentScale).
+  final scale = run.isDescent
+      ? towerEmptyFaceDescentScale[run.professionId]
+      : towerEmptyFaceLateScale[run.professionId];
   return scale == null ? floor : floor.scaledBy(scale);
 }
 
+/// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
+/// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
+/// fight).
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??

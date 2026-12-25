@@ -238,11 +238,18 @@ const Map<String, double> towerEmptyFaceLateScale = {
   'mage': 1.10,
 };
 
-/// The callings whose Descent depths take [towerEmptyFaceLateScale] too:
-/// the casters, who gain from the Empty Face there (unscaled: mage +10,
-/// cleric +8 points); the warrior and the rogue play the Descent unscaled
-/// (scaled, the warrior lost 7.6). The user's choice, 24 December 2026.
-const Set<String> towerEmptyFaceDescentScaled = {'mage', 'cleric'};
+/// Rules 28's foes in the Descent's depths past 5, by calling: the casters
+/// take their [towerEmptyFaceLateScale] (unscaled, the Empty Face gave the
+/// mage +10 and the cleric +8 points there); the warrior's are a little
+/// weaker, to win back what the Empty Face costs it there (every unlock,
+/// Heat 0: 33.0 % wins today, 28.2 with the Empty Face, 33.1 with these
+/// foes); the rogue and the ranger play today's depths. The user's
+/// choices, 24 and 25 December 2026.
+const Map<String, double> towerEmptyFaceDescentScale = {
+  'mage': 1.10,
+  'cleric': 1.05,
+  'warrior': 0.96,
+};
 
 /// The first rules whose Carver is dealt no spell (#1854).
 const int towerCarverNoSpellsRules = 27;
