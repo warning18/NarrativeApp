@@ -171,5 +171,15 @@
   "feet_row": 45,
   "head_top_row": 2,
   "source": "art/pixellab/dominion/white_soldier/rotations/south.png"
+ },
+ "practice_dummy": {
+  "file": "art/handoff/foes-front/practice_dummy_south.png",
+  "source": "art/handoff/practice-dummy/dummy_H_south.png (hand-drawn in code)",
+  "canvas": [
+   48,
+   48
+  ],
+  "feet_row": 44,
+  "head_top_row": 2
  }
 }
