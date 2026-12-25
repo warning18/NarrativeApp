@@ -772,7 +772,7 @@ extension _FightControls on _FightScreenState {
           if (down)
             Positioned(
                 top: downTop - 40,
-                left: (overlaySizeOf(dialogContext).width - 48) / 2,
+                left: _closeLeft(overlaySizeOf(dialogContext).width),
                 width: 48,
                 height: 48,
                 child: IconButton(
@@ -860,7 +860,10 @@ extension _FightControls on _FightScreenState {
     final strip = _stripKey.currentContext?.findRenderObject();
     if (strip is RenderBox && strip.attached && strip.hasSize) {
       final r = rectOnOverlay(context, strip);
-      return Rect.fromLTWH(r.left, r.top, r.width, 44);
+      // A short screen has its gauge on the ledge above the strip: the strip
+      // starts with the dice, and the list may cover them from its top.
+      return Rect.fromLTWH(
+          r.left, r.top, r.width, overlaySizeOf(context).height < 700 ? 0 : 44);
     }
     return null;
   }
@@ -965,7 +968,7 @@ extension _FightControls on _FightScreenState {
                                                   builder(inner, close))))))))),
               Positioned(
                   top: at - 40,
-                  left: (size.width - 48) / 2,
+                  left: _closeLeft(size.width),
                   width: 48,
                   height: 48,
                   child: IconButton(
@@ -1017,6 +1020,17 @@ extension _FightControls on _FightScreenState {
       (_simple || _colossus != null)
           ? _openStripSheet<T>(builder: (c, close) => builder(c))
           : showModalBottomSheet<T>(context: context, builder: builder);
+
+  /// Where the close button of a sheet over the die strip stands (its left
+  /// edge): in the middle, the meter row's free part; on the giants' page at
+  /// the right, since the calling's line stands in the middle there.
+  double _closeLeft(double width) => _colossus == null
+      ? (width - 48) / 2
+      // On a short screen the potion stands at the right edge: the button
+      // keeps left of it, right of the calling's line.
+      : overlaySizeOf(context).height < 700
+          ? width * 0.66
+          : width - 12 - 56;
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;
