@@ -8,10 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.491+1573]
+## [2.10.492+1574]
 
 - **The Tower's standing note no longer hides the buttons.** After a clan's offer, the note telling how your standing moved now shows near the top, under the tabs, for four seconds. Taps go straight through it, so the button under it still works. A new note replaces the old one, and it goes when you leave the page.
 - **The confirm step of a Tower prize keeps its buttons in sight.** On a small phone, "Change" and "Confirm" stay pinned at the bottom while the card above scrolls.
+- **Tower events count the room between the phone's bars.** Whether an event's answers stay pinned at the bottom now depends on the space left between the status bar and the navigation bar, not on the whole screen. Phones a little taller than 700 with both bars now get the pinned answers too.
 
 ## [2.10.490+1572]
 

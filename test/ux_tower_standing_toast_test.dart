@@ -1,7 +1,8 @@
 // The standing toast (a clan's gift taken) never covers a floor's main
 // button nor swallows a tap: it stands under the header, below the four tabs,
 // and a tap on what lies under it (a face of the placing step) goes through.
-// At 360 x 640 in French with the two-line message, and at 412 x 860.
+// At 360 x 640 in French with the two-line message, and at 412 x 860, with
+// the phone's status and navigation bars.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +19,9 @@ import 'support/fonts.dart';
 /// hang from under the header; measured at 360 x 640 in French: 122).
 const double _tabsFoot = 130;
 
+/// A status bar and a navigation bar, as on the user's phone.
+const _bars = FakeViewPadding(top: 24, bottom: 48);
+
 void main() {
   setUpAll(loadAppFonts);
   for (final size in const [Size(360, 640), Size(412, 860)]) {
@@ -25,6 +29,9 @@ void main() {
         (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
+      // The phone's bars: the app is drawn between them.
+      tester.view.padding = _bars;
+      tester.view.viewPadding = _bars;
       addTearDown(tester.view.reset);
       var fights = 0, faces = 0;
       late BuildContext ctx;
@@ -34,7 +41,8 @@ void main() {
             pixel: 2),
         home: Scaffold(
           appBar: AppBar(title: const Text('La Tour de Cendre')),
-          body: Builder(builder: (c) {
+          // As on the floor page, the body stands inside the bars.
+          body: SafeArea(child: Builder(builder: (c) {
             ctx = c;
             return TowerPinnedActions(
               padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
@@ -54,7 +62,7 @@ void main() {
                     child: const Text('Combattre')),
               ),
             );
-          }),
+          })),
         ),
       ));
       showTowerStandingToast(
@@ -67,8 +75,10 @@ void main() {
       final fight = tester.getRect(find.byKey(const Key('fight')));
       expect(toast.overlaps(fight), isFalse,
           reason: 'toast $toast over the button $fight');
-      expect(toast.top, greaterThanOrEqualTo(_tabsFoot),
+      expect(toast.top, greaterThanOrEqualTo(_bars.top + _tabsFoot),
           reason: 'toast $toast over the tabs');
+      expect(fight.bottom, lessThanOrEqualTo(size.height - _bars.bottom),
+          reason: 'button $fight under the navigation bar');
       await tester.tap(find.byKey(const Key('fight')));
       expect(fights, 1, reason: 'the tap reaches the button');
       await tester.tapAt(toast.center);

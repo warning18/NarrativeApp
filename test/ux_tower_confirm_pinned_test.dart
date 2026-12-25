@@ -26,6 +26,10 @@ void main() {
       await tester.runAsync(loadAppFonts);
       SharedPreferences.setMockInitialValues({'app_language': 'fr'});
       usePhone(tester, size);
+      // The phone's bars: the app is drawn between them.
+      const bars = FakeViewPadding(top: 24, bottom: 48);
+      tester.view.padding = bars;
+      tester.view.viewPadding = bars;
       final run =
           towerStart(seed: 5, raceId: 'human', professionId: 'mage', data: data)
               .copyWith(floor: 4);
@@ -36,7 +40,9 @@ void main() {
               buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
           home: Scaffold(
             appBar: AppBar(title: const Text('La Tour de Cendre')),
-            body: TowerPickConfirm(
+            // As on the floor page, the body stands inside the bars.
+            body: SafeArea(
+                child: TowerPickConfirm(
               run: run,
               data: data,
               reward: const TowerReward(TowerRewardKind.die, id: 'lantern_die'),
@@ -45,15 +51,15 @@ void main() {
               coinsGained: 3,
               onConfirm: () => confirmed++,
               onChange: () {},
-            ),
+            )),
           ),
         ),
       ));
       await tester.pumpAndSettle();
       for (final k in ['tower_change', 'tower_confirm']) {
         final r = tester.getRect(find.byKey(Key(k)));
-        expect(r.bottom, lessThanOrEqualTo(size.height),
-            reason: '$k at $r on a $size screen');
+        expect(r.bottom, lessThanOrEqualTo(size.height - bars.bottom),
+            reason: '$k at $r on a $size screen, under the navigation bar');
       }
       await tester.tap(find.byKey(const Key('tower_confirm')));
       expect(confirmed, 1);
