@@ -346,8 +346,8 @@ void main() {
         faces: faces,
         foes: [
           (
-            'bone_warden',
-            foe('bone_warden',
+            'inquisition_warden',
+            foe('inquisition_warden',
                 health: 4000, move: 'heavy_windup', also: const {'guile': 99})
           ),
         ],
