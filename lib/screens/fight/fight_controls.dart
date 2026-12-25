@@ -759,7 +759,7 @@ extension _FightControls on _FightScreenState {
                                     0.0,
                                     InkPopupBorder(pixel: look.pixel).inset -
                                         6)),
-                        child: _FadeAtFoot(child: scroller))
+                        child: _FadeAtFoot(sign: true, child: scroller))
                     : ConstrainedBox(
                         constraints:
                             BoxConstraints(maxHeight: max(120.0, top - 24)),

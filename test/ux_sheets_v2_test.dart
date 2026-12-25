@@ -85,6 +85,10 @@ void main() {
               isTrue,
               reason: 'the hero\'s health is not in view: $hp in $sheet');
         }
+        if (what == 'hero') {
+          expect(keyed((k) => k == 'hero_sheet_hits'), findsOneWidget,
+              reason: 'the hero\'s sheet does not say what the next hits do');
+        }
         if (what == 'die') {
           final faces = keyed((k) => k.startsWith('die_sheet_face_'));
           for (final e in faces.evaluate()) {

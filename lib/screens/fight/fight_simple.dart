@@ -797,8 +797,7 @@ extension _FightSimple on _FightScreenState {
                                                         e.enemyId) ??
                                                     _frontAssetOf(e.enemyId) ??
                                                     enemyFightSprite(e.enemyId)
-                                                        ?.idleAsset ??
-                                                    heroAsset,
+                                                        ?.idleAsset,
                                                 k: kf)))))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
@@ -2353,11 +2352,20 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
 
-  final String asset;
+  /// Null: no picture of this fighter exists (a last resort no foe reaches
+  /// today): a neutral dark silhouette, never someone else's picture.
+  final String? asset;
   final double k;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<BossFrame>(
+  Widget build(BuildContext context) => asset == null
+      ? SizedBox(
+          width: 24 * k,
+          height: 44 * k,
+          child: CustomPaint(painter: _SilhouettePainter()))
+      : _picture(asset!);
+
+  Widget _picture(String asset) => FutureBuilder<BossFrame>(
       future: _plainFrameOf(asset),
       builder: (context, snap) {
         final f = snap.data;
@@ -2384,6 +2392,25 @@ class _SceneFigure extends StatelessWidget {
                   child: CustomPaint(painter: _SceneFigurePainter(f))),
             ]));
       });
+}
+
+class _SilhouettePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xFF14161C)
+      ..isAntiAlias = false;
+    final w = size.width, h = size.height;
+    canvas.drawCircle(Offset(w / 2, h * .16), w * .22, p);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * .15, h * .32, w * .7, h * .68),
+            Radius.circular(w * .2)),
+        p);
+  }
+
+  @override
+  bool shouldRepaint(_SilhouettePainter old) => false;
 }
 
 class _SceneFigurePainter extends CustomPainter {
