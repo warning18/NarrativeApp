@@ -115,6 +115,7 @@ import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 import '../../data/tower/tower_enemy_name.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -2032,30 +2033,37 @@ class _FloorIntro extends ConsumerWidget {
         onFace != null
             ? 'tower_event_modal_forced'
             : 'tower_event_modal_choose');
+    // On a short screen the answers stay at the sheet's foot with their odds
+    // and outcomes, and the words above scroll under a fade (the user's rule
+    // of pinned buttons); a tall one shows the card whole.
+    final pin = MediaQuery.sizeOf(context).height < towerEventPinBelow;
+    final modal = Container(
+      key: const Key('tower_event_modal'),
+      padding: inkPopupInside(context, gap: pin ? 0 : 2),
+      decoration: inkPopupPanel(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Pinned, the line scrolls with the card's words.
+          if (pin)
+            Flexible(
+                child: TowerEventPin(
+                    lead: Text(noteText, style: note), child: modalCard))
+          else ...[
+            Text(noteText, style: note),
+            const SizedBox(height: 8),
+            modalCard,
+          ],
+        ],
+      ),
+    );
     return TowerSheetOverSnow(
       under: IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
       sheet: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
         child: Center(
-          child: SingleChildScrollView(
-            child: Container(
-              key: const Key('tower_event_modal'),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.97),
-                  border: Border.all(color: inkPaper, width: 2),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(noteText, style: note),
-                  const SizedBox(height: 8),
-                  modalCard,
-                ],
-              ),
-            ),
-          ),
+          child: pin ? modal : SingleChildScrollView(child: modal),
         ),
       ),
     );

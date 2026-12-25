@@ -8,12 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.487+1569]
+## [2.10.489+1571]
 
 - **One Empty Face on the starting die.** A new Tower climb or Descent starts with one face of the die blank: the starting die's second Slash, or the apprentice's die's Arcane Jab. It does nothing when rolled, and it says so: "Empty" on the dice, « Vide » in French. Your first new skill goes there, so it no longer replaces one of your die's own faces. Nothing else ever lands on that face: no smith, no clan bonus, no Bastion Slam.
 - **The foes past floor 5 are a little tougher to match**, by calling, so no one runs away with the extra skill: the mage most, then the cleric and the warrior, the rogue a touch; the ranger as before. In the Descent, the mage and the cleric meet that too, and the warrior's foes are a little weaker, so its Descent stays as it was.
 - **The Deaf Smith's bargain** still turns up when your die has a single Slash.
 - **New climbs and descents only**: a climb or descent already under way keeps its die and its foes (rules 28).
+
+## [2.10.488+1570]
+
+- **The Tower's single boxes wear the iron frame.** The arrival panel and its "Floor N" banner, the event to choose, the d20 of a check, the gear swap and the sudden event's card: Art's dark iron frames, at the same size and place as before.
+- **On a short phone, an event's answers stay on screen.** The shortcut, the parley, the bargain and the setback keep their buttons at the foot, each with its odds and what it brings. The words above scroll, and their edge fades while there is more to read. The event's picture gives its room to the words, and the parley's button says only « Parlementer » / "Talk" (the line under it names the stat).
+- **« Garder la mienne » reads on one line,** in a white outline and the same letters as « Remplacer ».
 
 ## [2.10.486+1568]
 
