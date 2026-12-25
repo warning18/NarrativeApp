@@ -304,6 +304,23 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
   final map = descentMapOfRun(run);
   final node = descentNodeOf(run) ??
       (descentWaysOf(run).firstOrNull ?? map.nodes[run.path.last]!);
+  final fought = _descentNodeFloor(run, node, data);
+  // The calm first fight (tower_calm_first.dart) plays at the way in.
+  return run.calmFirst && node.depth == 1 ? fought.calmed() : fought;
+}
+
+/// Whether [node] of [run]'s map is fought as an Elite: an elite node, or
+/// a fight node whose stand-in floor rolled its Elite (one foe in ten or so
+/// below depth 6, #1860). The map shows its skull then, so it never says
+/// "Fight" for an Elite. The calm first fight is never one.
+bool descentNodeIsElite(TowerRun run, DescentNode node, TowerData data) {
+  if (run.calmFirst && node.depth == 1) return false;
+  final floor = _descentNodeFloor(run, node, data);
+  return floor.elite || floor.elitePack;
+}
+
+/// [node]'s fight on [run]'s map, before the calm first fight.
+TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
   final standIn = towerFloorsFor(
     descentNodeSeed(run.seed, node),
     data.enemies,
@@ -333,8 +350,5 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
               ? descentLateFoeDamageOverride ?? descentLateFoeDamage
               : 1.0,
         );
-  final fought =
-      node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;
-  // The calm first fight (tower_calm_first.dart) plays at the way in.
-  return run.calmFirst && node.depth == 1 ? fought.calmed() : fought;
+  return node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;
 }

@@ -128,4 +128,53 @@ void main() {
     await tester.tap(no);
     expect(picks, [null]);
   });
+
+  // A caster's oath whose die has no Mana face: the extra line under the two
+  // boxes leaves both answers in reach, above the phone's navigation bar.
+  testWidgets('360x640 with the bars: the no-Mana line keeps both answers',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    SharedPreferences.setMockInitialValues({'app_language': 'fr'});
+    final data = towerDataFromAssets();
+    final at =
+        towerStart(seed: 5, raceId: 'human', professionId: 'mage', data: data);
+    usePhone(tester, const Size(360, 640), bars: (24, 48));
+    var seen = 0;
+    for (final clan in at.oathsLeft) {
+      final run = at.copyWith(
+          status: TowerStatus.choosing,
+          table: TowerTableKind.oath,
+          offer: [TowerReward(TowerRewardKind.clanOath, id: clan)]);
+      await tester.pumpWidget(ProviderScope(
+        key: ValueKey(clan),
+        child: MaterialApp(
+          theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
+          home: Scaffold(
+              body: SafeArea(
+                  child:
+                      TowerOathMoment(run: run, data: data, onPick: (_) {}))),
+        ),
+      ));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 100));
+      if (find.byKey(const Key('tower_oath_no_ink')).evaluate().isEmpty) {
+        continue;
+      }
+      seen++;
+      final no = find.byKey(const Key('tower_oath_not_now'));
+      final swear = find.byWidgetPredicate((w) =>
+          w.key is ValueKey &&
+          (w.key! as ValueKey)
+              .value
+              .toString()
+              .startsWith('tower_oath_swear_'));
+      for (final (name, f) in [('Not now', no), ('Swear', swear)]) {
+        expect(f.hitTestable(), findsOneWidget, reason: '$clan: $name');
+        expect(tester.getRect(f).bottom, lessThanOrEqualTo(640 - 48),
+            reason: '$clan: $name under the navigation bar');
+      }
+    }
+    expect(seen, greaterThan(0), reason: 'no clan die without Mana');
+  });
 }
