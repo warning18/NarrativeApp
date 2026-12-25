@@ -72,6 +72,11 @@ bool? descentEmptyFaceOverride;
 @visibleForTesting
 bool? descentRetuneOverride;
 
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// plays rules 31's foretold sky (TowerRun.descentForetold).
+@visibleForTesting
+bool? descentForetoldOverride;
+
 /// Tests only: in place of [descentGateOn] (a descent begun before it).
 @visibleForTesting
 bool? descentGateOverride;
@@ -136,6 +141,9 @@ TowerRun descentStart({
     // Rules 30's Descent scales, for a descent begun on rules 30 or later.
     if (descentRetuneOverride ?? asked >= towerDescentRetuneRules)
       'descentRetune': true,
+    // Rules 31's foretold sky, for a descent begun on rules 31 or later.
+    if (descentForetoldOverride ?? asked >= towerForetoldSkyRules)
+      'descentForetold': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

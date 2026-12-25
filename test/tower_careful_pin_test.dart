@@ -94,6 +94,8 @@ void main() {
     // condition told before it): was
     // 45 / 5799 (53 of 240 now, under the 60; on 2,400 seeds 22.5 -> 22.0 %, the
     // simulated hero rolling the Empty Face again as a player does).
-    expect(pin, (top: 53, floorSum: 5835));
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on 2,400
+    // seeds 21.96 -> 22.12 %): was 53 / 5835.
+    expect(pin, (top: 52, floorSum: 5842));
   });
 }

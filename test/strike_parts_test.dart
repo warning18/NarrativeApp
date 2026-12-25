@@ -44,7 +44,7 @@ Map<String, int> _read(String line) => {
 /// The number on the bar of the foe aimed at, and whether it says "?".
 (int, bool) _shown(WidgetTester tester) {
   final bar = fightBars(tester).where((b) => b.max != 400).first;
-  return (bar.pending, unsureFoes(tester).contains(bar.max));
+  return (bar.pending, bar.unsure);
 }
 
 /// The parts as they stand: checked to add up to the number the die says, and
