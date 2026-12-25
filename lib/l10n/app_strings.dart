@@ -4379,6 +4379,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Their die: {die}',
     AppLanguage.fr: 'Leur dé : {die}',
   },
+  'tower_die_no_ink': {
+    AppLanguage.en: 'No Ink face: it pays none of your spells.',
+    AppLanguage.fr: 'Aucune face d’Encre : il ne paie aucun de vos sorts.',
+  },
   'tower_oath_ask': {
     AppLanguage.en: 'Swear to {clan}?',
     AppLanguage.fr: 'Prêter serment\u00a0: {clan}\u00a0?',
