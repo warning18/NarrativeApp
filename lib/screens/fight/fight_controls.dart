@@ -816,7 +816,7 @@ extension _FightControls on _FightScreenState {
 
   /// A sheet over the die strip, in the spells list's place and iron frame,
   /// only as tall as [builder]'s content (it scrolls when that is longer than
-  /// the room). A tap outside or the ✕ on the frame's edge closes it; with
+  /// the room). A tap outside or the close button on the frame's edge closes it; with
   /// [pickAt] a tap in the scene may choose instead: it gets the place tapped
   /// (the overlay's) and returns the result, or null to just close.
   Future<T?> _openStripSheet<T>({
