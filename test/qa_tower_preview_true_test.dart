@@ -2,8 +2,8 @@
 // shown, 22 dealt). On real Tower fights, the bot's own heroes on the floors
 // they reached and the floors' own foes, every strike must take from each foe
 // at least what its bar announced before Confirm: the number shown is the
-// sure minimum (a critical, a tick or an ally may add to it). A resistance
-// the player does not know yet may take from it; so may a dodge.
+// sure minimum (a critical, a tick or an ally may add to it). Since #1918 a
+// resistance not met yet takes nothing from it: it is counted, with a "?".
 //
 // It also counts the strikes that dealt more than twice the number shown:
 // criticals do it now and then, a weakness left out does it every time. Beside
@@ -127,8 +127,6 @@ void main() {
       for (var i = 0; i < 260 && rounds < last; i++) {
         if (_ready(tester, confirm) case final button?) {
           final before = foes();
-          final secrets = find.text('×½').evaluate().length;
-          final unsure = unsureFoes(tester);
           final least = [for (final b in before) b.current];
           await tester.tap(button);
           // Until the next Roll: the lowest each foe's bar goes.
@@ -152,11 +150,11 @@ void main() {
             final dealt = before[k].current - least[k];
             final line = '$calling floor ${run.floor} round $rounds: shown '
                 '$shown, dealt $dealt, health ${before[k].current}';
-            if (dealt < sure && find.text('×½').evaluate().length <= secrets) {
+            if (dealt < sure) {
               short.add(line);
             }
             // Under a "?" the number is half the blow (#1918).
-            final whole = unsure.contains(before[k].max) ? shown * 2 : shown;
+            final whole = before[k].unsure ? shown * 2 : shown;
             if (dealt > whole * 2) over++;
           }
         } else if (_ready(tester, roll) case final button?) {
