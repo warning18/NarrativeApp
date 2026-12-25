@@ -50,8 +50,7 @@ extension _FightSetup on _FightScreenState {
             enemies: entries,
             forceElite: modifiers.forceElite,
             forcedAffixes: modifiers.forcedAffixes.isNotEmpty,
-            // Settled before the fight: no roll beats 0.
-            chance: modifiers.eliteTold ? 0 : _eliteChance,
+            chance: _eliteChance,
             random: _random);
     final session = ref.read(playerSessionProvider);
     _threat =

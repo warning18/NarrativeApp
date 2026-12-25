@@ -77,11 +77,6 @@ enum TowerStream {
   /// rolls one: towerRandom(seed, towerBotFightDraw, condition). Appended
   /// last, so every other stream keeps its draws.
   condition,
-
-  /// Whether a lone foe of a Green Descent's Fight node is an Elite, told on
-  /// its map (#1860, tower_descent.dart): towerRandom(node's seed, depth,
-  /// descentElite). Appended last, so every other stream keeps its draws.
-  descentElite,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -119,7 +114,6 @@ class TowerFloor {
     this.affixes = const [],
     this.elite = false,
     this.elitePack = false,
-    this.eliteTold = false,
     this.events = 0,
     this.heat = 0,
     this.rules = 1,
@@ -190,10 +184,6 @@ class TowerFloor {
   /// it but the screens (the Elite chip).
   final bool elitePack;
 
-  /// The Elite is settled before the fight ([elite] says it): the fight's
-  /// opening makes no Elite roll of its own (a Descent's Fight node, #1860).
-  final bool eliteTold;
-
   /// The floor events' version of the run it is in (TowerRun.events): with
   /// them on, the foes' scale is towerEventsFoeScale and [extra] reads
   /// towerEventsExtras (floor events PR 2).
@@ -237,32 +227,10 @@ class TowerFloor {
         affixes: affixes,
         elite: elite,
         elitePack: elitePack,
-        eliteTold: eliteTold,
         events: events,
         heat: heat,
         rules: rules,
         foeScale: foeScale * scale,
-        calm: calm,
-        armour: armour,
-        quietEarly: quietEarly,
-        lateDamage: lateDamage,
-      );
-
-  /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn.
-  TowerFloor withEliteTold(bool elite) => TowerFloor(
-        floor: floor,
-        kind: kind,
-        chapter: chapter,
-        extra: extra,
-        enemyIds: enemyIds,
-        affixes: affixes,
-        elite: elite,
-        elitePack: elitePack,
-        eliteTold: true,
-        events: events,
-        heat: heat,
-        rules: rules,
-        foeScale: foeScale,
         calm: calm,
         armour: armour,
         quietEarly: quietEarly,
@@ -347,7 +315,6 @@ class TowerFloor {
         conditionTold: conditionTold,
         forcedAffixes: affixes,
         forceElite: elite,
-        eliteTold: eliteTold,
         // The calm first fight: no Elite or affix rolled, no condition.
         calmOpening: calm,
         // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).

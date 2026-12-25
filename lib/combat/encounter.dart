@@ -74,7 +74,6 @@ class EncounterModifiers {
     this.tower = false,
     this.calmOpening = false,
     this.noAmbush = false,
-    this.eliteTold = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
@@ -210,11 +209,6 @@ class EncounterModifiers {
   /// floors 1 to 3 from rules 22: "ambushes are random but should not
   /// appear on floors 1 to 3"); the other conditions roll as before.
   final bool noAmbush;
-
-  /// Whether the foe is an Elite was settled before the fight ([forceElite]
-  /// says it): the opening rolls none (a Green Descent's Fight node, whose
-  /// map tells it, #1860).
-  final bool eliteTold;
 
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
@@ -374,7 +368,6 @@ class EncounterModifiers {
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
         calmOpening: calmOpening,
-        eliteTold: eliteTold,
         noAmbush: noAmbush,
         keepWounds: keepWounds,
         tutorial: tutorial,
