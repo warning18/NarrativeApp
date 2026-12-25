@@ -76,3 +76,37 @@ Suggested keys `condition_*_tag`.
 
 EN lengths: 17, 19, 17, 16 and 23 characters; FR: 28, 25, 18, 16 and 24.
 Ambush's FR is the longest: if it overflows, « Ils frappent d’abord » (21).
+
+## 5. Storms in the forecast (draft; Core-2 confirms the cases)
+
+A storm floor is a guardian's floor under rain (floors 5 and 10: a
+thunderstorm) or under dust (15 and 20: a sandstorm); from the code
+(`tower_weather.dart`, `field_anomaly.dart`), a storm is not forced any more:
+it comes about 1 climb in 5 (rain) and 1 in 7 (dust). The forecast says it
+before the floor. At most two lines at 360 px. The user's own example:
+« Pluie jusqu'à l'étage 5, orage au gardien ».
+
+Storm words (`{storm}`): thunderstorm / orage; sandstorm / tempête de sable.
+
+| Key (suggested) | Case | EN | FR |
+|---|---|---|---|
+| `tower_forecast_until_storm` | the sky, then a storm at its guardian, nothing after | {sky} until floor {n}, {storm} at the guardian | {sky} jusqu’à l’étage {n}, {storm} au gardien |
+| `tower_forecast_until_storm_then` | the storm, then another sky follows | {sky} until floor {n}, {storm} at the guardian, then {next} | {sky} jusqu’à l’étage {n}, {storm} au gardien, puis {next} |
+
+If the guardian's storm is the last floor of the stretch and the next sky
+starts right after, the second form says it all in two lines.
+
+What the storm does, if the box has room (a second line under the first;
+numbers from `field_anomaly.dart`, so slots; from the second round, for three
+rounds, per `towerStormAnomalyOf`):
+
+| Key (suggested) | EN | FR |
+|---|---|---|
+| `tower_storm_thunderstorm_effect` | Rounds 2 to 4: lightning +{a}%, Fire −{b}%, and each round a bolt strikes one fighter for {c}% of their health. | Manches 2 à 4\u00a0: foudre +{a}\u00a0%, Feu −{b}\u00a0%, et chaque manche un éclair frappe un combattant pour {c}\u00a0% de sa santé. |
+| `tower_storm_sandstorm_effect` | Rounds 2 to 4: Wind +{a}%, Fire +{b}%, Water −{c}%, the sand hides what they will do and wears {d}% of everyone's health each round. | Manches 2 à 4\u00a0: Vent +{a}\u00a0%, Feu +{b}\u00a0%, Eau −{c}\u00a0%, le sable cache leurs intentions et use {d}\u00a0% de la santé de chacun à chaque manche. |
+
+To confirm with Core-2 before these ship: that the storm anomaly is the same
+for both sides ("shared" in the code, for the sandstorm only; the
+thunderstorm hits one fighter a round, `one: true`); whether the elements'
+factors above are still the Tower's after the new weather replaces the old;
+and that "rounds 2 to 4" is still the storm's window.
