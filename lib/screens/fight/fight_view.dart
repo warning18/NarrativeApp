@@ -56,6 +56,22 @@ extension _FightView on _FightScreenState {
             child: IgnorePointer(child: _buildBackdrop(veil: 0.55))),
         Positioned.fill(child: _buildWeatherOverlay()),
         _SetupBody(
+          // The Tower's "Enter Battle", an ink-and-paper button (v2.10.391),
+          // pinned at the foot: on a small phone the page scrolls above it.
+          foot: widget.modifiers.tower
+              ? InkButton(
+                  buttonKey: const Key('fight_enter_battle'),
+                  label: tr(ref, 'enter_battle_button'),
+                  // The slanted red plate that moves on (the consistency
+                  // rules).
+                  primary: true,
+                  height: 52,
+                  minWidth: double.infinity,
+                  onPressed: equippedDie == null
+                      ? null
+                      : () => _startFight(skills, items),
+                )
+              : null,
           figures: FightFigures(
             allies: [for (final m in _party) _headIdFor(m)],
             foes: [for (final e in _enemies) e.enemyId],
@@ -327,20 +343,9 @@ extension _FightView on _FightScreenState {
                 const SizedBox(height: 8),
                 _buildLoadoutPicker(dice, skills, session),
               ],
-              const SizedBox(height: 16),
-              if (widget.modifiers.tower)
-                // An ink-and-paper button, the Tower's look (v2.10.391).
-                InkButton(
-                  buttonKey: const Key('fight_enter_battle'),
-                  label: tr(ref, 'enter_battle_button'),
-                  paper: true,
-                  height: 52,
-                  minWidth: double.infinity,
-                  onPressed: equippedDie == null
-                      ? null
-                      : () => _startFight(skills, items),
-                )
-              else
+              // The Tower's button is pinned at the page's foot (below).
+              if (!widget.modifiers.tower) const SizedBox(height: 16),
+              if (!widget.modifiers.tower)
                 ElevatedButton.icon(
                   onPressed: equippedDie == null
                       ? null
@@ -2042,10 +2047,14 @@ extension _FightView on _FightScreenState {
 /// battle (QA, v1.915), and a page that fills the screen is as it was. The
 /// room is measured after layout, so it never changes the page's own layout.
 class _SetupBody extends StatefulWidget {
-  const _SetupBody({required this.content, required this.figures});
+  const _SetupBody({required this.content, required this.figures, this.foot});
 
   final Widget content;
   final Widget figures;
+
+  /// Pinned under the scrolling content, always in sight (the Tower's
+  /// "Enter Battle", QA's L3 of 2.10.498 finding 4, #1764).
+  final Widget? foot;
 
   @override
   State<_SetupBody> createState() => _SetupBodyState();
@@ -2070,7 +2079,31 @@ class _SetupBodyState extends State<_SetupBody> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final body = _body(context);
+    final foot = widget.foot;
+    if (foot == null) return body;
+    return Column(children: [
+      // The page's foot fades out above the pinned button, so a page that
+      // goes on below reads as going on (not cut).
+      Expanded(
+          child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, 1 - 28 / rect.height.clamp(28, double.infinity), 1],
+          colors: const [Colors.black, Colors.black, Colors.transparent],
+        ).createShader(rect),
+        child: body,
+      )),
+      Padding(
+          padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 8),
+          child: foot),
+    ]);
+  }
+
+  Widget _body(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
           _measure(box.maxHeight);
           return Stack(

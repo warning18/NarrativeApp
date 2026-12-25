@@ -72,7 +72,10 @@ void main() {
       // Off: as before.
       expect(towerFloorOf(off, data).ambush, isTrue);
       if (towerEventKindOf(off) != null) events++;
-      if (towerFightWeatherFor(off.seed, 1).anomaly != null) anomalies++;
+      // Rules 30's skies: rules 31 rolls no anomaly on an ordinary floor.
+      if (towerFightWeatherFor(off.seed, 1, rules: 30).anomaly != null) {
+        anomalies++;
+      }
       // The fight's own roll: never an Elite or an affix.
       towerBotFight(
           run: run,

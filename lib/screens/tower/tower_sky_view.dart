@@ -123,9 +123,14 @@ List<InlineSpan> _figures(String template, List<int> values, Color figure) {
 /// long press reads the whole sentence. Nothing on a climb that foretells no
 /// sky.
 class TowerSkyBox extends ConsumerWidget {
-  const TowerSkyBox({super.key, required this.run, this.fire = false});
+  const TowerSkyBox(
+      {super.key, required this.run, this.fire = false, this.onOpen});
 
   final TowerRun run;
+
+  /// A tap on the box opens the weather's pop-in (#1863: it no longer opens
+  /// by itself on a floor whose sky has not changed). Null: no tap.
+  final VoidCallback? onOpen;
 
   /// A rest by the fire: Vica speaks when the next sky is a hard one.
   final bool fire;
@@ -198,7 +203,7 @@ class TowerSkyBox extends ConsumerWidget {
             .replaceAll('{bad}', '${pair.bad.$2.abs()}'));
     final box = Container(
       key: const Key('tower_sky_box'),
-      margin: const EdgeInsets.only(top: 10),
+      margin: EdgeInsets.only(top: fire ? 6 : 10),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
       decoration: BoxDecoration(
           color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
@@ -247,9 +252,17 @@ class TowerSkyBox extends ConsumerWidget {
       ),
     );
     final tip = [sentence, stormSentence].nonNulls.join('\n\n');
-    if (tip.isEmpty) return box;
+    final open = onOpen;
+    final tapped = open == null
+        ? box
+        : GestureDetector(
+            key: const Key('tower_sky_open'),
+            behavior: HitTestBehavior.opaque,
+            onTap: open,
+            child: box);
+    if (tip.isEmpty) return tapped;
     return Tooltip(
-        message: tip, triggerMode: TooltipTriggerMode.longPress, child: box);
+        message: tip, triggerMode: TooltipTriggerMode.longPress, child: tapped);
   }
 }
 
