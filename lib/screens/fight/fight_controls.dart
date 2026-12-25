@@ -581,10 +581,11 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
-    // Without the meter on screen the list rises from the lower third.
+    // Without the meter on screen the list rises from the lower third. Places
+    // are the overlay's, never the screen's (the app lies between the bars).
     final top = box == null
-        ? MediaQuery.sizeOf(context).height * 0.66
-        : box.localToGlobal(Offset.zero).dy;
+        ? overlaySizeOf(context).height * 0.66
+        : rectOnOverlay(context, box).top;
     final lang = ref.read(appLanguageProvider);
     // The Tower's pages wear the iron frame (consistency PR 6), read from
     // the page: a general dialog does not carry its theme.
@@ -607,7 +608,7 @@ extension _FightControls on _FightScreenState {
           Positioned(
             left: 12,
             right: 12,
-            bottom: MediaQuery.of(dialogContext).size.height - top + 6,
+            bottom: overlaySizeOf(dialogContext).height - top + 6,
             child: Material(
               key: const Key('spells_panel'),
               color: look == null ? scheme.surface : inkPopupFill,
@@ -637,9 +638,7 @@ extension _FightControls on _FightScreenState {
                 // A long list stays on screen: it scrolls under the page's
                 // top, its bar shown so one knows there is more.
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                      maxHeight: max(120.0,
-                          top - MediaQuery.of(dialogContext).padding.top - 24)),
+                  constraints: BoxConstraints(maxHeight: max(120.0, top - 24)),
                   child: Scrollbar(
                     thumbVisibility: true,
                     child: SingleChildScrollView(

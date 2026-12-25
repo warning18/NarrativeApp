@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/overlay_place.dart';
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
 import 'dart:ui' as ui;
@@ -166,6 +167,7 @@ import '../providers/story_providers.dart';
 import '../theme/stitched_ink.dart';
 import '../utils/fight_orientation.dart';
 import '../utils/face_style.dart';
+import '../utils/future_cache.dart';
 import '../utils/game_icons.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
 import '../widgets/immersive_notice.dart';
@@ -214,6 +216,7 @@ import 'tower/tower_look.dart' show TowerPanelStyle;
 import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
+import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 import '../data/tower/tower_enemy_name.dart';
 import '../widgets/ink_popup.dart'
@@ -958,6 +961,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The size of the area the new fight pages are drawn in this build (the
   /// app's SafeArea takes the status and navigation bars off the screen's).
   Size? _pageBox;
+
+  /// The fight page's stage (for measuring what stands where), the foes'
+  /// plates, and whether the turn word gave way to a plate on this screen.
+  final GlobalKey _pageStackKey = GlobalKey();
+  final Map<String, GlobalKey> _plateBoxKeys = {};
+  bool _turnWordHidden = false;
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
