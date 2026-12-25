@@ -499,3 +499,4 @@ All ten approved by the user: T1, T2, T3, T4 (Tower floors 1-9, 11-14, 16-19, 21
 
 ## Practice dummy, front view (candidates), 25 Dec 2026
 `art/handoff/practice-dummy/dummy_{D,E,F}_south.png` (48x48), 6 gens: create_image_pixflux text-to-image, Apollo forced palette, seed 1 (A-E) and 2 (F). A, B, C (first prompt) drew small living people on a stump: dropped. Raw in `art/pixellab-dummy/raw/`, prompts in `gen.py`. Board `docs/art/boards/practice-dummy-candidates.png`. Not wired; the user picks.
+Update 25 Dec: after the Manager's note (E reads as a thin robot) 2 more gens (G: init bandit = a target disc; no init = a thin mannequin; dropped), 8 of 9 in all. Final candidate **H** drawn by hand in code (`art/pixellab-dummy/hand.py`, 0 gens): `art/handoff/practice-dummy/dummy_H_south.png`, board `docs/art/boards/practice-dummy-final.png`. Not wired.
