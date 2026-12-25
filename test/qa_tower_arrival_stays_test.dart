@@ -36,27 +36,35 @@ void main() {
 
   /// One climb per weather the pop-in can announce, by the row's name key
   /// (weather_rain, weather_snow ...), found over seeds and floors from the
-  /// fourth (the first three are ambushes: their banner comes instead).
+  /// fourth (the first three are ambushes: their banner comes instead). The
+  /// sky is a new one there, another than on the floor below: since rules 29
+  /// a sky lasts five floors, and it is told as it comes (#1863).
   final byWeather = <String, TowerRun>{};
   for (var seed = 1; seed < 400; seed++) {
+    final start = towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: towerRulesLive,
+        data: data,
+        events: 0);
+    TowerRun on(int floor) => TowerRun.fromJson({
+          ...start.toJson(),
+          'rules': towerRulesLive,
+          'weather': true,
+          'floor': floor,
+        });
+    String? skyOf(TowerRun run) => towerFloorEffectsOf(run, data)
+        .where((e) => e.kind == TowerFloorEffectKind.weather)
+        .firstOrNull
+        ?.nameKey;
     for (var floor = 4; floor <= 29; floor++) {
-      final start = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: towerRulesLive,
-          data: data,
-          events: 0);
-      final run = TowerRun.fromJson({
-        ...start.toJson(),
-        'rules': towerRulesLive,
-        'weather': true,
-        'floor': floor,
-      });
-      for (final e in towerFloorEffectsOf(run, data)) {
-        if (e.kind == TowerFloorEffectKind.weather) {
-          byWeather.putIfAbsent(e.nameKey, () => run);
-        }
+      final run = on(floor);
+      final sky = skyOf(run);
+      if (sky != null &&
+          !byWeather.containsKey(sky) &&
+          sky != skyOf(on(floor - 1))) {
+        byWeather[sky] = run;
       }
     }
   }

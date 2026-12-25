@@ -7,6 +7,8 @@
 // anywhere else puts the plate away (v2.10.391, the user's note of 19
 // December); a long-press reads it when the hero's Perception can (the foe's
 // words and what it can do), else says it cannot.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +16,7 @@ import '../../l10n/app_strings.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/hero_anim.dart' show heroAnimOn;
 import 'tower_banner_family.dart';
+import 'tower_content_foot.dart';
 import 'tower_bonfire.dart' show towerBonfireNext;
 
 /// The banner's size, in logical pixels: Art's 64 x 96 cloth drawn 1.35 times
@@ -39,7 +42,17 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     required this.readable,
     required this.onEnter,
     this.enabled = true,
+    this.climb = false,
+    this.edgeRoom = double.infinity,
   });
+
+  /// The room between the banner's right side and the screen's edge: its
+  /// words stay 10 dp inside the edge.
+  final double edgeRoom;
+
+  /// The banner leads up to the next floor (a cleared floor with nothing
+  /// left to choose): its word is "Go up", not "Fight".
+  final bool climb;
 
   final List<TowerFoeInfo> foes;
 
@@ -55,6 +68,38 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
 class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
   bool _selected = false;
   bool _info = false;
+
+  /// The room between the floor content's foot ([foot], global) and the
+  /// top of the banner's words (4 dp above the banner), unbounded when the
+  /// content is not measured.
+  double _roomAbove(double? foot) {
+    if (foot == null) return double.infinity;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return double.infinity;
+    final top = box.localToGlobal(Offset.zero).dy - 4;
+    return top - foot - 2;
+  }
+
+  double? _sceneTop;
+
+  /// Tells the step area where the banner stands (tower_content_foot.dart).
+  void _report(Duration _) {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    _sceneTop = top;
+    if (towerSceneTop.value != top) towerSceneTop.value = top;
+  }
+
+  @override
+  void dispose() {
+    final mine = _sceneTop;
+    Future.microtask(() {
+      if (towerSceneTop.value == mine) towerSceneTop.value = null;
+    });
+    super.dispose();
+  }
 
   void _tap() {
     if (!widget.enabled) return;
@@ -74,6 +119,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
     final foes = widget.foes;
     if (foes.isEmpty) return const SizedBox.shrink();
     final names = [for (final f in foes) f.name];
+    WidgetsBinding.instance.addPostFrameCallback(_report);
     final plate = Container(
       key: const Key('tower_foe_banner_caption'),
       constraints: const BoxConstraints(maxWidth: 190),
@@ -181,6 +227,81 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               ]),
             ),
           ),
+          // What the banner does and whom it leads to, small, just above
+          // it (QA's L3 of 2.10.498, finding 6): "Fight" (or "Go up"), the
+          // foes' names under the word. The taps stay the same; the plate a
+          // tap shows takes its place.
+          if (!_selected)
+            Positioned(
+              // Centred over the banner, shifted left to keep 10 dp from the
+              // screen's edge.
+              left: (towerFoeBannerWidth - _captionWidth) / 2 +
+                  math.min(
+                      0.0,
+                      widget.edgeRoom -
+                          10 -
+                          (_captionWidth - towerFoeBannerWidth) / 2),
+              bottom: towerFoeBannerHeight + 4,
+              child: IgnorePointer(
+                // Only what fits between the floor's content and the banner:
+                // the word and the names, the word alone, or nothing (it
+                // never lies on the content).
+                child: ValueListenableBuilder<double?>(
+                  valueListenable: towerContentFoot,
+                  builder: (context, foot, _) {
+                    final wordStyle = theme.textTheme.labelMedium?.copyWith(
+                        color: inkPaper,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        shadows: _halo);
+                    final namesStyle = theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11,
+                        height: 1.2,
+                        color: inkPaper,
+                        shadows: _halo);
+                    final word = tr(
+                        ref,
+                        widget.climb
+                            ? 'tower_banner_climb'
+                            : 'tower_banner_fight');
+                    final room = _roomAbove(foot);
+                    final dir = Directionality.of(context);
+                    final scale = MediaQuery.textScalerOf(context);
+                    double tall(String text, TextStyle? style, int lines) =>
+                        (TextPainter(
+                                text: TextSpan(text: text, style: style),
+                                textDirection: dir,
+                                textScaler: scale,
+                                maxLines: lines)
+                              ..layout(maxWidth: _captionWidth))
+                            .height;
+                    final wordH = tall(word, wordStyle, 1);
+                    final namesH = tall(names.join(', '), namesStyle, 2);
+                    final showWord = room >= wordH;
+                    final showNames = room >= wordH + namesH;
+                    if (!showWord) return const SizedBox.shrink();
+                    return SizedBox(
+                      width: _captionWidth,
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(word,
+                                key: const Key('tower_foe_banner_word'),
+                                style: wordStyle),
+                            if (showNames)
+                              Text(names.join(', '),
+                                  key: const Key('tower_foe_banner_names'),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: namesStyle),
+                          ]),
+                    );
+                  },
+                ),
+              ),
+            ),
           if (_selected)
             Positioned(
               right: 0,
@@ -191,6 +312,16 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
         ]));
   }
 }
+
+/// A dark halo behind the words that stand on the plate itself.
+const List<Shadow> _halo = [
+  Shadow(color: inkBlack, blurRadius: 2),
+  Shadow(color: inkBlack, blurRadius: 4),
+  Shadow(color: inkBlack, blurRadius: 8),
+];
+
+/// The width of the words above the banner (long names wrap inside it).
+const double _captionWidth = 150;
 
 /// The banners that are a flag on a pole (outlaw, cultist): the shadow sits
 /// high on the cloth, to the pole's right.

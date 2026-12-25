@@ -758,6 +758,11 @@ extension _FightCards on _FightScreenState {
     final targetName = pending == null
         ? ''
         : _memberById(pending.targetId)?.displayName ?? '?';
+    // "It is about to go for You" reads badly (and worse in French, where
+    // the pronoun goes before the verb): the hero has a sentence of its own.
+    final targetPhrase = targetName == trFor(lang, 'you_label')
+        ? trFor(lang, 'intent_target_you')
+        : '${trFor(lang, 'intent_target_prefix')} $targetName';
     final categoryLabel = pending == null
         ? ''
         : trFor(
@@ -776,15 +781,13 @@ extension _FightCards on _FightScreenState {
             });
     final intentText = switch (tier) {
       TelegraphTier.none => trFor(lang, 'intent_unknown_desc'),
-      TelegraphTier.target =>
-        '${trFor(lang, 'intent_target_prefix')} $targetName.',
-      TelegraphTier.category =>
-        '${trFor(lang, 'intent_target_prefix')} $targetName ($categoryLabel).',
+      TelegraphTier.target => '$targetPhrase.',
+      TelegraphTier.category => '$targetPhrase ($categoryLabel).',
       TelegraphTier.full => pending!.move.tamper != null
           ? '$categoryLabel: ${pending.move.message} '
               '(${trFor(lang, tamperDescriptionKey(pending.move.tamper!))})'
           : pending.release || pending.move.intent == EnemyIntent.attack
-              ? '${trFor(lang, 'intent_target_prefix')} $targetName: '
+              ? '$targetPhrase: '
                   '${pending.move.message} '
                   '(${_toldSentence(_toldFace(enemy, foeDieFaceOfMove(pending.move)).damage, _toldLoss(enemy))}'
                   '${pending.move.element != 'None' ? ', ${elementLabel(pending.move.element, lang)}' : ''}).'

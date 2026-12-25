@@ -3920,6 +3920,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Choose one reward',
     AppLanguage.fr: 'Choisissez une récompense',
   },
+  // The Green Descent's own words for the spoils page and the recap hint
+  // (QA's second round, finding 10).
+  'descent_spoils_loot_title': {
+    AppLanguage.en: 'Depth {n}: spoils',
+    AppLanguage.fr: 'Profondeur {n}\u00a0: butin',
+  },
+  'descent_spoils_title': {
+    AppLanguage.en: 'Depth {n} spoils',
+    AppLanguage.fr: 'Butin de la profondeur {n}',
+  },
+  'descent_recap_hint_gear': {
+    AppLanguage.en:
+        'Your gear lagged the depths. Take and wear what they offer.',
+    AppLanguage.fr:
+        'Votre équipement a pris du retard sur les profondeurs. Prenez et portez ce qu\u2019elles offrent.',
+  },
   'tower_spoils_title': {
     AppLanguage.en: 'Floor {n} spoils',
     AppLanguage.fr: 'Butin de l’étage {n}',
@@ -4709,6 +4725,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_arrival_tap': {
     AppLanguage.en: 'Tap to close',
     AppLanguage.fr: 'Touchez pour fermer',
+  },
+  // The word on the foe's banner by the fire (QA's L3 of 2.10.498): what a
+  // tap on it does.
+  'tower_banner_fight': {
+    AppLanguage.en: 'Fight',
+    AppLanguage.fr: 'Combattre',
+  },
+  'tower_banner_climb': {
+    AppLanguage.en: 'Go up',
+    AppLanguage.fr: 'Monter',
   },
   'tower_banner_again': {
     AppLanguage.en: 'Tap again to fight',
@@ -7334,7 +7360,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
-  'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_empty': {AppLanguage.en: 'Empty', AppLanguage.fr: 'Face vide'},
   'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
@@ -10261,7 +10287,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'the face does what the party member before it does this round (the first in line repeats last round).',
     AppLanguage.fr:
-        'la face fait ce que fait le membre du groupe qui la précède ce round (le premier de la file répète le round précédent).',
+        'la face fait ce que fait le membre du groupe qui la précède cette manche (le premier de la file répète la manche précédente).',
   },
   'keyword_pain': {
     AppLanguage.en: 'Pain',
@@ -10375,9 +10401,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tamper_silence_desc': {
     AppLanguage.en:
-        'next round, Skill faces land blank (a skill set on a basic face falls back to that face).',
+        'next round, your Skill faces do nothing (a skill set on a plain face plays that face instead).',
     AppLanguage.fr:
-        'au round suivant, les faces de compétence tombent vides (une compétence posée sur une face simple revient à cette face).',
+        'à la manche suivante, vos faces de compétence ne font rien (une compétence posée sur une face simple joue cette face à la place).',
   },
   'tamper_curse': {
     AppLanguage.en: 'Curse',
@@ -10395,7 +10421,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tamper_mirror_desc': {
     AppLanguage.en: 'hits back with the party\'s best blow of the round.',
-    AppLanguage.fr: 'renvoie le meilleur coup du groupe de ce round.',
+    AppLanguage.fr: 'renvoie le meilleur coup du groupe de cette manche.',
   },
   'telegraph_category_tamper': {
     AppLanguage.en: 'Tampers with your dice',
@@ -10406,9 +10432,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Votre meilleur dé sera relancé à votre prochain lancer.',
   },
   'tamper_silence_laid': {
-    AppLanguage.en: 'Your Skill faces will land blank next round.',
+    AppLanguage.en: 'Your Skill faces will do nothing next round.',
     AppLanguage.fr:
-        'Vos faces de compétence tomberont vides au prochain round.',
+        'Vos faces de compétence ne feront rien à la prochaine manche.',
   },
   'tamper_curse_laid': {
     AppLanguage.en:
@@ -10425,9 +10451,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Réduite au silence',
   },
   'silence_round_note': {
-    AppLanguage.en: 'Silence: Skill faces land blank this round.',
+    AppLanguage.en: 'Silence: your Skill faces do nothing this round.',
     AppLanguage.fr:
-        'Silence\u00a0: les faces de compétence tombent vides ce round.',
+        'Silence\u00a0: vos faces de compétence ne font rien cette manche.',
   },
   'cursed_face_note': {
     AppLanguage.en:
@@ -12006,6 +12032,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'The party cannot read this enemy yet. More Perception than its Guile reveals who it will hit, then what with.',
     AppLanguage.fr:
         'Le groupe ne peut pas encore lire cet ennemi. Plus de Perception que sa Ruse révèle qui il frappera, puis avec quoi.',
+  },
+  'intent_target_you': {
+    AppLanguage.en: 'It is about to go for you',
+    AppLanguage.fr: 'Il s’apprête à vous viser',
   },
   'intent_target_prefix': {
     AppLanguage.en: 'It is about to go for',
@@ -14617,9 +14647,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'affix_skittish': {AppLanguage.en: 'Skittish', AppLanguage.fr: 'Craintif'},
   'affix_skittish_f': {AppLanguage.en: 'Skittish', AppLanguage.fr: 'Craintive'},
   'affix_skittish_desc': {
-    AppLanguage.en: 'Flees below a quarter health, taking part of the spoils.',
+    AppLanguage.en:
+        'Runs below a quarter health, and takes part of the loot with it.',
     AppLanguage.fr:
-        "Fuit sous un quart de sa vie, emportant une partie du butin.",
+        "Fuit sous un quart de sa santé, et emporte une partie du butin.",
   },
   'affix_frenzied': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragé'},
   'affix_frenzied_f': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragée'},
@@ -15321,15 +15352,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tide_mark_tip': {
     AppLanguage.en:
-        'The tide of the fight: your blows +{party}%, theirs +{enemies}%, and more each round.',
+        'The fight drags on: every blow grows, yours too. Yours +{party}%, theirs +{enemies}%, and more each round.',
     AppLanguage.fr:
-        'La marée du combat\u00a0: vos coups +{party}\u00a0%, les leurs +{enemies}\u00a0%, et davantage à chaque manche.',
+        'Le combat s’éternise\u00a0: chaque coup grossit, les vôtres aussi. Les vôtres +{party}\u00a0%, les leurs +{enemies}\u00a0%, et davantage à chaque manche.',
   },
   'tide_soon_tip': {
     AppLanguage.en:
-        'From round {round} the tide rises: your blows grow {party}% a round, theirs {enemies}%.',
+        'The fight will drag on: from round {round} every blow grows, yours too. Yours {party}% a round, theirs {enemies}%.',
     AppLanguage.fr:
-        'À partir de la manche {round}, la marée monte\u00a0: vos coups gagnent {party}\u00a0% par manche, les leurs {enemies}\u00a0%.',
+        'Le combat va s’éterniser\u00a0: dès la manche {round}, chaque coup grossit, les vôtres aussi. Les vôtres {party}\u00a0% par manche, les leurs {enemies}\u00a0%.',
   },
   'execute_tick_tip': {
     AppLanguage.en: 'Struck below this line, it falls.',
