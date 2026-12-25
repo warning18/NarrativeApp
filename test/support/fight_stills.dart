@@ -32,6 +32,7 @@ import 'package:narrative_data_app/widgets/fight_plates.dart'
     show FightPlateOverride;
 
 import 'fight_page_driver.dart';
+import 'fight_painted.dart';
 import 'mocks.dart';
 import 'pump.dart';
 import 'tower_screens_152.dart' show runPrefs152;
@@ -153,6 +154,15 @@ class Scene {
   }
 
   Future<void> shot(String what, {double ratio = 2}) async {
+    // Never a picture of a scene whose fighters are still loading.
+    final fighters = [
+      for (final e in keyed(
+              (k) => k == 'simple_hero' || k.startsWith('simple_foe_enemy_'))
+          .evaluate())
+        (e.widget.key! as ValueKey<String>).value,
+    ];
+    expect(await figuresLoaded(tester, fighters), isTrue,
+        reason: '$name, $what: a fighter has no sprite');
     final bytes = await tester.runAsync(() async {
       final object =
           boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -199,6 +209,7 @@ class Still {
 Future<Scene> openStill(
     WidgetTester tester, Still still, AppLanguage lang, String folder,
     {Size? size, (double, double)? bars}) async {
+  resetFightFigures();
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
