@@ -4022,6 +4022,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Pierces armour',
     AppLanguage.fr: 'Perce l’armure',
   },
+  // A status for a single turn (the plural is face_tip_status).
+  'tower_card_power_status_one': {
+    AppLanguage.en: '{status} for 1 turn',
+    AppLanguage.fr: '{status} pendant 1 tour',
+  },
   'tower_card_power_strikes': {
     AppLanguage.en: '{n} strikes',
     AppLanguage.fr: '{n} frappes',

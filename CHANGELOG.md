@@ -14,6 +14,10 @@ isn't reconstructable from git history alone.
 - **Placing a new skill says what happens to the Slam.** If the new skill goes on the Slam's face, the step says the Slam moves to another face, and which one, or that it is lost.
 - **A clan's standing note waits for its turn.** It no longer counts down behind a full-screen step (placing a skill, the market, an event, the floor's arrival, an ambush, a check). It shows once that step closes, for its full time.
 - **The weather stays behind an open tab.** Rain and snow no longer fall over the Stats, Gear, Dice and Spells panels.
+- **Skill cards say what they do first.** A skill or fusion card now leads with its effect for your hero, in bold: "Damage 11 · Fire", "Damage 8 · Earth · Poison for 3 turns". The skill's own words follow, smaller. An oath card says what it gives ("Gain: the clan's die, a free parley, half-price stalls.") and what it costs.
+- **The same line everywhere.** Under the hand and on the page where you place the new skill, the same effect line is shown.
+- **The cards fit a small phone.** On a 360 × 640 phone the card you hold stands whole above Take.
+- **Placing a new skill fits the screen.** The title is on one line, and every face of the die can be tapped without scrolling, at least a finger wide. On a small phone "Place it here" stays fixed at the bottom with the line about what you keep or lose just above it; the other two choices are just below. The new face's ribbon says "NEW" at every size, in your language.
 
 ## [2.10.500+1582]
 

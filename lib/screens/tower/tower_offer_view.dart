@@ -2151,7 +2151,7 @@ List<String> _towerSkillExtraParts(WidgetRef ref, Map<String, dynamic> skill) {
   return [
     if (element != 'None' && element.isNotEmpty) elementLabel(element, lang),
     if (const {'weaken', 'stun', 'poison'}.contains(status) && turns > 0)
-      tr(ref, 'face_tip_status')
+      tr(ref, turns == 1 ? 'tower_card_power_status_one' : 'face_tip_status')
           .replaceAll('{status}', tr(ref, 'face_kind_$status'))
           .replaceAll('{n}', '$turns'),
     if (strikes > 1)

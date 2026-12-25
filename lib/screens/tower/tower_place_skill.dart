@@ -356,32 +356,18 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
             SkillPixelIcon(skillId, size: IconSize.s24),
             const SizedBox(width: 8),
             Flexible(
-                // One line on a short phone, a size down if it must
-                // (the faces need the room), never cut.
-                child: short
-                    ? FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(line,
-                            key: const Key('tower_place_line'),
-                            maxLines: 1,
-                            style: TextStyle(
-                                fontFamily: InkFonts.prose,
-                                fontSize: 13.5,
-                                height: 1.25,
-                                fontWeight: FontWeight.w600,
-                                color: losing
-                                    ? const Color(0xFFFF8A80)
-                                    : inkPaper)))
-                    : Text(line,
-                        key: const Key('tower_place_line'),
-                        style: TextStyle(
-                            fontFamily: InkFonts.prose,
-                            fontSize: 13.5,
-                            height: 1.25,
-                            fontWeight: FontWeight.w600,
-                            color:
-                                losing ? const Color(0xFFFF8A80) : inkPaper))),
+                // On a short phone two lines at most, a size down (the faces
+                // need the room); never cut below a readable size.
+                child: Text(line,
+                    key: const Key('tower_place_line'),
+                    maxLines: short ? 2 : null,
+                    overflow: short ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: short ? 12 : 13.5,
+                        height: short ? 1.2 : 1.25,
+                        fontWeight: FontWeight.w600,
+                        color: losing ? const Color(0xFFFF8A80) : inkPaper))),
           ]),
         )),
       ];
