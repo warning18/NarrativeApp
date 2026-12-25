@@ -34,6 +34,8 @@ void main() {
     towerEmptyFaceLookOn = true;
     expect(towerFaceShowsEmpty(blank), isTrue);
     expect(towerFaceShowsEmpty(blank, setSkill: 'cleave'), isFalse);
+    // Some screens pass the face's own blank skill as the one set on it.
+    expect(towerFaceShowsEmpty(blank, setSkill: 'tower_blank'), isTrue);
     expect(towerFaceShowsEmpty(slash), isFalse);
     expect(towerFaceLine(blank, AppLanguage.en), 'Empty');
     expect(towerFaceLine(blank, AppLanguage.fr), 'Vide');
@@ -64,5 +66,16 @@ void main() {
       expect(tester.getSize(find.byType(EmptyFaceMark)), Size(size, size));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('on: the face disc is dim, with a dash and EMPTY',
+      (tester) async {
+    towerEmptyFaceLookOn = true;
+    await tester.pumpWidget(const MaterialApp(
+        home: Center(
+            child:
+                TowerFaceDisc(face: blank, side: 48, skillId: 'tower_blank'))));
+    expect(find.byKey(const Key('tower_face_disc_empty')), findsOneWidget);
+    expect(find.text('EMPTY'), findsOneWidget);
   });
 }

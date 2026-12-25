@@ -124,6 +124,45 @@ class TowerFaceDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     // A face that casts a skill (its own, or the one placed on it) is a skill
     // disc, whatever its number.
+    // The new dice's empty face (rules 28): a dimmer ring, a dash, "EMPTY".
+    if (towerFaceShowsEmpty(face, setSkill: skillId)) {
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          key: const Key('tower_face_disc_empty'),
+          width: side,
+          height: side,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: inkDark,
+              border: Border.all(
+                  color: selected ? inkRed : inkSlate,
+                  width: selected ? 2.5 : 1.5)),
+          alignment: Alignment.center,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+                width: side * 0.3,
+                height: (side * 0.06).clamp(1.5, 4.0),
+                margin: EdgeInsets.symmetric(vertical: side * 0.1),
+                color: inkGrey),
+            SizedBox(
+              width: side * 0.8,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(trFor(lang, 'die_face_empty').toUpperCase(),
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: side * 0.17,
+                        height: 1.2,
+                        color: inkGrey,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
     final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     final badge = skill ? null : basic;
     final ranked = badge != null && badge.rank > 0;
