@@ -490,7 +490,23 @@ void paintFightBackdrop(
     WeatherKind.fog => SideParticles.fog,
     _ => SideParticles.none,
   };
-  if (weather && particles != SideParticles.none && stage != FightStage.hall) {
+  // The Tower's fog and ash have their own pixel weather (the user's note of
+  // 25 December: the fog read as a faint darkening, the ash as too little):
+  // fog as slow low banks over the ground and the far wall, ash as grey
+  // flakes with a few embers. Behind the foes, their bars and the die.
+  final towerSky = heavy &&
+      stage != FightStage.hall &&
+      (sky == WeatherKind.fog || sky == WeatherKind.ash);
+  if (weather && towerSky) {
+    final cell = size.width / pixelStageColumns;
+    if (sky == WeatherKind.fog) {
+      paintTowerFog(canvas, size, t, cell);
+    } else {
+      paintTowerAsh(canvas, size, t, cell);
+    }
+  } else if (weather &&
+      particles != SideParticles.none &&
+      stage != FightStage.hall) {
     // The Tower's fights (heavy) fill the whole screen: rain and ash fall
     // heavier, the rest at their usual strength, and none as a wash or slab.
     final strength = !heavy
@@ -624,6 +640,77 @@ void _fogBanks(Canvas canvas, Size size, double t, Color colour, double level) {
         paint);
   }
 }
+
+/// The Tower's fog in a fight, in pixels: slow banks drifting over the far
+/// wall and, thicker, over the ground; a few cells of each bank thinned so it
+/// reads as fog, not as slabs. [t] in seconds; still when motion is reduced.
+void paintTowerFog(Canvas canvas, Size size, double t, double cell) {
+  final px = math.max(3.0, cell * 3).floorToDouble();
+  final paint = Paint()..isAntiAlias = false;
+  // (top of the band, its height, banks, alpha, drift in cells a second)
+  const bands = [
+    (0.30, 0.12, 4, 0.30, 0.6), // the far wall
+    (0.62, 0.30, 6, 0.42, 1.0), // the ground
+  ];
+  for (var b = 0; b < bands.length; b++) {
+    final (top, height, banks, alpha, drift) = bands[b];
+    for (var k = 0; k < banks; k++) {
+      final seed = b * 31 + k;
+      final w = size.width * (0.45 + _h(seed + 1) * 0.35);
+      final h = size.height * height * (0.45 + _h(seed + 2) * 0.4);
+      final span = size.width + w;
+      final x = ((_h(seed + 3) * span + t * drift * px * (0.6 + _h(seed + 4))) %
+              span) -
+          w;
+      final y = size.height * (top + _h(seed + 5) * height * 0.7);
+      // A bank in stepped rows (one rect a row: the frame costs like the
+      // rain's), widest in its middle, each row's ends snapped to the grid.
+      final cx = x + w / 2;
+      for (var ry = 0.0; ry < h; ry += px) {
+        final row = ry / h; // 0 top, 1 bottom
+        final half = w /
+            2 *
+            math.sqrt(math.sin(math.pi * row)) *
+            (0.85 + 0.15 * _h(seed * 7 + (ry / px).floor()));
+        final left = ((cx - half) / px).floorToDouble() * px;
+        final right = ((cx + half) / px).ceilToDouble() * px;
+        paint.color = _towerFog.withValues(
+            alpha: alpha * (0.5 + 0.5 * math.sin(math.pi * row)));
+        canvas.drawRect(Rect.fromLTRB(left, y + ry, right, y + ry + px), paint);
+      }
+    }
+  }
+}
+
+/// The Tower's ash in a fight, in pixels: grey flakes, some light some dark,
+/// falling slowly with a sway (snow falls white and round), and a few embers
+/// rising and flickering.
+void paintTowerAsh(Canvas canvas, Size size, double t, double cell) {
+  final px = math.max(3.0, cell * 2).floorToDouble();
+  final paint = Paint()..isAntiAlias = false;
+  for (var i = 0; i < 90; i++) {
+    final p = ((t * (0.05 + _h(i) * 0.05)) + _h(i + 40)) % 1.0;
+    final x =
+        (size.width * _h(i + 7) + math.sin(t * 0.9 + i) * px * 3) % size.width;
+    final y = p * (size.height + px * 4) - px * 2;
+    final tone = Color(ApolloTones.smoke[i % 3]);
+    paint.color = tone.withValues(alpha: 0.9);
+    // A flake: one cell, or two side by side tumbling.
+    final wide = (t * 2 + i).floor() % 3 == 0;
+    canvas.drawRect(Rect.fromLTWH(x, y, wide ? px * 2 : px, px), paint);
+  }
+  for (var i = 0; i < 7; i++) {
+    final p = ((t * (0.06 + _h(i + 80) * 0.05)) + _h(i + 90)) % 1.0;
+    final x = size.width * _h(i + 85) + math.sin(t * 1.6 + i * 2) * px * 2;
+    final y = size.height * (1 - p);
+    final flicker = 0.5 + 0.5 * math.sin(t * 9 + i * 3);
+    paint.color = Color(ApolloTones.fire[i.isEven ? 0 : 1])
+        .withValues(alpha: (0.45 + 0.5 * flicker) * math.sin(math.pi * p));
+    canvas.drawRect(Rect.fromLTWH(x, y, px * 1.5, px * 1.5), paint);
+  }
+}
+
+const Color _towerFog = Color(0xFFE3E9E8);
 
 void _cracksGlow(
     Canvas canvas, Size size, double t, Color colour, double level) {
@@ -793,7 +880,7 @@ void _paintAnomaly(Canvas canvas, Size size, String id, FightScenery s,
       _motes(canvas, size, t * 6, const Color(0xFFF4F8FB), level,
           count: 40, up: false, radius: 2.6);
     case 'fog_bank':
-      _fogBanks(canvas, size, t, const Color(0xFFE3E9E8), level);
+      _fogBanks(canvas, size, t, _towerFog, level);
     case 'whiteout':
       _veil(canvas, size, const Color(0xFFF4F8FB), 0.4 * level);
       _streaks(canvas, size, t, Palette.white, level,
