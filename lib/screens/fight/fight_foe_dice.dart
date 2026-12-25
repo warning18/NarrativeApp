@@ -347,14 +347,19 @@ extension _FightFoeDice on _FightScreenState {
 
   /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
   /// face says (enemyDieFacesOf); null without one, and in the story. Only
-  /// once the foe's die is fully read; '?' while the board announces its big
-  /// hit unread ([_foeWindingUp]), as the board gives no number then.
+  /// once the foe's die is fully read, or for the blow it winds up now, which
+  /// its plate tells whatever the read ([_foeWindingUp]).
   String? _bigHitOf(_EnemyMember enemy) {
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
     if (!widget.modifiers.tower || skills == null) return null;
     if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
         TelegraphTier.full) {
-      return _foeWindingUp(enemy) ? '?' : null;
+      // The blow it winds up, as its plate tells it; nothing of the rest.
+      final pending = enemy.pendingMove;
+      if (!_foeWindingUp(enemy)) return null;
+      return pending != null && pending.move.intent == EnemyIntent.charge
+          ? '${_toldFace(enemy, foeDieFaceOfMove(pending.move), round: _roundsStarted + (pending.release ? 0 : 1)).damage}'
+          : '?';
     }
     final faces = enemyDieFacesOf(
         {...enemy.data, 'damage': enemy.damage}, skills,
