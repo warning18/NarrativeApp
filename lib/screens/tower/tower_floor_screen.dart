@@ -45,6 +45,7 @@ import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
+import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
@@ -96,6 +97,7 @@ import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
+import 'tower_sky_hole.dart';
 import 'tower_content_foot.dart';
 import 'tower_inventory.dart';
 import 'tower_door_step.dart';
@@ -969,11 +971,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           floor: run.floor,
           descent: run.isDescent,
           child: SafeArea(
-            child: TowerPlaceSkill(
-              run: run,
-              data: data,
-              onPlace: (face) =>
-                  ref.read(towerProvider.notifier).placeSkill(face, data: data),
+            // The standing note waits until the step closes.
+            child: TowerToastHold(
+              child: TowerPlaceSkill(
+                run: run,
+                data: data,
+                onPlace: (face) => ref
+                    .read(towerProvider.notifier)
+                    .placeSkill(face, data: data),
+              ),
             ),
           ),
         ),
@@ -991,11 +997,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // (v2.10.276, tower_market_screen.dart).
     final market = towerMarketScreenOn ? towerMarketOf(run, data) : null;
     if (market != null) {
-      return TowerMarketScreen(
-          run: run,
-          data: data,
-          market: market,
-          onLeave: () => _leaveStore(run));
+      return TowerToastHold(
+          child: TowerMarketScreen(
+              run: run,
+              data: data,
+              market: market,
+              onLeave: () => _leaveStore(run)));
     }
     // A merchant's floor with its store open: the keeper sits by the bonfire
     // with his stall, on the floor's own picture (v2.10.271).
@@ -1444,6 +1451,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             // The floor-arrival pop-in: over the floor, before any sheet.
             if (_arrivalUp == '${run.seed}:${run.floor}')
               Positioned.fill(
+                  child: TowerToastHold(
                 child: TowerArrival(
                   key: ValueKey('tower_arrival_$_arrivalUp'),
                   floor: run.floor,
@@ -1462,11 +1470,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     _arrivalSky = false;
                   }),
                 ),
-              ),
+              )),
             // The ambush's banner: over the floor; when it closes the fight
             // starts with the foes first (when nothing else is left to choose).
             if (_ambushUp == '${run.seed}:${run.floor}')
               Positioned.fill(
+                  child: TowerToastHold(
                 child: TowerAmbushBanner(
                   key: ValueKey('tower_ambush_$_ambushUp'),
                   onClose: () async {
@@ -1479,7 +1488,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     if (mounted) setState(() => _ambushUp = null);
                   },
                 ),
-              ),
+              )),
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
             // The bookmarks sit over the whole floor (the weather too).
             Positioned(
@@ -1534,22 +1543,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 left: 8,
                 right: 8,
                 bottom: 8 + MediaQuery.paddingOf(context).bottom,
-                child: TowerBookmarkPanel(
-                    run: run,
-                    data: data,
-                    which: _bookmark!,
-                    onSwitch: (b) => setState(() => _bookmark = b),
-                    onClose: () => setState(() => _bookmark = null)),
+                // The weather stays behind it (tower_sky_hole.dart).
+                child: TowerSkyHole(
+                  child: TowerBookmarkPanel(
+                      run: run,
+                      data: data,
+                      which: _bookmark!,
+                      onSwitch: (b) => setState(() => _bookmark = b),
+                      onClose: () => setState(() => _bookmark = null)),
+                ),
               ),
             // The check's d20 in its own pop-in, then straight on.
             if (_checkRolling != null)
               Positioned.fill(
-                child: TowerCheckRoll(
+                child: TowerToastHold(
+                    child: TowerCheckRoll(
                   key: ValueKey('tower_check_${run.seed}_${run.floor}'),
                   result: _checkRolling!,
                   ambush: _checkAmbush,
                   onDone: () => _checkDone(data),
-                ),
+                )),
               ),
           ]),
         ));
@@ -2039,13 +2052,18 @@ class _FloorIntro extends ConsumerWidget {
                           // made on what the die does.
                           Padding(
                             padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                            child: TowerFaceRow(
-                                key: Key('tower_fight_faces_${d.id}'),
-                                faces: d.faces,
-                                side: 24,
-                                assigned: d.inPlay
-                                    ? hero.diceSkillAssignments
-                                    : towerDieAssignmentsOf(run, data, d.id)),
+                            child: Builder(builder: (context) {
+                              final assigned = d.inPlay
+                                  ? hero.diceSkillAssignments
+                                  : towerDieAssignmentsOf(run, data, d.id);
+                              return TowerFaceRow(
+                                  key: Key('tower_fight_faces_${d.id}'),
+                                  // As the fight rolls it (#1902).
+                                  faces: towerFacesAsRolled(d.faces, assigned,
+                                      towerBastionKitOf(run, hero)),
+                                  side: 24,
+                                  assigned: assigned);
+                            }),
                           ),
                         ]),
                   )
@@ -2087,6 +2105,7 @@ class _FloorIntro extends ConsumerWidget {
       if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
         return Stack(fit: StackFit.expand, children: [
           IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
+          const TowerToastHold(child: SizedBox.shrink()),
           TowerEventIntro(
             key: ValueKey('popin:$key'),
             kind: TowerEventKind.merchant,
@@ -2105,6 +2124,7 @@ class _FloorIntro extends ConsumerWidget {
         eventIntroSeen != introKey) {
       return Stack(fit: StackFit.expand, children: [
         IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
+        const TowerToastHold(child: SizedBox.shrink()),
         TowerEventIntro(
           key: ValueKey('popin:$introKey'),
           kind: shown.kind!,
@@ -2144,8 +2164,15 @@ class _FloorIntro extends ConsumerWidget {
         ],
       ),
     );
+    // The standing note waits until the event's card is answered.
     return TowerSheetOverSnow(
-      under: IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
+      under: IgnorePointer(
+          child: Opacity(
+              opacity: 0.35,
+              child: Stack(children: [
+                page,
+                const TowerToastHold(child: SizedBox.shrink()),
+              ]))),
       sheet: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
         child: Center(

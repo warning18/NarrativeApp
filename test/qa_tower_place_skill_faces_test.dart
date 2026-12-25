@@ -10,7 +10,8 @@
 // face and, when the slot is chosen, the strip's "before" icon and name all
 // name the face the die really holds, which is the one the fight rolls
 // (fight_setup.dart: limitedFaceAssignments over the die's faces and the
-// hero's picks, dice_faces.dart's faceSkillId), the same source the Dice tab
+// hero's picks, dice_faces.dart's faceSkillId, then a Bastion Carver's own
+// faces, carver_bastion.dart's bastionFaces), the same source the Dice tab
 // reads since v2.10.215 (test/qa_tower_dice_tab_skill_test.dart).
 //
 // What is real here: the climbs are seeded ones on the live rules, played by
@@ -40,12 +41,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/carver_bastion.dart'
+    show bastionSlamSkillId;
 import 'package:narrative_data_app/combat/dice_faces.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/widgets/empty_face.dart' show EmptyFaceMark;
@@ -65,6 +67,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_die_as_rolled.dart';
 
 /// The kind a plain face is drawn with (tower_face_disc), in either language:
 /// a Defend face still can never wear another kind's word.
@@ -241,12 +244,7 @@ void main() {
   // limitedFaceAssignments over the session's diceSkillAssignments of the
   // die; a face with a pick casts it, dice_faces.dart's faceSkillId).
   List<_Truth> fightFaces(TowerRun run) {
-    final hero = towerHeroOf(run, data);
-    final session = towerSessionOf(run, data, hero: hero);
-    final die = session.equippedDiceId!;
-    final shown = hero.ownedDice[die]!;
-    final kept = limitedFaceAssignments(data.facesOf(die),
-        session.diceSkillAssignments[die] ?? const {}, data.skills);
+    final (faces: shown, :kept) = dieAsRolled(run, data);
     return [
       for (var i = 0; i < shown.length; i++)
         (
@@ -587,6 +585,21 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
     await settle(tester);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
+    // Bastion Slam stood on the face taken: the step said, before the choice
+    // was made, which face it moves to, or that it is lost.
+    int slamOf(List<_Truth> faces) =>
+        faces.indexWhere((t) => t.skill == bastionSlamSkillId);
+    final slamTo = slamOf(truth) == target ? slamOf(after) : -1;
+    if (slamOf(truth) == target) {
+      expect(shown.words, contains(nameOf(bastionSlamSkillId)),
+          reason: '$label: the Slam leaves face ${target + 1} without a word');
+      if (slamTo >= 0) {
+        expect(shown.words, contains('face ${slamTo + 1}'),
+            reason: '$label: the Slam moves to face ${slamTo + 1}');
+      }
+    } else {
+      expect(slamOf(after), slamOf(truth), reason: '$label: the Slam moved');
+    }
     final tab = <String>[];
     for (var i = 0; i < after.length; i++) {
       final disc = shownOf(find.byKey(Key('tower_die_face_$i')));
@@ -595,8 +608,9 @@ void main() {
         tab.add('face ${i + 1}: the Dice tab shows $disc, the fight rolls '
             '${_say(after[i])}');
       }
-      // A face the placement left alone is what the step was judged against.
-      if (i != target && after[i].skill != truth[i].skill) {
+      // A face the placement left alone is what the step was judged against,
+      // but for a Carver's Slam put off its face (below).
+      if (i != target && i != slamTo && after[i].skill != truth[i].skill) {
         tab.add('face ${i + 1} changed with the placement on face '
             '${target + 1}: ${_say(truth[i])} became ${_say(after[i])}');
       }
@@ -624,7 +638,8 @@ void main() {
   // calling's and the people's own skills on its technique faces, plain
   // Attack and Defend faces, and (a fighter's die) one open face.
   Future<void> first(
-      WidgetTester tester, String calling, int seed, AppLanguage lang) async {
+      WidgetTester tester, String calling, int seed, AppLanguage lang,
+      {bool onSlam = false}) async {
     final table = tableOf(calling, seed);
     final waiting = await reachStep(tester, table, lang);
     expect(waiting.skillPlaced, isEmpty);
@@ -634,7 +649,15 @@ void main() {
       expect(truth.where((t) => t.skill != null && !t.open).length,
           greaterThanOrEqualTo(2),
           reason: 'the $calling starts with its own skills on the die');
-    }, targetOf: lastAttack);
+      if (onSlam) {
+        expect(truth.map((t) => t.skill), contains(bastionSlamSkillId),
+            reason: 'the Slam is on the die of floor ${waiting.floor}');
+      }
+    },
+        targetOf: onSlam
+            ? (truth, _) =>
+                truth.indexWhere((t) => t.skill == bastionSlamSkillId)
+            : lastAttack);
   }
 
   // (b): the second skill card, the first one placed by the player on a
@@ -693,6 +716,11 @@ void main() {
       'a warrior\'s first skill: every slot of the step names the face the '
       'die holds (wheel, die, strip), in French',
       (tester) => first(tester, 'warrior', 1, AppLanguage.fr));
+
+  testWidgets(
+      'a warrior\'s first skill set on Bastion Slam\'s face: the step says '
+      'where the Slam goes, or that it is lost, in English',
+      (tester) => first(tester, 'warrior', 1, AppLanguage.en, onSlam: true));
 
   testWidgets(
       'a rogue\'s second skill, the first set on an Attack face: that slot '
