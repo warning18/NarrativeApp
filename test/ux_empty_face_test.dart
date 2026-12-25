@@ -1,5 +1,5 @@
 // The empty face of the rules 28 dice (the user's OK of 24 December 2026):
-// off until the dice ship; on, the face reads "Empty" with its dashed mark,
+// on with the rules 28 dice (off: nothing changes); on, the face reads "Empty" with its dashed mark,
 // and once a skill is set on it it is a skill face again.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +22,10 @@ void main() {
   };
   tearDown(() => towerEmptyFaceLookOn = false);
 
-  test('off until the dice ship: nothing changes', () {
-    expect(towerEmptyFaceLookOn, isFalse);
+  test('on with the rules 28 dice (v2.10.483); off, nothing changes', () {
+    expect(towerEmptyFaceLookOn, isTrue);
+    towerEmptyFaceLookOn = false;
+    addTearDown(() => towerEmptyFaceLookOn = true);
     expect(towerFaceShowsEmpty(blank), isFalse);
     expect(towerFaceLine(blank, AppLanguage.en), isNot('Empty'));
   });

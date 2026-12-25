@@ -16,7 +16,10 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final run = playTowerRun(seed: 3, data: data, professionId: 'warrior');
+  // Rules 27's climb, as written (on rules 28 this seed's hero carries a
+  // block of its own, which the High Ground lifts on an attack-only die).
+  final run =
+      playTowerRun(seed: 3, data: data, professionId: 'warrior', rules: 27);
 
   /// How many rounds the hero stands on average, over [tries] fights it
   /// can't win, under [condition], its die all [face].

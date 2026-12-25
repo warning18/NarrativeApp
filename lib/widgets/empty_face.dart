@@ -9,8 +9,9 @@
 // stands here behind [towerEmptyFaceLookOn].
 import 'package:flutter/material.dart';
 
-/// Whether the empty face wears its own look (off until the rules 28 dice).
-bool towerEmptyFaceLookOn = false;
+/// Whether the empty face wears its own look: on with the rules 28 dice
+/// (v2.10.483).
+bool towerEmptyFaceLookOn = true;
 
 /// The skill an empty face is linked to while nothing is set on it (Core).
 const String towerBlankSkillId = 'tower_blank';
