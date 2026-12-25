@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.503+1585]
+## [2.10.508+1590]
 
 - **The warrior's Bastion Slam shows where it really is.** From the third floor, a Bastion Carver's die is rolled with Bastion Slam on one face and the first Guard carved one higher. The Dice tab and the faces on the fight buttons now show the die as the fight rolls it, so the Guard reads 2, not 1, and the Slam sits on its own face.
 - **Placing a new skill says what happens to the Slam.** If the new skill goes on the Slam's face, the step says the Slam moves to another face, and which one, or that it is lost.
