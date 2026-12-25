@@ -58,7 +58,7 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
 /// read on it (Art's notes, art/handoff/card-panels).
 class TowerCardPanel {
   const TowerCardPanel(this.asset, this.ink,
-      {this.padding = const EdgeInsets.fromLTRB(10, 8, 10, 8)});
+      {this.padding = const EdgeInsets.fromLTRB(10, 11, 10, 8)});
   final String asset;
   final Color ink;
 
@@ -390,9 +390,10 @@ class TowerStyledCard extends StatelessWidget {
                       filterQuality: FilterQuality.none)),
           child: Padding(
             // On a panel the text keeps to Art's safe area (about 8 px in from
-            // the sides and 6 from the top and bottom, in the panel's 96 px).
+            // the sides and 6 from the top and bottom, in the panel's 96 px);
+            // the kind word clears the parchment's top frame (it was cut).
             padding: panel == null
-                ? const EdgeInsets.fromLTRB(6, 4, 6, 8)
+                ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
                 : panel!.padding,
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
