@@ -14,7 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
-import 'package:narrative_data_app/combat/field_anomaly.dart' show FightStage;
+import 'package:narrative_data_app/combat/field_anomaly.dart'
+    show FightStage, forcedFieldAnomaly;
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -35,7 +36,7 @@ import 'package:narrative_data_app/widgets/fight_plates.dart'
 import 'fight_page_driver.dart';
 import 'mocks.dart';
 import 'pump.dart';
-import 'tower_screens_152.dart' show runPrefs152;
+import 'tower_screens_152.dart' show data152, runPrefs152;
 
 final _env = Platform.environment;
 
@@ -179,6 +180,8 @@ class Still {
       this.session = const {},
       this.armourMeter = false,
       this.sky,
+      this.anomaly,
+      this.runRules,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -197,6 +200,13 @@ class Still {
 
   /// The weather the fight is fought under.
   final WeatherKind? sky;
+
+  /// A ground anomaly forced on the fight (its id), to picture its sign.
+  final String? anomaly;
+
+  /// A saved climb of these rules (seed 0), so the page reads the Tower's
+  /// sky of its floor as in a climb (no run: the sky of the rules unset).
+  final int? runRules;
   final Map<String, dynamic> session;
 }
 
@@ -218,6 +228,13 @@ Future<Scene> openStill(
         'faces': still.faces,
       },
     }),
+    if (still.runRules != null)
+      ...runPrefs152(towerStart(
+          seed: 0,
+          raceId: 'human',
+          professionId: still.calling,
+          rules: still.runRules!,
+          data: data152)),
   });
   usePhone(tester, page, bars: bars ?? _bars);
   final boundary = GlobalKey();
@@ -270,6 +287,7 @@ Future<void> pushStill(Scene scene, Still still,
               frames: false,
               sky: true,
               snow: !simpleFightPage,
+              skyOverlay: !simpleFightPage,
               drift: false,
               child: FightPlateOverride(
                   asset: still.descent
@@ -298,6 +316,7 @@ Future<void> pushStill(Scene scene, Still still,
                       towerFloor: still.floor,
                       forceElite: still.elite,
                       sky: still.sky,
+                      forcedAnomaly: forcedFieldAnomaly(still.anomaly),
                       forcedAffixes: still.affixes,
                       foeDice: true,
                       foeDiceRead: still.read,

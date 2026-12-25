@@ -27,8 +27,8 @@ void main() {
       data: data);
 
   test('rules 28 onwards, 29 live; a new climb has the Empty Face', () {
-    expect(towerRulesLive, 29);
-    expect(towerRulesMax, 29);
+    expect(towerRulesLive, 30);
+    expect(towerRulesMax, 30);
     expect(start('mage').emptyFace, isTrue);
     expect(start('mage', rules: 27).emptyFace, isFalse);
     final saved = TowerRun.fromJson(start('mage').toJson());
@@ -113,10 +113,12 @@ void main() {
 
   test('a descent begun now has the Empty Face, its rules kept', () {
     final run = descentStart(
-        seed: 7, raceId: 'human', professionId: 'mage', data: data);
+        rules: 29, seed: 7, raceId: 'human', professionId: 'mage', data: data);
     expect(run.emptyFace, isTrue);
     expect(run.rules, lessThan(towerEmptyFaceRules));
     expect(towerHeroOf(run, data).diceFaces[2]['faceName'], 'Empty Face');
+    // A descent begun on rules 28 or 29 (rules 30 retuned two callings'
+    // depths: tower_rules30_test.dart).
     // Its depths past 5: the casters' scale, and the warrior's a little
     // weaker foes (the user's choice of 25 December 2026); the rogue and
     // the ranger play today's.
@@ -134,7 +136,11 @@ void main() {
       ('ranger', 1.0),
     ]) {
       final d = descentStart(
-              seed: 7, raceId: 'human', professionId: calling, data: data)
+              rules: 29,
+              seed: 7,
+              raceId: 'human',
+              professionId: calling,
+              data: data)
           .copyWith(floor: 6);
       expect(towerEmptyFaceFloorOf(d, node).foeScale, closeTo(scale, 1e-9),
           reason: '$calling in the Descent');
@@ -145,7 +151,11 @@ void main() {
     expect(towerEmptyFaceDescentScale['warrior'], lessThan(1.0));
     // The app's own descent fight (towerFloorOf) carries the warrior's.
     final warrior = descentStart(
-            seed: 7, raceId: 'human', professionId: 'warrior', data: data)
+            rules: 29,
+            seed: 7,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data)
         .copyWith(floor: 6);
     final old = TowerRun.fromJson({...warrior.toJson()}..remove('emptyFace'));
     expect(

@@ -5,6 +5,7 @@
 // hero's abilities on the big radar, the Level Up nudges against their caps,
 // HP and level), Gear (the hero with a tile for each slot) and Dice (the
 // climb's dice like the Journey's, a ring of faces round the die).
+import '../../widgets/overlay_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -106,13 +107,14 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     if (!motion.full) return;
     // The card, small, from the middle of the floor to each tab.
     final overlay = Overlay.maybeOf(context);
-    final size = MediaQuery.sizeOf(context);
+    final size = overlaySizeOf(context);
     if (overlay == null) return;
     for (final reward in change.gained) {
       final tab = towerTabOf(reward.kind);
       final box = _keys[tab]!.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
-      final to = box.localToGlobal(box.size.center(Offset.zero));
+      final to =
+          toOverlay(context, box.localToGlobal(box.size.center(Offset.zero)));
       final art = _vignetteOf(reward);
       late OverlayEntry entry;
       entry = OverlayEntry(

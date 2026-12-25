@@ -166,6 +166,8 @@ Future<TowerFightResult?> towerFightFor(
         // The simple pages draw their own weather, stopped at the die strip.
         sky: true,
         snow: !simpleFightPage,
+        // The new pages draw the storm between their scene and their words.
+        skyOverlay: !simpleFightPage,
         skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
         drift: false,
         child: FightPlateOverride(

@@ -178,7 +178,7 @@ double foeTopPxOf(String enemyId) =>
 final Map<String, Future<BossFrame>> _plainFrames = {};
 
 Future<BossFrame> _plainFrameOf(String asset) =>
-    _plainFrames.putIfAbsent(asset, () async {
+    cachedFuture(_plainFrames, asset, () async {
       final data = await rootBundle.load(asset);
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final image = (await codec.getNextFrame()).image;
@@ -262,7 +262,9 @@ extension _FightSimple on _FightScreenState {
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
     final strip = _buildSimpleStrip(session, skills, items, ts);
 
-    final stage = Stack(clipBehavior: Clip.hardEdge, children: [
+    _checkTurnWord(pad, _turnWordWidth(ts));
+    final stage =
+        Stack(key: _pageStackKey, clipBehavior: Clip.hardEdge, children: [
       // The sky is cropped first on a short screen (the plate grows a little
       // and loses its top), so the scene gives room to the buttons.
       Positioned(
@@ -282,6 +284,7 @@ extension _FightSimple on _FightScreenState {
               child: Stack(children: [
             Positioned.fill(child: _buildAnomalyAtmosphere()),
             Positioned.fill(child: _buildWeatherOverlay()),
+            Positioned.fill(child: _towerStorm()),
           ]))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // The slanted cut: one pale line just under the foes' feet (off for
@@ -384,13 +387,13 @@ extension _FightSimple on _FightScreenState {
                                             style: ts(12, c: fxSkyText))),
                                 ])),
                         ])))),
-      // The ground's anomaly: its square at full size, top right under the
-      // log, big enough to read and to tap (the tap names it and says what
-      // it does).
+      // The ground's anomaly: its square at full size, top right in the
+      // corner above the plates (the page has no log button now), big enough
+      // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
             right: 8,
-            top: pad.top + 46,
+            top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
                 child: DecoratedBox(
@@ -447,7 +450,7 @@ extension _FightSimple on _FightScreenState {
           _armHurryHint())
         Positioned(
             left: 96,
-            right: 52,
+            right: 64,
             top: pad.top + 6,
             child: IgnorePointer(
                 child: Center(
@@ -474,7 +477,7 @@ extension _FightSimple on _FightScreenState {
             // At the top, between the corner chips and the log: over no
             // health number, no figure.
             left: 96,
-            right: 52,
+            right: 64,
             top: pad.top + 6,
             child: IgnorePointer(
                 child: Center(
@@ -525,26 +528,32 @@ extension _FightSimple on _FightScreenState {
                   maxScaleFactor: 1.0,
                   child: Align(
                       alignment: Alignment.centerLeft,
-                      child: foesTurn
-                          ? Text(tr(ref, 'simple_foe_turn'),
-                              key: const Key('simple_foe_turn'),
-                              style: ts(14, c: fxWindUp))
-                          : (!_over && !_settlingRound && !_rolling)
-                              ? Text(tr(ref, 'fight_your_turn'),
-                                  key: const Key('simple_your_turn'),
-                                  style: ts(14))
-                              : const SizedBox.shrink())))),
+                      child: _turnWordHidden
+                          ? const SizedBox.shrink()
+                          : foesTurn
+                              ? Text(tr(ref, 'simple_foe_turn'),
+                                  key: const Key('simple_foe_turn'),
+                                  style: ts(14, c: fxWindUp))
+                              : (!_over && !_settlingRound && !_rolling)
+                                  ? Text(tr(ref, 'fight_your_turn'),
+                                      key: const Key('simple_your_turn'),
+                                      style: ts(14))
+                                  : const SizedBox.shrink())))),
       // The rules at work (a waiting Hex or Silence, the Tide), small tags
       // after the turn word: the Tide gives way first when the line is short.
       Positioned(
           top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
-          left: 10 + _turnWordWidth(ts) + 8,
+          left: 10 + (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8),
           right: 60,
           child: Material(
               type: MaterialType.transparency,
               child: Builder(builder: (_) {
                 final tags = _ruleTagsFit(
-                    box.width - 10 - _turnWordWidth(ts) - 8 - 60, ts);
+                    box.width -
+                        10 -
+                        (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8) -
+                        60,
+                    ts);
                 return tags.isEmpty
                     ? const SizedBox.shrink()
                     : FightCornerMarks(
@@ -831,6 +840,50 @@ extension _FightSimple on _FightScreenState {
                 boss: isBossEnemy(e.enemyId, e.data)));
   }
 
+  /// The Tower's storm and sandstorm streaks (tower_sky_overlay.dart): the
+  /// pages draw them here, in their own weather block, so they lie over the
+  /// scene and never over a plate, a word, a button or the die strip (the
+  /// TowerNight round the fight no longer draws them over the page).
+  Widget _towerStorm() {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null) return const SizedBox.shrink();
+    final run = ref.watch(towerProvider).value?.run;
+    final sky = towerSkyOf(run?.seed ?? 0, tower.floor,
+        rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0);
+    if (!sky.storm) return const SizedBox.shrink();
+    return IgnorePointer(
+        child: RepaintBoundary(
+            key: const Key('fight_storm'),
+            child: TowerSkyOverlay(
+                sky: sky,
+                seed: run?.seed ?? 0,
+                floor: tower.floor,
+                drift: false)));
+  }
+
+  /// The turn word gives way to a foe's plate that would stand on it (a short
+  /// room with two foes): "Your turn" says what the die strip says anyway.
+  /// Measured after the layout, so the plates' real boxes decide.
+  void _checkTurnWord(EdgeInsets pad, double wordWidth) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final stack = _pageStackKey.currentContext?.findRenderObject();
+      if (stack is! RenderBox || !stack.attached || !stack.hasSize) return;
+      final word = Rect.fromLTWH(
+              10, pad.top + 42 + (_floorWord() == null ? 0 : 28), wordWidth, 18)
+          .inflate(3);
+      var hit = false;
+      for (final key in _plateBoxKeys.values) {
+        final box = key.currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+        final rect = MatrixUtils.transformRect(
+            box.getTransformTo(stack), Offset.zero & box.size);
+        if (rect.overlaps(word)) hit = true;
+      }
+      if (hit != _turnWordHidden) _update(() => _turnWordHidden = hit);
+    });
+  }
+
   /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
   /// tags after it never move.
   double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
@@ -939,7 +992,7 @@ extension _FightSimple on _FightScreenState {
       return null;
     }
     return Positioned(
-        right: 8,
+        right: 60,
         top: pad.top + 6,
         child: Material(
             type: MaterialType.transparency,
@@ -1056,6 +1109,15 @@ extension _FightSimple on _FightScreenState {
         ? null
         : (_towerAimedFoeKey() ??
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
+    // Where a plate's bottom edge stands (from the top): over its own foe, below
+    // the corner marks and the turn word (a high flyer's plate never leaves
+    // the screen).
+    double ownLimit(int i, _EnemyMember e) =>
+        spots[i].feetY - foeTopPxOf(e.enemyId) * sc.kf - 4;
+    double plateTop(int i, _EnemyMember e) =>
+        max(min(plateBottom, ownLimit(i, e)), pad.top + 134);
+    double lowered(int i, _EnemyMember e) =>
+        squeezed ? min(8.0, max(0.0, ownLimit(i, e) - plateTop(i, e))) : 0.0;
     return [
       for (final (i, e) in foes.indexed)
         if (_foeStillShown(e) || _felledBosses.contains(e.key))
@@ -1064,73 +1126,73 @@ extension _FightSimple on _FightScreenState {
               width: plateW,
               // Three foes: the middle plate stands a row higher.
               bottom: box.height -
-                  // A high flyer's plate never leaves the screen: it keeps
-                  // below the corner marks and the turn word.
-                  max(
-                      min(plateBottom,
-                          spots[i].feetY - foeTopPxOf(e.enemyId) * sc.kf - 4),
-                      pad.top + 134) +
+                  plateTop(i, e) +
                   (foes.length >= 3 && i == 1 ? midRaise : 0) -
                   // The short screen's row of three sits a little lower, clear
-                  // of the turn word.
-                  (squeezed ? 8 : 0),
-              child: FightFoePlate(
-                  key: Key('enemy_slot_${e.key}'),
-                  name: e.plateName.isNotEmpty ? e.plateName : e.displayName,
-                  tag: _plateTag(e),
-                  affixes: e.affixes.isEmpty || squeezed
-                      ? null
-                      : e.affixes
-                          .map((a) => tr(ref, affixLabelKey(a)))
-                          .join(', '),
-                  elements: e.isAlive ? _elementMarks(e) : const [],
-                  inlineElements: squeezed,
-                  rolling: _foePhase,
-                  heavy: _plateNext(e).windUp,
-                  heavyLabel: '${tr(ref, 'fury_heavy')} '
-                      '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
-                  hp: _shownHp('e:${e.key}', e.currentHealth),
-                  maxHp: e.maxHealth,
-                  // The aimed foe loses the blow (a resistance not yet met may
-                  // halve it: only what it surely loses is told then); the
-                  // others lose their splash (a Cleave on two foes), told the
-                  // same way.
-                  preview: heroBlow <= 0
-                      ? 0
-                      : (foes.length == 1 || foeAimedKey == e.key)
-                          ? min(
-                              heroPreview != null && heroPreview.mayFell
-                                  ? heroPreview.sureDamage ?? heroBlow
-                                  : heroBlow,
-                              e.currentHealth)
-                          : min(_splashLoss(heroPreview, e), e.currentHealth),
-                  // A blow that surely fells it says KO after the arrow.
-                  ko: heroBlow > 0 &&
-                      e.isAlive &&
-                      ((foes.length == 1 || foeAimedKey == e.key)
-                          ? (heroPreview?.lethal ?? false)
-                          : _splashFells(heroPreview, e)),
-                  // A first climb's floors 1 and 2: an unread blow ("?") is not
-                  // shown yet (a big hit always is), as on today's page.
-                  next: _simpleNewcomer &&
-                          _plateNext(e).icon == Icons.help_outline
-                      ? null
-                      : _plateNext(e),
-                  statuses: _plateStatuses(e.statusEffects),
-                  guard: e.guard,
-                  guardTip: tr(ref, 'effect_block_label'),
-                  aimed: foeAimedKey == e.key,
-                  dead: !e.isAlive,
-                  narrow: narrow,
-                  onNextTap: () => foes.length >= 2 &&
-                          _awaitingDecision &&
-                          !_rolling &&
-                          !_over &&
-                          e.isAlive
-                      ? _simpleTapFoe(i)
-                      : _nextBlowLine(e),
-                  onTap: () => _simpleTapFoe(i),
-                  onLongPress: () => _showEnemySheet(e))),
+                  // of the turn word, but never down over its own foe (the
+                  // middle one stands further back).
+                  lowered(i, e),
+              child: KeyedSubtree(
+                  key: _plateBoxKeys.putIfAbsent(e.key, GlobalKey.new),
+                  child: FightFoePlate(
+                      key: Key('enemy_slot_${e.key}'),
+                      name:
+                          e.plateName.isNotEmpty ? e.plateName : e.displayName,
+                      tag: _plateTag(e),
+                      affixes: e.affixes.isEmpty || squeezed
+                          ? null
+                          : e.affixes
+                              .map((a) => tr(ref, affixLabelKey(a)))
+                              .join(', '),
+                      elements: e.isAlive ? _elementMarks(e) : const [],
+                      inlineElements: squeezed,
+                      rolling: _foePhase,
+                      heavy: _plateNext(e).windUp,
+                      heavyLabel: '${tr(ref, 'fury_heavy')} '
+                          '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
+                      hp: _shownHp('e:${e.key}', e.currentHealth),
+                      maxHp: e.maxHealth,
+                      // The aimed foe loses the blow (a resistance not yet met may
+                      // halve it: only what it surely loses is told then); the
+                      // others lose their splash (a Cleave on two foes), told the
+                      // same way.
+                      preview: heroBlow <= 0
+                          ? 0
+                          : (foes.length == 1 || foeAimedKey == e.key)
+                              ? min(
+                                  heroPreview != null && heroPreview.mayFell
+                                      ? heroPreview.sureDamage ?? heroBlow
+                                      : heroBlow,
+                                  e.currentHealth)
+                              : min(
+                                  _splashLoss(heroPreview, e), e.currentHealth),
+                      // A blow that surely fells it says KO after the arrow.
+                      ko: heroBlow > 0 &&
+                          e.isAlive &&
+                          ((foes.length == 1 || foeAimedKey == e.key)
+                              ? (heroPreview?.lethal ?? false)
+                              : _splashFells(heroPreview, e)),
+                      // A first climb's floors 1 and 2: an unread blow ("?") is not
+                      // shown yet (a big hit always is), as on today's page.
+                      next: _simpleNewcomer &&
+                              _plateNext(e).icon == Icons.help_outline
+                          ? null
+                          : _plateNext(e),
+                      statuses: _plateStatuses(e.statusEffects),
+                      guard: e.guard,
+                      guardTip: tr(ref, 'effect_block_label'),
+                      aimed: foeAimedKey == e.key,
+                      dead: !e.isAlive,
+                      narrow: narrow,
+                      onNextTap: () => foes.length >= 2 &&
+                              _awaitingDecision &&
+                              !_rolling &&
+                              !_over &&
+                              e.isAlive
+                          ? _simpleTapFoe(i)
+                          : _nextBlowLine(e),
+                      onTap: () => _simpleTapFoe(i),
+                      onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 + 12 * sc.k + 4,

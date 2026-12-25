@@ -67,6 +67,11 @@ const bool descentGateOn = true;
 @visibleForTesting
 bool? descentEmptyFaceOverride;
 
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// meets rules 30's Descent scales (TowerRun.descentRetune).
+@visibleForTesting
+bool? descentRetuneOverride;
+
 /// Tests only: in place of [descentGateOn] (a descent begun before it).
 @visibleForTesting
 bool? descentGateOverride;
@@ -103,6 +108,7 @@ TowerRun descentStart({
 }) {
   // The Descent was tuned on rules 16: rules 17's loot every 3 floors and
   // its retune are the climb's (towerDescentRules).
+  final asked = rules;
   rules = min(rules, towerDescentRules);
   final run = towerStart(
     seed: seed,
@@ -127,6 +133,9 @@ TowerRun descentStart({
     if (descentGateOverride ?? descentGateOn) 'descentGate': true,
     // Rules 28's dice: a descent begun now (the Descent keeps rules 16).
     if (descentEmptyFaceOverride ?? true) 'emptyFace': true,
+    // Rules 30's Descent scales, for a descent begun on rules 30 or later.
+    if (descentRetuneOverride ?? asked >= towerDescentRetuneRules)
+      'descentRetune': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
