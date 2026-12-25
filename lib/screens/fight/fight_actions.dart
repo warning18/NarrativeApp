@@ -487,6 +487,50 @@ extension _FightActions on _FightScreenState {
   Future<_EnemyMember?> _pickEnemy(
       List<_EnemyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
+    if (_simple || _colossus != null) {
+      // The new pages: the list opens over the die strip (the foes and the
+      // hero stay in sight), and a tap on a foe in the scene chooses it.
+      return _openStripSheet<_EnemyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        pickAt: (point) {
+          for (final enemy in candidates) {
+            final b = FigureAnchors.boxOf(_figureKey(enemy.key));
+            if (b != null &&
+                rectToOverlay(context, b).inflate(6).contains(point)) {
+              return enemy;
+            }
+          }
+          return null;
+        },
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final enemy in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: EnemyPixelIcon(enemy.enemyId, size: IconSize.s32),
+                title: Text(enemy.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${enemy.currentHealth} / ${enemy.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(enemy),
+              ),
+          ],
+        ),
+      );
+    }
     return showInkSheet<_EnemyMember>(
       context: context,
       scrollControlled: false,
@@ -515,6 +559,43 @@ extension _FightActions on _FightScreenState {
   Future<_PartyMember?> _pickMember(
       List<_PartyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
+    if (_simple || _colossus != null) {
+      return _openStripSheet<_PartyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final member in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: HeadAvatar(
+                  id: member.isPlayer ? 'hero' : member.id,
+                  name: member.displayName,
+                  accent: _accentFor(member),
+                  size: 32,
+                ),
+                title: Text(member.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${member.currentHealth} / ${member.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(member),
+              ),
+          ],
+        ),
+      );
+    }
     return showInkSheet<_PartyMember>(
       context: context,
       scrollControlled: false,

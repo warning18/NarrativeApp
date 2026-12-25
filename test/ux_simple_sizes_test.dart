@@ -4,9 +4,32 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show simpleDieSizeOf, simpleDieZoneOf, simpleFoeLiftOf, simpleHeroPxOf;
+    show
+        simpleDieSizeOf,
+        simpleDieZoneOf,
+        simpleFoeLiftOf,
+        simpleHeroPxOf,
+        simpleSceneStep;
 
 void main() {
+  // The base sizes are the scene's step 0; steps 1 and 2 (v2.10.501) draw the
+  // figures smaller and give the die strip back what they free.
+  late int was;
+  setUp(() {
+    was = simpleSceneStep;
+    simpleSceneStep = 0;
+  });
+  tearDown(() => simpleSceneStep = was);
+
+  test('the figure steps give the die strip back what they free (dp)', () {
+    final base = simpleDieZoneOf(640);
+    simpleSceneStep = 1;
+    expect(simpleDieZoneOf(640) - base, 14.0);
+    simpleSceneStep = 2;
+    expect(simpleDieZoneOf(640) - base, 26.0);
+    expect(simpleDieZoneOf(832) - 228.0, 26.0);
+  });
+
   test('screens under 700 dp: the hero at 0.83, the die smaller', () {
     for (final h in [568.0, 640.0, 699.0]) {
       expect(simpleHeroPxOf(h), 2.0, reason: '$h');

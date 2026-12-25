@@ -59,7 +59,8 @@ void main() {
             AppLanguage.en,
             '',
             size: size,
-            bars: bars);
+            bars: bars,
+            dpr: 3);
         await scene.roll();
         await scene.confirm();
         await scene.tick(40);

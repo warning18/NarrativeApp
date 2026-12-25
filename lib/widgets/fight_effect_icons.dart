@@ -2,6 +2,7 @@
 // acting on a fighter (a poison, a block, a Fury at 3...) as a 9 x 9 pixel
 // icon in one colour, a corner number for the turns left or the value, and a
 // pop-in that explains it on a tap. Drawn in code: no image to ship.
+import 'fight_notice.dart';
 import 'overlay_place.dart';
 import 'dart:math' as math;
 
@@ -411,6 +412,16 @@ class FightStatusTile extends StatelessWidget {
         onTap: () {
           final box = context.findRenderObject();
           if (box is! RenderBox || !box.hasSize) return;
+          // On the new fight pages what it says opens over the die strip, the
+          // scene untouched.
+          final scope = FightNoticeScope.maybeOf(context);
+          if (scope != null) {
+            scope.show(
+                icon,
+                '$label${subtitle.isEmpty ? '' : ' \u00b7 $subtitle'}'
+                '\n$body');
+            return;
+          }
           showFightEffectPopin(
             context,
             // The tile itself, not the room around it that only taps use.

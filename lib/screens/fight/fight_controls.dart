@@ -580,12 +580,30 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
-    final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
     // Without the meter on screen the list rises from the lower third. Places
     // are the overlay's, never the screen's (the app lies between the bars).
-    final top = box == null
-        ? overlaySizeOf(context).height * 0.66
-        : rectOnOverlay(context, box).top;
+    final manaRect = _stripFirstRow();
+    final top =
+        manaRect == null ? overlaySizeOf(context).height * 0.66 : manaRect.top;
+    // The new pages open it downward: its top edge under the mana row, over
+    // the die strip (the foes, their plates, the hero's plate and the meter
+    // stay in sight); the old pages keep it rising from the meter.
+    final down = manaRect != null && (_simple || _colossus != null);
+    // Never over a fighter's feet (on the giants' page the hero stands on the
+    // meter's row).
+    var downTop = down ? manaRect.bottom + 4 : 0.0;
+    if (down) {
+      final room = overlaySizeOf(context).height;
+      for (final key in [
+        for (final m in _party) _figureKey(m.id),
+        for (final e in _enemies) _figureKey(e.key),
+      ]) {
+        final b = FigureAnchors.boxOf(key);
+        if (b == null) continue;
+        final feet = rectToOverlay(context, b).bottom;
+        if (feet < room * 0.9) downTop = max(downTop, feet + 2);
+      }
+    }
     final lang = ref.read(appLanguageProvider);
     // The Tower's pages wear the iron frame (consistency PR 6), read from
     // the page: a general dialog does not carry its theme.
@@ -604,11 +622,69 @@ extension _FightControls on _FightScreenState {
               child: child)),
       pageBuilder: (dialogContext, _, __) {
         final scheme = Theme.of(dialogContext).colorScheme;
+        Widget rowOf(SpellSpec spell, bool compact) => SpellRow(
+              key: Key('spell_row_${spell.id}'),
+              infoKey: Key('spell_info_${spell.id}'),
+              compact: compact,
+              name: spell.nameFor(lang),
+              cost: _spellCost(spell),
+              color: look == null
+                  ? spellEffectColor(spell.effect)
+                  : spellEffectColorOnIron(spell.effect),
+              enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
+              affordable: _canPaySpell(spell),
+              needsLabel:
+                  '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+              // Ink one drop short: Open Nib pays it in health,
+              // said on the row (the December review).
+              blood: _mana < _spellCost(spell) && _veinPays(spell)
+                  ? tr(ref, 'spell_blood_cost')
+                      .replaceAll('{n}', '$drawerVeinHealth')
+                  : null,
+              onCast: () {
+                Navigator.of(dialogContext).pop();
+                _castSpell(spell, skills, items);
+              },
+              onHold: (held) {
+                _update(() => _poolPreview = held && _drawer ? spell : null);
+              },
+              onInfo: () => _showSpellSheet(spell, items),
+            );
+        // Two columns from four spells (one while the text is large: the names
+        // would be cut); the old page's list stays one.
+        final twoCols = down &&
+            known.length >= 4 &&
+            MediaQuery.textScalerOf(dialogContext).scale(14) <= 14 * 1.15;
+        final scroller = Scrollbar(
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            child: AnimatedBuilder(
+              animation: _drawerTick,
+              builder: (_, __) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (twoCols)
+                    for (var i = 0; i < known.length; i += 2)
+                      Row(children: [
+                        Expanded(child: rowOf(known[i], true)),
+                        Expanded(
+                            child: i + 1 < known.length
+                                ? rowOf(known[i + 1], true)
+                                : const SizedBox.shrink()),
+                      ])
+                  else
+                    for (final spell in known) rowOf(spell, false),
+                ],
+              ),
+            ),
+          ),
+        );
         return Stack(children: [
           Positioned(
             left: 12,
             right: 12,
-            bottom: overlaySizeOf(dialogContext).height - top + 6,
+            top: down ? downTop : null,
+            bottom: down ? 6 : overlaySizeOf(dialogContext).height - top + 6,
             child: Material(
               key: const Key('spells_panel'),
               color: look == null ? scheme.surface : inkPopupFill,
@@ -637,63 +713,218 @@ extension _FightControls on _FightScreenState {
                         vertical: 6),
                 // A long list stays on screen: it scrolls under the page's
                 // top, its bar shown so one knows there is more.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: max(120.0, top - 24)),
-                  child: Scrollbar(
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
-                      child: AnimatedBuilder(
-                        animation: _drawerTick,
-                        builder: (_, __) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final spell in known)
-                              SpellRow(
-                                key: Key('spell_row_${spell.id}'),
-                                infoKey: Key('spell_info_${spell.id}'),
-                                name: spell.nameFor(lang),
-                                cost: _spellCost(spell),
-                                color: look == null
-                                    ? spellEffectColor(spell.effect)
-                                    : spellEffectColorOnIron(spell.effect),
-                                enabled: _canPaySpell(spell) &&
-                                    !_rolling &&
-                                    !_over &&
-                                    !_foesBusy,
-                                affordable: _canPaySpell(spell),
-                                needsLabel:
-                                    '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-                                // Ink one drop short: Open Nib pays it in health,
-                                // said on the row (the December review).
-                                blood: _mana < _spellCost(spell) &&
-                                        _veinPays(spell)
-                                    ? tr(ref, 'spell_blood_cost')
-                                        .replaceAll('{n}', '$drawerVeinHealth')
-                                    : null,
-                                onCast: () {
-                                  Navigator.of(dialogContext).pop();
-                                  _castSpell(spell, skills, items);
-                                },
-                                onHold: (held) {
-                                  _update(() => _poolPreview =
-                                      held && _drawer ? spell : null);
-                                },
-                                onInfo: () => _showSpellSheet(spell, items),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: down
+                    ? Padding(
+                        // The frame's drawn ring clips what lies under it: the
+                        // viewport stands inside it.
+                        padding: EdgeInsets.symmetric(
+                            vertical: look == null
+                                ? 0
+                                : max(
+                                    0.0,
+                                    InkPopupBorder(pixel: look.pixel).inset -
+                                        6)),
+                        child: _FadeAtFoot(child: scroller))
+                    : ConstrainedBox(
+                        constraints:
+                            BoxConstraints(maxHeight: max(120.0, top - 24)),
+                        child: scroller),
               ),
             ),
           ),
+          // The way out sits on the frame's top edge, in the meter row's free
+          // middle (the list covers the button that opened it).
+          if (down)
+            Positioned(
+                top: downTop - 40,
+                left: (overlaySizeOf(dialogContext).width - 48) / 2,
+                width: 48,
+                height: 48,
+                child: IconButton(
+                    key: const Key('spells_close'),
+                    tooltip: tr(ref, 'close_button'),
+                    padding: EdgeInsets.zero,
+                    alignment: const Alignment(0, 0.5),
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    icon: const DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: Color(0xFF0E1018),
+                            shape: BoxShape.circle,
+                            border: Border.fromBorderSide(BorderSide(
+                                color: Color(0xFF6B7F8C), width: 2))),
+                        child: SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: Icon(Icons.close,
+                                size: IconSize.s16, color: Colors.white70))))),
         ]);
       },
     ).whenComplete(() {
       if (mounted) _update(() => _poolPreview = null);
     });
+  }
+
+  /// What a tap on a mark, a tag or a sign says: on the new pages over the die
+  /// strip (same place and frame as the spells list), the scene untouched;
+  /// elsewhere the centred card.
+  void _fightNotice(BuildContext c,
+      {required IconData icon, required String message, Duration? duration}) {
+    if (!(_simple || _colossus != null)) {
+      showImmersiveNotice(c,
+          icon: icon,
+          message: message,
+          duration: duration ?? const Duration(milliseconds: 2200));
+      return;
+    }
+    _fightNoticeShow(icon, message);
+  }
+
+  void _fightNoticeShow(IconData icon, String message) {
+    unawaited(_openStripSheet<void>(
+        builder: (c, close) =>
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                  padding: const EdgeInsets.only(top: 2, right: 12),
+                  child: Icon(icon, size: IconSize.s16, color: Colors.white70)),
+              Expanded(
+                  child: Text(message,
+                      style: const TextStyle(
+                          fontSize: 15, height: 1.3, color: Colors.white))),
+            ])));
+  }
+
+  /// Where a sheet over the die strip starts: 4 dp under the mana row, and
+  /// under every fighter's feet (the hero stands on that row on the giants'
+  /// page).
+  double? _stripSheetTop() {
+    final first = _stripFirstRow();
+    final room = overlaySizeOf(context).height;
+    // Under the strip's first row (the mana row, the Carver's Fury row); with
+    // none on screen, from the middle: the fighters' feet still decide below.
+    var top = first == null ? room * 0.5 : first.bottom + 4;
+    for (final key in [
+      for (final m in _party) _figureKey(m.id),
+      for (final e in _enemies) _figureKey(e.key),
+    ]) {
+      final b = FigureAnchors.boxOf(key);
+      if (b == null) continue;
+      final feet = rectToOverlay(context, b).bottom;
+      if (feet < room * 0.9) top = max(top, feet + 2);
+    }
+    return top;
+  }
+
+  /// The die strip's first row on the overlay: the mana row (or the Carver's
+  /// Fury row) when it stands there, else the strip's own top 44 dp (the
+  /// giants' page with an old core line), else null.
+  Rect? _stripFirstRow() {
+    final row = _manaRowKey.currentContext?.findRenderObject();
+    if (row is RenderBox && row.attached && row.hasSize) {
+      return rectOnOverlay(context, row);
+    }
+    final strip = _stripKey.currentContext?.findRenderObject();
+    if (strip is RenderBox && strip.attached && strip.hasSize) {
+      final r = rectOnOverlay(context, strip);
+      return Rect.fromLTWH(r.left, r.top, r.width, 44);
+    }
+    return null;
+  }
+
+  /// A sheet over the die strip, in the spells list's place and iron frame,
+  /// only as tall as [builder]'s content (it scrolls when that is longer than
+  /// the room). A tap outside or the close button on the frame's edge closes it; with
+  /// [pickAt] a tap in the scene may choose instead: it gets the place tapped
+  /// (the overlay's) and returns the result, or null to just close.
+  Future<T?> _openStripSheet<T>({
+    required Widget Function(
+            BuildContext dialogContext, void Function([T?]) close)
+        builder,
+    T? Function(Offset overlayPoint)? pickAt,
+    String? label,
+  }) {
+    final top = _stripSheetTop();
+    final look = InkPopupLook.of(context);
+    return showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: pickAt == null,
+      barrierLabel: label ?? tr(ref, 'close_button'),
+      barrierColor: Colors.transparent,
+      transitionDuration: Motion.fast,
+      transitionBuilder: (c, anim, _, child) =>
+          FadeTransition(opacity: anim, child: child),
+      pageBuilder: (dialogContext, _, __) {
+        final size = overlaySizeOf(dialogContext);
+        final at = top ?? size.height * 0.5;
+        void close([T? value]) => Navigator.of(dialogContext).pop(value);
+        final ringV = look == null
+            ? 0.0
+            : max(0.0, InkPopupBorder(pixel: look.pixel).inset - 6);
+        return Stack(children: [
+          if (pickAt != null)
+            Positioned.fill(
+                child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => close(pickAt(d.localPosition)))),
+          Positioned(
+              left: 12,
+              right: 12,
+              top: at,
+              child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: max(80.0, size.height - at - 6)),
+                  child: Material(
+                      key: const Key('strip_sheet'),
+                      color: look == null
+                          ? Theme.of(dialogContext).colorScheme.surface
+                          : inkPopupFill,
+                      shape: look == null
+                          ? null
+                          : InkPopupBorder(pixel: look.pixel),
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              look == null
+                                  ? 12
+                                  : (InkPopupBorder(pixel: look.pixel).dimensions
+                                              as EdgeInsets)
+                                          .left +
+                                      8,
+                              6 + ringV + 6,
+                              look == null
+                                  ? 12
+                                  : (InkPopupBorder(pixel: look.pixel)
+                                              .dimensions as EdgeInsets)
+                                          .right +
+                                      8,
+                              6 + ringV + 6),
+                          child: _FadeAtFoot(
+                              child:
+                                  Scrollbar(child: SingleChildScrollView(child: builder(dialogContext, close)))))))),
+          Positioned(
+              top: at - 40,
+              left: (size.width - 48) / 2,
+              width: 48,
+              height: 48,
+              child: IconButton(
+                  key: const Key('strip_sheet_close'),
+                  tooltip: tr(ref, 'close_button'),
+                  padding: EdgeInsets.zero,
+                  alignment: const Alignment(0, 0.5),
+                  onPressed: close,
+                  icon: const DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: Color(0xFF0E1018),
+                          shape: BoxShape.circle,
+                          border: Border.fromBorderSide(
+                              BorderSide(color: Color(0xFF6B7F8C), width: 2))),
+                      child: SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: Icon(Icons.close,
+                              size: IconSize.s16, color: Colors.white70))))),
+        ]);
+      },
+    );
   }
 
   Widget _buildManaMeter() {
@@ -1204,8 +1435,8 @@ extension _FightControls on _FightScreenState {
       onDisabledTap: (_simple || _colossus != null) &&
               !enabled &&
               tipKey.startsWith('bastion_dud')
-          ? () => showImmersiveNotice(context,
-              icon: Icons.block, message: tr(ref, tipKey))
+          ? () =>
+              _fightNotice(context, icon: Icons.block, message: tr(ref, tipKey))
           : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
@@ -1335,4 +1566,49 @@ extension _FightControls on _FightScreenState {
       },
     );
   }
+}
+
+/// [child] (a scrolling list) with a fade over its foot while more lies below,
+/// so the cut last row reads as "there is more".
+class _FadeAtFoot extends StatefulWidget {
+  const _FadeAtFoot({required this.child});
+  final Widget child;
+
+  @override
+  State<_FadeAtFoot> createState() => _FadeAtFootState();
+}
+
+class _FadeAtFootState extends State<_FadeAtFoot> {
+  bool _more = false;
+
+  bool _read(ScrollMetrics m) {
+    final more = m.extentAfter > 4;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) => _read(n.metrics),
+            child: NotificationListener<ScrollNotification>(
+                onNotification: (n) => _read(n.metrics), child: widget.child)),
+        if (_more)
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 12,
+              child: IgnorePointer(
+                  child: DecoratedBox(
+                      key: const Key('spells_fade'),
+                      decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                            inkPopupFill.withValues(alpha: 0.1),
+                            inkPopupFill,
+                          ]))))),
+      ]);
 }
