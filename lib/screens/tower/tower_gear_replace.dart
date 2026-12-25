@@ -200,12 +200,16 @@ class TowerGearReplace extends ConsumerWidget {
                   // small link under them: the two pieces' numbers stay in
                   // sight at 360 x 640 (the manager's note on 2.10.455).
                   Row(children: [
+                    // Keep mine the wider: its words hold on one line.
                     Expanded(
+                      flex: 4,
                       child: OutlinedButton(
                           key: const Key('tower_gear_replace_keep'),
+                          // A real second choice: the white outline, in
+                          // the same letters as Replace (consistency PR 5).
                           style: OutlinedButton.styleFrom(
-                              foregroundColor: inkGold,
-                              side: const BorderSide(color: inkGold),
+                              foregroundColor: inkPaper,
+                              side: const BorderSide(color: inkPaper),
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6),
                               minimumSize: const Size.fromHeight(46)),
@@ -216,13 +220,12 @@ class TowerGearReplace extends ConsumerWidget {
                                   empty
                                       ? 'tower_gear_leave'
                                       : 'tower_gear_keep'),
-                              maxLines: 2,
-                              textAlign: TextAlign.center,
-                              style: inkProse(13.5, inkGold,
-                                  height: 1.2, weight: FontWeight.w700))),
+                              maxLines: 1,
+                              textAlign: TextAlign.center)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
+                      flex: 3,
                       child: FilledButton(
                           key: const Key('tower_gear_replace_yes'),
                           style: FilledButton.styleFrom(

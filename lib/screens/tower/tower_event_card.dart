@@ -239,13 +239,14 @@ class TowerEventVignette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // On a short screen (360 x 640) the picture is half size, so the event's
-    // two answers show without scrolling (consistency PR 5).
-    final short = MediaQuery.sizeOf(context).height < 700;
-    if (short) return const SizedBox.shrink();
-    final w = short ? 96.0 : 192.0, h = short ? 64.0 : 128.0;
+    // On a short screen (360 x 640) the picture gives its room to the words,
+    // so less of them scroll above the pinned answers (consistency PR 5).
+    if (MediaQuery.sizeOf(context).height < towerEventPinBelow) {
+      return const SizedBox.shrink();
+    }
+    const w = 192.0, h = 128.0;
     return Padding(
-      padding: EdgeInsets.only(bottom: short ? 6 : 10),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(border: Border.all(color: inkSlate)),
@@ -256,7 +257,7 @@ class TowerEventVignette extends StatelessWidget {
             height: h,
             fit: BoxFit.fill,
             filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) => SizedBox(width: w, height: h),
+            errorBuilder: (_, __, ___) => const SizedBox(width: w, height: h),
           ),
         ),
       ),
@@ -300,10 +301,138 @@ class TowerEventTag extends StatelessWidget {
   }
 }
 
+/// The screen height under which an event's answers are pinned.
+const double towerEventPinBelow = 700;
+
+/// The event to choose, on a short screen (consistency PR 5, the user's rule
+/// of pinned buttons): its answers stay at the sheet's foot with their odds
+/// and outcomes, and the words above scroll under a fade. Set by the modal.
+
+class TowerEventPin extends InheritedWidget {
+  const TowerEventPin({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TowerEventPin>() != null;
+
+  @override
+  bool updateShouldNotify(TowerEventPin oldWidget) => false;
+}
+
+/// An event card's answers (one or two choice blocks), which stay at the
+/// sheet's foot while the words above scroll ([TowerEventPin]).
+abstract interface class TowerPinnedChoice {}
+
+/// Where an event card's pinned foot starts when its answer is not a choice
+/// block (the setback's odds, outcomes and its one button).
+class TowerPinHere extends SizedBox implements TowerPinnedChoice {
+  const TowerPinHere({super.key}) : super.shrink();
+}
+
+/// An event card's padding: tighter when its answers are pinned.
+EdgeInsets towerEventPad(BuildContext context) => TowerEventPin.of(context)
+    ? const EdgeInsets.all(8)
+    : const EdgeInsets.all(12);
+
+/// An event card's column: as it is, or under [TowerEventPin] the words up to
+/// its first answer in a scroll with a fade, its answers pinned below.
+Widget towerEventColumn(BuildContext context, List<Widget> children) {
+  final at = TowerEventPin.of(context)
+      ? children.indexWhere((w) => w is TowerPinnedChoice)
+      : -1;
+  if (at <= 0) {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: children);
+  }
+  return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flexible(
+          child: TowerScrollFade(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children.sublist(0, at)),
+          ),
+        ),
+        ...children.sublist(at),
+      ]);
+}
+
+/// [child] scrolling, its edges fading where there is more to read (a
+/// visible sign that the words go on).
+class TowerScrollFade extends StatefulWidget {
+  const TowerScrollFade({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<TowerScrollFade> createState() => _TowerScrollFadeState();
+}
+
+class _TowerScrollFadeState extends State<TowerScrollFade> {
+  final _scroll = ScrollController();
+  bool _above = false, _below = false;
+
+  void _measure() {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    final above = p.pixels > 1;
+    final below = p.pixels < p.maxScrollExtent - 1;
+    if (above != _above || below != _below) {
+      setState(() {
+        _above = above;
+        _below = below;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_measure);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measure();
+    });
+    return ShaderMask(
+      key: const Key('tower_event_scroll_fade'),
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) {
+        final edge = (28 / rect.height).clamp(0.0, 0.4);
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, edge, 1 - edge, 1],
+          colors: [
+            _above ? Colors.transparent : Colors.black,
+            Colors.black,
+            Colors.black,
+            _below ? Colors.transparent : Colors.black,
+          ],
+        ).createShader(rect);
+      },
+      child: SingleChildScrollView(
+          key: const Key('tower_event_scroll'),
+          controller: _scroll,
+          child: widget.child),
+    );
+  }
+}
+
 /// One choice of an event card: its button, then under it what it asks and
 /// what it leads to ([pre] the stat and odds, [lines] the outcomes), so each
 /// button says for itself what it does, costs and risks.
-class TowerChoiceBlock extends StatelessWidget {
+class TowerChoiceBlock extends StatelessWidget implements TowerPinnedChoice {
   const TowerChoiceBlock(
       {super.key,
       required this.button,
@@ -314,20 +443,26 @@ class TowerChoiceBlock extends StatelessWidget {
   final List<Widget> pre, lines;
 
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 10),
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-        decoration: BoxDecoration(
-          border: Border.all(color: inkSlate),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: double.infinity, child: button),
-          if (pre.isNotEmpty) const SizedBox(height: 8),
-          ...pre,
-          ...lines,
-        ]),
-      );
+  Widget build(BuildContext context) {
+    // Pinned on a short screen, the blocks sit closer (consistency PR 5).
+    final pin = TowerEventPin.of(context);
+    return Container(
+      margin: EdgeInsets.only(top: pin ? 6 : 10),
+      padding: pin
+          ? const EdgeInsets.fromLTRB(8, 8, 8, 6)
+          : const EdgeInsets.fromLTRB(10, 10, 10, 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: inkSlate),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: double.infinity, child: button),
+        if (pre.isNotEmpty) const SizedBox(height: 8),
+        ...pre,
+        ...lines,
+      ]),
+    );
+  }
 }
 
 class TowerEventOutcome extends StatelessWidget {
@@ -390,7 +525,8 @@ class _TestCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_event_test'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         const TowerEventVignette('setback'),
         TowerEventTag(
             PixelGlyphs.towerSetback, tr(ref, 'tower_event_setback'), inkRed),
@@ -402,6 +538,7 @@ class _TestCard extends ConsumerWidget {
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 10),
+        if (onFace != null) const TowerPinHere(),
         Row(children: [
           Text('${(chance * 100).round()}%',
               key: const Key('tower_event_chance'),
@@ -515,7 +652,8 @@ class _ShortcutCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_event_shortcut'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         const TowerEventVignette('shortcut'),
         TowerEventTag(PixelGlyphs.towerShortcut,
             tr(ref, 'tower_event_shortcut'), inkPaper),
