@@ -209,3 +209,32 @@ Bare, one blank makes the game easier for a good player and harder on the first
 floors. The Drawer and the Kindler take most of it (Tower, every unlock: 21.3 to
 37.4% and 19.4 to 31.2%); the Inker loses (24.1 to 22.2%, 22.2 to 16.0% in the
 Descent); the Carver gains in the Tower and loses in the Descent.
+
+# The released dice (2.10.489, rules 28)
+
+25 December 2026: 2,000 climbs a cell, seeds 1 to 2000, each calling (chance: about
+±2 points at 25%, ±0.8 at 4%). First read on the release (c90dee881), whose bot took the
+Empty Face for a blow and often played it; then on Core's fix (ff0b3182b), whose bot
+rolls it again, as a player does. The game is the same: only the measure was wrong.
+
+| Won (%), the bot at fault → fixed | Carver | Drawer | Inker | Kindler | Tracker |
+|---|---|---|---|---|---|
+| Tower, every unlock, Heat 0 | 27.0 → 26.9 | 23.1 → 23.3 | 27.4 → 28.1 | 19.6 → 20.4 | 25.1 → 25.1 |
+| Tower, every unlock, Heat 3 | 9.2 → 8.8 | 10.3 → 10.4 | 8.7 → 9.3 | 8.7 → 9.3 | 11.8 → 11.7 |
+| Tower, no unlock, Heat 0 | 3.5 → 3.5 | 3.4 → 3.7 | 3.4 → 3.5 | 4.6 → 4.8 | 3.9 → 3.9 |
+| Tower, no unlock, Heat 3 | 0.6 → 0.6 | 1.0 → 1.2 | 0.5 → 0.6 | 1.4 → 1.5 | 0.9 → 0.8 |
+| Descent, every unlock, Heat 0 | 33.7 → 37.4 | 41.6 → 42.0 | 25.1 → 27.4 | 25.9 → 27.8 | 32.9 → 33.1 |
+| Descent, every unlock, Heat 3 | 18.9 → 20.1 | 31.0 → 30.9 | 13.2 → 13.5 | 17.4 → 18.8 | 19.9 → 20.2 |
+| Descent, no unlock, Heat 0 | 4.8 → 5.0 | 7.8 → 8.3 | 2.4 → 2.6 | 6.0 → 6.4 | 2.5 → 2.8 |
+| Descent, no unlock, Heat 3 | 1.8 → 1.9 | 5.0 → 5.5 | 0.8 → 0.8 | 3.1 → 3.6 | 0.7 → 0.7 |
+
+| Dead by floor 5 (%), Tower | Carver | Drawer | Inker | Kindler | Tracker |
+|---|---|---|---|---|---|
+| every unlock, Heat 0, the bot at fault → fixed | 0.1 → 0.1 | 0.8 → 0.0 | 0.1 → 0.1 | 3.0 → 0.6 | 0.1 → 0.1 |
+| every unlock, Heat 3, the bot at fault → fixed | 0.3 → 0.1 | 0.9 → 0.1 | 0.2 → 0.1 | 4.9 → 0.8 | 0.5 → 0.5 |
+| no unlock, Heat 0, the bot at fault → fixed | 3.0 → 2.2 | 5.5 → 1.1 | 2.4 → 2.3 | 2.4 → 0.6 | 6.3 → 6.0 |
+| no unlock, Heat 3, the bot at fault → fixed | 5.3 → 4.3 | 7.3 → 1.6 | 5.6 → 5.4 | 4.2 → 0.8 | 11.7 → 11.6 |
+
+The user's targets (every unlock, Tower, Heat 0: about 25, 23, 28, 20 and 24) hold.
+To watch: a new player at 3.9% against the cap of 4%, and the Carver in the Descent,
+37.4% where 33% was aimed for with the bot at fault.
