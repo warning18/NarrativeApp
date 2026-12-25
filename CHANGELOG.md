@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.511+1593]
+
+- **The details pages of the fight open over the dice, not over your hero.** The foe's, the hero's, the die's and a spell's pages, the battle log and the rules now open in the dice's place with their own close button, so nobody on the scene is ever covered. They fill that room, scroll with a visible bar and a small gold arrow when there is more below, and use the same font as the rest of the page.
+- **Each page opens on what matters.** A foe: its health, damage and weakness, then its next move. The hero: statuses, block, the blows to come and from whom, then the log. The die: the outcome with its six faces in one row. The battle log says "Nothing yet." when empty, and its red is lighter.
+- **A spell's (i) page replaces the list while it is open,** and the list comes back when you close it. The spells list shows one size of name (two lines when long) and the same gold arrow when more spells lie below. On a giant, a Kindler's list and the Watchfire line no longer cut each other.
+- **The round's summary no longer covers a foe.** "White Soldier 4 · Harbour Rat 2 / 3 foes: 8" now stands in the dice strip's top row (over the giant's robe on a short screen).
+- **French:** a space before the colon in "Attaque :" and "Contre Rat des quais :".
+- **A foe with no picture** shows a dark silhouette instead of your hero's back (no foe lacks one today).
+
 ## [2.10.510+1592]
 
 - **The skill you replace no longer drags another off the die.** When you place a new skill, only the skill on the face you choose is lost; your other skills stay where they are. Ranking up a skill no longer pushes that skill off the die, or brings back one you gave up. New climbs and descents play it. In one already begun, the old rule stays, and the page now names the second skill you would lose before you choose.
