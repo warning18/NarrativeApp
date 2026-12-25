@@ -7,6 +7,8 @@
 // anywhere else puts the plate away (v2.10.391, the user's note of 19
 // December); a long-press reads it when the hero's Perception can (the foe's
 // words and what it can do), else says it cannot.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,7 +42,12 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     required this.onEnter,
     this.enabled = true,
     this.climb = false,
+    this.edgeRoom = double.infinity,
   });
+
+  /// The room between the banner's right side and the screen's edge: its
+  /// words stay 10 dp inside the edge.
+  final double edgeRoom;
 
   /// The banner leads up to the next floor (a cleared floor with nothing
   /// left to choose): its word is "Go up", not "Fight".
@@ -192,13 +199,20 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
           // tap shows takes its place.
           if (!_selected)
             Positioned(
-              right: 0,
+              // Centred over the banner, shifted left to keep 10 dp from the
+              // screen's edge.
+              left: (towerFoeBannerWidth - _captionWidth) / 2 +
+                  math.min(
+                      0.0,
+                      widget.edgeRoom -
+                          10 -
+                          (_captionWidth - towerFoeBannerWidth) / 2),
               bottom: towerFoeBannerHeight + 4,
               child: IgnorePointer(
                 child: SizedBox(
-                  width: 150,
+                  width: _captionWidth,
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
@@ -210,15 +224,19 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                             key: const Key('tower_foe_banner_word'),
                             style: theme.textTheme.labelMedium?.copyWith(
                                 color: inkPaper,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: 0.6,
                                 shadows: _halo)),
                         Text(names.join(', '),
                             key: const Key('tower_foe_banner_names'),
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 11, color: inkSand, shadows: _halo)),
+                                fontSize: 11,
+                                height: 1.2,
+                                color: inkPaper,
+                                shadows: _halo)),
                       ]),
                 ),
               ),
@@ -236,9 +254,13 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
 
 /// A dark halo behind the words that stand on the plate itself.
 const List<Shadow> _halo = [
-  Shadow(color: inkBlack, blurRadius: 3),
-  Shadow(color: inkBlack, blurRadius: 6),
+  Shadow(color: inkBlack, blurRadius: 2),
+  Shadow(color: inkBlack, blurRadius: 4),
+  Shadow(color: inkBlack, blurRadius: 8),
 ];
+
+/// The width of the words above the banner (long names wrap inside it).
+const double _captionWidth = 150;
 
 /// The banners that are a flag on a pole (outlaw, cultist): the shadow sits
 /// high on the cloth, to the pole's right.

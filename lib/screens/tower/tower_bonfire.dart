@@ -56,8 +56,8 @@ Offset towerBannerPos(Size box, int band) {
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
   final fireX = dx + (ground.dx + 0.13) * 360 * s;
-  return Offset(
-      (fireX + 50).clamp(0.0, w - 86), dy + ground.dy * 640 * s - 130);
+  return Offset((fireX + 50).clamp(0.0, w - 86),
+      towerStageGroundY(ground, dy, s, h) - 130);
 }
 
 /// How long the hero takes to stand and leave when the fight starts, before
@@ -126,6 +126,17 @@ const double _k = 2;
 /// toward the centre"; the hero's seat and the flag stay where they were).
 const double _fireK = 1.6;
 const double _fireDrop = 6;
+
+/// The room the fire scene keeps under its ground line, inside its box: the
+/// lit ellipse round the fire's foot reaches about this far below it.
+const double towerStageFoot = 40;
+
+/// The ground line of the fire scene on a box of height [h], the plate
+/// covering it with scale [s] from top [dy]: the plate's own floor, but never
+/// so low that the scene leaves its box (a short page, the phone's bars:
+/// QA's L3 of 2.10.498, the hero on the navigation bar at 360 x 640).
+double towerStageGroundY(Offset ground, double dy, double s, double h) =>
+    math.min(dy + ground.dy * 640 * s, h - towerStageFoot);
 const double _fireRight = 0.06;
 
 /// Where the merchants of a Market sit, in a [box] the plate covers. The
@@ -139,7 +150,7 @@ List<Offset> towerMerchantSpots(Size box, int band, int count) {
   final w = box.width, h = box.height;
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dy = (h - 640 * s) / 2;
-  final y = dy + ground.dy * 640 * s + towerMerchantDrop;
+  final y = towerStageGroundY(ground, dy, s, h) + towerMerchantDrop;
   final fireX = w / 2;
   return switch (count) {
     1 => [Offset(fireX + 88, y)],
@@ -201,7 +212,7 @@ Rect towerHeroSeatRect(Size size, int band, {bool centred = false}) {
   final w = size.width, h = size.height;
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
-  final gy = dy + ground.dy * 640 * s;
+  final gy = towerStageGroundY(ground, dy, s, h);
   final x = centred ? w / 2 - 88 : dx + (ground.dx - 0.17) * 360 * s;
   return Rect.fromLTWH(x - 32 * _k, gy - 60 * _k, 64 * _k, 64 * _k);
 }
@@ -218,7 +229,7 @@ Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
   final w = size.width, h = size.height;
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dy = (h - 640 * s) / 2;
-  final gy = dy + ground.dy * 640 * s;
+  final gy = towerStageGroundY(ground, dy, s, h);
   final x = w / 2 + _guestRight;
   // Standing with his banner raised he is taller (84 px).
   final tall = stands ? 84.0 : 56.0;
@@ -481,7 +492,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
       // The plate's cover transform (360 x 640, centred).
       final s = w / 360 > h / 640 ? w / 360 : h / 640;
       final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
-      final gy = dy + ground.dy * 640 * s;
+      final gy = towerStageGroundY(ground, dy, s, h);
       return Stack(children: [
         Positioned.fill(
             child: IgnorePointer(
@@ -673,7 +684,9 @@ class _StagePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, plateBottom));
+    // Inside the plate and inside its own box: never on the phone's bar.
+    canvas.clipRect(
+        Rect.fromLTRB(0, 0, size.width, math.min(plateBottom, size.height)));
     final fireY = groundY + _fireDrop;
     // A soft warm blob: [color] at the centre, nothing at its rim; added to
     // what is under it ([add]) so it lights it rather than paints over it.

@@ -397,7 +397,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// The next foe's banner by the bonfire (tower_foe_banner.dart): a tap
   /// selects, the next one fights; a long-press reads it, Perception allowing.
-  Widget _foeBanner(TowerRun run, TowerData data) {
+  Widget _foeBanner(TowerRun run, TowerData data,
+      {double edgeRoom = double.infinity}) {
     final enemies =
         ref.watch(localizedDbProvider(enemiesSchema)).value ?? const {};
     // A cleared floor with nothing to choose rests by the fire too: its flag
@@ -420,6 +421,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               // A boon bought by the fire waits for its pick: no fight yet.
               enabled: !_busy && run.stallOffer.isEmpty,
               climb: resting,
+              edgeRoom: edgeRoom,
               readable: !towerDiceUnreadable(ahead, data),
               // A merchant's landing: the store is left as Back to the stair did,
               // then the fight (v2.10.406).
@@ -1386,7 +1388,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       towerGroundKeyOf(run.floor));
                   return Stack(children: [
                     Positioned(
-                        left: at.dx, top: at.dy, child: _foeBanner(run, data)),
+                        left: at.dx,
+                        top: at.dy,
+                        child: _foeBanner(run, data,
+                            edgeRoom:
+                                box.maxWidth - at.dx - towerFoeBannerWidth)),
                   ]);
                 }),
               ),
