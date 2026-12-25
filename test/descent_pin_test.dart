@@ -54,11 +54,15 @@ void main() {
     // bot's descent meeting the app's foes, towerFloorOf): was warrior
     // (3, 352), mage (3, 367), rogue (2, 335), cleric (3, 331), ranger
     // (5, 369).
+    // 2.10.495 (the bot rerolling an unset Empty Face, ff0b3182b, and
+    // rules 30's Descent scales: warrior x0.99, cleric x1.065): was warrior
+    // (5, 364), mage (3, 356), rogue (5, 343), cleric (5, 347), ranger
+    // (3, 337).
     expect(play(), const {
-      'warrior': (5, 364),
-      'mage': (3, 356),
-      'rogue': (5, 343),
-      'cleric': (5, 347),
+      'warrior': (4, 349),
+      'mage': (2, 362),
+      'rogue': (5, 333),
+      'cleric': (6, 365),
       'ranger': (3, 337),
     });
   });
@@ -74,12 +78,16 @@ void main() {
     // bot's descent meeting the app's foes, towerFloorOf): was warrior
     // (8, 366), mage (4, 382), rogue (6, 379), cleric (5, 358), ranger
     // (7, 362).
+    // 2.10.495 (the bot rerolling an unset Empty Face, ff0b3182b, and
+    // rules 30's Descent scales: warrior x0.99, cleric x1.065): was warrior
+    // (4, 352), mage (7, 387), rogue (3, 347), cleric (6, 331), ranger
+    // (5, 342).
     expect(play(), const {
-      'warrior': (4, 352),
-      'mage': (7, 387),
-      'rogue': (3, 347),
-      'cleric': (6, 331),
-      'ranger': (5, 342),
+      'warrior': (4, 349),
+      'mage': (7, 391),
+      'rogue': (4, 346),
+      'cleric': (6, 339),
+      'ranger': (6, 353),
     });
   });
 }
