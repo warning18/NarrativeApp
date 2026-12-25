@@ -62,7 +62,9 @@ extension _FightView on _FightScreenState {
               ? InkButton(
                   buttonKey: const Key('fight_enter_battle'),
                   label: tr(ref, 'enter_battle_button'),
-                  paper: true,
+                  // The slanted red plate that moves on (the consistency
+                  // rules).
+                  primary: true,
                   height: 52,
                   minWidth: double.infinity,
                   onPressed: equippedDie == null
@@ -2080,7 +2082,19 @@ class _SetupBodyState extends State<_SetupBody> {
     final foot = widget.foot;
     if (foot == null) return body;
     return Column(children: [
-      Expanded(child: body),
+      // The page's foot fades out above the pinned button, so a page that
+      // goes on below reads as going on (not cut).
+      Expanded(
+          child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, 1 - 28 / rect.height.clamp(28, double.infinity), 1],
+          colors: const [Colors.black, Colors.black, Colors.transparent],
+        ).createShader(rect),
+        child: body,
+      )),
       Padding(
           padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 8),
           child: foot),
