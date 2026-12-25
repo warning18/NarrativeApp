@@ -26,10 +26,14 @@ String towerSkySignAsset(WeatherKind kind, {bool storm = false}) =>
 /// One sign of the route: [kind]'s picture at 1x in a 1 px frame, gold for
 /// the sky in force, paper for the next.
 class TowerSkySign extends StatelessWidget {
-  const TowerSkySign(this.kind, {super.key, this.now = false});
+  const TowerSkySign(this.kind,
+      {super.key, this.now = false, this.storm = false});
 
   final WeatherKind kind;
   final bool now;
+
+  /// A guardian's storm: the storm's own sign, edged in the warning red.
+  final bool storm;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -38,8 +42,14 @@ class TowerSkySign extends StatelessWidget {
         padding: const EdgeInsets.all(1),
         decoration: BoxDecoration(
             color: inkBlack,
-            border: Border.all(color: now ? inkGold : inkPaper, width: 1)),
-        child: Image.asset(towerSkySignAsset(kind),
+            border: Border.all(
+                color: storm
+                    ? Palette.warnRed
+                    : now
+                        ? inkGold
+                        : inkPaper,
+                width: 1)),
+        child: Image.asset(towerSkySignAsset(kind, storm: storm),
             width: 16, height: 16, filterQuality: FilterQuality.none),
       );
 }
@@ -51,6 +61,23 @@ List<(WeatherKind, int, bool)> towerSkySigns(TowerRun run) {
   final spans = towerSkiesAhead(run);
   if (spans.length < 2) return const [];
   return [(spans[1].kind, spans[1].from, false)];
+}
+
+/// The floor of the guardian's storm ahead, for its sign on the rail: in the
+/// sky in force or the next one, never on the storm's own floor (its red tag
+/// says it there). Null, no storm ahead.
+int? towerStormSignFloor(TowerRun run) {
+  final at = towerStormAheadOf(run)?.floor;
+  return at == null || at <= run.floor ? null : at;
+}
+
+/// The guardian's storm of the sky in force, else of the next one.
+TowerStormAhead? towerStormAheadOf(TowerRun run) {
+  final spans = towerSkiesAhead(run);
+  for (final s in spans.take(2)) {
+    if (s.storm != null) return s.storm;
+  }
+  return null;
 }
 
 /// The skies with a row of effects and Narrative's key for it.
@@ -150,6 +177,20 @@ class TowerSkyBox extends ConsumerWidget {
     }
     final warns =
         fire && next != null && towerSkiesVicaWarns.contains(next.kind);
+    // The guardian's storm of this stretch, a line of its own under the
+    // forecast; not on the storm's own floor (its red tag says it there).
+    // One in the next stretch is only marked on the rail.
+    final storm =
+        now.storm != null && now.storm!.floor > run.floor ? now.storm : null;
+    final stormLine = storm == null
+        ? null
+        : tr(ref, 'tower_forecast_storm')
+            .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
+            .replaceAll('{n}', '${storm.floor}');
+    final stormSentence = storm == null
+        ? null
+        : tr(ref, 'tower_storm_${storm.id}')
+            .replaceAll('{n}', '${storm.percent}');
     final sentence = pair == null
         ? null
         // Alone (the box's long-press tip), the sentence starts with a capital.
@@ -181,6 +222,24 @@ class TowerSkyBox extends ConsumerWidget {
                         if (effects != null)
                           Text.rich(effects,
                               key: const Key('tower_sky_effects')),
+                        if (stormLine != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(children: [
+                              Image.asset(
+                                  towerSkySignAsset(now.kind, storm: true),
+                                  width: 16,
+                                  height: 16,
+                                  filterQuality: FilterQuality.none),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(stormLine,
+                                    key: const Key('tower_sky_storm'),
+                                    style: const TextStyle(
+                                        color: Palette.warnRed)),
+                              ),
+                            ]),
+                          ),
                       ]),
                 ),
               ]),
@@ -188,11 +247,10 @@ class TowerSkyBox extends ConsumerWidget {
             ]),
       ),
     );
-    if (sentence == null) return box;
+    final tip = [sentence, stormSentence].nonNulls.join('\n\n');
+    if (tip.isEmpty) return box;
     return Tooltip(
-        message: sentence,
-        triggerMode: TooltipTriggerMode.longPress,
-        child: box);
+        message: tip, triggerMode: TooltipTriggerMode.longPress, child: box);
   }
 }
 
