@@ -16,13 +16,13 @@ void main() {
   tearDown(() => towerWeatherOverride = null);
 
   test('rules 18 plays the spells; 17 keeps the floor-by-floor sky', () {
-    expect(towerRulesLive, 28);
+    expect(towerRulesLive, 29);
     expect(towerWeatherSpellRules, 18);
     for (var seed = 1; seed <= 200; seed++) {
       for (var floor = 1; floor <= towerTop; floor++) {
         final spell = towerSpellSkyFor(seed, floor);
         final old = towerFloorSkyFor(seed, floor);
-        final now = towerSkyFor(seed, floor);
+        final now = towerSkyFor(seed, floor, rules: 18);
         final kept = towerSkyFor(seed, floor, rules: 17);
         expect((now.kind, now.storm, now.fall),
             (spell.kind, spell.storm, spell.fall));

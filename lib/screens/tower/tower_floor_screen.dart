@@ -71,6 +71,7 @@ import 'tower_end_screen.dart';
 import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
+import 'tower_no_ink.dart';
 import 'tower_sheet_over_snow.dart';
 import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
@@ -114,6 +115,11 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
+import '../../combat/battlefield_condition.dart' show BattlefieldCondition;
+import '../../data/tower/tower_condition.dart' show towerConditionOf;
+import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
+import 'tower_sky_view.dart';
+import 'tower_pinned_actions.dart';
 import '../../data/tower/tower_enemy_name.dart';
 import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
@@ -687,7 +693,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// card for each way down (Maps' DescentDepthView). A way taken is saved as
   /// the run's path and the node's fight follows, as a floor's does.
   Widget _descentRoute(TowerRun run) {
-    final progress = DescentProgress.ofRun(run);
+    final progress =
+        DescentProgress.ofRun(run, data: ref.read(towerDataProvider).value);
     return Scaffold(
       appBar: AppBar(
           title: FitTitle(tr(ref, 'descent_title')),
@@ -870,7 +877,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The whole map, read-only while the party stands on its node (no way to
   /// pick), with "Go down" while it waits for one.
   void _openDescentMap(BuildContext context, TowerRun run) {
-    final progress = DescentProgress.ofRun(run);
+    final progress =
+        DescentProgress.ofRun(run, data: ref.read(towerDataProvider).value);
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TowerNight(
             child: DescentMapScreen(
@@ -1117,7 +1125,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                 child: DescentMiniMap(
                                                     progress:
                                                         DescentProgress.ofRun(
-                                                            run),
+                                                            run,
+                                                            data: data),
                                                     width: towerLadderWidth,
                                                     onOpen: () =>
                                                         _openDescentMap(
@@ -1132,6 +1141,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                     jump: jump,
                                                     forks: _forkMarks(run),
                                                     skipped: run.skippedFloors,
+                                                    skies: towerSkySigns(run),
+                                                    storm: towerStormSignFloor(
+                                                        run),
                                                     best: ref
                                                             .watch(
                                                                 towerProvider)
@@ -1704,7 +1716,7 @@ class _FloorIntro extends ConsumerWidget {
         TowerEventCard(e, onBargain: onBargain),
       _ => null,
     };
-    final scroll = SingleChildScrollView(
+    final scrollView = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1893,11 +1905,17 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ],
-              TowerWeatherTags(run: run, data: data),
+              // Rules 29: the sky's stretch and what it gives and takes; the
+              // older climbs keep their tags.
+              if (towerSkiesAhead(run).isEmpty)
+                TowerWeatherTags(run: run, data: data)
+              else
+                TowerSkyBox(run: run, fire: bonfire),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
               // Elite pack (the shortcut's tougher fight) its own.
               if (floor.affixes.isNotEmpty ||
+                  towerConditionOf(run, floor) != null ||
                   floor.elite ||
                   floor.elitePack ||
                   towerHexedOf(run) ||
@@ -1912,6 +1930,13 @@ class _FloorIntro extends ConsumerWidget {
                       if (towerAmbushFloor(run))
                         towerTagBehind(
                             InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+                      // Rules 29: the fight's condition, told before it (an
+                      // Ambush, the Dark, the High Ground, a Shrine, Cramped).
+                      if (towerConditionOf(run, floor) case final c?
+                          when !(c == BattlefieldCondition.ambush &&
+                              towerAmbushFloor(run)))
+                        towerTagBehind(InkTag(towerConditionTag(ref, c),
+                            key: Key('tower_condition_${c.name}'), red: true)),
                       // The Hex of a gamble card: this floor's foes 15% stronger.
                       if (towerHexedOf(run))
                         towerTagBehind(
@@ -1967,6 +1992,17 @@ class _FloorIntro extends ConsumerWidget {
                                 : () => onFightWith!(d.id),
                             primary: d.inPlay,
                           ),
+                          // A caster's die with no Ink face says so (#1861).
+                          if (towerNoInkLine(ref, run, data, d.id)
+                              case final noInk?)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TowerNoInkChip(noInk,
+                                    key: Key('tower_fight_no_ink_${d.id}')),
+                              ),
+                            ),
                           // The die's faces under its button: the choice is
                           // made on what the die does.
                           Padding(
@@ -1984,23 +2020,41 @@ class _FloorIntro extends ConsumerWidget {
               // By the bonfire the flag is the way into the fight (tap: the
               // next foe, again: the fight); no Fight button there (the
               // user's note of 20 December, v2.10.403). A floor with no flag
-              // (boss, warden, elite, an event) keeps it.
+              // (boss, warden, elite, an event) keeps it, fixed at the foot
+              // below (#1764: on a 640 phone it fell under the screen).
               else if (!bonfire)
-                InkButton(
-                  buttonKey: const Key('tower_fight'),
-                  label: tr(ref, 'tower_fight'),
-                  onPressed: busy ? null : onFight,
-                  primary: true,
-                ),
+                const SizedBox.shrink(),
           ],
         ));
+    final pinFight = !bonfire &&
+        dice.length < 2 &&
+        (!(event?.kind == TowerEventKind.shortcut ||
+                event?.kind == TowerEventKind.parley ||
+                event?.kind == TowerEventKind.bargain) ||
+            event?.accepted != null) &&
+        !((event?.storeOpen ?? false) &&
+            event?.kind == TowerEventKind.merchant);
+    final page = pinFight
+        ? TowerPinnedActions(
+            padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+            body: scrollView,
+            actions: Align(
+              alignment: Alignment.centerLeft,
+              child: InkButton(
+                buttonKey: const Key('tower_fight'),
+                label: tr(ref, 'tower_fight'),
+                onPressed: busy ? null : onFight,
+                primary: true,
+              ),
+            ))
+        : scrollView;
     // The merchant's room is not a sheet, but it too opens behind the card
     // (the user, 7 December 2026: card, then the room, every time).
     if (modalCard == null) {
       final key = '${run.seed}:${run.floor}:merchant';
       if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
         return Stack(fit: StackFit.expand, children: [
-          IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+          IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
           TowerEventIntro(
             key: ValueKey('popin:$key'),
             kind: TowerEventKind.merchant,
@@ -2008,7 +2062,7 @@ class _FloorIntro extends ConsumerWidget {
           ),
         ]);
       }
-      return scroll;
+      return page;
     }
     // A sudden event first shows its card (B); a tap opens the choice.
     final shown = event;
@@ -2018,7 +2072,7 @@ class _FloorIntro extends ConsumerWidget {
         onEventIntro != null &&
         eventIntroSeen != introKey) {
       return Stack(fit: StackFit.expand, children: [
-        IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+        IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
         TowerEventIntro(
           key: ValueKey('popin:$introKey'),
           kind: shown.kind!,
@@ -2059,7 +2113,7 @@ class _FloorIntro extends ConsumerWidget {
       ),
     );
     return TowerSheetOverSnow(
-      under: IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+      under: IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
       sheet: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
         child: Center(
@@ -2153,6 +2207,8 @@ class _FloorSkeleton extends ConsumerWidget {
                             floor: run.floor,
                             forks: const [],
                             skipped: run.skippedFloors,
+                            skies: towerSkySigns(run),
+                            storm: towerStormSignFloor(run),
                             best: ref
                                     .watch(towerProvider)
                                     .value

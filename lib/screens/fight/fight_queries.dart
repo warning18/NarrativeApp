@@ -280,6 +280,7 @@ extension _FightQueries on _FightScreenState {
         base, announced ? _effectsAtBlow(enemy) : enemy.statusEffects);
     // The sky dampens or feeds the enemy's element too (v1.208).
     damage = _groundDamage(damage, move.element, byParty: false);
+    damage = _sky.foeBlow(damage);
     if (enemy.hasAffix(EnemyAffix.frenzied) &&
         enemy.currentHealth < enemy.maxHealth * frenziedHealthThreshold) {
       damage = (damage * frenziedDamageMultiplier).round();
@@ -553,8 +554,11 @@ extension _FightQueries on _FightScreenState {
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
                 (_carver && _carverOverflow == 0 && _carverEdgeOn)));
+    final skied = face.type == 'Attack' || face.type == 'Skill'
+        ? _sky.strike(dealt)
+        : dealt;
     sum?.reach(StrikePart.calling, dealt);
-    final combined = comboDamage(dealt, plan.combos);
+    final combined = comboDamage(skied, plan.combos);
     sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)

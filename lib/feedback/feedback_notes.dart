@@ -327,6 +327,8 @@ String feedbackScreenWords(String type) {
 FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
     {required String comment, PageRoute<dynamic>? page, bool overlay = false}) {
   final media = MediaQuery.of(context);
+  // The phone's own screen: a page is told only its room (main.dart).
+  final phone = MediaQueryData.fromView(View.of(context)).size;
   final screenType = feedbackScreenOf(page);
   final now = DateTime.now();
   final fight = ref.read(combatActiveProvider);
@@ -349,7 +351,7 @@ FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
       ('language', ref.read(appLanguageProvider).name),
       (
         'size',
-        '${media.size.width.round()} x ${media.size.height.round()} dp, '
+        '${phone.width.round()} x ${phone.height.round()} dp, '
             'text scale ${media.textScaler.scale(1).toStringAsFixed(2)}'
       ),
       (

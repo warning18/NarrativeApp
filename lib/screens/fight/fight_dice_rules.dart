@@ -515,7 +515,9 @@ extension _FightDiceRules on _FightScreenState {
       if (face == null || result == null) continue;
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
       final target = isStrike ? _strikeTargetFor(actor) : null;
-      final dealt = comboDamage(result.damageDealt, combos);
+      final dealt = comboDamage(
+          isStrike ? _sky.strike(result.damageDealt) : result.damageDealt,
+          combos);
       final damage = target == null
           ? dealt
           : face.hasKeyword(FaceKeyword.pierce)
