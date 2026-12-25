@@ -19,84 +19,86 @@ import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 
 void main() {
-  for (final giant in [false, true]) {
-    for (final (size, bars, lang) in [
-      (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
-      (const Size(360, 640), (24.0, 48.0), AppLanguage.fr),
-    ]) {
-      testWidgets(
-          '${giant ? "giant " : ""}${size.width.toInt()}x${size.height.toInt()}'
-          ' ${lang.name}: the sky\'s words open over the strip, the scene '
-          'untouched, and close', (tester) async {
-        await tester.runAsync(loadAppFonts);
-        rootBundle.clear();
-        InkSprites.reset();
-        final was = simpleFightPage;
-        simpleFightPage = true;
-        addTearDown(() => simpleFightPage = was);
-        final scene = await openStill(
-            tester,
-            Still('strip-sheet', (_) async {},
-                calling: 'mage',
-                floor: giant ? 15 : 4,
-                sky: WeatherKind.rain,
-                faces: [attack()],
-                foes: giant
-                    ? [
-                        (
-                          'tower_lantern_giant',
-                          foe('tower_lantern_giant', health: 90)
-                        )
-                      ]
-                    : [
-                        for (final id in [
-                          'harbor_rat',
-                          'street_bandit',
-                          'white_soldier'
-                        ])
-                          (id, foe(id, health: 90))
-                      ]),
-            lang,
-            '',
-            size: size,
-            bars: bars,
-            dpr: 3);
-        await scene.roll();
-        Map<int, Rect> figures() => {
-              for (final e in find
-                  .byWidgetPredicate((w) => w is FigureAnchorMark)
-                  .evaluate())
-                e.hashCode:
-                    tester.getRect(find.byElementPredicate((x) => x == e)),
-            };
-        final before = figures();
-        await tester.tap(
-            keyed((k) => k == (giant ? 'colossus_sky_tag' : 'simple_sky_tag'))
-                .first);
-        await scene.tick(12);
-        final sheet = tester.getRect(keyed((k) => k == 'strip_sheet').first);
-        expect(figures(), before, reason: 'opening it moved a figure');
-        for (final r in before.values) {
-          expect(sheet.top, greaterThanOrEqualTo(r.bottom - 2),
-              reason: 'the sheet $sheet covers a figure $r');
-        }
-        final close =
-            tester.getRect(keyed((k) => k == 'strip_sheet_close').first);
-        expect(close.width, greaterThanOrEqualTo(48));
-        // The ✕ closes.
-        await tester.tap(keyed((k) => k == 'strip_sheet_close').first);
-        await scene.tick(8);
-        expect(keyed((k) => k == 'strip_sheet'), findsNothing);
-        // A tap outside closes (and aims nothing).
-        await tester.tap(
-            keyed((k) => k == (giant ? 'colossus_sky_tag' : 'simple_sky_tag'))
-                .first);
-        await scene.tick(8);
-        await tester.tapAt(const Offset(20, 300));
-        await scene.tick(8);
-        expect(keyed((k) => k == 'strip_sheet'), findsNothing);
-        expect(figures(), before);
-      });
+  for (final calling in ['mage', 'warrior']) {
+    for (final giant in [false, true]) {
+      for (final (size, bars, lang) in [
+        (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
+        (const Size(360, 640), (24.0, 48.0), AppLanguage.fr),
+      ]) {
+        testWidgets(
+            '$calling ${giant ? "giant " : ""}${size.width.toInt()}x${size.height.toInt()}'
+            ' ${lang.name}: the sky\'s words open over the strip, the scene '
+            'untouched, and close', (tester) async {
+          await tester.runAsync(loadAppFonts);
+          rootBundle.clear();
+          InkSprites.reset();
+          final was = simpleFightPage;
+          simpleFightPage = true;
+          addTearDown(() => simpleFightPage = was);
+          final scene = await openStill(
+              tester,
+              Still('strip-sheet', (_) async {},
+                  calling: calling,
+                  floor: giant ? 15 : 4,
+                  sky: WeatherKind.rain,
+                  faces: [attack()],
+                  foes: giant
+                      ? [
+                          (
+                            'tower_lantern_giant',
+                            foe('tower_lantern_giant', health: 90)
+                          )
+                        ]
+                      : [
+                          for (final id in [
+                            'harbor_rat',
+                            'street_bandit',
+                            'white_soldier'
+                          ])
+                            (id, foe(id, health: 90))
+                        ]),
+              lang,
+              '',
+              size: size,
+              bars: bars,
+              dpr: 3);
+          await scene.roll();
+          Map<int, Rect> figures() => {
+                for (final e in find
+                    .byWidgetPredicate((w) => w is FigureAnchorMark)
+                    .evaluate())
+                  e.hashCode:
+                      tester.getRect(find.byElementPredicate((x) => x == e)),
+              };
+          final before = figures();
+          await tester.tap(
+              keyed((k) => k == (giant ? 'colossus_sky_tag' : 'simple_sky_tag'))
+                  .first);
+          await scene.tick(12);
+          final sheet = tester.getRect(keyed((k) => k == 'strip_sheet').first);
+          expect(figures(), before, reason: 'opening it moved a figure');
+          for (final r in before.values) {
+            expect(sheet.top, greaterThanOrEqualTo(r.bottom - 2),
+                reason: 'the sheet $sheet covers a figure $r');
+          }
+          final close =
+              tester.getRect(keyed((k) => k == 'strip_sheet_close').first);
+          expect(close.width, greaterThanOrEqualTo(48));
+          // The ✕ closes.
+          await tester.tap(keyed((k) => k == 'strip_sheet_close').first);
+          await scene.tick(8);
+          expect(keyed((k) => k == 'strip_sheet'), findsNothing);
+          // A tap outside closes (and aims nothing).
+          await tester.tap(
+              keyed((k) => k == (giant ? 'colossus_sky_tag' : 'simple_sky_tag'))
+                  .first);
+          await scene.tick(8);
+          await tester.tapAt(const Offset(20, 300));
+          await scene.tick(8);
+          expect(keyed((k) => k == 'strip_sheet'), findsNothing);
+          expect(figures(), before);
+        });
+      }
     }
   }
 

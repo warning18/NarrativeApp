@@ -1860,6 +1860,7 @@ extension _FightSimple on _FightScreenState {
     if (_carver) {
       return (
         top: SizedBox(
+            key: _manaRowKey,
             height: 44,
             child: Align(
                 alignment: Alignment.centerLeft,
