@@ -649,7 +649,7 @@ void paintTowerFog(Canvas canvas, Size size, double t, double cell) {
   final paint = Paint()..isAntiAlias = false;
   // (top of the band, its height, banks, alpha, drift in cells a second)
   const bands = [
-    (0.30, 0.12, 4, 0.22, 0.6), // the far wall
+    (0.30, 0.12, 4, 0.16, 0.6), // the far wall
     (0.62, 0.30, 6, 0.26, 1.0), // the ground
   ];
   for (var b = 0; b < bands.length; b++) {
@@ -668,14 +668,16 @@ void paintTowerFog(Canvas canvas, Size size, double t, double cell) {
       final cx = x + w / 2;
       for (var ry = 0.0; ry < h; ry += px) {
         final row = ry / h; // 0 top, 1 bottom
-        final half = w /
-            2 *
-            math.sqrt(math.sin(math.pi * row)) *
-            (0.85 + 0.15 * _h(seed * 7 + (ry / px).floor()));
+        // The far wall's thin banks taper to points; the ground's are full.
+        final shape = b == 0
+            ? math.sin(math.pi * row)
+            : math.sqrt(math.sin(math.pi * row));
+        final half =
+            w / 2 * shape * (0.85 + 0.15 * _h(seed * 7 + (ry / px).floor()));
         final left = ((cx - half) / px).floorToDouble() * px;
         final right = ((cx + half) / px).ceilToDouble() * px;
         // Every other row thinner: a mist's lines, not a slab.
-        final thin = (ry / px).floor().isOdd ? 0.55 : 1.0;
+        final thin = (ry / px).floor().isOdd ? 0.8 : 1.0;
         paint.color = _towerFog.withValues(
             alpha: alpha * thin * (0.5 + 0.5 * math.sin(math.pi * row)));
         canvas.drawRect(Rect.fromLTRB(left, y + ry, right, y + ry + px), paint);
@@ -695,11 +697,15 @@ void paintTowerAsh(Canvas canvas, Size size, double t, double cell) {
     final x =
         (size.width * _h(i + 7) + math.sin(t * 0.9 + i) * px * 3) % size.width;
     final y = p * (size.height + px * 4) - px * 2;
-    // Mostly the darker greys (ash, never white snow), a few pale.
-    final tone = Color(ApolloTones.smoke[i % 5 == 0 ? 0 : (i.isEven ? 1 : 2)]);
-    paint.color = tone.withValues(alpha: 0.9);
-    // A flake: one cell, or two side by side tumbling.
-    final wide = (t * 2 + i).floor() % 3 == 0;
+    // Mid and steel greys (ash, never white snow), a rare pale fleck,
+    // smaller.
+    final pale = i % 9 == 0;
+    final tone = pale
+        ? Color(ApolloTones.smoke[0])
+        : (i.isEven ? Color(ApolloTones.smoke[1]) : Palette.apolloSteel);
+    paint.color = tone.withValues(alpha: pale ? 0.7 : 0.9);
+    // A flake: one cell, or two side by side tumbling (never a pale one).
+    final wide = !pale && (t * 2 + i).floor() % 3 == 0;
     canvas.drawRect(Rect.fromLTWH(x, y, wide ? px * 2 : px, px), paint);
   }
   for (var i = 0; i < 7; i++) {
@@ -709,19 +715,12 @@ void paintTowerAsh(Canvas canvas, Size size, double t, double cell) {
     final flicker = 0.5 + 0.5 * math.sin(t * 9 + i * 3);
     final life = math.sin(math.pi * p);
     final ember = Color(ApolloTones.fire[i.isEven ? 0 : 1]);
-    // Its glow, its short trail below, its core.
-    paint.color =
-        Color(ApolloTones.fire[1]).withValues(alpha: 0.18 * flicker * life);
-    canvas.drawRect(
-        Rect.fromCenter(
-            center: Offset(x + px / 2, y + px / 2),
-            width: px * 3,
-            height: px * 3),
-        paint);
-    paint.color = ember.withValues(alpha: 0.35 * life);
-    canvas.drawRect(Rect.fromLTWH(x, y + px, px, px * 1.5), paint);
-    paint.color = ember.withValues(alpha: (0.55 + 0.45 * flicker) * life);
-    canvas.drawRect(Rect.fromLTWH(x, y, px, px), paint);
+    // A spark: a small core with a fading cell under it as it rises.
+    final spark = math.max(2.0, px * 0.6).floorToDouble();
+    paint.color = ember.withValues(alpha: 0.3 * life);
+    canvas.drawRect(Rect.fromLTWH(x, y + spark, spark, spark), paint);
+    paint.color = ember.withValues(alpha: (0.6 + 0.4 * flicker) * life);
+    canvas.drawRect(Rect.fromLTWH(x, y, spark, spark), paint);
   }
 }
 
