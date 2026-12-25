@@ -121,6 +121,9 @@ void main() {
     // 50 / 5633.
     // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
     // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 50 / 5637.
-    expect(pin, (top: 44, floorSum: 5804));
+    // 2.10.487 (rules 28's Empty Face with the mage's late foes x1.10; the
+    // simulator placing a skill as the app's offer does): was 44 / 5804
+    // (45 of 240 now; 63 on rules 27 with that simulator, over the 60).
+    expect(pin, (top: 45, floorSum: 5799));
   });
 }

@@ -50,12 +50,16 @@ void main() {
     // Option A (Edge and Aim asleep in a gated descent): was rogue
     // (3, 365), ranger (6, 371).
     // Main 2.10.467: was mage (2, 364).
+    // 2.10.487 (rules 28's Empty Face with its Descent scales, and the
+    // bot's descent meeting the app's foes, towerFloorOf): was warrior
+    // (3, 352), mage (3, 367), rogue (2, 335), cleric (3, 331), ranger
+    // (5, 369).
     expect(play(), const {
-      'warrior': (3, 352),
-      'mage': (3, 367),
-      'rogue': (2, 335),
-      'cleric': (3, 331),
-      'ranger': (5, 369),
+      'warrior': (5, 364),
+      'mage': (3, 356),
+      'rogue': (5, 343),
+      'cleric': (5, 347),
+      'ranger': (3, 337),
     });
   });
 
@@ -66,12 +70,16 @@ void main() {
     // (5, 361), cleric (6, 373), ranger (5, 332).
     // Main 2.10.462: was warrior (8, 370), mage (8, 415), rogue (7, 373),
     // cleric (5, 352), ranger (6, 363).
+    // 2.10.487 (rules 28's Empty Face with its Descent scales, and the
+    // bot's descent meeting the app's foes, towerFloorOf): was warrior
+    // (8, 366), mage (4, 382), rogue (6, 379), cleric (5, 358), ranger
+    // (7, 362).
     expect(play(), const {
-      'warrior': (8, 366),
-      'mage': (4, 382),
-      'rogue': (6, 379),
-      'cleric': (5, 358),
-      'ranger': (7, 362),
+      'warrior': (4, 352),
+      'mage': (7, 387),
+      'rogue': (3, 347),
+      'cleric': (6, 331),
+      'ranger': (5, 342),
     });
   });
 }

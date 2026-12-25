@@ -178,8 +178,11 @@ void main() {
       // v2.10.382 (the skill pools' guard, as above): these were
       // '2 dead 15 14 9 31 0 21', '1 won 30 30 17 82 58 61' and
       // '2 dead 24 23 14 64 0 37'.
+      // 2.10.487 (the simulator places a learned skill as the app's offer
+      // does, on every rules; an old climb's rules are kept): was
+      // '1 dead 20 19 11 37 0 28' for seed 12.
       expect(climb(21, 2, towerAllUnlocked), '2 dead 30 29 18 100 0 45');
-      expect(climb(12, 1, const TowerProgress()), '1 dead 20 19 11 37 0 28');
+      expect(climb(12, 1, const TowerProgress()), '1 dead 15 14 8 23 0 21');
       expect(climb(7, 2, const TowerProgress()), '2 dead 24 23 14 70 0 37');
     });
   });
