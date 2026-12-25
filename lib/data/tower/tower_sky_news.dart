@@ -13,7 +13,8 @@ class TowerStormAhead {
       {required this.floor,
       required this.id,
       required this.onset,
-      required this.last});
+      required this.last,
+      required this.percent});
 
   /// The guardian's floor.
   final int floor;
@@ -25,6 +26,10 @@ class TowerStormAhead {
   /// The rounds it breaks on and lasts to.
   final int onset;
   final int last;
+
+  /// The share of max health it takes each round, in percent (the {n} of
+  /// `tower_storm_<id>`).
+  final int percent;
 }
 
 /// One sky over the climb's floors [from] to [until].

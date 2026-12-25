@@ -537,13 +537,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{sky} jusqu’au sommet',
   },
   // A guardian's storm, told ahead of time (thunderstorm on floor 5 or 10,
-  // sandstorm on 15 or 20); {name} is the anomaly's own name. One line for the
+  // sandstorm on 15 or 20); its name is the anomaly's own. One line for the
   // present stretch and the next alike, as it names the floor.
   'tower_forecast_storm': {
     AppLanguage.en: '{name} on floor {n}, from round 2',
     AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
   },
-  // The long press: what each storm does ({n}: the share of health).
+  // The long press: what each storm does (n: the share of health).
   'tower_storm_thunderstorm': {
     AppLanguage.en:
         'From round 2 to round 4, a bolt takes {n}% of one fighter\u2019s health each round, on one side or the other: you will not know which. Lightning hits harder, Fire weaker. It never kills.',
@@ -554,7 +554,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'From round 2 to round 4, the sand takes {n}% of everyone\u2019s health each round, on both sides. Wind and Fire hit harder, Water less, and the foes are harder to read. It never kills.',
     AppLanguage.fr:
-        'Du 2e au 4e tour, le sable retire {n}\u00a0% de la santé de chacun à chaque tour, des deux côtés. Le Vent et le Feu frappent plus fort, l\u2019Eau moins, et les ennemis se lisent moins bien. Elle ne tue jamais.',
+        'Du 2e au 4e tour, le sable retire {n}\u00a0% de la santé de chacun à chaque tour, des deux côtés. Le Vent et le Feu frappent plus fort, l\u2019Eau moins, et les ennemis se lisent moins bien. Il ne tue jamais.',
   },
   'tower_forecast_rain_effect': {
     AppLanguage.en: 'Healing +{n}% · Fire and Burn −{n}%',
