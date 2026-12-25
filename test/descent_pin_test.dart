@@ -54,11 +54,15 @@ void main() {
     // bot's descent meeting the app's foes, towerFloorOf): was warrior
     // (3, 352), mage (3, 367), rogue (2, 335), cleric (3, 331), ranger
     // (5, 369).
+    // The simulated hero rolls the Empty Face again, as a player does (Core's
+    // correction, ff0b3182b; the Descent has no weather): was warrior
+    // (5, 364), mage (3, 356), rogue (5, 343), cleric (5, 347), ranger
+    // (3, 337).
     expect(play(), const {
-      'warrior': (5, 364),
-      'mage': (3, 356),
-      'rogue': (5, 343),
-      'cleric': (5, 347),
+      'warrior': (4, 362),
+      'mage': (2, 362),
+      'rogue': (5, 333),
+      'cleric': (6, 369),
       'ranger': (3, 337),
     });
   });
@@ -75,11 +79,11 @@ void main() {
     // (8, 366), mage (4, 382), rogue (6, 379), cleric (5, 358), ranger
     // (7, 362).
     expect(play(), const {
-      'warrior': (4, 352),
-      'mage': (7, 387),
-      'rogue': (3, 347),
-      'cleric': (6, 331),
-      'ranger': (5, 342),
+      'warrior': (4, 357),
+      'mage': (7, 391),
+      'rogue': (4, 346),
+      'cleric': (6, 344),
+      'ranger': (6, 353),
     });
   });
 }
