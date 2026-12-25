@@ -58,6 +58,22 @@ bool simRimeBuilds = false;
 /// are left. 0: the bot's own rerolls only.
 int simCarverFish = 0;
 
+/// Whether the player answers a wind-up the page tells (docs/simulation/
+/// unread-windup.md): 0, never (the bot as ever); 1, as the page told them up
+/// to 2.10.500 (the turn it lands, and the turn before when the foe is read
+/// at all); 2, the turn before on every foe. One that would cost a quarter of
+/// the health left has it seek a guard or a heal ([simWindUpGuards]); one that
+/// would fell it has it drink.
+int simWindUpReact = 0;
+bool simWindUpGuards = true;
+
+/// The Perception the foes' dice are read with on this floor, over the hero's
+/// own (tower_gentle_start.dart); set by the Tower's bot.
+int simFoeRead = 0;
+
+/// Turns begun with a wind-up told, and the ones only mode 2 tells.
+int debugSimWindUpsTold = 0, debugSimWindUpsNew = 0;
+
 /// The sweep's Carver levers (carver-skills.md §0; the core's own, a blow
 /// stopped whole and blows through once a turn, are carver_core.dart's
 /// carverStopFury and carverThroughOnce): whether a blow that gets through

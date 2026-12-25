@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.509+1591]
+
+- **A heavy blow is always announced a turn ahead.** In the Tower and the Descent, a foe you cannot read now says "HEAVY next turn" with its number as soon as it winds up, where its plate said only "?". An ambush's first round still takes you by surprise.
+- **Two foes winding up together tell the right numbers.** The second one's number now counts the armour the first one's blow will use up.
+- **Your own plate counts poison and burns.** The loss it shows is all you will have lost by your next roll: the foes' blows, then the poison and the burn. Each foe's plate still tells its own blow.
+
 ## [2.10.508+1590]
 
 - **The warrior's Bastion Slam shows where it really is.** From the third floor, a Bastion Carver's die is rolled with Bastion Slam on one face and the first Guard carved one higher. The Dice tab and the faces on the fight buttons now show the die as the fight rolls it, so the Guard reads 2, not 1, and the Slam sits on its own face.

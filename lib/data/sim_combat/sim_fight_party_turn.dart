@@ -126,6 +126,19 @@ extension _SimFightPartyTurn on _SimFight {
               );
       }
     }
+    if (simWindUpReact > 0 &&
+        c.potions > 0 &&
+        c.currentHealth < c.maxHealth &&
+        _windUpLoss(count: true) >= c.currentHealth) {
+      c.potions--;
+      potionsUsed++;
+      c.currentHealth = min(
+          c.maxHealth,
+          c.currentHealth +
+              healed(HealSource.potion,
+                  _potionHeal + s.potionBonus + perks.potionBonus,
+                  round: rounds + 1));
+    }
     int castOnceRaw() => _castSpellIfWorth(
           c,
           ens,
@@ -273,6 +286,39 @@ extension _SimFightPartyTurn on _SimFight {
     c.diceSkillAssignments = placed;
   }
 
+  /// What the wind-ups the page tells now would take from the hero, with the
+  /// armour and block as they stand ([simWindUpReact]).
+  int _windUpLoss({bool count = false}) {
+    if (simWindUpReact == 0) return 0;
+    if (condition == BattlefieldCondition.ambush && rounds <= 1) return 0;
+    var loss = 0;
+    for (final e in ens) {
+      if (!e.isAlive || e.staggered || isStunned(e.statusEffects)) continue;
+      final held = e.charged;
+      final move = held ?? e.planned;
+      if (move == null || move.intent != EnemyIntent.charge) continue;
+      if (held == null) {
+        final tier = telegraphTierFor(
+            c.perception + simFoeRead - (weather?.perceptionPenalty ?? 0),
+            (e.data['guile'] as num?)?.toInt() ?? 0);
+        final read =
+            condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
+        if (read == TelegraphTier.none) {
+          if (count) debugSimWindUpsNew++;
+          if (simWindUpReact < 2) continue;
+        }
+      }
+      if (count) debugSimWindUpsTold++;
+      loss += ctx?.blow(move.damage, rounds + (held == null ? 1 : 0),
+              byParty: false,
+              element: move.element,
+              bossFight: bossFlags.any((b) => b),
+              enemyTideCap: tideCap) ??
+          move.damage;
+    }
+    return max(0, loss - meter - block);
+  }
+
   /// The hero's die: rolled, shaped by the signs, cores and
   /// specialisations, and played.
   void _heroTurn() {
@@ -384,6 +430,20 @@ extension _SimFightPartyTurn on _SimFight {
         simFaceValue(c.diceFaces, f.faceIndex, c.diceSkillAssignments, skills,
                 damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth) <
             mean;
+    // A wind-up told that would cost a quarter of the health left: a guard or
+    // a heal is sought, and kept.
+    final braces = simWindUpReact > 0 &&
+        simWindUpGuards &&
+        !spareTurn &&
+        _windUpLoss() * 4 >= c.currentHealth;
+    bool shelters(DiceFaceResult f) =>
+        const {'Defend', 'Heal'}.contains(applyFaceAssignment(
+                f,
+                c.diceFaces[f.faceIndex],
+                c.diceSkillAssignments[f.faceIndex.toString()])
+            .type);
+    final canShelter = braces &&
+        c.diceFaces.any((f) => const {'Defend', 'Heal'}.contains(f['type']));
     do {
       rolls++;
       if (trail != null && !spareTurn) {
@@ -447,7 +507,7 @@ extension _SimFightPartyTurn on _SimFight {
           (blank(face) ||
               emptyFace ||
               redraw ||
-              weak(face) ||
+              (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
               carveFish ||
               inkFish ||
