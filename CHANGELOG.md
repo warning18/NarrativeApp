@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.490+1572]
+
+- **The fight's spells list wears the iron frame in the Tower.** The dark iron panel replaces the pale paper one, at the same place and height, so the foe's health above stays in sight. The spell names take lighter tones of their schools, easy to read on the dark.
+- **A long spells list scrolls.** With many spells on a small phone, the list no longer runs off the top of the screen: it stops above the ink meter and scrolls, with a bar to show there is more. In every fight.
+- **The effect pop-ins and the plates' tips wear the thin iron frame in the Tower.** They keep the same size and place and the same tap, and a tip keeps clear of the screen's edges.
+
 ## [2.10.489+1571]
 
 - **One Empty Face on the starting die.** A new Tower climb or Descent starts with one face of the die blank: the starting die's second Slash, or the apprentice's die's Arcane Jab. It does nothing when rolled, and it says so: "Empty" on the dice, « Vide » in French. Your first new skill goes there, so it no longer replaces one of your die's own faces. Nothing else ever lands on that face: no smith, no clan bonus, no Bastion Slam.

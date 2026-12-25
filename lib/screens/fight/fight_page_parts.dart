@@ -12,6 +12,8 @@ import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
 import '../../widgets/immersive_notice.dart';
+import '../../widgets/ink_popup.dart'
+    show InkPopupBorder, inkPopupFill, inkPopupPixel, inkPopupText;
 import '../tower/ink/ink_palette.dart' show inkBlack, inkGold, inkIce;
 import 'fight_page_style.dart';
 
@@ -204,6 +206,33 @@ class _HpNumber extends StatelessWidget {
   }
 }
 
+/// A long-press tip over a plate's mark, in the iron frame like the page's
+/// notices and sheets (the Tower's pop-up kit, tooltip piece).
+class FightIronTip extends StatelessWidget {
+  const FightIronTip({super.key, required this.message, required this.child});
+  final String message;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final px = inkPopupPixel(context);
+    return Tooltip(
+      message: message,
+      triggerMode: TooltipTriggerMode.longPress,
+      decoration: ShapeDecoration(
+          color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: px)),
+      textStyle: (Theme.of(context).tooltipTheme.textStyle ??
+              Theme.of(context).textTheme.bodySmall ??
+              const TextStyle())
+          .copyWith(color: inkPopupText, fontSize: 12),
+      padding: EdgeInsets.all(5 * px + 3),
+      // Never to the screen's very edge, as the Tower's own tips.
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      child: child,
+    );
+  }
+}
+
 /// A status: its icon and its count, a long press says what it is.
 class _Status extends StatelessWidget {
   const _Status(this.s);
@@ -218,9 +247,8 @@ class _Status extends StatelessWidget {
             : () => showImmersiveNotice(context,
                 icon: s.icon,
                 message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
-        child: Tooltip(
+        child: FightIronTip(
           message: s.tip,
-          triggerMode: TooltipTriggerMode.longPress,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -807,9 +835,8 @@ class FightArmourChip extends StatelessWidget {
   final String tip;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
+  Widget build(BuildContext context) => FightIronTip(
       message: tip,
-      triggerMode: TooltipTriggerMode.longPress,
       child: Padding(
           padding: const EdgeInsets.only(right: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
