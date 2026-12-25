@@ -167,4 +167,53 @@ void main() {
       expect(red(1, 40), isNot(255));
     });
   });
+
+  // Consistency PR 3: every Tower and Descent page gives its bottom sheets
+  // the iron sheet frame, open at its foot.
+  for (final frames in [false, true]) {
+    testWidgets('a Tower page\'s sheets wear the iron sheet (frames: $frames)',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      ShapeBorder? shape;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          home: TowerNight(
+            floor: 1,
+            frames: frames,
+            child: Builder(builder: (ctx) {
+              shape = Theme.of(ctx).bottomSheetTheme.shape;
+              return const SizedBox();
+            }),
+          ),
+        ),
+      ));
+      expect(shape, isA<InkPopupBorder>());
+      expect((shape! as InkPopupBorder).sheet, isTrue);
+    });
+  }
+
+  testWidgets('the sheet frame paints its top and sides, its foot open',
+      (tester) async {
+    InkPopupBorder.preload();
+    await tester.runAsync(() async {
+      for (var i = 0;
+          i < 100 &&
+              FrameImages.image('popup_iron', 'sheet_9slice_24x16') == null;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      const rect = Rect.fromLTWH(0, 0, 120, 80);
+      canvas.drawRect(rect, Paint()..color = const Color(0xFFFF0000));
+      const InkPopupBorder.sheet().paint(canvas, rect);
+      final image = await recorder.endRecording().toImage(120, 80);
+      final data = (await image.toByteData())!;
+      int red(int x, int y) => data.getUint8((y * 120 + x) * 4);
+      expect(red(60, 1), isNot(255), reason: 'the top edge is iron');
+      expect(red(1, 40), isNot(255), reason: 'a side is iron');
+      expect(red(60, 40), 255, reason: 'the middle is the sheet\'s own');
+      expect(red(60, 79), 255, reason: 'the foot is open');
+    });
+  });
 }
