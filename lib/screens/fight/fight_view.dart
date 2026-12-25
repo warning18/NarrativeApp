@@ -1798,7 +1798,7 @@ extension _FightView on _FightScreenState {
 
     // The face the sheet is turned to: the one on the table until a tap.
     var shown = rolled;
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {

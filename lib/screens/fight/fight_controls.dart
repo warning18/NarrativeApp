@@ -134,7 +134,7 @@ extension _FightControls on _FightScreenState {
   /// The Drawer's three starters in one sheet: icon, name, sentence, and
   /// whether it is still to use this round.
   Future<void> _showDrawerStarters() {
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
@@ -187,7 +187,7 @@ extension _FightControls on _FightScreenState {
   /// A Rime passive's sentence, in a sheet.
   Future<void> _showRimePassive(DrawerRimeSkill s) {
     final key = _rimePassiveKey(s);
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
@@ -221,7 +221,7 @@ extension _FightControls on _FightScreenState {
 
   Future<void> _showFullLog() {
     final lang = ref.read(appLanguageProvider);
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
@@ -844,6 +844,14 @@ extension _FightControls on _FightScreenState {
   }) {
     final top = _stripSheetTop();
     final look = InkPopupLook.of(context);
+    // A dialog route does not carry the page's theme: the sheet's words wear
+    // it again (the ink pages' light-on-dark text).
+    final base = Theme.of(context);
+    final pageTheme = look == null
+        ? base
+        : base.copyWith(
+            textTheme: base.textTheme
+                .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: pickAt == null,
@@ -859,73 +867,102 @@ extension _FightControls on _FightScreenState {
         final ringV = look == null
             ? 0.0
             : max(0.0, InkPopupBorder(pixel: look.pixel).inset - 6);
-        return Stack(children: [
-          if (pickAt != null)
-            Positioned.fill(
-                child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) => close(pickAt(d.localPosition)))),
-          Positioned(
-              left: 12,
-              right: 12,
-              top: at,
-              child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                      maxHeight: max(80.0, size.height - at - 6)),
-                  child: Material(
-                      key: const Key('strip_sheet'),
-                      color: look == null
-                          ? Theme.of(dialogContext).colorScheme.surface
-                          : inkPopupFill,
-                      shape: look == null
-                          ? null
-                          : InkPopupBorder(pixel: look.pixel),
-                      clipBehavior: Clip.antiAlias,
-                      child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                              look == null
-                                  ? 12
-                                  : (InkPopupBorder(pixel: look.pixel).dimensions
-                                              as EdgeInsets)
-                                          .left +
-                                      8,
-                              6 + ringV + 6,
-                              look == null
-                                  ? 12
-                                  : (InkPopupBorder(pixel: look.pixel)
-                                              .dimensions as EdgeInsets)
-                                          .right +
-                                      8,
-                              6 + ringV + 6),
-                          child: _FadeAtFoot(
-                              child:
-                                  Scrollbar(child: SingleChildScrollView(child: builder(dialogContext, close)))))))),
-          Positioned(
-              top: at - 40,
-              left: (size.width - 48) / 2,
-              width: 48,
-              height: 48,
-              child: IconButton(
-                  key: const Key('strip_sheet_close'),
-                  tooltip: tr(ref, 'close_button'),
-                  padding: EdgeInsets.zero,
-                  alignment: const Alignment(0, 0.5),
-                  onPressed: close,
-                  icon: const DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: Color(0xFF0E1018),
-                          shape: BoxShape.circle,
-                          border: Border.fromBorderSide(
-                              BorderSide(color: Color(0xFF6B7F8C), width: 2))),
-                      child: SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: Icon(Icons.close,
-                              size: IconSize.s16, color: Colors.white70))))),
-        ]);
+        return Theme(
+            data: pageTheme,
+            child: Stack(children: [
+              if (pickAt != null)
+                Positioned.fill(
+                    child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (d) => close(pickAt(d.localPosition)))),
+              Positioned(
+                  left: 12,
+                  right: 12,
+                  top: at,
+                  child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight: max(80.0, size.height - at - 6)),
+                      child: Material(
+                          key: const Key('strip_sheet'),
+                          color: look == null
+                              ? Theme.of(dialogContext).colorScheme.surface
+                              : inkPopupFill,
+                          shape: look == null
+                              ? null
+                              : InkPopupBorder(pixel: look.pixel),
+                          clipBehavior: Clip.antiAlias,
+                          child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                  look == null
+                                      ? 12
+                                      : (InkPopupBorder(pixel: look.pixel)
+                                                  .dimensions as EdgeInsets)
+                                              .left +
+                                          8,
+                                  6 + ringV + 6,
+                                  look == null
+                                      ? 12
+                                      : (InkPopupBorder(pixel: look.pixel)
+                                                  .dimensions as EdgeInsets)
+                                              .right +
+                                          8,
+                                  6 + ringV + 6),
+                              child: _FadeAtFoot(
+                                  child: Scrollbar(child: SingleChildScrollView(child: Builder(builder: (inner) => builder(inner, close))))))))),
+              Positioned(
+                  top: at - 40,
+                  left: (size.width - 48) / 2,
+                  width: 48,
+                  height: 48,
+                  child: IconButton(
+                      key: const Key('strip_sheet_close'),
+                      tooltip: tr(ref, 'close_button'),
+                      padding: EdgeInsets.zero,
+                      alignment: const Alignment(0, 0.5),
+                      onPressed: close,
+                      icon: const DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: Color(0xFF0E1018),
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(BorderSide(
+                                  color: Color(0xFF6B7F8C), width: 2))),
+                          child: SizedBox(
+                              width: 30,
+                              height: 30,
+                              child: Icon(Icons.close,
+                                  size: IconSize.s16,
+                                  color: Colors.white70))))),
+            ]));
       },
     );
   }
+
+  /// A page's own sheet (a fighter's, a spell's, the log, a rule): on the new
+  /// pages over the die strip, in the place and frame of the spells list, so
+  /// the hero, the foes and their plates stay in sight (it scrolls when long);
+  /// elsewhere the ink bottom sheet.
+  Future<T?> _inkSheet<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    bool scrollControlled = true,
+    double? maxWidth,
+  }) {
+    if (!(_simple || _colossus != null)) {
+      return showInkSheet<T>(
+          context: context,
+          builder: builder,
+          scrollControlled: scrollControlled,
+          maxWidth: maxWidth);
+    }
+    return _openStripSheet<T>(builder: (c, close) => builder(c));
+  }
+
+  /// A plain modal sheet of the page's own (the hero's): over the die strip on
+  /// the new pages, a bottom sheet elsewhere.
+  Future<T?> _hereSheet<T>(WidgetBuilder builder) =>
+      (_simple || _colossus != null)
+          ? _openStripSheet<T>(builder: (c, close) => builder(c))
+          : showModalBottomSheet<T>(context: context, builder: builder);
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;
@@ -1041,7 +1078,7 @@ extension _FightControls on _FightScreenState {
   /// The sheet that names a calling's three starters (its (i)).
   Future<void> _showCoreStarters(String calling, String titleKey,
       {String? rule}) {
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
@@ -1447,7 +1484,7 @@ extension _FightControls on _FightScreenState {
   }
 
   Future<void> _showFuryChipSheet(String name, String tipKey, int cost) {
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
@@ -1514,7 +1551,7 @@ extension _FightControls on _FightScreenState {
     final amount = _spellAmountNow(spell, items);
     final status = spellStatusFor(spell, level: _playerLevel);
     final color = spellEffectColor(spell.effect);
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
