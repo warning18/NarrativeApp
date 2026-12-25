@@ -19,6 +19,7 @@ import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
 import 'tower_sky.dart';
+import 'tower_sky_hole.dart';
 import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
@@ -173,13 +174,16 @@ class TowerNight extends ConsumerWidget {
                     right: 0,
                     top: 0,
                     bottom: skyBottom,
-                    child: ClipRect(
-                        child: RepaintBoundary(
-                            child: TowerSkyOverlay(
-                                sky: floorSky,
-                                seed: runSeed,
-                                floor: floorNow,
-                                drift: drift)))),
+                    // Behind an open tab panel (tower_sky_hole.dart).
+                    child: TowerSkyBehindPanel(
+                      child: ClipRect(
+                          child: RepaintBoundary(
+                              child: TowerSkyOverlay(
+                                  sky: floorSky,
+                                  seed: runSeed,
+                                  floor: floorNow,
+                                  drift: drift))),
+                    )),
               if (embers > 0)
                 Positioned.fill(
                     child:

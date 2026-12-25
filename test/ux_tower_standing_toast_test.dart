@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
-    show showTowerStandingToast;
+    show TowerToastHold, showTowerStandingToast;
 import 'package:narrative_data_app/screens/tower/tower_pinned_actions.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
@@ -136,5 +136,38 @@ void main() {
         isSemantics(isLiveRegion: true));
     await tester.pump(const Duration(seconds: 5));
     semantics.dispose();
+  });
+
+  // A full-screen step up (the place step, an event's card...): the toast
+  // waits, its four seconds not running, and shows once the step closes.
+  testWidgets('held by a full-screen step, shown once it closes',
+      (tester) async {
+    final hold = ValueNotifier<bool>(true);
+    late BuildContext ctx;
+    await tester.pumpWidget(MaterialApp(
+      theme: inkPopupNotices(
+          buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
+          pixel: 2),
+      home: Scaffold(body: Builder(builder: (c) {
+        ctx = c;
+        return ValueListenableBuilder<bool>(
+            valueListenable: hold,
+            builder: (_, held, __) => held
+                ? const TowerToastHold(child: Text('step'))
+                : const SizedBox.expand());
+      })),
+    ));
+    showTowerStandingToast(ctx, 'Estime : 0 à 2');
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.byKey(const Key('tower_standing_toast')), findsNothing,
+        reason: 'held while the step is up');
+    hold.value = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('tower_standing_toast')), findsOneWidget,
+        reason: 'shown once the step closes, not lost');
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byKey(const Key('tower_standing_toast')), findsNothing,
+        reason: 'gone after its own four seconds');
   });
 }
