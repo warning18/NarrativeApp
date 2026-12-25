@@ -2,6 +2,7 @@
 // acting on a fighter (a poison, a block, a Fury at 3...) as a 9 x 9 pixel
 // icon in one colour, a corner number for the turns left or the value, and a
 // pop-in that explains it on a tap. Drawn in code: no image to ship.
+import 'overlay_place.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -532,6 +533,8 @@ Future<void> showFightEffectPopin(
   required String closeHint,
 }) {
   assert(effect != null || (leading != null && color != null));
+  // The anchor is on the screen; the dialog is drawn on the overlay.
+  anchor = rectToOverlay(context, anchor);
   final color0 = color ?? _fightEffectColor(effect!);
   final lead =
       leading ?? FightEffectChip(effect: effect!, label: title, size: 34);
@@ -547,7 +550,7 @@ Future<void> showFightEffectPopin(
         ? Duration.zero
         : const Duration(milliseconds: 120),
     pageBuilder: (context, _, __) {
-      final screen = MediaQuery.of(context).size;
+      final screen = overlaySizeOf(context);
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
       final theme = Theme.of(context);
@@ -713,6 +716,8 @@ Future<void> showFightEffectsPopin(
   required String closeHint,
 }) {
   final look = InkPopupLook.of(context);
+  // The anchor is on the screen; the dialog is drawn on the overlay.
+  anchor = rectToOverlay(context, anchor);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -722,13 +727,11 @@ Future<void> showFightEffectsPopin(
         ? Duration.zero
         : const Duration(milliseconds: 120),
     pageBuilder: (context, _, __) {
-      final screen = MediaQuery.of(context).size;
+      final screen = overlaySizeOf(context);
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
       final below = anchor.bottom + 200 < screen.height;
-      final room = below
-          ? screen.height - anchor.bottom - 16
-          : anchor.top - MediaQuery.of(context).padding.top - 16;
+      final room = below ? screen.height - anchor.bottom - 16 : anchor.top - 16;
       final theme = Theme.of(context);
       const ink = Color(0xFFE8E2D2);
       const muted = Color(0xFF9A94A8);
