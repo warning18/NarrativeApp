@@ -204,65 +204,69 @@ class _SpellRowState extends State<SpellRow> {
   /// to the cell rather than cut; the drops, the price and the (i) under it.
   Widget _compact(Color c) => ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
-      child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 2, 2, 2),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(widget.name,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: c)))),
-                Row(children: [
-                  ..._drops(),
-                  if (widget.blood case final blood?)
-                    Flexible(
-                        child: Padding(
-                            padding: const EdgeInsets.only(left: 3),
-                            child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(blood,
-                                    key: const Key('spell_blood_cost'),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.red.shade700)))))
-                  else if (!widget.affordable)
-                    Flexible(
-                        child: Padding(
-                            padding: const EdgeInsets.only(left: 3),
-                            child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(widget.needsLabel,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.red.shade700))))),
-                  const Spacer(),
-                  GestureDetector(
-                    key: widget.infoKey,
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onInfo,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
-                      child: Icon(Icons.info_outline,
-                          size: IconSize.s16, color: c),
-                    ),
-                  ),
-                ]),
-              ])));
+      child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(widget.name,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: c))),
+                      const SizedBox(height: 2),
+                      Row(children: [
+                        ..._drops(),
+                        if (widget.blood case final blood?)
+                          Flexible(
+                              child: Padding(
+                                  padding: const EdgeInsets.only(left: 3),
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(blood,
+                                          key: const Key('spell_blood_cost'),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.red.shade700)))))
+                        else if (!widget.affordable)
+                          Flexible(
+                              child: Padding(
+                                  padding: const EdgeInsets.only(left: 3),
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(widget.needsLabel,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red.shade700))))),
+                      ]),
+                    ]))),
+        // The (i) is a column of its own, at least 44 dp wide and the cell's
+        // whole height: a tap that misses it must not cast the spell.
+        GestureDetector(
+          key: widget.infoKey,
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onInfo,
+          child: SizedBox(
+              width: 48,
+              child: Center(
+                  child:
+                      Icon(Icons.info_outline, size: IconSize.s16, color: c))),
+        ),
+      ])));
 
   @override
   Widget build(BuildContext context) {

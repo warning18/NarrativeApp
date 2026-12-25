@@ -737,7 +737,7 @@ extension _FightControls on _FightScreenState {
           // middle (the list covers the button that opened it).
           if (down)
             Positioned(
-                top: downTop - 24,
+                top: downTop - 40,
                 left: (overlaySizeOf(dialogContext).width - 48) / 2,
                 width: 48,
                 height: 48,
@@ -745,6 +745,7 @@ extension _FightControls on _FightScreenState {
                     key: const Key('spells_close'),
                     tooltip: tr(ref, 'close_button'),
                     padding: EdgeInsets.zero,
+                    alignment: const Alignment(0, 0.5),
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     icon: const DecoratedBox(
                         decoration: BoxDecoration(
@@ -883,7 +884,7 @@ extension _FightControls on _FightScreenState {
                               child: SingleChildScrollView(
                                   child: builder(dialogContext, close))))))),
           Positioned(
-              top: at - 24,
+              top: at - 40,
               left: (size.width - 48) / 2,
               width: 48,
               height: 48,
@@ -891,6 +892,7 @@ extension _FightControls on _FightScreenState {
                   key: const Key('strip_sheet_close'),
                   tooltip: tr(ref, 'close_button'),
                   padding: EdgeInsets.zero,
+                  alignment: const Alignment(0, 0.5),
                   onPressed: close,
                   icon: const DecoratedBox(
                       decoration: BoxDecoration(
