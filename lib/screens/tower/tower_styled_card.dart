@@ -401,8 +401,32 @@ class TowerStyledCard extends StatelessWidget {
                 ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
                 : panel!.padding,
             child: LayoutBuilder(builder: (context, box) {
-              // A short panel with a note under it: the effect a size down.
-              final tiny = note != null && box.maxHeight < 80;
+              final Widget words = contents != null
+                  ? Center(
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _ContentsRow(contents!, ink)))
+                  : stats.isNotEmpty
+                      ? _StatRows(stats, statsMore, ink)
+                      // The words shrink, then give lines up with an ellipsis, to
+                      // stay inside their box: at French 320 with the text
+                      // setting at 1.3x they ran under the standing line below.
+                      : FitWordsText(text,
+                          textAlign: TextAlign.center,
+                          fitHeight: true,
+                          intrinsicSafe: true,
+                          minScale: 0.7,
+                          maxLines: note == null
+                              ? (small ? 7 : 5)
+                              : (_longNote ? 4 : 3),
+                          // Under an effect line the words are its
+                          // colour: smaller, dimmer, in italics.
+                          style: power != null
+                              ? inkProse(small ? 7.5 : 8,
+                                      ink.withValues(alpha: 0.72))
+                                  .copyWith(fontStyle: FontStyle.italic)
+                              : inkProse(
+                                  small ? 8 : (_longNote ? 8.5 : 9.5), ink));
               return Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   if (kindIcon != null) ...[
@@ -433,52 +457,38 @@ class TowerStyledCard extends StatelessWidget {
                 ] else if (power != null)
                   // The effect first, on its own lines: a long one (an oath's
                   // gain, a fusion's parts) a size down, so it is read whole.
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(power!,
-                        key: const Key('tower_card_power'),
-                        textAlign: TextAlign.center,
-                        maxLines: small || power!.length > 26 ? 3 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: inkProse(
-                                small
-                                    ? 8.5
-                                    : power!.length > 26 || tiny
-                                        ? 9
-                                        : 11,
-                                ink)
-                            .copyWith(
-                                fontWeight: FontWeight.w800, height: 1.15)),
-                  ),
-                Expanded(
-                  child: contents != null
-                      ? Center(
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: _ContentsRow(contents!, ink)))
-                      : stats.isNotEmpty
-                          ? _StatRows(stats, statsMore, ink)
-                          // The words shrink, then give lines up with an ellipsis, to
-                          // stay inside their box: at French 320 with the text
-                          // setting at 1.3x they ran under the standing line below.
-                          : FitWordsText(text,
+                  // It shares the card's room with the words and takes only the
+                  // whole lines that fit (a short panel with a note under it
+                  // overflowed by a few px), the words what it leaves.
+                  Expanded(
+                    child: LayoutBuilder(builder: (context, room) {
+                      final size = small
+                          ? 8.5
+                          : power!.length > 26
+                              ? 9.0
+                              : 11.0;
+                      final line =
+                          MediaQuery.textScalerOf(context).scale(size) * 1.15;
+                      final want = small || power!.length > 26 ? 3 : 2;
+                      final fit = ((room.maxHeight - 2) / line).floor();
+                      final lines = math.min(want, fit);
+                      if (lines < 1) return words;
+                      return Column(children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(power!,
+                              key: const Key('tower_card_power'),
                               textAlign: TextAlign.center,
-                              fitHeight: true,
-                              intrinsicSafe: true,
-                              minScale: 0.7,
-                              maxLines: note == null
-                                  ? (small ? 7 : 5)
-                                  : (_longNote ? 4 : 3),
-                              // Under an effect line the words are its
-                              // colour: smaller, dimmer, in italics.
-                              style: power != null
-                                  ? inkProse(small ? 7.5 : 8,
-                                          ink.withValues(alpha: 0.72))
-                                      .copyWith(fontStyle: FontStyle.italic)
-                                  : inkProse(
-                                      small ? 8 : (_longNote ? 8.5 : 9.5),
-                                      ink)),
-                ),
+                              maxLines: lines,
+                              overflow: TextOverflow.ellipsis,
+                              style: inkProse(size, ink).copyWith(
+                                  fontWeight: FontWeight.w800, height: 1.15)),
+                        ),
+                        Expanded(child: words),
+                      ]);
+                    }),
+                  ),
+                if (faces != null || power == null) Expanded(child: words),
                 if (note != null)
                   Padding(
                     padding: EdgeInsets.only(
