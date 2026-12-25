@@ -5051,8 +5051,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Dégâts',
   },
   'foe_die_before_weaken': {
-    AppLanguage.en: '{n} (before Weaken)',
-    AppLanguage.fr: '{n} (avant Affaiblissement)',
+    AppLanguage.en: '{n} (before your armour)',
+    AppLanguage.fr: '{n} (avant votre armure)',
+  },
+  'told_after_armour': {
+    AppLanguage.en: '{n} after armour',
+    AppLanguage.fr: '{n} après armure',
   },
   'foe_die_element': {
     AppLanguage.en: 'Element',
