@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.486+1568]
+
+- **The Carver is no longer dealt spell cards.** Its Fury row stands where the Spells button is, so it could never cast them; those picks now go to skills and rank-ups. New climbs only: a climb already under way keeps its deal (rules 27).
+- **What it does to the Carver** (measured as a player plays, Heat 0): with every unlock its wins go from about 16% to 25%; with none, from about 1% to 2%.
+
 ## [2.10.485+1567]
 
 - **The Tower's notices, toasts and tips wear the iron frame.** A notice card (the Descent locked, a fight's word explained), a toast at the foot of the page (a fight resumed, a clan's standing) and a tip shown on a tap: Art's dark iron frames, light words on the dark centre, the same size, place and pace as before. A tip keeps a margin from the screen's edges.

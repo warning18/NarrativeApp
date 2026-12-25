@@ -194,7 +194,16 @@ const Map<String, double> towerProfessionPeakScale = {
 /// ([towerGiantWardens]) in place of the drawn warden, with the strength of
 /// the pool's average warden. A climb begun on rules 25 keeps its warden.
 /// Live: a new climb plays rules 26 (25 is the switch back).
-const int towerRulesLive = 26;
+///
+/// 27, no spell for the Carver (towerCarverNoSpellsRules, the user's go of
+/// 24 December 2026, #1854): the Carver, whose Fury row stands where the
+/// Spells button is, is dealt no spell card and knows none. A climb begun
+/// on rules 26 keeps its deal. Live: a new climb plays rules 27 (26 is the
+/// switch back).
+const int towerRulesLive = 27;
+
+/// The first rules whose Carver is dealt no spell (#1854).
+const int towerCarverNoSpellsRules = 27;
 
 /// The first rules whose floors 15 and 25 hold the giants.
 const int towerGiantWardensRules = 26;
@@ -263,7 +272,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 26;
+const int towerRulesMax = 27;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
