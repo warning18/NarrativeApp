@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/widgets/immersive_notice.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -216,4 +217,61 @@ void main() {
       expect(red(60, 79), 255, reason: 'the foot is open');
     });
   });
+
+  // Consistency PR 4: a Tower page's toasts, tooltips and notices in the
+  // iron kit; elsewhere, nothing changes.
+  testWidgets('a Tower page\'s toasts and tooltips wear the iron kit',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    late ThemeData theme;
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        home: TowerNight(
+          floor: 1,
+          child: Builder(builder: (ctx) {
+            theme = Theme.of(ctx);
+            return const SizedBox();
+          }),
+        ),
+      ),
+    ));
+    final toast = theme.snackBarTheme.shape;
+    expect(toast, isA<InkPopupBorder>());
+    expect((toast! as InkPopupBorder).piece, InkPopupPiece.notice);
+    final tip = theme.tooltipTheme.decoration;
+    expect(tip, isA<ShapeDecoration>());
+    expect(((tip! as ShapeDecoration).shape as InkPopupBorder).piece,
+        InkPopupPiece.tooltip);
+    expect(
+        theme.tooltipTheme.margin, const EdgeInsets.symmetric(horizontal: 12),
+        reason: 'never to the screen\'s edge');
+    expect(theme.extension<InkPopupLook>(), isNotNull);
+  });
+
+  for (final tower in [true, false]) {
+    testWidgets(
+        'a notice ${tower ? 'on a Tower page: iron' : 'elsewhere: as before'}',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      Widget page(Widget child) =>
+          tower ? TowerNight(floor: 1, child: child) : child;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          home: page(Builder(
+              builder: (ctx) => Scaffold(
+                  body: TextButton(
+                      onPressed: () => showImmersiveNotice(ctx,
+                          message: 'Words',
+                          duration: const Duration(seconds: 3)),
+                      child: const Text('open'))))),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Words'), findsOneWidget);
+      expect(find.byKey(const Key('immersive_notice_iron')),
+          tower ? findsOneWidget : findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+    });
+  }
 }
