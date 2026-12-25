@@ -62,6 +62,27 @@ With no unlocks no calling moves more than 0.4. The first table's warrior (19.0,
 7.9) cast spells the app gives it no button for; this one doesn't, which is why
 it wins less. 4,000 seeds a calling are too few for a one-point line.
 
+## The final measure, on the Carver's fix and the dice
+
+On Core's dice branch (rules 27 and 28; c78c95954, and df70fba70 plays the same
+climbs), rules 28 → 29, the bot as that build ships it. Points, ± one standard
+error.
+
+| | All unlocks, Heat 0 (24,000 seeds) | All unlocks, Heat 3 (8,000) | No unlocks, Heat 0 (8,000) |
+|---|---|---|---|
+| Cleric | 19.1 → 18.8, −0.3 ±0.2 | 8.5 → 8.7, +0.2 ±0.2 | 5.0 → 4.7, −0.2 ±0.2 |
+| Mage | 23.8 → 22.7, −1.1 ±0.2 | 10.7 → 10.9, +0.2 ±0.3 | 3.2 → 3.3, +0.1 ±0.2 |
+| Ranger | 24.6 → 24.3, −0.3 ±0.2 | 10.7 → 10.4, −0.3 ±0.3 | 3.6 → 3.4, −0.2 ±0.2 |
+| Rogue | 28.1 → 28.1, 0.0 ±0.3 | 9.6 → 9.3, −0.4 ±0.3 | 3.2 → 3.7, +0.5 ±0.2 |
+| Warrior | 24.3 → 23.8, −0.4 ±0.3 | 8.2 → 8.8, +0.6 ±0.3 | 3.0 → 3.0, 0.0 ±0.2 |
+| All | 24.0 → 23.5, −0.4 ±0.1 | 9.5 → 9.6, +0.1 ±0.1 | 3.6 → 3.7, +0.1 ±0.1 |
+
+With no unlocks at Heat 3 nobody moves more than 0.1. The new-player cap's own
+setting (calling and people by seed, 8,000 seeds): 3.58 → 3.64, under the 4% cap.
+
+The first 8,000 seeds alone gave the mage −1.5 ±0.4 at Heat 0; 16,000 fresh ones
+gave −0.9 ±0.3. Hence the 24,000 above, for every calling.
+
 ## What the screens read
 
 - `towerSkiesAhead(run)` (`tower_sky_news.dart`): the sky of the floor first,
