@@ -182,7 +182,6 @@ class Still {
       this.sky,
       this.skyPairs = false,
       this.anomaly,
-      this.skyPairs = false,
       this.runRules,
       this.read = 20,
       this.seed = 7});
@@ -208,9 +207,6 @@ class Still {
 
   /// A ground anomaly forced on the fight (its id), to picture its sign.
   final String? anomaly;
-
-  /// The Tower's skies of rules 29 and later (a good and a bad thing).
-  final bool skyPairs;
 
   /// A saved climb of these rules (seed 0), so the page reads the Tower's
   /// sky of its floor as in a climb (no run: the sky of the rules unset).

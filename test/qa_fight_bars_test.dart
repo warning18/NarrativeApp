@@ -182,7 +182,7 @@ void main() {
         ..._phones,
         (const Size(384, 832), (41.0, 48.0)),
       ]) {
-        usePhone(tester, screen, bars: bars);
+        usePhone(tester, screen * 3, pixelRatio: 3, bars: bars);
         await scene.tick(6);
         // The page the app gives: between the bars, less its own 12 dp.
         final height = screen.height - bars.$1 - bars.$2 - 12;

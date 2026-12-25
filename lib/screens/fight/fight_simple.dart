@@ -25,7 +25,7 @@ double simpleSceneScale =
 /// The scene's size step: 0 today's, 1 about -15%, 2 about -25% (the hero and
 /// the foes shrink together, each to a whole number of device pixels per image
 /// pixel so the pixel art stays clean).
-int simpleSceneStep = const int.fromEnvironment('SIMPLE_STEP', defaultValue: 0);
+int simpleSceneStep = const int.fromEnvironment('SIMPLE_STEP', defaultValue: 2);
 
 /// What the smaller figures give back to the die strip (dp): the spells list
 /// there gets it. The foes (and their plates) stand that much higher, as the
@@ -276,7 +276,11 @@ extension _FightSimple on _FightScreenState {
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
     final strip = _buildSimpleStrip(session, skills, items, ts);
 
-    _checkTurnWord(pad, _turnWordWidth(ts));
+    final turnTop = pad.top +
+        42 +
+        (_floorWord() == null ? 0 : 28) +
+        (_stackedRuleTags(box, ts).isEmpty ? 0 : 28);
+    _checkTurnWord(turnTop, _turnWordWidth(ts));
     final stage =
         Stack(key: _pageStackKey, clipBehavior: Clip.hardEdge, children: [
       // The sky is cropped first on a short screen (the plate grows a little
@@ -355,6 +359,7 @@ extension _FightSimple on _FightScreenState {
                       child: CustomPaint(
                           key: Key('foe_die_acting_${e.key}'),
                           painter: const _CornersPainter(Color(0xFFE0B84C)))))),
+      // (the rules' tags: see _stackedTags)
       // The sky and the anomaly: small chips in the top left corner.
       if (_sky.effectKey != null ||
           _anomalyChip() != null ||
@@ -399,6 +404,19 @@ extension _FightSimple on _FightScreenState {
                                                 'weather_${_sky.kind.name}'),
                                             style: ts(12, c: fxSkyText))),
                                 ])),
+                          // The rules at work (the Tide, a waiting Hex or
+                          // Silence) stand under the weather when there is
+                          // a line of marks: beside the turn word they lay
+                          // on the foes' plates on a small phone.
+                          if (_stackedRuleTags(box, ts) case final tags
+                              when tags.isNotEmpty)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: FightCornerMarks(
+                                    key: const Key('simple_rule_tags'),
+                                    marks: [
+                                      for (final t in tags) _ruleTagMark(t, ts)
+                                    ])),
                         ])))),
       // The ground's anomaly: its square at full size, top right in the
       // corner above the plates (the page has no log button now), big enough
@@ -444,13 +462,15 @@ extension _FightSimple on _FightScreenState {
             // Its bottom stands just above the hero's plate and it grows
             // upwards, so it never covers his health however many lines.
             bottom: box.height -
-                (max(
-                        box.height -
-                            pad.bottom -
-                            dieZone -
-                            _heroGapOf(box) -
-                            18 * _sceneScales(box).k,
-                        _farOf(box) + 70) -
+                (min(
+                        max(
+                            box.height -
+                                pad.bottom -
+                                dieZone -
+                                _heroGapOf(box) -
+                                18 * _sceneScales(box).k,
+                            _farOf(box) + 70),
+                        box.height - pad.bottom - dieZone - _heroGapOf(box)) -
                     58),
             child: IgnorePointer(
                 child: Align(
@@ -533,7 +553,7 @@ extension _FightSimple on _FightScreenState {
       Positioned(
           // At the left, under the corner marks: the plates stand in the
           // middle (and the anomaly sign sits above it).
-          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
+          top: turnTop,
           left: 10,
           right: 60,
           child: IgnorePointer(
@@ -554,25 +574,26 @@ extension _FightSimple on _FightScreenState {
                                   : const SizedBox.shrink())))),
       // The rules at work (a waiting Hex or Silence, the Tide), small tags
       // after the turn word: the Tide gives way first when the line is short.
-      Positioned(
-          top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
-          left: 10 + (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8),
-          right: 60,
-          child: Material(
-              type: MaterialType.transparency,
-              child: Builder(builder: (_) {
-                final tags = _ruleTagsFit(
-                    box.width -
-                        10 -
-                        (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8) -
-                        60,
-                    ts);
-                return tags.isEmpty
-                    ? const SizedBox.shrink()
-                    : FightCornerMarks(
-                        key: const Key('simple_rule_tags'),
-                        marks: [for (final t in tags) _ruleTagMark(t, ts)]);
-              }))),
+      if (!_tagsStack)
+        Positioned(
+            top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
+            left: 10 + (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8),
+            right: 60,
+            child: Material(
+                type: MaterialType.transparency,
+                child: Builder(builder: (_) {
+                  final tags = _ruleTagsFit(
+                      box.width -
+                          10 -
+                          (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8) -
+                          60,
+                      ts);
+                  return tags.isEmpty
+                      ? const SizedBox.shrink()
+                      : FightCornerMarks(
+                          key: const Key('simple_rule_tags'),
+                          marks: [for (final t in tags) _ruleTagMark(t, ts)]);
+                }))),
       if (_editWinButton(skills, items, pad) case final w?) w,
       // The dice zone: the dark strip under the ground.
       Positioned(
@@ -874,14 +895,12 @@ extension _FightSimple on _FightScreenState {
   /// The turn word gives way to a foe's plate that would stand on it (a short
   /// room with two foes): "Your turn" says what the die strip says anyway.
   /// Measured after the layout, so the plates' real boxes decide.
-  void _checkTurnWord(EdgeInsets pad, double wordWidth) {
+  void _checkTurnWord(double top, double wordWidth) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final stack = _pageStackKey.currentContext?.findRenderObject();
       if (stack is! RenderBox || !stack.attached || !stack.hasSize) return;
-      final word = Rect.fromLTWH(
-              10, pad.top + 42 + (_floorWord() == null ? 0 : 28), wordWidth, 18)
-          .inflate(3);
+      final word = Rect.fromLTWH(10, top, wordWidth, 18).inflate(3);
       var hit = false;
       for (final key in _plateBoxKeys.values) {
         final box = key.currentContext?.findRenderObject();
@@ -967,6 +986,15 @@ extension _FightSimple on _FightScreenState {
           behavior: HitTestBehavior.opaque,
           onTap: () => _fightNotice(context, icon: t.icon, message: t.tip),
           child: Text(t.label, style: ts(12, c: t.color)));
+
+  /// Whether the rules' tags stand in the corner stack (under the weather and
+  /// the floor's word) rather than beside the turn word.
+  bool get _tagsStack => _floorWord() != null || _sky.effectKey != null;
+
+  /// The rules' tags of the corner stack: those that fit the line there.
+  List<({String label, Color color, IconData icon, String tip})>
+      _stackedRuleTags(Size box, TextStyle Function(double, {Color c}) ts) =>
+          _tagsStack ? _ruleTagsFit(box.width - 8 - 64, ts) : const [];
 
   /// The rule tags that fit in [room] dp (the Tide gives way first).
   List<({String label, Color color, IconData icon, String tip})> _ruleTagsFit(
@@ -1205,7 +1233,10 @@ extension _FightSimple on _FightScreenState {
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 + 12 * sc.k + 4,
           width: FightFoePlate.normalWidth,
-          bottom: box.height - max(heroFeet - 18 * sc.k, far + 70),
+          // Never lower than his feet: a small hero's foes stand nearer his
+          // feet, and 70 under theirs would sink the plate into the strip.
+          bottom:
+              box.height - min(max(heroFeet - 18 * sc.k, far + 70), heroFeet),
           child: DecoratedBox(
               decoration: BoxDecoration(
                   color: fxBacking, borderRadius: BorderRadius.circular(4)),
@@ -1847,8 +1878,9 @@ extension _FightSimple on _FightScreenState {
         int top, Color color, String core, String infoTitleKey,
         {String? Function()? note}) {
       return ValueListenableBuilder<int>(
-          valueListenable: tick,
-          builder: (context, _, __) => FittedBox(
+        valueListenable: tick,
+        builder: (context, _, __) {
+          final gaugeRow = FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(children: [
@@ -1870,15 +1902,33 @@ extension _FightSimple on _FightScreenState {
                             color: i < count()
                                 ? color
                                 : fxPaper.withValues(alpha: .22))),
-                // What the face on the table does with a full bar, or the
-                // warning that the next strike scatters it.
-                if (note?.call() case final n?) ...[
-                  const SizedBox(width: 8),
-                  Text(n,
-                      key: const Key('simple_gauge_note'),
-                      style: ts(12, c: color)),
-                ],
-              ])));
+              ]));
+          // The note (what the face on the table does with a full bar, or the
+          // warning that the next strike scatters it) never shrinks the
+          // gauge: it takes the room left, on up to two lines.
+          final noteText = note?.call();
+          return LayoutBuilder(
+              builder: (context, cons) =>
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    ConstrainedBox(
+                        constraints: BoxConstraints(
+                            maxWidth: cons.maxWidth.isFinite
+                                ? cons.maxWidth *
+                                    (noteText == null ? 1.0 : 0.72)
+                                : double.infinity),
+                        child: gaugeRow),
+                    if (noteText != null) ...[
+                      const SizedBox(width: 6),
+                      Flexible(
+                          child: Text(noteText,
+                              key: const Key('simple_gauge_note'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: ts(11, c: color).copyWith(height: 1.1))),
+                    ],
+                  ]));
+        },
+      );
     }
 
     Widget? line1;
@@ -1959,16 +2009,20 @@ extension _FightSimple on _FightScreenState {
             // zero-size host).
             if (!sleeps)
               if (_buildCoreBar().firstOrNull case final pop?) pop,
+            // The gauge takes all the room the meter leaves (the note beside it
+            // reads there, never squeezed to nothing).
             if (line1 != null)
-              Flexible(
+              Expanded(
                   // A tap on the gauge says what it gives when full.
-                  child: core == null
-                      ? line1
-                      : GestureDetector(
-                          key: const Key('simple_gauge_tap'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => _gaugeRule(core!, infoKey),
-                          child: line1)),
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: core == null
+                          ? line1
+                          : GestureDetector(
+                              key: const Key('simple_gauge_tap'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _gaugeRule(core!, infoKey),
+                              child: line1))),
             if (core != null)
               IconButton(
                   key: const Key('simple_core_info'),
@@ -1977,7 +2031,7 @@ extension _FightSimple on _FightScreenState {
                   icon: const Icon(Icons.info_outline, color: fxPaper),
                   onPressed: () => _showCoreStarters(core!, infoKey,
                       rule: _gaugeRuleText(core, infoKey))),
-            const Spacer(),
+            if (line1 == null) const Spacer(),
             ValueListenableBuilder<int>(
                 valueListenable: _drawerTick,
                 builder: (context, _, __) => _buildManaMeter()),
