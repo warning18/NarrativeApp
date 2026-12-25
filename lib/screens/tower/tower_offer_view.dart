@@ -247,6 +247,10 @@ String _towerRippleLine(
   ].join(' · ');
 }
 
+/// Where the standing toast's foot stands from the screen's top: under the
+/// header, clear of the buttons the next steps pin at the foot.
+const double towerToastTopClear = 220;
+
 /// The toast's lines when a clan's gift is taken: each clan whose standing
 /// moved, the one that rose with its Narrative line, "from to to".
 List<String> _towerStandingToast(
@@ -604,8 +608,15 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
       run.copyWith(taken: {...run.taken, run.floor: card}), data);
   final lines = _towerStandingToast(ref, before, after);
   if (lines.isNotEmpty) {
+    // Near the top of the screen, under the header: the steps that follow
+    // pin their buttons at the foot (Place it here, Fight), and a tap there
+    // must never land on the toast.
+    final screen = MediaQuery.sizeOf(context).height;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         key: const Key('tower_standing_toast'),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+            12, 0, 12, math.max(16, screen - towerToastTopClear)),
         content: Text(lines.join('\n'))));
   }
 }
