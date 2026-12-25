@@ -14,6 +14,10 @@ isn't reconstructable from git history alone.
 - **The confirm step of a Tower prize keeps its buttons in sight.** On a small phone, "Change" and "Confirm" stay pinned at the bottom while the card above scrolls.
 - **Tower events count the room between the phone's bars.** Whether an event's answers stay pinned at the bottom now depends on the space left between the status bar and the navigation bar, not on the whole screen. Phones a little taller than 700 with both bars now get the pinned answers too.
 
+## [2.10.491+1573]
+
+- **The hero is no longer hidden behind the die strip.** On a phone with a status bar and a navigation bar, the fight page counted its places from the whole screen while the app gives it less (the bars and 12 dp are taken off). The hero stood low behind the strip and the foes' plates floated far above them. The page, and the giants' page, now lay out in the room they really have: the hero stands above the strip, each plate sits over its foe, nothing lies over anything. A 780 dp phone with a navigation bar now uses the short-screen layout, as a 688 dp room should.
+
 ## [2.10.490+1572]
 
 - **The fight's spells list wears the iron frame in the Tower.** The dark iron panel replaces the pale paper one, at the same place and height, so the foe's health above stays in sight. The spell names take lighter tones of their schools, easy to read on the dark.

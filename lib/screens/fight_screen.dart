@@ -954,6 +954,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// A health bar held at its old value while a blow's effect plays (the
   /// number reads before the bar moves: fight_foe_dice.dart, _holdHp).
   final Map<String, int> _hpHold = {};
+
+  /// The size of the area the new fight pages are drawn in this build (the
+  /// app's SafeArea takes the status and navigation bars off the screen's).
+  Size? _pageBox;
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
