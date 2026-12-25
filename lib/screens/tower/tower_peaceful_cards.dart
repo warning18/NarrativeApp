@@ -28,7 +28,14 @@ import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
-    show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
+    show
+        TowerChoiceBlock,
+        TowerEventOutcome,
+        TowerEventPin,
+        TowerEventTag,
+        TowerPinnedChoice,
+        towerEventColumn,
+        towerEventPad;
 import 'ink/ink_sprites.dart';
 import 'tower_look.dart' show TowerFoeFigure;
 import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
@@ -181,7 +188,7 @@ class _Head extends StatelessWidget {
 /// The two choices of a card, stacked full width, each a button with what it
 /// costs and gives written under it (the first is the way the card pushes,
 /// the second the way out).
-class _Choice extends StatelessWidget {
+class _Choice extends StatelessWidget implements TowerPinnedChoice {
   const _Choice({
     required this.firstKey,
     required this.first,
@@ -289,7 +296,8 @@ class TowerParleyCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_parley'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
         _Head(
           figure: towerOfficerClans.contains(clanId)
@@ -330,7 +338,9 @@ class TowerParleyCard extends ConsumerWidget {
         if (onTalk != null || onFight != null)
           _Choice(
             firstKey: const Key('tower_parley_talk'),
-            first: oathPass
+            // Pinned on a short screen, the button says only Talk: the
+            // odds under it already name the stat and its bonus.
+            first: oathPass || TowerEventPin.of(context)
                 ? tr(ref, 'tower_parley_talk')
                 : '${tr(ref, 'tower_parley_talk')}  ·  '
                     '${tr(ref, '${ability}_label')} $signed',
@@ -695,7 +705,8 @@ class TowerBargainCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_bargain'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
         _Head(
           figure: TowerNpcFigure(towerBargainNpcOf(deal)),
