@@ -317,7 +317,7 @@ void main() {
   // 18 / 138 / 7921.
   // 25 December 2026, rules 31 (#1917: no untold anomaly on an ordinary
   // floor): was 15 / 145 / 8074.
-  const none = (top: 17, floor20: 143, floorSum: 8058);
+  const none = (top: 17, floor20: 143, floorSum: 8056);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -372,6 +372,8 @@ void main() {
         reason: 'the bot\'s climb does not play a rule of v2.10.200');
   });
 
+  // #1795 (a placed skill takes its face alone, for new climbs): no unlocks
+  // was 17 / 143 / 8058; all unlocks unchanged.
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
     expect(m, none,
