@@ -12,12 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show simpleFightPage;
+    show simpleDieZoneOf, simpleFightPage, simpleFightPlate;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 
 import 'support/fight_page_driver.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 /// The phones: their screen, and their status and navigation bars.
 const _phones = [
@@ -137,4 +139,82 @@ void main() {
       expect(wrong, isEmpty, reason: wrong.join('\n'));
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
+
+  // Every background: where the foes stand low in it, the hero's plate was
+  // kept under their feet and sank behind the die's strip (floor 10's round
+  // vault at 384 x 832, and the Descent's last floor, a real fight).
+  testWidgets('every background: the hero and their plate are over the strip',
+      (tester) async {
+    final wrong = <String>[];
+    Scene? scene;
+    final seen = <String>{};
+    for (final (descent, floor) in [
+      for (var f = 1; f <= 30; f++) (false, f),
+      for (var d = 1; d <= 24; d++) (true, d),
+    ]) {
+      final plate = simpleFightPlate(floor: floor, descent: descent) ??
+          (descent
+              ? descentPlate(floor)
+              : towerFloorPlate(floor) ??
+                  towerBackdropAsset(towerPlateBandOf(floor)));
+      if (!seen.add(plate)) continue;
+      // Two foes; the Gardener waits alone at the Descent's end.
+      final foes = descent && floor == 24
+          ? ['descent_gardener']
+          : ['street_bandit', 'demon_imp'];
+      final still = Still('bars', (_) async {},
+          calling: 'mage',
+          floor: floor,
+          descent: descent,
+          faces: [attack()],
+          foes: [for (final id in foes) (id, foe(id, health: 90))],
+          session: const {'maxHealth': 90, 'currentHealth': 90});
+      if (scene == null) {
+        scene = await openStill(tester, still, AppLanguage.fr, '');
+      } else {
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .popUntil((r) => r.isFirst);
+        await scene.tick(20);
+        await pushStill(scene, still);
+      }
+      for (final (screen, bars) in [
+        ..._phones,
+        (const Size(384, 832), (41.0, 48.0)),
+      ]) {
+        usePhone(tester, screen, bars: bars);
+        await scene.tick(6);
+        // The page the app gives: between the bars, less its own 12 dp.
+        final height = screen.height - bars.$1 - bars.$2 - 12;
+        final strip = bars.$1 + height - simpleDieZoneOf(height);
+        final where = '${plate.split('/').last} (${descent ? 'depth' : 'floor'}'
+            ' $floor) on ${screen.width.round()}x${screen.height.round()}';
+        for (final (what, k) in [
+          ('hero', 'simple_hero'),
+          ('hero\'s plate', 'party_slot_player'),
+        ]) {
+          final low = tester.getRect(key(k).first).bottom - strip;
+          if (low > 1) {
+            wrong.add('$where: the $what goes ${low.round()} under the strip');
+          }
+        }
+        for (final (j, _) in foes.indexed) {
+          final f = tester.getRect(key('simple_foe_enemy_$j').first);
+          final own = tester.getRect(key('enemy_slot_enemy_$j').first);
+          final hero = tester.getRect(key('party_slot_player').first);
+          for (final (what, r) in [('foe', f), ('foe\'s plate', own)]) {
+            final over = r.intersect(hero);
+            if (over.width > 1 && over.height > 1) {
+              wrong.add('$where: the hero\'s plate lies on $what $j '
+                  '(${over.height.round()} high)');
+            }
+          }
+        }
+      }
+    }
+    expect(seen.length, greaterThan(12));
+    expect(wrong, isEmpty, reason: '\n${wrong.join('\n')}');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }

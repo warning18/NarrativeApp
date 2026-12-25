@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.494+1576]
+
+- **The Descent map shows a skull on an Elite fight.** A fight node whose foe is an Elite no longer just says "Fight": it shows a skull, so you can see the harder fights before you choose your path.
+- **A caster is told when the die has no Mana face.** If your hero knows spells and the die you are offered or holding has no Mana face, a short line says "No Mana face for your spells" (« Aucune face de Mana pour vos sorts »): under "Fight with", on the oath screen and on the die's card. The card's dice keep their size.
+
+## [2.10.493+1575]
+
+- **The hero's health stays above the die strip on every background.** On the older boss and ward plates (floors 5, 10, 20, 30 and the Gardener's chamber) the foes stood so low that the hero's health plate sank behind the die strip and the hero touched a foe. The foes on those backgrounds now stand a little higher, never lower than the hero's head; the pictures Art made for the page are unchanged.
+
 ## [2.10.492+1574]
 
 - **The Tower's standing note no longer hides the buttons.** After a clan's offer, the note telling how your standing moved now shows near the top, under the tabs, for four seconds. Taps go straight through it, so the button under it still works. A new note replaces the old one, and it goes when you leave the page.
