@@ -22,3 +22,12 @@ List<FightBar> fightBars(WidgetTester tester) => [
           in tester.widgetList<FightHeroPlate>(find.byType(FightHeroPlate)))
         (current: p.hp, max: p.maxHp, pending: p.incoming),
     ];
+
+/// The foes whose plate says "?" beside the number, by their full health: the
+/// strike's element was not tried on them yet, so the number is the sure loss,
+/// the half a resistance would leave (#1918).
+Set<int> unsureFoes(WidgetTester tester) => {
+      for (final p
+          in tester.widgetList<FightFoePlate>(find.byType(FightFoePlate)))
+        if (p.unsure) p.maxHp,
+    };

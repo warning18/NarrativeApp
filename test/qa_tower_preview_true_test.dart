@@ -6,7 +6,8 @@
 // the player does not know yet may take from it; so may a dodge.
 //
 // It also counts the strikes that dealt more than twice the number shown:
-// criticals do it now and then, a weakness left out does it every time.
+// criticals do it now and then, a weakness left out does it every time. Beside
+// a "?" (an element not tried on the foe yet) the number is half the blow.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,6 +128,7 @@ void main() {
         if (_ready(tester, confirm) case final button?) {
           final before = foes();
           final secrets = find.text('×½').evaluate().length;
+          final unsure = unsureFoes(tester);
           final least = [for (final b in before) b.current];
           await tester.tap(button);
           // Until the next Roll: the lowest each foe's bar goes.
@@ -153,7 +155,9 @@ void main() {
             if (dealt < sure && find.text('×½').evaluate().length <= secrets) {
               short.add(line);
             }
-            if (dealt > shown * 2) over++;
+            // Under a "?" the number is half the blow (#1918).
+            final whole = unsure.contains(before[k].max) ? shown * 2 : shown;
+            if (dealt > whole * 2) over++;
           }
         } else if (_ready(tester, roll) case final button?) {
           await tester.tap(button);
