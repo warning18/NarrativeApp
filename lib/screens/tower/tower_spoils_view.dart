@@ -21,6 +21,7 @@ import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/item_stats.dart';
 import '../../widgets/loot_sheet.dart';
 import '../../theme/icon_sizes.dart';
+import 'descent_words.dart';
 import 'ink/ink_palette.dart';
 import '../../theme/motion.dart';
 import 'tower_pinned_actions.dart';
@@ -57,9 +58,10 @@ class TowerSpoilsView extends ConsumerWidget {
       for (var i = 0; i < drop.length; i++)
         _reward(i, drop[i], items[drop[i]] as Map<String, dynamic>?, lang),
     ];
+    final spoilsKey = towerKeyFor('tower_spoils_title', descent: run.isDescent);
     return LootSheet(
       language: lang,
-      title: tr(ref, 'tower_spoils_title').replaceAll('{n}', '${run.floor}'),
+      title: tr(ref, spoilsKey).replaceAll('{n}', '${run.floor}'),
       chestAsset: 'assets/icons/chests/wooden_open.png',
       tierLabel: run.isDescent ? '' : tr(ref, 'tower_floor_${run.floor}'),
       showHandle: false,
@@ -193,6 +195,8 @@ class TowerPickConfirm extends ConsumerWidget {
         // line beside them read badly in French at 320).
         Builder(builder: (context) {
           final narrow = MediaQuery.sizeOf(context).width < 360;
+          final d = run.isDescent;
+          final lootT = towerKeyFor('tower_spoils_loot_title', descent: d);
           return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -202,8 +206,7 @@ class TowerPickConfirm extends ConsumerWidget {
                       gamble
                           ? tr(ref, 'tower_gamble_confirm_title')
                           : loot
-                              ? tr(ref, 'tower_spoils_loot_title')
-                                  .replaceAll('{n}', '${run.floor}')
+                              ? tr(ref, lootT).replaceAll('{n}', '${run.floor}')
                               : tr(ref, 'tower_confirm_title'),
                       maxLines: 2,
                       style: theme.textTheme.headlineSmall),

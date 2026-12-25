@@ -253,21 +253,71 @@ extension _FightQueries on _FightScreenState {
 
   /// [enemy]'s effects as its blow will find them: its Chill falls by one
   /// at its turn, before it strikes (#1842). The story shows them as they
-  /// stand.
-  List<StatusEffect> _effectsAtBlow(_EnemyMember enemy) =>
-      !widget.modifiers.tower ? enemy.statusEffects : _foeDecay(enemy);
+  /// stand. [turnsAhead]: a blow that lands that many turns later (each turn
+  /// spent before it wears the statuses down).
+  /// [strike]: the hero's face on the table; a full Edge's Low Blow weakens
+  /// the foe it is aimed at before it strikes (inker_core.dart).
+  List<StatusEffect> _effectsAtBlow(_EnemyMember enemy,
+      {int turnsAhead = 0, _FacePreview? strike}) {
+    var effects = enemy.statusEffects;
+    if (_inker &&
+        strike != null &&
+        strike.payoff &&
+        strike.target?.key == enemy.key &&
+        inkerStarter('lowblow')) {
+      effects = applyWeakenOver(
+          effects,
+          const StatusEffect(
+              type: StatusEffectType.weaken,
+              remainingTurns: 1,
+              magnitude: inkerLowBlowPercent));
+    }
+    for (var i = 0; i < turnsAhead; i++) {
+      effects = tickStatusEffects(_foeDecay(enemy, effects));
+    }
+    return widget.modifiers.tower ? _foeDecay(enemy, effects) : effects;
+  }
 
   /// [enemy]'s stacks after the fall that opens its turn (element_stacks
   /// .dart). Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
-  List<StatusEffect> _foeDecay(_EnemyMember enemy) => _rime
-      ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
-      : decayStacks(enemy.statusEffects);
+  List<StatusEffect> _foeDecay(_EnemyMember enemy, [List<StatusEffect>? of]) =>
+      _rime
+          ? rimeDecay(of ?? enemy.statusEffects, resists: _resistsStacks(enemy))
+          : decayStacks(of ?? enemy.statusEffects);
+
+  /// What [enemy]'s Poison and Burn take as its turn opens, before it strikes.
+  int _ticksBeforeBlow(_EnemyMember enemy) => [
+        for (final type in const [
+          StatusEffectType.poison,
+          StatusEffectType.burn
+        ])
+          nextTickFor(enemy.statusEffects, type, sky: _sky).amount,
+      ].fold(0, (a, b) => a + b);
+
+  /// The faces on the table once they have landed: what the foes' blows will
+  /// find when they are confirmed. Empty before.
+  Map<String, _FacePreview> _plannedFaces(
+          Map<String, dynamic> skills, Map<String, dynamic> items) =>
+      (_awaitingDecision || _landing) && !_rolling
+          ? _previewShown(skills, items, ref.read(appLanguageProvider))
+          : const {};
+
+  bool get _leaderStanding =>
+      _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
 
   /// What [move] from [enemy] hits for before the target's defences:
   /// Weaken on the enemy, Frenzied when it is low, and a standing pack
   /// leader's boost to the rest of the pack.
+  /// [round]: the round it lands in, this one when not said (a wind-up lands
+  /// in the next: that round's Tide and anomaly, the statuses left by then).
+  /// [plan]: the faces on the table, for a blow told before they are confirmed.
   int _incomingDamage(_EnemyMember enemy, EnemyMoveResult move,
-      {required bool leaderStanding, int? mirrorFrom, bool announced = false}) {
+      {required bool leaderStanding,
+      int? mirrorFrom,
+      bool announced = false,
+      int? round,
+      Map<String, _FacePreview> plan = const {}}) {
+    final lands = round ?? _roundsStarted;
     // A Mirror sends back the party's best blow of the round (see
     // dice_tamper.dart): the best landed, a spell's included, or while the
     // dice are still on the table, the best they would land.
@@ -277,12 +327,21 @@ extension _FightQueries on _FightScreenState {
             enemyDamage: enemy.damage)
         : move.damage;
     var damage = applyWeaken(
-        base, announced ? _effectsAtBlow(enemy) : enemy.statusEffects);
+        base,
+        announced
+            ? _effectsAtBlow(enemy,
+                turnsAhead: lands - _roundsStarted,
+                strike: plan.values.where((p) => p.payoff).firstOrNull)
+            : enemy.statusEffects);
     // The sky dampens or feeds the enemy's element too (v1.208).
-    damage = _groundDamage(damage, move.element, byParty: false);
+    damage = _groundDamage(damage, move.element, byParty: false, round: lands);
     damage = _sky.foeBlow(damage);
+    // [plan]: the dice on the table strike first, and may send it under.
+    final health = enemy.currentHealth -
+        plan.values.fold<int>(0, (sum, p) => sum + p.shownOn(enemy)) -
+        (announced ? _ticksBeforeBlow(enemy) : 0);
     if (enemy.hasAffix(EnemyAffix.frenzied) &&
-        enemy.currentHealth < enemy.maxHealth * frenziedHealthThreshold) {
+        health < enemy.maxHealth * frenziedHealthThreshold) {
       damage = (damage * frenziedDamageMultiplier).round();
     }
     if (leaderStanding && !enemy.hasAffix(EnemyAffix.packLeader)) {
@@ -297,12 +356,12 @@ extension _FightQueries on _FightScreenState {
     // the place's rule (context_rules.dart).
     // A beast tires (foe_kind.dart).
     return foeBlow(
-        _length.rule.blow(_signs.enemyDamage(damage), _roundsStarted,
+        _length.rule.blow(_signs.enemyDamage(damage), lands,
             byParty: false,
             bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)),
             enemyTideCap: _tideCap),
         enemy.data,
-        _roundsStarted,
+        lands,
         boss: isBossEnemy(enemy.enemyId, enemy.data));
   }
 
@@ -390,6 +449,23 @@ extension _FightQueries on _FightScreenState {
         _elementalResist(element, target.equippedItemIds, items);
   }
 
+  /// [member]'s block in the foes' turn: up already, or what the dice on the
+  /// table would raise.
+  int _plannedBlock(_PartyMember member, Map<String, _FacePreview> previews) {
+    final planned = previews[member.id];
+    return planned == null
+        ? member.block
+        : max(member.block, planned.block + (_spellBlock[member.id] ?? 0));
+  }
+
+  /// [member]'s armour meter as the foes' turn finds it: the dice on the table
+  /// played, their block in it.
+  int _meterAtFoesTurn(
+          _PartyMember member, Map<String, _FacePreview> previews) =>
+      armourMeterRaised(_meterAfterPlannedFaces(member, previews),
+          _plannedBlock(member, previews), member.maxHealth,
+          cap: _meterCapOf(member));
+
   /// The telegraphed hit as it would land: [enemy]'s pending move against
   /// its target, less the target's armor, resist and block -- the block
   /// already up, or the one the dice on the table would raise. Null when
@@ -406,27 +482,20 @@ extension _FightQueries on _FightScreenState {
     if (pending == null) return null;
     final target = _memberById(pending.targetId);
     if (target == null || target.isKnockedOut) return null;
-    final leaderStanding =
-        _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
     // The dice on the table from the moment they land: the landing beat
     // (_landing, before Reroll and Confirm come up) reads them as the foes'
     // bars already do (_roundPlan), so the hero's bar and the meter chip
     // don't show the read before the roll for that beat.
-    final previews = (_awaitingDecision || _landing) && !_rolling
-        ? _previewRoll(skills, items, ref.read(appLanguageProvider))
-        : const <String, _FacePreview>{};
+    final previews = _plannedFaces(skills, items);
     final raw = _incomingDamage(enemy, pending.move,
-        leaderStanding: leaderStanding,
+        leaderStanding: _leaderStanding,
         announced: true,
+        plan: previews,
         mirrorFrom: previews.isEmpty
             ? null
             : previews.values.fold<int>(
                 _bestHitThisRound, (best, p) => max(best, p.damage)));
-    var block = target.block;
-    final planned = previews[target.id];
-    if (planned != null) {
-      block = max(block, planned.block + (_spellBlock[target.id] ?? 0));
-    }
+    final block = _plannedBlock(target, previews);
     if (_armourMeterOn) {
       // The meter (armour_meter.dart): the element's resist cuts the blow,
       // the meter as it will stand in the foes' turn (this turn's block in
@@ -434,9 +503,7 @@ extension _FightQueries on _FightScreenState {
       final resist = _elementalResist(
               pending.move.element, target.equippedItemIds, items) +
           armourMeterFlatCut(_armourOf(target, items));
-      final meter = armourMeterRaised(
-          _meterAfterPlannedFaces(target, previews), block, target.maxHealth,
-          cap: _meterCapOf(target));
+      final meter = _meterAtFoesTurn(target, previews);
       final cut = max(0, raw - resist);
       final soak = armourMeterSoak(cut, meter);
       return (

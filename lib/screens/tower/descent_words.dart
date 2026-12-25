@@ -39,6 +39,9 @@ const Map<String, String> _descentKeyOf = {
   'tower_no_retreat': 'descent_no_retreat',
   'tower_fight_resumed_last': 'descent_fight_resumed_last',
   'tower_fight_closed_third': 'descent_fight_closed_third',
+  'tower_spoils_title': 'descent_spoils_title',
+  'tower_spoils_loot_title': 'descent_spoils_loot_title',
+  'tower_recap_hint_gear': 'descent_recap_hint_gear',
 };
 
 /// The merchant's and the Bargains' lines that name the stair (section D):
