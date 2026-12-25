@@ -192,23 +192,6 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                   minScale: 0.6,
                                                   style:
                                                       inkDisplay(14, inkPaper)),
-                                              // A caster's die with no Ink
-                                              // face says so (#1861).
-                                              if (towerNoInkLine(
-                                                      ref,
-                                                      widget.run,
-                                                      widget.data,
-                                                      dieId)
-                                                  case final noInk?)
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 4),
-                                                  child: TowerNoInkChip(noInk,
-                                                      key: const Key(
-                                                          'tower_oath_no_ink'),
-                                                      size: 10),
-                                                ),
                                             ]),
                                       ),
                                     ]),
@@ -253,6 +236,17 @@ class _State extends ConsumerState<TowerOathMoment> {
                                 ),
                               ),
                             ]),
+                            // A caster's die with no Mana face says so, under
+                            // the two boxes (#1861).
+                            if (dieId != null)
+                              if (towerNoInkLine(
+                                      ref, widget.run, widget.data, dieId)
+                                  case final noInk?)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: TowerNoInkChip(noInk,
+                                      key: const Key('tower_oath_no_ink')),
+                                ),
                           ]),
                         ),
                       ),

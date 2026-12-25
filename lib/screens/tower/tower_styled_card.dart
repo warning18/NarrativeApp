@@ -308,6 +308,11 @@ class TowerStyledCard extends StatelessWidget {
   /// above it steps down a size and may take four lines, so nothing is cut.
   bool get _longNote => note != null && note!.contains('\n');
 
+  /// The details take a larger share of the card (the art a smaller one) for
+  /// a note of two lines or a warning note (#1861): the dice above it keep
+  /// their size.
+  bool get _roomy => _longNote || (note != null && noteColor != null);
+
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
@@ -320,7 +325,7 @@ class TowerStyledCard extends StatelessWidget {
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
+        flex: big ? (_roomy ? 5 : 6) : (_roomy ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
           if (ground != null)
             Image.asset(ground!,
@@ -374,7 +379,7 @@ class TowerStyledCard extends StatelessWidget {
             style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(
-        flex: (_longNote || (small && panel != null)) ? 10 : 8,
+        flex: (_roomy || (small && panel != null)) ? 10 : 8,
         child: DecoratedBox(
           decoration: panel == null
               ? const BoxDecoration()
