@@ -6,6 +6,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
@@ -30,11 +31,22 @@ void main() {
         addTearDown(() => simpleFightPage = was);
         final scene = await openStill(
             tester,
-            Still('corners', (_) async {}, floor: floor, faces: [
-              attack()
-            ], foes: [
-              for (var i = 0; i < count; i++) (ids[i], foe(ids[i], health: 90)),
-            ]),
+            Still('corners', (_) async {},
+                floor: floor,
+                // A tag and an affix line make a plate taller: its top is what
+                // meets the corners.
+                elite: true,
+                affixes: const [
+                  EnemyAffix.armored,
+                  EnemyAffix.frenzied
+                ],
+                faces: [
+                  attack()
+                ],
+                foes: [
+                  for (var i = 0; i < count; i++)
+                    (ids[i], foe(ids[i], health: 90)),
+                ]),
             AppLanguage.fr,
             '',
             size: const Size(360, 640),
