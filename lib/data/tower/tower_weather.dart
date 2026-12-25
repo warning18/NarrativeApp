@@ -422,16 +422,23 @@ TowerFightWeather towerFightWeatherFor(int seed, int floor,
 /// The weather [run]'s fight of [floor] (towerFloorOf) plays under: null
 /// when the climb plays none (TowerRun.weather off, or rules before 13).
 /// The sky is the floor the run stands on (the one the screen shows).
-TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) {
+TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) =>
+    // The calm first fight: no anomaly, as an ambush's.
+    towerRunWeatherAt(run, run.floor, ambush: floor.ambush || floor.calm);
+
+/// The weather of floor [floor] of [run], the one it stands on or one ahead:
+/// the one draw both the fight ([towerFightWeatherOf]) and the forecast
+/// (tower_sky_news.dart) read. [ambush] as [towerFightWeatherFor]'s.
+TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
+    {bool ambush = false}) {
   if (!run.weather || run.rules < towerWeatherRules) return null;
   // The Hooded Stranger's weather charm (rules 19): a clear floor, no
   // anomaly.
-  if (run.floor <= run.skyClearUntil) {
+  if (floor <= run.skyClearUntil) {
     return const TowerFightWeather(sky: TowerSky(WeatherKind.clear));
   }
-  // The calm first fight: no anomaly, as an ambush's.
-  return towerFightWeatherFor(run.seed, run.floor,
-      ambush: floor.ambush || floor.calm, rules: run.rules);
+  return towerFightWeatherFor(run.seed, floor,
+      ambush: ambush, rules: run.rules);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

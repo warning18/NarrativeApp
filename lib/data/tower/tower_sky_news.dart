@@ -4,9 +4,28 @@
 import '../climate.dart' show WeatherKind;
 import '../weather_effects.dart' show TowerSkyPair, towerSkyPairs;
 import 'tower_run.dart';
-import 'tower_stranger.dart' show towerRunSkyOf;
 import 'tower_tables.dart' show towerTop;
-import 'tower_weather.dart' show towerStretchWeatherRules;
+import 'tower_weather.dart' show towerRunWeatherAt, towerStretchWeatherRules;
+
+/// A guardian's storm the player can foresee, as its fight will play it.
+class TowerStormAhead {
+  const TowerStormAhead(
+      {required this.floor,
+      required this.id,
+      required this.onset,
+      required this.last});
+
+  /// The guardian's floor.
+  final int floor;
+
+  /// The anomaly's id: 'thunderstorm' or 'sandstorm' (its name, the string
+  /// `anomaly_<id>`).
+  final String id;
+
+  /// The rounds it breaks on and lasts to.
+  final int onset;
+  final int last;
+}
 
 /// One sky over the climb's floors [from] to [until].
 class TowerSkySpan {
@@ -14,15 +33,16 @@ class TowerSkySpan {
       {required this.kind,
       required this.from,
       required this.until,
-      required this.stormFloors});
+      this.storm});
 
   /// The sky; WeatherKind.clear, nothing to say.
   final WeatherKind kind;
   final int from;
   final int until;
 
-  /// The guardians' floors among them where it is a certain storm.
-  final List<int> stormFloors;
+  /// The storm its guardian's floor is, certain (rain on floors 5 and 10,
+  /// dust on 15 and 20); null, none.
+  final TowerStormAhead? storm;
 
   /// What it gives ([TowerSkyPair.good]) and takes ([TowerSkyPair.bad]);
   /// null under a clear sky.
@@ -38,17 +58,21 @@ List<TowerSkySpan> towerSkiesAhead(TowerRun run) {
   final spans = <TowerSkySpan>[];
   var from = run.floor;
   while (from <= towerTop) {
-    final kind = towerRunSkyOf(run, from).kind;
-    final storms = <int>[];
+    final kind = towerRunWeatherAt(run, from)!.sky.kind;
+    TowerStormAhead? storm;
     var at = from;
     while (at <= towerTop) {
-      final sky = towerRunSkyOf(run, at);
-      if (sky.kind != kind) break;
-      if (sky.storm) storms.add(at);
+      final weather = towerRunWeatherAt(run, at)!;
+      if (weather.sky.kind != kind) break;
+      if (weather.stormCertain) {
+        final plan = weather.anomaly!;
+        storm = TowerStormAhead(
+            floor: at, id: plan.anomaly.id, onset: plan.onset, last: plan.last);
+      }
       at++;
     }
-    spans.add(TowerSkySpan(
-        kind: kind, from: from, until: at - 1, stormFloors: storms));
+    spans
+        .add(TowerSkySpan(kind: kind, from: from, until: at - 1, storm: storm));
     from = at;
   }
   return spans;

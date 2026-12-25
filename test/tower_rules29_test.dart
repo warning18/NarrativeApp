@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'package:narrative_data_app/data/weather_effects.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
 
 import 'support/tower_data.dart';
 
@@ -195,7 +196,6 @@ void main() {
         for (var f = span.from; f <= span.until; f++) {
           final sky = towerSkyFor(seed, f, rules: run.rules);
           expect(sky.kind, span.kind);
-          expect(span.stormFloors.contains(f), sky.storm);
         }
       }
     }
@@ -203,6 +203,44 @@ void main() {
     final charmed = at(start(seed: 3), 7).copyWith(skyClearUntil: 9);
     expect(towerSkiesAhead(charmed).first.kind, WeatherKind.clear);
     expect(towerSkiesAhead(charmed).first.until, greaterThanOrEqualTo(9));
+  });
+
+  test('the storm foretold is the one the fight plays, on every floor', () {
+    // The fight as the app opens it.
+    final records = {
+      for (final e in data.enemies.entries)
+        e.key: (e.value as Map).cast<String, dynamic>()
+    };
+    final met = <String, Set<int>>{};
+    for (var seed = 1; seed <= 300; seed++) {
+      for (final charm in [0, 5, 12]) {
+        final run = at(start(seed: seed), 1).copyWith(skyClearUntil: charm);
+        // Told from the first floor, and told again on the floor itself.
+        for (var f = 1; f <= towerTop; f++) {
+          final here = at(run, f);
+          final floor = towerFloorOf(here, data);
+          final plan =
+              towerFightScreen(here, floor, records).modifiers.forcedAnomaly;
+          final certain = towerFightWeatherOf(here, floor)!.stormCertain;
+          for (final spans in [towerSkiesAhead(run), towerSkiesAhead(here)]) {
+            final span = spans.firstWhere((s) => s.from <= f && f <= s.until);
+            final storm = span.storm?.floor == f ? span.storm : null;
+            expect(storm != null, certain, reason: 'seed $seed floor $f');
+            if (storm == null) continue;
+            expect(storm.id, plan!.anomaly.id);
+            expect(storm.onset, plan.onset);
+            expect(storm.last, plan.last);
+            expect((storm.onset, storm.last), (2, 4));
+            expect(f, span.until, reason: 'the guardian closes the stretch');
+            (met[storm.id] ??= {}).add(f);
+          }
+        }
+      }
+    }
+    expect(met, {
+      'thunderstorm': {5, 10},
+      'sandstorm': {15, 20},
+    });
   });
 
   test('whole climbs play on rules 29 and load again', () {
