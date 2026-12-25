@@ -214,7 +214,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// condition told before it (tower_condition.dart). A climb begun on rules 28
 /// keeps its skies; the Descent keeps today's. Live: a new climb plays rules
 /// 29 (28 is the switch back).
-const int towerRulesLive = 29;
+///
+/// 30, the Descent's correction (towerDescentRetuneRules, the user's go of
+/// 25 December 2026): rules 28's Descent scales were measured with a bot
+/// that kept the Empty Face; measured again with the bot rerolling it, the
+/// warrior's depths ×0.99 and the cleric's ×1.065
+/// (towerEmptyFaceDescentScale30). A descent begun before keeps 0.97 and
+/// 1.05 (TowerRun.descentRetune); the Tower plays as on rules 29. Live: a
+/// new climb plays rules 30 (29 is the switch back).
+const int towerRulesLive = 30;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -256,6 +264,20 @@ const Map<String, double> towerEmptyFaceDescentScale = {
   'mage': 1.10,
   'cleric': 1.05,
   'warrior': 0.97,
+};
+
+/// The first rules of the Descent's correction (TowerRun.descentRetune).
+const int towerDescentRetuneRules = 30;
+
+/// Rules 30: [towerEmptyFaceDescentScale] measured again with the bot
+/// rerolling an unset Empty Face as a player does (8,000 descents each,
+/// every unlock, Heat 0): the warrior 36.5 % at 0.97 -> 32.7 at 0.99
+/// (today 33.0); the cleric 28.0 at 1.05 -> 26.5 at 1.065 (shown 26.1).
+/// The mage's stays. A descent begun before keeps the map above.
+const Map<String, double> towerEmptyFaceDescentScale30 = {
+  'mage': 1.10,
+  'cleric': 1.065,
+  'warrior': 0.99,
 };
 
 /// The first rules whose Carver is dealt no spell (#1854).
@@ -328,7 +350,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 29;
+const int towerRulesMax = 30;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

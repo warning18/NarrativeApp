@@ -35,8 +35,10 @@ void main() {
 
   test('live and the newest; a climb begun before and the Descent keep theirs',
       () {
-    expect(towerRulesLive, towerStretchWeatherRules);
-    expect(towerRulesMax, towerStretchWeatherRules);
+    // Rules 30 (the Descent's correction) is live and the newest: rules 29
+    // holds for every climb from it (tower_rules30_test.dart).
+    expect(towerRulesLive, greaterThanOrEqualTo(towerStretchWeatherRules));
+    expect(towerRulesMax, greaterThanOrEqualTo(towerStretchWeatherRules));
     expect(towerConditionTold(start(rules: towerRulesLive)), isTrue);
     expect(towerSkiesAhead(start(rules: towerRulesLive)), isNotEmpty);
     expect(towerDescentRules, lessThan(towerStretchWeatherRules));
