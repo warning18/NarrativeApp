@@ -1566,9 +1566,19 @@ extension _FightSimple on _FightScreenState {
   /// The foes' feet line on this screen.
   double _farOf(Size box) {
     final crop = _cropOf(box);
-    return -crop +
+    final line = -crop +
         (box.height + crop) * farFloorOf(_plateHere()).y -
         simpleFoeLiftOf(box.height);
+    // A plate whose floor line lies low (the wards' and bosses' older plates)
+    // would put the foes' feet level with the hero's head and the hero's plate
+    // (which stands 70 under the feet) behind the die strip: the foes' feet
+    // never stand lower than the hero's head + 16, the line Art's page plates
+    // already keep.
+    final heroFeet = box.height -
+        MediaQuery.paddingOf(context).bottom -
+        _dieZoneOf(box) -
+        _heroGapOf(box);
+    return min(line, heroFeet - 44 * _sceneScales(box).k + 16);
   }
 
   /// Whole device pixels per image pixel: the hero 0.8 and the foes 0.6 of
