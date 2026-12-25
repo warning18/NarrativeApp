@@ -51,8 +51,8 @@ void main() {
   }
 
   test('rules 19 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 30);
-    expect(towerRulesMax, 30);
+    expect(towerRulesLive, 31);
+    expect(towerRulesMax, 31);
     expect(towerStrangerRules, 19);
   });
 
