@@ -95,7 +95,7 @@ void main() {
   ]) {
     testWidgets(
         '${size.width.toInt()}x${size.height.toInt()} bars '
-        '${b.$1.toInt()}/${b.$2.toInt()}: the spells list rises from its meter',
+        '${b.$1.toInt()}/${b.$2.toInt()}: the spells list opens under its meter',
         (tester) async {
       await tester.runAsync(loadAppFonts);
       rootBundle.clear();
@@ -120,9 +120,12 @@ void main() {
       Rect r(String k) => tester.getRect(keyed((x) => x == k).first);
       final panel = r('spells_panel');
       final strip = r('simple_strip');
-      // The list stands on its meter, which is the strip's first row.
-      expect(strip.top - panel.bottom, inInclusiveRange(0, 30),
-          reason: 'the list $panel is not on the strip ${strip.top}');
+      // The list opens under its meter, which is the strip's first row (44
+      // dp), and ends on the strip's foot: the places are the overlay's.
+      expect(panel.top - strip.top, inInclusiveRange(40, 60),
+          reason: 'the list $panel is not under the strip\'s first row $strip');
+      expect(panel.bottom, lessThanOrEqualTo(strip.bottom + 1),
+          reason: 'the list $panel runs past the strip $strip');
     });
   }
 }

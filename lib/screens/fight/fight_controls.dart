@@ -583,9 +583,28 @@ extension _FightControls on _FightScreenState {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
     // Without the meter on screen the list rises from the lower third. Places
     // are the overlay's, never the screen's (the app lies between the bars).
-    final top = box == null
-        ? overlaySizeOf(context).height * 0.66
-        : rectOnOverlay(context, box).top;
+    final manaRect = box == null ? null : rectOnOverlay(context, box);
+    final top =
+        manaRect == null ? overlaySizeOf(context).height * 0.66 : manaRect.top;
+    // The new pages open it downward: its top edge under the mana row, over
+    // the die strip (the foes, their plates, the hero's plate and the meter
+    // stay in sight); the old pages keep it rising from the meter.
+    final down = manaRect != null && (_simple || _colossus != null);
+    // Never over a fighter's feet (on the giants' page the hero stands on the
+    // meter's row).
+    var downTop = down ? manaRect.bottom + 4 : 0.0;
+    if (down) {
+      final room = overlaySizeOf(context).height;
+      for (final key in [
+        for (final m in _party) _figureKey(m.id),
+        for (final e in _enemies) _figureKey(e.key),
+      ]) {
+        final b = FigureAnchors.boxOf(key);
+        if (b == null) continue;
+        final feet = rectToOverlay(context, b).bottom;
+        if (feet < room * 0.9) downTop = max(downTop, feet + 2);
+      }
+    }
     final lang = ref.read(appLanguageProvider);
     // The Tower's pages wear the iron frame (consistency PR 6), read from
     // the page: a general dialog does not carry its theme.
@@ -604,11 +623,57 @@ extension _FightControls on _FightScreenState {
               child: child)),
       pageBuilder: (dialogContext, _, __) {
         final scheme = Theme.of(dialogContext).colorScheme;
+        final scroller = Scrollbar(
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            child: AnimatedBuilder(
+              animation: _drawerTick,
+              builder: (_, __) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final spell in known)
+                    SpellRow(
+                      key: Key('spell_row_${spell.id}'),
+                      infoKey: Key('spell_info_${spell.id}'),
+                      name: spell.nameFor(lang),
+                      cost: _spellCost(spell),
+                      color: look == null
+                          ? spellEffectColor(spell.effect)
+                          : spellEffectColorOnIron(spell.effect),
+                      enabled: _canPaySpell(spell) &&
+                          !_rolling &&
+                          !_over &&
+                          !_foesBusy,
+                      affordable: _canPaySpell(spell),
+                      needsLabel:
+                          '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                      // Ink one drop short: Open Nib pays it in health,
+                      // said on the row (the December review).
+                      blood: _mana < _spellCost(spell) && _veinPays(spell)
+                          ? tr(ref, 'spell_blood_cost')
+                              .replaceAll('{n}', '$drawerVeinHealth')
+                          : null,
+                      onCast: () {
+                        Navigator.of(dialogContext).pop();
+                        _castSpell(spell, skills, items);
+                      },
+                      onHold: (held) {
+                        _update(() =>
+                            _poolPreview = held && _drawer ? spell : null);
+                      },
+                      onInfo: () => _showSpellSheet(spell, items),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
         return Stack(children: [
           Positioned(
             left: 12,
             right: 12,
-            bottom: overlaySizeOf(dialogContext).height - top + 6,
+            top: down ? downTop : null,
+            bottom: down ? 6 : overlaySizeOf(dialogContext).height - top + 6,
             child: Material(
               key: const Key('spells_panel'),
               color: look == null ? scheme.surface : inkPopupFill,
@@ -637,55 +702,15 @@ extension _FightControls on _FightScreenState {
                         vertical: 6),
                 // A long list stays on screen: it scrolls under the page's
                 // top, its bar shown so one knows there is more.
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: max(120.0, top - 24)),
-                  child: Scrollbar(
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
-                      child: AnimatedBuilder(
-                        animation: _drawerTick,
-                        builder: (_, __) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final spell in known)
-                              SpellRow(
-                                key: Key('spell_row_${spell.id}'),
-                                infoKey: Key('spell_info_${spell.id}'),
-                                name: spell.nameFor(lang),
-                                cost: _spellCost(spell),
-                                color: look == null
-                                    ? spellEffectColor(spell.effect)
-                                    : spellEffectColorOnIron(spell.effect),
-                                enabled: _canPaySpell(spell) &&
-                                    !_rolling &&
-                                    !_over &&
-                                    !_foesBusy,
-                                affordable: _canPaySpell(spell),
-                                needsLabel:
-                                    '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-                                // Ink one drop short: Open Nib pays it in health,
-                                // said on the row (the December review).
-                                blood: _mana < _spellCost(spell) &&
-                                        _veinPays(spell)
-                                    ? tr(ref, 'spell_blood_cost')
-                                        .replaceAll('{n}', '$drawerVeinHealth')
-                                    : null,
-                                onCast: () {
-                                  Navigator.of(dialogContext).pop();
-                                  _castSpell(spell, skills, items);
-                                },
-                                onHold: (held) {
-                                  _update(() => _poolPreview =
-                                      held && _drawer ? spell : null);
-                                },
-                                onInfo: () => _showSpellSheet(spell, items),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: down
+                    ? Column(children: [
+                        _spellsHeader(dialogContext, scheme),
+                        Expanded(child: _FadeAtFoot(child: scroller)),
+                      ])
+                    : ConstrainedBox(
+                        constraints:
+                            BoxConstraints(maxHeight: max(120.0, top - 24)),
+                        child: scroller),
               ),
             ),
           ),
@@ -695,6 +720,31 @@ extension _FightControls on _FightScreenState {
       if (mounted) _update(() => _poolPreview = null);
     });
   }
+
+  /// The open list's own head when it opens downward: its name and a visible
+  /// way out (it covers the button that opened it).
+  Widget _spellsHeader(BuildContext dialogContext, ColorScheme scheme) =>
+      SizedBox(
+          height: 34,
+          child: Row(children: [
+            const SizedBox(width: 10),
+            Expanded(
+                child: Text(tr(ref, 'spells_button_label'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: manaColor.withValues(alpha: 0.9)))),
+            IconButton(
+                key: const Key('spells_close'),
+                tooltip: tr(ref, 'close_button'),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 34),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.close, size: 20, color: Colors.white70),
+                onPressed: () => Navigator.of(dialogContext).pop()),
+          ]));
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;
@@ -1335,4 +1385,49 @@ extension _FightControls on _FightScreenState {
       },
     );
   }
+}
+
+/// [child] (a scrolling list) with a fade over its foot while more lies below,
+/// so the cut last row reads as "there is more".
+class _FadeAtFoot extends StatefulWidget {
+  const _FadeAtFoot({required this.child});
+  final Widget child;
+
+  @override
+  State<_FadeAtFoot> createState() => _FadeAtFootState();
+}
+
+class _FadeAtFootState extends State<_FadeAtFoot> {
+  bool _more = false;
+
+  bool _read(ScrollMetrics m) {
+    final more = m.extentAfter > 4;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) => _read(n.metrics),
+            child: NotificationListener<ScrollNotification>(
+                onNotification: (n) => _read(n.metrics), child: widget.child)),
+        if (_more)
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 40,
+              child: IgnorePointer(
+                  child: DecoratedBox(
+                      key: const Key('spells_fade'),
+                      decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                            inkPopupFill.withValues(alpha: 0),
+                            inkPopupFill,
+                          ]))))),
+      ]);
 }
