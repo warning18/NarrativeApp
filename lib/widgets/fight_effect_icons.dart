@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/palette.dart';
+import 'ink_popup.dart' show InkPopupBorder, InkPopupLook, inkPopupFill;
 
 /// What an icon can stand for.
 enum FightEffect {
@@ -534,6 +535,9 @@ Future<void> showFightEffectPopin(
   final color0 = color ?? _fightEffectColor(effect!);
   final lead =
       leading ?? FightEffectChip(effect: effect!, label: title, size: 34);
+  // Read from the page that opens it (a general dialog does not carry the
+  // page's theme): the Tower's pages wear the iron frame.
+  final look = InkPopupLook.of(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -547,16 +551,11 @@ Future<void> showFightEffectPopin(
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
       final theme = Theme.of(context);
-      final card = Material(
-        key: const Key('fight_effect_popin'),
-        color: const Color(0xFF241F2B),
-        elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: color0),
-        ),
+      final card = _FightPopinCard(
+        look: look,
+        side: color0,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+          padding: _FightPopinCard.padFor(look),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,6 +605,39 @@ Future<void> showFightEffectPopin(
       );
     },
   );
+}
+
+/// The card of a fight pop-in: on a Tower page ([look]) Art's thin iron
+/// frame on the kit's dark centre (consistency PR 6), elsewhere the rounded
+/// card edged in [side]. Its size, place and pace stay the same.
+class _FightPopinCard extends StatelessWidget {
+  const _FightPopinCard(
+      {required this.look, required this.side, required this.child});
+
+  final InkPopupLook? look;
+  final Color side;
+  final Widget child;
+
+  /// The words' padding: clear of the iron ring when it is worn.
+  static EdgeInsets padFor(InkPopupLook? look) {
+    if (look == null) return const EdgeInsets.fromLTRB(14, 12, 14, 10);
+    final ring = InkPopupBorder.tooltip(pixel: look.pixel).inset;
+    return EdgeInsets.fromLTRB(ring + 4, ring + 2, ring + 4, ring);
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+        key: const Key('fight_effect_popin'),
+        color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
+        elevation: look == null ? 10 : 0,
+        shape: look == null
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: side),
+              )
+            : InkPopupBorder.tooltip(pixel: look!.pixel),
+        child: child,
+      );
 }
 
 /// Where a fight pop-in [width] wide stands for the icon at [anchor]: under
@@ -680,6 +712,7 @@ Future<void> showFightEffectsPopin(
   required List<FightEffectEntry> entries,
   required String closeHint,
 }) {
+  final look = InkPopupLook.of(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -699,18 +732,13 @@ Future<void> showFightEffectsPopin(
       final theme = Theme.of(context);
       const ink = Color(0xFFE8E2D2);
       const muted = Color(0xFF9A94A8);
-      final card = Material(
-        key: const Key('fight_effect_popin'),
-        color: const Color(0xFF241F2B),
-        elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Colors.white38),
-        ),
+      final card = _FightPopinCard(
+        look: look,
+        side: Colors.white38,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: room.clamp(160.0, 1000.0)),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            padding: _FightPopinCard.padFor(look),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

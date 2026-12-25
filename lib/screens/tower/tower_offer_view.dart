@@ -2,6 +2,7 @@
 // dialog's design A in "choose one" mode): three cards of different kinds,
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'descent_words.dart';
@@ -246,6 +247,134 @@ String _towerRippleLine(
       if ((after[key] ?? 0) - (before[key] ?? 0) case final n when n != 0)
         '${towerClanName(ref, key)} ${n > 0 ? '+' : ''}$n',
   ].join(' · ');
+}
+
+/// Where the standing toast's top stands under the status bar: below the
+/// header and the four tabs that hang from it.
+const double towerToastTop = 150;
+
+/// The standing toast (a clan's gift taken): the Tower's iron notice, for
+/// four seconds, under the header and below the four tabs. A tap goes through
+/// it to whatever is under it (a face of the placing step, a floor's main
+/// button): it never swallows one, wherever the next step puts its buttons.
+void showTowerStandingToast(BuildContext context, String text) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  // One at a time, as a SnackBar: a new one replaces the one showing.
+  _towerToastShowing?.remove();
+  _towerToastShowing = null;
+  final theme = Theme.of(context);
+  final bar = theme.snackBarTheme;
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+      builder: (_) => _TowerToast(
+            text: text,
+            color: bar.backgroundColor ?? theme.colorScheme.inverseSurface,
+            shape: bar.shape ??
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+            style: bar.contentTextStyle ??
+                theme.textTheme.bodyMedium!
+                    .copyWith(color: theme.colorScheme.onInverseSurface),
+            page: context,
+            onDone: () {
+              if (entry.mounted) entry.remove();
+              if (identical(_towerToastShowing, entry)) {
+                _towerToastShowing = null;
+              }
+            },
+          ));
+  _towerToastShowing = entry;
+  overlay.insert(entry);
+}
+
+/// The standing toast on screen, if any.
+OverlayEntry? _towerToastShowing;
+
+class _TowerToast extends StatefulWidget {
+  const _TowerToast(
+      {required this.text,
+      required this.color,
+      required this.shape,
+      required this.style,
+      required this.page,
+      required this.onDone});
+
+  final String text;
+  final Color color;
+  final ShapeBorder shape;
+  final TextStyle style;
+
+  /// The page that showed it: leaving it (or another page over it) takes
+  /// the toast away.
+  final BuildContext page;
+  final VoidCallback onDone;
+
+  @override
+  State<_TowerToast> createState() => _TowerToastState();
+}
+
+class _TowerToastState extends State<_TowerToast> {
+  bool _shown = false;
+  Timer? _stay, _gone, _watch;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _shown = true);
+    });
+    // A SnackBar's own four seconds, then its fade.
+    _stay = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      setState(() => _shown = false);
+      _gone = Timer(Motion.base, widget.onDone);
+    });
+    // The page gone or covered: the toast goes with it, at once.
+    _watch = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      final page = widget.page;
+      if (!page.mounted || !(ModalRoute.of(page)?.isCurrent ?? true)) {
+        widget.onDone();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _stay?.cancel();
+    _gone?.cancel();
+    _watch?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top + towerToastTop;
+    return Positioned(
+      left: 12,
+      right: 12,
+      top: top,
+      // Read out as it comes, as a SnackBar is (a live region).
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _shown ? 1 : 0,
+            duration: Motion.base,
+            child: Material(
+              key: const Key('tower_standing_toast'),
+              color: widget.color,
+              shape: widget.shape,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Text(widget.text, style: widget.style),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The toast's lines when a clan's gift is taken: each clan whose standing
@@ -620,9 +749,9 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
       run.copyWith(taken: {...run.taken, run.floor: card}), data);
   final lines = _towerStandingToast(ref, before, after);
   if (lines.isNotEmpty) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-        key: const Key('tower_standing_toast'),
-        content: Text(lines.join('\n'))));
+    // Under the header, and a tap goes through it: the steps that follow
+    // put their faces and buttons anywhere (Place it here, Fight).
+    showTowerStandingToast(context, lines.join('\n'));
   }
 }
 
