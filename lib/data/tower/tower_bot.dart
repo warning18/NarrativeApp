@@ -205,6 +205,12 @@ SimFightOutcome towerBotFight({
               enemyCount: enemies.length,
               random: conditionRandom,
               ambush: !floor.modifiersFor(run.professionId).noAmbush);
+  // The Carver casts nothing: its Fury row stands where the Spells button is
+  // (#1854). A spell card the game deals it is dead in its hand, so the bot
+  // holds none in the fight either.
+  final carver = carverCoreFor(hero.professionId) && towerCoresOf(run);
+  final uncast = [if (carver) ...hero.knownSpells];
+  if (carver) hero.knownSpells.clear();
   final outcome = simulateSimFight(
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
@@ -227,7 +233,7 @@ SimFightOutcome towerBotFight({
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
-    carverOn: carverCoreFor(hero.professionId) && towerCoresOf(run),
+    carverOn: carver,
     // The Inker, as the app's Tower fight (the same rules).
     inkerOn: inkerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
     // The Kindler, as the app's Tower fight (the same rules).
@@ -270,6 +276,7 @@ SimFightOutcome towerBotFight({
     weather: weather?.effects,
     anomaly: weather?.anomaly,
   );
+  hero.knownSpells.addAll(uncast);
   hero.diceFaces = ownFaces;
   starterTowerFloor = 0;
   hero.unlockedSkillIds.removeAll(lent);

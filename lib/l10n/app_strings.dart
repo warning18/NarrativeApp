@@ -10625,6 +10625,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Coup lourd',
   },
   // The word under the die when a face does several things.
+  // The new dice's empty face (rules 28; Narrative's words): the fight's word
+  // under the die, the face's name on the die, the line where a skill goes.
+  'fight_face_empty': {
+    AppLanguage.en: 'Empty face',
+    AppLanguage.fr: 'Face vide',
+  },
+  'die_face_empty': {
+    AppLanguage.en: 'Empty',
+    AppLanguage.fr: 'Vide',
+  },
+  'tower_place_empty': {
+    AppLanguage.en: 'Nothing is lost: the empty face takes it.',
+    AppLanguage.fr: 'Rien n’est perdu\u00a0: la face vide l’accueille.',
+  },
   'simple_word_empty': {
     AppLanguage.en: 'Empty: nothing happens',
     AppLanguage.fr: 'Vide\u00a0: rien ne se passe',
