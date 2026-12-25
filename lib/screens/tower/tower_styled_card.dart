@@ -200,6 +200,7 @@ class TowerStyledCard extends StatelessWidget {
     required this.badge,
     this.nudge,
     this.note,
+    this.noteColor,
     this.cost,
     this.notePips,
     this.stamp,
@@ -265,6 +266,11 @@ class TowerStyledCard extends StatelessWidget {
 
   /// A small line under the words (a gift's standing).
   final String? note;
+
+  /// The note as a warning (a caster's die with no Mana face, #1861): its
+  /// own colour at full strength, a gap from the dice above; null, the card's
+  /// soft ink.
+  final Color? noteColor;
 
   /// What taking the card costs, in red under its words (the large purse's
   /// "\u22128 health"); null, nothing.
@@ -431,7 +437,8 @@ class TowerStyledCard extends StatelessWidget {
                 ),
               if (note != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
+                  padding: EdgeInsets.only(
+                      top: noteColor == null ? 0 : 6, bottom: 3),
                   child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -445,8 +452,8 @@ class TowerStyledCard extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   maxLines: _longNote ? 3 : 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style:
-                                      inkProse(8, ink.withValues(alpha: 0.85)))
+                                  style: inkProse(8,
+                                      noteColor ?? ink.withValues(alpha: 0.85)))
                               : Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [

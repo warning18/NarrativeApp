@@ -1975,13 +1975,12 @@ class _FloorIntro extends ConsumerWidget {
                           if (towerNoInkLine(ref, run, data, d.id)
                               case final noInk?)
                             Padding(
-                              key: Key('tower_fight_no_ink_${d.id}'),
                               padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                              child: Text(noInk,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(color: towerNoInkColour)),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TowerNoInkChip(noInk,
+                                    key: Key('tower_fight_no_ink_${d.id}')),
+                              ),
                             ),
                           // The die's faces under its button: the choice is
                           // made on what the die does.

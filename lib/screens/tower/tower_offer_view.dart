@@ -516,6 +516,11 @@ Widget _styledCardFor(
                       ].join('\n')
                     : null,
     notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
+    // A caster's die with no Mana face: the warning's rust (#1861).
+    noteColor: reward.kind == TowerRewardKind.die ||
+            reward.kind == TowerRewardKind.clanOath
+        ? towerNoInkOnPaper
+        : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
     cost: towerCardCostLine(ref, run, data, reward),

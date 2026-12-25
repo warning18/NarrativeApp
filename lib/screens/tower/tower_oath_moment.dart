@@ -200,12 +200,15 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                       widget.data,
                                                       dieId)
                                                   case final noInk?)
-                                                Text(noInk,
-                                                    key: const Key(
-                                                        'tower_oath_no_ink'),
-                                                    style: inkProse(
-                                                        11, towerNoInkColour,
-                                                        height: 1.2)),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 4),
+                                                  child: TowerNoInkChip(noInk,
+                                                      key: const Key(
+                                                          'tower_oath_no_ink'),
+                                                      size: 10),
+                                                ),
                                             ]),
                                       ),
                                     ]),
