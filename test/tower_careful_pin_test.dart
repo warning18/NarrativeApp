@@ -96,6 +96,8 @@ void main() {
     // simulated hero rolling the Empty Face again as a player does).
     // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on 2,400
     // seeds 21.96 -> 22.12 %): was 53 / 5835.
-    expect(pin, (top: 52, floorSum: 5842));
+    // 2.10.510 (#1795: a placed skill takes its face alone, for new climbs; on
+    // 4,000 seeds the mage 21.57 -> 21.62 %): was 52 / 5842.
+    expect(pin, (top: 51, floorSum: 5839));
   });
 }
