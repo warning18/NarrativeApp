@@ -1138,6 +1138,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                     forks: _forkMarks(run),
                                                     skipped: run.skippedFloors,
                                                     skies: towerSkySigns(run),
+                                                    storm: towerStormSignFloor(
+                                                        run),
                                                     best: ref
                                                             .watch(
                                                                 towerProvider)
@@ -2191,6 +2193,7 @@ class _FloorSkeleton extends ConsumerWidget {
                             forks: const [],
                             skipped: run.skippedFloors,
                             skies: towerSkySigns(run),
+                            storm: towerStormSignFloor(run),
                             best: ref
                                     .watch(towerProvider)
                                     .value
