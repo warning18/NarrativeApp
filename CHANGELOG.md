@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.491+1573]
+
+- **The fight's spells list wears the iron frame in the Tower.** The dark iron panel replaces the pale paper one, at the same place and height, so the foe's health above stays in sight. The spell names take lighter tones of their schools, easy to read on the dark.
+- **A long spells list scrolls.** With many spells on a small phone, the list no longer runs off the top of the screen: it stops above the ink meter and scrolls, with a bar to show there is more. In every fight.
+- **The effect pop-ins and the plates' tips wear the thin iron frame in the Tower.** They keep the same size and place and the same tap, and a tip keeps clear of the screen's edges.
+
 ## [2.10.488+1570]
 
 - **The Tower's single boxes wear the iron frame.** The arrival panel and its "Floor N" banner, the event to choose, the d20 of a check, the gear swap and the sudden event's card: Art's dark iron frames, at the same size and place as before.
