@@ -42,13 +42,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart'
-    show bastionFaces, bastionKitAt, bastionSlamSkillId, carverBastionFor;
+    show bastionSlamSkillId;
 import 'package:narrative_data_app/combat/dice_faces.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/widgets/empty_face.dart' show EmptyFaceMark;
@@ -68,6 +67,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_die_as_rolled.dart';
 
 /// The kind a plain face is drawn with (tower_face_disc), in either language:
 /// a Defend face still can never wear another kind's word.
@@ -244,18 +244,7 @@ void main() {
   // limitedFaceAssignments over the session's diceSkillAssignments of the
   // die; a face with a pick casts it, dice_faces.dart's faceSkillId).
   List<_Truth> fightFaces(TowerRun run) {
-    final hero = towerHeroOf(run, data);
-    final session = towerSessionOf(run, data, hero: hero);
-    final die = session.equippedDiceId!;
-    final held = hero.ownedDice[die]!;
-    final kept = limitedFaceAssignments(data.facesOf(die),
-        session.diceSkillAssignments[die] ?? const {}, data.skills);
-    // A Bastion Carver's own faces, put on as the fight opens (#1902,
-    // fight_setup.dart): the first Guard carved from floor 2, Bastion Slam
-    // from floor 3. The run already stands on the floor it fights next.
-    final shown = !carverBastionFor(run.professionId)
-        ? held
-        : bastionFaces(held, kept, bastionKitAt(run.floor));
+    final (faces: shown, :kept) = dieAsRolled(run, data);
     return [
       for (var i = 0; i < shown.length; i++)
         (
