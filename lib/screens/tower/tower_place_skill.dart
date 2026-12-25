@@ -80,7 +80,12 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                 .firstWhere((f) => !f.locked,
                     orElse: () => offered.values.first)
                 .index);
-    final faces = hero.diceFaces;
+    // A Bastion Carver's die as the fight rolls it (#1902): its Carved Guard
+    // at its real value. The Slam is found apart (slamNow, slamTo) and drawn
+    // on its face as a held skill.
+    final kit = towerBastionKitOf(run, hero);
+    final faces = towerFacesAsRolled(hero.diceFaces, hero.diceSkillAssignments,
+        kit.difference({BastionSkill.bastionSlam}));
     final name = skillDisplayName(skillId, language: lang);
 
     // One source per slot: a face that holds a learned skill is drawn as that
@@ -89,7 +94,6 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     // Read from the die itself, not from the offer: a slot the step does not
     // offer (a fixed or blank face of a special die) holds its skill too.
     // A Bastion Carver's Slam, on the face the fight puts it (#1902).
-    final kit = towerBastionKitOf(run, hero);
     final slamNow = kit.contains(BastionSkill.bastionSlam)
         ? bastionSlamFace(faces, hero.diceSkillAssignments)
         : -1;
