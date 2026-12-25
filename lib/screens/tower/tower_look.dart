@@ -212,7 +212,8 @@ ThemeData _popups(ThemeData t, double? pixel) =>
 
 /// The Tower's and the Descent's bottom sheets in the iron sheet frame, on
 /// every Tower page (consistency PR 3).
-ThemeData _sheets(ThemeData t, double pixel) => inkPopupSheets(t, pixel: pixel);
+ThemeData _sheets(ThemeData t, double pixel) =>
+    inkPopupNotices(inkPopupSheets(t, pixel: pixel), pixel: pixel);
 
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();
