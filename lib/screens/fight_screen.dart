@@ -221,7 +221,7 @@ import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 import '../data/tower/tower_enemy_name.dart';
 import '../widgets/ink_popup.dart'
-    show InkPopupBorder, InkPopupLook, inkPopupFill;
+    show InkPopupBorder, InkPopupLook, inkPopupFill, inkPopupText;
 
 part 'fight/fight_actions.dart';
 part 'fight/fight_colossus.dart';

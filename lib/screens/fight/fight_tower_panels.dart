@@ -779,9 +779,8 @@ extension _TowerPanels on _FightScreenState {
       _PartyMember member, int armor, int damage, List<Widget> icons) {
     final newPage = _simple || _colossus != null;
     final theme = Theme.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      builder: (sheet) => Theme(
+    return _hereSheet<void>(
+      (sheet) => Theme(
         data: theme,
         child: TowerPanelStyle(
           child: SafeArea(
