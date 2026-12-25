@@ -799,9 +799,10 @@ extension _FightControls on _FightScreenState {
   /// page).
   double? _stripSheetTop() {
     final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return null;
-    var top = rectOnOverlay(context, box).bottom + 4;
     final room = overlaySizeOf(context).height;
+    // Under the strip's first row (the mana row, the Carver's Fury row); with
+    // none on screen, from the middle: the fighters' feet still decide below.
+    var top = box == null ? room * 0.5 : rectOnOverlay(context, box).bottom + 4;
     for (final key in [
       for (final m in _party) _figureKey(m.id),
       for (final e in _enemies) _figureKey(e.key),
@@ -869,7 +870,8 @@ extension _FightControls on _FightScreenState {
                           padding: EdgeInsets.fromLTRB(
                               look == null
                                   ? 12
-                                  : (InkPopupBorder(pixel: look.pixel).dimensions as EdgeInsets)
+                                  : (InkPopupBorder(pixel: look.pixel).dimensions
+                                              as EdgeInsets)
                                           .left +
                                       8,
                               6 + ringV + 6,
@@ -880,9 +882,9 @@ extension _FightControls on _FightScreenState {
                                           .right +
                                       8,
                               6 + ringV + 6),
-                          child: Scrollbar(
-                              child: SingleChildScrollView(
-                                  child: builder(dialogContext, close))))))),
+                          child: _FadeAtFoot(
+                              child:
+                                  Scrollbar(child: SingleChildScrollView(child: builder(dialogContext, close)))))))),
           Positioned(
               top: at - 40,
               left: (size.width - 48) / 2,
