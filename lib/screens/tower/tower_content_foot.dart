@@ -76,10 +76,20 @@ class _TowerStepRoomState extends State<TowerStepRoom> {
 
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final view = n.context?.findRenderObject() as RenderBox?;
-    if (view == null || !view.hasSize) return false;
-    final top = view.localToGlobal(Offset.zero).dy;
+    // Measured after the frame: a metrics notification can come in the
+    // middle of a layout, when no size may be read.
+    final from = n.context;
     final m = n.metrics;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && from != null && from.mounted) _footOf(from, m);
+    });
+    return false;
+  }
+
+  void _footOf(BuildContext from, ScrollMetrics m) {
+    final view = from.findRenderObject() as RenderBox?;
+    if (view == null || !view.attached || !view.hasSize) return;
+    final top = view.localToGlobal(Offset.zero).dy;
     // The content's own height (a short one ends well above the view's
     // foot), else what the metrics say of a long one.
     final tall =
@@ -89,7 +99,6 @@ class _TowerStepRoomState extends State<TowerStepRoom> {
     final end = top + tall - m.pixels;
     final foot = math.min(end, top + m.viewportDimension);
     if (towerContentFoot.value != foot) towerContentFoot.value = foot;
-    return false;
   }
 
   @override
