@@ -8,26 +8,19 @@ import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 
 /// A fighter's health as its page says it: [pending] is what the blow
-/// announced would take.
-typedef FightBar = ({int current, int max, int pending});
+/// announced would take. [unsure]: a foe's plate says "?" beside that number,
+/// for the strike's element was not tried on it yet: the number is the sure
+/// loss, the half a resistance would leave (#1918).
+typedef FightBar = ({int current, int max, int pending, bool unsure});
 
 /// Every fighter's, in the page's order.
 List<FightBar> fightBars(WidgetTester tester) => [
       for (final b in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-        (current: b.current, max: b.max, pending: b.pending),
+        (current: b.current, max: b.max, pending: b.pending, unsure: false),
       for (final p
           in tester.widgetList<FightFoePlate>(find.byType(FightFoePlate)))
-        (current: p.hp, max: p.maxHp, pending: p.preview),
+        (current: p.hp, max: p.maxHp, pending: p.preview, unsure: p.unsure),
       for (final p
           in tester.widgetList<FightHeroPlate>(find.byType(FightHeroPlate)))
-        (current: p.hp, max: p.maxHp, pending: p.incoming),
+        (current: p.hp, max: p.maxHp, pending: p.incoming, unsure: false),
     ];
-
-/// The foes whose plate says "?" beside the number, by their full health: the
-/// strike's element was not tried on them yet, so the number is the sure loss,
-/// the half a resistance would leave (#1918).
-Set<int> unsureFoes(WidgetTester tester) => {
-      for (final p
-          in tester.widgetList<FightFoePlate>(find.byType(FightFoePlate)))
-        if (p.unsure) p.maxHp,
-    };

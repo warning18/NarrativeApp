@@ -35,8 +35,11 @@ void main() {
       towerEmptyFaceFloorOf(d.copyWith(floor: depth), node).foeScale;
 
   test('live and the newest', () {
-    expect(towerRulesLive, 30);
-    expect(towerRulesMax, 30);
+    // Rules 31 (the foretold sky) is live and the newest: rules 30's
+    // Descent scales hold for every descent begun since
+    // (tower_rules31_test.dart).
+    expect(towerRulesLive, greaterThanOrEqualTo(towerDescentRetuneRules));
+    expect(towerRulesMax, greaterThanOrEqualTo(towerDescentRetuneRules));
     expect(towerDescentRetuneRules, 30);
   });
 
@@ -88,7 +91,11 @@ void main() {
   test("a Tower climb on rules 30 meets rules 29's foes", () {
     for (final calling in ['warrior', 'cleric', 'mage']) {
       final thirty = towerStart(
-          seed: 7, raceId: 'human', professionId: calling, data: data);
+          seed: 7,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+          rules: 30);
       final twentyNine = towerStart(
           seed: 7,
           raceId: 'human',

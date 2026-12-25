@@ -76,6 +76,8 @@ void main() {
     // 2.10.494 (rules 29: the weather in stretches of five floors; the
     // simulated hero rolling the Empty Face again as a player does): was
     // 601 / 59174 (25.0 -> 24.6 %).
-    expect(pin, (top: 590, floorSum: 60029));
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; 24.58 ->
+    // 24.67 %): was 590 / 60029.
+    expect(pin, (top: 592, floorSum: 60068));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

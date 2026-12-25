@@ -14,6 +14,17 @@ isn't reconstructable from git history alone.
 - **The hero and the foes are drawn smaller (about a quarter), so they are always seen.** Three foes have air between them and no longer touch the hero; the room freed goes to the spells list. *(Le héros et les ennemis sont dessinés plus petits, d'environ un quart, pour qu'on les voie toujours ; trois ennemis ne se touchent plus ni ne touchent le héros ; la place gagnée va à la liste des sorts.)*
 - **What a tap on a mark, a sign or a tag says, and the choice of a spell's target, open over the die strip, not over the scene.** Tap the foe itself to choose it. *(Ce que disent une marque, un signe ou une étiquette, et le choix de la cible d'un sort, s'ouvrent sur la bande des dés, plus sur la scène ; touchez l'ennemi lui-même pour le choisir.)*
 - **On a small phone the Tide's tag no longer lies on a foe's name, and the Tracker's Aim gauge is no longer squeezed by its note.** *(Sur un petit téléphone, l'étiquette de la Marée ne recouvre plus le nom d'un ennemi, et la jauge de Visée du Pisteur n'est plus écrasée par sa note.)*
+## [2.10.506+1588]
+
+- **No more hidden storms in the Tower and the Descent.** An ordinary floor no longer brings a surprise hailstorm, earth break or other weather event: you only meet the sky the floor's box tells and the storm it announces at the guardian. New climbs and new descents only; one already begun keeps its old rules.
+
+## [2.10.505+1587]
+
+- **"Enter battle" is always in reach.** In the Tower, the red "Enter battle" button now stays pinned at the foot of the sheet before a fight, and what scrolls above it fades out instead of running under it.
+- **By the fire, the banner says what comes next.** Above the foes' banner a word says "Fight" (or "Go up" on a cleared floor), with the foes' names when there is room. The floor's text never lies on the fire scene: on a short phone it scrolls above it, and its last lines fade out rather than being cut.
+- **The red warnings by the fire are read whole.** On a 360 × 640 phone, "Foes strike first" and the other red tags show in full without scrolling.
+- **The weather pop-up only comes when the sky changes.** It opens by itself on the first floor, when the sky differs from the floor below, or when a guardian's storm is sure to come. Otherwise tap the weather box under the floor's name to open it. When it tells only the sky, it no longer adds the line about the foes' dice.
+- **Vica says one thing per floor.** Once she has said a line, the next one waits for the next floor.
 
 ## [2.10.504+1586]
 
