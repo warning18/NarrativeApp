@@ -411,17 +411,6 @@ class TowerStyledCard extends StatelessWidget {
                           letterSpacing: small ? 0.2 : 0.6,
                           fontWeight: FontWeight.w700)),
                 ),
-                // A small card's number beside its kind, so it costs no words.
-                if (power != null && small)
-                  Flexible(
-                    child: Text(' \u00b7 $power',
-                        key: const Key('tower_card_power'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        // The kind line's own size: the row keeps its height.
-                        style: inkProse(8, ink).copyWith(
-                            letterSpacing: 0.2, fontWeight: FontWeight.w800)),
-                  ),
               ]),
               SizedBox(height: small ? 0 : 2),
               if (faces != null) ...[
@@ -434,16 +423,24 @@ class TowerStyledCard extends StatelessWidget {
                     child: FittedBox(fit: BoxFit.scaleDown, child: faces),
                   ),
                 ),
-              ] else if (power != null && !small)
+              ] else if (power != null)
+                // The effect first, on its own lines: a long one (an oath's
+                // gain, a fusion's parts) a size down, so it is read whole.
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Text(power!,
                       key: const Key('tower_card_power'),
                       textAlign: TextAlign.center,
-                      maxLines: 1,
+                      maxLines: small || power!.length > 26 ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
-                      style: inkProse(11, ink)
-                          .copyWith(fontWeight: FontWeight.w800)),
+                      style: inkProse(
+                              small
+                                  ? 8.5
+                                  : power!.length > 26
+                                      ? 9
+                                      : 11,
+                              ink)
+                          .copyWith(fontWeight: FontWeight.w800, height: 1.15)),
                 ),
               Expanded(
                 child: contents != null
@@ -464,8 +461,14 @@ class TowerStyledCard extends StatelessWidget {
                             maxLines: note == null
                                 ? (small ? 7 : 5)
                                 : (_longNote ? 4 : 3),
-                            style: inkProse(
-                                small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
+                            // Under an effect line the words are its
+                            // colour: smaller, dimmer, in italics.
+                            style: power != null
+                                ? inkProse(small ? 7.5 : 8,
+                                        ink.withValues(alpha: 0.72))
+                                    .copyWith(fontStyle: FontStyle.italic)
+                                : inkProse(
+                                    small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
               ),
               if (note != null)
                 Padding(

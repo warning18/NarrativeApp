@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../../combat/combat_engine.dart'
     show SkillPowerKind, maxSkillTier, skillPowerAt;
+import '../../combat/enemy_intent.dart' show elementLabel;
 import '../../combat/skill_extras.dart' show SkillExtras;
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_pinned_actions.dart';
@@ -165,7 +166,7 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
       return TowerCardText(
           tr(ref, 'tower_kind_oath'),
           ref.watch(factionsProvider)[reward.id]?.shortFor(lang) ?? reward.id,
-          tr(ref, 'tower_oath_text'));
+          tr(ref, 'tower_oath_card_cost'));
     // Rules 2's loot cards (the words are Core's; the styled card draws them).
     case TowerRewardKind.gear:
       final item = row(itemsSchema, reward.id);
@@ -1321,6 +1322,14 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         towerCardText(ref, reward, tier: _tierOf(reward)).name;
   }
 
+  /// Whether [reward]'s words are a skill's own, under its effect line: a
+  /// plain skill, a rank-up or a fusion with a number to say.
+  bool _poetryUnderEffect(TowerReward reward) =>
+      reward.clan.isEmpty &&
+      (reward.kind == TowerRewardKind.skill ||
+          reward.kind == TowerRewardKind.fuse) &&
+      towerCardPowerLine(ref, widget.run, widget.data, reward) != null;
+
   /// The held card's words under the fan (a gift adds what it moves).
   List<Widget> _styledWords(BuildContext context) {
     final theme = Theme.of(context);
@@ -1355,7 +1364,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
-      if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
+      if (text.isNotEmpty)
+        Text(text,
+            // A skill's words come after its effect, smaller (Narrative's
+            // card-effect-lines note); an oath's cost keeps its size.
+            style: _poetryUnderEffect(reward)
+                ? theme.textTheme.bodySmall?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: theme.colorScheme.onSurfaceVariant)
+                : theme.textTheme.bodyMedium),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
         for (final line
@@ -2005,6 +2022,9 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
 /// any other card or a skill with no number.
 String? towerCardPowerLine(
     WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  if (reward.kind == TowerRewardKind.clanOath) {
+    return tr(ref, 'tower_oath_card_gain');
+  }
   if (reward.kind != TowerRewardKind.skill &&
       reward.kind != TowerRewardKind.rankUp &&
       reward.kind != TowerRewardKind.fuse) {
@@ -2039,13 +2059,40 @@ String? towerCardPowerLine(
   if (now.kind == SkillPowerKind.damage && extras.splashShare > 0) {
     final top = next ?? now;
     final splash = (top.value * extras.splashShare).round();
-    return extras.splashShare >= 0.999 && extras.splashTargets == 0
-        ? tr(ref, 'tower_card_power_damage_all').replaceAll('{n}', n)
-        : tr(ref, 'tower_card_power_damage_splash')
-            .replaceAll('{n}', n)
-            .replaceAll('{m}', '$splash');
+    return [
+      extras.splashShare >= 0.999 && extras.splashTargets == 0
+          ? tr(ref, 'tower_card_power_damage_all').replaceAll('{n}', n)
+          : tr(ref, 'tower_card_power_damage_splash')
+              .replaceAll('{n}', n)
+              .replaceAll('{m}', '$splash'),
+      ..._towerSkillExtraParts(ref, skill),
+    ].join(' \u00b7 ');
   }
-  return tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n);
+  return [
+    tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n),
+    ..._towerSkillExtraParts(ref, skill),
+  ].join(' \u00b7 ');
+}
+
+/// What a skill adds to its number, from its own fields (Narrative's
+/// card-effect-lines note): its element, the status it lays and for how long,
+/// its strikes, armour it pierces.
+List<String> _towerSkillExtraParts(WidgetRef ref, Map<String, dynamic> skill) {
+  final lang = ref.watch(appLanguageProvider);
+  final element = '${skill['element'] ?? 'None'}';
+  final status = '${skill['inflictsStatus'] ?? ''}'.toLowerCase();
+  final turns = (skill['statusDuration'] as num?)?.toInt() ?? 0;
+  final strikes = (skill['strikes'] as num?)?.toInt() ?? 1;
+  return [
+    if (element != 'None' && element.isNotEmpty) elementLabel(element, lang),
+    if (const {'weaken', 'stun', 'poison'}.contains(status) && turns > 0)
+      tr(ref, 'face_tip_status')
+          .replaceAll('{status}', tr(ref, 'face_kind_$status'))
+          .replaceAll('{n}', '$turns'),
+    if (strikes > 1)
+      tr(ref, 'tower_card_power_strikes').replaceAll('{n}', '$strikes'),
+    if (skill['pierces'] == true) tr(ref, 'tower_card_power_pierce'),
+  ];
 }
 
 /// A gear card's short note: "Unique", its set's pieces ("Harbourwatch
