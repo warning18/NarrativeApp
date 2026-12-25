@@ -23,11 +23,17 @@ double simpleSceneScale =
     const int.fromEnvironment('SIMPLE_SCALE_PCT', defaultValue: 100) / 100;
 
 /// The die strip's height on this screen (the weather stops above it).
-double simpleStripHeightOf(BuildContext context) {
-  final box = MediaQuery.sizeOf(context);
-  final pad = MediaQuery.paddingOf(context);
-  return pad.bottom + simpleDieZoneOf(box.height);
-}
+double simpleStripHeightOf(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom +
+    simpleDieZoneOf(simplePageHeightOf(context));
+
+/// The height the fight page really has: the screen's, less the status and
+/// navigation bars and the 12 dp the app's root SafeArea keeps (main.dart),
+/// so a place counted from it is the place on the screen.
+double simplePageHeightOf(BuildContext context) =>
+    MediaQuery.sizeOf(context).height -
+    MediaQueryData.fromView(View.of(context)).padding.vertical -
+    12;
 
 /// The hero's size on the simple page, in dp per image pixel: a little smaller
 /// under 700 dp high (the user, 24 Dec 2026: 0.83), today's size above.
@@ -193,7 +199,22 @@ extension _FightSimple on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
     PlayerSession session,
+  ) =>
+      // Laid out in the room the page really has: the app's SafeArea takes the
+      // status and navigation bars (and 12 dp) off the screen, and every place
+      // is counted from this box, never from the screen's size.
+      LayoutBuilder(
+          builder: (context, c) =>
+              _buildSimpleBattleIn(c.biggest, dice, skills, items, session));
+
+  Widget _buildSimpleBattleIn(
+    Size box,
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    PlayerSession session,
   ) {
+    _pageBox = box;
     _vfx.powerScale = 3.0;
     final acting = _actingParty;
     final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
@@ -210,7 +231,6 @@ extension _FightSimple on _FightScreenState {
         acting.every((a) => _lockedActorIds.contains(a.id));
     final heroBlow =
         _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
-    final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final tight = box.height < 700;
     final dieZone = _dieZoneOf(box);
@@ -515,6 +535,7 @@ extension _FightSimple on _FightScreenState {
       if (_editWinButton(skills, items, pad) case final w?) w,
       // The dice zone: the dark strip under the ground.
       Positioned(
+          key: const Key('simple_strip'),
           left: 0,
           right: 0,
           bottom: pad.bottom,
@@ -1584,7 +1605,8 @@ extension _FightSimple on _FightScreenState {
     if (acting.isEmpty) return const SizedBox.shrink();
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
-    final dieSize = simpleDieSizeOf(MediaQuery.sizeOf(context).height);
+    final dieSize =
+        simpleDieSizeOf((_pageBox ?? MediaQuery.sizeOf(context)).height);
     final cube = dieSize - 20;
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;

@@ -191,7 +191,7 @@ class Still {
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
     WidgetTester tester, Still still, AppLanguage lang, String folder,
-    {Size? size}) async {
+    {Size? size, EdgeInsets? insets, double pixelRatio = 1}) async {
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
@@ -207,7 +207,20 @@ Future<Scene> openStill(
       },
     }),
   });
-  usePhone(tester, page);
+  usePhone(tester, Size(page.width * pixelRatio, page.height * pixelRatio),
+      pixelRatio: pixelRatio);
+  // A status bar and a navigation bar, in logical px.
+  if (insets != null) {
+    final pad = FakeViewPadding(
+        left: insets.left * pixelRatio,
+        top: insets.top * pixelRatio,
+        right: insets.right * pixelRatio,
+        bottom: insets.bottom * pixelRatio);
+    tester.view.padding = pad;
+    tester.view.viewPadding = pad;
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+  }
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(ProviderScope(
