@@ -546,9 +546,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The long press: what each storm does (n: the share of health).
   'tower_storm_thunderstorm': {
     AppLanguage.en:
-        'From round 2 to round 4, a bolt takes {n}% of one fighter\u2019s health each round, on one side or the other: you will not know which. Lightning hits harder, Fire weaker. It never kills.',
+        'From round 2 to round 4, a bolt takes {n}% of one fighter\u2019s health each round, on a side drawn for the whole storm. Lightning hits harder, Fire weaker. It never kills.',
     AppLanguage.fr:
-        'Du 2e au 4e tour, un éclair retire {n}\u00a0% de la santé d\u2019un combattant à chaque tour, d\u2019un camp ou de l\u2019autre\u00a0: vous ne saurez pas lequel. La foudre frappe plus fort, le Feu moins. Il ne tue jamais.',
+        'Du 2e au 4e tour, un éclair retire {n}\u00a0% de la santé d\u2019un combattant à chaque tour, dans un camp tiré au sort pour tout l\u2019orage. La foudre frappe plus fort, le Feu moins. Il ne tue jamais.',
   },
   'tower_storm_sandstorm': {
     AppLanguage.en:
