@@ -17,6 +17,7 @@ import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_skill_info.dart';
+import '../../widgets/empty_face.dart';
 
 /// The folder of the tabs' pieces.
 /// The short word a face's kind wears on a row (Attack, Defend, Skill, Heal,
@@ -224,7 +225,10 @@ class InkFaceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(appLanguageProvider);
-    final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
+    // The new dice's empty face (rules 28): a dash, "Empty", no skill.
+    final empty = towerFaceShowsEmpty(face, setSkill: skillId);
+    final skill =
+        !empty && (face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false));
     final type = '${face['type']}'.toLowerCase();
     final kindName = tr(ref, 'face_kind_$type');
     // A numbered face of a climb with basic skills plays its basic skill: the
@@ -233,13 +237,15 @@ class InkFaceRow extends ConsumerWidget {
         ? null
         : ref.watch(
             towerBasicMarksProvider)[type == 'skill' ? '' : '${face['type']}'];
-    final name = basic != null
-        ? skillDisplayName(basic.skillId, language: lang)
-        : skill
-            ? (skillId != null && skillId!.isNotEmpty
-                ? skillDisplayName(skillId!, language: lang)
-                : '${face['faceName'] ?? face['type']}')
-            : (kindName == 'face_kind_$type' ? type : kindName);
+    final name = empty
+        ? tr(ref, 'die_face_empty')
+        : basic != null
+            ? skillDisplayName(basic.skillId, language: lang)
+            : skill
+                ? (skillId != null && skillId!.isNotEmpty
+                    ? skillDisplayName(skillId!, language: lang)
+                    : '${face['faceName'] ?? face['type']}')
+                : (kindName == 'face_kind_$type' ? type : kindName);
     final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     // A double tap opens the skill's info pop-in (v2.10.333).
     final infoId = skill
@@ -275,17 +281,20 @@ class InkFaceRow extends ConsumerWidget {
             height: 32,
             child: Stack(alignment: Alignment.center, children: [
               Positioned.fill(child: _piece('ink_value_badge')),
-              skill
-                  ? (skillId != null && skillId!.isNotEmpty
-                      ? SkillPixelIcon(skillId!, size: IconSize.s24)
-                      : const Icon(Icons.auto_awesome,
-                          size: IconSize.s16, color: inkGold))
-                  : Text('${face['value']}',
-                      style: inkDisplay(15, inkPaper, height: null)),
+              empty
+                  ? const EmptyFaceMark(size: 22)
+                  : skill
+                      ? (skillId != null && skillId!.isNotEmpty
+                          ? SkillPixelIcon(skillId!, size: IconSize.s24)
+                          : const Icon(Icons.auto_awesome,
+                              size: IconSize.s16, color: inkGold))
+                      : Text('${face['value']}',
+                          style: inkDisplay(15, inkPaper, height: null)),
             ]),
           ),
           const SizedBox(width: 10),
-          Text(kindAbbr, style: inkProse(11, inkGrey, weight: FontWeight.w700)),
+          Text(empty ? '' : kindAbbr,
+              style: inkProse(11, inkGrey, weight: FontWeight.w700)),
           const SizedBox(width: 10),
           Expanded(
               child: Column(

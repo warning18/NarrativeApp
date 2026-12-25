@@ -16,11 +16,12 @@ bool towerEmptyFaceLookOn = false;
 const String towerBlankSkillId = 'tower_blank';
 
 /// Whether a face linked to [linkedSkillId], with [setSkill] set on it, is
-/// shown as empty.
+/// shown as empty (the blank skill itself, as some screens pass it, sets
+/// nothing).
 bool towerShowsEmpty(String? linkedSkillId, {String? setSkill}) =>
     towerEmptyFaceLookOn &&
     linkedSkillId == towerBlankSkillId &&
-    (setSkill == null || setSkill.isEmpty);
+    (setSkill == null || setSkill.isEmpty || setSkill == towerBlankSkillId);
 
 /// Whether the die face [face] (its data) is shown as empty.
 bool towerFaceShowsEmpty(Map<String, dynamic> face, {String? setSkill}) =>
