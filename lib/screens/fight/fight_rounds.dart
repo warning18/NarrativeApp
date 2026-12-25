@@ -11,10 +11,14 @@ extension _FightRounds on _FightScreenState {
     final plain = strikes ? result.damageDealt : result.healingDone;
     final said =
         strikes ? _sky.strike(plain) : (plain * _sky.healFactor).round();
-    return said == plain
-        ? ''
-        : ' (${trFor(lang, 'weather_${_sky.kind.name}')}: $said)';
+    return said == plain ? '' : ' (${_skyName(lang)}$said)';
   }
+
+  /// The sky's name and its colon in the log; on the Tower's pairs the French
+  /// one has its no-break space.
+  String _skyName(AppLanguage lang) =>
+      '${trFor(lang, 'weather_${_sky.kind.name}')}'
+      '${_sky.pair != null && lang == AppLanguage.fr ? '\u00a0' : ''}: ';
 
   /// What [raw] healing from [actor]'s [face] heals this round: the heal
   /// rule (heal_rules.dart), the same as the simulator's. [count] false:

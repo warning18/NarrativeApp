@@ -686,7 +686,7 @@ extension _FightSetup on _FightScreenState {
       }
       if (_sky.effectKey case final key?) {
         _log.add(_LogEntry(
-          '${trFor(lang, 'weather_${_sky.kind.name}')}: ${_sky.fill(trFor(lang, key))}',
+          '${_skyName(lang)}${_sky.fill(trFor(lang, key))}',
           _LogKind.info,
         ));
       }
