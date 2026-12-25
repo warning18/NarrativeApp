@@ -120,6 +120,11 @@ class _FacePreview {
   int shownOn(_EnemyMember enemy) =>
       landed[enemy.key] ?? (target?.key == enemy.key ? shown : 0);
 
+  /// Whether [enemy] may lose more than what is told: an element not tried on
+  /// it yet counts as resisted (#1918), so its plate says the sure loss, "?".
+  bool unsureOn(_EnemyMember enemy) =>
+      (sureLanded[enemy.key] ?? shownOn(enemy)) < shownOn(enemy);
+
   /// The face resolved with no random critical.
   final PlayerActionResult result;
 

@@ -9,7 +9,8 @@
 // shot <name> | back | restart | seed <n> | quit
 // seed <n>: a climb just begun (floor 1, nothing taken) becomes the climb of
 // that seed, to play one again; the app starts again, then Continue.
-// QA_HAND_LANG (en), QA_HAND_WIDTH (412), QA_HAND_HEIGHT (860).
+// QA_HAND_LANG (en), QA_HAND_WIDTH (412), QA_HAND_HEIGHT (860), and
+// QA_HAND_BARS (24,48): the phone's status and navigation bars.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -99,10 +100,14 @@ void main() {
                   : e.value as Object,
         };
     SharedPreferences.setMockInitialValues(read());
+    final bars = [
+      for (final b in env('QA_HAND_BARS', '24,48').split(',')) double.parse(b),
+    ];
     usePhone(
         tester,
         Size(double.parse(env('QA_HAND_WIDTH', '412')),
-            double.parse(env('QA_HAND_HEIGHT', '860'))));
+            double.parse(env('QA_HAND_HEIGHT', '860'))),
+        bars: (bars[0], bars[1]));
     final shotKey = GlobalKey();
     Future<void> boot() async {
       await tester.pumpWidget(const SizedBox());

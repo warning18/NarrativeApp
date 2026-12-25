@@ -41,16 +41,24 @@ Map<String, int> _read(String line) => {
         m[1]!: int.parse(m[2]!),
     };
 
-/// The number on the bar of the foe aimed at.
-int _shown(WidgetTester tester) =>
-    fightBars(tester).where((b) => b.max != 400).first.pending;
+/// The number on the bar of the foe aimed at, and whether it says "?".
+(int, bool) _shown(WidgetTester tester) {
+  final bar = fightBars(tester).where((b) => b.max != 400).first;
+  return (bar.pending, unsureFoes(tester).contains(bar.max));
+}
 
-/// The parts as they stand: checked to add up to the number shown.
-Map<String, int> _check(WidgetTester tester, DecFight fight) {
+/// The parts as they stand: checked to add up to the number the die says, and
+/// that one to be the bar's (under a "?", the half a resistance would leave,
+/// within [rounding]: each blow of a volley is rounded on its own).
+Map<String, int> _check(WidgetTester tester, DecFight fight,
+    {double rounding = .5}) {
   final line = fight.strike!;
   final parts = _read(line);
   expect(parts, hasLength(7), reason: line);
-  expect(parts['total'], _shown(tester), reason: line);
+  final (shown, unsure) = _shown(tester);
+  final total = parts['total']!;
+  expect(shown, unsure ? closeTo(total / 2, rounding) : equals(total),
+      reason: line);
   expect(
       [
         for (final p in StrikePart.values) parts[p.name]!,
@@ -178,7 +186,7 @@ void main() {
     final seen = <Map<String, int>>[];
     for (var round = 0; round < 14; round++) {
       await fight.roll();
-      final parts = _check(tester, fight);
+      final parts = _check(tester, fight, rounding: 2);
       seen.add(parts);
       expect(parts['rank'], 7);
       await fight.confirm();
