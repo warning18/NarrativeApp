@@ -64,8 +64,8 @@ List<(WeatherKind, int, bool)> towerSkySigns(TowerRun run) {
 }
 
 /// The floor of the guardian's storm ahead, for its sign on the rail: in the
-/// sky in force or the next one, never on the storm's own floor (its red tag
-/// says it there). Null, no storm ahead.
+/// sky in force or the next one, never on the storm's own floor (the hero's
+/// head stands there; the sky box says it). Null, no storm ahead.
 int? towerStormSignFloor(TowerRun run) {
   final at = towerStormAheadOf(run)?.floor;
   return at == null || at <= run.floor ? null : at;
@@ -178,10 +178,9 @@ class TowerSkyBox extends ConsumerWidget {
     final warns =
         fire && next != null && towerSkiesVicaWarns.contains(next.kind);
     // The guardian's storm of this stretch, a line of its own under the
-    // forecast; not on the storm's own floor (its red tag says it there).
-    // One in the next stretch is only marked on the rail.
-    final storm =
-        now.storm != null && now.storm!.floor > run.floor ? now.storm : null;
+    // forecast, its own floor included: the box stands in for the older
+    // climbs' tags there. One in the next stretch is only marked on the rail.
+    final storm = now.storm;
     final stormLine = storm == null
         ? null
         : tr(ref, 'tower_forecast_storm')

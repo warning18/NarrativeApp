@@ -2,7 +2,7 @@
 // December): a line of its own under the forecast while the storm is in this
 // stretch ("Orage à l'étage 5, dès le 2e tour"), its words on the long press;
 // a storm in the next stretch is only marked on the rail; on the guardian's
-// floor itself neither (its red tag says it). At 360 x 640 in French the
+// floor itself the line stays and the rail's mark goes. At 360 x 640 in French the
 // floor's main button stays on screen. UX_SHOTS=<folder> saves the pictures.
 import 'dart:convert';
 import 'dart:io';
@@ -20,7 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky_view.dart'
-    show towerStormSignFloor;
+    show TowerSkyBox, towerStormSignFloor;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -60,7 +60,6 @@ void main() {
 
   for (final (name, run, line, mark) in <(String, TowerRun, bool, bool)>[
     ('this-stretch', at(start(inThis), 2), true, true),
-    ('guardian', at(start(inThis), guardian), false, false),
     ('next-stretch', at(start(inNext), 2), false, true),
   ]) {
     testWidgets('$name: line $line, rail mark $mark', (tester) async {
@@ -132,5 +131,21 @@ void main() {
     final run = start(inThis);
     expect(towerStormSignFloor(at(run, guardian - 1)), guardian);
     expect(towerStormSignFloor(at(run, guardian)), isNull);
+  });
+
+  testWidgets('the box says the storm on the guardian\'s own floor too',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    SharedPreferences.setMockInitialValues({'app_language': 'fr'});
+    usePhone(tester, const Size(360, 640));
+    for (final f in [2, guardian]) {
+      await tester.pumpWidget(ProviderScope(
+          key: ValueKey(f),
+          child: MaterialApp(
+              home: Scaffold(body: TowerSkyBox(run: at(start(inThis), f))))));
+      await settleRounds(tester, rounds: 6, realMs: 30);
+      expect(find.byKey(const Key('tower_sky_storm')), findsOneWidget,
+          reason: 'floor $f');
+    }
   });
 }
