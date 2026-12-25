@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.494+1576]
+## [2.10.493+1575]
 
 - **The hero's health stays above the die strip on every background.** On the older boss and ward plates (floors 5, 10, 20, 30 and the Gardener's chamber) the foes stood so low that the hero's health plate sank behind the die strip and the hero touched a foe. The foes on those backgrounds now stand a little higher, never lower than the hero's head; the pictures Art made for the page are unchanged.
 
