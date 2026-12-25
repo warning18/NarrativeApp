@@ -230,6 +230,15 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
   return null;
 }
 
+/// Whether die [dieId] of [dice] has an Ink face (a `Mana` face): a
+/// caster's spells are paid from it. Four of the six clan dice have none
+/// (Ossuary, Tally, Lantern, Cinder): the card says so to a caster (#1861).
+bool towerDieHasInk(String dieId, Map<String, dynamic> dice) {
+  final faces = (dice[dieId] as Map?)?['faces'];
+  return faces is List &&
+      faces.any((f) => f is Map && f['type']?.toString() == 'Mana');
+}
+
 /// The cards on the table after floor [floor] is won (v1.860): on a boon
 /// floor ([towerBoonFloors]) a skill, a die and a spell, one of each while
 /// each has one to give. On another, the clans (docs/simulation/

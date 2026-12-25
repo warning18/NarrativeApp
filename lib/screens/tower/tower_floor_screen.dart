@@ -71,6 +71,7 @@ import 'tower_end_screen.dart';
 import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
+import 'tower_no_ink.dart';
 import 'tower_sheet_over_snow.dart';
 import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
@@ -692,7 +693,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// card for each way down (Maps' DescentDepthView). A way taken is saved as
   /// the run's path and the node's fight follows, as a floor's does.
   Widget _descentRoute(TowerRun run) {
-    final progress = DescentProgress.ofRun(run);
+    final progress =
+        DescentProgress.ofRun(run, data: ref.read(towerDataProvider).value);
     return Scaffold(
       appBar: AppBar(
           title: FitTitle(tr(ref, 'descent_title')),
@@ -875,7 +877,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The whole map, read-only while the party stands on its node (no way to
   /// pick), with "Go down" while it waits for one.
   void _openDescentMap(BuildContext context, TowerRun run) {
-    final progress = DescentProgress.ofRun(run);
+    final progress =
+        DescentProgress.ofRun(run, data: ref.read(towerDataProvider).value);
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TowerNight(
             child: DescentMapScreen(
@@ -1122,7 +1125,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                 child: DescentMiniMap(
                                                     progress:
                                                         DescentProgress.ofRun(
-                                                            run),
+                                                            run,
+                                                            data: data),
                                                     width: towerLadderWidth,
                                                     onOpen: () =>
                                                         _openDescentMap(
@@ -1988,6 +1992,17 @@ class _FloorIntro extends ConsumerWidget {
                                 : () => onFightWith!(d.id),
                             primary: d.inPlay,
                           ),
+                          // A caster's die with no Ink face says so (#1861).
+                          if (towerNoInkLine(ref, run, data, d.id)
+                              case final noInk?)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TowerNoInkChip(noInk,
+                                    key: Key('tower_fight_no_ink_${d.id}')),
+                              ),
+                            ),
                           // The die's faces under its button: the choice is
                           // made on what the die does.
                           Padding(
