@@ -5,6 +5,39 @@ Status: the pairs were approved on 24 December 2026. Built and switched off
 and the dice are merged and the weather is measured once more on top of them.
 The one table to change is `towerSkyPairs` in `lib/data/weather_effects.dart`.
 
+
+## Final figures (25 December 2026, the corrected bot)
+
+QA found that the simulated hero kept rules 28's Empty Face where a player
+rolls it again, so every table below this section reads too low. These were
+played with Core's correction (ff0b3182b) on baf07f088, the same seeds under
+rules 28 (without the weather) and 29 (with it). "±" is one standard error of
+the difference.
+
+| Limit | Without | With | Must hold | Climbs |
+|---|---|---|---|---|
+| New players | 3.57% | 3.71% (+0.14 ± 0.10) | 4% | 32,000 |
+| Careful mage | 22.46% | 21.96% (−0.50 ± 0.72) | 25% | 2,400 |
+| Careful cleric | 25.50% | 24.58% (−0.92 ± 0.56) | 27% | 2,400 |
+
+New players are the cap guard's own 8,000 seeds (3.69 → 3.85%) and 24,000
+fresh ones (3.53 → 3.67%). With the weather the rate is 3.71% with a standard
+error of 0.11: 3.5 to 3.9% at two errors.
+
+Wins at the top, 8,000 climbs per calling and cell, without → with:
+
+| | Every unlock, Heat 0 | Every unlock, Heat 3 | No unlocks, Heat 0 | No unlocks, Heat 3 |
+|---|---|---|---|---|
+| Warrior | 25.75 → 25.79 | 9.25 → 9.71 | 3.34 → 3.46 | 0.64 → 0.65 |
+| Mage | 23.30 → 21.98 | 10.75 → 10.78 | 3.41 → 3.51 | 1.05 → 1.01 |
+| Rogue | 28.24 → 28.10 | 9.61 → 9.01 | 3.02 → 3.69 | 0.62 → 0.64 |
+| Cleric | 20.11 → 19.64 | 9.04 → 9.22 | 5.15 → 4.90 | 1.57 → 1.51 |
+| Ranger | 24.39 → 24.66 | 10.26 → 10.12 | 3.65 → 3.41 | 0.79 → 0.79 |
+| All | 24.36 → 24.03 | 9.78 → 9.77 | 3.71 → 3.79 | 0.94 → 0.92 |
+
+The only changes past three standard errors: the mage with every unlock at
+Heat 0 (−1.32 ± 0.38) and the rogue with none (+0.66 ± 0.20).
+
 ## The rule
 
 - One sky holds five floors and changes after each guardian. Half the stretches
