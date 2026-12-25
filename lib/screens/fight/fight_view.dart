@@ -647,7 +647,7 @@ extension _FightView on _FightScreenState {
     final tip = _skyWords();
     // The Tower's sentence is written to follow a colon; alone, it starts
     // with a capital.
-    return tip == null || _sky.pair == null
+    return tip == null || tip.isEmpty
         ? tip
         : tip[0].toUpperCase() + tip.substring(1);
   }
