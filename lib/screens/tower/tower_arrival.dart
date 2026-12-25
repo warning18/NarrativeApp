@@ -20,6 +20,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_sand_streaks.dart';
 import 'tower_motion.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 /// Whether the weather's row keeps the pop-in up until a tap and opens it with
 /// Art's vignette (v2.10.269; the taller panel scrolls on a small phone). The
@@ -198,10 +199,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   Widget _banner() => Container(
         key: const Key('tower_arrival_banner'),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.9),
-            border: Border.all(color: inkPaper, width: 1.5)),
+        padding: inkPopupInside(context, gap: 4, thin: true)
+            .add(const EdgeInsets.symmetric(horizontal: 10)),
+        decoration: inkPopupPanel(context, thin: true),
         child: Text(
             tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
             style: const TextStyle(
@@ -241,11 +241,8 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   Widget _panel() => Container(
         key: const Key('tower_arrival_panel'),
         margin: const EdgeInsets.symmetric(horizontal: 22),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.96),
-            border: Border.all(color: inkPaper, width: 2),
-            borderRadius: BorderRadius.circular(10)),
+        padding: inkPopupInside(context),
+        decoration: inkPopupPanel(context),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Flexible(
             child: SingleChildScrollView(

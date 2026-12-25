@@ -239,6 +239,31 @@ ThemeData inkPopupNotices(ThemeData theme, {required double pixel}) =>
       ),
     );
 
+/// The Tower's single boxes (consistency PR 5: the arrival, the event to
+/// choose, the d20, the gear swap, the sudden event): the iron frame and its
+/// dark centre, at the page's art pixel. [thin]: the one-line notice frame
+/// (the "Floor N" banner).
+ShapeDecoration inkPopupPanel(BuildContext context, {bool thin = false}) {
+  final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
+  return ShapeDecoration(
+      color: inkPopupFill,
+      shape: thin
+          ? InkPopupBorder.notice(pixel: pixel)
+          : InkPopupBorder(pixel: pixel));
+}
+
+/// Inside a single box: the padding of a Container wearing [inkPopupPanel],
+/// [gap] clear of the iron ring. The Container adds the shape's own edge
+/// (its dimensions) itself, so only the rest of the ring is asked here.
+EdgeInsets inkPopupInside(BuildContext context,
+    {double gap = 6, bool thin = false}) {
+  final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
+  final border =
+      thin ? InkPopupBorder.notice(pixel: pixel) : InkPopupBorder(pixel: pixel);
+  final edge = (border.dimensions as EdgeInsets).top;
+  return EdgeInsets.all(border.inset - edge + gap);
+}
+
 /// [child] inside the nine-slice picture [asset] ([size] art pixels, its
 /// [insets] in art pixels), with [pad] dp more around the child.
 class _NineSlice extends StatelessWidget {
