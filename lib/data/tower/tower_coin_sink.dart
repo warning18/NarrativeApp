@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/face_smithing.dart' show maxHonesFor;
 import '../sim_combat.dart' show SimCharacter;
+import 'tower_hero.dart' show TowerData;
 import 'tower_run.dart';
 
 /// The coin sink for new climbs: off until the user has tried it (the
@@ -92,22 +93,27 @@ typedef TowerSmithFace = ({int face, String type, int value, int honesLeft});
 
 /// The faces of the hero's die [dieIndex] (towerSmithDiceOf) as the smith
 /// sees them, [hero] being towerHeroOf's (its hones in); empty when there is
-/// no such die.
+/// no such die. The hones a face takes go by its own number (dice.json's), not
+/// the number Strike and Guard ranks raise it to (#1842; a climb begun before
+/// keeps the count it was shown).
 List<TowerSmithFace> towerSmithFacesOf(
-    TowerRun run, SimCharacter hero, int dieIndex) {
+    TowerRun run, SimCharacter hero, int dieIndex, TowerData data) {
   final dice = towerSmithDiceOf(hero);
   if (dieIndex < 0 || dieIndex >= dice.length) return const [];
   final dieId = dice[dieIndex];
   final faces = hero.ownedDice[dieId]!;
+  final printed = run.decFixes ? data.facesOf(dieId) : const [];
   return [
     for (var i = 0; i < faces.length; i++)
       () {
         final type = faces[i]['type']?.toString() ?? '';
         final value = (faces[i]['value'] as num?)?.toInt() ?? 0;
         final hones = run.smithed[towerSmithKey(dieId, i)] ?? 0;
-        final left = towerSmithTypes.contains(type)
-            ? maxHonesFor(value - hones) - hones
-            : 0;
+        final own = i < printed.length
+            ? (printed[i]['value'] as num?)?.toInt() ?? 0
+            : value - hones;
+        final left =
+            towerSmithTypes.contains(type) ? maxHonesFor(own) - hones : 0;
         return (
           face: i,
           type: type,

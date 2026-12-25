@@ -22,6 +22,7 @@ class TowerProgress {
     this.runs = 0,
     this.wins = 0,
     this.heatWon = -1,
+    int? towerHeatWon,
     this.heatWonBy = const {},
     this.mastery = const {},
     this.favour = const {},
@@ -37,11 +38,12 @@ class TowerProgress {
     this.embersOpen = false,
     this.clansRefunded = false,
     this.callingsRefunded = false,
+    this.firstWinSettled = false,
     this.bestDepth = 0,
     this.descentRuns = 0,
     this.descentWins = 0,
     this.descentHeatWon = -1,
-  });
+  }) : towerHeatWon = towerHeatWon ?? heatWon;
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
     final read = TowerProgress._withHeatWonBy(json);
@@ -93,6 +95,7 @@ class TowerProgress {
         // user's decision of 4 December 2026).
         clansRefunded: json['clansRefunded'] == true,
         callingsRefunded: json['callingsRefunded'] == true,
+        firstWinSettled: json['firstWinSettled'] == true,
         embersOpen: json['embersOpen'] == true ||
             ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
@@ -113,6 +116,9 @@ class TowerProgress {
         heatWon: ((json['heatWon'] as num?)?.toInt() ??
                 (((json['wins'] as num?)?.toInt() ?? 0) > 0 ? 0 : -1))
             .clamp(-1, towerHeatMax),
+        // The Tower's own (#1801): absent in a save from before, [heatWon].
+        towerHeatWon:
+            (json['towerHeatWon'] as num?)?.toInt().clamp(-1, towerHeatMax),
         // The marks shop (v2.10.0): absent in a save from before, none.
         perks: {
           for (final p in (json['perks'] as List?) ?? const [])
@@ -167,6 +173,11 @@ class TowerProgress {
   /// yet; 0, the plain climb's.
   final int heatWon;
 
+  /// The highest Heat the Tower's own top was won at, the Green Descent's
+  /// wins left out (#1801): what the Tower's first-win bonus reads
+  /// ([firstWinBonusOf]). [heatWon] on a save from before it.
+  final int towerHeatWon;
+
   /// Heat à la carte's record (tower_heat_carte.dart): the best floor
   /// reached with each set of picks (towerCarteKey), and the sets won.
   final Map<String, int> carteBest;
@@ -218,6 +229,39 @@ class TowerProgress {
   TowerProgress withCallingsRefunded() => callingsRefunded
       ? this
       : copyWith(marks: marks + callingsRefund, callingsRefunded: true);
+
+  /// Whether the first win's marks are settled: the ones owed credited
+  /// ([withFirstWinCredited]), or a run banked since the rule that pays them
+  /// at whatever Heat (towerFirstWinBonusOf, #1842).
+  final bool firstWinSettled;
+
+  /// The first-win marks this record proves were never paid: the first win
+  /// of a mode was taken at Embers or above, which paid its Heat's alone.
+  /// Proven when that mode has a single win, at Heat 1 or more, or when no
+  /// win was taken in the other mode and there are just as many as Heats
+  /// won, one each from Heat 1 (a Heat opens with a win at the one below).
+  /// Any other record may have been paid: nothing.
+  int get firstWinOwed {
+    if (firstWinSettled) return 0;
+    bool unpaid(int won, int heat, int elsewhere) =>
+        heat >= 1 && (won == 1 || (elsewhere == 0 && won == heat));
+    final towerWins = wins - descentWins;
+    // A save from before the Tower's own record (#1801) reads [heatWon] for
+    // it, which may be a Descent's.
+    final towerHeatKnown = descentWins == 0 ||
+        towerHeatWon < heatWon ||
+        (descentHeatWon >= 0 && towerHeatWon > descentHeatWon);
+    return [
+          if (towerHeatKnown) unpaid(towerWins, towerHeatWon, descentWins),
+          unpaid(descentWins, descentHeatWon, towerWins),
+        ].where((owed) => owed).length *
+        towerFirstWinMarks;
+  }
+
+  /// This record with [firstWinOwed] credited, once.
+  TowerProgress withFirstWinCredited() => firstWinOwed == 0
+      ? this
+      : copyWith(marks: marks + firstWinOwed, firstWinSettled: true);
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -424,7 +468,7 @@ class TowerProgress {
   /// The first-win bonus ended [run] would add to this record
   /// (towerFirstWinBonusOf: +30 the first win, +20 the first at each Heat).
   int firstWinBonusOf(TowerRun run) => run.isOver
-      ? towerFirstWinBonusOf(run, run.isDescent ? descentHeatWon : heatWon)
+      ? towerFirstWinBonusOf(run, run.isDescent ? descentHeatWon : towerHeatWon)
       : 0;
 
   /// This record with ended [run]'s marks banked and counted, with its
@@ -434,6 +478,7 @@ class TowerProgress {
       ? this
       : copyWith(
           marks: marks + run.marks + firstWinBonusOf(run),
+          firstWinSettled: true,
           bestFloor: !run.isDescent && run.floorReached > bestFloor
               ? run.floorReached
               : bestFloor,
@@ -455,7 +500,8 @@ class TowerProgress {
               (run.earlyEmbers &&
                   !run.isDescent &&
                   !run.carte &&
-                  run.floorReached > towerEarlyEmbersFloor),
+                  // Left at its table too: the boss is beaten (#1842).
+                  run.heightCleared >= towerEarlyEmbersFloor),
           carteBest: run.carte &&
                   !run.isDescent &&
                   run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
@@ -470,6 +516,12 @@ class TowerProgress {
               !run.carte && run.status == TowerStatus.won && run.heat > heatWon
                   ? run.heat
                   : heatWon,
+          towerHeatWon: !run.isDescent &&
+                  !run.carte &&
+                  run.status == TowerStatus.won &&
+                  run.heat > towerHeatWon
+              ? run.heat
+              : towerHeatWon,
           mastery: _added(mastery, {
             if (towerMasteryPointsOf(run) case final n when n > 0)
               run.professionId: n,
@@ -527,6 +579,7 @@ class TowerProgress {
     int? runs,
     int? wins,
     int? heatWon,
+    int? towerHeatWon,
     Map<String, int>? heatWonBy,
     Map<String, int>? mastery,
     Map<String, int>? favour,
@@ -543,6 +596,7 @@ class TowerProgress {
     bool? embersOpen,
     bool? clansRefunded,
     bool? callingsRefunded,
+    bool? firstWinSettled,
     int? bestDepth,
     int? descentRuns,
     int? descentWins,
@@ -554,6 +608,7 @@ class TowerProgress {
         embersOpen: embersOpen ?? this.embersOpen,
         clansRefunded: clansRefunded ?? this.clansRefunded,
         callingsRefunded: callingsRefunded ?? this.callingsRefunded,
+        firstWinSettled: firstWinSettled ?? this.firstWinSettled,
         bestDepth: bestDepth ?? this.bestDepth,
         descentRuns: descentRuns ?? this.descentRuns,
         descentWins: descentWins ?? this.descentWins,
@@ -564,6 +619,7 @@ class TowerProgress {
         runs: runs ?? this.runs,
         wins: wins ?? this.wins,
         heatWon: heatWon ?? this.heatWon,
+        towerHeatWon: towerHeatWon ?? this.towerHeatWon,
         heatWonBy: heatWonBy ?? this.heatWonBy,
         mastery: mastery ?? this.mastery,
         favour: favour ?? this.favour,
@@ -587,6 +643,8 @@ class TowerProgress {
         if (descentWins != 0) 'descentWins': descentWins,
         if (descentHeatWon >= 0) 'descentHeatWon': descentHeatWon,
         if (heatWon >= 0) 'heatWon': heatWon,
+        // Only when a Descent's win set them apart.
+        if (towerHeatWon != heatWon) 'towerHeatWon': towerHeatWon,
         // Written whenever a Heat was won, even empty, so that loading never
         // takes it for a save from before the record per calling.
         if (heatWon >= 0 || heatWonBy.isNotEmpty)
@@ -621,6 +679,7 @@ class TowerProgress {
         if (embersOpen) 'embersOpen': true,
         if (clansRefunded) 'clansRefunded': true,
         if (callingsRefunded) 'callingsRefunded': true,
+        if (firstWinSettled) 'firstWinSettled': true,
       };
 }
 

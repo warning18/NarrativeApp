@@ -86,6 +86,7 @@ extension _FightEnemyTurn on _FightScreenState {
         byParty: true,
         element: element,
         bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+    enemy.triedElements.add(element);
     final multiplier = elementMultiplierFor(enemy.data, element);
     var landed = damageAfterElement(damage, enemy.data, element);
     if (multiplier != 1.0) {
@@ -163,6 +164,11 @@ extension _FightEnemyTurn on _FightScreenState {
       enemy.pendingMove = null;
       _chargesBroken++;
       _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: 250, big: true);
+      _events.windupLost(FightWindupLostEvent(
+          target: _foeTarget(enemy),
+          name: enemy.displayName,
+          why: FightWindupEnd.broken,
+          round: _roundsStarted));
       entries.add(_LogEntry(
         '${enemy.displayName} ${trFor(lang, 'charge_broken_suffix')}',
         _LogKind.playerDamage,
@@ -186,6 +192,17 @@ extension _FightEnemyTurn on _FightScreenState {
             maxHealth: enemy.maxHealth, baseMaxHealth: enemy.baseMaxHealth);
         final healed = min(amount, enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) enemy.noteHeal(skills);
+        if (healed > 0) {
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
         _fx(VfxStyle.heal, key,
             delayMs: delay, text: '+$healed', textKind: VfxTextKind.heal);
         _update(() {
@@ -202,6 +219,11 @@ extension _FightEnemyTurn on _FightScreenState {
             delayMs: delay,
             text: '+${move.guardAmount}',
             textKind: VfxTextKind.block);
+        _events.foeGuard(FightFoeGuardEvent(
+            target: _foeTarget(enemy),
+            name: enemy.displayName,
+            amount: move.guardAmount,
+            round: _roundsStarted));
         _update(() {
           enemy.guard = move.guardAmount;
           _log.add(_LogEntry(
@@ -247,9 +269,12 @@ extension _FightEnemyTurn on _FightScreenState {
   /// check (see [bossPhaseIndexFor]): the transition's heal, cleanse and
   /// enrage apply at once, its new moves join the enemy's list, and the
   /// enemy's telegraphed move is re-rolled so the new stance shows on its
-  /// very next turn. Appends each announcement to [entries].
+  /// very next turn. Appends each announcement to [entries]. [afterMs]: when
+  /// the blow that crossed the phase lands on screen, so the giants' page
+  /// says the phase after it, not before.
   void _advanceBossPhases(
-      List<_LogEntry> entries, AppLanguage lang, Map<String, dynamic> skills) {
+      List<_LogEntry> entries, AppLanguage lang, Map<String, dynamic> skills,
+      {int afterMs = 0}) {
     for (final enemy in _enemies) {
       if (!enemy.isAlive || enemy.phases.isEmpty) continue;
       final target =
@@ -271,6 +296,37 @@ extension _FightEnemyTurn on _FightScreenState {
         enemy.damage = (enemy.damage * phase.damageMultiplier).round();
         enemy.data = enemyDataInPhase(enemy.data, phase);
         if (healed > 0 || enemy.healBlocked) enemy.noteHeal(skills);
+        if (healed > 0) {
+          // "White Out: +23": a phase's heal, told by the phase's own name.
+          _notes.add((
+            name: phase.nameFor(lang),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
+        }
+        // The giants' page says the phase across the scene for a moment,
+        // once the blow that crossed it has landed.
+        final seq = ++_phaseBannerSeq;
+        final banner = (name: phase.nameFor(lang), healed: healed, seq: seq);
+        void clearLater() => Timer(const Duration(milliseconds: 2800), () {
+              if (mounted && _phaseBanner?.seq == seq) {
+                _update(() => _phaseBanner = null);
+              }
+            });
+        if (afterMs > 0) {
+          Timer(Duration(milliseconds: afterMs), () {
+            if (!mounted || _phaseBannerSeq != seq) return;
+            _update(() => _phaseBanner = banner);
+            clearLater();
+          });
+        } else {
+          _phaseBanner = banner;
+          clearLater();
+        }
         final details = <String>[
           if (healed > 0)
             '${trFor(lang, 'phase_heals_prefix')} $healed ${trFor(lang, 'hp_label')}',
@@ -286,8 +342,17 @@ extension _FightEnemyTurn on _FightScreenState {
       }
       if (entered) {
         enemy.nextMove = null;
+        final acted = enemy.pendingSpent;
         _preRollMoveFor(enemy, skills);
-        _fx(VfxStyle.phase, _enemyAimKey(enemy.key), delayMs: 300, big: true);
+        // Its die turns to the new move (#1825); one that has acted keeps
+        // the face it played, its next move rolled as the round closes.
+        if (!acted) _turnFoeDie(enemy, skills);
+        // The giants' page says the phase in words across the scene; its
+        // burst (a flat glow at the giant's middle) would sit on them.
+        if (_colossus == null) {
+          _fx(VfxStyle.phase, _enemyAimKey(enemy.key),
+              delayMs: afterMs + 300, big: true);
+        }
       }
     }
   }
@@ -364,8 +429,11 @@ extension _FightEnemyTurn on _FightScreenState {
     final lang = ref.read(appLanguageProvider);
     // Rime: a foe Frozen as the foes act is not frozen again next round.
     if (_rime) rimeNoteFrozen(_enemies, (e) => e.statusEffects, _roundsStarted);
-    final leaderStanding =
+    // A Pack Leader's push, as the turn opens; in the Tower read again before
+    // each blow, so a leader dead on its own turn pushes no one (#1842).
+    bool leads() =>
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
+    final leaderAtOpen = leads();
 
     // Cramped: only so many enemies can reach the party each round; the
     // rest hold back, rotating so the same one isn't always the one waiting.
@@ -434,11 +502,11 @@ extension _FightEnemyTurn on _FightScreenState {
             _foeActed.add(lastActed!);
             _foeActing = null;
           });
-          await _foeBeat(foeActPauseMs);
+          await _foeBeat(_simple ? foeActPauseMs - 300 : foeActPauseMs);
           if (!mounted || _over) return;
         }
         _update(() => _foeActing = enemy.key);
-        await _foeBeat(foeActGlowMs);
+        await _foeBeat(_simple ? foeActGlowMs - 300 : foeActGlowMs);
         if (!mounted || _over) return;
         lastActed = enemy.key;
       }
@@ -479,10 +547,7 @@ extension _FightEnemyTurn on _FightScreenState {
 
       // The foe's Chill and Charge fall by one at its turn
       // (element_stacks.dart).
-      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
-      enemy.statusEffects = _rime
-          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
-          : decayStacks(enemy.statusEffects);
+      enemy.statusEffects = _foeDecay(enemy);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
@@ -515,6 +580,13 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          if (enemy.chargedBlow != null) {
+            _events.windupLost(FightWindupLostEvent(
+                target: _foeTarget(enemy),
+                name: enemy.displayName,
+                why: FightWindupEnd.stunned,
+                round: _roundsStarted));
+          }
           enemy.chargedBlow = null;
           enemy.staggered = false;
           // The lost turn's blow does not come back on the hero's bar.
@@ -562,8 +634,8 @@ extension _FightEnemyTurn on _FightScreenState {
         continue;
       }
       if (pending.release) enemy.chargedBlow = null;
-      final moveDamage =
-          _incomingDamage(enemy, move, leaderStanding: leaderStanding);
+      final moveDamage = _incomingDamage(enemy, move,
+          leaderStanding: widget.modifiers.tower ? leads() : leaderAtOpen);
       enemy.provoked = false;
       enemy.pressing = false;
 
@@ -682,6 +754,16 @@ extension _FightEnemyTurn on _FightScreenState {
       final briar = target.isPlayer && _core.has(Spec.briarGuard) && stopped > 0
           ? _core.mods.briarBack(stopped)
           : 0;
+      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
+      // most a share of the player's max health on the first floors;
+      // before the Watchfire, so its fire is never spent on what the cap stops
+      // (#1815).
+      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
+        damageTaken = min(
+            damageTaken,
+            max(1,
+                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
+      }
       // The Watchfire takes the blow first.
       if (target.isPlayer && _core.fire > 0 && damageTaken > 0) {
         final soaked = min(_core.fire, damageTaken);
@@ -695,14 +777,6 @@ extension _FightEnemyTurn on _FightScreenState {
         _wardingCharges--;
         damageTaken = 0;
         warded = true;
-      }
-      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
-      // most a share of the player's max health on the first floors.
-      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
-        damageTaken = min(
-            damageTaken,
-            max(1,
-                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
       }
       // A Phoenix Sigil (see UniqueEffect.secondWind) turns one lethal
       // blow per fight into a 1 HP survival.
@@ -748,8 +822,12 @@ extension _FightEnemyTurn on _FightScreenState {
         target.block = 0;
         target.reflect = null;
         if (wardBite != null && enemy.isAlive) {
-          enemy.statusEffects =
-              applyStatusEffect(enemy.statusEffects, wardBite);
+          // In the Tower it is laid once this turn's statuses have ticked
+          // (below), so it covers all its turns (#1842).
+          if (!widget.modifiers.tower) {
+            enemy.statusEffects =
+                applyStatusEffect(enemy.statusEffects, wardBite);
+          }
           _log.add(_LogEntry(
             trFor(lang, 'skill_ward_bites')
                 .replaceAll('{name}', enemy.displayName),
@@ -763,6 +841,15 @@ extension _FightEnemyTurn on _FightScreenState {
               delayMs: fxDelay + 250);
         }
         _lastDamageTaken = damageTaken;
+        _strikes.add((
+          name: enemy.displayName,
+          dealt: damageTaken,
+          stopped: wasDodged ? 0 : max(0, moveDamage - damageTaken),
+          dodged: wasDodged,
+          crit: foeBlow.crit,
+          heavy: pending.release,
+          round: _roundsStarted,
+        ));
         _lastDamagedMemberId = target.id;
         // A blow that got through feeds the warrior's Fury; with the
         // armour meter, so does a blow the meter stopped whole.
@@ -852,8 +939,17 @@ extension _FightEnemyTurn on _FightScreenState {
                 roll: _random.nextDouble);
             target.statusEffects = stacked.effects;
             if (stacked.bonus > 0) {
+              // The Phoenix Sigil answers the whole blow, its shatter or
+              // storm critical included (the Tower's, #1839).
+              final sigil = widget.modifiers.tower &&
+                  stacked.bonus >= target.currentHealth &&
+                  (secondWind || target.secondWindAvailable);
+              if (sigil) {
+                target.secondWindAvailable = false;
+                secondWind = true;
+              }
               target.currentHealth =
-                  max(0, target.currentHealth - stacked.bonus);
+                  sigil ? 1 : max(0, target.currentHealth - stacked.bonus);
             }
             final stackEvents = statusEventsOf(
                 _memberTarget(target), stacked.events, _roundsStarted);
@@ -911,6 +1007,10 @@ extension _FightEnemyTurn on _FightScreenState {
           }
         }
         enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+        if (wardBite != null && enemy.isAlive && widget.modifiers.tower) {
+          enemy.statusEffects =
+              applyStatusEffect(enemy.statusEffects, wardBite);
+        }
       });
       if (_events.hasHitListener) {
         _events.hit(FightHitEvent(
@@ -955,6 +1055,15 @@ extension _FightEnemyTurn on _FightScreenState {
             enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) {
           enemy.noteHeal(skills);
+          _notes.add((
+            name: trFor(lang, 'telegraph_category_heal'),
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: healed,
+            mend: true,
+            round: _roundsStarted + 1
+          ));
           _fx(VfxStyle.heal, _enemyAimKey(enemy.key),
               delayMs: fxDelay + 300,
               text: '+$healed',

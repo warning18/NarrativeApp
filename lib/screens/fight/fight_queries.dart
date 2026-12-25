@@ -251,11 +251,23 @@ extension _FightQueries on _FightScreenState {
     return _firstLivingEnemy();
   }
 
+  /// [enemy]'s effects as its blow will find them: its Chill falls by one
+  /// at its turn, before it strikes (#1842). The story shows them as they
+  /// stand.
+  List<StatusEffect> _effectsAtBlow(_EnemyMember enemy) =>
+      !widget.modifiers.tower ? enemy.statusEffects : _foeDecay(enemy);
+
+  /// [enemy]'s stacks after the fall that opens its turn (element_stacks
+  /// .dart). Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
+  List<StatusEffect> _foeDecay(_EnemyMember enemy) => _rime
+      ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
+      : decayStacks(enemy.statusEffects);
+
   /// What [move] from [enemy] hits for before the target's defences:
   /// Weaken on the enemy, Frenzied when it is low, and a standing pack
   /// leader's boost to the rest of the pack.
   int _incomingDamage(_EnemyMember enemy, EnemyMoveResult move,
-      {required bool leaderStanding, int? mirrorFrom}) {
+      {required bool leaderStanding, int? mirrorFrom, bool announced = false}) {
     // A Mirror sends back the party's best blow of the round (see
     // dice_tamper.dart): the best landed, a spell's included, or while the
     // dice are still on the table, the best they would land.
@@ -264,7 +276,8 @@ extension _FightQueries on _FightScreenState {
             bestPartyHit: mirrorFrom ?? _bestHitThisRound,
             enemyDamage: enemy.damage)
         : move.damage;
-    var damage = applyWeaken(base, enemy.statusEffects);
+    var damage = applyWeaken(
+        base, announced ? _effectsAtBlow(enemy) : enemy.statusEffects);
     // The sky dampens or feeds the enemy's element too (v1.208).
     damage = _groundDamage(damage, move.element, byParty: false);
     if (enemy.hasAffix(EnemyAffix.frenzied) &&
@@ -315,8 +328,16 @@ extension _FightQueries on _FightScreenState {
   /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
   /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
   /// block is added after, in the foes' turn ([armourMeterRaised]).
+  /// Bastion's Ram, paid, halves the player's meter first when the die on
+  /// the table strikes, as [_applyHeroCore] does before those gains.
   int _meterAfterPlannedFaces(
       _PartyMember member, Map<String, _FacePreview> previews) {
+    var start = member.armourMeter;
+    if (_bastionRam &&
+        member.isPlayer &&
+        (previews[member.id]?.result.damageDealt ?? 0) > 0) {
+      start ~/= 2;
+    }
     var gain = 0;
     for (final entry in previews.entries) {
       final preview = entry.value;
@@ -334,7 +355,7 @@ extension _FightQueries on _FightScreenState {
         }
       }
     }
-    return armourMeterGained(member.armourMeter, gain, member.maxHealth,
+    return armourMeterGained(start, gain, member.maxHealth,
         cap: _meterCapOf(member));
   }
 
@@ -395,6 +416,7 @@ extension _FightQueries on _FightScreenState {
         : const <String, _FacePreview>{};
     final raw = _incomingDamage(enemy, pending.move,
         leaderStanding: leaderStanding,
+        announced: true,
         mirrorFrom: previews.isEmpty
             ? null
             : previews.values.fold<int>(
@@ -468,13 +490,13 @@ extension _FightQueries on _FightScreenState {
   /// and Twist the Knife, the Carver's Shoulder In and heavy blow), then
   /// the party's combos and the foe's armour unless the blow pierces. What
   /// is still left to chance (a critical roll, a dodge) is not counted: the
-  /// sure minimum. [pierces]: the blow ignores armour; [knockOut]: the
-  /// target falls to it; [payoff]: a full bar changed the number. Null
-  /// before a roll, or when the hero plays no face.
-  ({int damage, bool pierces, bool knockOut, bool payoff})? _heroPayoffPreview(
-      Map<String, dynamic> skills,
-      Map<String, dynamic> items,
-      AppLanguage lang) {
+  /// sure minimum. [pierces]: the blow ignores armour; [payoff]: a full bar
+  /// changed the number. Null before a roll, or when the hero plays no face.
+  /// What the target makes of it (its weakness, its guard) is [_blowsLanding].
+  /// [sum] keeps where the number comes from (strike_parts.dart).
+  ({int damage, bool pierces, bool payoff})? _heroPayoffPreview(
+      Map<String, dynamic> skills, Map<String, dynamic> items, AppLanguage lang,
+      {StrikeLedger? sum}) {
     final plan = _roundPlan(skills, items, lang);
     final heroes = _actingParty.where((m) => m.isPlayer);
     if (heroes.isEmpty) return null;
@@ -483,17 +505,33 @@ extension _FightQueries on _FightScreenState {
     final face = _playedFaces()[hero.id];
     if (preview == null || face == null) return null;
     final target = preview.target;
-    final raw = preview.result.damageDealt;
+    var raw = preview.result.damageDealt;
+    if (sum != null) _sumStrike(sum, hero, face, raw, skills, items);
     final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
     final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
     final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
+    // Each Flurry hit as Confirm resolves it (#1866): a full Edge makes both
+    // sure criticals, the party's momentum the first alone.
+    int? second;
+    if (flurry) {
+      if (edge) {
+        raw = _resolveFor(hero, face, skills, items, lang, surge: true)
+            .damageDealt;
+      }
+      second =
+          _resolveFor(hero, face, skills, items, lang, surge: edge).damageDealt;
+    }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
+    final verdict = raw > 0 &&
+        _core.core == ProfessionCore.trail &&
+        _core.verdict &&
+        _core.has(Spec.corsairsEye);
     final dealt = heroPayoffDamage(
       raw,
       calledShot: calledShot,
       flurry: flurry,
-      edge: edge,
+      second: second,
       twist: edge &&
               inkerStarter('twist') &&
               target != null &&
@@ -506,23 +544,140 @@ extension _FightQueries on _FightScreenState {
               ? vanguardHeavyMultiplier
               : furyHeavyMultiplier)
           : null,
+      ram: fury && _bastionRam ? hero.armourMeter : 0,
+      verdict: verdict ? _core.mods.verdict : null,
     );
     final pierces = calledShot ||
+        verdict ||
+        preview.result.extras.pierces ||
         (heavy &&
             (_core.has(Spec.lanternVanguard) ||
                 (_carver && _carverOverflow == 0 && _carverEdgeOn)));
+    sum?.reach(StrikePart.calling, dealt);
     final combined = comboDamage(dealt, plan.combos);
+    sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
             ? combined
             : strikeDamageAfterAffixes(combined, face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
+    sum?.reach(StrikePart.foe, damage);
     return (
       damage: damage,
       pierces: pierces,
-      knockOut: target != null && damage >= target.currentHealth,
       payoff: calledShot || edge || heavy,
     );
+  }
+
+  /// Whether [enemy] could still resist [element] for all the party knows: a
+  /// real element, never tried on it, no weakness of its, its card not read.
+  bool _mayResist(_EnemyMember enemy, String element) {
+    if (element.isEmpty ||
+        element == 'None' ||
+        enemy.triedElements.contains(element)) {
+      return false;
+    }
+    final tier = _effectiveTierFor(enemy);
+    return tier != TelegraphTier.category &&
+        tier != TelegraphTier.full &&
+        (ref.read(playerSessionProvider).enemyKillCounts[enemy.enemyId] ?? 0) ==
+            0 &&
+        !enemyWeaknesses(enemy.data).contains(element);
+  }
+
+  /// What a strike of [damage] on [target] takes off each foe it reaches, by
+  /// foe key, the splash included (#1848): [_landHitOnEnemy] and
+  /// [_splashFrom] worked out in their order, with nothing changed. A
+  /// resistance the party does not know yet is left out, so the number never
+  /// gives it away; with [sure] every element not tried on a foe yet counts
+  /// as resisted, whether it is or not: the least the strike does. [health] and [guards] are the foes' as the round's
+  /// earlier strikes leave them, and are moved on by this one; [edges] the
+  /// Compact edges left ([edge]: this strike may spend one).
+  Map<String, int> _blowsLanding(
+    _EnemyMember target,
+    int damage,
+    String element, {
+    required DiceFaceResult face,
+    required SkillExtras extras,
+    required Set<PartyCombo> combos,
+    required bool pierce,
+    required bool edge,
+    required Map<String, int> health,
+    required Map<String, int> guards,
+    required List<int> edges,
+    bool sure = false,
+    StrikeLedger? sum,
+  }) {
+    final landed = <String, int>{};
+    void land(_EnemyMember enemy, int blow,
+        {bool edge = false, StrikeLedger? sum}) {
+      if (blow <= 0) return;
+      var hit = blow + _rimeHitBonus(enemy, blow, spell: false);
+      sum?.add(StrikePart.calling, hit - blow);
+      final cold = hit;
+      hit = _length.rule.blow(hit, _roundsStarted,
+          byParty: true,
+          element: element,
+          bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+      sum?.add(StrikePart.bonuses, hit - cold);
+      final secret = enemyResistances(enemy.data).contains(element) &&
+          !_knownElementsFor(enemy).resist.contains(element);
+      if (sure && _mayResist(enemy, element)) {
+        hit = max(1, (hit * resistanceMultiplier).round());
+      } else if (!secret) {
+        hit = damageAfterElement(hit, enemy.data, element);
+      }
+      if (!pierce) {
+        if (edge && guards[enemy.key]! > 0 && edges.first > 0) {
+          edges.first--;
+          guards[enemy.key] = 0;
+        }
+        final through = damageThroughGuard(hit, guards[enemy.key]!);
+        guards[enemy.key] = through.guard;
+        hit = through.damage;
+        if (enemy.role != SquadRole.guard &&
+            _enemies.any((e) =>
+                e != enemy &&
+                health[e.key]! > 0 &&
+                e.role == SquadRole.guard)) {
+          hit -= (hit * guardCoverShare).round();
+        }
+      }
+      health[enemy.key] = max(0, health[enemy.key]! - hit);
+      landed[enemy.key] = (landed[enemy.key] ?? 0) + hit;
+    }
+
+    final blows = max(1, extras.strikes);
+    for (var i = 0; i < blows; i++) {
+      if (i > 0 && health[target.key]! <= 0) break;
+      land(target, blows > 1 ? (damage / blows).round() : damage,
+          edge: edge, sum: sum);
+    }
+    if (sum != null) {
+      // The blows rounded one by one, then what the foe makes of them.
+      if (blows > 1) {
+        sum.add(StrikePart.face, (damage / blows).round() * blows - damage);
+      }
+      sum.reach(StrikePart.foe, landed[target.key] ?? damage);
+    }
+    final share = extras.splashShare > 0
+        ? extras.splashShare
+        : face.hasKeyword(FaceKeyword.cleave)
+            ? cleaveSplashShare
+            : combos.contains(PartyCombo.volley)
+                ? volleySplashShare
+                : 0.0;
+    final limit = extras.splashShare > 0 ? extras.splashTargets : 0;
+    var reached = 0;
+    if (share > 0) {
+      for (final other in _enemies) {
+        if (other.key == target.key || health[other.key]! <= 0) continue;
+        if (limit > 0 && reached >= limit) break;
+        reached++;
+        land(other, (damage * share).round());
+      }
+    }
+    return landed;
   }
 
   Map<String, _FacePreview> _previewRoll(
@@ -602,6 +757,7 @@ extension _FightQueries on _FightScreenState {
           entry.key: applySkillTier(
             entry.value as Map<String, dynamic>,
             actor.skillTiers[entry.key] ?? 0,
+            wardRanks: widget.modifiers.towerWardRanks,
           ),
     };
   }
@@ -654,6 +810,13 @@ extension _FightQueries on _FightScreenState {
       stage: _stage.name,
       contextRule: _length.rule.name,
       odds: hero == null ? null : heroOddsLine(heroCombatOdds(hero)),
+      strike: hero == null || !_awaitingDecision || _rolling
+          ? null
+          : _shownPlan(
+              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+              ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+              ref.read(appLanguageProvider),
+            ).previews[hero.id]?.parts?.toString(),
     );
   }
 }

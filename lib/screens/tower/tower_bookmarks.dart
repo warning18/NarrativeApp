@@ -44,6 +44,7 @@ import 'tower_motion.dart';
 import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
 import '../../data/tower/tower_rewards.dart' show TowerReward;
+import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
@@ -364,7 +365,15 @@ class TowerBookmarkPanel extends ConsumerWidget {
                                   width: 1.2)),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_bm_title_${b.name}'),
+                            // Stats in its short word (« Carac. », as on
+                            // the banner): the long one shrank far below
+                            // its neighbours in French.
+                            child: Text(
+                                tr(
+                                    ref,
+                                    b == TowerBookmark.stats
+                                        ? 'tower_bm_stats'
+                                        : 'tower_bm_title_${b.name}'),
                                 style: inkProse(
                                     12, b == which ? inkPaper : inkGrey,
                                     weight: FontWeight.w700)),
@@ -408,7 +417,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
             TowerBookmark.stats => _StatsView(run: run, data: data, hero: hero),
             TowerBookmark.gear =>
               TowerInventoryView(run: run, data: data, hero: hero),
-            TowerBookmark.dice => _DiceView(data: data, hero: hero),
+            TowerBookmark.dice => _DiceView(run: run, data: data, hero: hero),
             TowerBookmark.spells => TowerSpellsView(hero: hero),
           },
         ),
@@ -550,8 +559,9 @@ class _StatsView extends ConsumerWidget {
 
 // ------------------------------------------------------------------- dice
 class _DiceView extends ConsumerStatefulWidget {
-  const _DiceView({required this.data, required this.hero});
+  const _DiceView({required this.run, required this.data, required this.hero});
 
+  final TowerRun run;
   final TowerData data;
   final SimCharacter hero;
 
@@ -573,21 +583,20 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : (ids.contains(inPlay) ? inPlay : ids.first);
     final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
-    // The skills of the faces of the die in play show on its discs, as the
-    // fight rolls them (the picks that hold, a skill face's own skill).
-    final kept = id == inPlay
-        ? limitedFaceAssignments(faces, hero.diceSkillAssignments,
-            widget.data.skills.cast<String, dynamic>())
-        : const <String, String>{};
-    String? placed(int i) =>
-        id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
+    // The skills of the die's faces show on its discs, as the fight rolls
+    // them (the picks that hold, a skill face's own skill): the die in play,
+    // or another with the skills it would play (#1832).
+    final assignments = id == inPlay
+        ? hero.diceSkillAssignments
+        : towerDieAssignmentsOf(widget.run, widget.data, id);
+    final kept = limitedFaceAssignments(
+        faces, assignments, widget.data.skills.cast<String, dynamic>());
+    String? placed(int i) => faceSkillId(faces[i], kept['$i']);
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
-    // The skill set on the tapped face: the die in play's own picks only (a
-    // face of another die named the skill on the same-numbered face of the
-    // die in play, the December review).
-    final assigned = _face == null || id != inPlay
-        ? null
-        : hero.diceSkillAssignments['$_face'];
+    // The skill set on the tapped face, of the die shown (a face of another
+    // die named the skill on the same-numbered face of the die in play, the
+    // December review).
+    final assigned = _face == null ? null : assignments['$_face'];
     // The die and its name stay; the rows of its faces scroll under them (a
     // column in a scroll, so every row is built, a die of twenty faces too).
     return Padding(
@@ -639,8 +648,8 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                       size: 72,
                       skin: dieSkinOf(id),
                       dieId: id,
-                      glyphOf: (i) =>
-                          towerDieGlyph(faces[i], skillId: placed(i))),
+                      glyphOf: (i) => towerDieGlyph(faces[i],
+                          skillId: placed(i), lang: lang)),
                 ),
               ),
             ),
@@ -686,7 +695,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         face: faces[i],
                         skillId: placed(i),
                         kindAbbr:
-                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),

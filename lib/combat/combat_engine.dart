@@ -837,7 +837,12 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// mutates the shared skills-db record itself (enemies read from the same
 /// table via their own skillID references), so callers apply this to a
 /// per-actor copy right before resolving a face, not to the db in place.
-Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
+///
+/// [wardRanks] (a climb begun with it, TowerRun.wardRanks): a ward that
+/// deals no damage gains one block a tier and stays a ward, instead of a
+/// multiplier that made it a strike for 1 (#1842).
+Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier,
+    {bool wardRanks = false}) {
   // A skill that trades its hit for a Burn (status_effect.dart's `dot`)
   // starts from its traded multiplier; one that gave it all keeps none.
   final traded = withDotTrade(skill);
@@ -845,12 +850,15 @@ Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
   final damageMod = (traded['damageMod'] as num?)?.toInt() ?? 0;
   final healAmount = (traded['healAmount'] as num?)?.toInt() ?? 0;
   final multiplier = (traded['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+  final block = (traded['blockAmount'] as num?)?.toInt() ?? 0;
+  final ward = wardRanks && multiplier == 0 && block > 0;
   return {
     ...traded,
+    if (ward) 'blockAmount': block + tier,
     'damageMod': (damageMod * (1 + 0.25 * tier)).round(),
     'healAmount': (healAmount * (1 + 0.25 * tier)).round(),
     // A skill that traded its whole hit away gains none with its tier.
-    'damageMultiplier': identical(traded, skill) || multiplier != 0
+    'damageMultiplier': !ward && (identical(traded, skill) || multiplier != 0)
         ? multiplier + 0.1 * tier
         : 0.0,
     'skillTier': tier,
@@ -1051,6 +1059,11 @@ DifficultyCurve difficultyCurveFor({
 /// story draw, a champion or a Tower floor's.
 bool isDescentOnlyEnemy(Object? enemy) =>
     enemy is Map && enemy['descentOnly'] == true;
+
+/// Whether [enemy] is met only in the Tower (its giants, `towerOnly`):
+/// never a story draw.
+bool isTowerOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['towerOnly'] == true;
 
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;

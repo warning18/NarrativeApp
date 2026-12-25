@@ -3,7 +3,7 @@
 // in play. The die's faces go round it; a tap picks one, the red strip says
 // what that face loses (its skill, or its number, for the rest of the climb)
 // before "Place it here". A special die's own face shows a padlock. A gold
-// thumb marks the bot's pick ("Let the die decide"); "Keep my die as it is"
+// thumb marks the face offered first; "Keep my die as it is"
 // declines and the new skill is lost too. Looks only: the rule is
 // tower_skill_face.dart's.
 import 'dart:math' as math;
@@ -34,6 +34,7 @@ import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_skill_info.dart';
 import 'tower_face_disc.dart';
 import 'tower_place_ring.dart';
+import '../../widgets/empty_face.dart';
 
 class TowerPlaceSkill extends ConsumerStatefulWidget {
   const TowerPlaceSkill({
@@ -66,7 +67,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final offered = {
       for (final f in towerSkillFacesOf(run, data, hero: hero)) f.index: f,
     };
-    final pick = towerBotSkillFace(hero, skillId, data);
+    final pick = towerOfferedSkillFace(hero, skillId, data);
     final sel = (_sel != null && offered[_sel]?.locked == false)
         ? _sel!
         : (pick >= 0
@@ -103,18 +104,24 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final chosen = i == sel;
       final locked = o != null && o.locked;
       final small = t < 56;
+      // The new dice's empty face (rules 28), while nothing is set on it.
+      final empty = !chosen && towerFaceShowsEmpty(f, setSkill: held);
       Widget glyph;
       if (chosen) {
         glyph = SkillPixelIcon(skillId, size: t * 0.62);
+      } else if (empty) {
+        glyph = EmptyFaceMark(size: t * 0.62);
       } else if (held != null) {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
         // The die's own glyph: its value and its kind (ATK, DEF...).
-        glyph = towerDieGlyph(f);
+        glyph = towerDieGlyph(f, lang: lang);
       }
       final String label;
       if (chosen) {
         label = name;
+      } else if (empty) {
+        label = towerFaceLine(f, lang, ownName: true);
       } else if (held != null) {
         label = skillDisplayName(held, language: lang);
       } else {
@@ -236,7 +243,11 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final face = faces[sel];
     String line;
     var losing = true;
-    if (cur == null || cur.kind == TowerSkillFaceKind.open) {
+    if (towerFaceShowsEmpty(face, setSkill: heldSkill(sel))) {
+      // The new dice's empty face (rules 28): nothing is lost there.
+      losing = false;
+      line = tr(ref, 'tower_place_empty');
+    } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
       losing = false;
       line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
     } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
@@ -265,7 +276,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
     } else {
       before = SizedBox(
-          width: 34, height: 34, child: FittedBox(child: towerDieGlyph(face)));
+          width: 34,
+          height: 34,
+          child: FittedBox(child: towerDieGlyph(face, lang: lang)));
     }
 
     // On a small phone with large text the step scrolls instead of
@@ -339,7 +352,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                             glyphOf: (i) => i == sel
                                 ? SkillPixelIcon(skillId, size: side * 0.3)
                                 : towerDieGlyph(faces[i],
-                                    skillId: heldSkill(i))),
+                                    skillId: heldSkill(i), lang: lang)),
                         plate: plate,
                       )),
                     ),

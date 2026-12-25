@@ -32,7 +32,7 @@ class _SimFight {
     this.affixes = const [],
     this.elite = false,
     this.rerollWeakFaces = false,
-    this.ambush = false,
+    this.condition,
     this.damageMultiplier = 1.0,
     this.spareFaces = const [],
     this.spareAssignments = const {},
@@ -49,7 +49,10 @@ class _SimFight {
     this.inkerOn = false,
     this.kindlerOn = false,
     this.kindlerSpells = false,
+    this.sigilHoldsShatter = false,
     this.kindlerOverheal = false,
+    this.towerRules = false,
+    this.wardRanks = false,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -124,9 +127,19 @@ class _SimFight {
   /// The Kindler's spells feed the Watchfire (rules 24, kindler_core.dart).
   final bool kindlerSpells;
 
+  /// Whether the Phoenix Sigil answers a blow's shatter or storm critical
+  /// too (the Tower's; the story's fight as before).
+  final bool sigilHoldsShatter;
+
   /// The Tower's cleric overheals on purpose (sim_spell_cast.dart's
   /// simKindlerOverheal): the Tower's bot says so; the story's never does.
   final bool kindlerOverheal;
+
+  /// A Tower or Descent fight (the fight screen's modifiers.tower).
+  final bool towerRules;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks).
+  final bool wardRanks;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).
@@ -176,7 +189,17 @@ class _SimFight {
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
   /// [simulateSimFight]).
-  final bool ambush;
+  bool get ambush => condition == BattlefieldCondition.ambush;
+
+  /// The fight's battlefield condition (battlefield_condition.dart); null,
+  /// none. Dark changes nothing here: the hero reads no intent.
+  final BattlefieldCondition? condition;
+
+  /// [block] raised by the High Ground, as the fight screen's.
+  int highGround(int block) =>
+      condition == BattlefieldCondition.highGround && block > 0
+          ? (block * highGroundBlockMultiplier).round()
+          : block;
 
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
@@ -329,14 +352,15 @@ class _SimFight {
 
   /// What [raw] healing from [source] heals: the heal rule the fight
   /// screen uses (heal_rules.dart), with the ground's rule of [round]
-  /// (default this round) and the fatigue when its clash rule is on. The
-  /// simulator has no battlefield conditions, so no shrine.
+  /// (default this round), the Shrine, and the fatigue when its clash rule
+  /// is on.
   int healed(HealSource source, int raw,
       {bool noHealFaces = false, int? round}) {
     final healing = healDealt(
       source: source,
       raw: raw,
       noHealFaces: noHealFaces,
+      shrine: condition == BattlefieldCondition.shrine,
       watchfire: core == ProfessionCore.watchfire,
       roundRule: switch (ctx) {
         final rule? => (amount) => rule.heal(amount, round ?? ctxRound),

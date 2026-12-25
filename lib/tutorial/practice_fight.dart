@@ -68,20 +68,27 @@ Map<String, dynamic> practiceDummyRecord(String name) => {
 /// heritage face, never fixed). However the player paces the rerolls, the
 /// meter reaches its top by the fifth landing.
 ///
-/// - mage (apprentice die: 0 Focus, 2 Arcane Jab, 4 the calling's
-///   technique): Focus pours first, mana for a spell, then a strike.
-/// - warrior, rogue and ranger (starter die: 0 and 1 Slash): every landing
+/// - mage (apprentice die: 0 Focus, 4 the calling's technique; 2, its Arcane
+///   Jab, is the Empty Face from rules 28): Focus pours first, mana for a
+///   spell, then the technique strikes.
+/// - warrior, rogue and ranger (starter die: 0 Slash; 1, its second Slash,
+///   is the Empty Face from rules 28): every landing
 ///   strikes, so Fury, Edge or Aim tops out on the fifth (and, for the
 ///   ranger, the next face strikes too: the bar warns a reroll would
 ///   scatter the Aim).
-/// - cleric (apprentice die: 0 Focus, 3 Ward, 4 Holy Light): a Ward rerolled
+/// - cleric (apprentice die: 0 Focus, 3 Ward, 4 Holy Light; 2 the Empty
+///   Face, never rolled): a Ward rerolled
 ///   away (Ember Ward kindles), then Focus and Holy Light kindle the fire.
 const Map<String, List<int>> practiceFacesByCalling = {
-  'mage': [0, 0, 0, 0, 2, 0, 4, 0, 2],
-  'warrior': [0, 1, 0, 1, 0, 1, 0, 1, 0],
-  'rogue': [0, 1, 0, 1, 0, 1, 0, 1, 0],
-  'cleric': [3, 0, 4, 0, 4, 2, 0, 4, 0],
-  'ranger': [0, 1, 0, 1, 0, 1, 0, 1, 0],
+  // Was 0, 0, 0, 0, 2, 0, 4, 0, 2 (2: Arcane Jab, now the Empty Face).
+  'mage': [0, 0, 0, 0, 4, 0, 4, 0, 4],
+  // The starter die's one Slash (face 1): from rules 28 its second Slash
+  // is the Empty Face, which a lesson never rolls (was 0, 1, 0, 1...).
+  'warrior': [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  'rogue': [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  // Was 3, 0, 4, 0, 4, 2, 0, 4, 0 (2: Arcane Jab, now the Empty Face).
+  'cleric': [3, 0, 4, 0, 4, 4, 0, 4, 0],
+  'ranger': [0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
 
 /// What a coach step waits for before it moves on by itself. Such a step

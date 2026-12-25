@@ -96,9 +96,7 @@ void main() {
       }
 
       // No: the climb is kept, nothing chosen.
-      await tester.tap(find.text(MaterialLocalizations.of(
-              tester.element(find.byKey(const Key('tower_climb_over_yes'))))
-          .cancelButtonLabel));
+      await tester.tap(find.text(trFor(lang, 'cancel')));
       await settle(tester);
       expect(find.byType(RaceProfessionScreen), findsNothing);
       expect(

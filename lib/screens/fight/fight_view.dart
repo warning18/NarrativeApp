@@ -649,7 +649,10 @@ extension _FightView on _FightScreenState {
         'fog' ||
         'dust' ||
         'ash' =>
-          tr(ref, 'weather_effect_${_sky.kind.name}'),
+          // The Tower and the Descent say what the percentages count on for
+          // a strike (#1842).
+          '${tr(ref, 'weather_effect_${_sky.kind.name}')}'
+              '${widget.modifiers.tower ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
         _ => null,
       };
 
@@ -1148,7 +1151,10 @@ extension _FightView on _FightScreenState {
       squashAt: squashAt,
       glowScale: _foeTime(1000).inMilliseconds / 1000,
       rolling: spinning,
-      fx: face == null ? null : dieFxOf(_faceKindOf(face)),
+      // The simple pages add no burst round the die (fewer added lines).
+      fx: face == null || _colossus != null || _simple
+          ? null
+          : dieFxOf(_faceKindOf(face)),
       big: face != null && (face.type == 'Skill' || face.value >= 8),
       dim: face == null && !spinning,
       still: MediaQuery.of(context).disableAnimations,
@@ -1287,9 +1293,7 @@ extension _FightView on _FightScreenState {
                           ),
                           child: Center(
                               child: _buildFaceGlyph(
-                                  faceFromJson(
-                                      actor.dieFaces[_core.aheadIndex!],
-                                      _core.aheadIndex!),
+                                  _faceAhead(actor, _core.aheadIndex!),
                                   size: 14)),
                         ),
                       ),
@@ -1379,7 +1383,20 @@ extension _FightView on _FightScreenState {
         _dieLocks.selected = actor.id;
         _draggingDie = actor.id;
       }),
-      onDragEnd: (_) => _update(() => _draggingDie = null),
+      onDragEnd: (d) {
+        _update(() => _draggingDie = null);
+        // The simple pages confirm the throw with a swipe up: one that starts
+        // on the die (this drag) and is dropped on no figure counts too.
+        if ((_colossus != null || _simple) &&
+            !d.wasAccepted &&
+            d.velocity.pixelsPerSecond.dy < -250 &&
+            _awaitingDecision &&
+            !_rolling &&
+            !_foesBusy &&
+            _allTargetsPicked) {
+          _confirmRoll(skills, items);
+        }
+      },
       feedback: IgnorePointer(
         child: Transform.translate(
           // Up and to the left of the finger, so the figure it is over stays
@@ -1630,6 +1647,10 @@ extension _FightView on _FightScreenState {
   /// a pale plaque ringed in what the skill does so the pixel art reads on
   /// the dark stone (v1.214); any other face, its type icon over its value.
   Widget _cubeGlyph(DiceFaceResult face, {bool plated = false}) {
+    // The new dice's empty face (rules 28): a dark inset and a dash.
+    if (face.type == 'Skill' && towerShowsEmpty(face.linkedSkillID)) {
+      return const EmptyFaceMark(size: 40);
+    }
     // On a plate (v2.10.186) the type icon and value are cream with a dark
     // edge so they read on any texture; the kind is the tile's border.
     if (face.type != 'Skill') {
@@ -1741,8 +1762,8 @@ extension _FightView on _FightScreenState {
       final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-              '${preview.shown} ${trFor(lang, 'damage_word')}, '
-              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${preview.shown} ${trFor(lang, 'damage_word')}'
+              '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
@@ -1845,7 +1866,10 @@ extension _FightView on _FightScreenState {
                     children: [
                       Icon(elementIcon(element), size: IconSize.s16),
                       const SizedBox(width: 4),
-                      Text('${trFor(lang, 'element_label')}: $element',
+                      Text(
+                          '${trFor(lang, 'element_label')}'
+                          '${lang == AppLanguage.fr ? '\u00A0' : ''}'
+                          ': ${elementLabel(element, lang)}',
                           style: theme.textTheme.bodySmall),
                     ],
                   ),

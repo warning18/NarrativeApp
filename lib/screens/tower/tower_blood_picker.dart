@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
@@ -24,7 +25,6 @@ Future<({int die, int face})?> showTowerBloodPicker(
 }) =>
     showModalBottomSheet<({int die, int face})>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
@@ -60,7 +60,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
     return SafeArea(
       key: const Key('tower_blood_picker'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(widget.title,
               style: const TextStyle(
@@ -117,7 +118,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                           index: f.face,
                           face: {'type': f.type, 'value': f.value},
                           skillId: null,
-                          kindAbbr: towerFaceKindAbbr[f.type] ?? '',
+                          kindAbbr: towerFaceKindAbbr(
+                              f.type, ref.watch(appLanguageProvider)),
                           selected: _face == f.face,
                           effect: f.honesLeft > 0
                               ? tr(ref, 'tower_merchant_smith_to')
@@ -136,15 +138,11 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
           ),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                key: const Key('tower_blood_back'),
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: inkPaper,
-                    side: const BorderSide(color: inkSlate)),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(tr(ref, 'tower_merchant_back')),
-              ),
+            // It only closes: a gold line, the price flat red beside it.
+            TextButton(
+              key: const Key('tower_blood_back'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr(ref, 'cancel')),
             ),
             const SizedBox(width: 10),
             Expanded(

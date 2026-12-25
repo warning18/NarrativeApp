@@ -18,9 +18,15 @@ import 'descent_map.dart';
 import 'tower_descent.dart';
 import 'tower_coins.dart' show towerBagCapOf;
 import 'tower_events.dart'
-    show towerCheckModifierOf, towerOpenStore, towerSetbackDcOf;
+    show
+        towerCheckModifierOf,
+        towerLeaveStore,
+        towerOpenStore,
+        towerSetbackDcOf,
+        towerStoreKindOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
+import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexMark;
 import 'tower_run.dart';
@@ -100,6 +106,35 @@ const int descentCampPotions = 2;
 
 /// A stop node standing in front of [run]: a descent climbing on a stop it
 /// has not played (TowerRun.descentStops has no entry for the depth).
+/// Whether [run] has the store of the stop it just left open and waiting
+/// (a trader's "Approcher", the camp's trade, the pool's bargain; v2.10.452):
+/// the stop is resolved, the run stands one depth down with its way still
+/// to pick, and the store is the stop's ([TowerRun.store], drawn by
+/// [descentStoreAt]). The screen shows it first, by the stop's fire; Leave
+/// ([descentLeaveStore]) closes it and the way down follows. Saved with the
+/// run, so a run closed here reopens on the store.
+bool descentStoreWaiting(TowerRun run) =>
+    run.isDescent &&
+    run.store != null &&
+    run.store == run.floor - 1 &&
+    descentNeedsRoute(run) &&
+    towerStoreKindOf(run) != null;
+
+/// [run] leaving the stop's store ([descentStoreWaiting]): closed, as the
+/// Tower's merchant's Leave (towerLeaveStore); the way down is next.
+TowerRun descentLeaveStore(TowerRun run) =>
+    descentStoreWaiting(run) ? towerLeaveStore(run) : run;
+
+/// The stat points [run]'s stops trained (a rest's Train, an inscription
+/// read: each one stat card in TowerRun.levelUps at its depth, #1771): read
+/// from the stops' saved choices. They are no Level Up the run earned, so
+/// towerLevelUpsTaken leaves them out.
+int descentTrainingsOf(TowerRun run) => !run.isDescent
+    ? 0
+    : run.descentStops.values
+        .where((c) => c == 'rest:1' || c == 'inscription:0:pass')
+        .length;
+
 bool descentStopPending(TowerRun run) {
   final node = descentNodeOf(run);
   return node != null &&
@@ -120,9 +155,43 @@ DescentStopKind? descentStopKindOf(DescentNode node) => switch (node.kind) {
 Random _stopRandom(TowerRun run, DescentNode node) =>
     towerRandom(run.seed, node.depth * 8 + node.lane, TowerStream.descentStop);
 
-/// The event drawn for [node] of [run] (the same whichever way reaches it).
-DescentEvent descentEventAt(TowerRun run, DescentNode node) => DescentEvent
-    .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+/// The draw of what an event of [node] leads to, after its own draw and its
+/// check's, so that the event drawn does not settle it (#1809): the same
+/// first number made every fig feed. A descent begun before keeps its draw.
+Random _outcomeRandom(TowerRun run, DescentNode node) {
+  final random = _stopRandom(run, node);
+  if (!run.decFixes) return random;
+  return random
+    ..nextInt(DescentEvent.values.length)
+    ..nextInt(20);
+}
+
+/// The events with a choice that leads to another branch of the depth.
+const Set<DescentEvent> _branchEvents = {
+  DescentEvent.lostPath,
+  DescentEvent.bridge,
+};
+
+/// The event drawn for [node] of [run], the same whichever way reaches it.
+/// A descent under the December fixes that has no other branch to take
+/// there draws one of the other events in place of a lost path or a bridge
+/// (#1842): their branch led one depth down, free, and said otherwise.
+DescentEvent descentEventAt(TowerRun run, DescentNode node) {
+  final event = DescentEvent
+      .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+  if (!run.decFixes ||
+      !_branchEvents.contains(event) ||
+      _otherBranchesOf(run, node).isNotEmpty) {
+    return event;
+  }
+  final others = [
+    for (final e in DescentEvent.values)
+      if (!_branchEvents.contains(e)) e,
+  ];
+  // Its own number, after the check's and the outcome's.
+  final random = _outcomeRandom(run, node)..nextInt(10);
+  return others[random.nextInt(others.length)];
+}
 
 /// What the screen shows of a stop waiting for its choice.
 class DescentStopView {
@@ -243,7 +312,7 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       return _moveOn(passed! ? train(r) : hex, data);
     case (DescentEvent.figFruit, 0):
       // Fed, or hexed: the fig keeps its counsel (seven in ten feed).
-      final fed = _stopRandom(run, node).nextInt(10) < 7;
+      final fed = _outcomeRandom(run, node).nextInt(10) < 7;
       return _moveOn(
           fed ? r.copyWith(health: heal(descentFigHeal)) : hex, data);
     case (DescentEvent.figFruit, 1):
@@ -311,15 +380,37 @@ typedef TowerStoreDraw = ({bool bargain, String clanId});
 
 /// What the stops of [run] above [depth] leave for it as it is reached: a
 /// planted seed's coins, a spared den's potion. Applied by descentStep.
-TowerRun descentGiftsOn(TowerRun run, int depth) {
+///
+/// A seed planted too deep to ripen ([descentSeedDepths] past the last
+/// depth: depths 22 and 23) pays on the last depth (#1770). The den's
+/// potion with the bag full is drunk at once, as the Tower's loot past the
+/// cap (towerOverflowHealOf: a potion's heal, double and a coin with
+/// Overflow), up to the hero's max health; without [data] (no hero to read)
+/// it is lost, as before.
+TowerRun descentGiftsOn(TowerRun run, int depth, {TowerData? data}) {
   var next = run;
-  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') {
-    next = next.copyWith(
-        coins: next.coins + descentSeedCoins,
-        coinsEarned: next.coinsEarned + descentSeedCoins);
+  void pay() => next = next.copyWith(
+      coins: next.coins + descentSeedCoins,
+      coinsEarned: next.coinsEarned + descentSeedCoins);
+  if (next.descentStops[depth - descentSeedDepths] == 'seed:0') pay();
+  if (depth == descentDepths) {
+    for (var d = descentDepths - descentSeedDepths + 1;
+        d < descentDepths;
+        d++) {
+      if (next.descentStops[d] == 'seed:0') pay();
+    }
   }
   if (next.descentStops[depth - 1] == 'den:0') {
-    next = next.copyWith(potions: min(towerBagCapOf(next), next.potions + 1));
+    if (next.potions < towerBagCapOf(next)) {
+      next = next.copyWith(potions: next.potions + 1);
+    } else if (data != null) {
+      final max = towerHeroOf(next, data).maxHealth;
+      final paid = towerOverflowCoinsOf(next, 1);
+      next = next.copyWith(
+          health: min(max, next.health + towerOverflowHealOf(next, 1)),
+          coins: next.coins + paid,
+          coinsEarned: next.coinsEarned + paid);
+    }
   }
   return next;
 }
@@ -350,9 +441,20 @@ TowerRun _drop(TowerRun run, TowerData data) {
   final ways = descentWaysOf(moved);
   if (ways.isEmpty) return moved;
   final node = descentNodeOf(run) ?? descentMapOfRun(run).entry;
-  final pick = _stopRandom(run, node).nextInt(ways.length);
-  return descentStep(moved, ways[pick].id);
+  final pick = _outcomeRandom(run, node).nextInt(ways.length);
+  return descentStep(moved, ways[pick].id, data: data);
 }
+
+/// The other nodes of [node]'s depth that [run], standing on it, can switch
+/// to: none once the depth has switched.
+List<DescentNode> _otherBranchesOf(TowerRun run, DescentNode node) =>
+    run.path.length < 2 || descentSwitchedAt(run, run.floor)
+        ? const []
+        : [
+            for (final n
+                in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
+              if (n.id != node.id) n,
+          ];
 
 /// [run] on another branch of [node]'s depth (the lost path's going on,
 /// the bridge refused): a sibling reached from the same node above, seeded,
@@ -361,15 +463,9 @@ TowerRun _drop(TowerRun run, TowerData data) {
 /// cost, when the depth has switched already or has no other branch.
 TowerRun _switchBranch(
     TowerRun run, DescentNode node, TowerData data, TowerRun recorded) {
-  final others = run.path.length < 2 || descentSwitchedAt(run, run.floor)
-      ? const <DescentNode>[]
-      : [
-          for (final n
-              in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
-            if (n.id != node.id) n,
-        ];
+  final others = _otherBranchesOf(run, node);
   if (others.isEmpty) return _moveOn(recorded, data);
-  final pick = _stopRandom(run, node).nextInt(others.length);
+  final pick = _outcomeRandom(run, node).nextInt(others.length);
   return run.copyWith(
     path: [...run.path]..last = others[pick].id,
     descentStops: {...run.descentStops, -run.floor: 'switched'},

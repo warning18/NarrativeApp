@@ -17,6 +17,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -42,7 +43,10 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
   }
 }
 
+/// Whether [text] is on the screen; a button of the fight's page, by its words
+/// or by what stands for it on a page without them.
 bool shows(String text) =>
+    fightPageOffers(text, now: false) ??
     find.textContaining(text, findRichText: true).evaluate().isNotEmpty;
 
 Finder inLog(String text) => find.descendant(
@@ -50,6 +54,7 @@ Finder inLog(String text) => find.descendant(
 
 Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
+    if (fightPageOffers(label) case final offered?) return offered;
     final button = find.ancestor(
         of: find.text(label),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
@@ -59,6 +64,10 @@ Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
 
   await pumpUntil(tester, enabled);
   expect(enabled(), isTrue, reason: '"$label" never became enabled');
+  if (fightPageOffers(label) != null) {
+    await FightPageDriver.of(tester).say(label);
+    return;
+  }
   await tester.tap(find.text(label));
 }
 

@@ -24,6 +24,7 @@ import 'package:narrative_data_app/combat/fight_events.dart'
     show fightWaitsForBeats;
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
+import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart'
@@ -47,6 +48,7 @@ import 'package:narrative_data_app/tutorial/practice_fight.dart'
     show practiceOfferOverride;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -75,6 +77,7 @@ void main() {
     mockTts();
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(loadPhoneSerif);
     final errors = <String>[];
     final before = FlutterError.onError;
     FlutterError.onError = (d) {
@@ -213,24 +216,13 @@ void main() {
             }
             if (key('fight_enter_battle').evaluate().isNotEmpty) break;
             if (key('tower_death_continue').evaluate().isNotEmpty) break;
-            bool enabled(Finder f) {
-              var on = false;
-              if (f.evaluate().isEmpty) return false;
-              f.evaluate().first.visitAncestorElements((e) {
-                final w = e.widget;
-                if (w is ButtonStyleButton) {
-                  on = w.onPressed != null;
-                  return false;
-                }
-                return true;
-              });
-              return on;
-            }
-
-            if (enabled(find.text('Confirm'))) break;
-            final roll = find.text('Roll Dice');
-            final on = enabled(roll);
-            if (on) await tester.tap(roll.first, warnIfMissed: false);
+            final page = FightPageDriver.of(
+                tester,
+                env('QA_HAND_LANG', 'en') == 'fr'
+                    ? AppLanguage.fr
+                    : AppLanguage.en);
+            if (page.canConfirm) break;
+            await page.roll();
           }
         case 'shot':
           await picture(arg);

@@ -69,6 +69,15 @@ void main() {
     expect(fightEffectImpact(AppLanguage.en, FightEffect.chill, n: 1, max: 2),
         '1/2 chill: its hits do −10%; at 2 it freezes.',
         reason: 'under snow it freezes at 2');
+    // A foe's Chill falls by one before it strikes (#1842).
+    expect(
+        fightEffectImpact(AppLanguage.en, FightEffect.chill,
+            n: 2, max: 3, cutting: 1),
+        '2/3 chill: its hits do −10%; at 3 it freezes.');
+    expect(
+        fightEffectImpact(AppLanguage.en, FightEffect.chill,
+            n: 1, max: 3, cutting: 0),
+        '1/3 chill: one point fades before its next hit; at 3 it freezes.');
     expect(fightEffectImpact(AppLanguage.en, FightEffect.shock, n: 2, max: 3),
         '2/3 charge: at 3 it discharges and loses its next turn.');
     expect(fightEffectImpact(AppLanguage.en, FightEffect.frozen, turns: 1),

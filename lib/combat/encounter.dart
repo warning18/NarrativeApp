@@ -82,6 +82,9 @@ class EncounterModifiers {
     this.armourMeter = false,
     this.towerCarver = true,
     this.towerKindlerSpells = true,
+    this.towerCoreSleeps = false,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -241,10 +244,25 @@ class EncounterModifiers {
   /// warrior it began with. Read only with [tower].
   final bool towerCarver;
 
+  /// The hero's core sleeps in this fight (an Inker's Edge or a Tracker's
+  /// Aim in a gated Green Descent, tower_run.dart's towerCoreSleepsOf): the
+  /// fight says so where the core's bar would be. Read only with [tower].
+  final bool towerCoreSleeps;
+
   /// The Kindler's spells feed the Watchfire (kindler_core.dart): false for a
   /// climb begun on rules before towerKindlerSpellRules (tower_tables.dart).
   /// Read only with [tower].
   final bool towerKindlerSpells;
+
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
 
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
@@ -355,6 +373,9 @@ class EncounterModifiers {
         armourMeter: armourMeter,
         towerCarver: towerCarver,
         towerKindlerSpells: towerKindlerSpells,
+        towerCoreSleeps: towerCoreSleeps,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

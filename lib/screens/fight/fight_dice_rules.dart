@@ -148,43 +148,47 @@ extension _FightDiceRules on _FightScreenState {
     }
   }
 
+  /// [face] as [actor] plays it: an Echo copies [previous] (the face played
+  /// before it this round), else what they played last round.
+  DiceFaceResult _playedFor(_PartyMember actor, DiceFaceResult face,
+      {DiceFaceResult? previous}) {
+    if (!face.hasKeyword(FaceKeyword.echo)) return face;
+    final source = previous ?? _lastPlayedFaces[actor.id];
+    if (source == null) return face;
+    final lang = ref.read(appLanguageProvider);
+    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
+    // An echo of an echo is named once, not once a round.
+    final name = source.faceName.endsWith(echoTag)
+        ? source.faceName.substring(0, source.faceName.length - echoTag.length)
+        : source.faceName;
+    final copy = _tampered(
+        actor,
+        DiceFaceResult(
+          faceIndex: face.faceIndex,
+          faceName: name,
+          type: source.type,
+          value: source.value,
+          linkedSkillID: source.linkedSkillID,
+          element: source.element,
+          channeledFrom: source.channeledFrom,
+          keywords: {...source.keywords}..remove(FaceKeyword.echo),
+        ),
+        lang);
+    return copy.withFaceName('${copy.faceName}$echoTag');
+  }
+
   /// The faces the party plays this round, by member id in acting order:
   /// the landed faces, with an Echo copying the face played before it (the
   /// first in line repeats what they played last round). The copy plays
   /// under this round's tampering like any face that lands now: a Silence
   /// blanks a copied skill, a Curse on the Echo face makes it a Pain strike.
   Map<String, DiceFaceResult> _playedFaces() {
-    final lang = ref.read(appLanguageProvider);
-    final echoTag = ' (${trFor(lang, 'keyword_echo')})';
     final played = <String, DiceFaceResult>{};
     DiceFaceResult? previous;
     for (final actor in _actingParty) {
-      var face = _currentFaces[actor.id];
-      if (face == null) continue;
-      if (face.hasKeyword(FaceKeyword.echo)) {
-        final source = previous ?? _lastPlayedFaces[actor.id];
-        if (source != null) {
-          // An echo of an echo is named once, not once a round.
-          final name = source.faceName.endsWith(echoTag)
-              ? source.faceName
-                  .substring(0, source.faceName.length - echoTag.length)
-              : source.faceName;
-          final copy = _tampered(
-              actor,
-              DiceFaceResult(
-                faceIndex: face.faceIndex,
-                faceName: name,
-                type: source.type,
-                value: source.value,
-                linkedSkillID: source.linkedSkillID,
-                element: source.element,
-                channeledFrom: source.channeledFrom,
-                keywords: {...source.keywords}..remove(FaceKeyword.echo),
-              ),
-              lang);
-          face = copy.withFaceName('${copy.faceName}$echoTag');
-        }
-      }
+      final landed = _currentFaces[actor.id];
+      if (landed == null) continue;
+      final face = _playedFor(actor, landed, previous: previous);
       played[actor.id] = face;
       previous = face;
     }
@@ -235,23 +239,8 @@ extension _FightDiceRules on _FightScreenState {
     final played = _signedValue(
         actor, bonus > 0 && basic ? face.withValue(face.value + bonus) : face,
         keep: keep);
-    var damage = _totalDamageFor(actor, played, skills, items) +
-        (played.type == 'Skill' ? bonus : 0);
-    // The player's strike signs: an Attack face's flat damage and its
-    // share, and the low-health and first-round shares on any strike.
-    if (actor.isPlayer && (played.type == 'Attack' || played.type == 'Skill')) {
-      final attack = played.type == 'Attack';
-      damage = _signs.strikeBase(damage, played.value,
-          attackFace: attack,
-          bank: actor.strikeBank,
-          keep: keep,
-          percent: _signs.strikePercentFor(
-            attackFace: attack,
-            currentHealth: actor.currentHealth,
-            maxHealth: actor.maxHealth,
-            firstRound: _roundsStarted <= 1,
-          ));
-    }
+    final damage =
+        _strikeBaseFor(actor, played, skills, items, bonus: bonus, keep: keep);
     // The Relicbreaker's mana makes a sure critical of the player's strike;
     // the Ledger Knife's misses raise the chance.
     final strike = played.type == 'Attack' || played.type == 'Skill';
@@ -308,6 +297,85 @@ extension _FightDiceRules on _FightScreenState {
     );
   }
 
+  /// What [actor]'s damage is worth behind [played] before the face is
+  /// resolved: [_totalDamageFor], Growth and Steady ([bonus]) on a skill, and
+  /// the strike signs.
+  int _strikeBaseFor(
+    _PartyMember actor,
+    DiceFaceResult played,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items, {
+    required int bonus,
+    bool keep = false,
+  }) {
+    final damage = _totalDamageFor(actor, played, skills, items) +
+        (played.type == 'Skill' ? bonus : 0);
+    // The player's strike signs: an Attack face's flat damage and its
+    // share, and the low-health and first-round shares on any strike.
+    if (!actor.isPlayer ||
+        (played.type != 'Attack' && played.type != 'Skill')) {
+      return damage;
+    }
+    final attack = played.type == 'Attack';
+    return _signs.strikeBase(damage, played.value,
+        attackFace: attack,
+        bank: actor.strikeBank,
+        keep: keep,
+        percent: _signs.strikePercentFor(
+          attackFace: attack,
+          currentHealth: actor.currentHealth,
+          maxHealth: actor.maxHealth,
+          firstRound: _roundsStarted <= 1,
+        ));
+  }
+
+  /// The parts of the hero's strike [face] up to [raw], the face resolved
+  /// (strike_parts.dart), written in [sum].
+  void _sumStrike(
+    StrikeLedger sum,
+    _PartyMember hero,
+    DiceFaceResult face,
+    int raw,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
+    final rolled = _currentFaces[hero.id];
+    if (!sum.skillFace) {
+      sum.add(StrikePart.face,
+          rolled?.type == face.type ? rolled!.value : face.value);
+    }
+    final own = ref.read(playerSessionProvider).baseDamage;
+    sum.add(StrikePart.rank, own);
+    sum.add(StrikePart.bonuses, hero.baseDamage - own);
+    // The perks' attack sits in the member's gear (fight_setup.dart).
+    sum.add(
+        StrikePart.gear,
+        strikeGearFor(
+          equippedItemIds: hero.equippedItemIds,
+          items: items,
+          element: _elementFor(face, _availableSkillsFor(hero, skills)),
+          gearAttack: hero.gear.attackDamage - _perks.attackDamage,
+          strength: hero.strength,
+          dexterity: hero.dexterity,
+          constitution: hero.constitution,
+          intelligence: hero.intelligence,
+          alignmentLabel: _alignmentLabel,
+        ));
+    if (sum.skillFace) {
+      final base = _strikeBaseFor(hero, face, skills, items,
+          bonus: _flatBonusFor(hero, face));
+      sum.reach(StrikePart.bonuses, base);
+      // The skill alone, before a Weaken, a momentum critical or Pain.
+      sum.reach(
+          StrikePart.face,
+          resolvePlayerFace(face, _skillsForFace(hero, face, skills), base,
+                  alignmentLabel: _alignmentLabel,
+                  armor: _armourMeterOn ? hero.armourMeter : hero.armor)
+              .damageDealt);
+    }
+    sum.reach(StrikePart.bonuses, raw);
+  }
+
   FaceRole _roleOf(PlayerActionResult result) => faceRoleOf(
         damage: result.damageDealt,
         block: result.blockAmount,
@@ -341,7 +409,7 @@ extension _FightDiceRules on _FightScreenState {
 
   /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
   /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
-  /// the sure minimum). The rules around the preview (the Hex, a mirror)
+  /// and what the foe makes of it, the sure minimum). The rules around the preview (the Hex, a mirror)
   /// keep reading [_roundPlan]'s plain numbers.
   _RoundPlan _shownPlan(
     Map<String, dynamic> skills,
@@ -349,18 +417,67 @@ extension _FightDiceRules on _FightScreenState {
     AppLanguage lang,
   ) {
     final plan = _roundPlan(skills, items, lang);
-    // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
-    // tower: true) show the payoff: the story's fights keep the plain number.
-    if (!widget.modifiers.tower) return plan;
-    final payoff = _heroPayoffPreview(skills, items, lang);
-    if (payoff == null) return plan;
-    final heroes = _actingParty.where((m) => m.isPlayer);
-    if (heroes.isEmpty) return plan;
-    final hero = heroes.first;
-    final base = plan.previews[hero.id];
-    if (base == null || base.target == null) return plan;
+    if (plan.previews.isEmpty) return plan;
+    final played = _playedFaces();
+    final heroId = _party.where((m) => m.isPlayer).firstOrNull?.id;
+    // Where the hero's number comes from, kept as it is worked out.
+    final sum = StrikeLedger(skillFace: played[heroId]?.type == 'Skill');
+    final payoff = _heroPayoffPreview(skills, items, lang, sum: sum);
+    // Each strike as it will land, in the round's order (#1848).
+    final health = {for (final e in _enemies) e.key: e.currentHealth};
+    final guards = {for (final e in _enemies) e.key: e.guard};
+    final edges = [_edgeCharges];
+    final previews = {...plan.previews};
+    for (final actor in _actingParty) {
+      final base = previews[actor.id];
+      final face = played[actor.id];
+      final target = base?.target;
+      if (base == null || face == null || target == null) continue;
+      final blow = (actor.isPlayer ? payoff : null) ??
+          (
+            damage: base.damage,
+            pierces: base.result.extras.pierces,
+            payoff: false
+          );
+      final vanguard = actor.isPlayer &&
+          blow.payoff &&
+          _core.core == ProfessionCore.fury &&
+          _core.has(Spec.lanternVanguard);
+      Map<String, int> landing(
+              Map<String, int> health, Map<String, int> guards, List<int> edges,
+              {bool sure = false, StrikeLedger? sum}) =>
+          _blowsLanding(
+            target,
+            blow.damage,
+            vanguard
+                ? vanguardElement
+                : _elementFor(face, _skillsForFace(actor, face, skills)),
+            face: face,
+            extras: base.result.extras,
+            combos: plan.combos,
+            pierce: blow.pierces || face.hasKeyword(FaceKeyword.pierce),
+            edge: actor.isPlayer,
+            health: health,
+            guards: guards,
+            edges: edges,
+            sure: sure,
+            sum: sum,
+          );
+      final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      // The bar's word and colour ("HEAVY 20") are the Tower's and the
+      // Descent's: a story fight shows the number alone.
+      final said = (
+        damage: blow.damage,
+        pierces: blow.pierces,
+        payoff: blow.payoff && widget.modifiers.tower,
+      );
+      final told = actor.isPlayer && payoff != null ? sum : null;
+      previews[actor.id] = base.withPayoff(
+          said, landing(health, guards, edges, sum: told), sure,
+          parts: told?.parts);
+    }
     return _RoundPlan(
-      previews: {...plan.previews, hero.id: base.withPayoff(payoff)},
+      previews: previews,
       combos: plan.combos,
       duos: plan.duos,
     );
@@ -571,8 +688,7 @@ extension _FightDiceRules on _FightScreenState {
             element: element);
       }
       _bestHitThisRound = max(_bestHitThisRound, landed);
-      _fx(VfxStyle.whirl, _enemyAimKey(other.key),
-          delayMs: 200, text: '-$landed', textKind: VfxTextKind.damage);
+      _splashFx(other, landed, face: face, skills: skills, element: element);
       entries.add(_LogEntry(
         trFor(lang, logKey)
             .replaceAll('{name}', other.displayName)
@@ -782,8 +898,13 @@ extension _FightDiceRules on _FightScreenState {
     _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
-      if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
-      if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      // A climb begun before the December fixes keeps its Hex (#1824): both
+      // faces for the Drawer and the Carver; since, _rollDice pays every
+      // calling for the face that stays.
+      if (!widget.modifiers.towerDecFixes) {
+        if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
+        if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
+      }
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);
@@ -813,6 +934,14 @@ extension _FightDiceRules on _FightScreenState {
     _update(() {
       _nudgesLeft--;
       _currentFaces[actor.id] = flipped;
+      // The face pays the calling's meter as a rolled one does (#1824). At
+      // the top of the Aim a nudge is a steady hand: nothing scatters, and
+      // the strike it turns to is the Called Shot.
+      if (widget.modifiers.tower &&
+          !(_tracker && trackerShotReady(_trackerAim))) {
+        _faceLanded(actor, flipped,
+            ref.read(localizedDbProvider(skillsSchema)).value ?? const {});
+      }
       _lockedActorIds.add(actor.id);
       _noteSteadyFaces([actor.id]);
       _autoAssignTargets();
@@ -953,7 +1082,7 @@ extension _FightDiceRules on _FightScreenState {
         final foe =
             picked != null && picked.isAlive ? picked : _firstLivingEnemy();
         if (foe != null) {
-          foe.statusEffects = applyStatusEffect(foe.statusEffects, pitchSlow);
+          foe.statusEffects = applyWeakenOver(foe.statusEffects, pitchSlow);
         }
       }
     }
@@ -995,7 +1124,7 @@ extension _FightDiceRules on _FightScreenState {
               twist = inkerTwistDamage;
             }
             if (inkerStarter('lowblow')) {
-              foe.statusEffects = applyStatusEffect(
+              foe.statusEffects = applyWeakenOver(
                   foe.statusEffects,
                   const StatusEffect(
                       type: StatusEffectType.weaken,
@@ -1289,7 +1418,14 @@ extension _FightDiceRules on _FightScreenState {
           ? _landHitOnEnemy(target, raw, beaconElement, entries, lang,
               pierce: true)
           : raw;
+      final before = target.currentHealth;
       target.currentHealth = max(0, target.currentHealth - burn);
+      // The burn's number for the page (display only).
+      _events.burn(FightWatchfireBurnEvent(
+          target: _foeTarget(target),
+          amount: before - target.currentHealth,
+          light: _burnsLight,
+          round: _roundsStarted));
       entries.add(_LogEntry(
           trFor(lang, 'watchfire_round_log')
               .replaceAll('{name}', target.displayName)

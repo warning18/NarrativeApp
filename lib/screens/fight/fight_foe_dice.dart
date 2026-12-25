@@ -74,7 +74,21 @@ extension _FightFoePacing on _FightScreenState {
   /// The health a bar shows for [id] (`m:` plus a member's id or `e:` plus a foe's key): held at what
   /// it was while a blow's effect plays, so the number reads before the bar
   /// moves.
-  int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+  int _shownHp(String id, int actual) =>
+      // A hold lives only while a timer will let it go: with none pending the
+      // real health shows (a hold that outlived its timers once kept an old
+      // number on a giant's bar).
+      _hpTimers.isEmpty ? actual : (_hpHold[id] ?? actual);
+
+  /// Lets every hold go and cancels the timers that would have: at a round's
+  /// start, so no health from an earlier round stays on a bar.
+  void _clearHpHolds() {
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
+    _hpTimers.clear();
+    _hpHold.clear();
+  }
 
   /// The health of every fighter now, by bar id.
   Map<String, int> _hpSnapshot() => {
@@ -95,12 +109,17 @@ extension _FightFoePacing on _FightScreenState {
         if (e.value != before[e.key]) e.key,
     ];
     if (ids.isEmpty) return;
+    // The last round's steps are over: none of them may move this round's bars.
+    for (final k in [..._hpTimers.keys]) {
+      if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
+    }
     for (final id in ids) {
       _hpHold[id] = before[id]!;
-      _hpTimers[id]?.cancel();
+      _hpTimers.remove(id)?.cancel();
     }
     for (final (k, step) in steps.indexed) {
       _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        _hpTimers.remove('step#$k');
         for (final id in ids) {
           if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
         }
@@ -108,6 +127,7 @@ extension _FightFoePacing on _FightScreenState {
       });
     }
     _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      _hpTimers.remove('step#end');
       for (final id in ids) {
         _hpHold.remove(id);
       }
@@ -243,6 +263,7 @@ extension _FightFoePacing on _FightScreenState {
         if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
       }
       _hpTimers['step#end'] = Timer(_foeTime(playerNumberMs), () {
+        _hpTimers.remove('step#end');
         _hpHold.clear();
         if (mounted) _update(() {});
       });
@@ -283,51 +304,14 @@ extension _FightFoeDice on _FightScreenState {
   void _openFoePhase() {
     if (!widget.modifiers.foeDice || _over) return;
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
-    final faces = <String, List<FoeDieFace>>{};
-    final landed = <String, int?>{};
-    final locked = <String>{};
+    _foeDieFaces = {};
+    _foeDieLanded = {};
+    _foeDieLocked = {};
     for (final enemy in _enemies) {
-      if (!enemy.isAlive) continue;
-      final pending = enemy.pendingMove;
-      if (pending == null) {
-        // Rolled at its own turn: face down until then.
-        faces[enemy.key] = const [];
-        landed[enemy.key] = null;
-        continue;
-      }
-      final rolled = foeDieFaceOfMove(pending.move);
-      if (pending.release || skills == null) {
-        if (pending.release) locked.add(enemy.key);
-        faces[enemy.key] = [rolled];
-        landed[enemy.key] = 0;
-        continue;
-      }
-      var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
-          healthPercent: enemy.maxHealth <= 0
-              ? 100
-              : enemy.currentHealth / enemy.maxHealth * 100,
-          elementsHit: enemy.elementsHitThisRound);
-      final seed = Object.hash(_roundsStarted, enemy.key);
-      var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
-      if (at == null || die[at] != rolled) {
-        // A move the odds didn't put on the die (a reaction), or one its
-        // numbers moved since: the face shows what was rolled.
-        at ??= die.isEmpty ? 0 : seed.abs() % die.length;
-        die = [...die];
-        if (die.isEmpty) {
-          die.add(rolled);
-        } else {
-          die[at] = rolled;
-        }
-      }
-      faces[enemy.key] = die;
-      landed[enemy.key] = at;
+      if (enemy.isAlive) _setFoeDie(enemy, skills);
     }
-    _foeDieFaces = faces;
-    _foeDieLanded = landed;
-    _foeDieLocked = locked;
     final done = _foePhaseDone = Completer<void>();
-    final instant = _quick || _still || faces.isEmpty;
+    final instant = _quick || _still || _foeDieFaces.isEmpty;
     if (instant) {
       _closeFoePhase();
       return;
@@ -340,8 +324,18 @@ extension _FightFoeDice on _FightScreenState {
     _foePhaseTimer?.cancel();
     // The foes' own dice are thrown one after another (foe_real_die_throw).
     final thrown = widget.modifiers.foeRealDice
-        ? _enemies.where((e) => e.isAlive && !locked.contains(e.key)).length
+        ? _enemies
+            .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
+            .length
         : 0;
+    // The new page turns every next-blow tile over once, all foes together
+    // (a flicker on each plate), then reads the result: under a second.
+    if (_simple) {
+      _foePhaseTimer = Timer(_foeTime(800), () {
+        if (identical(_foePhaseDone, done)) _closeFoePhase();
+      });
+      return;
+    }
     _foePhaseTimer = Timer(
         _foeTime(foeThrowBannerMs +
             foeThrowTumbleMs +
@@ -349,6 +343,77 @@ extension _FightFoeDice on _FightScreenState {
             (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0)), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
+  }
+
+  /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
+  /// face says (enemyDieFacesOf); null without one, and in the story. Only
+  /// once the foe's die is fully read; '?' while the board announces its big
+  /// hit unread ([_foeWindingUp]), as the board gives no number then.
+  String? _bigHitOf(_EnemyMember enemy) {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+    if (!widget.modifiers.tower || skills == null) return null;
+    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+        TelegraphTier.full) {
+      return _foeWindingUp(enemy) ? '?' : null;
+    }
+    final faces = enemyDieFacesOf(
+        {...enemy.data, 'damage': enemy.damage}, skills,
+        healthPercent: enemy.maxHealth <= 0
+            ? 100
+            : enemy.currentHealth / enemy.maxHealth * 100,
+        elementsHit: enemy.elementsHitThisRound);
+    final hits = [
+      for (final f in faces)
+        if (f.category == MoveCategory.charge) f.damage,
+    ];
+    return hits.isEmpty ? null : '${hits.reduce(max)}';
+  }
+
+  /// [enemy]'s die built from its moves and set on the one it rolled; face
+  /// down when it rolls at its own turn (a reactive foe).
+  void _setFoeDie(_EnemyMember enemy, Map<String, dynamic>? skills) {
+    final pending = enemy.pendingMove;
+    _foeDieLocked.remove(enemy.key);
+    if (pending == null) {
+      // Rolled at its own turn: face down until then.
+      _foeDieFaces[enemy.key] = const [];
+      _foeDieLanded[enemy.key] = null;
+      return;
+    }
+    final rolled = foeDieFaceOfMove(pending.move);
+    if (pending.release || skills == null) {
+      if (pending.release) _foeDieLocked.add(enemy.key);
+      _foeDieFaces[enemy.key] = [rolled];
+      _foeDieLanded[enemy.key] = 0;
+      return;
+    }
+    var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
+        healthPercent: enemy.maxHealth <= 0
+            ? 100
+            : enemy.currentHealth / enemy.maxHealth * 100,
+        elementsHit: enemy.elementsHitThisRound);
+    final seed = Object.hash(_roundsStarted, enemy.key);
+    var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
+    if (at == null || die[at] != rolled) {
+      // A move the odds didn't put on the die (a reaction), or one its
+      // numbers moved since: the face shows what was rolled.
+      at ??= die.isEmpty ? 0 : seed.abs() % die.length;
+      die = [...die];
+      if (die.isEmpty) {
+        die.add(rolled);
+      } else {
+        die[at] = rolled;
+      }
+    }
+    _foeDieFaces[enemy.key] = die;
+    _foeDieLanded[enemy.key] = at;
+  }
+
+  /// [enemy]'s move rolled again mid-round (a boss that changes phase): its
+  /// die, if it threw one this round, shows the new move (#1825).
+  void _turnFoeDie(_EnemyMember enemy, Map<String, dynamic> skills) {
+    if (!_foeDieFaces.containsKey(enemy.key)) return;
+    _setFoeDie(enemy, skills);
   }
 
   /// The foes' dice landed: the player's turn (Roll, Roll for me, the fast

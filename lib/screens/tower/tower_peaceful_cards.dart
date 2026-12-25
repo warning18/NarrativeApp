@@ -28,7 +28,14 @@ import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
-    show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
+    show
+        TowerChoiceBlock,
+        TowerEventOutcome,
+        TowerEventPin,
+        TowerEventTag,
+        TowerPinnedChoice,
+        towerEventColumn,
+        towerEventPad;
 import 'ink/ink_sprites.dart';
 import 'tower_look.dart' show TowerFoeFigure;
 import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
@@ -181,7 +188,7 @@ class _Head extends StatelessWidget {
 /// The two choices of a card, stacked full width, each a button with what it
 /// costs and gives written under it (the first is the way the card pushes,
 /// the second the way out).
-class _Choice extends StatelessWidget {
+class _Choice extends StatelessWidget implements TowerPinnedChoice {
   const _Choice({
     required this.firstKey,
     required this.first,
@@ -289,7 +296,8 @@ class TowerParleyCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_parley'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
         _Head(
           figure: towerOfficerClans.contains(clanId)
@@ -330,7 +338,9 @@ class TowerParleyCard extends ConsumerWidget {
         if (onTalk != null || onFight != null)
           _Choice(
             firstKey: const Key('tower_parley_talk'),
-            first: oathPass
+            // Pinned on a short screen, the button says only Talk: the
+            // odds under it already name the stat and its bonus.
+            first: oathPass || TowerEventPin.of(context)
                 ? tr(ref, 'tower_parley_talk')
                 : '${tr(ref, 'tower_parley_talk')}  ·  '
                     '${tr(ref, '${ability}_label')} $signed',
@@ -416,10 +426,15 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.rare,
     this.keeper,
     this.descent = false,
+    this.atFire = false,
   });
 
   /// In a Green Descent: the stall says the way down (#1760).
   final bool descent;
+
+  /// The stall stands by a bonfire (a Descent stop's store): the card shows
+  /// the keeper who sits by the fire, not the Stair-Chandler.
+  final bool atFire;
 
   /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
   /// standing frame, the Stair-Chandler's own figure when null or bearded
@@ -466,7 +481,9 @@ class TowerMerchantRoom extends ConsumerWidget {
             figure: switch (keeper) {
               null || TowerKeeper.bearded => stranger || rare != null
                   ? const _KeeperFigure(TowerKeeper.hooded)
-                  : const TowerNpcFigure('chandler'),
+                  : atFire
+                      ? const _KeeperFigure(TowerKeeper.bearded)
+                      : const TowerNpcFigure('chandler'),
               final k => _KeeperFigure(k),
             },
             children: [
@@ -688,7 +705,8 @@ class TowerBargainCard extends ConsumerWidget {
     return InkPanel(
       key: const Key('tower_bargain'),
       lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: towerEventPad(context),
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
         _Head(
           figure: TowerNpcFigure(towerBargainNpcOf(deal)),
