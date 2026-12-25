@@ -32,7 +32,6 @@ Future<void> showTowerDieSheet(
         BuildContext context, TowerData data, String dieId) =>
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
@@ -52,7 +51,8 @@ class TowerDieSheet extends ConsumerWidget {
     return SafeArea(
       key: const Key('tower_die_sheet'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(towerDieName(ref, dieId),
               style: const TextStyle(
