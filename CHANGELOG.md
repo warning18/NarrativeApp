@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.495+1577]
+
+- **The Tower's weather lasts five floors and changes after each guardian (rules 29).** Half the stretches are clear, and the same weather never comes twice in a row. New climbs only: a climb already begun, the Descent and the story keep theirs.
+- **Each weather gives one thing and takes one.** Rain: healing +15%, Fire and Burn −30%. Fog: foes hit 5% weaker, but their next move is hidden. Dusty air: your strikes +10%, foes hit 5% harder. Ashfall: your strikes +10%, healing −20%. Snow: foes hit 5% weaker, your strikes −10%. "Strikes" are Attack and Skill faces, not spells.
+- **The floor's page tells the weather ahead.** A box says what the sky does, until which floor, and what comes next; the rail shows it too. When a storm waits at the guardian, a red line says on which floor and from which turn, and the rail carries its sign.
+- **Fog and ash are easier to see in the fight.**
+
 ## [2.10.494+1576]
 
 - **The Descent map shows a skull on an Elite fight.** A fight node whose foe is an Elite no longer just says "Fight": it shows a skull, so you can see the harder fights before you choose your path.
