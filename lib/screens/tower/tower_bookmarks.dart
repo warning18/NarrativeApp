@@ -46,6 +46,7 @@ import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
 import '../../data/tower/tower_rewards.dart' show TowerReward;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
+import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
@@ -583,7 +584,6 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     final id = ids.contains(_die)
         ? _die!
         : (ids.contains(inPlay) ? inPlay : ids.first);
-    final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
     // The skills of the die's faces show on its discs, as the fight rolls
     // them (the picks that hold, a skill face's own skill): the die in play,
@@ -591,6 +591,12 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     final assignments = id == inPlay
         ? hero.diceSkillAssignments
         : towerDieAssignmentsOf(widget.run, widget.data, id);
+    // As the fight rolls it: a Bastion Carver's Carved Guard and Bastion
+    // Slam on their faces (#1902).
+    final faces = towerFacesAsRolled(
+        hero.ownedDice[id] ?? const <Map<String, dynamic>>[],
+        assignments,
+        towerBastionKitOf(widget.run, hero));
     final kept = limitedFaceAssignments(
         faces, assignments, widget.data.skills.cast<String, dynamic>());
     String? placed(int i) => faceSkillId(faces[i], kept['$i']);
