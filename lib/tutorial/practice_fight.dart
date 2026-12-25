@@ -221,7 +221,9 @@ List<PracticeStep> practiceStepsNewPageFor(String calling) => [
         _ => [
             PracticeStep('practice_${calling}_full',
                 target: 'page.gauge', until: PracticeUntil.meterFull),
-            PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
+            // The gesture moves it on (the game's Confirm, not a Next).
+            PracticeStep('practice_${calling}_strike',
+                target: 'page.confirm', until: PracticeUntil.confirmed),
           ],
       },
       const PracticeStep('practice_close', sheet: true),

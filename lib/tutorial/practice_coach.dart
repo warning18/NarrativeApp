@@ -83,7 +83,9 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
       return;
     }
     final target = _step.target == null ? null : _targetRect(_step.target!);
-    if (on != _fightOn || target != _target) {
+    final veiled = _newPage ? _redButtons().join() : '';
+    if (on != _fightOn || target != _target || veiled != _veiled) {
+      _veiled = veiled;
       setState(() {
         _fightOn = on;
         _target = target;
@@ -179,6 +181,17 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         _ => null,
       };
 
+  /// The game's own red buttons that can be pressed now (Roll, Confirm), on
+  /// the screen: veiled while Next is asked.
+  List<Rect> _redButtons() => [
+        for (final k in ['roll_dice_button', 'confirm_roll_button'])
+          _globalOf(_button(tr(ref, k))),
+      ].nonNulls.toList();
+
+  /// What the veils covered at the last build (a button that turns live
+  /// after the dice land asks for a new one).
+  String _veiled = '';
+
   /// The first element whose widget's type is named [type].
   Element? _keyedType(String type) {
     Element? found;
@@ -258,7 +271,26 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
             _target!.top >= top - 1) {
           top = _target!.bottom + 2;
         }
+        Rect? local(Rect? r) => r?.shift(-origin);
+        // The line over the page's "Your turn" word (hidden under it).
+        final yourTurn = local(_globalOf(_keyed('simple_your_turn')));
+        // A short phone: the line in the strip's free row under the buttons,
+        // so the foe's plate stays readable.
+        final row = local(_globalOf(_keyedType('FightDieRow')));
+        final pad = MediaQuery.paddingOf(context);
+        final slot = !sheet && size.height < 700 && row != null
+            ? Rect.fromLTRB(
+                8, row.bottom - 6, size.width - 8, size.height - pad.bottom - 2)
+            : null;
+        final asksNext = !sheet && (_step.until == null || _last);
+        // While Next is asked, the game's own red buttons are veiled grey.
+        final veils = asksNext
+            ? [for (final r in _redButtons()) r.shift(-origin)]
+            : const <Rect>[];
         return PracticeStripCoach(
+          lineTop: yourTurn?.top,
+          lineSlot: slot,
+          veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,
           stripTop: top,

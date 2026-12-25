@@ -38,7 +38,22 @@ class PracticeStripCoach extends StatelessWidget {
     required this.onSkip,
     this.portrait,
     this.stepKey,
+    this.lineTop,
+    this.lineSlot,
+    this.veils = const [],
   });
+
+  /// Where the line's top stands: over the page's "Your turn" word, which it
+  /// hides while it is there (null: under the title bar).
+  final double? lineTop;
+
+  /// A short phone: the line goes in the die strip's free row under the
+  /// buttons, so the foe's plate stays readable (null: at the top).
+  final Rect? lineSlot;
+
+  /// The game's own red buttons while Next is asked: veiled grey, so only one
+  /// red button asks for the tap.
+  final List<Rect> veils;
 
   /// The overlay's size, the strip's top and [target] in its coordinates.
   final Size size;
@@ -61,7 +76,23 @@ class PracticeStripCoach extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = target;
     return Stack(children: [
-      // The lit part: a gold frame, no dim (the scene stays as it is).
+      // The game's red buttons while Next is asked: a grey veil that takes
+      // the tap (Next is the one red button then).
+      for (final v in veils)
+        Positioned.fromRect(
+          rect: v,
+          child: AbsorbPointer(
+            child: DecoratedBox(
+              key: const Key('practice_veil'),
+              decoration: BoxDecoration(
+                color: inkPopupFill.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+        ),
+      // The lit part: a gold outline only, never a fill (its words stay as
+      // bright as they are); no dim (the scene stays as it is).
       if (t != null)
         Positioned.fromRect(
           rect: t.inflate(4),
@@ -71,11 +102,6 @@ class PracticeStripCoach extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border.all(color: Palette.apolloSand, width: 2.5),
                 borderRadius: BorderRadius.circular(6),
-                boxShadow: [
-                  BoxShadow(
-                      color: Palette.apolloSand.withValues(alpha: 0.45),
-                      blurRadius: 10),
-                ],
               ),
             ),
           ),
@@ -99,14 +125,18 @@ class PracticeStripCoach extends StatelessWidget {
       (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
           .copyWith(color: inkPopupText, fontSize: size, height: 1.25);
 
+  /// Skip: readable (the cream of the words, underlined) and 44 dp to tap.
   Widget _skip(BuildContext context) => TextButton(
         key: const Key('practice_end'),
         onPressed: onSkip,
         style: TextButton.styleFrom(
-            minimumSize: const Size(44, 32),
+            minimumSize: const Size(44, 44),
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            foregroundColor: inkPopupTextOff),
-        child: Text(skipLabel),
+            foregroundColor: inkPopupText),
+        child: Text(skipLabel,
+            style: _words(context, 13).copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: inkPopupText)),
       );
 
   Widget _next() => InkPopupButton(
@@ -114,26 +144,21 @@ class PracticeStripCoach extends StatelessWidget {
 
   /// One short line at the top of the scene, under the title bar.
   Widget _line(BuildContext context) {
-    var top = MediaQuery.paddingOf(context).top + 52;
-    // Never over the part it speaks of (the foe's plate on a short phone
-    // stands right under the title bar): under it then.
-    final t = target;
-    if (t != null && t.top < top + 76 && t.bottom < size.height * 0.5) {
-      top = t.bottom + 8;
-    }
+    final slot = lineSlot;
+    final top = slot?.top ?? lineTop ?? MediaQuery.paddingOf(context).top + 52;
     return Positioned(
-      left: 10,
-      right: 10,
+      left: slot?.left ?? 10,
+      right: slot == null ? 10 : size.width - slot.right,
       top: top,
       child: Material(
         key: stepKey,
-        color: inkPopupFill.withValues(alpha: 0.94),
+        color: inkPopupFill,
         shape: const InkPopupBorder.notice(),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
           child: Row(children: [
-            _face(34),
-            const SizedBox(width: 10),
+            _face(slot == null ? 34 : 26),
+            const SizedBox(width: 8),
             Expanded(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +171,7 @@ class PracticeStripCoach extends StatelessWidget {
                             fontWeight: FontWeight.w700)),
                   Text(text,
                       key: const Key('practice_line_text'),
-                      style: _words(context, 13.5)),
+                      style: _words(context, slot == null ? 13.5 : 12.5)),
                 ])),
             if (nextLabel.isNotEmpty) ...[
               const SizedBox(width: 6),
