@@ -650,6 +650,7 @@ extension _FightColossus on _FightScreenState {
           bottom: pad.bottom,
           height: zoneH,
           child: Material(
+              key: _stripKey,
               type: MaterialType.transparency,
               child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.0,

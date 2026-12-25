@@ -587,6 +587,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Blood Price, carve), for the bar's preview.
   /// The mana row's box: the spell list rises from its top.
   final GlobalKey _manaRowKey = GlobalKey();
+
+  /// The new pages' die strip itself (the sheets and the spells list anchor to
+  /// it when its first row is not the mana row).
+  final GlobalKey _stripKey = GlobalKey();
   int _furySpendPreview = 0;
   bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);

@@ -580,10 +580,9 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
-    final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
     // Without the meter on screen the list rises from the lower third. Places
     // are the overlay's, never the screen's (the app lies between the bars).
-    final manaRect = box == null ? null : rectOnOverlay(context, box);
+    final manaRect = _stripFirstRow();
     final top =
         manaRect == null ? overlaySizeOf(context).height * 0.66 : manaRect.top;
     // The new pages open it downward: its top edge under the mana row, over
@@ -798,11 +797,11 @@ extension _FightControls on _FightScreenState {
   /// under every fighter's feet (the hero stands on that row on the giants'
   /// page).
   double? _stripSheetTop() {
-    final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
+    final first = _stripFirstRow();
     final room = overlaySizeOf(context).height;
     // Under the strip's first row (the mana row, the Carver's Fury row); with
     // none on screen, from the middle: the fighters' feet still decide below.
-    var top = box == null ? room * 0.5 : rectOnOverlay(context, box).bottom + 4;
+    var top = first == null ? room * 0.5 : first.bottom + 4;
     for (final key in [
       for (final m in _party) _figureKey(m.id),
       for (final e in _enemies) _figureKey(e.key),
@@ -813,6 +812,22 @@ extension _FightControls on _FightScreenState {
       if (feet < room * 0.9) top = max(top, feet + 2);
     }
     return top;
+  }
+
+  /// The die strip's first row on the overlay: the mana row (or the Carver's
+  /// Fury row) when it stands there, else the strip's own top 44 dp (the
+  /// giants' page with an old core line), else null.
+  Rect? _stripFirstRow() {
+    final row = _manaRowKey.currentContext?.findRenderObject();
+    if (row is RenderBox && row.attached && row.hasSize) {
+      return rectOnOverlay(context, row);
+    }
+    final strip = _stripKey.currentContext?.findRenderObject();
+    if (strip is RenderBox && strip.attached && strip.hasSize) {
+      final r = rectOnOverlay(context, strip);
+      return Rect.fromLTWH(r.left, r.top, r.width, 44);
+    }
+    return null;
   }
 
   /// A sheet over the die strip, in the spells list's place and iron frame,

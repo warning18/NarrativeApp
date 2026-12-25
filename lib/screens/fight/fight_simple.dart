@@ -608,38 +608,42 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           bottom: pad.bottom,
           height: dieZone,
-          child: ColoredBox(
-              color: const Color(0xF20E0E14),
-              child: Material(
-                  type: MaterialType.transparency,
-                  child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.0,
-                      child: Column(children: [
-                        // 1. the calling's gauge at the left, the mana at the
-                        // right; 2. Reroll, the die, Confirm; 3. the outcome under
-                        // the die; 4. the row of buttons.
-                        Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: strip.top),
-                        Expanded(
-                            child: _buildSimpleDice(
-                                acting,
-                                dice,
-                                skills,
-                                items,
-                                canLock,
-                                anyDie,
-                                rollsLeft,
-                                allLocked,
-                                preview,
-                                heroBlow,
-                                ts,
-                                tight)),
-                        if (strip.buttons case final b?)
-                          Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                              child: b),
-                      ]))))),
+          child: KeyedSubtree(
+              key: _stripKey,
+              child: ColoredBox(
+                  color: const Color(0xF20E0E14),
+                  child: Material(
+                      type: MaterialType.transparency,
+                      child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.0,
+                          child: Column(children: [
+                            // 1. the calling's gauge at the left, the mana at the
+                            // right; 2. Reroll, the die, Confirm; 3. the outcome under
+                            // the die; 4. the row of buttons.
+                            Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                child: strip.top),
+                            Expanded(
+                                child: _buildSimpleDice(
+                                    acting,
+                                    dice,
+                                    skills,
+                                    items,
+                                    canLock,
+                                    anyDie,
+                                    rollsLeft,
+                                    allLocked,
+                                    preview,
+                                    heroBlow,
+                                    ts,
+                                    tight)),
+                            if (strip.buttons case final b?)
+                              Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                                  child: b),
+                          ])))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           right: 6,

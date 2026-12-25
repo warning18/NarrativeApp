@@ -314,7 +314,7 @@ void main() {
 
   for (final calling in _all
       ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
-      : ['mage', 'warrior']) {
+      : ['mage', 'warrior', 'cleric']) {
     testWidgets('a giant, $calling: nothing opened hides a fighter or a plate',
         (tester) async {
       await replay(
