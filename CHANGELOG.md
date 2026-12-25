@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.504+1586]
+
+- **Words made clearer in the Tower and the Green Descent** (Narrative, QA's second round).
+  - The Tide is explained where it is named: "The fight drags on: every blow grows, yours too."
+  - "Skittish" and "Silence" say what they do: a Skittish foe runs when badly hurt and takes part of the loot; under Silence your Skill faces do nothing.
+  - The empty face reads « Face vide » in French.
+  - A Green Descent says its own words on the spoils page and in the recap's gear hint ("Depth {n}: spoils", "Your gear lagged the depths").
+  - French: « Il s'apprête à vous viser » when a foe aims at you, a capital after the full stop in a skill's message, and « manche » for « round » in the lines touched.
+  - Only the words changed: the rules are the same.
+
 ## [2.10.500+1582]
 
 - **The number on a foe's plate is now the health its blow will take from you.** It left out the Tide, the weather and the rest, so a giant told at 14 could hit for 29. The plate now counts everything known when it is shown: the Tide, the weather, a pack leader, a frenzy, a Weaken, your armour and the die on the table. A blow told as "HEAVY next turn" is counted for the turn it lands.

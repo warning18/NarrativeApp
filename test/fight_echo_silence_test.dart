@@ -142,7 +142,7 @@ void main() {
       await _tapWhenEnabled(tester, 'Roll Dice');
       await _pumpUntil(tester, () => _shows('Confirm'));
       await _tapWhenEnabled(tester, 'Confirm');
-      await _pumpUntil(tester, () => _shows('land blank this round'));
+      await _pumpUntil(tester, () => _shows('do nothing this round'));
       await _settle(tester);
     }
 
