@@ -55,3 +55,40 @@ old page for as long as a switch can show it.
 
 No test of A or B may be dropped with the old page: what it protects has to be
 true on the new one.
+
+# The pinned tests, one by one
+
+24 December 2026, at the release. 45 test files had been set to stay on the old page
+(`pinTodaysFightPage`), so what they check was no longer checked where Tower players
+play. Each was played on the new page (`--dart-define=QA_UNPIN=true`).
+
+**Back on the new page, every check kept** (16 files): `qa_tower_preview_true`,
+`qa_tower_december_core`, `qa_tower_anchors`, `qa_tower_ink_360`, `_412`, `_screens` (the
+climb plays its three floors there), `ward_ranks`, `strike_parts`, `ram_preview`,
+`ram_forecast`, `dec_review_preview`, `dec_review_fight`, `dec_review_core_fight`,
+`dec_review_small`, `dec_review_meters`, `ux_hp_display_giant`. They read the health through
+`test/support/fight_bars.dart`, on whatever page is up.
+
+**Pinned still, the promise held on the new page by another test:**
+
+| Pinned | What it promises | Held there by |
+|---|---|---|
+| `qa_tower_fight_read` | a blow told only as far as it is read, on the foe and the hero; statuses while they last; the armour | `qa_fight_page_reads`, `qa_fight_forecast`, `qa_fight_shield_shown`, `ram_forecast` |
+| `ux_tower_targeting` | choosing and changing the foe | `qa_fight_page_reads` (a tap on the figure or the plate; no drag there) |
+| `ux_feedback_header` | the notes button within reach | `qa_fight_page_reads` |
+| `dec_review_words` | a potion at full health, the last reroll | `qa_fight_page_reads` |
+| `ux_tower_newcomer`, `ux_tower_discovery_fight` | a first climb's lighter page | `qa_fight_page_signs` (weather, "?"); the odds and the kept strip do not exist there |
+| `ux_fight_mark_legend` | the sheets explain the page's own marks | `qa_fight_page_signs` |
+| `tower_fight_plates`, `ux_armour_chip` | health and armour in numbers, the hero's sheet | the climb, `qa_fight_health_shown`, `qa_fight_shield_shown` |
+| `ux_core_bar_*` (6) | each calling's gauge on a phone | `qa_fight_page_gauges` |
+| `ux_fight_turn` (2 of 5 pinned) | the order and pace of the foes' turn | its 3 others, `qa_tower_foes_turn_roll` |
+
+**About parts only the old page has** (panels, board, tray): `ux_boss_hero_plate`,
+`ux_boss_scene`, `ux_dice_board`, `ux_die_tag_hint`, `ux_foe_dice_screen`, `ux_panel_fx`,
+`ux_tower_kept_strip`, `ux_tower_panel_layouts`, `ux_tower_short_board`,
+`ux_fight_face_tip`, `qa_skill_no_lines` (2 of 9: the panels' effects; the shared
+effects are checked for both pages), and the "off" cases of `ux_colossus_page`,
+`ux_colossus_b`, `ux_colossus_fit`.
+
+What the old page told and the new one did not, found this way: ten things
+(`qa_fight_page_signs` holds them).
