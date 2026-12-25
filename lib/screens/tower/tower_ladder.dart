@@ -255,13 +255,12 @@ class TowerLadderState extends State<TowerLadder>
                 if (widget.storm case final at?)
                   Positioned(
                     key: const Key('tower_ladder_sky_storm'),
-                    left: ((box.maxWidth - 20) / 2).roundToDouble(),
-                    // On a boss's floor (10, 20) the sign stands just above
-                    // its numbered plate, which it would cover.
-                    top: (TowerLadder.isBoss(at)
-                            ? (towerTop - at) * row - 20
-                            : (towerTop - at) * row + row / 2 - 10)
-                        .roundToDouble(),
+                    // Beside its floor's notch, at the rail's right edge:
+                    // clear of the boss's number (10, 20) and of the next
+                    // sky's sign, which stands in the middle column on the
+                    // floor after it.
+                    left: ((box.maxWidth - 20) / 2 + 21).roundToDouble(),
+                    top: ((towerTop - at) * row + row / 2 - 10).roundToDouble(),
                     child: const TowerSkySign(WeatherKind.rain, storm: true),
                   ),
                 for (final (kind, at, now) in widget.skies)

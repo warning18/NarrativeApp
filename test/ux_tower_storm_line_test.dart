@@ -116,6 +116,14 @@ void main() {
         expect(words, contains('${towerSkiesAhead(run).first.storm!.floor}'));
         expect(words, isNot(contains('{')));
       }
+      // The storm's sign and the next sky's never overlap on the rail.
+      final storm = find.byKey(const Key('tower_ladder_sky_storm'));
+      final nextSky = find.byKey(const Key('tower_ladder_sky_next'));
+      if (storm.evaluate().isNotEmpty && nextSky.evaluate().isNotEmpty) {
+        expect(tester.getRect(storm).overlaps(tester.getRect(nextSky)), isFalse,
+            reason: 'storm ${tester.getRect(storm)} next '
+                '${tester.getRect(nextSky)}');
+      }
       // The floor's main button is still on screen.
       final fight = find.byKey(const Key('tower_fight'));
       if (fight.evaluate().isNotEmpty) {
