@@ -54,12 +54,14 @@ bool paintedUnder(WidgetTester tester, Finder a, Finder b) {
 }
 
 void main() {
-  // (floor, giant?) : floor 15's sky is a sandstorm; 10's and 20's differ.
+  // (floor, giant?) : floor 5's sky is a thunderstorm (the weather lasts five
+  // floors, v2.10.495); 15's is clear and 21's snow.
   for (final (floor, giant) in [
+    (5, true),
     (15, true),
-    (10, true),
-    (15, false),
-    (10, false)
+    (21, true),
+    (5, false),
+    (21, false)
   ]) {
     for (final calling in ['warrior', 'mage']) {
       testWidgets(
@@ -99,8 +101,8 @@ void main() {
             reason: 'two storm layers');
         final weather = keyed((k) => k == 'fight_weather');
         final storm = keyed((k) => k == 'fight_storm');
-        if (floor == 15) {
-          expect(storm, findsOneWidget, reason: 'floor 15 is a sandstorm');
+        if (floor == 5) {
+          expect(storm, findsOneWidget, reason: 'floor 5 is a thunderstorm');
         }
         final strip = keyed((k) => k == 'simple_strip').evaluate().isNotEmpty
             ? tester.getRect(keyed((k) => k == 'simple_strip').first).top
