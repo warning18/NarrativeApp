@@ -8,10 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.482+1564]
+## [2.10.486+1568]
 
 - **The Carver is no longer dealt spell cards.** Its Fury row stands where the Spells button is, so it could never cast them; those picks now go to skills and rank-ups. New climbs only: a climb already under way keeps its deal (rules 27).
 - **What it does to the Carver** (measured as a player plays, Heat 0): with every unlock its wins go from about 16% to 25%; with none, from about 1% to 2%.
+
+## [2.10.485+1567]
+
+- **The Tower's notices, toasts and tips wear the iron frame.** A notice card (the Descent locked, a fight's word explained), a toast at the foot of the page (a fight resumed, a clan's standing) and a tip shown on a tap: Art's dark iron frames, light words on the dark centre, the same size, place and pace as before. A tip keeps a margin from the screen's edges.
+- **« Carac. » in the hero sheet's tabs**, as on the banner above, in place of « Caractéristiques » shrunk far below its neighbours.
+
+## [2.10.483+1565]
+
+- **The Tower's and the Descent's sheets wear the iron frame.** Every sheet that rises from the bottom of a Tower or Descent page (a die's faces, the map scrap, the blood price, the sworn start, the hero's sheet in a fight, the spells and items): Art's dark iron frame, open at its foot, its words kept clear of the frame.
+- **Their buttons read the same way.** The blood price's "Back" is a gold "Cancel" beside the red price; "Begin the climb" keeps its slanted red plate, now clear of the frame.
 
 ## [2.10.481+1563]
 

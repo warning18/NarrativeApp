@@ -16,11 +16,11 @@ import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_banner.dart';
-import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_end_style.dart';
 import 'tower_mastery_view.dart' show TowerMasteryBar;
 import 'tower_offer_view.dart' show towerClanName;
+import 'ink/ink_kit.dart';
 
 /// Whether Clan rank is on: a rule of the game since v2.10.201
 /// ([towerClanRankOn]; the test hook can still turn it off).
@@ -273,7 +273,6 @@ const List<String> towerClansOrder = [
 Future<String?> showTowerSwornSheet(BuildContext context, List<String> clans) =>
     showModalBottomSheet<String>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       builder: (_) => _SwornSheet(clans),
     );
@@ -330,7 +329,8 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
     final theme = Theme.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
         child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -346,6 +346,8 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
               for (final c in widget.clans)
                 _choice(c, towerClanFull(ref, c), towerClanMotto(ref, c)),
               const SizedBox(height: 6),
+              // It moves on (like Fight, Climb again): the slanted red
+              // plate, clear of the sheet's frame.
               InkButton(
                   buttonKey: const Key('tower_sworn_go'),
                   primary: true,

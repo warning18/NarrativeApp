@@ -365,7 +365,15 @@ class TowerBookmarkPanel extends ConsumerWidget {
                                   width: 1.2)),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_bm_title_${b.name}'),
+                            // Stats in its short word (« Carac. », as on
+                            // the banner): the long one shrank far below
+                            // its neighbours in French.
+                            child: Text(
+                                tr(
+                                    ref,
+                                    b == TowerBookmark.stats
+                                        ? 'tower_bm_stats'
+                                        : 'tower_bm_title_${b.name}'),
                                 style: inkProse(
                                     12, b == which ? inkPaper : inkGrey,
                                     weight: FontWeight.w700)),
