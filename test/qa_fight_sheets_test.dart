@@ -3,7 +3,8 @@
 // each foe and each health plate stay in sight. Everything that takes a tap on
 // the page is tapped, on phones with their bars, and the place of what opens
 // is held against every fighter and plate. (First catch, #1929: the Carver has
-// no mana row, and every explanation opened at mid-screen over the hero.)
+// no mana row, and every explanation opened at mid-screen over the hero; then
+// the Kindler against a giant, whose spells list rose over the whole fight.)
 // The full sheets (a foe's, the hero's, a spell's) are measured, not failed.
 // QA_SHEETS_ALL=1: six phones, every calling, the full sheets printed;
 // QA_SHEETS_OUT=<folder>: pictures; QA_SHEETS_DPR, QA_SHEETS_TEXT: another
@@ -314,7 +315,7 @@ void main() {
 
   for (final calling in _all
       ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
-      : ['mage', 'warrior']) {
+      : ['mage', 'warrior', 'cleric']) {
     testWidgets('a giant, $calling: nothing opened hides a fighter or a plate',
         (tester) async {
       await replay(
