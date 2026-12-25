@@ -6,6 +6,9 @@
 // - "HEAVY this turn" and an ordinary blow that is read tell what they take;
 // - the hero's plate shows that same loss, on an unread foe too;
 // - an unread ordinary blow stays "?", with nothing on the hero's plate.
+// #1924: with two foes winding up, the second one's number a turn ahead counts
+// the armour the first uses up; the hero's plate counts the poison and the
+// burn that tick before the next roll.
 // #1918: a strike whose element may still be resisted tells the sure loss, "?".
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +18,8 @@ import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/fight_events.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
+    show FightHeroPlate;
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -72,7 +77,7 @@ void main() {
   /// Plays 14 rounds of [still] and says where a number told is not the
   /// number dealt; [exact] counts the blows that were told and landed so.
   Future<({List<String> wrong, int exact, int heavy, int raised, int ahead})>
-      play(WidgetTester tester, Still still) async {
+      play(WidgetTester tester, Still still, {bool allWindUp = false}) async {
     final scene = await openStill(tester, still, AppLanguage.en, '',
         size: const Size(384, 832), bars: (41, 48));
     Future<void> until(bool Function() done) async {
@@ -128,7 +133,7 @@ void main() {
           if (before != null) ahead++;
           if (before != null &&
               !guarded &&
-              foes.length == 1 &&
+              (foes.length == 1 || allWindUp) &&
               f.n != before &&
               !(still.calling == 'rogue' && f.n! < before)) {
             wrong.add('round $round: told $before for the next turn, '
@@ -237,6 +242,80 @@ void main() {
     expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
     expect(r.exact, greaterThan(8));
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('two foes winding up: the second one\'s number a turn ahead',
+      (tester) async {
+    final r = await play(
+        tester,
+        Still('pair_windup', (_) async {},
+            floor: 12,
+            armourMeter: true,
+            faces: faces,
+            foes: [
+              for (final (id, damage) in [
+                ('street_bandit', 4),
+                ('claimant_morrow', 6)
+              ])
+                (
+                  id,
+                  foe('street_bandit',
+                      health: 4000,
+                      move: 'heavy_windup',
+                      also: {'damage': damage})
+                ),
+            ],
+            session: hero),
+        allWindUp: true);
+    expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
+    expect(r.ahead, greaterThan(8));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // The health the hero has at the next roll is the one his plate foretold.
+  for (final (what, affixes, move) in [
+    ('a Venomous foe', const [EnemyAffix.venomous], null),
+    ('a foe whose blow burns', const <EnemyAffix>[], 'fireball'),
+  ]) {
+    testWidgets('$what: the hero\'s plate counts the tick', (tester) async {
+      final scene = await openStill(
+          tester,
+          Still('tick', (_) async {},
+              calling: 'mage',
+              floor: 12,
+              faces: [attack('None', 1)],
+              affixes: affixes,
+              foes: [
+                (
+                  'street_bandit',
+                  foe('street_bandit',
+                      health: 4000, move: move, also: const {'damage': 9})
+                )
+              ],
+              session: hero),
+          AppLanguage.en,
+          '',
+          size: const Size(384, 832));
+      FightHeroPlate plate() =>
+          tester.widget<FightHeroPlate>(find.byType(FightHeroPlate));
+      var ticked = 0;
+      for (var round = 0; round < 8; round++) {
+        await scene.roll();
+        final hp = plate().hp, told = plate().incoming;
+        final blow = _told(0).n ?? 0;
+        scene.hits.clear();
+        await scene.confirm();
+        await scene.until(() => scene.page.canRoll);
+        await scene.tick(20);
+        if (scene.hits.any((h) => h.kind == FightHitKind.foeMove && h.dodged)) {
+          continue;
+        }
+        expect(hp - plate().hp, told, reason: 'round $round');
+        if (told > blow) ticked++;
+      }
+      expect(ticked, greaterThan(3), reason: 'the tick was seen');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  }
 
   testWidgets('a Frenzied foe: the strike on the table that enrages it counts',
       (tester) async {

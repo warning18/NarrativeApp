@@ -104,7 +104,7 @@ extension _FightColossus on _FightScreenState {
     final foeFrac = foe.maxHealth <= 0 ? 0.0 : foeShown / foe.maxHealth;
     final pale =
         foe.maxHealth <= 0 ? 0.0 : min(heroBlow, foeShown) / foe.maxHealth;
-    final incoming = _incomingBreakdown(hero, items).net;
+    final incoming = _heroLossTold(hero, items);
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
     // shrinking the buttons.
