@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.498+1580]
+
+- **Every page knows the room it really has.** The app now tells each page the space left between the phone's status bar and navigation bar, rather than the whole screen. Pages that measured themselves from the screen (sheets, chests, the limits for small phones) now fit the space they actually get. Nothing should look different on today's phones: the main screens were compared before and after, with the bars, and came out the same.
+- **Tablets keep the side rail.** A tablet or a large window still shows the home's tabs down the left side.
+
 ## [2.10.497+1579]
 
 - **The giants' page keeps the Fury gauge clear of the hero, and the weather stays behind the words and buttons.** One storm layer is drawn, by the page.
