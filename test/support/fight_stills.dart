@@ -254,6 +254,7 @@ Future<Scene> openStill(
               frames: false,
               sky: true,
               snow: !simpleFightPage,
+              skyOverlay: !simpleFightPage,
               drift: false,
               child: FightPlateOverride(
                   asset: still.descent

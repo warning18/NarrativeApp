@@ -10,6 +10,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_sky_overlay.dart'
+    show TowerSkyOverlay;
 
 import 'support/fight_page_driver.dart';
 import 'support/fight_stills.dart';
@@ -52,41 +54,84 @@ bool paintedUnder(WidgetTester tester, Finder a, Finder b) {
 }
 
 void main() {
-  for (final calling in ['warrior', 'rogue', 'mage']) {
-    testWidgets('$calling: the weather is behind the page\'s words and buttons',
-        (tester) async {
-      await tester.runAsync(loadAppFonts);
-      rootBundle.clear();
-      InkSprites.reset();
-      final was = simpleFightPage;
-      simpleFightPage = true;
-      addTearDown(() => simpleFightPage = was);
-      final scene = await openStill(
-          tester,
-          Still('weather', (_) async {}, calling: calling, floor: 15, faces: [
-            attack()
-          ], foes: [
-            ('tower_lantern_giant', foe('tower_lantern_giant', health: 90))
-          ]),
-          AppLanguage.en,
-          '',
-          size: const Size(384, 832),
-          bars: (24.0, 56.0));
-      await scene.roll();
-      final weather = keyed((k) => k == 'fight_weather');
-      expect(weather, findsWidgets, reason: 'this floor has weather');
-      for (final name in [
-        'party_slot_player',
-        'enemy_slot_enemy_0',
-        'colossus_reroll',
-        'colossus_keep',
-        'simple_strike_word',
-      ]) {
-        final f = keyed((k) => k == name);
-        if (f.evaluate().isEmpty) continue;
-        expect(paintedUnder(tester, weather, f), isTrue,
-            reason: 'the weather lies over $name');
-      }
-    }, timeout: const Timeout(Duration(minutes: 2)));
+  // (floor, giant?) : floor 15's sky is a sandstorm; 10's and 20's differ.
+  for (final (floor, giant) in [
+    (15, true),
+    (10, true),
+    (15, false),
+    (10, false)
+  ]) {
+    for (final calling in ['warrior', 'mage']) {
+      testWidgets(
+          '${giant ? "giant" : "ordinary"} floor $floor $calling: the weather '
+          'is one layer set behind the page\'s words and buttons',
+          (tester) async {
+        await tester.runAsync(loadAppFonts);
+        rootBundle.clear();
+        InkSprites.reset();
+        final was = simpleFightPage;
+        simpleFightPage = true;
+        addTearDown(() => simpleFightPage = was);
+        final scene = await openStill(
+            tester,
+            Still('weather', (_) async {},
+                calling: calling,
+                floor: floor,
+                faces: [attack()],
+                foes: giant
+                    ? [
+                        (
+                          'tower_lantern_giant',
+                          foe('tower_lantern_giant', health: 90)
+                        )
+                      ]
+                    : [
+                        ('street_bandit', foe('street_bandit', health: 90)),
+                        ('demon_imp', foe('demon_imp', health: 90)),
+                      ]),
+            AppLanguage.en,
+            '',
+            size: const Size(384, 832),
+            bars: (24.0, 56.0));
+        await scene.roll();
+        // One Tower sky at most (the page's, not the screen's besides).
+        expect(find.byType(TowerSkyOverlay).evaluate().length, lessThan(2),
+            reason: 'two storm layers');
+        final weather = keyed((k) => k == 'fight_weather');
+        final storm = keyed((k) => k == 'fight_storm');
+        if (floor == 15) {
+          expect(storm, findsOneWidget, reason: 'floor 15 is a sandstorm');
+        }
+        final strip = keyed((k) => k == 'simple_strip').evaluate().isNotEmpty
+            ? tester.getRect(keyed((k) => k == 'simple_strip').first).top
+            : tester.getRect(keyed((k) => k == 'colossus_reroll').first).top;
+        for (final layer in [weather, storm]) {
+          if (layer.evaluate().isEmpty) continue;
+          for (final name in [
+            'party_slot_player',
+            'enemy_slot_enemy_0',
+            'colossus_reroll',
+            'colossus_keep',
+            'simple_strike_word',
+            'simple_your_turn',
+            'colossus_your_turn',
+            'spells_button',
+          ]) {
+            final f = keyed((k) => k == name);
+            if (f.evaluate().isEmpty) continue;
+            expect(paintedUnder(tester, layer, f), isTrue,
+                reason: 'the weather lies over $name');
+          }
+          // The fury chips (the spell buttons' row).
+          for (final e in keyed((k) => k.startsWith('fury_chip_')).evaluate()) {
+            expect(paintedUnder(tester, layer, find.byWidget(e.widget)), isTrue,
+                reason: 'the weather lies over a spell button');
+          }
+          expect(
+              tester.getRect(layer.first).bottom, lessThanOrEqualTo(strip + 1),
+              reason: 'the weather falls into the die strip');
+        }
+      }, timeout: const Timeout(Duration(minutes: 2)));
+    }
   }
 }

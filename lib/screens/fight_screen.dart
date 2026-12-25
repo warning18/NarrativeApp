@@ -214,6 +214,7 @@ import 'tower/tower_look.dart' show TowerPanelStyle;
 import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
+import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
 import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 import '../data/tower/tower_enemy_name.dart';
 import '../widgets/ink_popup.dart'

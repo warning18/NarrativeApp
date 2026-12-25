@@ -263,6 +263,7 @@ extension _FightSimple on _FightScreenState {
               child: Stack(children: [
             Positioned.fill(child: _buildAnomalyAtmosphere()),
             Positioned.fill(child: _buildWeatherOverlay()),
+            Positioned.fill(child: _towerStorm()),
           ]))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // The slanted cut: one pale line just under the foes' feet (off for
@@ -810,6 +811,27 @@ extension _FightSimple on _FightScreenState {
                 health: e.currentHealth - sure,
                 maxHealth: e.maxHealth,
                 boss: isBossEnemy(e.enemyId, e.data)));
+  }
+
+  /// The Tower's storm and sandstorm streaks (tower_sky_overlay.dart): the
+  /// pages draw them here, in their own weather block, so they lie over the
+  /// scene and never over a plate, a word, a button or the die strip (the
+  /// TowerNight round the fight no longer draws them over the page).
+  Widget _towerStorm() {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null) return const SizedBox.shrink();
+    final run = ref.watch(towerProvider).value?.run;
+    final sky = towerSkyOf(run?.seed ?? 0, tower.floor,
+        rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0);
+    if (!sky.storm) return const SizedBox.shrink();
+    return IgnorePointer(
+        child: RepaintBoundary(
+            key: const Key('fight_storm'),
+            child: TowerSkyOverlay(
+                sky: sky,
+                seed: run?.seed ?? 0,
+                floor: tower.floor,
+                drift: false)));
   }
 
   /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the

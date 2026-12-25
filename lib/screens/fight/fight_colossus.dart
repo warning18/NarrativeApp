@@ -260,6 +260,7 @@ extension _FightColossus on _FightScreenState {
               child: Stack(children: [
             Positioned.fill(child: _buildAnomalyAtmosphere()),
             Positioned.fill(child: _colossusWeather()),
+            Positioned.fill(child: _towerStorm()),
           ]))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
