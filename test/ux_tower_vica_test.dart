@@ -1,7 +1,7 @@
 // Vica presents the Tower's firsts (2.10.415): she walks to what has just
 // arrived and says its line in the practice bubble, one at a time; the tab she
 // presents stays tappable under her and a tap on it reads her line away; with
-// reduced motion she is there at once.
+// reduced motion she is there at once. One line a floor at most (#1863).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_vica.dart'
+    show towerVicaNewVisit;
 
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -57,7 +59,16 @@ void main() {
     expect(container.read(towerDiscoveryProvider).pending, ['gear']);
     await tester.tap(key('tower_bookmark_stats'));
     await settleRounds(tester, rounds: 6, realMs: 20);
-    // Then the next line, and Got it sends her away.
+    // One line a floor (#1863): the Gear's waits for the next floor.
+    expect(key('tower_reveal_gear'), findsNothing, reason: 'one line a floor');
+    expect(key('practice_coach_dog'), findsNothing);
+    // On the next floor (a new visit here), the next line, and Got it sends
+    // her away.
+    towerVicaNewVisit();
+    await tester.tap(key('tower_bookmark_stats'));
+    await settleRounds(tester, rounds: 6, realMs: 20);
+    await tester.tap(key('tower_bookmark_stats'));
+    await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_reveal_gear'), findsOneWidget);
     await tester.tap(key('tower_vica_ok'));
     await settleRounds(tester, rounds: 6, realMs: 20);
