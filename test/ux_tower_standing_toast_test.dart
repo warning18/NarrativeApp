@@ -1,13 +1,13 @@
 // The standing toast (a clan's gift taken) never covers a floor's main
-// button nor swallows its tap, and keeps clear of the four tabs at the top:
-// it floats under the header. At 360 x 640 in French with the two-line
-// message, and at 412 x 860.
+// button nor swallows a tap: it stands under the header, below the four tabs,
+// and a tap on what lies under it (a face of the placing step) goes through.
+// At 360 x 640 in French with the two-line message, and at 412 x 860.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
-    show towerStandingSnackBar;
+    show showTowerStandingToast;
 import 'package:narrative_data_app/screens/tower/tower_pinned_actions.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
@@ -26,7 +26,7 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      var fights = 0;
+      var fights = 0, faces = 0;
       late BuildContext ctx;
       await tester.pumpWidget(MaterialApp(
         theme: inkPopupNotices(
@@ -38,7 +38,14 @@ void main() {
             ctx = c;
             return TowerPinnedActions(
               padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
-              body: const SizedBox.expand(),
+              // A face of the placing step, anywhere on the page: one over
+              // the whole body so it lies under the toast.
+              body: GestureDetector(
+                key: const Key('face'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => faces++,
+                child: const SizedBox.expand(),
+              ),
               actions: Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton(
@@ -50,17 +57,13 @@ void main() {
           }),
         ),
       ));
-      ScaffoldMessenger.of(ctx).showSnackBar(towerStandingSnackBar(
+      showTowerStandingToast(
           ctx,
           'Les Pénitents vous estiment davantage. Estime : 0 à 2\n'
-          'Le Domaine de la Lanterne vous tient à l’œil. Estime : 3 à 2'));
-      await tester.pumpAndSettle();
-      // The card itself (the SnackBar's box also holds its margins).
-      final toast = tester.getRect(find
-          .descendant(
-              of: find.byKey(const Key('tower_standing_toast')),
-              matching: find.byType(Material))
-          .first);
+          'Le Domaine de la Lanterne vous tient à l’œil. Estime : 3 à 2');
+      await tester.pump(const Duration(milliseconds: 400));
+      final toast =
+          tester.getRect(find.byKey(const Key('tower_standing_toast')));
       final fight = tester.getRect(find.byKey(const Key('fight')));
       expect(toast.overlaps(fight), isFalse,
           reason: 'toast $toast over the button $fight');
@@ -68,6 +71,11 @@ void main() {
           reason: 'toast $toast over the tabs');
       await tester.tap(find.byKey(const Key('fight')));
       expect(fights, 1, reason: 'the tap reaches the button');
+      await tester.tapAt(toast.center);
+      expect(faces, 1, reason: 'a tap on the toast goes through to the page');
+      // Gone after its four seconds.
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byKey(const Key('tower_standing_toast')), findsNothing);
     });
   }
 }
