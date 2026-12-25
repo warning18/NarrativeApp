@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.510+1592]
+
+- **The skill you replace no longer drags another off the die.** When you place a new skill, only the skill on the face you choose is lost; your other skills stay where they are. Ranking up a skill no longer pushes that skill off the die, or brings back one you gave up. New climbs and descents play it. In one already begun, the old rule stays, and the page now names the second skill you would lose before you choose.
+- **The Descent's first depths no longer cry ambush.** Depths 2 and 3 said "Ambush: foes strike first" and no ambush came. The tag is gone and the fights are the same.
+- **A store opened at the Descent's depth 2 is no longer skipped.** What the hunters' camp or the pool offers you now waits for you before the next fight.
+
 ## [2.10.509+1591]
 
 - **A heavy blow is always announced a turn ahead.** In the Tower and the Descent, a foe you cannot read now says "HEAVY next turn" with its number as soon as it winds up, where its plate said only "?". An ambush's first round still takes you by surprise.

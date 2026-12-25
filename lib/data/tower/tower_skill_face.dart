@@ -49,6 +49,13 @@ bool? towerSkillFaceOverride;
 /// Whether a new climb plays the trial.
 bool get towerSkillFaceOn => towerSkillFaceOverride ?? towerSkillFaceLive;
 
+/// Test hook: false begins a climb as before [TowerRun.dieKeeps] (#1795).
+@visibleForTesting
+bool? towerDieKeepsOverride;
+
+/// Whether a new climb's die keeps its other skills ([TowerRun.dieKeeps]).
+bool get towerDieKeepsOn => towerDieKeepsOverride ?? true;
+
 /// The face index of a declined skill ("Keep my die as it is",
 /// TowerSkillPlacement.face): the new skill is lost.
 const int towerSkillKeptOff = -1;
@@ -411,12 +418,13 @@ TowerRun towerPlaceSkill(TowerRun run, TowerData data, int faceIndex,
   final held = faceIndex == towerSkillKeptOff
       ? null
       : built.diceSkillAssignments['$faceIndex'];
-  // Only a skill learned from a card on this climb is lost; the calling's
-  // and the people's own skills (a technique face) step aside, still known.
+  // Only a skill learned from a card on this climb is unlearned; the
+  // calling's and the people's own skills step aside, still known: off the
+  // die for the climb with TowerRun.dieKeeps ([towerAsideSkillsOf]).
   final replaced = held != null &&
           held.isNotEmpty &&
           held != skillId &&
-          towerSkillCardsOf(run).contains(held)
+          (run.dieKeeps || towerSkillCardsOf(run).contains(held))
       ? held
       : '';
   return run.copyWith(skillPlaced: [
@@ -442,16 +450,47 @@ TowerRun towerBotPlaceSkills(TowerRun run, TowerData data) {
 }
 
 /// The skills [run]'s placements lost: each replaced or declined, unless a later
-/// placement set it on a face again (a fresh card).
+/// placement set it on a face again (a fresh card). The hero's own skills
+/// are [towerAsideSkillsOf]'s.
 Set<String> towerLostSkillsOf(TowerRun run) {
   final lost = <String>{};
+  final cards = towerSkillCardsOf(run).toSet();
   for (final p in towerSkillPlacementsOf(run)) {
     lost.remove(p.skill);
-    if (p.replaced.isNotEmpty) lost.add(p.replaced);
+    if (cards.contains(p.replaced)) lost.add(p.replaced);
     // Declined: the new skill itself.
     if (p.face == towerSkillKeptOff) lost.add(p.skill);
   }
   return lost;
+}
+
+/// The calling's and the people's own skills [run]'s placements took the face
+/// of (TowerRun.dieKeeps): still known, on no die for the rest of the climb.
+Set<String> towerAsideSkillsOf(TowerRun run) {
+  if (!run.dieKeeps) return const {};
+  final cards = towerSkillCardsOf(run).toSet();
+  return {
+    for (final p in towerSkillPlacementsOf(run))
+      if (p.replaced.isNotEmpty && !cards.contains(p.replaced)) p.replaced,
+  };
+}
+
+/// The skills on [hero]'s die that [run]'s waiting skill, set on face
+/// [faceIndex], would push off it besides the one that face holds: none with
+/// TowerRun.dieKeeps; a climb begun before may lose one (#1795), so the step
+/// says it before the choice.
+List<String> towerPushedOffBy(TowerRun run, TowerData data, int faceIndex,
+    {SimCharacter? hero}) {
+  if (run.dieKeeps) return const [];
+  final built = hero ?? towerHeroOf(run, data);
+  final placed = towerPlaceSkill(run, data, faceIndex, hero: built);
+  if (identical(placed, run)) return const [];
+  final after = towerHeroOf(placed, data).diceSkillAssignments;
+  final held = built.diceSkillAssignments['$faceIndex'];
+  return [
+    for (final id in built.diceSkillAssignments.values.toSet())
+      if (id != held && !after.containsValue(id)) id,
+  ];
 }
 
 /// [hero] (towerHeroOf's, its die in play rolled) with [run]'s placements:
@@ -472,7 +511,7 @@ void towerApplySkillPlacements(
   }
   final faces = hero.diceFaces;
   final chosen = <String, String>{};
-  final offDie = <String>{};
+  final offDie = {...towerAsideSkillsOf(run)};
   for (final p in placements) {
     if (lost.contains(p.skill)) continue;
     if (p.face == towerSkillKeptOff) {
@@ -506,6 +545,9 @@ void towerApplySkillPlacements(
         !waiting.contains(id)),
     skills: skills,
     tiers: hero.skillTiers,
+    // The chosen faces are the player's: the others share the rest (#1795).
+    taken:
+        run.dieKeeps ? {for (final k in chosen.keys) int.parse(k)} : const {},
   );
   hero.diceSkillAssignments = limitedFaceAssignments(
     faces,
