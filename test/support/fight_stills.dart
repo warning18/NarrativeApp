@@ -14,7 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
-import 'package:narrative_data_app/combat/field_anomaly.dart' show FightStage;
+import 'package:narrative_data_app/combat/field_anomaly.dart'
+    show FightStage, forcedFieldAnomaly;
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -179,6 +180,7 @@ class Still {
       this.session = const {},
       this.armourMeter = false,
       this.sky,
+      this.anomaly,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -197,6 +199,9 @@ class Still {
 
   /// The weather the fight is fought under.
   final WeatherKind? sky;
+
+  /// A ground anomaly forced on the fight (its id), to picture its sign.
+  final String? anomaly;
   final Map<String, dynamic> session;
 }
 
@@ -299,6 +304,7 @@ Future<void> pushStill(Scene scene, Still still,
                       towerFloor: still.floor,
                       forceElite: still.elite,
                       sky: still.sky,
+                      forcedAnomaly: forcedFieldAnomaly(still.anomaly),
                       forcedAffixes: still.affixes,
                       foeDice: true,
                       foeDiceRead: still.read,

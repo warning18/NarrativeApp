@@ -154,6 +154,18 @@ List<Still> _stills() => [
             faces: [attack('None', 6)],
             floor: floor,
             foes: [(id, foe(id, health: 20))]),
+      // The ground's anomaly sign, forced (QA_STILLS_ONLY=0-anomaly).
+      for (final id in ['fog_bank', 'sea_storm'])
+        Still('0-anomaly-$id', (s) async {
+          for (var round = 0; round < 3; round++) {
+            await s.roll();
+            await s.shot('r$round-rolled');
+            await s.confirm();
+            await s.until(() => s.page.canRoll || s.won != null);
+            await s.tick(6);
+            await s.shot('r$round-after');
+          }
+        }, faces: [attack()], anomaly: id, floor: 23, foes: _pack(60)),
       Still('0-three', (s) async {
         await s.roll();
         await s.shot('rolled');
