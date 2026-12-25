@@ -630,20 +630,19 @@ extension _FightColossus on _FightScreenState {
                                     style: ts(26, c: fxPaper)))))))),
       // What struck the party and what the ground did (the Tower page's own
       // block: "Caged Flame: 7, blocked 3", "Storm: -3", "Wellspring: Caged
-      // Flame +5"). On a short screen (the gauge on the ledge, the strip's
+      // Flame +5"), over the giant's robe (the strip's top row holds the gauge),
       // top row the dice's) it stands over the giant's robe above the ledge,
       // clear of the potion and its hint, never cut.
-      if (tight)
-        if (_struckBlock(ts) case final block?)
-          Positioned(
-              left: 110,
-              right: 8,
-              bottom: plateBottom + 82,
-              child: IgnorePointer(
-                  child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.15, child: block)))),
+      if (_struckBlock(ts) case final block?)
+        Positioned(
+            left: tight ? 110 : 140,
+            right: 8,
+            bottom: tight ? plateBottom + 82 : pad.bottom + zoneH + 58,
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.15, child: block)))),
       // The dice zone: the dark strip under the ledge, the calling's gauge
       // and the spells at its foot.
       Positioned(
@@ -742,20 +741,6 @@ extension _FightColossus on _FightScreenState {
                     else
                       const SizedBox(height: 2),
                   ])))),
-      // A tall screen: the same block in the strip's top row, right of the
-      // hero and left of the gauge (drawn after the strip, never veiled).
-      if (!tight)
-        if (_struckBlock(ts, onStrip: true) case final block?)
-          Positioned(
-              left: 140,
-              right: box.width * .42 + 4,
-              bottom: pad.bottom + zoneH - 43,
-              height: 42,
-              child: IgnorePointer(
-                  child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.15, child: block)))),
       // On its soft backing, on one line, above the die (which stands on the
       // ledge there).
       if (tight)
