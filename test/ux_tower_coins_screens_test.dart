@@ -29,6 +29,7 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 final _data = towerDataFromAssets();
 
@@ -130,6 +131,14 @@ void main() {
     await _settle(t);
     await t.tap(find.byKey(const Key('tower_banish')));
     await _settle(t);
+    // Cancel and Banish on one row, both clear of the iron frame.
+    expect(find.text('Cancel'), findsOneWidget);
+    _clearOfFrame(t, find.widgetWithText(TextButton, 'Cancel'));
+    _clearOfFrame(t, find.byKey(const Key('tower_banish_yes')));
+    expect(
+        t.getRect(find.widgetWithText(TextButton, 'Cancel')).center.dy,
+        closeTo(
+            t.getRect(find.byKey(const Key('tower_banish_yes'))).center.dy, 1));
     await t.tap(find.byKey(const Key('tower_banish_yes')));
     await _settle(t);
     expect(c.read(towerProvider).value!.run!.coins, lessThan(after));
@@ -161,6 +170,20 @@ void main() {
         prefs: {towerMarksPrefsKey: _prog(_full)});
     expect(find.byKey(const Key('tower_door_slot_0')), findsOneWidget);
     expect(find.byKey(const Key('tower_door_slot_1')), findsNothing);
+    // A slot's pick says what one picks, and closes with Cancel.
+    await t.tap(find.byKey(const Key('tower_door_slot_0')));
+    await _settle(t);
+    expect(find.byKey(const Key('tower_door_pick_title')), findsOneWidget);
+    expect(find.text('A perk for slot 1'), findsOneWidget);
+    // Its words, clear of the frame (the option's tap area runs the width).
+    _clearOfFrame(
+        t,
+        find.descendant(
+            of: find.byKey(const Key('tower_door_pick_none')),
+            matching: find.byType(Text)));
+    await t.tap(find.byKey(const Key('tower_door_pick_none')));
+    await _settle(t);
+    expect(find.byKey(const Key('tower_door_pick_title')), findsNothing);
   });
 
   testWidgets('the end tally', (t) async {
@@ -243,4 +266,21 @@ void main() {
           lang: lang);
     }
   });
+}
+
+/// Whether [button] stands wholly inside the iron frame of the dialog around
+/// it, clear of the frame's ring (consistency PR 2: no button cut by it).
+void _clearOfFrame(WidgetTester t, Finder button) {
+  final dialog = find.ancestor(of: button, matching: find.byType(Material));
+  final frame = t.widgetList<Material>(dialog).firstWhere(
+      (m) => m.shape is InkPopupBorder,
+      orElse: () => throw TestFailure('no iron frame around the button'));
+  final box = t.getRect(find.byWidget(frame));
+  final ring = (frame.shape! as InkPopupBorder).inset;
+  final r = t.getRect(button);
+  expect(
+      box.deflate(ring - 0.5).contains(r.topLeft) &&
+          box.deflate(ring - 0.5).contains(r.bottomRight),
+      isTrue,
+      reason: 'button $r cut by the frame $box (ring $ring)');
 }

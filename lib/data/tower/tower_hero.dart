@@ -627,6 +627,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).
   if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
+  // A hero who cannot cast in a real fight (the Carver, towerCastsSpells)
+  // knows no spell: a card taken on a save from before, or a start spell,
+  // is never cast by the bot either (#1854).
+  if (!towerCastsSpells(run.professionId, run.rules)) hero.knownSpells.clear();
   // The merges' rules (tower_rare_cards.dart, v2.10.449): the merged skill
   // on every face its halves held, last.
   if (run.mergeRules) towerApplyFuseBothFaces(hero, data);
@@ -662,6 +666,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       skillTiers: hero.skillTiers,
       skillFace: run.skillFace,
       basicSkills: run.basicSkills,
+      castsSpells: towerCastsSpells(run.professionId, run.rules),
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {
