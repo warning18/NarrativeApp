@@ -49,8 +49,8 @@ void main() {
       start(seed).copyWith(floor: floor + 1, store: floor, coins: coins);
 
   test('rules 23 was live; 24 is now the newest', () {
-    expect(towerRulesLive, 29);
-    expect(towerRulesMax, 29);
+    expect(towerRulesLive, 30);
+    expect(towerRulesMax, 30);
     expect(towerRareMerchantRules, 23);
   });
 

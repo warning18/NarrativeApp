@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'overlay_place.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 
@@ -71,8 +72,10 @@ class _CorePopHostState extends State<CorePopHost> {
     final box = widget.anchor.currentContext?.findRenderObject();
     final overlay = Overlay.maybeOf(context);
     if (box is! RenderBox || !box.attached || overlay == null) return;
-    final at = box.localToGlobal(
-        Offset(box.size.width / 2, widget.middle ? box.size.height / 2 : 0));
+    final at = toOverlay(
+        context,
+        box.localToGlobal(Offset(
+            box.size.width / 2, widget.middle ? box.size.height / 2 : 0)));
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _PopChip(

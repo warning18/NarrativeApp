@@ -59,6 +59,7 @@ class TowerNight extends ConsumerWidget {
       this.sky = false,
       this.drift = true,
       this.snow = true,
+      this.skyOverlay = true,
       this.skyBottom = 0});
 
   final Widget child;
@@ -76,6 +77,11 @@ class TowerNight extends ConsumerWidget {
   /// Whether the scope's snow falls over everything under it (the simple
   /// fight pages draw their own weather and stop it at the die strip).
   final bool snow;
+
+  /// Whether the Tower's storm (and sandstorm) streaks are drawn over [child]
+  /// here. The fight's new pages draw them themselves, between their scene
+  /// and their words and buttons, so they turn it off.
+  final bool skyOverlay;
 
   /// How far above the bottom the floor's sky stops (the simple fight page's
   /// die strip is never rained on).
@@ -161,18 +167,19 @@ class TowerNight extends ConsumerWidget {
               // drifting and building (tower_sky_overlay.dart).
               // The weather and the embers move all the time: each on its
               // own layer, so they never repaint the page under them.
-              Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: skyBottom,
-                  child: ClipRect(
-                      child: RepaintBoundary(
-                          child: TowerSkyOverlay(
-                              sky: floorSky,
-                              seed: runSeed,
-                              floor: floorNow,
-                              drift: drift)))),
+              if (skyOverlay)
+                Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: skyBottom,
+                    child: ClipRect(
+                        child: RepaintBoundary(
+                            child: TowerSkyOverlay(
+                                sky: floorSky,
+                                seed: runSeed,
+                                floor: floorNow,
+                                drift: drift)))),
               if (embers > 0)
                 Positioned.fill(
                     child:

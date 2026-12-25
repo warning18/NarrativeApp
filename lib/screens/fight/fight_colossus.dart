@@ -248,6 +248,20 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
+      // Weather and dust lie over the giant and its picture, never over the
+      // plates, the hero, the gauge or the buttons (drawn after it), nor the
+      // dice strip: as on the ordinary page.
+      Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: pad.bottom + dieZone,
+          child: ClipRect(
+              child: Stack(children: [
+            Positioned.fill(child: _buildAnomalyAtmosphere()),
+            Positioned.fill(child: _colossusWeather()),
+            Positioned.fill(child: _towerStorm()),
+          ]))),
       // The giant's anchor: effects and numbers land on its chest.
       Positioned(
           left: box.width * .30,
@@ -645,7 +659,11 @@ extension _FightColossus on _FightScreenState {
                     // the gauge reads on the snow and the stone.
                     if (!tight)
                       Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          // The Fury meter stands right of the hero (his legs are
+                          // at the left, as on a short screen), never across
+                          // him; the other callings' rows lie under his feet.
+                          padding: EdgeInsets.only(
+                              left: _carver ? 136 : 12, right: 12),
                           child: SizedBox(
                               height: 44,
                               child: Align(
@@ -752,17 +770,6 @@ extension _FightColossus on _FightScreenState {
         keys: _panelFxKeys,
         child: Stack(children: [
           Positioned.fill(child: battle),
-          // Weather and dust stay in the scene, never over the dice strip.
-          Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: pad.bottom + dieZone,
-              child: ClipRect(
-                  child: Stack(children: [
-                Positioned.fill(child: _buildAnomalyAtmosphere()),
-                Positioned.fill(child: _colossusWeather()),
-              ]))),
           Positioned.fill(
               child: IgnorePointer(
                   child: CombatVfxLayer(

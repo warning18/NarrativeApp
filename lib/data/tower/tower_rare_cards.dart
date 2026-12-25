@@ -95,7 +95,9 @@ TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
   if (!run.emptyFace || run.floor <= 5) return floor;
   // The Descent: its own scales (towerEmptyFaceDescentScale).
   final scale = run.isDescent
-      ? towerEmptyFaceDescentScale[run.professionId]
+      ? (run.descentRetune
+          ? towerEmptyFaceDescentScale30
+          : towerEmptyFaceDescentScale)[run.professionId]
       : towerEmptyFaceLateScale[run.professionId];
   return scale == null ? floor : floor.scaledBy(scale);
 }

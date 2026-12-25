@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.498+1580]
+
+- **Every page knows the room it really has.** The app now tells each page the space left between the phone's status bar and navigation bar, rather than the whole screen. Pages that measured themselves from the screen (sheets, chests, the limits for small phones) now fit the space they actually get. Nothing should look different on today's phones: the main screens were compared before and after, with the bars, and came out the same.
+- **Tablets keep the side rail.** A tablet or a large window still shows the home's tabs down the left side.
+
+## [2.10.497+1579]
+
+- **The giants' page keeps the Fury gauge clear of the hero, and the weather stays behind the words and buttons.** One storm layer is drawn, by the page.
+- **Sparks, coins, the card taken, the spells list and pop-ins land on their targets whatever the bars.** They were drawn up to 41 dp off on a phone with bars.
+- **"Your turn" gives way when a foe's plate would stand on it; the anomaly sign moves to the top corner.** On three foes the lowered row no longer covers the middle foe's horns.
+- **A picture that failed to load is asked for again** instead of staying blank.
+
+## [2.10.496+1578]
+
+- **In the Descent, the warrior's and the cleric's foes past depth 5 are a little tougher, to bring both back to the balance intended.** New descents only.
+
 ## [2.10.495+1577]
 
 - **The Tower's weather lasts five floors and changes after each guardian (rules 29).** Half the stretches are clear, and the same weather never comes twice in a row. New climbs only: a climb already begun, the Descent and the story keep theirs.

@@ -152,6 +152,7 @@ class TowerRun {
     this.fuseCards = false,
     this.descentGate = false,
     this.emptyFace = false,
+    this.descentRetune = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -432,6 +433,7 @@ class TowerRun {
       // The Descent's gate (v2.10.452): absent, off.
       descentGate: json['descentGate'] == true,
       emptyFace: json['emptyFace'] == true,
+      descentRetune: json['descentRetune'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -915,6 +917,12 @@ class TowerRun {
   /// keeps its die.
   final bool emptyFace;
 
+  /// Rules 30's Descent scales (towerDescentRetuneRules, the user's go of
+  /// 25 December 2026): a descent begun on rules 30 or later meets
+  /// towerEmptyFaceDescentScale30; one begun before keeps rules 28's
+  /// towerEmptyFaceDescentScale. False on a Tower climb.
+  final bool descentRetune;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1390,6 +1398,7 @@ class TowerRun {
         fuseCards: fuseCards,
         descentGate: descentGate,
         emptyFace: emptyFace,
+        descentRetune: descentRetune,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1568,6 +1577,7 @@ class TowerRun {
         if (fuseCards) 'fuseCards': true,
         if (descentGate) 'descentGate': true,
         if (emptyFace) 'emptyFace': true,
+        if (descentRetune) 'descentRetune': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,

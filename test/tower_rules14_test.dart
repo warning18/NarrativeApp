@@ -35,8 +35,8 @@ void main() {
   }
 
   test('rules 14 built (15 live since the Heat ease)', () {
-    expect(towerRulesLive, 29);
-    expect(towerRulesMax, 29);
+    expect(towerRulesLive, 30);
+    expect(towerRulesMax, 30);
     expect(towerLateWallRules, 14);
   });
 
