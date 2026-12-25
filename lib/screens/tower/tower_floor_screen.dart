@@ -419,6 +419,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
               // A boon bought by the fire waits for its pick: no fight yet.
               enabled: !_busy && run.stallOffer.isEmpty,
+              climb: resting,
               readable: !towerDiceUnreadable(ahead, data),
               // A merchant's landing: the store is left as Back to the stair did,
               // then the fight (v2.10.406).

@@ -39,7 +39,12 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     required this.readable,
     required this.onEnter,
     this.enabled = true,
+    this.climb = false,
   });
+
+  /// The banner leads up to the next floor (a cleared floor with nothing
+  /// left to choose): its word is "Go up", not "Fight".
+  final bool climb;
 
   final List<TowerFoeInfo> foes;
 
@@ -181,6 +186,43 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               ]),
             ),
           ),
+          // What the banner does and whom it leads to, small, just above
+          // it (QA's L3 of 2.10.498, finding 6): "Fight" (or "Go up"), the
+          // foes' names under the word. The taps stay the same; the plate a
+          // tap shows takes its place.
+          if (!_selected)
+            Positioned(
+              right: 0,
+              bottom: towerFoeBannerHeight + 4,
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: 150,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                            tr(
+                                ref,
+                                widget.climb
+                                    ? 'tower_banner_climb'
+                                    : 'tower_banner_fight'),
+                            key: const Key('tower_foe_banner_word'),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                                color: inkPaper,
+                                letterSpacing: 0.6,
+                                shadows: _halo)),
+                        Text(names.join(', '),
+                            key: const Key('tower_foe_banner_names'),
+                            textAlign: TextAlign.right,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11, color: inkSand, shadows: _halo)),
+                      ]),
+                ),
+              ),
+            ),
           if (_selected)
             Positioned(
               right: 0,
@@ -191,6 +233,12 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
         ]));
   }
 }
+
+/// A dark halo behind the words that stand on the plate itself.
+const List<Shadow> _halo = [
+  Shadow(color: inkBlack, blurRadius: 3),
+  Shadow(color: inkBlack, blurRadius: 6),
+];
 
 /// The banners that are a flag on a pole (outlaw, cultist): the shadow sits
 /// high on the cloth, to the pole's right.
