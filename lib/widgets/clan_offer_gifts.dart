@@ -356,7 +356,14 @@ class ClanHandFan extends StatelessWidget {
     this.onSwipeUp,
     this.names = const [],
     this.rest = _rest,
+    this.up = _up,
+    this.lift = 24,
   });
+
+  /// How big the card in hand draws, and how far it rises: a short phone
+  /// passes less so the card in hand stays whole above the offer's buttons.
+  final double up;
+  final double lift;
 
   /// How big the resting cards draw (of a card's own size): a short phone
   /// passes a little less so the hand and its buttons fit (#1882).
@@ -404,8 +411,8 @@ class ClanHandFan extends StatelessWidget {
   /// The hand's height: a card in hand, lifted; at rest the hand takes only
   /// what the three resting cards need (and grows, with a short ease, when
   /// one is touched), so no empty band sits above it.
-  static double get liftedHeight => _clanCardHeight * _up + 42;
-  static double get restHeight => _clanCardHeight * _rest + 22;
+  double get liftedHeight => _clanCardHeight * up + lift + 18;
+  double get restHeight => _clanCardHeight * rest + 22;
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +422,7 @@ class ClanHandFan extends StatelessWidget {
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth;
           final restW = _clanCardWidth * rest;
-          const upW = _clanCardWidth * _up;
+          final upW = _clanCardWidth * up;
           final step =
               n <= 1 ? 0.0 : ((width - restW) / (n - 1)).clamp(0.0, 104.0);
           // A widened gap before [roomy], taken from the others' steps (each
@@ -438,7 +445,7 @@ class ClanHandFan extends StatelessWidget {
           final left0 = (width - total) / 2;
           Widget one(int i) {
             final isUp = lit == i;
-            final k = isUp ? _up : rest;
+            final k = isUp ? up : rest;
             final centre = (n - 1) / 2;
             final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
             final dim = dimOthers && lit >= 0 && !isUp;
@@ -449,7 +456,7 @@ class ClanHandFan extends StatelessWidget {
               duration: Motion.fast,
               curve: Curves.easeOut,
               left: left,
-              bottom: isUp ? 24 : 0,
+              bottom: isUp ? lift : 0,
               // The taps and the swipe sit inside the rotation, so the hit area
               // is the card as drawn (a rotated card used to answer where its
               // upright box was, up to ~20 px off at the fan's edge).

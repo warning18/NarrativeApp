@@ -32,7 +32,6 @@ import 'package:narrative_data_app/data/tower/tower_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -47,6 +46,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_die_as_rolled.dart';
 
 /// The kind a numbered face is drawn with on a disc today (tower_face_disc).
 const _kindAbbr = {
@@ -176,14 +176,10 @@ void main() {
 
   // The faces of the die in play as the fight builds them (fight_setup.dart:
   // limitedFaceAssignments over the session's diceSkillAssignments of the
-  // die; a face with a pick casts it, dice_faces.dart's faceSkillId).
+  // die; a face with a pick casts it, dice_faces.dart's faceSkillId; then a
+  // Bastion Carver's own faces: tower_die_as_rolled.dart).
   List<_Rolled> fightFaces(TowerRun run) {
-    final hero = towerHeroOf(run, data);
-    final session = towerSessionOf(run, data, hero: hero);
-    final die = session.equippedDiceId!;
-    final shown = hero.ownedDice[die]!;
-    final kept = limitedFaceAssignments(data.facesOf(die),
-        session.diceSkillAssignments[die] ?? const {}, data.skills);
+    final (faces: shown, :kept) = dieAsRolled(run, data);
     return [
       for (var i = 0; i < shown.length; i++)
         (

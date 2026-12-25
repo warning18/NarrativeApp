@@ -14,6 +14,17 @@ isn't reconstructable from git history alone.
 - **Two foes winding up together tell the right numbers.** The second one's number now counts the armour the first one's blow will use up.
 - **Your own plate counts poison and burns.** The loss it shows is all you will have lost by your next roll: the foes' blows, then the poison and the burn. Each foe's plate still tells its own blow.
 
+## [2.10.508+1590]
+
+- **The warrior's Bastion Slam shows where it really is.** From the third floor, a Bastion Carver's die is rolled with Bastion Slam on one face and the first Guard carved one higher. The Dice tab and the faces on the fight buttons now show the die as the fight rolls it, so the Guard reads 2, not 1, and the Slam sits on its own face.
+- **Placing a new skill says what happens to the Slam.** If the new skill goes on the Slam's face, the step says the Slam moves to another face, and which one, or that it is lost.
+- **A clan's standing note waits for its turn.** It no longer counts down behind a full-screen step (placing a skill, the market, an event, the floor's arrival, an ambush, a check). It shows once that step closes, for its full time.
+- **The weather stays behind an open tab.** Rain and snow no longer fall over the Stats, Gear, Dice and Spells panels.
+- **Skill cards say what they do first.** A skill or fusion card now leads with its effect for your hero, in bold: "Damage 11 · Fire", "Damage 8 · Earth · Poison for 3 turns". The skill's own words follow, smaller. An oath card says what it gives ("Gain: the clan's die, a free parley, half-price stalls.") and what it costs.
+- **The same line everywhere.** Under the hand and on the page where you place the new skill, the same effect line is shown.
+- **The cards fit a small phone.** On a 360 × 640 phone the card you hold stands whole above Take.
+- **Placing a new skill fits the screen.** The title is on one line, and every face of the die can be tapped without scrolling, at least a finger wide. On a small phone "Place it here" stays fixed at the bottom with the line about what you keep or lose just above it; the other two choices are just below. The new face's ribbon says "NEW" at every size, in your language.
+
 ## [2.10.507+1589]
 
 - **The spells list opens downward over the die strip, in two columns from four spells.** Up to six spells at once on a tall phone, four on a small one; the foes, the hero and the plates stay in sight, a close button shuts it. *(La liste des sorts s'ouvre vers le bas, sur deux colonnes dès quatre sorts : jusqu'à six sorts d'un coup sur un grand téléphone, quatre sur un petit ; les ennemis, le héros et les plaques restent visibles, un bouton de fermeture la ferme.)*
