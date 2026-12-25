@@ -4,6 +4,8 @@
 // the bubble and the End practice button take taps. UX-2 draws its final look;
 // this is the plain tour bubble (speech_bubble.dart).
 import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,8 @@ import '../l10n/app_strings.dart';
 import '../widgets/practice_overlay.dart';
 import '../widgets/practice_strip_coach.dart';
 import '../providers/companion_name_provider.dart';
+import '../screens/fight/fight_page_parts.dart'
+    show FightFoePlate, FightHeroPlate;
 import '../providers/player_session_provider.dart';
 import 'guide_tour.dart' show guidePortraitAsset, tutorialTargetRect;
 import 'practice_fight.dart';
@@ -144,6 +148,28 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     return found;
   }
 
+  /// The figures and their plates on the new page, which the line never
+  /// covers.
+  List<Rect> _sceneParts() {
+    final out = <Rect>[];
+    void visit(Element e) {
+      final w = e.widget;
+      final k = w.key;
+      if (w is FightFoePlate ||
+          w is FightHeroPlate ||
+          (k is ValueKey<String> &&
+              (k.value == 'simple_hero' ||
+                  k.value.startsWith('simple_foe_')))) {
+        final r = _globalOf(e);
+        if (r != null) out.add(r);
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return out;
+  }
+
   Rect? _globalOf(Element? e) {
     final box = e?.renderObject;
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
@@ -267,46 +293,99 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
                 // About the scene, or too long for the strip's free row.
                 (_target!.bottom < top || words.length > 110));
         // A sheet about the gauge opens under it, the gauge lit above.
+        // Not when that leaves it too little room (a part low in the strip,
+        // on a short phone): then it covers the strip, the words say where.
         if (sheet &&
             _target != null &&
             top != null &&
-            _target!.top >= top - 1) {
+            _target!.top >= top - 1 &&
+            size.height -
+                    MediaQuery.paddingOf(context).bottom -
+                    _target!.bottom >=
+                140) {
           top = _target!.bottom + 2;
         }
         Rect? local(Rect? r) => r?.shift(-origin);
         // The line over the page's "Your turn" word (hidden under it).
         final yourTurn = local(_globalOf(_keyed('simple_your_turn')));
-        // A short phone: the line in the strip's free row under the buttons,
-        // so the foe's plate stays readable.
+        // A short phone: the line in the strip, so the foe's plate and the
+        // figures stay readable. The places it may take, best first; it takes
+        // the first its height fits in:
+        // - the strip's free row under the dice and buttons;
+        // - just under the part it points at, when that part reaches into
+        //   the row from above (the die);
+        // - over the strip's top rows, its foot just above the part and the
+        //   die (the spells button stands in the free row; a taller strip,
+        //   the Inker's and the Tracker's, leaves that row too thin).
         final row = local(_globalOf(_keyedType('FightDieRow')));
+        final die = local(_pageRect('page.die'));
         final pad = MediaQuery.paddingOf(context);
-        final free = !sheet && size.height < 700 && row != null
-            ? Rect.fromLTRB(
-                8, row.bottom - 6, size.width - 8, size.height - pad.bottom - 2)
-            : null;
-        // Never over the part it asks for (the spells button stands in that
-        // row): then just above that part, over the strip, so the foe's plate
-        // and the figures stay readable.
-        // A part standing above the row and reaching into it (the die): the
-        // line just under that part.
         final t = _target;
-        final onTarget = free != null && t != null && free.overlaps(t);
-        final under = onTarget && t.center.dy < free.top
-            ? Rect.fromLTRB(free.left, t.bottom + 2, free.right, free.bottom)
-            : null;
-        final roomUnder = under != null && under.height >= 60;
-        final slot = onTarget ? (roomUnder ? under : null) : free;
-        final foot = onTarget && !roomUnder ? t.top - 4 : null;
+        final rooms = <PracticeLineRoom>[];
+        if (!sheet && size.height < 700 && row != null) {
+          final left = 8.0, right = size.width - 8;
+          final free = Rect.fromLTRB(
+              left, row.bottom - 6, right, size.height - pad.bottom - 2);
+          if (t == null || !free.overlaps(t)) {
+            rooms.add(PracticeLineRoom(free));
+          } else if (t.center.dy < free.top) {
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(left, t.bottom + 2, right, free.bottom)));
+          }
+          if (top != null) {
+            var foot = die?.top ?? row.top;
+            if (t != null && t.top >= top) foot = math.min(foot, t.top);
+            // Its top may rise out of the strip to just under the lowest
+            // figure or plate.
+            final lowest = [
+              for (final r in _sceneParts()) r.shift(-origin).bottom
+            ].where((b) => b <= top! + 2).fold<double>(0, math.max);
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(
+                    left, math.min(top + 2, lowest + 2), right, foot - 4),
+                foot: true));
+            // Else over the dice too, just above the part asked for, when
+            // the step needs no die (the spells button).
+            final needsDice = switch (_step.until) {
+              PracticeUntil.rolled ||
+              PracticeUntil.rerolled ||
+              PracticeUntil.meterFull ||
+              PracticeUntil.confirmed ||
+              PracticeUntil.held =>
+                true,
+              _ => false,
+            };
+            if (!needsDice && t != null && t.top >= top && t.top > foot) {
+              rooms.add(PracticeLineRoom(
+                  Rect.fromLTRB(
+                      left, math.min(top + 2, lowest + 2), right, t.top - 4),
+                  foot: true));
+            }
+          }
+          // Last, the top of the scene, its foot just above the highest plate
+          // (it hides the "Your turn" word, as on a tall phone).
+          final highest = [for (final r in _sceneParts()) r.shift(-origin).top]
+              .fold<double>(size.height, math.min);
+          if (highest < size.height) {
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(left, pad.top + 2, right, highest - 4),
+                foot: true));
+          }
+        }
         final asksNext = !sheet && (_step.until == null || _last);
         // While Next is asked, the game's own red buttons are veiled grey.
+        // The part the step lights stays red (the strike's Confirm).
         final veils = asksNext
-            ? [for (final r in _redButtons()) r.shift(-origin)]
+            ? [
+                for (final r in _redButtons())
+                  if (t == null || !r.shift(-origin).overlaps(t))
+                    r.shift(-origin)
+              ]
             : const <Rect>[];
         return PracticeStripCoach(
           last: _last,
           lineTop: yourTurn?.top,
-          lineSlot: slot,
-          lineBottom: foot,
+          lineRooms: rooms,
           veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,

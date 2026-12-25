@@ -218,12 +218,18 @@ List<PracticeStep> practiceStepsNewPageFor(String calling) => [
         'cleric' => const [
             PracticeStep('practice_cleric_burn', target: 'page.gauge'),
           ],
+        'ranger' => const [
+            PracticeStep('practice_ranger_full',
+                target: 'page.gauge', until: PracticeUntil.meterFull),
+            PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
+            PracticeStep('practice_ranger_shot', target: 'page.confirm'),
+          ],
         _ => [
             PracticeStep('practice_${calling}_full',
                 target: 'page.gauge', until: PracticeUntil.meterFull),
-            // The gesture moves it on (the game's Confirm, not a Next).
-            PracticeStep('practice_${calling}_strike',
-                target: 'page.confirm', until: PracticeUntil.confirmed),
+            // A Next, not the game's Confirm: the payoff may already have
+            // played, or the dummy fallen, so no Confirm may come.
+            PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
           ],
       },
       const PracticeStep('practice_close', sheet: true),

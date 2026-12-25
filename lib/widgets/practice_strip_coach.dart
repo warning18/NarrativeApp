@@ -39,8 +39,7 @@ class PracticeStripCoach extends StatelessWidget {
     this.portrait,
     this.stepKey,
     this.lineTop,
-    this.lineSlot,
-    this.lineBottom,
+    this.lineRooms = const [],
     this.veils = const [],
     this.last = false,
   });
@@ -52,14 +51,10 @@ class PracticeStripCoach extends StatelessWidget {
   /// hides while it is there (null: under the title bar).
   final double? lineTop;
 
-  /// A short phone: the line goes in the die strip's free row under the
-  /// buttons, so the foe's plate stays readable (null: at the top).
-  final Rect? lineSlot;
-
-  /// A short phone whose free row holds the part asked for (the spells
-  /// button): the line's foot sits at this height, just above that part, so
-  /// the foe's plate and the figures stay readable.
-  final double? lineBottom;
+  /// A short phone: the places the line may take, in the strip so the foe's
+  /// plate and the figures stay readable, best first. The line takes the
+  /// first its height fits in (empty: at [lineTop]).
+  final List<PracticeLineRoom> lineRooms;
 
   /// The game's own red buttons while Next is asked: veiled grey, so only one
   /// red button asks for the tap.
@@ -152,50 +147,52 @@ class PracticeStripCoach extends StatelessWidget {
   Widget _next() => InkPopupButton(
       key: const Key('practice_next'), label: nextLabel, onPressed: onNext);
 
-  /// One short line at the top of the scene, under the title bar.
+  /// One short line at the top of the scene, under the title bar; on a short
+  /// phone in the first of [lineRooms] it fits in.
   Widget _line(BuildContext context) {
-    final slot = lineSlot;
-    final foot = slot == null ? lineBottom : null;
-    final small = slot != null || foot != null;
-    final top = foot != null
-        ? null
-        : slot?.top ?? lineTop ?? MediaQuery.paddingOf(context).top + 52;
-    return Positioned(
-      left: slot?.left ?? 10,
-      right: slot == null ? 10 : size.width - slot.right,
-      top: top,
-      bottom: foot == null ? null : size.height - foot,
-      child: Material(
-        key: stepKey,
-        color: inkPopupFill,
-        shape: const InkPopupBorder.notice(),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-          child: Row(children: [
-            _face(small ? 26 : 34),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                  if (title.isNotEmpty)
-                    Text(title,
-                        style: _words(context, 11).copyWith(
-                            color: Palette.apolloSand,
-                            fontWeight: FontWeight.w700)),
-                  Text(text,
-                      key: const Key('practice_line_text'),
-                      style: _words(context, small ? 12.5 : 13.5)),
-                ])),
-            if (nextLabel.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              _next(),
-            ],
-            _skip(context),
-          ]),
-        ),
+    final small = lineRooms.isNotEmpty;
+    final words = Material(
+      key: stepKey,
+      color: inkPopupFill,
+      shape: const InkPopupBorder.notice(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+        child: Row(children: [
+          _face(small ? 26 : 34),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                // On a short phone the portrait alone says who speaks.
+                if (title.isNotEmpty && !small)
+                  Text(title,
+                      style: _words(context, 11).copyWith(
+                          color: Palette.apolloSand,
+                          fontWeight: FontWeight.w700)),
+                Text(text,
+                    key: const Key('practice_line_text'),
+                    style: _words(context, small ? 12.5 : 13.5)),
+              ])),
+          if (nextLabel.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            _next(),
+          ],
+          _skip(context),
+        ]),
       ),
+    );
+    if (small) {
+      return Positioned.fill(
+          child: CustomSingleChildLayout(
+              delegate: _RoomsLayout(lineRooms), child: words));
+    }
+    return Positioned(
+      left: 10,
+      right: 10,
+      top: lineTop ?? MediaQuery.paddingOf(context).top + 52,
+      child: words,
     );
   }
 
@@ -256,4 +253,44 @@ class PracticeStripCoach extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A place the practice line may take on a short phone: [rect]; with [foot],
+/// the line's foot sits on its bottom (just above the part it points at).
+class PracticeLineRoom {
+  const PracticeLineRoom(this.rect, {this.foot = false});
+
+  final Rect rect;
+  final bool foot;
+}
+
+/// Puts the line in the first room its height fits in; in the tallest one if
+/// none.
+class _RoomsLayout extends SingleChildLayoutDelegate {
+  _RoomsLayout(this.rooms);
+
+  final List<PracticeLineRoom> rooms;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tightFor(width: rooms.first.rect.width)
+          .copyWith(minHeight: 0, maxHeight: constraints.maxHeight);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final room = rooms.firstWhere((r) => r.rect.height >= childSize.height,
+        orElse: () =>
+            rooms.reduce((a, b) => b.rect.height > a.rect.height ? b : a));
+    final r = room.rect;
+    return Offset(r.left, room.foot ? r.bottom - childSize.height : r.top);
+  }
+
+  @override
+  bool shouldRelayout(_RoomsLayout old) =>
+      old.rooms.length != rooms.length ||
+      [
+        for (var i = 0; i < rooms.length; i++)
+          old.rooms[i].rect != rooms[i].rect ||
+              old.rooms[i].foot != rooms[i].foot
+      ].any((d) => d);
 }
