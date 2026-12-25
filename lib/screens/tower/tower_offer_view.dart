@@ -52,6 +52,7 @@ import '../../l10n/app_locale.dart';
 import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
 import '../../l10n/app_strings.dart';
+import 'tower_no_ink.dart';
 import '../../providers/clans_provider.dart';
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../widgets/clan_offer_gifts.dart';
@@ -623,17 +624,32 @@ Widget _styledCardFor(
     // (the words under the hand say what it does).
     note: reward.kind == TowerRewardKind.gear
         ? _towerGearNote(ref, run, data, reward.id)
-        : gift
-            ? [
-                towerClanLine(ref, run, data, reward.clan),
-                // Rules 11: a weak branch's gift adds max health (the share is
-                // Core's, towerGiftHealthOf).
-                if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-                  tr(ref,
-                      towerKeyFor('tower_gift_health', descent: run.isDescent)),
-              ].join('\n')
-            : null,
+        : reward.kind == TowerRewardKind.die
+            ? towerNoInkLine(ref, run, data, reward.id)
+            : reward.kind == TowerRewardKind.clanOath
+                ? switch (towerClanDieOf(reward.id, data.dice)) {
+                    final die? => towerNoInkLine(ref, run, data, die),
+                    null => null,
+                  }
+                : gift
+                    ? [
+                        towerClanLine(ref, run, data, reward.clan),
+                        // Rules 11: a weak branch's gift adds max health (the share is
+                        // Core's, towerGiftHealthOf).
+                        if (towerGiftHealthOf(reward, data.clans, run.rules) >
+                            0)
+                          tr(
+                              ref,
+                              towerKeyFor('tower_gift_health',
+                                  descent: run.isDescent)),
+                      ].join('\n')
+                    : null,
     notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
+    // A caster's die with no Mana face: the warning's rust (#1861).
+    noteColor: reward.kind == TowerRewardKind.die ||
+            reward.kind == TowerRewardKind.clanOath
+        ? towerNoInkOnPaper
+        : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
     cost: towerCardCostLine(ref, run, data, reward),
@@ -843,6 +859,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         ..._oathLines(reward.id),
         if (die != null)
           tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null)
+          ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
       // The oath's vignette is the clan's own backdrop (the banner on its
       // plate); a clan without one keeps the stand-in.
@@ -979,6 +997,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   if (die != null)
                     tr(ref, 'tower_oath_die')
                         .replaceAll('{die}', towerDieName(ref, die)),
+                  if (die != null)
+                    ...[towerNoInkLine(ref, widget.run, widget.data, die)]
+                        .nonNulls,
                 ].join(' '),
                 // A late oath (the clan below 6/6, v2.8.0) says why in the envoy's
                 // voice; an earned one carries the clan's motto.
@@ -1093,6 +1114,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         ..._oathLines(reward.id),
         if (die != null)
           tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null)
+          ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
     } else {
       final t = towerCardText(ref, reward, tier: _tierOf(reward));
