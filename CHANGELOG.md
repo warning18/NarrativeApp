@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.485+1567]
+
+- **The Tower's notices, toasts and tips wear the iron frame.** A notice card (the Descent locked, a fight's word explained), a toast at the foot of the page (a fight resumed, a clan's standing) and a tip shown on a tap: Art's dark iron frames, light words on the dark centre, the same size, place and pace as before. A tip keeps a margin from the screen's edges.
+- **« Carac. » in the hero sheet's tabs**, as on the banner above, in place of « Caractéristiques » shrunk far below its neighbours.
+
 ## [2.10.483+1565]
 
 - **The Tower's and the Descent's sheets wear the iron frame.** Every sheet that rises from the bottom of a Tower or Descent page (a die's faces, the map scrap, the blood price, the sworn start, the hero's sheet in a fight, the spells and items): Art's dark iron frame, open at its foot, its words kept clear of the frame.
