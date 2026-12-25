@@ -170,6 +170,21 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     return out;
   }
 
+  /// How many lines [words] take in the line look on a [width] phone: the
+  /// portrait, Next and Skip beside them (Next's plate taken at 100).
+  int _linesBesideButtons(String words, double width) {
+    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(fontSize: 13.5, height: 1.25);
+    final painter = TextPainter(
+      text: TextSpan(text: words, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: math.max(80, width - 230));
+    final lines = painter.computeLineMetrics().length;
+    painter.dispose();
+    return lines;
+  }
+
   Rect? _globalOf(Element? e) {
     final box = e?.renderObject;
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
@@ -291,7 +306,13 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
                 _target != null &&
                 top != null &&
                 // About the scene, or too long for the strip's free row.
-                (_target!.bottom < top || words.length > 110));
+                (_target!.bottom < top || words.length > 110)) ||
+            // A line to read that would run past four lines beside its
+            // buttons (a narrow column): the sheet, on any phone.
+            (_step.until == null &&
+                !_last &&
+                top != null &&
+                _linesBesideButtons(words, size.width) > 4);
         // A sheet about the gauge opens under it, the gauge lit above.
         // Not when that leaves it too little room (a part low in the strip,
         // on a short phone): then it covers the strip, the words say where.
