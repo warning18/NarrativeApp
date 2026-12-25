@@ -497,18 +497,24 @@ Widget _styledCardFor(
         ? _towerGearNote(ref, run, data, reward.id)
         : reward.kind == TowerRewardKind.die
             ? towerNoInkLine(ref, run, data, reward.id)
-            : gift
-                ? [
-                    towerClanLine(ref, run, data, reward.clan),
-                    // Rules 11: a weak branch's gift adds max health (the share is
-                    // Core's, towerGiftHealthOf).
-                    if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-                      tr(
-                          ref,
-                          towerKeyFor('tower_gift_health',
-                              descent: run.isDescent)),
-                  ].join('\n')
-                : null,
+            : reward.kind == TowerRewardKind.clanOath
+                ? switch (towerClanDieOf(reward.id, data.dice)) {
+                    final die? => towerNoInkLine(ref, run, data, die),
+                    null => null,
+                  }
+                : gift
+                    ? [
+                        towerClanLine(ref, run, data, reward.clan),
+                        // Rules 11: a weak branch's gift adds max health (the share is
+                        // Core's, towerGiftHealthOf).
+                        if (towerGiftHealthOf(reward, data.clans, run.rules) >
+                            0)
+                          tr(
+                              ref,
+                              towerKeyFor('tower_gift_health',
+                                  descent: run.isDescent)),
+                      ].join('\n')
+                    : null,
     notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',

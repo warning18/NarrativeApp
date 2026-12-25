@@ -20,6 +20,7 @@ import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
 import 'tower_offer_view.dart' show towerDieName;
+import 'tower_no_ink.dart';
 
 class TowerOathMoment extends ConsumerStatefulWidget {
   const TowerOathMoment({
@@ -191,6 +192,20 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                   minScale: 0.6,
                                                   style:
                                                       inkDisplay(14, inkPaper)),
+                                              // A caster's die with no Ink
+                                              // face says so (#1861).
+                                              if (towerNoInkLine(
+                                                      ref,
+                                                      widget.run,
+                                                      widget.data,
+                                                      dieId)
+                                                  case final noInk?)
+                                                Text(noInk,
+                                                    key: const Key(
+                                                        'tower_oath_no_ink'),
+                                                    style: inkProse(
+                                                        11, towerNoInkColour,
+                                                        height: 1.2)),
                                             ]),
                                       ),
                                     ]),

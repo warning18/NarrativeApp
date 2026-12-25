@@ -1981,7 +1981,7 @@ class _FloorIntro extends ConsumerWidget {
                                   style: Theme.of(context)
                                       .textTheme
                                       .bodySmall
-                                      ?.copyWith(color: inkRed)),
+                                      ?.copyWith(color: towerNoInkColour)),
                             ),
                           // The die's faces under its button: the choice is
                           // made on what the die does.
