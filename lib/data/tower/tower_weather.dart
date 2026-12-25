@@ -72,9 +72,9 @@ const int towerWeatherSpellRules = 18;
 /// after each guardian (the user's "ideally weather is minimum for 5 floors
 /// to let the user anticipate"), each sky giving one thing and taking
 /// another (weather_effects.dart's towerSkyPairs), and whose battlefield
-/// conditions are told before the fight (tower_condition.dart). Not live:
-/// towerRulesLive is under it until the user's word. The Descent, capped at
-/// its own rules (towerDescentRules), keeps its sky.
+/// conditions are told before the fight (tower_condition.dart). A climb begun on rules 28
+/// or before keeps its skies, and so does the Descent, capped at its own
+/// rules (towerDescentRules).
 const int towerStretchWeatherRules = 29;
 
 /// The sky of floor [floor] of the run with [seed] (TowerRun.seed) on

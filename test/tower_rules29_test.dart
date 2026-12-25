@@ -1,5 +1,4 @@
-// Rules 29's weather and told conditions (not live yet:
-// after the dice): one sky per five floors, one good and one bad thing each,
+// Rules 29's weather and told conditions: one sky per five floors, one good and one bad thing each,
 // the battlefield condition known before the fight. Climbs on older rules
 // and the Descent keep theirs.
 import 'package:flutter_test/flutter_test.dart';
@@ -33,14 +32,20 @@ void main() {
   TowerRun at(TowerRun run, int floor) =>
       run.copyWith(floor: floor, status: TowerStatus.climbing);
 
-  test('not live, and never the Descent\'s', () {
-    expect(towerRulesLive, lessThan(towerStretchWeatherRules));
+  test('live and the newest; a climb begun before and the Descent keep theirs',
+      () {
+    expect(towerRulesLive, towerStretchWeatherRules);
+    expect(towerRulesMax, towerStretchWeatherRules);
+    expect(towerConditionTold(start(rules: towerRulesLive)), isTrue);
+    expect(towerSkiesAhead(start(rules: towerRulesLive)), isNotEmpty);
     expect(towerDescentRules, lessThan(towerStretchWeatherRules));
-    // A climb begun today draws the sky it drew.
+    // A climb begun on rules 28, saved and loaded, draws the sky it drew.
     for (var floor = 1; floor <= towerTop; floor++) {
-      expect(towerSkyFor(7, floor).kind, towerSpellSkyFor(7, floor).kind);
+      expect(towerSkyFor(7, floor, rules: 28).kind,
+          towerSpellSkyFor(7, floor).kind);
     }
-    final run = start(rules: towerRulesLive);
+    final run = TowerRun.fromJson(start(rules: 28).toJson());
+    expect(run.rules, 28);
     expect(towerConditionTold(run), isFalse);
     expect(towerSkiesAhead(run), isEmpty);
     for (var floor = 1; floor <= towerTop; floor++) {
