@@ -903,6 +903,13 @@ extension _FightCards on _FightScreenState {
                   Text(trFor(lang, 'intent_label'),
                       style: theme.textTheme.titleSmall),
                   Text(intentText, style: theme.textTheme.bodyMedium),
+                  // A wind-up's number on a foe not yet read: with the move.
+                  if (bigHit != null)
+                    Text(
+                      trFor(lang, 'foe_sheet_big_hit')
+                          .replaceAll('{n}', bigHit),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   const SizedBox(height: 6),
                 ] else
                   Row(
@@ -937,7 +944,7 @@ extension _FightCards on _FightScreenState {
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
-                if (bigHit != null)
+                if (bigHit != null && !(_simple || _colossus != null))
                   Text(
                     trFor(lang, 'foe_sheet_big_hit').replaceAll('{n}', bigHit),
                     style: theme.textTheme.bodyMedium,
