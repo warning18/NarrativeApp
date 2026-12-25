@@ -757,7 +757,7 @@ extension _FightControls on _FightScreenState {
                             width: 30,
                             height: 30,
                             child: Icon(Icons.close,
-                                size: 18, color: Colors.white70))))),
+                                size: IconSize.s16, color: Colors.white70))))),
         ]);
       },
     ).whenComplete(() {
@@ -786,7 +786,7 @@ extension _FightControls on _FightScreenState {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
                   padding: const EdgeInsets.only(top: 2, right: 12),
-                  child: Icon(icon, size: 24, color: Colors.white70)),
+                  child: Icon(icon, size: IconSize.s16, color: Colors.white70)),
               Expanded(
                   child: Text(message,
                       style: const TextStyle(
@@ -904,7 +904,7 @@ extension _FightControls on _FightScreenState {
                           width: 30,
                           height: 30,
                           child: Icon(Icons.close,
-                              size: 18, color: Colors.white70))))),
+                              size: IconSize.s16, color: Colors.white70))))),
         ]);
       },
     );
