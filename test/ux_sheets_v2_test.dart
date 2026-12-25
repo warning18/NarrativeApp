@@ -159,6 +159,42 @@ void main() {
       await scene.tick(30);
       final line = keyed((k) => k == 'simple_struck_line_0');
       expect(line, findsOneWidget, reason: 'no summary after the foes\' turn');
+      // Opaque and drawn over the strip, not under it (a veil made it a ghost).
+      expect(tester.widget<Text>(line.first).style!.color!.a, 1.0);
+      expect(
+          find.ancestor(
+              of: line.first,
+              matching: find.byWidgetPredicate((w) =>
+                  (w is Opacity && w.opacity < 1) ||
+                  (w is AnimatedOpacity && w.opacity < 1) ||
+                  (w is FadeTransition && w.opacity.value < 1))),
+          findsNothing,
+          reason: 'the summary is faded');
+      final stripBox = tester.getRect(keyed((k) => k == 'simple_strip').first);
+      final order = <String>[];
+      tester
+          .element(keyed((k) => k == 'simple_strip').first)
+          .visitAncestorElements((a) {
+        if (a.widget is Stack) {
+          a.visitChildElements((c) {
+            if (c.widget.key == const Key('simple_strip') ||
+                find
+                    .descendant(
+                        of: find.byElementPredicate((x) => x == c),
+                        matching: line)
+                    .evaluate()
+                    .isNotEmpty) {
+              order.add(
+                  c.widget.key == const Key('simple_strip') ? 'strip' : 'line');
+            }
+          });
+          return false;
+        }
+        return true;
+      });
+      expect(order, ['strip', 'line'],
+          reason: 'the summary is under the strip: $order');
+      expect(stripBox.overlaps(tester.getRect(line.first)), isTrue);
       final box = tester.getRect(line.first).inflate(2);
       final others = [
         for (final e
