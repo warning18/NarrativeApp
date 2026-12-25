@@ -178,14 +178,19 @@ class TowerLadderState extends State<TowerLadder>
         child: here
             ? const SizedBox.shrink()
             : storm
-                ? Row(mainAxisSize: MainAxisSize.min, children: [
-                    const _StormMark(),
-                    if (isBoss(n)) ...[
-                      const SizedBox(width: 2),
-                      Text('$n',
-                          style: label?.copyWith(color: inkGrey, height: 1)),
-                    ],
-                  ])
+                // Shrunk to fit: a large text size or a short rail must not
+                // push the number or the sign out of the notch.
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const _StormMark(),
+                      if (isBoss(n)) ...[
+                        const SizedBox(width: 2),
+                        Text('$n',
+                            style: label?.copyWith(color: inkGrey, height: 1)),
+                      ],
+                    ]),
+                  )
                 : isBoss(n)
                     ? Text('$n',
                         style: label?.copyWith(color: inkGrey, height: 1))
