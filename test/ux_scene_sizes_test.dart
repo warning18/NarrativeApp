@@ -98,4 +98,48 @@ void main() {
       }
     }
   }
+
+  // Below 2 device pixels per dp (a tablet at 1x, an old phone) a whole device
+  // pixel per image pixel would draw the figures at half size: no step there.
+  for (final dpr in [1.0, 1.5]) {
+    testWidgets('dpr $dpr: the figures keep the base sizes, step 2 or not',
+        (tester) async {
+      await tester.runAsync(loadAppFonts);
+      Future<Map<String, double>> heights(int step) async {
+        rootBundle.clear();
+        InkSprites.reset();
+        final was = simpleFightPage;
+        final wasStep = simpleSceneStep;
+        simpleFightPage = true;
+        simpleSceneStep = step;
+        addTearDown(() {
+          simpleFightPage = was;
+          simpleSceneStep = wasStep;
+        });
+        await openStill(
+            tester,
+            Still('floor-dpr', (_) async {},
+                calling: 'mage',
+                floor: 4,
+                faces: [attack()],
+                foes: [('street_bandit', foe('street_bandit', health: 90))]),
+            AppLanguage.en,
+            '',
+            size: const Size(384, 832),
+            bars: (41.0, 48.0),
+            dpr: dpr);
+        return {
+          for (final e in find
+              .byWidgetPredicate((w) => w is FigureAnchorMark)
+              .evaluate())
+            (e.widget as FigureAnchorMark).ally ? 'hero' : 'foe':
+                tester.getRect(find.byElementPredicate((x) => x == e)).height,
+        };
+      }
+
+      final base = await heights(0);
+      final two = await heights(2);
+      expect(two, base, reason: 'step 2 drew other sizes at ratio $dpr');
+    });
+  }
 }

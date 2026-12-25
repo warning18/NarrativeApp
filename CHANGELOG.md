@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.501+1583]
+## [2.10.507+1589]
 
 - **The spells list opens downward over the die strip, in two columns from four spells.** Up to six spells at once on a tall phone, four on a small one; the foes, the hero and the plates stay in sight, a ✕ closes it. *(La liste des sorts s'ouvre vers le bas, sur deux colonnes dès quatre sorts : jusqu'à six sorts d'un coup sur un grand téléphone, quatre sur un petit ; les ennemis, le héros et les plaques restent visibles, une ✕ la ferme.)*
 - **The hero and the foes are drawn smaller (about a quarter), so they are always seen.** Three foes have air between them and no longer touch the hero; the room freed goes to the spells list. *(Le héros et les ennemis sont dessinés plus petits, d'environ un quart, pour qu'on les voie toujours ; trois ennemis ne se touchent plus ni ne touchent le héros ; la place gagnée va à la liste des sorts.)*
