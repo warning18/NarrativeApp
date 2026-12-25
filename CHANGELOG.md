@@ -14,6 +14,7 @@ isn't reconstructable from git history alone.
 - **Each weather gives one thing and takes one.** Rain: healing +15%, Fire and Burn −30%. Fog: foes hit 5% weaker, but their next move is hidden. Dusty air: your strikes +10%, foes hit 5% harder. Ashfall: your strikes +10%, healing −20%. Snow: foes hit 5% weaker, your strikes −10%. "Strikes" are Attack and Skill faces, not spells.
 - **The floor's page tells the weather ahead.** A box says what the sky does, until which floor, and what comes next; the rail shows it too. When a storm waits at the guardian, a red line says on which floor and from which turn, and the rail carries its sign.
 - **Fog and ash are easier to see in the fight.**
+- **A tall foe no longer stands under its own health plate.** The Cultist Acolyte's hood, for one: the plate now sits above the real top of each foe.
 
 ## [2.10.494+1576]
 
