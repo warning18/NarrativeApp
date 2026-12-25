@@ -241,7 +241,7 @@ class TowerEventVignette extends StatelessWidget {
   Widget build(BuildContext context) {
     // On a short screen (360 x 640) the picture gives its room to the words,
     // so less of them scroll above the pinned answers (consistency PR 5).
-    if (MediaQuery.sizeOf(context).height < towerEventPinBelow) {
+    if (towerEventPinned(context)) {
       return const SizedBox.shrink();
     }
     const w = 192.0, h = 128.0;
@@ -301,8 +301,22 @@ class TowerEventTag extends StatelessWidget {
   }
 }
 
-/// The screen height under which an event's answers are pinned.
+/// The height under which an event's answers are pinned: the room the app
+/// has between the phone's status bar and its navigation bar.
 const double towerEventPinBelow = 700;
+
+/// The room the app is drawn in, between the phone's bars, in logical
+/// pixels. Read from the view: a SafeArea above zeroes MediaQuery's padding
+/// but not the screen's size, so the size alone counts the bars as room.
+double towerRoomHeight(BuildContext context) {
+  final view = View.of(context);
+  return (view.physicalSize.height - view.padding.top - view.padding.bottom) /
+      view.devicePixelRatio;
+}
+
+/// Whether an event's answers are pinned (see [towerEventPinBelow]).
+bool towerEventPinned(BuildContext context) =>
+    towerRoomHeight(context) < towerEventPinBelow;
 
 /// The event to choose, on a short screen (consistency PR 5, the user's rule
 /// of pinned buttons): its answers stay at the sheet's foot with their odds

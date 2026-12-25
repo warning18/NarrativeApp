@@ -2075,7 +2075,7 @@ class _FloorIntro extends ConsumerWidget {
     // On a short screen the answers stay at the sheet's foot with their odds
     // and outcomes, and the words above scroll under a fade (the user's rule
     // of pinned buttons); a tall one shows the card whole.
-    final pin = MediaQuery.sizeOf(context).height < towerEventPinBelow;
+    final pin = towerEventPinned(context);
     final modal = Container(
       key: const Key('tower_event_modal'),
       padding: inkPopupInside(context, gap: pin ? 0 : 2),

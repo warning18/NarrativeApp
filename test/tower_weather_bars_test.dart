@@ -1,7 +1,7 @@
 // The new skies (rules 29) between a phone's status and navigation bars, in
 // French, on the whole app: the floor's page (the sky's box, the storm's line,
 // the main button) and the fight under each of the five weathers (the sky's
-// name, the hero, the die's button). WX_SHOTS=<folder> saves the pictures.
+// name, the hero and every foe painted). WX_SHOTS=<folder> saves the pictures.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -19,11 +19,14 @@ import 'package:narrative_data_app/data/tower/tower_sky_news.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show resetFightFigures;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
 import 'support/fight_page_driver.dart';
+import 'support/fight_painted.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -40,6 +43,7 @@ void main() {
     // Each test loads its own data and pictures.
     rootBundle.clear();
     InkSprites.reset();
+    resetFightFigures();
   });
 
   /// The first climb under [sky] on [floor], with nothing to choose there
@@ -78,6 +82,7 @@ void main() {
       for (final (screen, bars) in const [
         (Size(360, 640), (24.0, 48.0)),
         (Size(360, 780), (41.0, 48.0)),
+        (Size(384, 832), (41.0, 48.0)),
       ]) {
         mockTts();
         SharedPreferences.setMockInitialValues({
@@ -147,6 +152,20 @@ void main() {
           if (over.width > 1 && over.height > 6) {
             wrong.add('$where: plate $i lies on the sky\'s name '
                 '(${over.height.round()} high)');
+          }
+        }
+        // Every fighter is really painted, whole, on the page: not only its
+        // box, which stands there before the sprite is loaded.
+        final fighters = [
+          'simple_hero',
+          for (var i = 0; i < (floor > 10 ? 2 : 1); i++) 'simple_foe_enemy_$i',
+        ];
+        expect(await figuresLoaded(tester, fighters), isTrue,
+            reason: '$where: a fighter has no sprite');
+        final seen = await figuresPainted(tester, scene.boundary, fighters);
+        for (final MapEntry(key: who, value: share) in seen.entries) {
+          if (share < .9) {
+            wrong.add('$where: only ${(share * 100).round()} % of $who shows');
           }
         }
         if (shots != null) await scene.shot('fight');
