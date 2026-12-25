@@ -167,6 +167,7 @@ import '../providers/story_providers.dart';
 import '../theme/stitched_ink.dart';
 import '../utils/fight_orientation.dart';
 import '../utils/face_style.dart';
+import '../utils/future_cache.dart';
 import '../utils/game_icons.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
 import '../widgets/immersive_notice.dart';
@@ -960,6 +961,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The size of the area the new fight pages are drawn in this build (the
   /// app's SafeArea takes the status and navigation bars off the screen's).
   Size? _pageBox;
+
+  /// The fight page's stage (for measuring what stands where), the foes'
+  /// plates, and whether the turn word gave way to a plate on this screen.
+  final GlobalKey _pageStackKey = GlobalKey();
+  final Map<String, GlobalKey> _plateBoxKeys = {};
+  bool _turnWordHidden = false;
   final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
