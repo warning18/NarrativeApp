@@ -436,8 +436,16 @@ extension _SimFightPartyTurn on _SimFight {
           simDrawerFish > 0 &&
           c.mana < c.maxMana &&
           (simDrawerFish >= 2 || face.type == 'Mana');
+      // Rules 28's Empty Face with nothing set casts nothing: a player
+      // always rolls it again while a roll is left.
+      final emptyFace = !spareTurn &&
+          face.faceIndex < c.diceFaces.length &&
+          isTowerEmptyFace(c.diceFaces[face.faceIndex],
+              assigned: c.diceSkillAssignments, index: face.faceIndex);
+      if (emptyFace) debugSimEmptyFaceRolled++;
       again = !spareTurn &&
           (blank(face) ||
+              emptyFace ||
               redraw ||
               weak(face) ||
               fish ||
@@ -553,6 +561,16 @@ extension _SimFightPartyTurn on _SimFight {
         if (again) feet(face);
       }
     } while (again);
+    // Tests only: an unset Empty Face kept with a roll left (a Tracker at
+    // full Aim keeps what it rolls, its Aim at stake).
+    if (!spareTurn &&
+        rolls < _maxRolls &&
+        face.faceIndex < c.diceFaces.length &&
+        !(aimTop > 0 && core == ProfessionCore.trail && fury >= aimTop) &&
+        isTowerEmptyFace(c.diceFaces[face.faceIndex],
+            assigned: c.diceSkillAssignments, index: face.faceIndex)) {
+      debugSimEmptyFaceKeptEarly++;
+    }
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],
