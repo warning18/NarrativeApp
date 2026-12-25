@@ -3,7 +3,7 @@
 // below, or when a guardian's storm is certain on this floor. On a floor whose
 // sky has not changed its row is left out, and the sky box under the floor's
 // name keeps it: a tap on the box (tower_sky_open) opens the weather's
-// pop-in, and a tap closes it.
+// pop-in, without the line about the foes' dice, and a tap closes it.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -80,6 +80,9 @@ void main() {
     final left = towerArrivalEffectsOf(same!, towerFloorEffectsOf(same, data));
     expect(hasKind(left, TowerFloorEffectKind.weather), isFalse,
         reason: 'the same sky as the floor below is not announced again');
+    expect(towerArrivalSkyOnly(towerSkyRowsOf(same, data)), isTrue);
+    expect(towerArrivalSkyOnly(const []), isFalse,
+        reason: 'a plain floor keeps its banner and its dice line');
     // What a tap on the sky box opens: the weather's row.
     expect(hasKind(towerSkyRowsOf(same, data), TowerFloorEffectKind.weather),
         isTrue);
@@ -127,6 +130,9 @@ void main() {
     await tester.tap(open);
     await settleRounds(tester, rounds: 8, realMs: 20);
     expect(pop, findsOneWidget, reason: 'a tap on the sky box opens it');
+    // The sky alone says nothing of the foes' dice (the user's fix of 505).
+    expect(find.byKey(const Key('tower_arrival_perception_hint')), findsNothing,
+        reason: 'the dice line is not the weather\'s');
     // It stays until a tap.
     await tester.pump(const Duration(seconds: 5));
     await settleRounds(tester, rounds: 2, realMs: 10);

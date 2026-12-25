@@ -78,6 +78,14 @@ List<TowerFloorEffect> towerArrivalEffectsOf(
   ];
 }
 
+/// Whether [effects] tell the sky alone (its weather, a certain storm): the
+/// pop-in then says nothing of the foes' dice.
+bool towerArrivalSkyOnly(List<TowerFloorEffect> effects) =>
+    effects.isNotEmpty &&
+    effects.every((e) =>
+        e.kind == TowerFloorEffectKind.weather ||
+        e.kind == TowerFloorEffectKind.storm);
+
 /// The weather's rows of [run]'s floor (its sky and a certain storm): what a
 /// tap on the sky box opens.
 List<TowerFloorEffect> towerSkyRowsOf(TowerRun run, TowerData data) => [

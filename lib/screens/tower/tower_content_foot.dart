@@ -23,6 +23,9 @@ const double towerSceneWordRoom = 22;
 
 /// The step area: reports its content's foot and, over the fire scene
 /// ([scene]), ends above the banner and its word.
+/// The fade over the last lines of a step cut above the scene.
+const double towerStepFade = 18;
+
 class TowerStepRoom extends StatefulWidget {
   const TowerStepRoom({super.key, required this.scene, required this.child});
 
@@ -66,6 +69,11 @@ double? _contentHeight(RenderObject root) {
 class _TowerStepRoomState extends State<TowerStepRoom> {
   double? _bottom;
 
+  /// Whether more of the content waits below the view: its last lines fade
+  /// out over [towerStepFade], as on the fight's "Enter battle" sheet, rather
+  /// than being cut hard above the scene (505).
+  bool _more = false;
+
   void _measure(Duration _) {
     if (!mounted) return;
     final box = context.findRenderObject() as RenderBox?;
@@ -99,6 +107,8 @@ class _TowerStepRoomState extends State<TowerStepRoom> {
     final end = top + tall - m.pixels;
     final foot = math.min(end, top + m.viewportDimension);
     if (towerContentFoot.value != foot) towerContentFoot.value = foot;
+    final more = m.pixels < m.maxScrollExtent - 0.5;
+    if (more != _more) setState(() => _more = more);
   }
 
   @override
@@ -121,8 +131,24 @@ class _TowerStepRoomState extends State<TowerStepRoom> {
             final inset = widget.scene && sceneTop != null && bottom != null
                 ? math.max(0.0, bottom - (sceneTop - towerSceneWordRoom))
                 : 0.0;
+            // Always in the tree (a wrapper that came and went would
+            // rebuild the scroll view under it and lose its place).
+            final fade = inset > 0 && _more;
+            final faded = ShaderMask(
+                key: const Key('tower_step_fade'),
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black,
+                        fade ? Colors.transparent : Colors.black
+                      ],
+                      stops: [math.max(0, 1 - towerStepFade / rect.height), 1],
+                    ).createShader(rect),
+                child: child);
             return Padding(
-                padding: EdgeInsets.only(bottom: inset), child: child);
+                padding: EdgeInsets.only(bottom: inset), child: faded);
           },
           child: widget.child,
         ),

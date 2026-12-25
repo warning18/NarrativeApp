@@ -203,7 +203,7 @@ class TowerSkyBox extends ConsumerWidget {
             .replaceAll('{bad}', '${pair.bad.$2.abs()}'));
     final box = Container(
       key: const Key('tower_sky_box'),
-      margin: const EdgeInsets.only(top: 10),
+      margin: EdgeInsets.only(top: fire ? 6 : 10),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
       decoration: BoxDecoration(
           color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),

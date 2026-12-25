@@ -1451,7 +1451,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       ? towerSkyRowsOf(run, data)
                       : towerArrivalEffectsOf(
                           run, towerFloorEffectsOf(run, data)),
-                  dicePerceptionHint: towerDiceUnreadable(run, data),
+                  // The foes' unread dice are not the weather's: no line
+                  // about them under the sky alone (the user's fix of 505).
+                  dicePerceptionHint: !_arrivalSky &&
+                      !towerArrivalSkyOnly(towerArrivalEffectsOf(
+                          run, towerFloorEffectsOf(run, data))) &&
+                      towerDiceUnreadable(run, data),
                   onClose: () => setState(() {
                     _arrivalUp = null;
                     _arrivalSky = false;
@@ -1946,7 +1951,9 @@ class _FloorIntro extends ConsumerWidget {
                   towerHexedOf(run) ||
                   towerAmbushFloor(run))
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  // By the fire the scene waits below: tighter, so the red
+                  // tags are read whole at rest on a short phone (505).
+                  padding: EdgeInsets.only(top: bonfire ? 6 : 12),
                   child: Wrap(
                     spacing: 6,
                     runSpacing: 4,

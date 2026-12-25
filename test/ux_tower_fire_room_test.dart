@@ -3,7 +3,8 @@
 // and 384 wide with the phone's bars, the step's content ends above the
 // banner's words, the words above the banner, and the banner and the hero
 // stand below the content, by the fire, at a cleared floor, by a merchant's
-// fire and in the Green Descent. The names show only where they fit.
+// fire and in the Green Descent. The names show only where they fit. The
+// content's foot fades, and a red condition tag is read whole at rest.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,24 @@ void main() {
               reason: '$name: content on the hero $h');
           expect(h.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5),
               reason: '$name: hero $h');
+        }
+        // The step's foot fades rather than cuts (505).
+        expect(find.byKey(const Key('tower_step_fade')), findsOneWidget);
+        // A red condition tag ("Les ennemis frappent d'abord") is read whole
+        // at rest, above the content's foot (the manager's check at 360; at
+        // 320 the text wraps longer: there the foot fades and scrolls).
+        if (size.width >= 360) {
+          for (final tag in find
+              .byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>)
+                      .value
+                      .startsWith('tower_condition_'))
+              .evaluate()) {
+            final r = tester.getRect(find.byWidget(tag.widget));
+            expect(r.bottom, lessThanOrEqualTo(foot + 0.5),
+                reason: '$name: the condition tag $r is cut (foot $foot)');
+          }
         }
         for (final k in ['tower_foe_banner_word', 'tower_foe_banner_names']) {
           final f = find.byKey(Key(k));
