@@ -314,7 +314,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
               zoom: ((ms - open) / zoomMs).clamp(0.0, 1.0),
               fade: ((ms - open - zoomMs) / 250).clamp(0.0, 1.0),
               overlay: (s, origin, room) {
-                double y(double src) => origin.dy + src * s;
+                // The question keeps 10 of air under the bar where the door's
+                // picture is cut at the top (a short phone with its bars): the
+                // words and buttons come down with it.
+                final lift = math.max(0.0, 10 - (origin.dy + 30 * s));
+                double y(double src) => origin.dy + src * s + lift;
                 Widget band(double src, double height, Widget child) =>
                     Positioned(
                         left: 16,
@@ -465,15 +469,23 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         ),
       ),
       const SizedBox(height: 4),
-      Text(
-          run.isDescent
-              ? _fill(tr(ref, 'descent_depth_short'),
-                  {'n': run.floor, 'max': descentDepths})
-              : _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-              color: inkPaper,
-              shadows: const [Shadow(color: inkBlack, blurRadius: 4)])),
+      // On a small dark band: it stands on the arch's stones.
+      DecoratedBox(
+        key: const Key('tower_continue_floor'),
+        decoration: BoxDecoration(
+            color: inkBlack.withValues(alpha: 0.82),
+            borderRadius: BorderRadius.circular(2)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: Text(
+              run.isDescent
+                  ? _fill(tr(ref, 'descent_depth_short'),
+                      {'n': run.floor, 'max': descentDepths})
+                  : _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+        ),
+      ),
     ]);
   }
 
