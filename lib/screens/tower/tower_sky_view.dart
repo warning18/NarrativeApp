@@ -11,6 +11,7 @@ import '../../data/climate.dart' show WeatherKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_sky_news.dart';
 import '../../data/weather_effects.dart' show TowerSkyLever;
+import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/player_session_provider.dart';
 import '../../theme/palette.dart' show Palette;
@@ -130,12 +131,16 @@ class TowerSkyBox extends ConsumerWidget {
     if (pair != null && _skiesTold.contains(told!.kind)) {
       // Good first, bad second, as Narrative's row reads; a half with no
       // figure (Fog's hidden move) takes none.
+      // After the next sky's name and its colon the row reads on: its first
+      // word takes a small letter.
+      final row = tr(ref, 'tower_forecast_${told.kind.name}_effect');
       final halves =
-          tr(ref, 'tower_forecast_${told.kind.name}_effect').split(' \u00b7 ');
+          (identical(told, now) ? row : towerLowerFirst(row)).split(' \u00b7 ');
       List<int> of((TowerSkyLever, int) l) =>
           l.$1 == TowerSkyLever.hidden ? const [] : [l.$2.abs()];
       effects = TextSpan(children: [
-        if (!identical(told, now)) TextSpan(text: '${sky(told.kind)}: '),
+        if (!identical(told, now))
+          TextSpan(text: '${sky(told.kind)}${towerColon(ref)}'),
         ..._figures(halves.first, of(pair.good), Palette.gainGreen),
         if (halves.length > 1) ...[
           const TextSpan(text: ' \u00b7 '),
@@ -147,9 +152,10 @@ class TowerSkyBox extends ConsumerWidget {
         fire && next != null && towerSkiesVicaWarns.contains(next.kind);
     final sentence = pair == null
         ? null
-        : tr(ref, 'tower_weather_${told!.kind.name}')
+        // Alone (the box's long-press tip), the sentence starts with a capital.
+        : towerUpperFirst(tr(ref, 'tower_weather_${told!.kind.name}')
             .replaceAll('{good}', '${pair.good.$2.abs()}')
-            .replaceAll('{bad}', '${pair.bad.$2.abs()}');
+            .replaceAll('{bad}', '${pair.bad.$2.abs()}'));
     final box = Container(
       key: const Key('tower_sky_box'),
       margin: const EdgeInsets.only(top: 10),
@@ -239,3 +245,16 @@ String towerConditionTag(WidgetRef ref, BattlefieldCondition condition) {
     _ => words,
   };
 }
+
+/// A colon as the reader's language writes it: French keeps a no-break space
+/// before it.
+String towerColon(WidgetRef ref) =>
+    ref.watch(appLanguageProvider) == AppLanguage.fr ? '\u00a0: ' : ': ';
+
+/// [s] with its first letter a capital (a sentence standing alone).
+String towerUpperFirst(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// [s] with its first letter small (read on after a colon).
+String towerLowerFirst(String s) =>
+    s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
