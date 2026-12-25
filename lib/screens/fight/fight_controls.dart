@@ -221,53 +221,75 @@ extension _FightControls on _FightScreenState {
 
   Future<void> _showFullLog() {
     final lang = ref.read(appLanguageProvider);
-    return _inkSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * 0.6,
-          child: Column(
-            children: [
-              Text(trFor(lang, 'battle_log_title'),
-                  style: Theme.of(sheetContext).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Expanded(
-                child: ListView.builder(
-                  reverse: true,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: _log.length,
-                  itemBuilder: (context, index) {
-                    final entry = _log[_log.length - 1 - index];
-                    final color = _logColor(context, entry.kind);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(_logIcon(entry.kind),
-                              size: IconSize.s16, color: color),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              entry.text,
-                              style: TextStyle(
-                                color: color,
-                                fontWeight: entry.kind == _LogKind.info
-                                    ? FontWeight.normal
-                                    : FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+    final onStrip = _simple || _colossus != null;
+    Widget lineOf(BuildContext context, _LogEntry entry) {
+      final color = _logColor(context, entry.kind);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(_logIcon(entry.kind), size: IconSize.s16, color: color),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                entry.text,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: entry.kind == _LogKind.info
+                      ? FontWeight.normal
+                      : FontWeight.w600,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
+      );
+    }
+
+    return _inkSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        final title = Text(trFor(lang, 'battle_log_title'),
+            style: Theme.of(sheetContext).textTheme.titleMedium);
+        // On the strip the sheet scrolls itself: the lines, newest first, take
+        // the room they need (an empty log shows no scrollbar or chevron).
+        if (onStrip) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              const SizedBox(height: 8),
+              if (_log.isEmpty)
+                Text(trFor(lang, 'battle_log_empty'),
+                    key: const Key('battle_log_empty'),
+                    style: Theme.of(sheetContext).textTheme.bodyMedium)
+              else
+                for (final entry in _log.reversed) lineOf(sheetContext, entry),
+            ],
+          );
+        }
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * 0.6,
+            child: Column(
+              children: [
+                title,
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView.builder(
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    itemCount: _log.length,
+                    itemBuilder: (context, index) =>
+                        lineOf(context, _log[_log.length - 1 - index]),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -857,6 +879,11 @@ extension _FightControls on _FightScreenState {
   }) {
     final top = _stripSheetTop();
     final look = InkPopupLook.of(context);
+    final stripBox = _stripKey.currentContext?.findRenderObject();
+    final stripBottom =
+        stripBox is RenderBox && stripBox.attached && stripBox.hasSize
+            ? rectOnOverlay(context, stripBox).bottom
+            : double.infinity;
     // A dialog route does not carry the page's theme: the sheet's words wear
     // it again (the ink pages' light-on-dark text).
     final base = Theme.of(context);
@@ -893,7 +920,11 @@ extension _FightControls on _FightScreenState {
                   right: 12,
                   top: at,
                   child: ConstrainedBox(
+                      // Fills the strip: nothing of the strip shows under a short
+                      // sheet.
                       constraints: BoxConstraints(
+                          minHeight: min(max(80.0, size.height - at - 6),
+                              max(80.0, stripBottom - at)),
                           maxHeight: max(80.0, size.height - at - 6)),
                       child: Material(
                           key: const Key('strip_sheet'),
@@ -913,7 +944,7 @@ extension _FightControls on _FightScreenState {
                                                   .dimensions as EdgeInsets)
                                               .left +
                                           8,
-                                  ringV + 4,
+                                  ringV + 8,
                                   look == null
                                       ? 8
                                       : (InkPopupBorder(pixel: look.pixel)
@@ -1683,6 +1714,6 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
                   child: Icon(Icons.keyboard_arrow_down,
                       key: Key('sheet_more'),
                       size: IconSize.s16,
-                      color: Colors.white70))),
+                      color: inkGold))),
       ]);
 }

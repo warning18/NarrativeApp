@@ -834,6 +834,14 @@ extension _FightCards on _FightScreenState {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 2),
+                  // Health, damage and weakness first: the foe's sentence can
+                  // take three lines and must not push them out.
+                  Text(
+                      '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
+                      ' · ${trFor(lang, 'damage_label')} ${enemy.damage}'
+                      '${elementLine.isEmpty ? '' : ' · $elementLine'}',
+                      style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 6),
                   Text(trFor(lang, 'intent_label'),
                       style: theme.textTheme.titleSmall),
                   Text(intentText, style: theme.textTheme.bodyMedium),
@@ -863,18 +871,21 @@ extension _FightCards on _FightScreenState {
                       ),
                     ],
                   ),
-                const SizedBox(height: 8),
-                Text(
-                  '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
-                  ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
-                  style: theme.textTheme.bodyMedium,
-                ),
+                if (!(_simple || _colossus != null)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
+                    ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
                 if (bigHit != null)
                   Text(
                     trFor(lang, 'foe_sheet_big_hit').replaceAll('{n}', bigHit),
                     style: theme.textTheme.bodyMedium,
                   ),
-                if (elementLine.isNotEmpty) ...[
+                if (elementLine.isNotEmpty &&
+                    !(_simple || _colossus != null)) ...[
                   const SizedBox(height: 4),
                   Text(elementLine, style: theme.textTheme.bodySmall),
                 ],

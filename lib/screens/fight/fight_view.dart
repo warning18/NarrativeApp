@@ -1777,7 +1777,8 @@ extension _FightView on _FightScreenState {
       final target = preview.target;
       final targetLine = target == null || preview.shown <= 0
           ? null
-          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
+          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}'
+              '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
               '${preview.shown} ${trFor(lang, 'damage_word')}'
               '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
@@ -1884,6 +1885,9 @@ extension _FightView on _FightScreenState {
                     ),
                   ],
                 ),
+                // The new pages: the six faces right under the header, in view
+                // whatever the outcome's length.
+                if (newPage) facesRow,
                 const SizedBox(height: 10),
                 Text(preview.result.message, style: theme.textTheme.bodyMedium),
                 if (targetLine != null) ...[
@@ -1895,7 +1899,6 @@ extension _FightView on _FightScreenState {
                         fontWeight: FontWeight.bold),
                   ),
                 ],
-                if (newPage) facesRow,
                 if (face.type == 'Skill') ...[
                   const SizedBox(height: 4),
                   Text(

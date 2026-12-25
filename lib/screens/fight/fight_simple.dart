@@ -860,7 +860,8 @@ extension _FightSimple on _FightScreenState {
         hero.baseDamage +
             equipmentBonusFor(hero.equippedItemIds, items, 'attackDamage') +
             scaling.damageBonus,
-        _partyEffectIcons(hero));
+        _partyEffectIcons(hero),
+        items: items);
   }
 
   /// What a splash takes off [e] as its plate tells it: only the sure part

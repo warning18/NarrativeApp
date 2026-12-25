@@ -776,8 +776,19 @@ extension _TowerPanels on _FightScreenState {
   /// keep only the name and a thin bar): the health in numbers, the armour
   /// and the damage, and the status marks with their own popins.
   Future<void> _showTowerHeroSheet(
-      _PartyMember member, int armor, int damage, List<Widget> icons) {
+      _PartyMember member, int armor, int damage, List<Widget> icons,
+      {Map<String, dynamic>? items}) {
     final newPage = _simple || _colossus != null;
+    // What the foes' next blows do, and whose they are (the new pages): the
+    // plate says only the sum.
+    final hits = <String>[];
+    if (newPage && items != null) {
+      final losses = _incomingBreakdown(member, items).losses;
+      for (final e in _enemies) {
+        final n = losses[e.key] ?? 0;
+        if (n > 0) hits.add('${e.displayName} −$n');
+      }
+    }
     final theme = Theme.of(context);
     return _hereSheet<void>(
       (sheet) => Theme(
@@ -864,6 +875,18 @@ extension _TowerPanels on _FightScreenState {
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  if (hits.isNotEmpty)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                            '${tr(ref, 'hero_next_hits')}'
+                            '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}'
+                            ': ${hits.join(' · ')}',
+                            key: const Key('hero_sheet_hits'),
+                            style: Theme.of(sheet)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: inkPaper))),
                   // Every mark the panel shows, said once (v2.10.311).
                   FightMarkLegend(
                     title: tr(ref, 'mark_legend_title'),
