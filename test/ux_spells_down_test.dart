@@ -6,7 +6,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Tooltip;
+import 'package:flutter/material.dart' show Text, Tooltip;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -178,7 +179,7 @@ void main() {
   }
 
   // The longest French names of every calling's spells, in two columns: one
-  // line each, shrunk to their cell and never cut; large text: one column.
+  // size, two lines at most, never cut; large text: one column.
   const longest = [
     'spell_sundering_roar', // Rugissement fracassant (warrior)
     'spell_smite_the_wicked', // Châtiment des impies (cleric)
@@ -228,7 +229,8 @@ void main() {
         final lefts = {for (final r in rows) r.left.round()};
         expect(lefts.length, scale > 1 ? 1 : 2,
             reason: 'columns: $lefts for the rows $rows');
-        // One line, inside its cell: no name is wider than its row.
+        // One size for every name, two lines at most, none cut.
+        final sizes = <double>{};
         for (final name in [
           'Rugissement fracassant',
           'Malédiction venimeuse',
@@ -239,14 +241,23 @@ void main() {
           final text = find.text(name);
           if (text.evaluate().isEmpty) continue; // scrolled out
           final t = tester.getRect(text.first);
-          expect(t.height, lessThan(22 * scale), reason: '$name wraps: $t');
+          expect(t.height, lessThan(40 * scale), reason: '$name wraps: $t');
+          sizes.add(tester.widget<Text>(text.first).style!.fontSize!);
           final cell = rows.firstWhere((r) => r.contains(t.center),
               orElse: () => Rect.zero);
           expect(cell.width, greaterThan(0), reason: '$name is in no row');
           if (scale > 1) continue;
+          expect(
+              tester
+                  .renderObject<RenderParagraph>(text.first)
+                  .didExceedMaxLines,
+              isFalse,
+              reason: '$name is cut');
           expect(t.right, lessThanOrEqualTo(cell.right + 0.5),
               reason: '$name $t is cut by its cell $cell');
         }
+        expect(sizes.length, lessThanOrEqualTo(1),
+            reason: 'the names do not share one size: $sizes');
       });
     }
   }

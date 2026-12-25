@@ -453,35 +453,6 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
-      // After the foes' turn: what the ground did and what struck you, until
-      // the next roll. Its own place under the foes' feet, right of the hero:
-      // the potion and its hint never cover it, and it is never cut.
-      if ((_strikes.isNotEmpty ||
-              _notesNow().isNotEmpty ||
-              _foeNotesNow().isNotEmpty) &&
-          !_rolling &&
-          !_awaitingDecision &&
-          !_foesBusy)
-        Positioned(
-            left: 120,
-            right: 8,
-            // Its bottom stands just above the hero's plate and it grows
-            // upwards, so it never covers his health however many lines.
-            bottom: box.height -
-                (min(
-                        max(
-                            box.height -
-                                pad.bottom -
-                                dieZone -
-                                _heroGapOf(box) -
-                                18 * _sceneScales(box).k,
-                            _farOf(box) + 70),
-                        box.height - pad.bottom - dieZone - _heroGapOf(box)) -
-                    58),
-            child: IgnorePointer(
-                child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
           !_over &&
@@ -644,6 +615,26 @@ extension _FightSimple on _FightScreenState {
                                       const EdgeInsets.fromLTRB(12, 0, 12, 0),
                                   child: b),
                           ])))))),
+      // After the foes' turn: what the ground did and what struck you, until
+      // the next roll. Its own place in the die strip's top row (drawn after
+      // the strip, so it is not veiled): never over a foe.
+      if ((_strikes.isNotEmpty ||
+              _notesNow().isNotEmpty ||
+              _foeNotesNow().isNotEmpty) &&
+          !_rolling &&
+          !_awaitingDecision &&
+          !_foesBusy)
+        Positioned(
+            // Never over a foe: in the die strip's top row, left of the
+            // mana row (whose gauge stands right), two small lines.
+            left: 8,
+            right: box.width * .42 + 4,
+            top: box.height - pad.bottom - dieZone + 1,
+            height: 42,
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _struckBlock(ts, onStrip: true)))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           right: 6,
@@ -1413,25 +1404,38 @@ extension _FightSimple on _FightScreenState {
   /// What the ground did and what struck the party, as one small block of
   /// at most two lines, the ground's line first; null when there is nothing
   /// to say. Shared with the giants' page (which places it itself).
-  Widget? _struckBlock(TextStyle Function(double, {Color c}) ts) {
+  Widget? _struckBlock(TextStyle Function(double, {Color c}) ts,
+      {bool onStrip = false}) {
     final notes = [..._notesNow(), ..._foeNotesNow()];
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
       ...notes,
       if (_strikes.isNotEmpty) ..._strikeLines(compact: notes.isNotEmpty),
     ];
+    final block = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            onStrip ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        children: [
+          for (final (i, l) in lines.indexed)
+            Text(l,
+                key: Key('simple_struck_line_$i'),
+                maxLines: 1,
+                softWrap: false,
+                textAlign: onStrip ? TextAlign.left : TextAlign.center,
+                style: ts(onStrip ? 11 : 12)),
+        ]);
     return DecoratedBox(
         decoration: BoxDecoration(
             color: fxBacking, borderRadius: BorderRadius.circular(4)),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              for (final (i, l) in lines.indexed)
-                Text(l,
-                    key: Key('simple_struck_line_$i'),
-                    textAlign: TextAlign.center,
-                    style: ts(12)),
-            ])));
+            child: onStrip
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: block)
+                : block));
   }
 
   /// The parts of a strike's number, one line each, none at 0, the total
@@ -1519,7 +1523,9 @@ extension _FightSimple on _FightScreenState {
       for (final n in party)
         '${n.you ? tr(ref, 'you_label') : n.who} ${sign(n.mend, n.change)}',
     ];
-    return ['${now.first.name}: ${parts.join(', ')}'];
+    return [
+      '${now.first.name}${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: ${parts.join(', ')}'
+    ];
   }
 
   /// What struck the party since the last roll, one short line a foe (two at
@@ -1582,7 +1588,8 @@ extension _FightSimple on _FightScreenState {
             .join(' \u00b7 ');
     return [
       if (named2 != null && named2.isNotEmpty) named2,
-      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
+      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}'
+          '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: '
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
   }

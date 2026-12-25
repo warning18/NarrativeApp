@@ -112,4 +112,65 @@ void main() {
       });
     }
   }
+
+  // The round's summary ("Soldat Blanc 4 · Rat des quais 2 / 3 ennemis : 8")
+  // stands in the die strip's top row: never over a foe, a plate or the hero.
+  for (final (size, bars, lang) in [
+    (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
+    (const Size(360, 640), (24.0, 48.0), AppLanguage.fr),
+  ]) {
+    testWidgets(
+        '${size.width.toInt()}x${size.height.toInt()}: the round\'s '
+        'summary covers nobody', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      rootBundle.clear();
+      InkSprites.reset();
+      final was = simpleFightPage;
+      simpleFightPage = true;
+      addTearDown(() => simpleFightPage = was);
+      final scene = await openStill(
+          tester,
+          Still('round-summary', (_) async {},
+              calling: 'mage',
+              floor: 4,
+              session: {
+                'maxHealth': 900,
+                'currentHealth': 900
+              },
+              faces: [
+                attack()
+              ],
+              foes: [
+                for (final id in [
+                  'harbor_rat',
+                  'street_bandit',
+                  'white_soldier'
+                ])
+                  (id, foe(id, health: 90))
+              ]),
+          lang,
+          '',
+          size: size,
+          bars: bars,
+          dpr: 3);
+      await scene.roll();
+      await scene.confirm();
+      await scene.until(() => scene.page.canRoll || scene.page.canConfirm);
+      await scene.tick(30);
+      final line = keyed((k) => k == 'simple_struck_line_0');
+      expect(line, findsOneWidget, reason: 'no summary after the foes\' turn');
+      final box = tester.getRect(line.first).inflate(2);
+      final others = [
+        for (final e
+            in find.byWidgetPredicate((w) => w is FigureAnchorMark).evaluate())
+          tester.getRect(find.byElementPredicate((x) => x == e)),
+        for (final k in ['party_slot_player', 'enemy_slot_enemy_0'])
+          if (keyed((x) => x == k).evaluate().isNotEmpty)
+            tester.getRect(keyed((x) => x == k).first),
+      ];
+      for (final r in others) {
+        expect(box.overlaps(r), isFalse, reason: 'the summary $box covers $r');
+      }
+    });
+  }
 }

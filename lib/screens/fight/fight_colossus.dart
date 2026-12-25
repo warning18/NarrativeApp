@@ -632,14 +632,17 @@ extension _FightColossus on _FightScreenState {
       // block: "Caged Flame: 7, blocked 3", "Storm: -3", "Wellspring: Caged
       // Flame +5"), over the giant's body above the ledge, clear of the
       // potion and its hint, never cut.
-      if (_struckBlock(ts) case final block?)
+      if (_struckBlock(ts, onStrip: true) case final block?)
         Positioned(
+            // Never over the giant: in the die strip's top row, right of the
+            // hero, left of the gauge.
             left: tight ? 110 : 140,
-            right: 8,
-            bottom: tight ? plateBottom + 82 : pad.bottom + zoneH + 58,
+            right: box.width * .42 + 4,
+            bottom: pad.bottom + zoneH - 43,
+            height: 42,
             child: IgnorePointer(
                 child: Align(
-                    alignment: Alignment.bottomCenter,
+                    alignment: Alignment.centerLeft,
                     child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.15, child: block)))),
       // The dice zone: the dark strip under the ledge, the calling's gauge

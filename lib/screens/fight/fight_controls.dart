@@ -223,7 +223,9 @@ extension _FightControls on _FightScreenState {
     final lang = ref.read(appLanguageProvider);
     final onStrip = _simple || _colossus != null;
     Widget lineOf(BuildContext context, _LogEntry entry) {
-      final color = _logColor(context, entry.kind);
+      var color = _logColor(context, entry.kind);
+      // On the iron frame's dark fill every line reads at 4.5:1 at least.
+      if (onStrip) color = _legibleOn(color, inkPopupFill);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
@@ -1673,6 +1675,20 @@ extension _FightControls on _FightScreenState {
       },
     );
   }
+}
+
+/// [c] lightened towards white until it reads on [bg] at 4.5:1 (WCAG AA).
+Color _legibleOn(Color c, Color bg) {
+  double ratio(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (max(la, lb) + .05) / (min(la, lb) + .05);
+  }
+
+  var out = c;
+  for (var i = 0; i < 10 && ratio(out, bg) < 4.5; i++) {
+    out = Color.lerp(out, Colors.white, .12)!;
+  }
+  return out;
 }
 
 /// [child] (a scrolling list) with a fade over its foot while more lies below,
