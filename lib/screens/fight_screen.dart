@@ -170,6 +170,7 @@ import '../utils/face_style.dart';
 import '../utils/future_cache.dart';
 import '../utils/game_icons.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
+import '../widgets/fight_notice.dart';
 import '../widgets/immersive_notice.dart';
 import '../widgets/level_up_dialog.dart';
 import '../widgets/fight_entrance.dart';
@@ -586,6 +587,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Blood Price, carve), for the bar's preview.
   /// The mana row's box: the spell list rises from its top.
   final GlobalKey _manaRowKey = GlobalKey();
+
+  /// The new pages' die strip itself (the sheets and the spells list anchor to
+  /// it when its first row is not the mana row).
+  final GlobalKey _stripKey = GlobalKey();
   int _furySpendPreview = 0;
   bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);
@@ -1522,9 +1527,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
         body: _withEntrance(_victoryTapArea(!_started
             ? _buildSetup(dice, skills, items, session)
             : _colossus != null
-                ? _buildColossusBattle(dice, skills, items, session)
+                ? FightNoticeScope(
+                    show: _fightNoticeShow,
+                    child: _buildColossusBattle(dice, skills, items, session))
                 : _simple
-                    ? _buildSimpleBattle(dice, skills, items, session)
+                    ? FightNoticeScope(
+                        show: _fightNoticeShow,
+                        child: _buildSimpleBattle(dice, skills, items, session))
                     : _buildBattle(dice, skills, items, session))),
       ),
     );

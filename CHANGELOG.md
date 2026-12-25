@@ -19,6 +19,12 @@ isn't reconstructable from git history alone.
 - **The cards fit a small phone.** On a 360 × 640 phone the card you hold stands whole above Take.
 - **Placing a new skill fits the screen.** The title is on one line, and every face of the die can be tapped without scrolling, at least a finger wide. On a small phone "Place it here" stays fixed at the bottom with the line about what you keep or lose just above it; the other two choices are just below. The new face's ribbon says "NEW" at every size, in your language.
 
+## [2.10.507+1589]
+
+- **The spells list opens downward over the die strip, in two columns from four spells.** Up to six spells at once on a tall phone, four on a small one; the foes, the hero and the plates stay in sight, a close button shuts it. *(La liste des sorts s'ouvre vers le bas, sur deux colonnes dès quatre sorts : jusqu'à six sorts d'un coup sur un grand téléphone, quatre sur un petit ; les ennemis, le héros et les plaques restent visibles, un bouton de fermeture la ferme.)*
+- **The hero and the foes are drawn smaller (about a quarter), so they are always seen.** Three foes have air between them and no longer touch the hero; the room freed goes to the spells list. *(Le héros et les ennemis sont dessinés plus petits, d'environ un quart, pour qu'on les voie toujours ; trois ennemis ne se touchent plus ni ne touchent le héros ; la place gagnée va à la liste des sorts.)*
+- **What a tap on a mark, a sign or a tag says, and the choice of a spell's target, open over the die strip, not over the scene.** Tap the foe itself to choose it. *(Ce que disent une marque, un signe ou une étiquette, et le choix de la cible d'un sort, s'ouvrent sur la bande des dés, plus sur la scène ; touchez l'ennemi lui-même pour le choisir.)*
+- **On a small phone the Tide's tag no longer lies on a foe's name, and the Tracker's Aim gauge is no longer squeezed by its note.** *(Sur un petit téléphone, l'étiquette de la Marée ne recouvre plus le nom d'un ennemi, et la jauge de Visée du Pisteur n'est plus écrasée par sa note.)*
 ## [2.10.506+1588]
 
 - **No more hidden storms in the Tower and the Descent.** An ordinary floor no longer brings a surprise hailstorm, earth break or other weather event: you only meet the sky the floor's box tells and the storm it announces at the guardian. New climbs and new descents only; one already begun keeps its old rules.
