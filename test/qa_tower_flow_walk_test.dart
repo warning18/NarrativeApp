@@ -21,6 +21,7 @@
 //
 // For the L3 of 2.10.411: QA_FLOW_SHOTS=<folder> draws each new kind of
 // screen once; every overflow and framework error is a problem of the walk;
+// QA_FLOW_BARS (24,48: the phone's status and navigation bars);
 // QA_FLOW_WIDTH (412), QA_FLOW_HEIGHT (860), QA_FLOW_LANG (en), QA_FLOW_SCALE
 // (1: the phone's text size), QA_FLOW_RACE (human), QA_FLOW_SAFE=1 (the foes
 // strike for 0 and have no special move, so a climb goes to the top), QA_FLOW_BUY=1 (a rich hero buys
@@ -67,6 +68,7 @@ import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:flutter/services.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -93,6 +95,9 @@ void main() {
   final shots = env('QA_FLOW_SHOTS', '');
   final width = double.parse(env('QA_FLOW_WIDTH', '412'));
   final height = double.parse(env('QA_FLOW_HEIGHT', '860'));
+  final bars = [
+    for (final b in env('QA_FLOW_BARS', '24,48').split(',')) double.parse(b),
+  ];
   final lang = env('QA_FLOW_LANG', 'en');
   final scale = double.parse(env('QA_FLOW_SCALE', '1'));
   final race = env('QA_FLOW_RACE', 'human');
@@ -170,7 +175,7 @@ void main() {
             }),
         };
     SharedPreferences.setMockInitialValues(prefs());
-    usePhone(tester, Size(width, height));
+    usePhone(tester, Size(width, height), bars: (bars[0], bars[1]));
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     Future<void> boot() async {
@@ -202,7 +207,17 @@ void main() {
         await Scrollable.ensureVisible(f.evaluate().first, alignment: 0.5);
         await tester.pump();
       }
-      await tester.tap(f.first);
+      // What shows of it: a page that does not scroll may cut it at the foot.
+      final page = Rect.fromLTRB(
+          0, bars[0], width, height - bars[1] - 12 /* main.dart's foot */);
+      final all = tester.getRect(f.first), seen = all.intersect(page);
+      if (seen.height > 4 && seen.height < all.height - 1) {
+        trace('-- $key: only ${seen.height.round()} of '
+            '${all.height.round()} high on the page');
+        await tester.tapAt(seen.center);
+      } else {
+        await tester.tap(f.first);
+      }
       await settle();
     }
 
@@ -467,6 +482,12 @@ void main() {
             await tester.tap(confirm.first);
           } else if (roll.evaluate().isNotEmpty) {
             await tester.tap(roll.first);
+          } else {
+            // The giants' page has no such words: the die is touched, then
+            // the throw kept by a swipe.
+            await FightPageDriver.of(
+                    tester, lang == 'fr' ? AppLanguage.fr : AppLanguage.en)
+                .playOn();
           }
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
