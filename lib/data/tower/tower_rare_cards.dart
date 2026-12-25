@@ -110,7 +110,9 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
-  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  // Rules 28's foes (TowerRun.emptyFace), the bot's descent included.
+  return towerEmptyFaceFloorOf(
+      run, scale == null || scale == 1.0 ? floor : floor.scaledBy(scale));
 }
 
 /// The fuse card in the app: on.

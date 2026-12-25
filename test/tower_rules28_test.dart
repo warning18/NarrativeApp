@@ -99,6 +99,18 @@ void main() {
     }
   });
 
+  test("the climb's own floor (towerFloorOf) carries the scale", () {
+    for (final (calling, scale) in [('mage', 1.10), ('ranger', 1.0)]) {
+      final run = start(calling).copyWith(floor: 6);
+      final before = TowerRun.fromJson({...run.toJson()}..remove('emptyFace'));
+      expect(
+          towerFloorOf(run, data).foeScale /
+              towerFloorOf(before, data).foeScale,
+          closeTo(scale, 1e-9),
+          reason: calling);
+    }
+  });
+
   test('a descent begun now has the Empty Face, its rules kept', () {
     final run = descentStart(
         seed: 7, raceId: 'human', professionId: 'mage', data: data);
