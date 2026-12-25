@@ -415,8 +415,11 @@ PlayerActionResult resolvePlayerFace(
         if (manaGain > 0)
           '${t('you_recover_prefix')} $manaGain ${t('mana_label')}',
       ];
-      final message =
-          statParts.isEmpty ? flavor : '$flavor ${statParts.join(', ')}.';
+      // The numbers open a sentence after the flavour: a capital first.
+      final stats = statParts.join(', ');
+      final message = statParts.isEmpty
+          ? flavor
+          : '$flavor ${stats[0].toUpperCase()}${stats.substring(1)}.';
       return PlayerActionResult(
         damageDealt: damage,
         healingDone: healAmount,

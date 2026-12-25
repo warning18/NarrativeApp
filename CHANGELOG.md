@@ -14,7 +14,8 @@ isn't reconstructable from git history alone.
   - The Tide is explained where it is named: "The fight drags on: every blow grows, yours too."
   - "Skittish" and "Silence" say what they do: a Skittish foe runs when badly hurt and takes part of the loot; under Silence your Skill faces do nothing.
   - The empty face reads « Face vide » in French.
-  - The Descent has its own words for the spoils page and for the recap's gear hint ("Depth {n}: spoils", "Your gear lagged the depths"); they are wired in a later version.
+  - A Green Descent says its own words on the spoils page and in the recap's gear hint ("Depth {n}: spoils", "Your gear lagged the depths").
+  - French: « Il s'apprête à vous viser » when a foe aims at you, a capital after the full stop in a skill's message, and « manche » for « round » in the lines touched.
   - Only the words changed: the rules are the same.
 
 ## [2.10.499+1581]

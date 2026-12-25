@@ -10273,7 +10273,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'the face does what the party member before it does this round (the first in line repeats last round).',
     AppLanguage.fr:
-        'la face fait ce que fait le membre du groupe qui la précède ce round (le premier de la file répète le round précédent).',
+        'la face fait ce que fait le membre du groupe qui la précède cette manche (le premier de la file répète la manche précédente).',
   },
   'keyword_pain': {
     AppLanguage.en: 'Pain',
@@ -10389,7 +10389,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'next round, your Skill faces do nothing (a skill set on a plain face plays that face instead).',
     AppLanguage.fr:
-        'au round suivant, vos faces de compétence ne font rien (une compétence posée sur une face simple joue cette face à la place).',
+        'à la manche suivante, vos faces de compétence ne font rien (une compétence posée sur une face simple joue cette face à la place).',
   },
   'tamper_curse': {
     AppLanguage.en: 'Curse',
@@ -10407,7 +10407,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tamper_mirror_desc': {
     AppLanguage.en: 'hits back with the party\'s best blow of the round.',
-    AppLanguage.fr: 'renvoie le meilleur coup du groupe de ce round.',
+    AppLanguage.fr: 'renvoie le meilleur coup du groupe de cette manche.',
   },
   'telegraph_category_tamper': {
     AppLanguage.en: 'Tampers with your dice',
@@ -10420,7 +10420,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tamper_silence_laid': {
     AppLanguage.en: 'Your Skill faces will do nothing next round.',
     AppLanguage.fr:
-        'Vos faces de compétence ne feront rien au prochain round.',
+        'Vos faces de compétence ne feront rien à la prochaine manche.',
   },
   'tamper_curse_laid': {
     AppLanguage.en:
@@ -10439,7 +10439,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'silence_round_note': {
     AppLanguage.en: 'Silence: your Skill faces do nothing this round.',
     AppLanguage.fr:
-        'Silence\u00a0: vos faces de compétence ne font rien ce round.',
+        'Silence\u00a0: vos faces de compétence ne font rien cette manche.',
   },
   'cursed_face_note': {
     AppLanguage.en:
@@ -12018,6 +12018,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'The party cannot read this enemy yet. More Perception than its Guile reveals who it will hit, then what with.',
     AppLanguage.fr:
         'Le groupe ne peut pas encore lire cet ennemi. Plus de Perception que sa Ruse révèle qui il frappera, puis avec quoi.',
+  },
+  'intent_target_you': {
+    AppLanguage.en: 'It is about to go for you',
+    AppLanguage.fr: 'Il s’apprête à vous viser',
   },
   'intent_target_prefix': {
     AppLanguage.en: 'It is about to go for',
@@ -14630,9 +14634,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'affix_skittish_f': {AppLanguage.en: 'Skittish', AppLanguage.fr: 'Craintive'},
   'affix_skittish_desc': {
     AppLanguage.en:
-        'Runs when badly hurt, and takes part of the loot with it.',
+        'Runs below a quarter health, and takes part of the loot with it.',
     AppLanguage.fr:
-        "Fuit quand il est grièvement blessé, et emporte une partie du butin.",
+        "Fuit sous un quart de sa santé, et emporte une partie du butin.",
   },
   'affix_frenzied': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragé'},
   'affix_frenzied_f': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragée'},
