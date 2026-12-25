@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.499+1581]
+
+- **On the Tower's door, "Continue the climb" comes first.** With a climb under way, the red button under the question is now "Continue the climb", with your floor on a small dark band under it. "Start a new climb" is the second choice, outlined, lower down and always in view, even on a small phone. It still asks before ending the climb you have. Without a climb under way, the door is as before.
+- **The note after an app closed mid-fight no longer hides Continue.** It now shows at the top of the page for a few seconds, and taps go through it.
+- **The door's question keeps a little air under the header** on a small phone.
+
 ## [2.10.498+1580]
 
 - **Every page knows the room it really has.** The app now tells each page the space left between the phone's status bar and navigation bar, rather than the whole screen. Pages that measured themselves from the screen (sheets, chests, the limits for small phones) now fit the space they actually get. Nothing should look different on today's phones: the main screens were compared before and after, with the bars, and came out the same.
