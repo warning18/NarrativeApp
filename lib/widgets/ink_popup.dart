@@ -32,37 +32,59 @@ const Color inkPopupFill = Palette.apolloNight;
 /// (pass [inkPopupPixel]), its centre the fill. The text inside keeps
 /// [inset] clear of the edge, the width of the corner rivets.
 class InkPopupBorder extends OutlinedBorder {
-  const InkPopupBorder({this.pixel = 2}) : super(side: BorderSide.none);
+  const InkPopupBorder({this.pixel = 2})
+      : sheet = false,
+        super(side: BorderSide.none);
+
+  /// The bottom sheet's frame (sheet_9slice_24x16): the top corners, the top
+  /// and the sides, its foot open on the screen's edge.
+  const InkPopupBorder.sheet({this.pixel = 2})
+      : sheet = true,
+        super(side: BorderSide.none);
 
   final double pixel;
 
-  static const String _file = 'frame_9slice_24';
+  /// Whether this is the bottom sheet's frame, open at its foot.
+  final bool sheet;
 
-  /// Starts loading the picture, so the first dialog is framed.
-  static void preload() => FrameImages.image('popup_iron', _file);
+  String get _file => sheet ? 'sheet_9slice_24x16' : 'frame_9slice_24';
 
-  /// The ring's width, corners included.
+  /// Starts loading the pictures, so the first dialog or sheet is framed.
+  static void preload() {
+    FrameImages.image('popup_iron', 'frame_9slice_24');
+    FrameImages.image('popup_iron', 'sheet_9slice_24x16');
+  }
+
+  /// The ring's width, corners included (none at a sheet's foot).
   double get inset => 8 * pixel;
 
+  EdgeInsets get _ring => sheet
+      ? EdgeInsets.fromLTRB(inset, inset, inset, 0)
+      : EdgeInsets.all(inset);
+
   @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.all(5 * pixel);
+  EdgeInsetsGeometry get dimensions => sheet
+      ? EdgeInsets.fromLTRB(5 * pixel, 5 * pixel, 5 * pixel, 0)
+      : EdgeInsets.all(5 * pixel);
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRect(rect.deflate(5 * pixel));
+      Path()..addRect((dimensions as EdgeInsets).deflateRect(rect));
 
-  /// The box with its four corners cut by one art pixel, as the art's are.
+  /// The box with its corners cut by one art pixel, as the art's are (a
+  /// sheet's foot square, on the screen's edge).
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
     final c = pixel;
+    final foot = sheet ? 0.0 : c;
     return Path()
       ..moveTo(rect.left + c, rect.top)
       ..lineTo(rect.right - c, rect.top)
       ..lineTo(rect.right, rect.top + c)
-      ..lineTo(rect.right, rect.bottom - c)
-      ..lineTo(rect.right - c, rect.bottom)
-      ..lineTo(rect.left + c, rect.bottom)
-      ..lineTo(rect.left, rect.bottom - c)
+      ..lineTo(rect.right, rect.bottom - foot)
+      ..lineTo(rect.right - foot, rect.bottom)
+      ..lineTo(rect.left + foot, rect.bottom)
+      ..lineTo(rect.left, rect.bottom - foot)
       ..lineTo(rect.left, rect.top + c)
       ..close();
   }
@@ -85,11 +107,13 @@ class InkPopupBorder extends OutlinedBorder {
     canvas.clipPath(Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(rect)
-      ..addRect(rect.deflate(inset)));
+      ..addRect(_ring.deflateRect(rect)));
     canvas.translate(rect.left, rect.top);
     canvas.scale(pixel);
     canvas.drawImageNine(
         img,
+        // The middle: 8 in from each side (a sheet's art is 16 high, its
+        // foot open).
         const Rect.fromLTRB(8, 8, 16, 16),
         Rect.fromLTWH(0, 0, rect.width / pixel, rect.height / pixel),
         Paint()
@@ -100,10 +124,10 @@ class InkPopupBorder extends OutlinedBorder {
 
   @override
   bool operator ==(Object other) =>
-      other is InkPopupBorder && other.pixel == pixel;
+      other is InkPopupBorder && other.pixel == pixel && other.sheet == sheet;
 
   @override
-  int get hashCode => pixel.hashCode;
+  int get hashCode => Object.hash(pixel, sheet);
 }
 
 /// [theme] with its dialogs in the iron pop-up frame: the frame, its dark
@@ -120,6 +144,20 @@ ThemeData inkPopupDialogs(ThemeData theme, {required double pixel}) =>
         contentTextStyle:
             (theme.dialogTheme.contentTextStyle ?? theme.textTheme.bodyMedium)
                 ?.copyWith(color: inkPopupText),
+      ),
+    );
+
+/// [theme] with its bottom sheets in the iron sheet frame (the Tower's and
+/// the Descent's, consistency PR 3): the frame open at its foot, its dark
+/// centre, the drag handle in the kit's steel.
+ThemeData inkPopupSheets(ThemeData theme, {required double pixel}) =>
+    theme.copyWith(
+      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+        backgroundColor: inkPopupFill,
+        modalBackgroundColor: inkPopupFill,
+        surfaceTintColor: Colors.transparent,
+        shape: InkPopupBorder.sheet(pixel: pixel),
+        dragHandleColor: inkPopupTextOff,
       ),
     );
 
