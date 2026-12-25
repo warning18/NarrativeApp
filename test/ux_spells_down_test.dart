@@ -6,7 +6,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show BottomSheet, Tooltip;
+import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -286,13 +286,15 @@ void main() {
       expect(info.height, greaterThanOrEqualTo(44));
       await tester.tapAt(Offset(info.right - 20, info.top + info.height * f));
       await scene.tick(10);
-      expect(keyed((k) => k == 'spells_panel'), findsOneWidget,
-          reason: 'a tap at $f of the cell cast the spell (the list closed)');
-      expect(find.byType(BottomSheet), findsOneWidget,
+      // The list steps aside for the sheet (one border at a time) and comes
+      // back when it closes; the spell was not cast.
+      expect(keyed((k) => k == 'strip_sheet'), findsOneWidget,
           reason: 'a tap at $f of the cell did not open the sheet');
-      // The sheet, then the list.
+      expect(keyed((k) => k == 'spells_panel'), findsNothing);
       await tester.binding.handlePopRoute();
-      await scene.tick(10);
+      await scene.tick(12);
+      expect(keyed((k) => k == 'spells_panel'), findsOneWidget,
+          reason: 'a tap at $f of the cell cast the spell (no list came back)');
       await tester.binding.handlePopRoute();
       await scene.tick(10);
       expect(keyed((k) => k == 'spells_panel'), findsNothing);

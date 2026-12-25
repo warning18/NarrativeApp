@@ -781,26 +781,54 @@ extension _TowerPanels on _FightScreenState {
     final theme = Theme.of(context);
     return _hereSheet<void>(
       (sheet) => Theme(
-        data: theme,
+        // The strip sheet's own theme on the new pages: one font for every
+        // sheet.
+        data: newPage ? Theme.of(sheet) : theme,
         child: TowerPanelStyle(
           child: SafeArea(
             child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
               // Clear of the iron sheet's frame (16 at its top and sides).
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+              padding: newPage
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.fromLTRB(22, 22, 22, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(member.displayName,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 10),
-                  Text('${member.currentHealth} / ${member.maxHealth}',
-                      key: const Key('tower_hero_sheet_hp'),
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 8),
+                  if (newPage) ...[
+                    // Statuses first, then block and the hits; health small
+                    // (the plate above shows the bar).
+                    Builder(builder: (c) {
+                      final t = Theme.of(c).textTheme;
+                      return Row(children: [
+                        Expanded(
+                            child: Text(member.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    t.titleMedium?.copyWith(color: inkPaper))),
+                        Text('${member.currentHealth} / ${member.maxHealth}',
+                            key: const Key('tower_hero_sheet_hp'),
+                            style: t.bodyMedium?.copyWith(color: inkPaper)),
+                      ]);
+                    }),
+                    if (icons.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 4, runSpacing: 4, children: icons),
+                    ],
+                    const SizedBox(height: 6),
+                  ] else ...[
+                    Text(member.displayName,
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 10),
+                    Text('${member.currentHealth} / ${member.maxHealth}',
+                        key: const Key('tower_hero_sheet_hp'),
+                        style: theme.textTheme.headlineSmall
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 8),
+                  ],
                   Row(children: [
                     const Icon(Icons.shield_outlined,
                         size: IconSize.s16, color: inkPaper),
@@ -832,7 +860,7 @@ extension _TowerPanels on _FightScreenState {
                                   style: theme.textTheme.titleMedium
                                       ?.copyWith(color: inkPaper)),
                             ]))),
-                  if (icons.isNotEmpty) ...[
+                  if (!newPage && icons.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],

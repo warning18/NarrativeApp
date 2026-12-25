@@ -648,7 +648,20 @@ extension _FightControls on _FightScreenState {
               onHold: (held) {
                 _update(() => _poolPreview = held && _drawer ? spell : null);
               },
-              onInfo: () => _showSpellSheet(spell, items),
+              onInfo: () {
+                if (!down) {
+                  _showSpellSheet(spell, items);
+                  return;
+                }
+                // One frame at a time: the list steps aside for the sheet and
+                // comes back when it closes.
+                Navigator.of(dialogContext).pop();
+                _showSpellSheet(spell, items).then((_) {
+                  if (mounted && !_over && !_foesBusy) {
+                    _openSpellsPanel(known, skills, items);
+                  }
+                });
+              },
             );
         // Two columns from four spells (one while the text is large: the names
         // would be cut); the old page's list stays one.
@@ -892,23 +905,33 @@ extension _FightControls on _FightScreenState {
                               : InkPopupBorder(pixel: look.pixel),
                           clipBehavior: Clip.antiAlias,
                           child: Padding(
+                              // Close to the frame: the sheet has little room.
                               padding: EdgeInsets.fromLTRB(
                                   look == null
-                                      ? 12
+                                      ? 8
                                       : (InkPopupBorder(pixel: look.pixel)
                                                   .dimensions as EdgeInsets)
                                               .left +
                                           8,
-                                  6 + ringV + 6,
+                                  ringV + 4,
                                   look == null
-                                      ? 12
+                                      ? 8
                                       : (InkPopupBorder(pixel: look.pixel)
                                                   .dimensions as EdgeInsets)
                                               .right +
                                           8,
-                                  6 + ringV + 6),
+                                  ringV + 4),
                               child: _FadeAtFoot(
-                                  child: Scrollbar(child: SingleChildScrollView(child: Builder(builder: (inner) => builder(inner, close))))))))),
+                                  sign: true,
+                                  child: Scrollbar(
+                                      thumbVisibility: true,
+                                      child: SingleChildScrollView(
+                                          // Clear of the scrollbar's thumb.
+                                          padding:
+                                              const EdgeInsets.only(right: 8),
+                                          child: Builder(
+                                              builder: (inner) =>
+                                                  builder(inner, close))))))))),
               Positioned(
                   top: at - 40,
                   left: (size.width - 48) / 2,
@@ -1558,7 +1581,9 @@ extension _FightControls on _FightScreenState {
         final theme = Theme.of(sheetContext);
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: (_simple || _colossus != null)
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1608,8 +1633,11 @@ extension _FightControls on _FightScreenState {
 /// [child] (a scrolling list) with a fade over its foot while more lies below,
 /// so the cut last row reads as "there is more".
 class _FadeAtFoot extends StatefulWidget {
-  const _FadeAtFoot({required this.child});
+  const _FadeAtFoot({required this.child, this.sign = false});
   final Widget child;
+
+  /// A small arrow at the foot's corner too (the sheets): it scrolls.
+  final bool sign;
 
   @override
   State<_FadeAtFoot> createState() => _FadeAtFootState();
@@ -1647,5 +1675,14 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
                             inkPopupFill.withValues(alpha: 0.1),
                             inkPopupFill,
                           ]))))),
+        if (_more && widget.sign)
+          const Positioned(
+              right: 2,
+              bottom: 0,
+              child: IgnorePointer(
+                  child: Icon(Icons.keyboard_arrow_down,
+                      key: Key('sheet_more'),
+                      size: IconSize.s16,
+                      color: Colors.white70))),
       ]);
 }

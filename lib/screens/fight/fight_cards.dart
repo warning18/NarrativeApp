@@ -819,35 +819,50 @@ extension _FightCards on _FightScreenState {
         final theme = Theme.of(sheetContext);
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: _simple || _colossus != null
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    // The new page shows the same front picture as the scene.
-                    if (_simple &&
-                        (bossSouthAsset(enemy.enemyId) ??
-                                _frontAssetOf(enemy.enemyId)) !=
-                            null)
-                      Image.asset(
-                          bossSouthAsset(enemy.enemyId) ??
-                              _frontAssetOf(enemy.enemyId)!,
-                          key: const Key('enemy_sheet_front'),
-                          width: IconSize.s64,
-                          height: IconSize.s64,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.none)
-                    else
-                      EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(enemy.displayName,
-                          style: theme.textTheme.titleMedium),
-                    ),
-                  ],
-                ),
+                if (_simple || _colossus != null) ...[
+                  // The plate above shows the figure: the sheet opens on what
+                  // it does not say (v2).
+                  Text(enemy.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(trFor(lang, 'intent_label'),
+                      style: theme.textTheme.titleSmall),
+                  Text(intentText, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 6),
+                ] else
+                  Row(
+                    children: [
+                      // The new page shows the same front picture as the scene.
+                      if (_simple &&
+                          (bossSouthAsset(enemy.enemyId) ??
+                                  _frontAssetOf(enemy.enemyId)) !=
+                              null)
+                        Image.asset(
+                            bossSouthAsset(enemy.enemyId) ??
+                                _frontAssetOf(enemy.enemyId)!,
+                            key: const Key('enemy_sheet_front'),
+                            width: IconSize.s64,
+                            height: IconSize.s64,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.none)
+                      else
+                        EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(enemy.displayName,
+                            style: theme.textTheme.titleMedium),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
@@ -904,11 +919,13 @@ extension _FightCards on _FightScreenState {
                         ?.copyWith(color: Palette.arcane),
                   ),
                 ],
-                const SizedBox(height: 10),
-                Text(trFor(lang, 'intent_label'),
-                    style: theme.textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(intentText, style: theme.textTheme.bodySmall),
+                if (!(_simple || _colossus != null)) ...[
+                  const SizedBox(height: 10),
+                  Text(trFor(lang, 'intent_label'),
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(intentText, style: theme.textTheme.bodySmall),
+                ],
                 // The new page's plates: what their marks mean.
                 if (_simple)
                   FightMarkLegend(
