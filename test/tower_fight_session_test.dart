@@ -67,8 +67,12 @@ void main() {
         towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
     final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
     expect(smithed, isNot(data.facesOf(faces.die)));
-    // Nothing changed: no upgrade.
-    expect(TowerFightSession(base, data).start.diceUpgrades, isEmpty);
+    // Nothing changed but rules 28's Empty Face (FaceUpgrade.blank).
+    expect([
+      for (final ups in TowerFightSession(base, data).start.diceUpgrades.values)
+        for (final u in ups.values)
+          if (!u.blank) u
+    ], isEmpty);
     // The fight works the session's die upgrades into dice.json's faces
     // (fight_setup.dart's smithed, as in the story): the hero's faces.
     final session = TowerFightSession(took, data).start;

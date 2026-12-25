@@ -4,6 +4,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show isTowerEmptyFace;
+
 import 'package:narrative_data_app/combat/carver_bastion.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
@@ -119,11 +122,17 @@ void main() {
         data.facesOf(hero.diceId), session.upgradesOfDie(hero.diceId));
     final raw = data.facesOf(hero.diceId);
     for (var i = 0; i < raw.length; i++) {
+      // Rules 28's Empty Face: no number to rank.
+      if (isTowerEmptyFace(faces[i])) continue;
       final by = raw[i]['type'] == 'Attack' ? 1 : 0;
       expect(faces[i]['value'], (raw[i]['value'] as num) + by, reason: '$i');
     }
-    // Unranked, the session carries no work.
-    expect(towerSessionOf(run, data).upgradesOfDie(hero.diceId), isNull);
+    // Unranked, the session carries no work but the Empty Face.
+    expect(
+        (towerSessionOf(run, data).upgradesOfDie(hero.diceId) ?? {})
+            .values
+            .where((u) => !u.blank),
+        isEmpty);
   });
 
   test("(f) a door's finer chest waits for the next loot table", () {

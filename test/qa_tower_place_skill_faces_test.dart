@@ -48,6 +48,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/widgets/empty_face.dart' show EmptyFaceMark;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_ink_tabs.dart'
     show towerFaceKindAbbr;
@@ -105,6 +106,9 @@ class _Shown {
   /// The generic gold star of a skill face that names no skill.
   bool star = false;
 
+  /// Rules 28's Empty Face mark (EmptyFaceMark, or the empty disc).
+  bool empty = false;
+
   /// Widgets the reading could not look into (the die's glyphs, read as
   /// widgets): never silently taken for a match.
   final List<String> unread = [];
@@ -125,6 +129,7 @@ class _Shown {
   bool isPlain(String type, String value) =>
       !anySkill &&
       !star &&
+      !empty &&
       texts.contains(value) &&
       _kindAbbr(type).any(texts.contains);
 
@@ -132,6 +137,8 @@ class _Shown {
   bool names(_Truth t, {bool openStar = true}) {
     if (unread.isNotEmpty) return false;
     final skill = t.skill;
+    // Rules 28's Empty Face, nothing set on it: its own mark, no skill.
+    if (skill == towerBlankSkillId) return empty && !anySkill && !star;
     if (skill == null) return isPlain(t.type, t.value);
     if (t.open && openStar && !anySkill) return true;
     return isSkill(skill);
@@ -147,6 +154,7 @@ class _Shown {
     return [
       if (marks.isNotEmpty) 'icon $marks',
       if (star) 'star',
+      if (empty) 'empty',
       if (texts.isNotEmpty) texts.join(' '),
       if (unread.isNotEmpty) 'unread $unread',
     ].join(', ').replaceAll('\n', ' ');
@@ -161,6 +169,8 @@ void _readWidget(Widget? w, _Shown into) {
       return;
     case SkillPixelIcon():
       into.skills.add(w.skillId);
+    case EmptyFaceMark():
+      into.empty = true;
     case PixelIcon():
       if (w.assetPath.startsWith(_skillIconDir)) into.assets.add(w.assetPath);
     case Text():
@@ -280,6 +290,14 @@ void main() {
     out.texts.addAll(
         all<Text>().map((w) => w.data ?? w.textSpan?.toPlainText() ?? ''));
     out.star = all<Icon>().any((w) => w.icon == Icons.auto_awesome);
+    out.empty = all<EmptyFaceMark>().isNotEmpty ||
+        find
+            .descendant(
+                of: root,
+                matching: find.byKey(const Key('tower_face_disc_empty')),
+                matchRoot: true)
+            .evaluate()
+            .isNotEmpty;
     return out;
   }
 
@@ -586,14 +604,19 @@ void main() {
             'Dice tab and the step disagree');
   }
 
-  // The last Attack face offered that is not the bot's pick.
-  int lastAttack(List<_Truth> truth, List<TowerSkillFace> offered) => offered
-      .lastWhere((f) =>
-          !f.locked &&
-          !f.recommended &&
-          f.kind == TowerSkillFaceKind.number &&
-          f.type == 'Attack')
-      .index;
+  // The last Attack face offered that is not the bot's pick; from rules 28
+  // a mage's one Attack is its Empty Face, so then its last numbered face
+  // (v2.10.487).
+  int lastAttack(List<_Truth> truth, List<TowerSkillFace> offered) {
+    final numbered = [
+      for (final f in offered)
+        if (!f.locked && !f.recommended && f.kind == TowerSkillFaceKind.number)
+          f,
+    ];
+    return (numbered.where((f) => f.type == 'Attack').lastOrNull ??
+            numbered.last)
+        .index;
+  }
 
   // (a) and (c): the first skill card of a climb. The die holds the
   // calling's and the people's own skills on its technique faces, plain
@@ -649,7 +672,9 @@ void main() {
     await judge(
         tester, '$calling $seed ${lang.name}, second skill', waiting, lang,
         expectHeld: (truth, raw) {
-          expect(raw[spot]['type'], 'Attack');
+          expect(raw[spot]['type'],
+              isIn(const ['Attack', 'Defend', 'Heal', 'Mana']),
+              reason: 'face ${spot + 1} is a numbered face');
           expect(truth[spot].skill, one.skill,
               reason: 'face ${spot + 1} is an Attack that rolls ${one.skill}');
         },

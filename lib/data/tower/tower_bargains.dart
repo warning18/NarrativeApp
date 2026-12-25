@@ -4,6 +4,7 @@
 
 import 'dart:math';
 
+import '../../combat/dice_faces.dart' show isTowerEmptyFace;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_clan_rank.dart' show towerClanBargainCostOf;
 import 'tower_coin_sink.dart' show towerSmithDiceOf, towerSmithTypes;
@@ -83,8 +84,29 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
     if (faces[i]['type'] != 'Attack' || i == weak || covered(i)) continue;
     if (best == null || value(i) > value(best)) best = i;
   }
-  if (weak == null || best == null) return null;
-  return (die: die, weak: weak, best: best);
+  if (weak != null && best != null) return (die: die, weak: weak, best: best);
+  // A die with rules 28's Empty Face may hold one Attack face only (the
+  // starter die's Slash), tied with its Guard: the best Attack first, then
+  // the weakest of the others, so the Smith still deals. A die of older
+  // rules keeps its faces as above.
+  if (!faces.any(isTowerEmptyFace)) return null;
+  best = null;
+  for (var i = 0; i < faces.length; i++) {
+    if (faces[i]['type'] != 'Attack' || covered(i)) continue;
+    if (best == null || value(i) > value(best)) best = i;
+  }
+  if (best == null) return null;
+  weak = null;
+  for (var i = 0; i < faces.length; i++) {
+    if (!towerSmithTypes.contains(faces[i]['type']) ||
+        value(i) <= 0 ||
+        i == best ||
+        covered(i)) {
+      continue;
+    }
+    if (weak == null || value(i) < value(weak)) weak = i;
+  }
+  return weak == null ? null : (die: die, weak: weak, best: best);
 }
 
 /// What the Bargain of character [deal] on store floor [floor] gives and
