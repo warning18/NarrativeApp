@@ -11,6 +11,7 @@ isn't reconstructable from git history alone.
 ## [2.10.506+1588]
 
 - **No more hidden storms in the Tower and the Descent.** An ordinary floor no longer brings a surprise hailstorm, earth break or other weather event: you only meet the sky the floor's box tells and the storm it announces at the guardian. New climbs and new descents only; one already begun keeps its old rules.
+
 ## [2.10.505+1587]
 
 - **"Enter battle" is always in reach.** In the Tower, the red "Enter battle" button now stays pinned at the foot of the sheet before a fight, and what scrolls above it fades out instead of running under it.
