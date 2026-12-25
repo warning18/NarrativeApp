@@ -158,11 +158,6 @@ const Set<String> _frontIds = {
 /// rectangle the figure fills.
 final Map<String, Future<BossFrame>> _plainFrames = {};
 
-/// Forgets the figures' pictures: a test's picture still loading when it ends
-/// never comes to the next one.
-@visibleForTesting
-void resetFightFigures() => _plainFrames.clear();
-
 Future<BossFrame> _plainFrameOf(String asset) =>
     _plainFrames.putIfAbsent(asset, () async {
       final data = await rootBundle.load(asset);

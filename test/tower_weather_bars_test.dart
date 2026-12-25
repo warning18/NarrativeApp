@@ -19,8 +19,6 @@ import 'package:narrative_data_app/data/tower/tower_sky_news.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
-import 'package:narrative_data_app/screens/fight_screen.dart'
-    show resetFightFigures;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -43,7 +41,6 @@ void main() {
     // Each test loads its own data and pictures.
     rootBundle.clear();
     InkSprites.reset();
-    resetFightFigures();
   });
 
   /// The first climb under [sky] on [floor], with nothing to choose there
@@ -68,17 +65,19 @@ void main() {
     fail('no climb under $sky on floor $floor');
   }
 
-  for (final (sky, floor, storm) in [
-    (WeatherKind.rain, 3, true),
-    (WeatherKind.fog, 3, false),
-    (WeatherKind.dust, 13, true),
-    (WeatherKind.ash, 13, false),
-    (WeatherKind.snow, 23, false),
-  ]) {
-    testWidgets('${sky.name}: the floor and its fight, between the bars',
-        (tester) async {
+  // One test for the five skies: the page keeps a figure's loading for the
+  // whole process, and one begun in a test never comes to the next.
+  testWidgets('five skies: the floor and its fight, between the bars',
+      (tester) async {
+    final wrong = <String>[];
+    for (final (sky, floor, storm) in [
+      (WeatherKind.rain, 3, true),
+      (WeatherKind.fog, 3, false),
+      (WeatherKind.dust, 13, true),
+      (WeatherKind.ash, 13, false),
+      (WeatherKind.snow, 23, false),
+    ]) {
       final run = under(sky, floor);
-      final wrong = <String>[];
       for (final (screen, bars) in const [
         (Size(360, 640), (24.0, 48.0)),
         (Size(360, 780), (41.0, 48.0)),
@@ -95,15 +94,20 @@ void main() {
         usePhone(tester, screen, bars: bars);
         final page =
             Rect.fromLTRB(0, bars.$1, screen.width, screen.height - bars.$2);
-        final where = '${screen.width.round()}x${screen.height.round()}';
+        final where =
+            '${sky.name}, ${screen.width.round()}x${screen.height.round()}';
         void inside(String what, Rect r) {
           if (r.top < page.top - 1 || r.bottom > page.bottom + 1) {
             wrong.add('$where: the $what leaves the page ($r, $page)');
           }
         }
 
-        final scene = Scene(tester, '${sky.name}-$where', AppLanguage.fr,
-            shots ?? '', GlobalKey());
+        final scene = Scene(
+            tester,
+            '${sky.name}-${screen.width.round()}x${screen.height.round()}',
+            AppLanguage.fr,
+            shots ?? '',
+            GlobalKey());
         // The floor's page.
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(ProviderScope(
@@ -172,7 +176,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
       }
-      expect(wrong, isEmpty, reason: wrong.join('\n'));
-    }, timeout: const Timeout(Duration(minutes: 3)));
-  }
+    }
+    expect(wrong, isEmpty, reason: wrong.join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
