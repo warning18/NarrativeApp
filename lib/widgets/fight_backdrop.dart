@@ -716,7 +716,7 @@ void paintTowerAsh(Canvas canvas, Size size, double t, double cell) {
     final life = math.sin(math.pi * p);
     final ember = Color(ApolloTones.fire[i.isEven ? 0 : 1]);
     // A spark: a small core with a fading cell under it as it rises.
-    final spark = math.max(2.0, px * 0.6).floorToDouble();
+    final spark = px;
     paint.color = ember.withValues(alpha: 0.3 * life);
     canvas.drawRect(Rect.fromLTWH(x, y + spark, spark, spark), paint);
     paint.color = ember.withValues(alpha: (0.6 + 0.4 * flicker) * life);
