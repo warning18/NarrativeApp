@@ -32,13 +32,19 @@ int simpleSceneStep = const int.fromEnvironment('SIMPLE_STEP', defaultValue: 2);
 /// hero does, so the gap between them stays and the scene never moves when
 /// the list opens.
 const _stepRoom = [0.0, 14.0, 26.0];
+
+/// The step really used on a screen of [dpr] device pixels per dp: below 2
+/// (a tablet at 1x, an old phone) the base sizes, since a whole device pixel
+/// per image pixel would draw the figures at half size.
+int simpleStepFor(double dpr) => dpr < 2 ? 0 : simpleSceneStep;
 const _heroStepFactor = [1.0, 0.85, 0.72];
 const _foeStepFactor = [1.0, 0.80, 0.75];
 
 /// The die strip's height on this screen (the weather stops above it).
 double simpleStripHeightOf(BuildContext context) =>
     MediaQuery.paddingOf(context).bottom +
-    simpleDieZoneOf(simplePageHeightOf(context));
+    simpleDieZoneOf(simplePageHeightOf(context),
+        step: simpleStepFor(MediaQuery.devicePixelRatioOf(context)));
 
 /// The height the fight page really has: the app's root (main.dart) tells
 /// every page its room, less the status and navigation bars and the 12 dp it
@@ -60,9 +66,9 @@ double simpleFoeLiftOf(double screenHeight) =>
     screenHeight < 700 ? 0.0 : 8.0 + (screenHeight - 700) * 0.12;
 
 /// The dice zone's height (dp) on the simple page.
-double simpleDieZoneOf(double screenHeight) =>
+double simpleDieZoneOf(double screenHeight, {int? step}) =>
     (screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
-    _stepRoom[simpleSceneStep];
+    _stepRoom[step ?? simpleSceneStep];
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), never against a giant alone and never the practice
@@ -1685,7 +1691,10 @@ extension _FightSimple on _FightScreenState {
   }
 
   /// The die strip's height: the buttons need 48 dp, the die 56 at least.
-  double _dieZoneOf(Size box) => simpleDieZoneOf(box.height);
+  double _dieZoneOf(Size box) => simpleDieZoneOf(box.height, step: _stepNow);
+
+  /// The scene's size step on this screen (none below 2 device px per dp).
+  int get _stepNow => simpleStepFor(MediaQuery.devicePixelRatioOf(context));
 
   /// How far above the dice zone the hero's feet stand: a larger phone's
   /// taller zone (room for the word line) takes it from here, so he keeps
@@ -1701,7 +1710,7 @@ extension _FightSimple on _FightScreenState {
     final line = -crop +
         (box.height + crop) * farFloorOf(_plateHere()).y -
         simpleFoeLiftOf(box.height) -
-        _stepRoom[simpleSceneStep];
+        _stepRoom[_stepNow];
     // A plate whose floor line lies low (the wards' and bosses' older plates)
     // would put the foes' feet level with the hero's head and the hero's plate
     // (which stands 70 under the feet) behind the die strip: the foes' feet
@@ -1723,8 +1732,8 @@ extension _FightSimple on _FightScreenState {
     // distance from his head.
     final heroK = simpleHeroPxOf(box.height);
     return (
-      k: snap(heroK * simpleSceneScale * _heroStepFactor[simpleSceneStep]),
-      kf: snap(1.8 * simpleSceneScale * _foeStepFactor[simpleSceneStep])
+      k: snap(heroK * simpleSceneScale * _heroStepFactor[_stepNow]),
+      kf: snap(1.8 * simpleSceneScale * _foeStepFactor[_stepNow])
     );
   }
 

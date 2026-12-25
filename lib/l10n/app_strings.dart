@@ -4726,6 +4726,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap to close',
     AppLanguage.fr: 'Touchez pour fermer',
   },
+  // The word on the foe's banner by the fire (QA's L3 of 2.10.498): what a
+  // tap on it does.
+  'tower_banner_fight': {
+    AppLanguage.en: 'Fight',
+    AppLanguage.fr: 'Combattre',
+  },
+  'tower_banner_climb': {
+    AppLanguage.en: 'Go up',
+    AppLanguage.fr: 'Monter',
+  },
   'tower_banner_again': {
     AppLanguage.en: 'Tap again to fight',
     AppLanguage.fr: 'Touchez encore pour combattre',

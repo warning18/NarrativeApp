@@ -6,7 +6,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Tooltip;
+import 'package:flutter/material.dart' show BottomSheet, Tooltip;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -250,4 +250,52 @@ void main() {
       });
     }
   }
+
+  // The (i) of a two-column cell is a column of its own, 44 dp or more wide and
+  // the cell's whole height: a tap 20 dp left of its right edge, at any height
+  // of the cell, opens the sheet and never casts the spell beside it.
+  testWidgets(
+      'two columns: a tap near the (i), at any height, only opens the '
+      'sheet', (tester) async {
+    await tester.runAsync(loadAppFonts);
+    rootBundle.clear();
+    InkSprites.reset();
+    final was = simpleFightPage;
+    simpleFightPage = true;
+    addTearDown(() => simpleFightPage = was);
+    final scene = await openStill(
+        tester,
+        Still('info-tap', (_) async {},
+            calling: 'mage',
+            floor: 4,
+            session: {'knownSpellIds': _ten.take(6).toList()},
+            faces: [attack()],
+            foes: [('harbor_rat', foe('harbor_rat', health: 90))]),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832),
+        bars: (41.0, 48.0),
+        dpr: 3);
+    await scene.roll();
+    for (final f in [0.5, 0.1, 0.9]) {
+      await tester.tap(keyed((k) => k == 'spells_button').first);
+      await scene.tick(12);
+      final info = tester
+          .getRect(keyed((k) => k == 'spell_info_spell_arcane_bolt').first);
+      expect(info.width, greaterThanOrEqualTo(44));
+      expect(info.height, greaterThanOrEqualTo(44));
+      await tester.tapAt(Offset(info.right - 20, info.top + info.height * f));
+      await scene.tick(10);
+      expect(keyed((k) => k == 'spells_panel'), findsOneWidget,
+          reason: 'a tap at $f of the cell cast the spell (the list closed)');
+      expect(find.byType(BottomSheet), findsOneWidget,
+          reason: 'a tap at $f of the cell did not open the sheet');
+      // The sheet, then the list.
+      await tester.binding.handlePopRoute();
+      await scene.tick(10);
+      await tester.binding.handlePopRoute();
+      await scene.tick(10);
+      expect(keyed((k) => k == 'spells_panel'), findsNothing);
+    }
+  });
 }

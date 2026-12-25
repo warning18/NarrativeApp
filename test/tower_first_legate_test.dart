@@ -87,6 +87,8 @@ void main() {
         // condition told before it): was
         // 19 / 5 / 3200 (on 32,000 seeds 3.57 -> 3.71 % win,
         // the simulated hero rolling the Empty Face again as a player does).
-        (wall: 21, top: 6, floorSum: 3306));
+        // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on
+        // 8,000 seeds 3.85 -> 3.62 %): was 21 / 6 / 3306.
+        (wall: 21, top: 7, floorSum: 3327));
   });
 }

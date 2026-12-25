@@ -737,7 +737,7 @@ extension _FightControls on _FightScreenState {
           // middle (the list covers the button that opened it).
           if (down)
             Positioned(
-                top: downTop - 24,
+                top: downTop - 40,
                 left: (overlaySizeOf(dialogContext).width - 48) / 2,
                 width: 48,
                 height: 48,
@@ -745,6 +745,7 @@ extension _FightControls on _FightScreenState {
                     key: const Key('spells_close'),
                     tooltip: tr(ref, 'close_button'),
                     padding: EdgeInsets.zero,
+                    alignment: const Alignment(0, 0.5),
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     icon: const DecoratedBox(
                         decoration: BoxDecoration(
@@ -756,7 +757,7 @@ extension _FightControls on _FightScreenState {
                             width: 30,
                             height: 30,
                             child: Icon(Icons.close,
-                                size: 18, color: Colors.white70))))),
+                                size: IconSize.s16, color: Colors.white70))))),
         ]);
       },
     ).whenComplete(() {
@@ -785,7 +786,7 @@ extension _FightControls on _FightScreenState {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
                   padding: const EdgeInsets.only(top: 2, right: 12),
-                  child: Icon(icon, size: 24, color: Colors.white70)),
+                  child: Icon(icon, size: IconSize.s16, color: Colors.white70)),
               Expanded(
                   child: Text(message,
                       style: const TextStyle(
@@ -815,7 +816,7 @@ extension _FightControls on _FightScreenState {
 
   /// A sheet over the die strip, in the spells list's place and iron frame,
   /// only as tall as [builder]'s content (it scrolls when that is longer than
-  /// the room). A tap outside or the ✕ on the frame's edge closes it; with
+  /// the room). A tap outside or the close button on the frame's edge closes it; with
   /// [pickAt] a tap in the scene may choose instead: it gets the place tapped
   /// (the overlay's) and returns the result, or null to just close.
   Future<T?> _openStripSheet<T>({
@@ -883,7 +884,7 @@ extension _FightControls on _FightScreenState {
                               child: SingleChildScrollView(
                                   child: builder(dialogContext, close))))))),
           Positioned(
-              top: at - 24,
+              top: at - 40,
               left: (size.width - 48) / 2,
               width: 48,
               height: 48,
@@ -891,6 +892,7 @@ extension _FightControls on _FightScreenState {
                   key: const Key('strip_sheet_close'),
                   tooltip: tr(ref, 'close_button'),
                   padding: EdgeInsets.zero,
+                  alignment: const Alignment(0, 0.5),
                   onPressed: close,
                   icon: const DecoratedBox(
                       decoration: BoxDecoration(
@@ -902,7 +904,7 @@ extension _FightControls on _FightScreenState {
                           width: 30,
                           height: 30,
                           child: Icon(Icons.close,
-                              size: 18, color: Colors.white70))))),
+                              size: IconSize.s16, color: Colors.white70))))),
         ]);
       },
     );

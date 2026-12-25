@@ -222,7 +222,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// (towerEmptyFaceDescentScale30). A descent begun before keeps 0.97 and
 /// 1.05 (TowerRun.descentRetune); the Tower plays as on rules 29. Live: a
 /// new climb plays rules 30 (29 is the switch back).
-const int towerRulesLive = 30;
+///
+/// 31, a sky foretold (towerForetoldSkyRules, issue #1917): an ordinary
+/// floor rolls no field anomaly of its own any more; only the sky the box
+/// tells and the guardians' storm. The player sees every weather coming.
+/// Balance-neutral (an anomaly fell on either side): every calling within
+/// half a point of rules 30. A climb begun before keeps its surprises; a
+/// descent begun since has none (TowerRun.descentForetold). Live: a new
+/// climb plays rules 31 (30 is the switch back).
+const int towerRulesLive = 31;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -268,6 +276,12 @@ const Map<String, double> towerEmptyFaceDescentScale = {
 
 /// The first rules of the Descent's correction (TowerRun.descentRetune).
 const int towerDescentRetuneRules = 30;
+
+/// The first rules with no anomaly on an ordinary floor (issue #1917): only
+/// the sky told ahead and the guardians' storm (tower_weather.dart). A
+/// descent begun on these rules or later plays so too
+/// (TowerRun.descentForetold).
+const int towerForetoldSkyRules = 31;
 
 /// Rules 30: [towerEmptyFaceDescentScale] measured again with the bot
 /// rerolling an unset Empty Face as a player does (8,000 descents each,
@@ -350,7 +364,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 30;
+const int towerRulesMax = 31;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

@@ -60,12 +60,16 @@ void main() {
     // (3, 337).
     // 2.10.496 (rules 30's Descent scales for new descents: warrior x0.99,
     // cleric x1.065): was warrior (4, 362), cleric (6, 369).
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary depth, only the
+    // storms; on 8,000 seeds every calling within +0.26 points): was warrior
+    // (4, 349), mage (2, 362), rogue (5, 333), cleric (6, 365), ranger
+    // (3, 337).
     expect(play(), const {
-      'warrior': (4, 349),
-      'mage': (2, 362),
-      'rogue': (5, 333),
-      'cleric': (6, 365),
-      'ranger': (3, 337),
+      'warrior': (4, 347),
+      'mage': (4, 376),
+      'rogue': (5, 329),
+      'cleric': (5, 355),
+      'ranger': (4, 346),
     });
   });
 
@@ -86,12 +90,15 @@ void main() {
     // 2.10.496 (rules 30's Descent scales: this test lifts only the gate, so
     // its descents are begun on rules 30: warrior x0.99, cleric x1.065): was
     // warrior (4, 357), cleric (6, 344).
+    // 2.10.506, rules 31 (this test lifts only the gate, so its descents
+    // are begun on rules 31 and carry descentForetold): was warrior (4, 349),
+    // mage (7, 391), rogue (4, 346), cleric (6, 339), ranger (6, 353).
     expect(play(), const {
-      'warrior': (4, 349),
-      'mage': (7, 391),
-      'rogue': (4, 346),
-      'cleric': (6, 339),
-      'ranger': (6, 353),
+      'warrior': (6, 348),
+      'mage': (6, 390),
+      'rogue': (5, 340),
+      'cleric': (7, 349),
+      'ranger': (6, 352),
     });
   });
 }
