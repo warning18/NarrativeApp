@@ -57,7 +57,8 @@ void main() {
         AppLanguage.fr,
         '',
         size: screen,
-        bars: bars);
+        bars: bars,
+        dpr: 3);
     await scene.roll();
     final wrong = <String>[];
     final giant = key('colossus_hero').evaluate().isNotEmpty;
