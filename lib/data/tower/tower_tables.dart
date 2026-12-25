@@ -242,13 +242,13 @@ const Map<String, double> towerEmptyFaceLateScale = {
 /// take their [towerEmptyFaceLateScale] (unscaled, the Empty Face gave the
 /// mage +10 and the cleric +8 points there); the warrior's are a little
 /// weaker, to win back what the Empty Face costs it there (every unlock,
-/// Heat 0: 33.0 % wins today, 28.2 with the Empty Face, 33.1 with these
+/// Heat 0: 33.0 % wins today, 28.2 with the Empty Face, 33.2 with these
 /// foes); the rogue and the ranger play today's depths. The user's
 /// choices, 24 and 25 December 2026.
 const Map<String, double> towerEmptyFaceDescentScale = {
   'mage': 1.10,
   'cleric': 1.05,
-  'warrior': 0.96,
+  'warrior': 0.97,
 };
 
 /// The first rules whose Carver is dealt no spell (#1854).

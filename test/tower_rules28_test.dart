@@ -129,7 +129,7 @@ void main() {
     for (final (calling, scale) in [
       ('mage', 1.10),
       ('cleric', 1.05),
-      ('warrior', 0.96),
+      ('warrior', 0.97),
       ('rogue', 1.0),
       ('ranger', 1.0),
     ]) {
@@ -150,7 +150,7 @@ void main() {
     final old = TowerRun.fromJson({...warrior.toJson()}..remove('emptyFace'));
     expect(
         towerFloorOf(warrior, data).foeScale / towerFloorOf(old, data).foeScale,
-        closeTo(0.96, 1e-9));
+        closeTo(0.97, 1e-9));
   });
 
   test(
