@@ -1111,6 +1111,15 @@ extension _FightSimple on _FightScreenState {
         ? null
         : (_towerAimedFoeKey() ??
             (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
+    // Where a plate's bottom edge stands (from the top): over its own foe, below
+    // the corner marks and the turn word (a high flyer's plate never leaves
+    // the screen).
+    double ownLimit(int i, _EnemyMember e) =>
+        spots[i].feetY - foeTopPxOf(e.enemyId) * sc.kf - 4;
+    double plateTop(int i, _EnemyMember e) =>
+        max(min(plateBottom, ownLimit(i, e)), pad.top + 134);
+    double lowered(int i, _EnemyMember e) =>
+        squeezed ? min(8.0, max(0.0, ownLimit(i, e) - plateTop(i, e))) : 0.0;
     return [
       for (final (i, e) in foes.indexed)
         if (_foeStillShown(e) || _felledBosses.contains(e.key))
@@ -1119,16 +1128,12 @@ extension _FightSimple on _FightScreenState {
               width: plateW,
               // Three foes: the middle plate stands a row higher.
               bottom: box.height -
-                  // A high flyer's plate never leaves the screen: it keeps
-                  // below the corner marks and the turn word.
-                  max(
-                      min(plateBottom,
-                          spots[i].feetY - foeTopPxOf(e.enemyId) * sc.kf - 4),
-                      pad.top + 134) +
+                  plateTop(i, e) +
                   (foes.length >= 3 && i == 1 ? midRaise : 0) -
                   // The short screen's row of three sits a little lower, clear
-                  // of the turn word.
-                  (squeezed ? 8 : 0),
+                  // of the turn word, but never down over its own foe (the
+                  // middle one stands further back).
+                  lowered(i, e),
               child: KeyedSubtree(
                   key: _plateBoxKeys.putIfAbsent(e.key, GlobalKey.new),
                   child: FightFoePlate(
