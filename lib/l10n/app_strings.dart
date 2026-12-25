@@ -11095,6 +11095,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The step "Place your new skill" (UX, 5 December 2026; English and French
   // drafts, Narrative has the final words).
+  // The ribbon on the face the new skill goes on, at every size.
+  'tower_place_new': {AppLanguage.en: 'NEW', AppLanguage.fr: 'NOUVELLE'},
   'tower_place_title': {
     AppLanguage.en: 'Place your new skill',
     AppLanguage.fr: 'Placez votre nouvelle compétence',

@@ -281,7 +281,7 @@ class TowerFaceRow extends ConsumerWidget {
 /// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
 /// skill step): a skill face a gold star, the others their value and kind.
 Widget towerDieGlyph(Map<String, dynamic> f,
-    {String? skillId, AppLanguage lang = AppLanguage.en}) {
+    {String? skillId, AppLanguage lang = AppLanguage.en, bool kind = true}) {
   if (towerFaceShowsEmpty(f, setSkill: skillId)) {
     return const EmptyFaceMark(size: 38);
   }
@@ -295,8 +295,13 @@ Widget towerDieGlyph(Map<String, dynamic> f,
             fontWeight: FontWeight.w800,
             height: 1,
             color: Colors.white)),
-    Text(towerFaceKindAbbr('${f['type']}', lang),
-        style: const TextStyle(
-            fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+    // [kind]: the face's kind (ATK, DEF...) under its value; a small plate
+    // leaves it to the name under it.
+    if (kind)
+      Text(towerFaceKindAbbr('${f['type']}', lang),
+          style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: Colors.white70)),
   ]);
 }

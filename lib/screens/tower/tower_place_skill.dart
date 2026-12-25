@@ -133,7 +133,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
         // The die's own glyph: its value and its kind (ATK, DEF...).
-        glyph = towerDieGlyph(f, lang: lang);
+        // Under 50 dp the kind (ATK, DEF) would touch the edge: the name
+        // under the plate says it.
+        glyph = towerDieGlyph(f, lang: lang, kind: t >= 50);
       }
       final String label;
       if (chosen) {
@@ -177,7 +179,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
               if (locked)
                 Positioned.fill(
                     child: Icon(Icons.lock, size: t * 0.42, color: inkPaper)),
-              if (chosen && small)
+              // The ribbon of the new skill's face, the same at every size.
+              if (chosen)
                 Positioned(
                   top: -6,
                   right: -6,
@@ -186,8 +189,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     decoration: const BoxDecoration(color: inkRed),
-                    child: const Text('NEW',
-                        style: TextStyle(
+                    child: Text(tr(ref, 'tower_place_new'),
+                        style: const TextStyle(
                             fontFamily: InkFonts.prose,
                             fontSize: 8,
                             fontWeight: FontWeight.w800,

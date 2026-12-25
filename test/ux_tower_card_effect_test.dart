@@ -142,6 +142,24 @@ void main() {
         expect(face.width, greaterThanOrEqualTo(44 - 0.5),
             reason: 'face $i $face');
       }
+      // The new skill's face wears its ribbon at every size, in French.
+      expect(find.byKey(const Key('tower_place_new_tag')), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('tower_place_new_tag')),
+              matching: find.text('NOUVELLE')),
+          findsOneWidget);
+      // A face under 50 dp (the short phone's) leaves its kind (ATQ, DÉF)
+      // to its name.
+      final small = size.height < 700;
+      for (final kind in ['ATQ', 'DÉF']) {
+        expect(
+            find.descendant(
+                of: find.byKey(const Key('tower_place_ring')),
+                matching: find.text(kind)),
+            small ? findsNothing : findsWidgets,
+            reason: '$kind on a ${small ? 'small' : 'full'} face');
+      }
       // What the choice keeps or loses, read at rest: in the foot on a tall
       // phone, just above it on a short one.
       final line = tester.getRect(find.byKey(const Key('tower_place_line')));
