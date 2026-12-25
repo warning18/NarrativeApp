@@ -236,8 +236,7 @@ Future<Scene> openStill(
           rules: still.runRules!,
           data: data152)),
   });
-  usePhone(tester, page * dpr,
-      pixelRatio: dpr, bars: bars ?? _bars);
+  usePhone(tester, page * dpr, pixelRatio: dpr, bars: bars ?? _bars);
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(ProviderScope(

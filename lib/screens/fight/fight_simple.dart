@@ -25,8 +25,8 @@ double simpleSceneScale =
 /// The scene's size step: 0 today's, 1 about -15%, 2 about -25% (the hero and
 /// the foes shrink together, each to a whole number of device pixels per image
 /// pixel so the pixel art stays clean).
-int simpleSceneStep =
-    const int.fromEnvironment('SIMPLE_STEP', defaultValue: 0);
+int simpleSceneStep = const int.fromEnvironment('SIMPLE_STEP', defaultValue: 0);
+
 /// What the smaller figures give back to the die strip (dp): the spells list
 /// there gets it.
 const _stepRoom = [0.0, 14.0, 26.0];
