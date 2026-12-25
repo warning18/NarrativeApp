@@ -326,7 +326,7 @@ class _TowerToastState extends State<_TowerToast> {
     _stay = Timer(const Duration(seconds: 4), () {
       if (!mounted) return;
       setState(() => _shown = false);
-      _gone = Timer(const Duration(milliseconds: 250), widget.onDone);
+      _gone = Timer(Motion.base, widget.onDone);
     });
     // The page gone or covered: the toast goes with it, at once.
     _watch = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -359,7 +359,7 @@ class _TowerToastState extends State<_TowerToast> {
         child: IgnorePointer(
           child: AnimatedOpacity(
             opacity: _shown ? 1 : 0,
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.base,
             child: Material(
               key: const Key('tower_standing_toast'),
               color: widget.color,
