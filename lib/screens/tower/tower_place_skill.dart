@@ -38,6 +38,7 @@ import 'tower_face_disc.dart';
 import 'tower_place_ring.dart';
 import '../../widgets/empty_face.dart';
 import 'tower_offer_view.dart' show towerCardPowerLine;
+import 'tower_pinned_actions.dart';
 
 class TowerPlaceSkill extends ConsumerStatefulWidget {
   const TowerPlaceSkill({
@@ -288,23 +289,31 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     // overflowing (issue #1470: 320 px, French, 1.3x text).
     return LayoutBuilder(builder: (context, box) {
       final width = math.min(box.maxWidth - 8, 372.0);
-      return SingleChildScrollView(
+      final scroll = SingleChildScrollView(
           key: const Key('tower_place_scroll'),
           child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
+              constraints: const BoxConstraints(),
               child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                      child: Text(tr(ref, 'tower_place_title'),
-                          key: const Key('tower_place_title'),
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 26,
-                              height: 1.1,
-                              color: inkPaper)),
+                      // On one line, a size down if it must: the skill's
+                      // effect line under its name takes that room (D), and
+                      // the buttons stay clear of the phone's bar.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(tr(ref, 'tower_place_title'),
+                            key: const Key('tower_place_title'),
+                            maxLines: 1,
+                            style: const TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 26,
+                                height: 1.1,
+                                color: inkPaper)),
+                      ),
                     ),
                     InkSeasonBehind(
                         child: Container(
@@ -376,77 +385,89 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                         plate: plate,
                       )),
                     ),
-                    InkSeasonBehind(
-                        child: Padding(
-                      key: const Key('tower_place_strip'),
-                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            before,
-                            const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 6),
-                                child: Icon(Icons.arrow_forward,
-                                    size: IconSize.inline, color: inkGold)),
-                            SkillPixelIcon(skillId, size: IconSize.s24),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(line,
-                                  key: const Key('tower_place_line'),
-                                  style: TextStyle(
-                                      fontFamily: InkFonts.prose,
-                                      fontSize: 13.5,
-                                      height: 1.25,
-                                      fontWeight: FontWeight.w600,
-                                      color: losing
-                                          ? const Color(0xFFFF8A80)
-                                          : inkPaper)),
-                            ),
-                          ]),
-                    )),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: InkButton(
-                        buttonKey: const Key('tower_place_confirm'),
-                        primary: true,
-                        height: 48,
-                        minWidth: box.maxWidth - 32,
-                        label: tr(ref, 'tower_place_confirm'),
-                        onPressed: () => widget.onPlace(sel),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Row(children: [
-                        Expanded(
-                          child: InkButton(
-                            buttonKey: const Key('tower_place_decide'),
-                            label: tr(ref, 'tower_place_decide'),
-                            minWidth: (box.maxWidth - 42) / 2,
-                            onPressed: () => widget.onPlace(pick),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: InkButton(
-                            buttonKey: const Key('tower_place_keep'),
-                            label: tr(ref, 'tower_place_keep'),
-                            minWidth: (box.maxWidth - 42) / 2,
-                            onPressed: () => widget.onPlace(towerSkillKeptOff),
-                          ),
+                  ])));
+      // Place it here, Let the die decide and Keep my die stay fixed at the
+      // foot, always in reach (360 x 640 with the phone's bars put them
+      // below the screen); the die and its faces scroll above them.
+      return TowerPinnedActions(
+          padding: EdgeInsets.zero,
+          body: scroll,
+          actions: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What the choice keeps or loses, read with the buttons.
+                InkSeasonBehind(
+                    child: Padding(
+                  key: const Key('tower_place_strip'),
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        before,
+                        const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6),
+                            child: Icon(Icons.arrow_forward,
+                                size: IconSize.inline, color: inkGold)),
+                        SkillPixelIcon(skillId, size: IconSize.s24),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(line,
+                              key: const Key('tower_place_line'),
+                              style: TextStyle(
+                                  fontFamily: InkFonts.prose,
+                                  fontSize: 13.5,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w600,
+                                  color: losing
+                                      ? const Color(0xFFFF8A80)
+                                      : inkPaper)),
                         ),
                       ]),
+                )),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: InkButton(
+                    buttonKey: const Key('tower_place_confirm'),
+                    primary: true,
+                    height: 48,
+                    minWidth: box.maxWidth - 32,
+                    label: tr(ref, 'tower_place_confirm'),
+                    onPressed: () => widget.onPlace(sel),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(children: [
+                    Expanded(
+                      child: InkButton(
+                        buttonKey: const Key('tower_place_decide'),
+                        label: tr(ref, 'tower_place_decide'),
+                        minWidth: (box.maxWidth - 42) / 2,
+                        onPressed: () => widget.onPlace(pick),
+                      ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-                      child: Text(tr(ref, 'tower_place_keep_note'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontFamily: InkFonts.prose,
-                              fontSize: 11,
-                              color: inkGrey)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InkButton(
+                        buttonKey: const Key('tower_place_keep'),
+                        label: tr(ref, 'tower_place_keep'),
+                        minWidth: (box.maxWidth - 42) / 2,
+                        onPressed: () => widget.onPlace(towerSkillKeptOff),
+                      ),
                     ),
-                  ])));
+                  ]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                  child: Text(tr(ref, 'tower_place_keep_note'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: InkFonts.prose,
+                          fontSize: 11,
+                          color: inkGrey)),
+                ),
+              ]));
     });
   }
 }
