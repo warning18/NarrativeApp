@@ -532,6 +532,38 @@ class FightFoePlate extends StatelessWidget {
   }
 }
 
+/// The hero's health as one slim line (the bar, then the number as on his
+/// plate, with the blow coming "90 → 87 −3"): shown over the spells list,
+/// which covers his plate.
+class FightHealthLine extends StatelessWidget {
+  const FightHealthLine(
+      {super.key,
+      required this.hp,
+      required this.maxHp,
+      this.incoming = 0,
+      this.gain = 0});
+  final int hp, maxHp, incoming, gain;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+      child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+                alignment: Alignment.centerRight,
+                child: _HpNumber(
+                    hp: hp,
+                    maxHp: maxHp,
+                    preview: incoming,
+                    showLoss: true,
+                    gain: gain)),
+            const SizedBox(height: 3),
+            _Bar(hp: hp, maxHp: maxHp, preview: incoming),
+          ]));
+}
+
 /// Parry chip when there is one; a gold rim when his die is picked, pink when
 /// a heal is aimed at him.
 class FightHeroPlate extends StatelessWidget {
