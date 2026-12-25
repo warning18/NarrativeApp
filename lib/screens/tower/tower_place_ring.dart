@@ -14,9 +14,30 @@ typedef PlaceRing = ({double radius, double tile, int count});
 /// The layout of [n] faces in a stage [width] wide: the rings, outermost first
 /// (the first face at the top, clockwise; the inner ring's plates stand between
 /// the outer ones), the die's side, and the stage's height.
+///
+/// With [maxHeight] the rings shrink to stand in it (a short phone: every face
+/// in reach without scrolling), never below [placeRingMinTile] a plate.
 ({List<PlaceRing> rings, double die, double height}) placeRingLayout(
-    int n, double width) {
+    int n, double width,
+    {double? maxHeight}) {
+  final full = _placeRingLayout(n, (width / 360).clamp(0.7, 1.15));
+  if (maxHeight == null || full.height <= maxHeight) return full;
   final k = (width / 360).clamp(0.7, 1.15);
+  // The height is 30 plus a part in proportion to the scale.
+  final fit = k * (maxHeight - 30) / (full.height - 30);
+  final smallest =
+      full.rings.map((r) => r.tile).reduce(math.min) / k; // at scale 1
+  // A smaller die in the middle: the plates stand closer round it.
+  return _placeRingLayout(n, math.max(fit, placeRingMinTile / smallest),
+      dieShare: 1.0);
+}
+
+/// The smallest plate a short phone may draw: a finger's target.
+const double placeRingMinTile = 44;
+
+({List<PlaceRing> rings, double die, double height}) _placeRingLayout(
+    int n, double k,
+    {double dieShare = 1.5}) {
   List<PlaceRing> rings;
   if (n <= 4) {
     rings = [(radius: 112 * k, tile: 84 * k, count: n)];
@@ -43,7 +64,9 @@ typedef PlaceRing = ({double radius, double tile, int count});
   final free = inner != null
       ? inner.radius - inner.tile / 2
       : outer.radius - outer.tile / 2;
-  final die = (free * (inner != null ? 1.25 : 1.5)).clamp(52.0, 96.0);
+  final die = dieShare < 1.5
+      ? (free * dieShare).clamp(36.0, 96.0)
+      : (free * (inner != null ? 1.25 : 1.5)).clamp(52.0, 96.0);
   // A plate carries its name under it.
   final height = 2 * outer.radius + outer.tile * 1.14 + 30;
   return (rings: rings, die: die, height: height);
@@ -76,10 +99,14 @@ class PlaceRingStage extends StatelessWidget {
     required this.width,
     required this.die,
     required this.plate,
+    this.maxHeight,
   });
 
   final int count;
   final double width;
+
+  /// The room the stage may take: its rings shrink to it (placeRingLayout).
+  final double? maxHeight;
 
   /// The turning die, given the side the layout leaves it.
   final Widget Function(double side) die;
@@ -89,7 +116,7 @@ class PlaceRingStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layout = placeRingLayout(count, width);
+    final layout = placeRingLayout(count, width, maxHeight: maxHeight);
     final slots = placeRingSlots(layout.rings, count);
     final cx = width / 2, cy = layout.height / 2 - 8;
     return SizedBox(

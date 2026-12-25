@@ -3992,6 +3992,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Votre d\u00e9 \u00b7 la face mont\u00e9e est \u00e9clair\u00e9e',
   },
+  // A skill card's numbers for this hero (one line in bold over its words):
+  // The slot n is a number, or a rank-up's "14 → 18".
+  'tower_card_power_damage': {
+    AppLanguage.en: 'Damage {n}',
+    AppLanguage.fr: 'Dégâts {n}',
+  },
+  'tower_card_power_damage_all': {
+    AppLanguage.en: 'Damage {n} to each foe',
+    AppLanguage.fr: 'Dégâts {n} à chaque ennemi',
+  },
+  'tower_card_power_damage_splash': {
+    AppLanguage.en: 'Damage {n}, others {m}',
+    AppLanguage.fr: 'Dégâts {n}, autres {m}',
+  },
+  'tower_card_power_heal': {
+    AppLanguage.en: 'Heals {n}',
+    AppLanguage.fr: 'Soigne {n}',
+  },
+  'tower_card_power_mana': {
+    AppLanguage.en: 'Mana +{n}',
+    AppLanguage.fr: 'Mana +{n}',
+  },
+  'tower_card_power_block': {
+    AppLanguage.en: 'Block {n}',
+    AppLanguage.fr: 'Parade {n}',
+  },
+  'tower_card_power_pierce': {
+    AppLanguage.en: 'Pierces armour',
+    AppLanguage.fr: 'Perce l’armure',
+  },
+  'tower_card_power_strikes': {
+    AppLanguage.en: '{n} strikes',
+    AppLanguage.fr: '{n} frappes',
+  },
   'tower_rank_die_damage': {
     AppLanguage.en: 'Damage {from} to {to}',
     AppLanguage.fr: 'D\u00e9g\u00e2ts {from} \u00e0 {to}',
@@ -4520,6 +4554,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_oath_text': {
     AppLanguage.en: 'Swear to them: their standing and their die.',
     AppLanguage.fr: 'Prêtez-leur serment : leur estime et leur dé.',
+  },
+  // The oath card's effect first, then its cost (Narrative's
+  // card-effect-lines note, from clan-gains-and-costs.md).
+  'tower_oath_card_gain': {
+    AppLanguage.en: 'Gain: the clan\'s die, a free parley, half-price stalls.',
+    AppLanguage.fr:
+        'Gain\u00a0: le dé du clan, un pourparler offert, des étals à moitié prix.',
+  },
+  'tower_oath_card_cost': {
+    AppLanguage.en: 'Cost: only one oath a climb.',
+    AppLanguage.fr: 'Coût\u00a0: un seul serment par ascension.',
   },
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
@@ -11050,6 +11095,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The step "Place your new skill" (UX, 5 December 2026; English and French
   // drafts, Narrative has the final words).
+  // The ribbon on the face the new skill goes on, at every size.
+  'tower_place_new': {AppLanguage.en: 'NEW', AppLanguage.fr: 'NOUVELLE'},
   'tower_place_title': {
     AppLanguage.en: 'Place your new skill',
     AppLanguage.fr: 'Placez votre nouvelle compétence',

@@ -125,7 +125,7 @@ void main() {
       expect(find.byKey(Key('tower_place_slot_$i')), findsOneWidget,
           reason: 'face $i has its plate');
     }
-    // The chosen plate is small on a d12: a NEW tag says it is the new skill.
+    // The chosen plate carries its NEW ribbon (at every size since D).
     expect(find.byKey(const Key('tower_place_new_tag')), findsOneWidget);
     await shot(tester, 'place_skill_d12_384');
   });
