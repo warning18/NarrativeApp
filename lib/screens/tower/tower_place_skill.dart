@@ -11,6 +11,10 @@ import 'dart:math' as math;
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
+import '../../combat/carver_bastion.dart'
+    show BastionSkill, bastionSlamFace, bastionSlamSkillId;
+import 'tower_bastion_view.dart';
+
 import '../../combat/combat_engine.dart' show channeledPower;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,9 +88,15 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     // only for a face that is really a basic one.
     // Read from the die itself, not from the offer: a slot the step does not
     // offer (a fixed or blank face of a special die) holds its skill too.
+    // A Bastion Carver's Slam, on the face the fight puts it (#1902).
+    final kit = towerBastionKitOf(run, hero);
+    final slamNow = kit.contains(BastionSkill.bastionSlam)
+        ? bastionSlamFace(faces, hero.diceSkillAssignments)
+        : -1;
     String? heldSkill(int i) {
       final set = hero.diceSkillAssignments['$i'];
       if (set != null && set.isNotEmpty) return set;
+      if (i == slamNow) return bastionSlamSkillId;
       final o = offered[i];
       return o != null && o.kind == TowerSkillFaceKind.skill ? o.skillId : null;
     }
@@ -268,9 +278,27 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       }
     }
 
+    // The Slam on the chosen face: where it goes, or that it goes with it.
+    final slamTo = towerSlamAfterPlacing(
+        faces, hero.diceSkillAssignments, kit, sel,
+        skillId: skillId);
+    if (slamTo != null) {
+      final slam = skillDisplayName(bastionSlamSkillId, language: lang);
+      losing = true;
+      line = slamTo < 0
+          // No face left for it: the Slam is what is lost.
+          ? tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+              .replaceAll('{what}', slam)
+          // It moves: the face's own line, then where the Slam goes.
+          : '$line ${tr(ref, 'tower_place_slam_moves').replaceAll('{skill}', slam).replaceAll('{n}', '${slamTo + 1}')}';
+    }
+
     // What the chosen face holds now, small, before the arrow.
     final Widget before;
-    if (cur != null &&
+    if (sel == slamNow) {
+      // The Slam the fight puts on this face (#1902).
+      before = const SkillPixelIcon(bastionSlamSkillId, size: IconSize.s24);
+    } else if (cur != null &&
         cur.kind == TowerSkillFaceKind.skill &&
         cur.skillId != null) {
       before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);

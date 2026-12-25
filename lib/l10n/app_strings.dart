@@ -11080,6 +11080,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{what} is lost for the rest of the climb.',
     AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
   },
+  // After tower_place_lost when the face holds a Bastion Carver's Slam
+  // (#1902): the face the Slam moves to.
+  'tower_place_slam_moves': {
+    AppLanguage.en: '{skill} moves to face {n}.',
+    AppLanguage.fr: '{skill} passe sur la face {n}.',
+  },
   // After tower_place_lost on a Guard or Mana face: the skill's power there.
   'tower_place_channeled': {
     AppLanguage.en: 'The skill works at {n}% here.',

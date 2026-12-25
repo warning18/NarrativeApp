@@ -45,6 +45,7 @@ import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
+import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
@@ -2007,13 +2008,18 @@ class _FloorIntro extends ConsumerWidget {
                           // made on what the die does.
                           Padding(
                             padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                            child: TowerFaceRow(
-                                key: Key('tower_fight_faces_${d.id}'),
-                                faces: d.faces,
-                                side: 24,
-                                assigned: d.inPlay
-                                    ? hero.diceSkillAssignments
-                                    : towerDieAssignmentsOf(run, data, d.id)),
+                            child: Builder(builder: (context) {
+                              final assigned = d.inPlay
+                                  ? hero.diceSkillAssignments
+                                  : towerDieAssignmentsOf(run, data, d.id);
+                              return TowerFaceRow(
+                                  key: Key('tower_fight_faces_${d.id}'),
+                                  // As the fight rolls it (#1902).
+                                  faces: towerFacesAsRolled(d.faces, assigned,
+                                      towerBastionKitOf(run, hero)),
+                                  side: 24,
+                                  assigned: assigned);
+                            }),
                           ),
                         ]),
                   )
