@@ -21,6 +21,7 @@ import '../../widgets/item_stats.dart';
 import 'tower_gear_effects.dart';
 import 'tower_sheet_over_snow.dart';
 import 'ink/ink_palette.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 class TowerGearReplace extends ConsumerWidget {
   const TowerGearReplace({
@@ -138,11 +139,8 @@ class TowerGearReplace extends ConsumerWidget {
           // them, on screen at 360 x 640 in French too.
           child: Container(
             key: const Key('tower_gear_replace'),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-                color: inkBlack.withValues(alpha: 0.97),
-                border: Border.all(color: inkPaper, width: 2),
-                borderRadius: BorderRadius.circular(10)),
+            padding: inkPopupInside(context, gap: 2),
+            decoration: inkPopupPanel(context),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

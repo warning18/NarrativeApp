@@ -115,6 +115,7 @@ import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 import '../../data/tower/tower_enemy_name.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -2040,11 +2041,8 @@ class _FloorIntro extends ConsumerWidget {
           child: SingleChildScrollView(
             child: Container(
               key: const Key('tower_event_modal'),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.97),
-                  border: Border.all(color: inkPaper, width: 2),
-                  borderRadius: BorderRadius.circular(10)),
+              padding: inkPopupInside(context, gap: 2),
+              decoration: inkPopupPanel(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

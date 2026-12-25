@@ -238,24 +238,30 @@ class TowerEventVignette extends StatelessWidget {
   final String name;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(border: Border.all(color: inkSlate)),
-            child: Image.asset(
-              'assets/visuals/tower_ink/event_$name.png',
-              key: Key('tower_event_vignette_$name'),
-              width: 192,
-              height: 128,
-              fit: BoxFit.fill,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) =>
-                  const SizedBox(width: 192, height: 128),
-            ),
+  Widget build(BuildContext context) {
+    // On a short screen (360 x 640) the picture is half size, so the event's
+    // two answers show without scrolling (consistency PR 5).
+    final short = MediaQuery.sizeOf(context).height < 700;
+    if (short) return const SizedBox.shrink();
+    final w = short ? 96.0 : 192.0, h = short ? 64.0 : 128.0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: short ? 6 : 10),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border.all(color: inkSlate)),
+          child: Image.asset(
+            'assets/visuals/tower_ink/event_$name.png',
+            key: Key('tower_event_vignette_$name'),
+            width: w,
+            height: h,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => SizedBox(width: w, height: h),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class TowerEventTag extends StatelessWidget {
