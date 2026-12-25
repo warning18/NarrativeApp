@@ -62,7 +62,21 @@ extension _FightColossus on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
     PlayerSession session,
+  ) =>
+      // Laid out in the room the page really has (the app's SafeArea takes the
+      // status and navigation bars off the screen's), as the simple page is.
+      LayoutBuilder(
+          builder: (context, c) =>
+              _buildColossusBattleIn(c.biggest, dice, skills, items, session));
+
+  Widget _buildColossusBattleIn(
+    Size box,
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    PlayerSession session,
   ) {
+    _pageBox = box;
     final kind = _colossus!;
     // A blow on a giant: the effects play at about three times their size.
     _vfx.powerScale = 3.0;
@@ -82,7 +96,6 @@ extension _FightColossus on _FightScreenState {
         acting.every((a) => _lockedActorIds.contains(a.id));
     final heroBlow =
         _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
-    final box = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final sky = _colossusSkyH(box.height, kind);
     // The bar and the number read the same health: the one held while a
@@ -1218,8 +1231,10 @@ class _ColossusSceneState extends State<_ColossusScene>
       ]);
 
   @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, c) => _buildIn(context, c.biggest));
+
+  Widget _buildIn(BuildContext context, Size size) {
     final titan = widget.kind == _Colossus.titan;
     final kind = widget.kind;
     final top = switch (kind) {
