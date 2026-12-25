@@ -8,6 +8,28 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.506+1588]
+
+- **No more hidden storms in the Tower and the Descent.** An ordinary floor no longer brings a surprise hailstorm, earth break or other weather event: you only meet the sky the floor's box tells and the storm it announces at the guardian. New climbs and new descents only; one already begun keeps its old rules.
+
+## [2.10.505+1587]
+
+- **"Enter battle" is always in reach.** In the Tower, the red "Enter battle" button now stays pinned at the foot of the sheet before a fight, and what scrolls above it fades out instead of running under it.
+- **By the fire, the banner says what comes next.** Above the foes' banner a word says "Fight" (or "Go up" on a cleared floor), with the foes' names when there is room. The floor's text never lies on the fire scene: on a short phone it scrolls above it, and its last lines fade out rather than being cut.
+- **The red warnings by the fire are read whole.** On a 360 × 640 phone, "Foes strike first" and the other red tags show in full without scrolling.
+- **The weather pop-up only comes when the sky changes.** It opens by itself on the first floor, when the sky differs from the floor below, or when a guardian's storm is sure to come. Otherwise tap the weather box under the floor's name to open it. When it tells only the sky, it no longer adds the line about the foes' dice.
+- **Vica says one thing per floor.** Once she has said a line, the next one waits for the next floor.
+
+## [2.10.504+1586]
+
+- **Words made clearer in the Tower and the Green Descent** (Narrative, QA's second round).
+  - The Tide is explained where it is named: "The fight drags on: every blow grows, yours too."
+  - "Skittish" and "Silence" say what they do: a Skittish foe runs when badly hurt and takes part of the loot; under Silence your Skill faces do nothing.
+  - The empty face reads « Face vide » in French.
+  - A Green Descent says its own words on the spoils page and in the recap's gear hint ("Depth {n}: spoils", "Your gear lagged the depths").
+  - French: « Il s'apprête à vous viser » when a foe aims at you, a capital after the full stop in a skill's message, and « manche » for « round » in the lines touched.
+  - Only the words changed: the rules are the same.
+
 ## [2.10.500+1582]
 
 - **The number on a foe's plate is now the health its blow will take from you.** It left out the Tide, the weather and the rest, so a giant told at 14 could hit for 29. The plate now counts everything known when it is shown: the Tide, the weather, a pack leader, a frenzy, a Weaken, your armour and the die on the table. A blow told as "HEAVY next turn" is counted for the turn it lands.

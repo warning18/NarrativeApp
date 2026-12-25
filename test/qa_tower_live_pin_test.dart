@@ -315,7 +315,9 @@ void main() {
   // condition told before it; and the simulated hero rolling the Empty Face
   // again as a player does, QA's find): was
   // 18 / 138 / 7921.
-  const none = (top: 15, floor20: 145, floorSum: 8074);
+  // 25 December 2026, rules 31 (#1917: no untold anomaly on an ordinary
+  // floor): was 15 / 145 / 8074.
+  const none = (top: 17, floor20: 143, floorSum: 8058);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -332,7 +334,8 @@ void main() {
   // condition told before it; and the simulated hero rolling the Empty Face
   // again as a player does, QA's find): was
   // 113 / 380 / 12076.
-  const all = (top: 115, floor20: 385, floorSum: 12121);
+  // Rules 31 (#1917): was 115 / 385 / 12121.
+  const all = (top: 120, floor20: 390, floorSum: 12202);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

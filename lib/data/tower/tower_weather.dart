@@ -42,7 +42,7 @@ import '../weather_effects.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
 import 'tower_run.dart';
-import 'tower_tables.dart' show towerRulesLive, towerTop;
+import 'tower_tables.dart' show towerForetoldSkyRules, towerRulesLive, towerTop;
 
 // ---------------------------------------------------------------------------
 // The sky.
@@ -390,9 +390,11 @@ class TowerFightWeather {
 const Set<int> towerSnowstormFloors = {25, 30};
 
 /// The weather of floor [floor] of the run of [seed]; [ambush], a floor whose
-/// foes strike first (TowerFloor.ambush): no anomaly there.
+/// foes strike first (TowerFloor.ambush): no anomaly there. On rules 31
+/// (towerForetoldSkyRules), or [foretold] (a descent begun since), an
+/// ordinary floor rolls none either: only the storm's anomaly is left.
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
-    {bool ambush = false, int rules = towerRulesLive}) {
+    {bool ambush = false, int rules = towerRulesLive, bool foretold = false}) {
   final sky = towerSkyFor(seed, floor, rules: rules);
   final pairs = rules >= towerStretchWeatherRules;
   final snowstorm =
@@ -407,6 +409,9 @@ TowerFightWeather towerFightWeatherFor(int seed, int floor,
         sky: sky,
         pairs: pairs,
         anomaly: forcedFieldAnomaly(storm, random: random));
+  }
+  if (foretold || rules >= towerForetoldSkyRules) {
+    return TowerFightWeather(sky: sky, pairs: pairs, snowstorm: snowstorm);
   }
   final stage = towerWeatherStageOf(sky.kind);
   return TowerFightWeather(
@@ -438,7 +443,7 @@ TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
     return const TowerFightWeather(sky: TowerSky(WeatherKind.clear));
   }
   return towerFightWeatherFor(run.seed, floor,
-      ambush: ambush, rules: run.rules);
+      ambush: ambush, rules: run.rules, foretold: run.descentForetold);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

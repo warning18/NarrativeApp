@@ -114,7 +114,7 @@ class _TowerEndBody extends ConsumerWidget {
   /// line for it is not in the strings (tr then answers the key itself).
   String _recapHint(WidgetRef ref) {
     final id = towerRecapHintOf(run.killer!, run);
-    final text = tr(ref, id);
+    final text = tr(ref, towerKeyFor(id, descent: run.isDescent));
     return text == id ? '' : text;
   }
 
