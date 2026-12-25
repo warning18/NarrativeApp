@@ -285,10 +285,18 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
                 8, row.bottom - 6, size.width - 8, size.height - pad.bottom - 2)
             : null;
         // Never over the part it asks for (the spells button stands in that
-        // row): at the top of the scene then.
-        final slot = free != null && _target != null && free.overlaps(_target!)
-            ? null
-            : free;
+        // row): then just above that part, over the strip, so the foe's plate
+        // and the figures stay readable.
+        // A part standing above the row and reaching into it (the die): the
+        // line just under that part.
+        final t = _target;
+        final onTarget = free != null && t != null && free.overlaps(t);
+        final under = onTarget && t.center.dy < free.top
+            ? Rect.fromLTRB(free.left, t.bottom + 2, free.right, free.bottom)
+            : null;
+        final roomUnder = under != null && under.height >= 60;
+        final slot = onTarget ? (roomUnder ? under : null) : free;
+        final foot = onTarget && !roomUnder ? t.top - 4 : null;
         final asksNext = !sheet && (_step.until == null || _last);
         // While Next is asked, the game's own red buttons are veiled grey.
         final veils = asksNext
@@ -298,6 +306,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           last: _last,
           lineTop: yourTurn?.top,
           lineSlot: slot,
+          lineBottom: foot,
           veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,

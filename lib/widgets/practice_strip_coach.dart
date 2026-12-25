@@ -40,6 +40,7 @@ class PracticeStripCoach extends StatelessWidget {
     this.stepKey,
     this.lineTop,
     this.lineSlot,
+    this.lineBottom,
     this.veils = const [],
     this.last = false,
   });
@@ -54,6 +55,11 @@ class PracticeStripCoach extends StatelessWidget {
   /// A short phone: the line goes in the die strip's free row under the
   /// buttons, so the foe's plate stays readable (null: at the top).
   final Rect? lineSlot;
+
+  /// A short phone whose free row holds the part asked for (the spells
+  /// button): the line's foot sits at this height, just above that part, so
+  /// the foe's plate and the figures stay readable.
+  final double? lineBottom;
 
   /// The game's own red buttons while Next is asked: veiled grey, so only one
   /// red button asks for the tap.
@@ -149,11 +155,16 @@ class PracticeStripCoach extends StatelessWidget {
   /// One short line at the top of the scene, under the title bar.
   Widget _line(BuildContext context) {
     final slot = lineSlot;
-    final top = slot?.top ?? lineTop ?? MediaQuery.paddingOf(context).top + 52;
+    final foot = slot == null ? lineBottom : null;
+    final small = slot != null || foot != null;
+    final top = foot != null
+        ? null
+        : slot?.top ?? lineTop ?? MediaQuery.paddingOf(context).top + 52;
     return Positioned(
       left: slot?.left ?? 10,
       right: slot == null ? 10 : size.width - slot.right,
       top: top,
+      bottom: foot == null ? null : size.height - foot,
       child: Material(
         key: stepKey,
         color: inkPopupFill,
@@ -161,7 +172,7 @@ class PracticeStripCoach extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
           child: Row(children: [
-            _face(slot == null ? 34 : 26),
+            _face(small ? 26 : 34),
             const SizedBox(width: 8),
             Expanded(
                 child: Column(
@@ -175,7 +186,7 @@ class PracticeStripCoach extends StatelessWidget {
                             fontWeight: FontWeight.w700)),
                   Text(text,
                       key: const Key('practice_line_text'),
-                      style: _words(context, slot == null ? 13.5 : 12.5)),
+                      style: _words(context, small ? 12.5 : 13.5)),
                 ])),
             if (nextLabel.isNotEmpty) ...[
               const SizedBox(width: 6),
