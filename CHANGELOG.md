@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.504+1586]
+
+- **Words made clearer in the Tower and the Green Descent** (Narrative, QA's second round).
+  - The Tide is explained where it is named: "The fight drags on: every blow grows, yours too."
+  - "Skittish" and "Silence" say what they do: a Skittish foe runs when badly hurt and takes part of the loot; under Silence your Skill faces do nothing.
+  - The empty face reads « Face vide » in French.
+  - The Descent has its own words for the spoils page and for the recap's gear hint ("Depth {n}: spoils", "Your gear lagged the depths"); they are wired in a later version.
+  - Only the words changed: the rules are the same.
+
 ## [2.10.499+1581]
 
 - **On the Tower's door, "Continue the climb" comes first.** With a climb under way, the red button under the question is now "Continue the climb", with your floor on a small dark band under it. "Start a new climb" is the second choice, outlined, lower down and always in view, even on a small phone. It still asks before ending the climb you have. Without a climb under way, the door is as before.
