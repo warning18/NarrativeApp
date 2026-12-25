@@ -4,12 +4,12 @@
 // the page is tapped, on phones with their bars, and the place of what opens
 // is held against every fighter and plate. (First catch, #1929: the Carver has
 // no mana row, and every explanation opened at mid-screen over the hero.)
-// The full sheets (a foe's, the hero's, a spell's) are measured, not failed.
-// QA_SHEETS_ALL=1: six phones, every calling, the full sheets printed;
+// Since 2.10.510 the full sheets too (a foe's, the hero's and its log, a
+// spell's, the die's), and the round's line: nobody and nothing covers it.
+// QA_SHEETS_ALL=1: six phones, every calling;
 // QA_SHEETS_OUT=<folder>: pictures; QA_SHEETS_DPR, QA_SHEETS_TEXT: another
 // pixel ratio, another size of text.
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,11 +58,12 @@ final _text = double.parse(Platform.environment['QA_SHEETS_TEXT'] ?? '1');
 final _all = Platform.environment['QA_SHEETS_ALL'] != null;
 
 /// What takes a tap on the page, but for what plays the round.
-List<(String, Offset)> _taps(WidgetTester tester) {
-  final out = <(String, Offset)>[];
+List<(String, Offset, bool)> _taps(WidgetTester tester) {
+  final out = <(String, Offset, bool)>[];
   final f = find
       .byWidgetPredicate((w) =>
-          (w is GestureDetector && w.onTap != null) ||
+          (w is GestureDetector &&
+              (w.onTap != null || w.onLongPress != null)) ||
           (w is InkResponse && w.onTap != null))
       .hitTestable();
   for (final e in f.evaluate()) {
@@ -82,8 +83,16 @@ List<(String, Offset)> _taps(WidgetTester tester) {
     });
     if (skip) continue;
     final at = tester.getRect(find.byElementPredicate((x) => x == e)).center;
-    if (out.any((o) => (o.$2 - at).distance < 2)) continue;
-    out.add((name, at));
+    final w = e.widget;
+    for (final long in [false, true]) {
+      final takes = w is GestureDetector
+          ? (long ? w.onLongPress : w.onTap) != null
+          : !long;
+      if (!takes || out.any((o) => o.$3 == long && (o.$2 - at).distance < 2)) {
+        continue;
+      }
+      out.add((long ? 'held $name' : name, at, long));
+    }
   }
   return out;
 }
@@ -112,6 +121,10 @@ void main() {
         out['plate ${i + 1}'] = tester.getRect(k.first);
       }
     }
+    final told = keyed((k) => k.startsWith('simple_struck_line_'));
+    for (var i = 0; i < told.evaluate().length; i++) {
+      out['the round\'s line ${i + 1}'] = tester.getRect(told.at(i));
+    }
     var n = 0;
     for (final e
         in find.byWidgetPredicate((w) => w is FigureAnchorMark).evaluate()) {
@@ -124,7 +137,7 @@ void main() {
 
   Future<void> replay(WidgetTester tester, Still still,
       {int rounds = 0, AppLanguage lang = AppLanguage.fr}) async {
-    final faults = <String>[], sheets = <String, double>{};
+    final faults = <String>[];
     final opened = <String>{};
     tester.platformDispatcher.textScaleFactorTestValue = _text;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -140,10 +153,10 @@ void main() {
       await s.until(() => s.page.canRoll || s.page.canConfirm);
       if (!s.page.canConfirm) await s.roll();
       await s.tick(12);
-      final figures = cast(tester, still.foes.length);
+      var figures = cast(tester, still.foes.length);
 
       /// What [what] (open now) covers.
-      Future<void> check(String what, {required bool full}) async {
+      Future<void> check(String what) async {
         opened.add(what);
         if (_out != null) {
           await s.shot('$phone-${what.replaceAll(RegExp('[^a-z0-9]+'), '-')}',
@@ -156,34 +169,58 @@ void main() {
           for (final k in ['spells_close', 'strip_sheet_close'])
             // The drawn round in the 48 dp that take the tap.
             if (up(k)) tester.getRect(key(k).first).deflate(9),
-          if (full)
-            for (final e in find
-                .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
-                .evaluate())
-              tester.getRect(find.byElementPredicate((x) => x == e)),
+          for (final e in find
+              .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
+              .evaluate())
+            tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
         for (final MapEntry(key: who, value: r) in figures.entries) {
-          var box = 0.0;
           for (final o in over) {
             final i = o.intersect(r);
             if (i.width > 0 && i.height > 0) {
-              box = max(box, i.width * i.height / (r.width * r.height));
               // Two dp of a foot under the frame's edge hide nobody.
-              if (!full && i.height > 3) {
+              if (i.height > 3) {
                 faults
                     .add('$phone, $what: lies ${i.height.round()} dp on $who');
               }
             }
           }
-          if (full && box > 0) sheets['$phone $what: $who'] = box;
         }
         final now = cast(tester, still.foes.length);
         for (final who in figures.keys) {
           final d =
               ((now[who]?.topLeft ?? Offset.infinite) - figures[who]!.topLeft)
                   .distance;
-          if (d > 1 && !full) {
+          if (d > 1) {
             faults.add('$phone, $what: $who moved ${d.round()}');
+          }
+        }
+      }
+
+      if (_out != null) await s.shot('$phone-page', ratio: 1);
+      // The round's line is read whole: not under the die.
+      final die = key('die_tile_player');
+      if (die.evaluate().isNotEmpty) {
+        // The drawn die, inside the tile's own ring.
+        final box = tester.getRect(die.first);
+        final drawn = box.deflate(box.shortestSide * .2);
+        for (final line
+            in figures.entries.where((e) => e.key.contains('line'))) {
+          if (line.value.overlaps(drawn)) {
+            faults.add('$phone: the die lies on ${line.key}');
+          }
+        }
+      }
+      // The round's line stands clear of everyone, before anything opens.
+      for (final line in figures.entries.where((e) => e.key.contains('line'))) {
+        // (A giant fills the page: its line stands on its robe.)
+        for (final who in figures.entries.where((e) =>
+            !e.key.contains('line') &&
+            !(up('colossus_hero') && e.key == 'foe 1'))) {
+          final i = line.value.intersect(who.value);
+          if (i.width > 2 && i.height > 3) {
+            faults.add('$phone: ${line.key} lies ${i.height.round()} dp on '
+                '${who.key}');
           }
         }
       }
@@ -199,24 +236,25 @@ void main() {
         }
       }
 
-      for (final (name, at) in _taps(tester)) {
-        // The potions, and what plays the round.
-        if (RegExp('potion|antidote|fight_grey_row|_reroll|_keep|_roll')
+      for (final (name, at, long) in _taps(tester)) {
+        // The potions, what plays the round, the app's own feedback.
+        if (RegExp(
+                'potion|feedback|antidote|fight_grey_row|_reroll|_keep|_roll')
             .hasMatch(name)) {
           continue;
         }
-        // What opens a full sheet only: on demand.
+        // The hero's sheet by one way, not four, but on demand.
         if (!_all &&
-            RegExp('^(feedback|simple_hero|colossus_hero|colossus_foe_sheet|'
-                    'fury_info)')
-                .hasMatch(name)) {
+            RegExp('^held (party|simple_hero|coloss)').hasMatch(name)) {
           continue;
         }
         if (!s.page.canConfirm) {
           faults.add('$phone: the round went by itself before $name');
           break;
         }
-        await tester.tapAt(at);
+        // Anew: a tap on a foe moves its aim, and its plate grows a line.
+        figures = cast(tester, still.foes.length);
+        await (long ? tester.longPressAt(at) : tester.tapAt(at));
         await s.tick(10);
         if (!s.page.canConfirm &&
             find.byType(ModalBarrier).evaluate().length <= barriers) {
@@ -225,15 +263,22 @@ void main() {
         }
         final routes = find.byType(ModalBarrier).evaluate().length;
         if (routes <= barriers) continue;
-        final list = up('spells_panel') || up('strip_sheet');
-        await check(name, full: !list);
+        await check(name);
+        // The hero's sheet leads to the fight's log.
+        final log = key('hero_sheet_log').hitTestable();
+        if (log.evaluate().isNotEmpty && !opened.contains('$phone log')) {
+          opened.add('$phone log');
+          await tester.tap(log.first);
+          await s.tick(14);
+          await check('the log');
+        }
         if (up('spells_panel')) {
           // Each spell's own words, then the target chooser.
           final info = keyed((k) => k.startsWith('spell_info_')).hitTestable();
           if (info.evaluate().isNotEmpty) {
             await tester.tap(info.first);
             await s.tick(12);
-            await check('a spell\'s sheet', full: true);
+            await check('a spell\'s sheet');
             tester.state<NavigatorState>(find.byType(Navigator).first).pop();
             await s.tick(10);
           }
@@ -241,7 +286,7 @@ void main() {
             await tester.tap(key('spell_row_spell_venom_hex').first);
             await s.tick(16);
             if (up('strip_sheet')) {
-              await check('the target chooser', full: false);
+              await check('the target chooser');
             }
           }
         }
@@ -250,11 +295,6 @@ void main() {
       }
     }
     debugPrint('SHEETS ${still.name}: opened ${opened.join(' | ')}');
-    if (_all) {
-      for (final e in sheets.entries) {
-        debugPrint('  full sheet ${e.key} up to ${(e.value * 100).round()} %');
-      }
-    }
     debugPrint('  FAULTS ${faults.length}\n  ${faults.join('\n  ')}');
     // Not a guard that opened nothing.
     expect(opened.join(' '), contains('sky_tag'));
