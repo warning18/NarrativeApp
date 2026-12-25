@@ -1571,6 +1571,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Thirty floors. One way up.',
     AppLanguage.fr: 'Trente étages. Un seul chemin.',
   },
+  // A calling's line on the hero page of a Green Descent, where the Inker and
+  // the Tracker play the story's old cores (#1756; Narrative's words).
+  'descent_playstyle_rogue': {
+    AppLanguage.en:
+        'Fast and sly: each blow strikes twice, each with its own chance to crit',
+    AppLanguage.fr:
+        'Vif et sournois\u00a0: chaque coup frappe deux fois, chacun avec sa chance de critique',
+  },
+  'descent_playstyle_ranger': {
+    AppLanguage.en: 'Reads the trail: sees the die’s next face before it comes',
+    AppLanguage.fr:
+        'Lit la piste\u00a0: voit la prochaine face du dé avant qu’elle vienne',
+  },
   // The fight's ground line in the Tower (instead of its stage's name).
   'tower_fight_ground': {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
@@ -5450,6 +5463,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_slot': {
     AppLanguage.en: 'Slot {n}: choose',
     AppLanguage.fr: 'Emplacement {n}\u00a0: choisir',
+  },
+  // The title of the pick a slot opens (UX-3's draft, for Narrative).
+  'tower_door_pick_title': {
+    AppLanguage.en: 'A perk for slot {n}',
+    AppLanguage.fr: 'Un atout pour l’emplacement {n}',
   },
   // Doors (ruleset 12): a fork's three doors, named and told in a line.
   'tower_door_title': {
@@ -10607,6 +10625,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Coup lourd',
   },
   // The word under the die when a face does several things.
+  // The new dice's empty face (rules 28; Narrative's words): the fight's word
+  // under the die, the face's name on the die, the line where a skill goes.
+  'fight_face_empty': {
+    AppLanguage.en: 'Empty face',
+    AppLanguage.fr: 'Face vide',
+  },
+  'die_face_empty': {
+    AppLanguage.en: 'Empty',
+    AppLanguage.fr: 'Vide',
+  },
+  'tower_place_empty': {
+    AppLanguage.en: 'Nothing is lost: the empty face takes it.',
+    AppLanguage.fr: 'Rien n’est perdu\u00a0: la face vide l’accueille.',
+  },
   'simple_word_empty': {
     AppLanguage.en: 'Empty: nothing happens',
     AppLanguage.fr: 'Vide\u00a0: rien ne se passe',

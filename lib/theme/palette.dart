@@ -49,6 +49,11 @@ abstract final class Palette {
   static const Color gainGreen = Color(0xFF8FD694);
   static const Color warnRed = Color(0xFFFF7A6E);
 
+  /// Apollo's night (the iron pop-ups' centre, the clan cards' ground) and
+  /// its steel grey (the iron pop-ups' disabled text).
+  static const Color apolloNight = Color(0xFF10141F);
+  static const Color apolloSteel = Color(0xFF577277);
+
   /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
   /// gallery's panels.
   static const Color paperInk = Color(0xFF1B1A22);

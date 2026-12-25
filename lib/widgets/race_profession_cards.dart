@@ -54,23 +54,26 @@ class ChoiceBook {
   /// described and summed up by its Tower name, description and playstyle,
   /// its `towerName`, `towerDescription` and `towerPlaystyle` when set
   /// (tower_calling_name.dart), on every card, tile, summary and compare
-  /// sheet. The story's book stays.
-  ChoiceBook forTower() => ChoiceBook._copy(
-      races,
-      {
-        for (final MapEntry(:key, :value) in professions.entries)
-          key: value is Map<String, dynamic>
-              ? {
-                  ...value,
-                  'professionName': towerCallingName(value, key),
-                  'description': towerCallingDescription(value),
-                  'playstyle': towerCallingPlaystyle(value),
-                }
-              : value,
-      },
-      trees,
-      data,
-      matrix);
+  /// sheet. The story's book stays. [playstyles] stand for a calling's line
+  /// by its id where the climb plays it otherwise (a Green Descent, #1756).
+  ChoiceBook forTower({Map<String, String> playstyles = const {}}) =>
+      ChoiceBook._copy(
+          races,
+          {
+            for (final MapEntry(:key, :value) in professions.entries)
+              key: value is Map<String, dynamic>
+                  ? {
+                      ...value,
+                      'professionName': towerCallingName(value, key),
+                      'description': towerCallingDescription(value),
+                      'playstyle':
+                          playstyles[key] ?? towerCallingPlaystyle(value),
+                    }
+                  : value,
+          },
+          trees,
+          data,
+          matrix);
 
   final Map<String, dynamic> races;
   final Map<String, dynamic> professions;
