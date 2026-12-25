@@ -72,7 +72,11 @@ List<TowerSkySpan> towerSkiesAhead(TowerRun run) {
       if (weather.stormCertain) {
         final plan = weather.anomaly!;
         storm = TowerStormAhead(
-            floor: at, id: plan.anomaly.id, onset: plan.onset, last: plan.last);
+            floor: at,
+            id: plan.anomaly.id,
+            onset: plan.onset,
+            last: plan.last,
+            percent: plan.anomaly.tick!.percent);
       }
       at++;
     }

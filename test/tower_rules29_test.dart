@@ -230,6 +230,7 @@ void main() {
             expect(storm.id, plan!.anomaly.id);
             expect(storm.onset, plan.onset);
             expect(storm.last, plan.last);
+            expect(storm.percent, plan.anomaly.tick!.percent);
             expect((storm.onset, storm.last), (2, 4));
             expect(f, span.until, reason: 'the guardian closes the stretch');
             (met[storm.id] ??= {}).add(f);
