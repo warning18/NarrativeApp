@@ -259,6 +259,9 @@ const double towerToastTop = 150;
 void showTowerStandingToast(BuildContext context, String text) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
+  // One at a time, as a SnackBar: a new one replaces the one showing.
+  _towerToastShowing?.remove();
+  _towerToastShowing = null;
   final theme = Theme.of(context);
   final bar = theme.snackBarTheme;
   late final OverlayEntry entry;
@@ -271,12 +274,20 @@ void showTowerStandingToast(BuildContext context, String text) {
             style: bar.contentTextStyle ??
                 theme.textTheme.bodyMedium!
                     .copyWith(color: theme.colorScheme.onInverseSurface),
+            page: context,
             onDone: () {
               if (entry.mounted) entry.remove();
+              if (identical(_towerToastShowing, entry)) {
+                _towerToastShowing = null;
+              }
             },
           ));
+  _towerToastShowing = entry;
   overlay.insert(entry);
 }
+
+/// The standing toast on screen, if any.
+OverlayEntry? _towerToastShowing;
 
 class _TowerToast extends StatefulWidget {
   const _TowerToast(
@@ -284,12 +295,17 @@ class _TowerToast extends StatefulWidget {
       required this.color,
       required this.shape,
       required this.style,
+      required this.page,
       required this.onDone});
 
   final String text;
   final Color color;
   final ShapeBorder shape;
   final TextStyle style;
+
+  /// The page that showed it: leaving it (or another page over it) takes
+  /// the toast away.
+  final BuildContext page;
   final VoidCallback onDone;
 
   @override
@@ -298,7 +314,7 @@ class _TowerToast extends StatefulWidget {
 
 class _TowerToastState extends State<_TowerToast> {
   bool _shown = false;
-  Timer? _stay, _gone;
+  Timer? _stay, _gone, _watch;
 
   @override
   void initState() {
@@ -312,12 +328,20 @@ class _TowerToastState extends State<_TowerToast> {
       setState(() => _shown = false);
       _gone = Timer(const Duration(milliseconds: 250), widget.onDone);
     });
+    // The page gone or covered: the toast goes with it, at once.
+    _watch = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      final page = widget.page;
+      if (!page.mounted || !(ModalRoute.of(page)?.isCurrent ?? true)) {
+        widget.onDone();
+      }
+    });
   }
 
   @override
   void dispose() {
     _stay?.cancel();
     _gone?.cancel();
+    _watch?.cancel();
     super.dispose();
   }
 
@@ -328,17 +352,22 @@ class _TowerToastState extends State<_TowerToast> {
       left: 12,
       right: 12,
       top: top,
-      child: IgnorePointer(
-        child: AnimatedOpacity(
-          opacity: _shown ? 1 : 0,
-          duration: const Duration(milliseconds: 250),
-          child: Material(
-            key: const Key('tower_standing_toast'),
-            color: widget.color,
-            shape: widget.shape,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              child: Text(widget.text, style: widget.style),
+      // Read out as it comes, as a SnackBar is (a live region).
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _shown ? 1 : 0,
+            duration: const Duration(milliseconds: 250),
+            child: Material(
+              key: const Key('tower_standing_toast'),
+              color: widget.color,
+              shape: widget.shape,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Text(widget.text, style: widget.style),
+              ),
             ),
           ),
         ),

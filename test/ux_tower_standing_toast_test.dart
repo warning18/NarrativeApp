@@ -78,4 +78,53 @@ void main() {
       expect(find.byKey(const Key('tower_standing_toast')), findsNothing);
     });
   }
+
+  Future<BuildContext> page(WidgetTester tester) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(MaterialApp(
+      theme: inkPopupNotices(
+          buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
+          pixel: 2),
+      home: Scaffold(body: Builder(builder: (c) {
+        ctx = c;
+        return const SizedBox.expand();
+      })),
+    ));
+    return ctx;
+  }
+
+  testWidgets('a second toast replaces the first, never stacked',
+      (tester) async {
+    final ctx = await page(tester);
+    showTowerStandingToast(ctx, 'Estime : 0 à 2');
+    await tester.pump(const Duration(milliseconds: 300));
+    showTowerStandingToast(ctx, 'Estime : 2 à 3');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('tower_standing_toast')), findsOneWidget);
+    expect(find.text('Estime : 2 à 3'), findsOneWidget);
+    expect(find.text('Estime : 0 à 2'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('leaving the page takes the toast away', (tester) async {
+    final ctx = await page(tester);
+    showTowerStandingToast(ctx, 'Estime : 0 à 2');
+    await tester.pump(const Duration(milliseconds: 300));
+    Navigator.of(ctx).push(MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Ailleurs'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tower_standing_toast')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a screen reader hears it (a live region)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final ctx = await page(tester);
+    showTowerStandingToast(ctx, 'Estime : 0 à 2');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getSemantics(find.text('Estime : 0 à 2')),
+        isSemantics(isLiveRegion: true));
+    await tester.pump(const Duration(seconds: 5));
+    semantics.dispose();
+  });
 }
