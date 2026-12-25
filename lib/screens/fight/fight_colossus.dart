@@ -342,10 +342,12 @@ extension _FightColossus on _FightScreenState {
                                   hp: foeShown,
                                   maxHp: foe.maxHealth,
                                   preview: min(
-                                      preview != null && preview.mayFell
-                                          ? preview.sureDamage ?? heroBlow
-                                          : heroBlow,
+                                      heroBlow > 0
+                                          ? preview?.sureDamage ?? heroBlow
+                                          : 0,
                                       foeShown),
+                                  unsure: heroBlow > 0 &&
+                                      (preview?.unsureOn(foe) ?? false),
                                   ko: heroBlow > 0 &&
                                       (preview?.lethal ?? false)),
                               GestureDetector(
@@ -842,17 +844,28 @@ extension _FightColossus on _FightScreenState {
   /// A foe's next blow as today's intent box reads it (pendingMove, at the
   /// party's tier): an hourglass and the damage for a wind-up, "?" when
   /// nothing can be read, the number after armour, resist and block for a
-  /// blow read in full, else the move's category icon alone.
+  /// blow read in full, else the move's category icon alone. Every number is
+  /// what the hero loses to it, as his own plate says ([_toldLoss], #1920).
   ({IconData icon, String? text, bool orange}) _foeIntentMark(
       _EnemyMember foe) {
     final pending = foe.pendingMove;
     if (foe.staggered || isStunned(foe.statusEffects)) {
       return (icon: Icons.sync_problem, text: null, orange: false);
     }
-    if ((pending != null && pending.release) || foe.chargedBlow != null) {
+    if (pending != null && pending.release && !foe.pendingSpent) {
       return (
         icon: Icons.hourglass_bottom,
-        text: '${foe.chargedBlow?.damage ?? ''}',
+        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
+        orange: true
+      );
+    }
+    // Just wound up: the blow comes in the next round.
+    if (foe.chargedBlow != null &&
+        pending != null &&
+        categoryFor(pending.move) == MoveCategory.charge) {
+      return (
+        icon: Icons.hourglass_bottom,
+        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
         orange: true
       );
     }
@@ -875,11 +888,9 @@ extension _FightColossus on _FightScreenState {
     };
     if (tier == TelegraphTier.full &&
         pending.move.intent == EnemyIntent.attack) {
-      final hit = _expectedHit(
-          foe,
-          ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-          ref.read(localizedDbProvider(itemsSchema)).value ?? const {});
-      if (hit != null) return (icon: icon, text: '${hit.net}', orange: false);
+      if (_toldLoss(foe) case final n?) {
+        return (icon: icon, text: '$n', orange: false);
+      }
     }
     return (icon: icon, text: null, orange: false);
   }
