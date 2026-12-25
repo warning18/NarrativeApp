@@ -10,13 +10,16 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_sky_news.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
@@ -31,7 +34,13 @@ import 'support/tower_data.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
-  setUp(() => towerDiscoveryOn = false);
+  setUp(() {
+    towerDiscoveryOn = false;
+    // Each test loads its own data and pictures (else only the first one's
+    // sheet comes up).
+    rootBundle.clear();
+    InkSprites.reset();
+  });
   final shots = Platform.environment['UX_SHOTS'];
   final shotKey = GlobalKey();
   final data = towerDataFromAssets();
@@ -49,13 +58,18 @@ void main() {
   final inThis = [
     for (var s = 1; s < 400; s++)
       if (towerSkiesAhead(at(start(s), 2)) case final sp
-          when sp.isNotEmpty && sp.first.storm != null)
+          when sp.isNotEmpty &&
+              sp.first.storm != null &&
+              towerEventKindOf(at(start(s), 2)) == null)
         s
   ].first;
   final inNext = [
     for (var s = 1; s < 600; s++)
       if (towerSkiesAhead(at(start(s), 2)) case final sp
-          when sp.length > 1 && sp.first.storm == null && sp[1].storm != null)
+          when sp.length > 1 &&
+              sp.first.storm == null &&
+              sp[1].storm != null &&
+              towerEventKindOf(at(start(s), 2)) == null)
         s
   ].first;
   final guardian = towerSkiesAhead(at(start(inThis), 2)).first.storm!.floor;
@@ -134,9 +148,8 @@ void main() {
       }
       // The floor's main button is still on screen.
       final fight = find.byKey(const Key('tower_fight'));
-      if (fight.evaluate().isNotEmpty) {
-        expect(tester.getRect(fight).bottom, lessThanOrEqualTo(640));
-      }
+      expect(fight, findsOneWidget);
+      expect(tester.getRect(fight).bottom, lessThanOrEqualTo(640));
     });
   }
 
