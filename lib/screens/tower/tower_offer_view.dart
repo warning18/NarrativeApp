@@ -290,6 +290,38 @@ void showTowerStandingToast(BuildContext context, String text) {
 /// The standing toast on screen, if any.
 OverlayEntry? _towerToastShowing;
 
+/// How many full-screen steps the standing toast would cover are up (the
+/// place step, an event's card, a reward, the rest, the elder): while any
+/// is, the toast waits, and shows once the last one closes.
+final ValueNotifier<int> towerToastHold = ValueNotifier<int>(0);
+
+/// Holds the standing toast back while [child] (a full-screen step) is up.
+class TowerToastHold extends StatefulWidget {
+  const TowerToastHold({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<TowerToastHold> createState() => _TowerToastHoldState();
+}
+
+class _TowerToastHoldState extends State<TowerToastHold> {
+  @override
+  void initState() {
+    super.initState();
+    towerToastHold.value++;
+  }
+
+  @override
+  void dispose() {
+    towerToastHold.value--;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _TowerToast extends StatefulWidget {
   const _TowerToast(
       {required this.text,
@@ -315,32 +347,62 @@ class _TowerToast extends StatefulWidget {
 
 class _TowerToastState extends State<_TowerToast> {
   bool _shown = false;
-  Timer? _stay, _gone, _watch;
+  bool _present = false;
+  bool _ending = false;
+  Timer? _gone, _watch;
+
+  /// How long it has been seen, in the watch's steps of 100 ms: its four
+  /// seconds run only while it shows.
+  int _seenMs = 0;
+
+  /// Whether it may show now: the page it belongs to is on top, and no
+  /// full-screen step that it would cover is up (the place step, an event,
+  /// a reward...: [TowerToastHold]). Held, it waits; it is not lost.
+  bool get _free =>
+      towerToastHold.value == 0 &&
+      (ModalRoute.of(widget.page)?.isCurrent ?? true);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _shown = true);
-    });
-    // A SnackBar's own four seconds, then its fade.
-    _stay = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
+    // In at once when nothing holds it, faded in on the next frame.
+    _present = _free;
+    if (_present) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _present && !_ending) setState(() => _shown = true);
+      });
+    }
+    // A SnackBar's own four seconds, then its fade; it goes with its page.
+    _watch = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
+  }
+
+  void _tick() {
+    if (!mounted || _ending) return;
+    if (!widget.page.mounted) {
+      widget.onDone();
+      return;
+    }
+    final free = _free;
+    if (free && _present) _seenMs += 100;
+    if (free && !_present) {
+      // In, then faded in on the next frame.
+      setState(() => _present = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _present && !_ending) setState(() => _shown = true);
+      });
+    } else if (!free && _present) {
+      // Held or covered: out at once, its time paused.
+      setState(() => _present = _shown = false);
+    }
+    if (_seenMs >= 4000) {
+      _ending = true;
       setState(() => _shown = false);
       _gone = Timer(Motion.base, widget.onDone);
-    });
-    // The page gone or covered: the toast goes with it, at once.
-    _watch = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      final page = widget.page;
-      if (!page.mounted || !(ModalRoute.of(page)?.isCurrent ?? true)) {
-        widget.onDone();
-      }
-    });
+    }
   }
 
   @override
   void dispose() {
-    _stay?.cancel();
     _gone?.cancel();
     _watch?.cancel();
     super.dispose();
@@ -348,6 +410,7 @@ class _TowerToastState extends State<_TowerToast> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_present) return const SizedBox.shrink();
     final top = MediaQuery.paddingOf(context).top + towerToastTop;
     return Positioned(
       left: 12,
