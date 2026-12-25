@@ -1259,7 +1259,7 @@ extension _FightSimple on _FightScreenState {
                           heroBlow > 0 &&
                           (heroPreview?.lethal ?? false)
                       ? 0
-                      : _incomingBreakdown(hero, items).net,
+                      : _heroLossTold(hero, items),
                   // The armour meter where the fight plays it (full at the
                   // opening, drained by blows, raised by Brace, Shoulder In,
                   // Ram), else the flat armour.
@@ -1666,20 +1666,28 @@ extension _FightSimple on _FightScreenState {
     return null;
   }
 
-  FightNextBlow _plateNext(_EnemyMember e) {
-    final m = _foeIntentMark(e);
-    // A foe about to wind up shows it a turn ahead ("HEAVY next turn") with
-    // the blow it will release.
+  /// Whether [e]'s plate says "HEAVY next turn": it is about to wind up, and
+  /// the party reads it or is in the Tower.
+  bool _tellsWindUpNext(_EnemyMember e) {
     final pending = e.pendingMove;
-    if (!m.orange &&
+    return e.isAlive &&
         !e.staggered &&
         !isStunned(e.statusEffects) &&
         pending != null &&
         !e.pendingSpent &&
         !pending.release &&
         categoryFor(pending.move) == MoveCategory.charge &&
-        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) !=
-            TelegraphTier.none) {
+        // In the Tower whatever the party's read ([_foeWindingUp]).
+        (_foeWindingUp(e) ||
+            _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) !=
+                TelegraphTier.none);
+  }
+
+  FightNextBlow _plateNext(_EnemyMember e) {
+    final m = _foeIntentMark(e);
+    // A foe about to wind up shows it a turn ahead ("HEAVY next turn") with
+    // the blow it will release.
+    if (!m.orange && _tellsWindUpNext(e)) {
       return (
         icon: Icons.hourglass_top,
         text: switch (_toldLoss(e)) { final n? => '$n', _ => null },

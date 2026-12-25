@@ -250,18 +250,76 @@ extension _FightCards on _FightScreenState {
           .damage;
     }
     final armour = _armourOf(target, items);
-    final resist =
-        _elementalResist(pending.move.element, target.equippedItemIds, items) +
-            armourMeterFlatCut(armour);
     // The Briar Guard's armour comes back as the round opens.
     final left =
         now.losses.isEmpty ? _meterAtFoesTurn(target, plan) : now.meterAfter;
-    final meter = target.isPlayer && _core.has(Spec.briarGuard)
+    var meter = target.isPlayer && _core.has(Spec.briarGuard)
         ? briarMeterRegained(left, target.armourOpening)
         : left;
-    final soak =
-        _metered(target, max(0, raw - resist), meter, unbroken: now.unbroken);
-    return _afterCapAndFire(target, soak.damage, 0).damage;
+    var unbroken = now.unbroken;
+    var damage = 0;
+    // The foes strike in their order: the wind-ups told before this one's
+    // meet the armour first (#1924).
+    for (final e in _enemies) {
+      final move = e.pendingMove;
+      final own = e.key == foe.key;
+      if (move == null ||
+          !own && (!_tellsWindUpNext(e) || move.targetId != target.id)) {
+        continue;
+      }
+      final blow = own
+          ? raw
+          : _incomingDamage(e, move.move,
+              leaderStanding: _leaderStanding,
+              announced: true,
+              plan: plan,
+              round: _roundsStarted + 1);
+      final resist =
+          _elementalResist(move.move.element, target.equippedItemIds, items) +
+              armourMeterFlatCut(armour);
+      final soak =
+          _metered(target, max(0, blow - resist), meter, unbroken: unbroken);
+      meter = soak.meter;
+      unbroken = soak.unbroken;
+      damage = soak.damage;
+      if (own) break;
+    }
+    return _afterCapAndFire(target, damage, 0).damage;
+  }
+
+  /// What the hero's plate says [hero] loses by the next roll: the blows told
+  /// ([_incomingBreakdown]), then the poison and the burn that tick as the
+  /// round opens, the ones those blows bring counted in (#1924). The foes'
+  /// plates tell their blows alone.
+  int _heroLossTold(_PartyMember hero, Map<String, dynamic> items) {
+    final told = _incomingBreakdown(hero, items);
+    if (hero.isKnockedOut) return told.net;
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    // His own turn counts his effects down before the foes strike.
+    var effects = _foeTurn || _foeActing != null
+        ? hero.statusEffects
+        : tickStatusEffects(hero.statusEffects);
+    for (final e in _enemies) {
+      final loss = told.losses[e.key];
+      final move = e.pendingMove?.move;
+      if (loss == null || move == null) continue;
+      effects = burnAfterFoeBlow(effects,
+          skillId: move.skillId,
+          element: move.element,
+          skill: skills[move.skillId] as Map<String, dynamic>?,
+          foeDamage: e.damage,
+          dealt: loss);
+      final laid = move.inflictedStatus ??
+          (e.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
+      if (laid != null) {
+        effects = applyStatusEffect(
+            effects, applyWisdomResistance(laid, hero.wisdom));
+      }
+    }
+    return told.net +
+        poisonDamageFor(effects) +
+        nextTickFor(effects, StatusEffectType.burn, sky: _sky).amount;
   }
 
   /// A told blow in the foe's sheet: its strength, then what the hero would
