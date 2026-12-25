@@ -1,8 +1,7 @@
 # The Tower's weather in five-floor stretches (rules 29)
 
-Status: the pairs were approved on 24 December 2026. Built and switched off
-(`towerRulesLive` is under 29) until the fight page, the simulator's conditions
-and the dice are merged and the weather is measured once more on top of them.
+Status: the pairs were approved on 24 December 2026. On for new climbs
+(`towerRulesLive` is 29) with the version that ships them.
 The one table to change is `towerSkyPairs` in `lib/data/weather_effects.dart`.
 
 
