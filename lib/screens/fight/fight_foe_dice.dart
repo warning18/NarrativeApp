@@ -362,12 +362,47 @@ extension _FightFoeDice on _FightScreenState {
             ? 100
             : enemy.currentHealth / enemy.maxHealth * 100,
         elementsHit: enemy.elementsHitThisRound);
+    // The round it can land in at the soonest: now when it is held, the next
+    // while it winds up, else the one after.
+    final pending = enemy.pendingMove;
+    final ahead = pending?.release ?? false
+        ? 0
+        : pending?.move.intent == EnemyIntent.charge
+            ? 1
+            : 2;
     final hits = [
       for (final f in faces)
-        if (f.category == MoveCategory.charge) f.damage,
+        if (f.category == MoveCategory.charge)
+          _toldFace(enemy, f, round: _roundsStarted + ahead).damage,
     ];
     return hits.isEmpty ? null : '${hits.reduce(max)}';
   }
+
+  /// [face] of [enemy]'s die with the damage its blow really has, before the
+  /// hero's armour: the weather, the Tide of the round it lands in and all the
+  /// rest ([_incomingDamage], #1827).
+  FoeDieFace _toldFace(_EnemyMember enemy, FoeDieFace face, {int? round}) =>
+      face.damage <= 0
+          ? face
+          : FoeDieFace(
+              skillId: face.skillId,
+              intent: face.intent,
+              category: face.category,
+              element: face.element,
+              damage: _incomingDamage(
+                  enemy,
+                  EnemyMoveResult(
+                      damage: face.damage, message: '', element: face.element),
+                  leaderStanding: _leaderStanding,
+                  announced: true,
+                  plan: _plannedFaces(
+                      ref.read(localizedDbProvider(skillsSchema)).value ??
+                          const {},
+                      ref.read(localizedDbProvider(itemsSchema)).value ??
+                          const {}),
+                  round: round ??
+                      _roundsStarted +
+                          (face.intent == EnemyIntent.charge ? 1 : 0)));
 
   /// [enemy]'s die built from its moves and set on the one it rolled; face
   /// down when it rolls at its own turn (a reactive foe).
@@ -457,14 +492,18 @@ extension _FightFoeDice on _FightScreenState {
               // only, not the telegraph badges.
               tier:
                   _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
-              faces: faces,
+              faces: [for (final f in faces) _toldFace(enemy, f)],
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
               locked: _foeDieLocked.contains(enemy.key),
               live: faces.isEmpty,
               next: enemy.nextMove == null
                   ? null
-                  : foeDieFaceOfMove(enemy.nextMove!.move),
+                  : _toldFace(enemy, foeDieFaceOfMove(enemy.nextMove!.move),
+                      round: _roundsStarted +
+                          (enemy.nextMove!.move.intent == EnemyIntent.charge
+                              ? 2
+                              : 1)),
               broken: _foeDieLocked.contains(enemy.key) &&
                   enemy.isAlive &&
                   enemy.chargedBlow == null,

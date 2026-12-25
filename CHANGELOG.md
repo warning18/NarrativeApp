@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.500+1582]
+
+- **The number on a foe's plate is now the health its blow will take from you.** It left out the Tide, the weather and the rest, so a giant told at 14 could hit for 29. The plate now counts everything known when it is shown: the Tide, the weather, a pack leader, a frenzy, a Weaken, your armour and the die on the table. A blow told as "HEAVY next turn" is counted for the turn it lands.
+- **Your own plate shows the loss of any heavy blow that is announced**, even when you can't read the foe. The foes' numbers always add up to the loss on your plate. An ordinary blow you can't read is still "?".
+- **A strike no longer promises more than it is sure to do.** When a foe might resist an element you haven't tried on it, its plate shows the smallest loss, with a gold "?" after the health left. Once you have hit it with that element, the number is exact.
+- **The foe's sheet tells the blow's real strength, then what is left of it after your armour.**
+
 ## [2.10.499+1581]
 
 - **On the Tower's door, "Continue the climb" comes first.** With a climb under way, the red button under the question is now "Continue the climb", with your floor on a small dark band under it. "Start a new climb" is the second choice, outlined, lower down and always in view, even on a small phone. It still asks before ending the climb you have. Without a climb under way, the door is as before.

@@ -180,6 +180,7 @@ class Still {
       this.session = const {},
       this.armourMeter = false,
       this.sky,
+      this.skyPairs = false,
       this.anomaly,
       this.skyPairs = false,
       this.runRules,
@@ -201,6 +202,9 @@ class Still {
 
   /// The weather the fight is fought under.
   final WeatherKind? sky;
+
+  /// The sky plays the Tower's pairs (rules 29), not the element factors.
+  final bool skyPairs;
 
   /// A ground anomaly forced on the fight (its id), to picture its sign.
   final String? anomaly;

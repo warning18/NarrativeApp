@@ -1,6 +1,7 @@
 // #1848: the damage a strike shows before Confirm is the damage it deals:
 // the foe's weakness, a known resistance, a raised guard, a pack's guard and
-// the splash on the other foes are counted in.
+// the splash on the other foes are counted in. An element not tried on the foe
+// yet may be resisted: its plate then tells the sure loss and "?" (#1918).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,30 +36,42 @@ Map<int, int> _left(WidgetTester tester) => {
     };
 
 /// Plays a round and returns what was shown and what was dealt, foe by foe,
-/// the one aimed at first (the hero's own bar left out).
-Future<({List<int> shown, List<int> dealt})> _round(
+/// the one aimed at first (the hero's own bar left out), and whether a plate
+/// said "?" (the sure loss only).
+Future<({List<int> shown, List<int> dealt, bool unsure})> _round(
     WidgetTester tester, DecFight fight) async {
   await fight.roll();
   final shown = _shown(tester), before = _left(tester);
   final healths = shown.keys.where((h) => h != 400).toList();
-  // The die says what the bar of the foe it aims at says.
+  final unsure =
+      find.byKey(const Key('fight_plate_unsure')).evaluate().isNotEmpty;
+  // The die says what the bar of the foe it aims at says; under a "?" the
+  // bar tells the half a resistance would leave of it.
   final aimed = shown[healths.first]!;
-  expect(
-      find.byWidgetPredicate((w) =>
-          w is Text && RegExp('(^| )$aimed(\$| )').hasMatch(w.data ?? '')),
-      findsWidgets,
-      reason: 'the die says $aimed');
+  if (unsure) {
+    final blow = int.parse(fight.strike!.split(' ').first);
+    expect(aimed, inInclusiveRange(blow ~/ 2, (blow + 1) ~/ 2),
+        reason: 'the die says $blow');
+  } else {
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Text && RegExp('(^| )$aimed(\$| )').hasMatch(w.data ?? '')),
+        findsWidgets,
+        reason: 'the die says $aimed');
+  }
   await fight.confirm();
   final after = _left(tester);
   return (
     shown: [for (final h in healths) shown[h]!],
     dealt: [for (final h in healths) before[h]! - after[h]!],
+    unsure: unsure,
   );
 }
 
 void main() {
   testWidgets('a weakness is counted, a resistance once it is known',
       (tester) async {
+    final unsureShown = <int>{};
     for (final (key, factor) in [
       (null, 1.0),
       ('weakTo', 3.0),
@@ -78,15 +91,21 @@ void main() {
           session: _armed);
       final first = await _round(tester, fight);
       final second = await _round(tester, fight);
-      if (factor == 0.5) {
-        expect(first.shown.single, greaterThan(first.dealt.single),
-            reason: 'a resistance nobody knows yet is not given away');
+      // A resistance nobody knows yet is not given away: the same half and
+      // "?" whether the foe resists or not.
+      expect(first.unsure, factor != 3.0, reason: '$key');
+      if (first.unsure) unsureShown.add(first.shown.single);
+      if (factor == 1.0) {
+        expect(first.shown.single, lessThan(first.dealt.single),
+            reason: 'the sure loss, never more than dealt');
       } else {
         expect(first.shown, first.dealt, reason: '$key');
       }
+      expect(second.unsure, isFalse, reason: '$key, second round');
       expect(second.shown, second.dealt, reason: '$key, second round');
       await fight.end();
     }
+    expect(unsureShown, hasLength(1), reason: 'the same screen for both');
   });
 
   testWidgets('a raised guard is counted', (tester) async {
@@ -138,7 +157,15 @@ void main() {
     expect(played.dealt, hasLength(3));
     expect(played.dealt, everyElement(greaterThan(0)),
         reason: 'the Cleave reached every foe');
-    expect(played.shown, played.dealt);
+    // Light not tried yet: the sure loss, exact on the foe weak to it.
+    expect(played.unsure, isTrue);
+    for (final (i, shown) in played.shown.indexed) {
+      expect(shown, lessThanOrEqualTo(played.dealt[i]), reason: 'foe $i');
+    }
+    expect(played.shown[1], played.dealt[1], reason: 'weak to Light');
+    final known = await _round(tester, fight);
+    expect(known.unsure, isFalse);
+    expect(known.shown, known.dealt);
     await fight.end();
   });
 

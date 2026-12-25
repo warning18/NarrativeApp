@@ -802,8 +802,10 @@ extension _FightView on _FightScreenState {
                                       for (final e in _enemies)
                                         if (e.isAlive && e.pendingMove != null)
                                           e.key: FoeDieFaceView.of(
-                                              foeDieFaceOfMove(
-                                                  e.pendingMove!.move),
+                                              _toldFace(
+                                                  e,
+                                                  foeDieFaceOfMove(
+                                                      e.pendingMove!.move)),
                                               TelegraphTier.full),
                                     },
                                     ambush: _isAmbushRound,

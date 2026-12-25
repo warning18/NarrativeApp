@@ -1,5 +1,6 @@
 // A Bastion Carver's Ram (Tower floor 16 up: the whole armour meter on the
 // strike) is in the number shown before Confirm, alone and with Shoulder In.
+import 'package:flutter/foundation.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -53,8 +54,13 @@ void main() {
             reason: 'the Ram adds the meter (plain $plain)');
       }
       final before = _bar(tester);
+      // Light not tried on the foe yet: the sure loss and "?" (#1918).
+      final unsure =
+          find.byKey(const Key('fight_plate_unsure')).evaluate().isNotEmpty;
+      expect(unsure, round == 0, reason: 'round $round');
       await fight.confirm();
-      expect(before.pending, before.current - _bar(tester).current,
+      final dealt = before.current - _bar(tester).current;
+      expect(before.pending, unsure ? lessThan(dealt) : dealt,
           reason: 'round $round, ram $ram');
     }
     await fight.end();
