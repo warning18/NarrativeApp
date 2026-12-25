@@ -1901,7 +1901,7 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ],
-              // Rules 28: the sky's stretch and what it gives and takes; the
+              // Rules 29: the sky's stretch and what it gives and takes; the
               // older climbs keep their tags.
               if (towerSkiesAhead(run).isEmpty)
                 TowerWeatherTags(run: run, data: data)
@@ -1926,7 +1926,7 @@ class _FloorIntro extends ConsumerWidget {
                       if (towerAmbushFloor(run))
                         towerTagBehind(
                             InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
-                      // Rules 28: the fight's condition, told before it (an
+                      // Rules 29: the fight's condition, told before it (an
                       // Ambush, the Dark, the High Ground, a Shrine, Cramped).
                       if (towerConditionOf(run, floor) case final c?
                           when !(c == BattlefieldCondition.ambush &&

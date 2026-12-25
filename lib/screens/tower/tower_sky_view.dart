@@ -1,4 +1,4 @@
-// The Tower's weather as the player can foresee it (rules 28, the user's go
+// The Tower's weather as the player can foresee it (rules 29, the user's go
 // of 24 December 2026, Maps' mock-up): on the route, a small sign for the
 // sky in force (gold edge) and the next one (paper edge); on the floor's
 // sheet, how long the sky holds, what follows, and what it gives and takes.

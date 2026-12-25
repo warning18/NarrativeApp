@@ -83,9 +83,10 @@ void main() {
         // Rules 27 (#1854: no spell dealt to the Carver): was 21 / 1 / 3214.
         // 2.10.487 (rules 28's Empty Face; the simulator placing a skill
         // as the app's offer does): was 19 / 2 / 3300.
-        // 2.10.491 (rules 29: the weather in stretches of five floors, the fight's
+        // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
         // condition told before it): was
-        // 19 / 5 / 3200 (on 8,000 seeds 3.6 -> 3.7 % win).
-        (wall: 21, top: 7, floorSum: 3249));
+        // 19 / 5 / 3200 (on 32,000 seeds 3.57 -> 3.71 % win,
+        // the simulated hero rolling the Empty Face again as a player does).
+        (wall: 21, top: 6, floorSum: 3306));
   });
 }

@@ -525,7 +525,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'les ennemis frappent {good}\u00a0% moins fort\u00a0; vos faces Attaque et Compétence aussi, de {bad}\u00a0%',
   },
-  // The sky as the floor's sheet foretells it (rules 28, Maps' mock-up;
+  // The sky as the floor's sheet foretells it (rules 29, Maps' mock-up;
   // Narrative's words, docs/proposals/tower-weather-words.md): the line, then
   // one row of what each sky gives and takes, good first.
   'tower_forecast_until': {
