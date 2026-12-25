@@ -481,7 +481,7 @@ extension _FightColossus on _FightScreenState {
                               GestureDetector(
                                   key: const Key('colossus_sky_tag'),
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => showImmersiveNotice(context,
+                                  onTap: () => _fightNotice(context,
                                       icon: Icons.cloud_outlined,
                                       message: _skyTip() ?? ''),
                                   child: Text(
@@ -650,6 +650,7 @@ extension _FightColossus on _FightScreenState {
           bottom: pad.bottom,
           height: zoneH,
           child: Material(
+              key: _stripKey,
               type: MaterialType.transparency,
               child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.0,

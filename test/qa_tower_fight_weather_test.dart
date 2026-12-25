@@ -57,7 +57,7 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   await t.runAsync(loadAppFonts);
   mockTts();
   SharedPreferences.setMockInitialValues({'app_language': 'en'});
-  usePhone(t, const Size(412, 860));
+  usePhone(t, const Size(412, 860) * 3, pixelRatio: 3);
   await t.pumpWidget(RepaintBoundary(
       key: _key,
       child: ProviderScope(
