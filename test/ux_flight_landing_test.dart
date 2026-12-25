@@ -79,7 +79,7 @@ void main() {
                       child: child))),
           home: Builder(builder: (c) {
             ctx = c;
-            return Stack(children: const [
+            return const Stack(children: [
               Positioned(
                   left: 40,
                   top: 90,
@@ -107,7 +107,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     // A coin leaves its source and lands on its target.
-    final gold = Palette.goldDark;
+    const gold = Palette.goldDark;
     bool isGold(int r, int g, int b, int a) =>
         (r - (gold.r * 255).round()).abs() < 6 &&
         (g - (gold.g * 255).round()).abs() < 6 &&
