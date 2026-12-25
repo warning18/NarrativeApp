@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
 import '../widgets/practice_overlay.dart';
+import '../widgets/practice_strip_coach.dart';
 import '../providers/companion_name_provider.dart';
 import '../providers/player_session_provider.dart';
 import 'guide_tour.dart' show guidePortraitAsset, tutorialTargetRect;
@@ -26,7 +27,9 @@ class PracticeCoach extends ConsumerStatefulWidget {
 }
 
 class _PracticeCoachState extends ConsumerState<PracticeCoach> {
-  late final List<PracticeStep> _steps = practiceStepsFor(widget.calling);
+  /// The new fight page is up (its die strip): its lesson and its look.
+  bool _newPage = false;
+  late List<PracticeStep> _steps = practiceStepsFor(widget.calling);
   int _index = 0;
   Map<PracticeUntil, int> _baseline = {};
   Timer? _poll;
@@ -67,7 +70,14 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   void _check() {
     if (!mounted) return;
-    final on = _fightOn || tutorialTargetRect('fight.actions') != null;
+    final strip = _keyed('simple_strip');
+    if (strip != null && !_newPage && _index == 0) {
+      _newPage = true;
+      _steps = practiceStepsNewPageFor(widget.calling);
+    }
+    final on = _fightOn ||
+        tutorialTargetRect('fight.actions') != null ||
+        strip != null;
     if (on && !_last && _done(_step)) {
       _next();
       return;
@@ -82,8 +92,112 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
   }
 
   /// [id]'s rect in this overlay's own coordinates.
+  /// The first element on the screen whose widget is keyed [key].
+  Element? _keyed(String key) {
+    Element? found;
+    void visit(Element e) {
+      if (found != null) return;
+      final k = e.widget.key;
+      if (k is ValueKey<String> && k.value == key) {
+        final box = e.renderObject;
+        if (box is RenderBox && box.attached && box.hasSize) {
+          found = e;
+          return;
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return found;
+  }
+
+  /// The button whose words are [words] (or start with them), enabled.
+  Element? _button(String words) {
+    Element? found;
+    void visit(Element e) {
+      if (found != null) return;
+      final w = e.widget;
+      if (w is ButtonStyleButton && w.onPressed != null) {
+        var says = false;
+        void text(Element c) {
+          final t = c.widget;
+          if (t is Text &&
+              (t.data == words || (t.data ?? '').startsWith('$words ('))) {
+            says = true;
+          }
+          if (!says) c.visitChildren(text);
+        }
+
+        e.visitChildren(text);
+        if (says) {
+          found = e;
+          return;
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return found;
+  }
+
+  Rect? _globalOf(Element? e) {
+    final box = e?.renderObject;
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  /// A part of the new fight page ('page.*').
+  Rect? _pageRect(String id) => switch (id) {
+        'page.roll' => _globalOf(_button(tr(ref, 'roll_dice_button'))),
+        'page.reroll' => _globalOf(_button(tr(ref, 'reroll_button'))),
+        'page.confirm' => _globalOf(_button(tr(ref, 'confirm_roll_button'))),
+        // The die alone, in the middle of its row (the row holds the
+        // buttons too).
+        'page.die' => () {
+            final row = _keyedType('FightDieRow');
+            final rect = _globalOf(row);
+            if (row == null || rect == null) return null;
+            final side = ((row.widget as dynamic).dieSize as num).toDouble();
+            return Rect.fromCenter(
+                center: rect.center, width: side + 8, height: side + 8);
+          }(),
+        'page.gauge' =>
+          _globalOf(_keyed('simple_fury_tap') ?? _keyed('simple_gauge_tap')),
+        'page.foe' => () {
+            // The foe's plate: its name, its health and its next blow.
+            final parts = [
+              _globalOf(_keyed('fight_plate_name')),
+              _globalOf(_keyed('fight_plate_hp')),
+              _globalOf(_keyed('fight_plate_next')),
+            ].nonNulls.toList();
+            if (parts.isEmpty) return null;
+            return parts.reduce((a, b) => a.expandToInclude(b));
+          }(),
+        'page.spells' => _globalOf(_keyed('spells_button')),
+        _ => null,
+      };
+
+  /// The first element whose widget's type is named [type].
+  Element? _keyedType(String type) {
+    Element? found;
+    void visit(Element e) {
+      if (found != null) return;
+      if (e.widget.runtimeType.toString() == type) {
+        found = e;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return found;
+  }
+
   Rect? _targetRect(String id) {
-    final global = tutorialTargetRect(id);
+    final global =
+        id.startsWith('page.') ? _pageRect(id) : tutorialTargetRect(id);
     final box = context.findRenderObject();
     if (global == null || box is! RenderBox || !box.hasSize) return null;
     return global.shift(-box.localToGlobal(Offset.zero));
@@ -121,6 +235,50 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         )),
       );
       if (!_fightOn) return Stack(children: [end]);
+      if (_newPage) {
+        final strip = _globalOf(_keyed('simple_strip'));
+        final box = context.findRenderObject();
+        final origin = box is RenderBox && box.hasSize
+            ? box.localToGlobal(Offset.zero)
+            : Offset.zero;
+        var top = strip == null ? null : strip.top - origin.dy;
+        // A step to read about a part of the scene, on a short phone: in the
+        // strip sheet, so the line never lies on the scene (the foe's plate
+        // stands right under the title bar there).
+        final sheet = _step.sheet ||
+            (_step.until == null &&
+                size.height < 700 &&
+                _target != null &&
+                top != null &&
+                _target!.bottom < top);
+        // A sheet about the gauge opens under it, the gauge lit above.
+        if (sheet &&
+            _target != null &&
+            top != null &&
+            _target!.top >= top - 1) {
+          top = _target!.bottom + 2;
+        }
+        return PracticeStripCoach(
+          size: size,
+          look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,
+          stripTop: top,
+          target: _target,
+          title: _speakerName(),
+          portrait: guidePortraitAsset(
+              ref.watch(playerSessionProvider).alignmentLabel),
+          text: tr(ref, _step.textKey),
+          counter: tr(ref, 'practice_counter')
+              .replaceAll('{n}', '${_index + 1}')
+              .replaceAll('{total}', '${_steps.length}'),
+          nextLabel: _step.until != null && !_last
+              ? ''
+              : tr(ref, _last ? 'practice_end' : 'practice_next'),
+          skipLabel: tr(ref, 'practice_skip'),
+          onNext: _next,
+          onSkip: _end,
+          stepKey: ValueKey('practice_step_${_step.textKey}'),
+        );
+      }
       // The hint's look is the practice overlay's (widgets/practice_overlay.dart).
       return PracticeHint(
         size: size,

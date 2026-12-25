@@ -71,11 +71,11 @@ double simpleDieZoneOf(double screenHeight, {int? step}) =>
     _stepRoom[step ?? simpleSceneStep];
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
-/// (their modifiers), never against a giant alone and never the practice
-/// fight (it sets `tutorial`; it keeps today's page).
+/// (their modifiers), never against a giant alone. The practice fight too
+/// (#1747: it teaches this page; [tutorial] is kept for its callers).
 bool simpleFightPageOf(
         {required bool tower, required bool giant, bool tutorial = false}) =>
-    simpleFightPage && tower && !giant && !tutorial;
+    simpleFightPage && tower && !giant;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as

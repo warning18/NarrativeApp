@@ -15689,6 +15689,32 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Wouf\u00a0! C’est Vica. Ce n’est qu’un entraînement\u00a0: le mannequin tape comme un chiot et rien n’est gardé. Venez, je vous montre.',
   },
+  // The practice on the new fight page (#1747): one short line each, at the
+  // top of the scene, the part it speaks of lit (Narrative rewords).
+  'practice_new_roll': {
+    AppLanguage.en: 'Roll your die.',
+    AppLanguage.fr: 'Lancez votre dé.',
+  },
+  'practice_new_face': {
+    AppLanguage.en: 'The face on top is your move this round.',
+    AppLanguage.fr: 'La face du dessus, c\u2019est votre coup de ce tour.',
+  },
+  'practice_new_reroll': {
+    AppLanguage.en: 'Not the one you want? Reroll, twice a round.',
+    AppLanguage.fr:
+        'Pas celle qu\u2019il vous faut\u00a0? Relancez, deux fois par tour.',
+  },
+  'practice_new_foe': {
+    AppLanguage.en:
+        'Up there, the dummy: its health and its next blow. Down here, yours.',
+    AppLanguage.fr:
+        'En haut, le mannequin\u00a0: sa vie et son prochain coup. En bas, la vôtre.',
+  },
+  'practice_new_confirm': {
+    AppLanguage.en: 'Happy with it? Confirm: your blow, then the dummy\u2019s.',
+    AppLanguage.fr:
+        'Elle vous va\u00a0? Confirmez\u00a0: votre coup, puis le sien.',
+  },
   'practice_roll': {
     AppLanguage.en: 'Roll your die. Go on, I will wait.',
     AppLanguage.fr: 'Lancez votre dé. Allez, je vous attends.',
