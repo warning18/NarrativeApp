@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.524+1606]
+
+- **The door you choose opens at once.** Choose a door on the path and its card comes up straight away, with no extra window before it.
+- **A skill card shows the skill's own picture**, on a new skill and on a rank-up, in its element's colour. A few skills without a drawing keep the old scroll.
+- **A skill card shows its whole effect**, in your hand as on the table: a long one takes a third line or slightly smaller letters, never "…". A ward's rank-up now says what it gives ("Block 2 → 3").
+- **A sealed bundle asks before it replaces.** When its piece would take the place of one you wear, you see both and choose which to keep.
+- **A sold Relic or mastery die keeps its picture** on the merchant's table.
+- **Burn says its true turns under a rain storm**, which puts it out sooner.
+- **The test of strength is called "A test"** ("Une épreuve"), no longer a setback.
+- **The page before a Tower fight no longer says "(scaled to level 1)"**, which meant nothing there.
+
 ## [2.10.523+1605]
 
 - **A Tower fight starts straight away.** Tap the flag by the fire and you are in the fight: no page before it. Until your first roll, a back arrow takes you back to the fire, and the same fight waits there.

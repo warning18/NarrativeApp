@@ -186,7 +186,7 @@ String towerEventTitleKey(TowerEventKind kind) => switch (kind) {
       TowerEventKind.merchant => 'tower_merchant_title',
       TowerEventKind.bargain => 'tower_door_bargain',
       TowerEventKind.rival => 'tower_event_rival_title',
-      _ => 'tower_event_setback',
+      _ => 'tower_event_trial',
     };
 
 /// The sudden event's card (B): flips in the middle, waits for a tap.
