@@ -206,6 +206,15 @@ const Map<String, List<int>> _ramps = {
   'Void': [0xD8B8F0, 0x7A3AA8, 0x3A1A5A, 0x14081E],
 };
 
+/// The colour of [element] on a still picture (a Tower skill card's edge and
+/// wash): its ramp's light step, Ice its mid one (the light is near white).
+/// Null for None or an unknown element.
+Color? paintedElementColor(String element) {
+  final ramp = _ramps[element];
+  if (ramp == null) return null;
+  return Color(0xFF000000 | ramp[element == 'Ice' ? 2 : 1]);
+}
+
 /// The colours [fx] plays in: a family's ramp (the painted colours with an
 /// element of None, and for every showpiece).
 VfxPalette paintedPalette(PaintedFx fx) {

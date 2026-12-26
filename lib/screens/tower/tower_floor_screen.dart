@@ -34,6 +34,7 @@ import '../../data/tower/tower_floor_effects.dart'
 import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
+        towerDoorChose,
         towerDoorKindOf,
         towerDoorOfferOf,
         towerDoorPending,
@@ -80,6 +81,7 @@ import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
 import 'tower_place_skill.dart';
 import 'tower_coin_view.dart';
+import 'tower_stall_gear.dart';
 import 'tower_store_menu.dart';
 import '../../data/sim_combat.dart' show SimCharacter;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
@@ -802,8 +804,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// The merchant's Buy; the stall stays open for the next one.
   Future<void> _buy(TowerRun run, TowerData data, String id) async {
-    final next = towerBuy(run, data, id);
-    await ref.read(towerProvider.notifier).setRun(next);
+    final next = await towerBuyAsking(context, ref, run, data, id);
     // The Stranger's scrap of map reads at once (v2.10.273).
     if (id == 'map' && mounted && towerHasMapScrap(next)) {
       await showTowerMapScrap(context, next, data);
@@ -2445,11 +2446,13 @@ class _FloorIntro extends ConsumerWidget {
       return page;
     }
     // A sudden event first shows its card (B); a tap opens the choice.
+    // One the player chose at the doors opens at once.
     final shown = event;
     final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
     if (shown != null &&
         shown.kind != null &&
         onEventIntro != null &&
+        !towerDoorChose(run, shown.kind!) &&
         eventIntroSeen != introKey) {
       return Stack(fit: StackFit.expand, children: [
         IgnorePointer(child: Opacity(opacity: 0.35, child: page)),
