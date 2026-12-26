@@ -60,7 +60,13 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     this.afterDetail,
     this.elite = false,
     this.traits = '',
+    this.roomFree = false,
   });
+
+  /// Nothing of the page above the flag (the bare fire, 2.10.523): its words
+  /// always show (the content's foot measured on the page before hid them
+  /// when the climb arrived, QA's replay).
+  final bool roomFree;
 
   /// An Elite's fight: its word in gold under "Fight", as a guardian's.
   final bool elite;
@@ -335,7 +341,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                         widget.climb
                             ? 'tower_banner_climb'
                             : 'tower_banner_fight');
-                    final room = _roomAbove(foot);
+                    final room =
+                        widget.roomFree ? double.infinity : _roomAbove(foot);
                     final dir = Directionality.of(context);
                     final scale = MediaQuery.textScalerOf(context);
                     double tall(String text, TextStyle? style, int lines) =>

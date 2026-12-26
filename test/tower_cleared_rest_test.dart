@@ -120,8 +120,9 @@ void main() {
         await settleRounds(tester, rounds: 12, realMs: 20);
         expect(container.read(towerProvider).value!.run!.checkPending, isTrue,
             reason: 'the flag leads to the check');
-        expect(find.byKey(const Key('tower_bonfire')), findsNothing,
-            reason: 'no fire under a check to roll');
+        // The check's sheet comes up over the fire, not the old floor page.
+        expect(find.byKey(const Key('tower_bonfire')), findsOneWidget,
+            reason: 'the check to roll shows over the fire');
       }
       await tester.pumpWidget(const SizedBox());
       container.dispose();

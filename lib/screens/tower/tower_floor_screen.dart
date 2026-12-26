@@ -418,6 +418,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// it for the fight.
   bool _bonfireShown = false;
 
+  /// Whether the page is the bare fire (fire B), for the flag's words.
+  bool _fireBareNow = false;
+
   /// The floor whose fight's pictures are decoded already ('seed:floor').
   String? _figuresCached;
   bool _bonfireLeaving = false;
@@ -510,6 +513,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               // waits: the fight comes after it.
               enabled: !_busy &&
                   run.stallOffer.isEmpty &&
+                  !run.checkPending &&
                   (resting ||
                       towerLandingStepOf(run, data) != TowerLandingStep.event),
               climb: resting,
@@ -517,6 +521,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               // A cleared floor's flag says the next fight's too (QA's star
               // guard): it leads on to it.
               marks: marks,
+              roomFree: _fireBareNow,
               guardian: floor.kind == TowerFloorKind.warden,
               elite: floor.elite || floor.elitePack,
               // What the fire no longer says over the scene: the traits, the
@@ -1149,6 +1154,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         !merchant &&
         run.stallOffer.isEmpty &&
         !towerDoorPending(run);
+    _fireBareNow = fireBare;
     final top = MediaQuery.paddingOf(context).top;
     final storeKey = '${run.seed}:${run.floor}';
     // How the merchant looks by the fire (seated, or standing with his banner).
@@ -1898,8 +1904,12 @@ bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   // Nothing to choose: not the pouches (the pantheon), not a gear piece
   // waiting, not a stall's boons (the user's note 22: the banner shows on the
   // bonfire scene only, never over another step).
+  // A setback still to roll (its test after the won fight) comes up in its
+  // sheet over the fire too (QA's replay of 523).
   return run.offer.isEmpty &&
-      !run.checkPending &&
+      (!run.checkPending ||
+          (towerEventModalOn &&
+              towerEventOf(run, data)?.kind == TowerEventKind.test)) &&
       towerPendingPicks(run) == 0 &&
       !run.atPouchStep &&
       run.pendingGear == null &&
