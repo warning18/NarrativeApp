@@ -1129,51 +1129,62 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 children: [
                                   // The rail keeps its place and its width on every screen of the
                                   // floor, the card choices included: nothing jumps when they open.
-                                  SizedBox(
-                                    width: towerLadderWidth + 12,
-                                    child: ClipRect(
-                                      child: OverflowBox(
-                                        alignment: Alignment.centerLeft,
-                                        minWidth: 0,
-                                        maxWidth: towerLadderWidth + 12,
-                                        child: run.isDescent
-                                            ? Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: DescentMiniMap(
-                                                    progress:
-                                                        DescentProgress.ofRun(
-                                                            run,
-                                                            data: data),
-                                                    width: towerLadderWidth,
-                                                    onOpen: () =>
-                                                        _openDescentMap(
-                                                            context, run)))
-                                            : Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: TowerLadder(
-                                                    key: _ladder,
-                                                    floor: headFloor,
-                                                    jump: jump,
-                                                    forks: _forkMarks(run),
-                                                    skipped: run.skippedFloors,
-                                                    skies: towerSkySigns(run),
-                                                    storm: towerStormSignFloor(
-                                                        run),
-                                                    best: ref
-                                                            .watch(
-                                                                towerProvider)
-                                                            .value
-                                                            ?.progress
-                                                            .bestFloor ??
-                                                        0),
-                                              ),
+                                  if (bonfire && towerFireLook == 2)
+                                    const SizedBox(width: 8)
+                                  else if (bonfire && towerFireLook == 1)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          10, 8, 6, 8),
+                                      child: _ThinRail(floor: run.floor),
+                                    )
+                                  else
+                                    SizedBox(
+                                      width: towerLadderWidth + 12,
+                                      child: ClipRect(
+                                        child: OverflowBox(
+                                          alignment: Alignment.centerLeft,
+                                          minWidth: 0,
+                                          maxWidth: towerLadderWidth + 12,
+                                          child: run.isDescent
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: DescentMiniMap(
+                                                      progress:
+                                                          DescentProgress.ofRun(
+                                                              run,
+                                                              data: data),
+                                                      width: towerLadderWidth,
+                                                      onOpen: () =>
+                                                          _openDescentMap(
+                                                              context, run)))
+                                              : Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: TowerLadder(
+                                                      key: _ladder,
+                                                      floor: headFloor,
+                                                      jump: jump,
+                                                      forks: _forkMarks(run),
+                                                      skipped:
+                                                          run.skippedFloors,
+                                                      skies: towerSkySigns(run),
+                                                      storm:
+                                                          towerStormSignFloor(
+                                                              run),
+                                                      best: ref
+                                                              .watch(
+                                                                  towerProvider)
+                                                              .value
+                                                              ?.progress
+                                                              .bestFloor ??
+                                                          0),
+                                                ),
+                                        ),
                                       ),
                                     ),
-                                  ),
                                   Expanded(
                                       // Its content never lies on the fire
                                       // scene (tower_content_foot.dart).
@@ -1492,17 +1503,21 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 ),
               )),
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
-            // The bookmarks sit over the whole floor (the weather too).
-            Positioned(
-              top: 0,
-              right: 6,
-              child: TowerBookmarkTabs(
-                  open: _bookmark,
-                  onTap: (b) {
-                    towerVicaTouched(ref, b.name);
-                    setState(() => _bookmark = _bookmark == b ? null : b);
-                  }),
-            ),
+            // The bookmarks sit over the whole floor (the weather too). The
+            // emptiest fire (B) folds them behind the hero: a tap on him.
+            if (!(towerFireLook == 2 &&
+                (bonfire || merchant) &&
+                _bookmark == null))
+              Positioned(
+                top: 0,
+                right: 6,
+                child: TowerBookmarkTabs(
+                    open: _bookmark,
+                    onTap: (b) {
+                      towerVicaTouched(ref, b.name);
+                      setState(() => _bookmark = _bookmark == b ? null : b);
+                    }),
+              ),
             if (_bookmark == null &&
                 (bonfire || merchant) &&
                 run.stallOffer.isEmpty)
@@ -1512,7 +1527,22 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       Size(box.maxWidth, box.maxHeight),
                       towerGroundKeyOf(run.floor),
                       centred: merchant);
+                  final maxHp = towerHeroOf(run, data).maxHealth;
                   return Stack(children: [
+                    // Health only when hurt, a thin bar over the hero.
+                    if (towerFireLook > 0 && run.health < maxHp)
+                      Positioned(
+                        key: const Key('tower_fire_health'),
+                        left: seat.center.dx - 20,
+                        width: 40,
+                        top: seat.top - 6,
+                        height: 5,
+                        child: InkBar(
+                            value: maxHp <= 0
+                                ? 0
+                                : (run.health / maxHp).clamp(0.0, 1.0),
+                            height: 5),
+                      ),
                     Positioned.fromRect(
                       rect: seat,
                       child: TowerVicaTarget(
@@ -1520,6 +1550,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         child: GestureDetector(
                           key: const Key('tower_hero_tap'),
                           behavior: HitTestBehavior.translucent,
+                          // B: the tabs are folded behind the hero, one tap.
+                          onTap: towerFireLook == 2
+                              ? () => setState(
+                                  () => _bookmark = TowerBookmark.stats)
+                              : null,
                           onDoubleTap: () {
                             towerInventoryHintSpent();
                             setState(() => _bookmark = TowerBookmark.gear);
@@ -1621,6 +1656,11 @@ bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
 /// section labels, a lower hero band, and the die picked in one row with one
 /// Fight button.
 bool towerFloorLean = true;
+
+/// The fire page's look (pictures only): 0 today's; 1 "almost empty" (A: a
+/// thin rail of the stretch, one weather sign, health over the hero only
+/// when hurt); 2 "even emptier" (B: no rail, the floor's number small).
+int towerFireLook = 1;
 
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
@@ -1728,6 +1768,9 @@ class _FloorIntro extends ConsumerWidget {
     // rest by the fire, the merchant seated in the scene.
     final restMerchant = storeOpen && !storeShown;
     final bonfire = _bonfireNow(run, data, event) || restMerchant;
+    if (bonfire && towerFireLook > 0 && !restMerchant) {
+      return _FireBare(run: run, onSkyOpen: onSkyOpen);
+    }
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone = storeOpen && storeShown;
@@ -2248,6 +2291,130 @@ class _FloorIntro extends ConsumerWidget {
   }
 }
 
+/// The fire page, almost empty: one weather sign at the top right (a tap
+/// opens the forecast); it says a short word only when the sky changes in
+/// the next floors or a guardian's storm is coming. B adds the floor's number,
+/// small, at the top left (no rail there).
+class _FireBare extends ConsumerWidget {
+  const _FireBare({required this.run, this.onSkyOpen});
+
+  final TowerRun run;
+  final VoidCallback? onSkyOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spans = towerSkiesAhead(run);
+    final now = spans.isEmpty ? null : spans.first;
+    final next = spans.length > 1 ? spans[1] : null;
+    final soon = next != null && now != null && now.until - run.floor <= 2;
+    final storm = now?.storm;
+    const words = TextStyle(
+        color: inkPaper,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        shadows: [Shadow(color: inkBlack, blurRadius: 4)]);
+    final sky = now == null
+        ? const SizedBox.shrink()
+        : GestureDetector(
+            key: const Key('tower_fire_sky'),
+            onTap: onSkyOpen,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                TowerSkySign(now.kind, now: true),
+                if (soon) ...[
+                  const SizedBox(width: 4),
+                  Text('→', style: words),
+                  const SizedBox(width: 4),
+                  TowerSkySign(next.kind),
+                  const SizedBox(width: 3),
+                  Text('${now.until + 1}', style: words),
+                ],
+                if (storm != null) ...[
+                  const SizedBox(width: 8),
+                  TowerSkySign(now.kind, storm: true),
+                  const SizedBox(width: 3),
+                  Text('${storm.floor}', style: words.copyWith(color: inkRed)),
+                ],
+              ]),
+            ),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (towerFireLook == 2)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 0, 0),
+            child: Text('${run.floor} / 30',
+                key: const Key('tower_fire_floor'),
+                style: words.copyWith(fontSize: 13)),
+          ),
+        const Spacer(),
+        // Clear of the bookmark tabs at the top right.
+        Padding(
+            padding: EdgeInsets.only(top: towerFireLook == 2 ? 0 : 64),
+            child: sky),
+      ]),
+    );
+  }
+}
+
+/// The fire page's thin rail (A): the stretch of ten floors the hero is in,
+/// a notch a floor, the hero's floor lit, its number at the foot.
+class _ThinRail extends StatelessWidget {
+  const _ThinRail({required this.floor});
+
+  final int floor;
+
+  @override
+  Widget build(BuildContext context) {
+    final low = ((floor - 1) ~/ 10) * 10 + 1;
+    return SizedBox(
+      key: const Key('tower_thin_rail'),
+      width: 18,
+      child: Column(children: [
+        Text('${low + 9}', style: const TextStyle(color: inkGrey, fontSize: 9)),
+        const SizedBox(height: 4),
+        Expanded(
+          child: LayoutBuilder(builder: (context, box) {
+            final step = box.maxHeight / 10;
+            return Stack(alignment: Alignment.topCenter, children: [
+              Positioned(
+                  top: 0,
+                  bottom: 0,
+                  width: 1,
+                  child: Container(color: inkGrey.withValues(alpha: .6))),
+              for (var i = 0; i < 10; i++)
+                Positioned(
+                  top: step * (9 - i) + step / 2 - 3,
+                  child: Container(
+                    width: low + i == floor ? 10 : 6,
+                    height: low + i == floor ? 10 : 2,
+                    decoration: BoxDecoration(
+                      color: low + i == floor
+                          ? inkGold
+                          : low + i < floor
+                              ? inkPaper
+                              : inkGrey,
+                      shape: low + i == floor
+                          ? BoxShape.circle
+                          : BoxShape.rectangle,
+                    ),
+                  ),
+                ),
+            ]);
+          }),
+        ),
+        const SizedBox(height: 4),
+        Text('$floor',
+            style: const TextStyle(
+                color: inkGold, fontSize: 12, fontWeight: FontWeight.w800)),
+      ]),
+    );
+  }
+}
+
 /// The lean floor page's oaths: each sworn clan's emblem by the chips, its
 /// name a tap away (nothing before the first oath).
 class _SwornEmblems extends ConsumerWidget {
@@ -2311,30 +2478,40 @@ class _LeanDiePickState extends State<_LeanDiePick> {
       key: const Key('tower_lean_dice'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final (id, _) in widget.dice)
-            GestureDetector(
-              key: Key('tower_pick_$id'),
-              onTap: () => setState(() => _picked = id),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: id == _picked
-                      ? inkBlack
-                      : inkBlack.withValues(alpha: .55),
-                  border: Border.all(
-                      color: id == _picked ? inkGold : inkGrey,
-                      width: id == _picked ? 2 : 1),
+        // One row, each die an equal tile: its name on two lines at most.
+        Row(children: [
+          for (final (i, (id, _)) in widget.dice.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: GestureDetector(
+                key: Key('tower_pick_$id'),
+                onTap: () => setState(() => _picked = id),
+                child: Container(
+                  height: 44,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: id == _picked
+                        ? inkBlack
+                        : inkBlack.withValues(alpha: .55),
+                    border: Border.all(
+                        color: id == _picked ? inkGold : inkGrey,
+                        width: id == _picked ? 2 : 1),
+                  ),
+                  child: Text(widget.name(id),
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                          height: 1.15,
+                          color: id == _picked ? inkPaper : inkGrey,
+                          fontWeight: id == _picked
+                              ? FontWeight.w800
+                              : FontWeight.w500)),
                 ),
-                child: Text(widget.name(id),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                        color: id == _picked ? inkPaper : inkGrey,
-                        fontWeight:
-                            id == _picked ? FontWeight.w800 : FontWeight.w500)),
               ),
             ),
+          ],
         ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
