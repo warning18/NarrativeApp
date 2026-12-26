@@ -67,8 +67,13 @@ double simpleFoeLiftOf(double screenHeight) =>
 
 /// The dice zone's height (dp) on the simple page.
 double simpleDieZoneOf(double screenHeight, {int? step}) =>
-    (screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
-    _stepRoom[step ?? simpleSceneStep];
+    ((screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
+        _stepRoom[step ?? simpleSceneStep]) *
+    simpleStripShare;
+
+/// The die strip's share of its old height (the user, 26 December: "reduce the
+/// zone by 0.75"): the scene gets the rest, the die keeps its size.
+const double simpleStripShare = 0.75;
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), never against a giant alone. The practice fight too
@@ -542,21 +547,20 @@ extension _FightSimple on _FightScreenState {
                       alignment: Alignment.centerLeft,
                       child: _turnWordHidden
                           ? const SizedBox.shrink()
+                          // Only the foes' turn is named: the lit button says
+                          // it is yours.
                           : foesTurn
                               ? Text(tr(ref, 'simple_foe_turn'),
                                   key: const Key('simple_foe_turn'),
                                   style: ts(14, c: fxWindUp))
-                              : (!_over && !_settlingRound && !_rolling)
-                                  ? Text(tr(ref, 'fight_your_turn'),
-                                      key: const Key('simple_your_turn'),
-                                      style: ts(14))
-                                  : const SizedBox.shrink())))),
+                              : const SizedBox.shrink())))),
       // The rules at work (a waiting Hex or Silence, the Tide), small tags
       // after the turn word: the Tide gives way first when the line is short.
       if (!_tagsStack)
         Positioned(
             top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
-            left: 10 + (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8),
+            left: 10 +
+                (_turnWordHidden || !foesTurn ? 0 : _turnWordWidth(ts) + 8),
             right: 60,
             child: Material(
                 type: MaterialType.transparency,
@@ -564,7 +568,9 @@ extension _FightSimple on _FightScreenState {
                   final tags = _ruleTagsFit(
                       box.width -
                           10 -
-                          (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8) -
+                          (_turnWordHidden || !foesTurn
+                              ? 0
+                              : _turnWordWidth(ts) + 8) -
                           60,
                       ts);
                   return tags.isEmpty
@@ -583,39 +589,63 @@ extension _FightSimple on _FightScreenState {
           height: dieZone,
           child: KeyedSubtree(
               key: _stripKey,
-              child: ColoredBox(
-                  color: const Color(0xF20E0E14),
+              child: DecoratedBox(
+                  // No black slab: the page's own ground runs on under the
+                  // strip, dark towards the foot and clear at its top edge
+                  // (a gradual edge, no line between the scene and the die).
+                  decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [
+                        0.0,
+                        0.3,
+                        1.0
+                      ],
+                          colors: [
+                        Color(0x00080810),
+                        Color(0x70080810),
+                        Color(0xBA080810)
+                      ])),
                   child: Material(
                       type: MaterialType.transparency,
                       child: MediaQuery.withClampedTextScaling(
                           maxScaleFactor: 1.0,
-                          child: Column(children: [
-                            // 1. the calling's gauge at the left, the mana at the
-                            // right; 2. Reroll, the die, Confirm; 3. the outcome under
-                            // the die; 4. the row of buttons.
-                            Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                child: strip.top),
-                            Expanded(
-                                child: _buildSimpleDice(
-                                    acting,
-                                    dice,
-                                    skills,
-                                    items,
-                                    canLock,
-                                    anyDie,
-                                    rollsLeft,
-                                    allLocked,
-                                    preview,
-                                    heroBlow,
-                                    ts,
-                                    tight)),
-                            if (strip.buttons case final b?)
-                              Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                                  child: b),
+                          child: Stack(children: [
+                            // 2. Reroll, the die, Confirm and 3. the outcome
+                            // under the die fill the strip down to 4. the row
+                            // of buttons; 1. the calling's gauge at the left
+                            // and the mana at the right lie over the die's
+                            // free top corners (the die keeps its size).
+                            Column(children: [
+                              Expanded(
+                                  child: _buildSimpleDice(
+                                      acting,
+                                      dice,
+                                      skills,
+                                      items,
+                                      canLock,
+                                      anyDie,
+                                      rollsLeft,
+                                      allLocked,
+                                      preview,
+                                      heroBlow,
+                                      ts,
+                                      tight)),
+                              if (strip.buttons case final b?)
+                                Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                                    child: b),
+                            ]),
+                            Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
+                                    child: strip.top)),
                           ])))))),
       // After the foes' turn: what the ground did and what struck you, until
       // the next roll. Its own place in the die strip's top row (drawn after
@@ -918,10 +948,9 @@ extension _FightSimple on _FightScreenState {
     });
   }
 
-  /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
-  /// tags after it never move.
+  /// The width of the foes' turn word, so the tags after it make room.
   double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
-        for (final k in const ['simple_foe_turn', 'fight_your_turn'])
+        for (final k in const ['simple_foe_turn'])
           (TextPainter(
                   text: TextSpan(text: tr(ref, k), style: ts(14)),
                   textDirection: TextDirection.ltr,
@@ -1867,7 +1896,9 @@ extension _FightSimple on _FightScreenState {
                             })),
             ])));
     return Column(children: [
-      Expanded(child: dieZoneWidget),
+      Expanded(
+          child:
+              Align(alignment: Alignment.bottomCenter, child: dieZoneWidget)),
       SizedBox(height: 24, child: _wordLine(acting, preview, heroBlow, ts)),
     ]);
   }
