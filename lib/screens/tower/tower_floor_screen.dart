@@ -464,6 +464,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 tr(ref, abilityAbbrevKey(setback.ability ?? 'dexterity')))
             .replaceAll('{f}', '${setback.fallTo ?? ahead.floor}')
             .replaceAll('{g}', '${setback.gain ?? 0}');
+    // The first setback told on a flag: Vica says what it is, once.
+    if (setback != null && towerDiscoveryOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('setback');
+      });
+    }
     // The floor's fight on the cloth's foot (2.10.522).
     final marks = [
       if (floor.elite || floor.elitePack)
@@ -1738,7 +1744,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
                       heroHint: bonfire || (merchant && _storeUp != storeKey),
-                      bag: fireBare)),
+                      bag: fireBare,
+                      fills: {
+                    if (towerSetbackOnBanner(run, data)?.ability case final a?)
+                      '{stat}': tr(ref, '${a}_label'),
+                  })),
             // The bag open: the notes keep their slot on the page (its button
             // is drawn in the top right corner, under the status bar; QA's
             // recount of fire B: without one it lay in the status bar).
