@@ -303,6 +303,15 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       }
     }
 
+    // A climb begun before TowerRun.dieKeeps: another skill the choice would
+    // push off the die is said too (#1795).
+    final pushed = towerPushedOffBy(run, data, sel, hero: hero);
+    if (pushed.isNotEmpty) {
+      losing = true;
+      line =
+          '$line ${tr(ref, 'tower_place_pushed').replaceAll('{what}', pushed.map((id) => skillDisplayName(id, language: lang)).join(', '))}';
+    }
+
     // The Slam on the chosen face: where it goes, or that it goes with it.
     final slamTo = towerSlamAfterPlacing(
         faces, hero.diceSkillAssignments, kit, sel,

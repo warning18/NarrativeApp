@@ -17,7 +17,6 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'tower_run.dart';
-import 'tower_tables.dart' show towerForcedAmbushOf;
 
 const bool towerCalmFirstLive =
     true; // A rule of the game since v2.10.201 (the user's call).
@@ -29,6 +28,6 @@ bool get towerCalmFirstOn => towerCalmFirstOverride ?? towerCalmFirstLive;
 bool towerCalmFloor(TowerRun run) => run.calmFirst && run.floor == 1;
 
 /// Whether [run]'s floor is an ambush taken straight into its fight: an
-/// early floor (towerEarlyFloorOf) but the calm first, with the trial.
+/// ambush floor ([towerAmbushFloor]) but the calm first, with the trial.
 bool towerStraightAmbush(TowerRun run) =>
-    run.calmFirst && run.floor > 1 && towerForcedAmbushOf(run.rules, run.floor);
+    run.calmFirst && run.floor > 1 && towerAmbushFloor(run);

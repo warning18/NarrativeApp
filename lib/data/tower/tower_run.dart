@@ -57,7 +57,7 @@ import '../../combat/armour_meter.dart' show armourMeterOn;
 import 'tower_basic_skills.dart' show basicSkillsOn;
 import '../../combat/foe_real_dice.dart' show foeRealDiceOn;
 import 'tower_descent.dart' show descentFloorOf, towerTopOf;
-import 'tower_skill_face.dart' show towerSkillFaceOn;
+import 'tower_skill_face.dart' show towerDieKeepsOn, towerSkillFaceOn;
 
 /// Where a run stands.
 /// The mode a run plays: the Tower's climb, or the Green Descent's way down
@@ -169,6 +169,7 @@ class TowerRun {
     this.shortWardens = false,
     this.blowCap = false,
     this.skillFace = false,
+    this.dieKeeps = false,
     this.calmFirst = false,
     this.oathsLate = false,
     this.firstLegate = false,
@@ -468,6 +469,7 @@ class TowerRun {
       shortWardens: json['shortWardens'] == true,
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
+      dieKeeps: json['dieKeeps'] == true,
       calmFirst: json['calmFirst'] == true,
       oathsLate: json['oathsLate'] == true,
       // The first Legate (tower_first_legate.dart): absent, off.
@@ -1012,6 +1014,12 @@ class TowerRun {
   final bool skillFace;
   final List<String> skillPlaced;
 
+  /// A new skill set on a face takes that face alone (#1795): the other
+  /// skills stay on the die, a rank-up never brings one back, and the one it
+  /// replaced, the calling's or the people's too, stays off it. For a climb
+  /// begun since; saved with it.
+  final bool dieKeeps;
+
   /// The climb's first fight a plain one and its ambushes straight into
   /// their fight (tower_calm_first.dart): the trial, as the climb began.
   /// Saved with it.
@@ -1300,6 +1308,7 @@ class TowerRun {
     bool? shortWardens,
     bool? blowCap,
     bool? skillFace,
+    bool? dieKeeps,
     bool? calmFirst,
     bool? oathsLate,
     bool? firstLegate,
@@ -1423,6 +1432,7 @@ class TowerRun {
         shortWardens: shortWardens ?? this.shortWardens,
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
+        dieKeeps: dieKeeps ?? this.dieKeeps,
         calmFirst: calmFirst ?? this.calmFirst,
         oathsLate: oathsLate ?? this.oathsLate,
         firstLegate: firstLegate ?? this.firstLegate,
@@ -1603,6 +1613,7 @@ class TowerRun {
         if (shortWardens) 'shortWardens': true,
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
+        if (dieKeeps) 'dieKeeps': true,
         if (calmFirst) 'calmFirst': true,
         if (oathsLate) 'oathsLate': true,
         if (firstLegate) 'firstLegate': true,
@@ -1866,6 +1877,7 @@ TowerRun towerStart({
     shortWardens: towerShortWardensOn,
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
+    dieKeeps: towerDieKeepsOn,
     calmFirst: towerCalmFirstOn,
     oathsLate: oathsLate,
     armourMeter: armourMeterOn,
@@ -2470,9 +2482,11 @@ const int _towerLeadingClanMinStanding = 4;
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
 /// Not the calm first fight's floor 1 (the floor screen's banner and tag
 /// showed an ambush there; the user's hand test, v2.10.335), and none from
-/// rules 22 (towerForcedAmbushOf).
+/// rules 22 (towerForcedAmbushOf), nor in a gated Green Descent, whose first
+/// depths are quiet as those rules have them (TowerFloor.quietEarly, #1829).
 bool towerAmbushFloor(TowerRun run) =>
-    towerForcedAmbushOf(run.rules, run.floor) &&
+    towerForcedAmbushOf(
+        run.descentGate ? towerQuietEarlyRules : run.rules, run.floor) &&
     !(run.calmFirst && run.floor == 1);
 
 /// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
