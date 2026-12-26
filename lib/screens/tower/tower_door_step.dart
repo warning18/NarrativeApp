@@ -108,8 +108,16 @@ String towerDoorLine(WidgetRef ref, TowerDoorOption door) =>
 /// empty for a door with none (a merchant, a bargain).
 String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
   if (door.kind == TowerDoorKind.market) return '';
-  final key =
-      'tower_door_figure_${door.id}${door.id == 'rest' && door.heal == 0 ? '_full' : ''}';
+  // At full health a Rest or a Shrine heals nothing and says so; the Shrine
+  // still lifts the Hex when there is one (#1946).
+  final key = switch (door.kind) {
+    TowerDoorKind.shrine when door.heal == 0 && door.liftsHex =>
+      'tower_door_figure_shrine_full_hex',
+    TowerDoorKind.rest ||
+    TowerDoorKind.shrine when door.heal == 0 =>
+      'tower_door_figure_rest_full',
+    _ => 'tower_door_figure_${door.id}',
+  };
   final line = tr(ref, key);
   if (line == key) return '';
   final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
