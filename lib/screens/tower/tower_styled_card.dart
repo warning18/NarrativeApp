@@ -56,6 +56,62 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
   TowerCardStyle.purse: 'assets/visuals/tower_cards/card_bg_purse.png',
 };
 
+/// The type size and lines of [power], a card's effect, in a box [width] by
+/// [height]: its own size, else the largest down to [towerPowerMin] that shows
+/// every word (a held card read "Stun for 1 t…", 2.10.524), and the height it
+/// takes; lines 0 when not one fits. [page]: the text style the card is drawn
+/// under, whose letter spacing counts.
+({double size, int lines, double height}) towerPowerFit(
+    String power, double width, double height, TextScaler scaler,
+    {bool small = false, TextStyle page = const TextStyle()}) {
+  TextStyle styleAt(double size) => page.merge(_powerStyle(size, inkBlack));
+  final base = small
+      ? 8.5
+      : power.length > 26
+          ? 9.0
+          : 11.0;
+  final want = small || power.length > 26 ? 3 : 2;
+  for (var size = base; size >= towerPowerMin; size -= 0.5) {
+    // Under its own size, or for a long effect, a third line when it fits.
+    final line = _lineHeight(styleAt(size), scaler);
+    final lines = math.min(size < base ? 3 : want, (height / line).floor());
+    if (lines < 1) continue;
+    final tp = TextPainter(
+      text: TextSpan(text: power, style: styleAt(size)),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: lines,
+    )..layout(maxWidth: width);
+    final cut = tp.didExceedMaxLines || tp.height > height;
+    final taken = tp.height;
+    tp.dispose();
+    if (!cut) return (size: size, lines: lines, height: taken);
+  }
+  // Too long at any size: the words under the hand say the rest.
+  final line = _lineHeight(styleAt(towerPowerMin), scaler);
+  final lines = math.min(3, (height / line).floor());
+  return (size: towerPowerMin, lines: lines, height: lines * line);
+}
+
+/// A line's real height in [style]: the font's rounds up, a hair over its size.
+double _lineHeight(TextStyle style, TextScaler scaler) {
+  final tp = TextPainter(
+      text: TextSpan(text: 'Ag', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler)
+    ..layout();
+  final h = tp.height;
+  tp.dispose();
+  return h;
+}
+
+/// The smallest type of a card's effect ([towerPowerFit]).
+const double towerPowerMin = 7.5;
+
+TextStyle _powerStyle(double size, Color ink) =>
+    inkProse(size, ink).copyWith(fontWeight: FontWeight.w800, height: 1.15);
+
 /// Whether [power], a card's effect line, is cut on the card's face (its
 /// lines at the card's own size and width, as the card draws them): the
 /// words under the hand say it again only then (2.10.520). [paneled]: the
@@ -72,8 +128,9 @@ bool towerPowerCutOnFace(BuildContext context, String power,
   final tp = TextPainter(
     text: TextSpan(
         text: power,
-        style: inkProse(size, inkBlack)
-            .copyWith(fontWeight: FontWeight.w800, height: 1.15)),
+        style: DefaultTextStyle.of(context)
+            .style
+            .merge(_powerStyle(size, inkBlack))),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
@@ -349,6 +406,11 @@ class TowerStyledCard extends StatelessWidget {
   /// their size.
   bool get _roomy => _longNote || (note != null && noteColor != null);
 
+  /// The words under an effect line: smaller, dimmer, in italics.
+  TextStyle _wordsStyle(Color ink) =>
+      inkProse(small ? 7.5 : 8, ink.withValues(alpha: 0.72))
+          .copyWith(fontStyle: FontStyle.italic);
+
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
@@ -455,9 +517,7 @@ class TowerStyledCard extends StatelessWidget {
                             // Under an effect line the words are its
                             // colour: smaller, dimmer, in italics.
                             style: power != null
-                                ? inkProse(small ? 7.5 : 8,
-                                        ink.withValues(alpha: 0.72))
-                                    .copyWith(fontStyle: FontStyle.italic)
+                                ? _wordsStyle(ink)
                                 : inkProse(
                                     small ? 8 : (_longNote ? 8.5 : 9.5), ink));
                 return Column(children: [
@@ -496,23 +556,21 @@ class TowerStyledCard extends StatelessWidget {
                     // overflowed by a few px), the words what it leaves.
                     Expanded(
                       child: LayoutBuilder(builder: (context, room) {
-                        final size = small
-                            ? 8.5
-                            : power!.length > 26
-                                ? 9.0
-                                : 11.0;
-                        final line =
-                            MediaQuery.textScalerOf(context).scale(size) * 1.15;
-                        final want = small || power!.length > 26 ? 3 : 2;
-                        final fit = ((room.maxHeight - 2) / line).floor();
-                        final lines = math.min(want, fit);
+                        final scaler = MediaQuery.textScalerOf(context);
+                        final (:size, :lines, height: taken) = towerPowerFit(
+                            power!, room.maxWidth, room.maxHeight - 2, scaler,
+                            small: small,
+                            page: DefaultTextStyle.of(context).style);
                         if (lines < 1) return words;
                         // The words give way when less than one whole line of
                         // them is left under the effect (#1941: a two-line
                         // effect put the italic line over the oath's row).
-                        final left = room.maxHeight - 2 - lines * line;
-                        final wordLine =
-                            MediaQuery.textScalerOf(context).scale(8) * 1.3;
+                        final left = room.maxHeight - 2 - taken;
+                        final wordLine = _lineHeight(
+                            DefaultTextStyle.of(context)
+                                .style
+                                .merge(_wordsStyle(ink)),
+                            scaler);
                         final roomForWords = left >= wordLine && !atRest;
                         return Column(children: [
                           Padding(
@@ -522,8 +580,7 @@ class TowerStyledCard extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 maxLines: lines,
                                 overflow: TextOverflow.ellipsis,
-                                style: inkProse(size, ink).copyWith(
-                                    fontWeight: FontWeight.w800, height: 1.15)),
+                                style: _powerStyle(size, ink)),
                           ),
                           if (roomForWords) Expanded(child: words),
                         ]);

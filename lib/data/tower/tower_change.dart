@@ -14,6 +14,7 @@ import 'tower_events.dart' show TowerEventResult;
 import 'tower_hero.dart';
 import 'tower_rewards.dart';
 import 'tower_run.dart';
+import 'tower_tables.dart' show TowerRewardKind;
 
 /// A fight's effect on the hero's health: [damage] taken in the fight, and
 /// [recovery], the health the floor won gave back after it (the floor's
@@ -99,7 +100,11 @@ List<TowerReward> _gained(TowerRun before, TowerRun after) {
         for (final floor in run.stallBoons.keys.toList()..sort())
           run.stallBoons[floor]!,
         for (final floor in run.stallExtra.keys.toList()..sort())
-          ...run.stallExtra[floor]!,
+          for (final card in run.stallExtra[floor]!)
+            // A sealed piece answered (worn, set aside) is no new card.
+            card.kind == TowerRewardKind.gear && card.amount != 0
+                ? TowerReward(card.kind, id: card.id, clan: card.clan)
+                : card,
       ];
   final left = all(before);
   final gained = <TowerReward>[];

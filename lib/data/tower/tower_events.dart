@@ -1279,6 +1279,11 @@ List<TowerStockView> _rareStockOf(TowerRun run, TowerData data,
               price <= run.coins &&
               run.stallOffer.isEmpty,
           cardId: switch (kind) {
+            // Sold: the one bought here, not the next draw (#1729).
+            TowerStockKind.relic when sold.contains(id) =>
+              towerRareRelicSoldAt(run, data, floor),
+            TowerStockKind.masteryDie when sold.contains(id) =>
+              towerRareMasteryDieIdOf(hero),
             TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor),
             TowerStockKind.phoenixSigil => towerPhoenixSigilId,
             TowerStockKind.masteryDie => towerRareMasteryDieOf(hero, data),

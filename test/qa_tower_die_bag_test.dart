@@ -85,7 +85,10 @@ void main() {
     // take the die card
     await tapKey('tower_card_0');
     await tapKey('tower_take');
-    await tapKey('tower_confirm');
+    // Take takes the card since 2.10.522; a second confirmation before it.
+    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
+      await tapKey('tower_confirm');
+    }
     await settle(10);
 
     // the landing: the Fight button is the die choice, one for each die the

@@ -44,6 +44,13 @@ void main() {
         await tester.tap(find.byKey(const Key('tower_ambush_banner')));
       } else if (rig.has('tower_fight')) {
         await rig.tapKey('tower_fight');
+      } else if (find
+          .byKey(const Key('tower_foe_banner'))
+          .hitTestable()
+          .evaluate()
+          .isNotEmpty) {
+        // By the fire the flag leads to the fight (2.10.523).
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
       }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
@@ -52,9 +59,12 @@ void main() {
     for (var k = 0; k < 20; k++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The page before the fight, while there is one (gone in v2.10.522).
+    if (rig.has('fight_enter_battle')) {
+      await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    }
     await tester.pump(const Duration(milliseconds: 200));
     for (var k = 0; k < 40; k++) {
       await tester.pump(const Duration(milliseconds: 50));

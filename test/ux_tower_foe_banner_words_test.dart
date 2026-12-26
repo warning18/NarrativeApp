@@ -42,8 +42,9 @@ void main() {
       expect(tester.getRect(names).bottom, lessThanOrEqualTo(banner.top));
       expect(tester.getRect(word).bottom,
           lessThanOrEqualTo(tester.getRect(names).top + 1));
-      // The first tap shows the plate in their place; the second enters.
-      await tester.tap(find.byKey(const Key('tower_foe_banner')));
+      // The long press shows the plate in their place (a tap enters,
+      // 2.10.523).
+      await tester.longPress(find.byKey(const Key('tower_foe_banner')));
       await tester.pump();
       expect(word, findsNothing);
       expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
