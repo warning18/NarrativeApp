@@ -965,6 +965,14 @@ extension _FightColossus on _FightScreenState {
     final firstLockable = players.firstWhere(
         (a) => !_lockedActorIds.contains(a.id),
         orElse: () => players.first);
+    final VoidCallback? rollNow = (!anyDie ||
+            _rolling ||
+            _settlingRound ||
+            _landing ||
+            _foePhase ||
+            _foeTurn)
+        ? null
+        : () => _rollDice(dice, skills, items);
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
     void confirm() {
@@ -993,28 +1001,18 @@ extension _FightColossus on _FightScreenState {
                 child: Align(
                     alignment: Alignment.topCenter,
                     child: !rolled
-                        ? Semantics(
-                            button: true,
-                            label: tr(ref, 'roll_dice_button'),
-                            excludeSemantics: true,
-                            child: GestureDetector(
-                                key: const Key('colossus_roll'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: (!anyDie ||
-                                        _rolling ||
-                                        _settlingRound ||
-                                        _landing ||
-                                        _foePhase ||
-                                        _foeTurn)
-                                    ? null
-                                    : () => _rollDice(dice, skills, items),
-                                child: Opacity(
-                                    opacity:
-                                        (_foePhase || _foeTurn || _foesBusy)
-                                            ? .45
-                                            : 1,
-                                    child: SizedBox(
-                                        height: dieBox,
+                        // The same red Roll button as the ordinary page, right
+                        // of the die (the die itself rolls on a tap too).
+                        ? Opacity(
+                            opacity:
+                                (_foePhase || _foeTurn || _foesBusy) ? .45 : 1,
+                            child: SizedBox(
+                                height: dieBox + 16,
+                                child: FightDieRow(
+                                    die: GestureDetector(
+                                        key: const Key('colossus_roll_die'),
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: rollNow,
                                         child: FittedBox(
                                             fit: BoxFit.contain,
                                             child: _buildDieTile(
@@ -1025,7 +1023,13 @@ extension _FightColossus on _FightScreenState {
                                                 false,
                                                 preview,
                                                 cube: cube,
-                                                hideName: true))))))
+                                                hideName: true))),
+                                    dieSize: dieBox,
+                                    deciding: false,
+                                    rerollLabel: '',
+                                    confirmLabel: '',
+                                    rollLabel: tr(ref, 'roll_dice_button'),
+                                    onRoll: rollNow)))
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
