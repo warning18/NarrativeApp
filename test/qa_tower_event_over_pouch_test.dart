@@ -59,7 +59,11 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
+import 'package:narrative_data_app/screens/tower/tower_popins.dart'
+    show towerEventHeaded, towerEventOneSheet;
 
 import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
@@ -325,6 +329,7 @@ void main() {
               // The pop-ins of v2.10.230: the sudden-event card and the
               // ambush banner wait for the final choice too.
               'tower_event_intro',
+              'tower_event_head',
               'tower_ambush_banner',
             ])
               if (has(k)) k,
@@ -541,12 +546,35 @@ void main() {
       expect(shown, c.event.name,
           reason: '$c: the ${c.event.name} event never showed after the '
               'final choice. On screen: ${keys().join(' ')}');
-      // Every sudden event flips its pop-in card in first: a shortcut, a
-      // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
-      // card); the one behind a door the player chose is no surprise and opens
-      // at once.
-      expect(intro, !c.door,
+      // A sudden event opens at once in one sheet, headed by its picture and
+      // title (the user's « less is more », round 2: towerEventOneSheet), or
+      // flips its pop-in card in first (v2.10.230); the one behind a door the
+      // player chose is no surprise and opens at once.
+      final oneSheet = towerEventOneSheet.contains(c.event);
+      expect(intro, !c.door && !oneSheet,
           reason: '$c: the ${c.event.name} event and its pop-in card');
+      if (!c.door && towerEventHeaded.contains(c.event)) {
+        expect(has('tower_event_head'), isTrue,
+            reason: '$c: the ${c.event.name} sheet has no head. '
+                'On screen: ${keys().join(' ')}');
+      }
+      // The tougher fight behind a shortcut is said before the choice.
+      if (c.event == TowerEventKind.shortcut) {
+        final view = tester
+            .widgetList<TowerEventCard>(find.byType(TowerEventCard))
+            .first
+            .view;
+        final elite = view.elite ?? false, pack = view.elitePack ?? false;
+        expect(elite || pack, isTrue, reason: '$c: no Elite on the stair');
+        expect(
+            find.text(trFor(
+                AppLanguage.en,
+                elite
+                    ? 'tower_event_shortcut_elite'
+                    : 'tower_event_shortcut_pack')),
+            findsOneWidget,
+            reason: '$c: the stair\'s Elite is not told');
+      }
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;
