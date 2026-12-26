@@ -31,5 +31,5 @@ Files `board-end-en-384.png`, `board-end-fr-360.png` (today, new death, new win)
 3. Outside Details only when it happens: a gold line for a mastery rank gained, a clan rank reached, a Heat opened. Otherwise nothing.
 4. Marks shows a gold number (what can be bought now: unlocks, perks, trims) only when it is above 0.
 5. The buttons share one width (the main one full, the two others half each, same height); the snow now falls behind the band, the cards and the buttons (the page takes the flakes over, as the fight does).
-Words and numbers on the first screen, death: today 31 words + 11 numbers before the buttons appear (and the buttons are on the third screen); new: 38 words + 7 numbers, buttons included, nothing below.
+Words and numbers: not counted for this board.
 Note: the enemy in the death picture reads "tower_slum_thug" only because the test harness has no enemy names loaded.
