@@ -954,7 +954,7 @@ extension _FightSimple on _FightScreenState {
       ));
     }
     final rs = _roundsStarted;
-    final level = tideLevel(rs);
+    final level = _tideNow;
     final boss = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     if (level > 0) {
@@ -966,7 +966,7 @@ extension _FightSimple on _FightScreenState {
             .replaceAll('{party}', pct(tidePartyStep, level))
             .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
       ));
-    } else if (tideStartRound - rs <= 3 && rs > 0) {
+    } else if (_tideOn && tideStartRound - rs <= 3 && rs > 0) {
       tags.add((
         label: tr(ref, 'tide_soon_mark')
             .replaceAll('{n}', '${tideStartRound - rs}'),

@@ -218,7 +218,8 @@ import 'tower/descent_words.dart' show towerKeyFor;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
-import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
+import '../tutorial/practice_fight.dart'
+    show PracticeUntil, practiceNote, practiceSignals;
 import '../data/tower/tower_enemy_name.dart';
 import '../widgets/ink_popup.dart'
     show InkPopupBorder, InkPopupLook, inkPopupFill, inkPopupText;
@@ -1474,7 +1475,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // permadeath on, the death) and a win is never walked away from before
     // the story records it.
     return PopScope(
-      canPop: !_started,
+      // The practice is a lesson: back leaves it at any time, as Skip does.
+      canPop: !_started || widget.modifiers.practice,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_over) {
