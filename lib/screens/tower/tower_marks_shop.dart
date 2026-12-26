@@ -21,10 +21,19 @@ import '../../widgets/ink_popup.dart';
 
 /// Unlocks | Perks | Looks.
 class TowerMarksTabs extends ConsumerWidget {
-  const TowerMarksTabs({super.key, required this.tab, required this.onTab});
+  const TowerMarksTabs(
+      {super.key,
+      required this.tab,
+      required this.onTab,
+      this.lit = 0,
+      this.litPerks = 0,
+      this.litLooks = 0});
 
   final int tab;
   final ValueChanged<int> onTab;
+
+  /// How many things each tab can buy now: its gold number shows only above 0.
+  final int lit, litPerks, litLooks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,10 +60,36 @@ class TowerMarksTabs extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(towerSeamRadius),
                     color: i == tab ? inkPaper : inkBlack,
                     border: Border.all(color: inkPaper, width: 1.2)),
-                child: Text(tr(ref, keys[i]),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontFamily: InkFonts.display,
-                        color: i == tab ? inkOnPaper : inkPaper)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text(tr(ref, keys[i]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontFamily: InkFonts.display,
+                            color: i == tab ? inkOnPaper : inkPaper)),
+                  ),
+                  if ((i == 0
+                          ? lit
+                          : i == 1
+                              ? litPerks
+                              : i == 2
+                                  ? litLooks
+                                  : 0) >
+                      0)
+                    Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: Text(
+                            '${i == 0 ? lit : i == 1 ? litPerks : litLooks}',
+                            key: Key('tower_marks_tab_lit_$i'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                    fontFamily: InkFonts.display,
+                                    color: i == tab ? inkRedDeep : inkGold,
+                                    fontWeight: FontWeight.w800))),
+                ]),
               ),
             ),
           ),
@@ -167,65 +202,85 @@ class TowerPerksTab extends ConsumerWidget {
     final progress = ref.watch(towerProvider).value!.progress;
     final notifier = ref.read(towerProvider.notifier);
     final theme = Theme.of(context);
+    Widget perkRow(TowerPerk perk) {
+      final owned = progress.perks.contains(perk.id);
+      final slot = progress.worn.indexOf(perk.id);
+      final name = tr(ref, perk.nameKey);
+      return _ShopRow(
+        key: Key('tower_perk_${perk.id}'),
+        lead: Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(towerSeamRadius),
+              border: Border.all(color: inkPaper, width: 1)),
+          child: Text(name.substring(0, 1),
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+        ),
+        name: name,
+        line: tr(ref, perk.lineKeyFor(towerRulesLive)),
+        on: slot >= 0,
+        dim: !owned && !progress.canBuyPerk(perk.id),
+        onTap: owned
+            ? () => notifier.toggleWorn(perk.id)
+            : progress.canBuyPerk(perk.id)
+                ? () => notifier.buyPerk(perk.id)
+                : !progress.treeFull
+                    // A shut tap says why, once, where the finger is.
+                    ? () => ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(
+                          content: Text(tr(ref, 'tower_perks_locked'))))
+                    : null,
+        trailing: slot >= 0
+            ? _status(
+                context,
+                // One slot: just "Worn"; more: "Worn 1", "Worn 2".
+                towerPerkSlots == 1
+                    ? tr(ref, 'tower_perk_worn')
+                    : tr(ref, 'tower_perk_worn_n')
+                        .replaceAll('{n}', '${slot + 1}'))
+            : owned
+                ? _status(context, tr(ref, 'tower_perk_owned'))
+                : _MarksCost(perk.cost),
+      );
+    }
+
+    Widget rowsOf() => Column(children: [
+          for (final perk in towerPerks) perkRow(perk),
+        ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(tr(ref, 'tower_perks_hint'),
-          style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
-      // Perks can be bought only once every Unlock is bought: say so, rather
-      // than let the rows refuse a tap in silence (the playtest, v2.10.159).
+      // The slots the perks are worn in, here and no longer above the tabs.
+      if (progress.perks.isNotEmpty)
+        const Padding(
+            padding: EdgeInsets.only(bottom: 10), child: TowerDoorPerks()),
+      // Perks can be bought only once every Unlock is bought: say so once,
+      // and keep the list folded while it is shut.
       if (!progress.treeFull)
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(bottom: 4),
           child: Text(tr(ref, 'tower_perks_locked'),
               key: const Key('tower_perks_locked'),
               style: theme.textTheme.bodyMedium?.copyWith(color: inkGold)),
         ),
-      const SizedBox(height: 8),
-      for (final perk in towerPerks)
-        () {
-          final owned = progress.perks.contains(perk.id);
-          final slot = progress.worn.indexOf(perk.id);
-          final name = tr(ref, perk.nameKey);
-          return _ShopRow(
-            key: Key('tower_perk_${perk.id}'),
-            lead: Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(towerSeamRadius),
-                  border: Border.all(color: inkPaper, width: 1)),
-              child: Text(name.substring(0, 1),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                      fontFamily: InkFonts.display, color: inkPaper)),
-            ),
-            name: name,
-            line: tr(ref, perk.lineKeyFor(towerRulesLive)),
-            on: slot >= 0,
-            dim: !owned && !progress.canBuyPerk(perk.id),
-            onTap: owned
-                ? () => notifier.toggleWorn(perk.id)
-                : progress.canBuyPerk(perk.id)
-                    ? () => notifier.buyPerk(perk.id)
-                    : !progress.treeFull
-                        // A shut tap says why, once, where the finger is.
-                        ? () => ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(SnackBar(
-                              content: Text(tr(ref, 'tower_perks_locked'))))
-                        : null,
-            trailing: slot >= 0
-                ? _status(
-                    context,
-                    // One slot: just "Worn"; more: "Worn 1", "Worn 2".
-                    towerPerkSlots == 1
-                        ? tr(ref, 'tower_perk_worn')
-                        : tr(ref, 'tower_perk_worn_n')
-                            .replaceAll('{n}', '${slot + 1}'))
-                : owned
-                    ? _status(context, tr(ref, 'tower_perk_owned'))
-                    : _MarksCost(perk.cost),
-          );
-        }(),
+      if (!progress.treeFull)
+        Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: const Key('tower_perks_fold'),
+            tilePadding: EdgeInsets.zero,
+            iconColor: inkPaper,
+            collapsedIconColor: inkPaper,
+            title: Text(
+                '${tr(ref, 'tower_marks_tab_perks')} \u00b7 ${towerPerks.length}',
+                style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
+            children: [rowsOf()],
+          ),
+        )
+      else
+        rowsOf(),
     ]);
   }
 }
@@ -239,37 +294,71 @@ class TowerLooksTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(towerProvider).value!.progress;
     final notifier = ref.read(towerProvider.notifier);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final trim in [...towerTrims, towerAshTrim])
-        () {
-          final owned = progress.trimsOwned.contains(trim.id);
-          final shown = progress.trim == trim.id;
-          final ash = trim.id == towerAshTrim.id;
-          return _ShopRow(
+    final theme = Theme.of(context);
+    // Three to a line: the swatch, the name, then the price or its state.
+    return LayoutBuilder(builder: (context, box) {
+      final w = (box.maxWidth - 16) / 3;
+      Widget tile(TowerTrim trim) {
+        final owned = progress.trimsOwned.contains(trim.id);
+        final shown = progress.trim == trim.id;
+        final ash = trim.id == towerAshTrim.id;
+        final can = !ash && progress.canBuyTrim(trim.id);
+        return SizedBox(
+          width: w,
+          child: InkWell(
             key: Key('tower_trim_${trim.id}'),
-            lead: SizedBox(
-                width: 38,
-                height: 18,
-                child: ColoredBox(color: ash ? inkPaper : inkSlate)),
-            name: tr(ref, trim.nameKey),
-            line: '',
-            on: shown,
-            dim: !owned && !ash && !progress.canBuyTrim(trim.id),
             onTap: owned
                 ? () => notifier.showTrim(shown ? null : trim.id)
-                : !ash && progress.canBuyTrim(trim.id)
+                : can
                     ? () => notifier.buyTrim(trim.id)
-                    : null,
-            trailing: shown
-                ? _status(context, tr(ref, 'tower_perk_worn'))
-                : owned
-                    ? _status(context, tr(ref, 'tower_perk_owned'))
                     : ash
-                        ? const SizedBox(width: IconSize.s16)
-                        : _MarksCost(trim.cost),
-          );
-        }(),
-    ]);
+                        // The Ash trim says how it is earned, on a tap.
+                        ? () => ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                              SnackBar(content: Text(tr(ref, trim.nameKey))))
+                        : null,
+            child: Opacity(
+              opacity: !owned && !can && !ash ? 0.55 : 1,
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(towerSeamRadius),
+                    color: inkBlack,
+                    border: Border.all(
+                        color: shown ? inkPaper : inkGrey,
+                        width: shown ? 2.5 : 1)),
+                child: Column(children: [
+                  SizedBox(
+                      height: 18,
+                      width: double.infinity,
+                      child: ColoredBox(color: ash ? inkPaper : inkSlate)),
+                  const SizedBox(height: 6),
+                  Text(tr(ref, trim.nameKey).split(':').first.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                          fontFamily: InkFonts.display, color: inkPaper)),
+                  const SizedBox(height: 4),
+                  shown
+                      ? _status(context, tr(ref, 'tower_perk_worn'))
+                      : owned
+                          ? _status(context, tr(ref, 'tower_perk_owned'))
+                          : ash
+                              ? const Icon(Icons.lock_outline,
+                                  size: IconSize.s16, color: inkGrey)
+                              : _MarksCost(trim.cost),
+                ]),
+              ),
+            ),
+          ),
+        );
+      }
+
+      return Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final trim in [...towerTrims, towerAshTrim]) tile(trim),
+      ]);
+    });
   }
 }
 

@@ -166,61 +166,64 @@ class TowerClanRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final rank = towerClanRankOf(favour);
     final next = towerClanToNextOf(favour);
-    return Container(
-      key: Key('tower_clan_$clan'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-      decoration: BoxDecoration(
-          color: inkDark.withValues(alpha: 0.6),
-          border: Border.all(color: rank >= 5 ? inkGold : inkIron)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _disc(clan, gold: rank >= 5),
-        const SizedBox(width: 10),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(towerClanFull(ref, clan),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                        color: inkPaper, fontFamily: InkFonts.system)),
-              ),
-              Text(
-                  rank == 0
-                      ? tr(ref, 'tower_clan_unknown')
-                      : '$rank · ${towerClanRankName(ref, rank)}',
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: rank == 0 ? inkGrey : inkGold)),
-            ]),
-            if (towerClanMotto(ref, clan).isNotEmpty)
-              Text(towerClanMotto(ref, clan),
-                  key: Key('tower_clan_motto_$clan'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: inkGrey, fontStyle: FontStyle.italic)),
-            const SizedBox(height: 6),
-            TowerMasteryBar(
-                before: favour,
-                after: favour,
-                rankSpan: rank >= 5 ? (0, 1) : _span(rank)),
-            const SizedBox(height: 4),
-            Text(
-                next == null
-                    ? tr(ref, 'tower_clan_title_$clan')
-                    : '$favour / ${towerClanRanks[rank]} · '
-                        '${tr(ref, 'tower_clan_to_go').replaceAll('{n}', '$next')}',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: next == null ? inkGold : inkGrey)),
+    return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+              content: Text([
+            if (towerClanMotto(ref, clan).isNotEmpty) towerClanMotto(ref, clan),
             if (next != null)
-              Text(
-                  tr(ref, 'tower_clan_next_at')
-                      .replaceAll('{n}', '${rank + 1}')
-                      .replaceAll(
-                          '{what}', tr(ref, 'tower_clan_next_${rank + 1}')),
-                  style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+              tr(ref, 'tower_clan_next_at')
+                  .replaceAll('{n}', '${rank + 1}')
+                  .replaceAll('{what}', tr(ref, 'tower_clan_next_${rank + 1}')),
+          ].join('\n')))),
+        child: Container(
+          key: Key('tower_clan_$clan'),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+          decoration: BoxDecoration(
+              color: inkDark.withValues(alpha: 0.6),
+              border: Border.all(color: rank >= 5 ? inkGold : inkIron)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _disc(clan, gold: rank >= 5),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text(towerClanFull(ref, clan),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                                color: inkPaper, fontFamily: InkFonts.system)),
+                      ),
+                      // A clan not met says nothing (it was "Unknown" six
+                      // times over).
+                      if (rank > 0)
+                        Text('$rank · ${towerClanRankName(ref, rank)}',
+                            style: theme.textTheme.labelLarge
+                                ?.copyWith(color: inkGold)),
+                    ]),
+                    const SizedBox(height: 6),
+                    TowerMasteryBar(
+                        before: favour,
+                        after: favour,
+                        rankSpan: rank >= 5 ? (0, 1) : _span(rank)),
+                    const SizedBox(height: 4),
+                    // The numbers; what the next rank gives is one tap away (the
+                    // card's motto and the rank's gift were the same lines on every
+                    // clan).
+                    Text(
+                        next == null
+                            ? tr(ref, 'tower_clan_title_$clan')
+                            : '$favour / ${towerClanRanks[rank]}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: next == null ? inkGold : inkGrey)),
+                  ]),
+            ),
           ]),
-        ),
-      ]),
-    );
+        ));
   }
 }
 

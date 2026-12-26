@@ -7,6 +7,7 @@ import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_coins.dart' show towerPerks, towerTrims;
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
@@ -62,6 +63,54 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
     final progress =
         (ref.watch(towerProvider).value ?? const TowerState()).progress;
 
+    Widget unlockRow(TowerUnlock u) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Opacity(
+            opacity: !progress.unlocked.contains(u.id) &&
+                    u.needs != null &&
+                    !progress.unlocked.contains(u.needs)
+                ? 0.55
+                : 1,
+            child: InkPaperPanel(
+              key: Key('tower_unlock_${u.id}'),
+              padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr(ref, 'tower_unlock_${u.id}'),
+                            style: paper.bodyMedium),
+                        Text(
+                            tr(ref, 'tower_marks_cost')
+                                .replaceAll('{n}', '${progress.unlockCost(u)}'),
+                            style: paper.bodySmall?.copyWith(color: inkSlate)),
+                      ],
+                    ),
+                  ),
+                  if (progress.unlocked.contains(u.id))
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.check, size: IconSize.s16),
+                      const SizedBox(width: 4),
+                      Text(tr(ref, 'tower_owned')),
+                    ])
+                  else
+                    InkButton(
+                      buttonKey: Key('tower_buy_${u.id}'),
+                      onPaper: true,
+                      primary: progress.canBuy(u.id),
+                      label: tr(ref, 'tower_buy'),
+                      onPressed: progress.canBuy(u.id)
+                          ? () => ref.read(towerProvider.notifier).buy(u.id)
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+
     return Scaffold(
       appBar: AppBar(
           title: FitTitle(tr(ref, 'tower_marks_title')),
@@ -88,26 +137,27 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                 ],
               ),
             ),
-            // The record, and the door's perks (they left the entry page).
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
-              child: Text(
-                  [
-                    tr(ref, 'tower_best')
-                        .replaceAll('{n}', '${progress.bestFloor}'),
-                    tr(ref, 'tower_runs_line')
-                        .replaceAll('{r}', '${progress.runs}')
-                        .replaceAll('{w}', '${progress.wins}'),
-                  ].join(' \u00b7 '),
-                  key: const Key('tower_record_line'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
-            ),
-            if (progress.perks.isNotEmpty)
-              const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: TowerDoorPerks()),
-            TowerMarksTabs(tab: _tab, onTab: (i) => setState(() => _tab = i)),
+            const SizedBox(height: 4),
+            TowerMarksTabs(
+                tab: _tab,
+                onTab: (i) => setState(() => _tab = i),
+                // A tab lights only when something on it can be bought now.
+                lit: [
+                  for (final u in towerUnlocks)
+                    if (progress.canBuy(u.id) &&
+                        towerUnlockOffered(u,
+                            on: towerClansOpenOn,
+                            callings: towerCallingsOpenOn))
+                      u,
+                ].length,
+                litPerks: [
+                  for (final pk in towerPerks)
+                    if (progress.canBuyPerk(pk.id)) pk,
+                ].length,
+                litLooks: [
+                  for (final t in towerTrims)
+                    if (progress.canBuyTrim(t.id)) t,
+                ].length),
             if (_tab == 1) const TowerPerksTab(),
             if (_tab == 2) const TowerLooksTab(),
             if (_tab == 3) TowerClansTab(progress: progress),
@@ -119,70 +169,50 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                     style:
                         theme.textTheme.bodyMedium?.copyWith(color: inkGrey)),
               ),
-            if (_tab == 0)
+            if (_tab == 0) ...[
               // A group the shop sells nothing of shows no heading (#1740).
+              // What is not owned first; what is owned folds under one line.
               for (final (labelKey, kinds) in _groups)
                 if (towerUnlocks.any((u) =>
+                    !progress.unlocked.contains(u.id) &&
                     kinds.contains(u.kind) &&
                     towerUnlockOffered(u,
                         on: towerClansOpenOn,
                         callings: towerCallingsOpenOn))) ...[
                   InkLabel(tr(ref, labelKey)),
                   for (final u in towerUnlocks.where((u) =>
+                      !progress.unlocked.contains(u.id) &&
                       kinds.contains(u.kind) &&
                       towerUnlockOffered(u,
                           on: towerClansOpenOn, callings: towerCallingsOpenOn)))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Opacity(
-                        opacity: !progress.unlocked.contains(u.id) &&
-                                u.needs != null &&
-                                !progress.unlocked.contains(u.needs)
-                            ? 0.55
-                            : 1,
-                        child: InkPaperPanel(
-                          key: Key('tower_unlock_${u.id}'),
-                          padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(tr(ref, 'tower_unlock_${u.id}'),
-                                        style: paper.bodyMedium),
-                                    Text(
-                                        tr(ref, 'tower_marks_cost').replaceAll(
-                                            '{n}', '${progress.unlockCost(u)}'),
-                                        style: paper.bodySmall
-                                            ?.copyWith(color: inkSlate)),
-                                  ],
-                                ),
-                              ),
-                              if (progress.unlocked.contains(u.id))
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Icon(Icons.check, size: IconSize.s16),
-                                  const SizedBox(width: 4),
-                                  Text(tr(ref, 'tower_owned')),
-                                ])
-                              else
-                                InkButton(
-                                  buttonKey: Key('tower_buy_${u.id}'),
-                                  onPaper: true,
-                                  primary: progress.canBuy(u.id),
-                                  label: tr(ref, 'tower_buy'),
-                                  onPressed: progress.canBuy(u.id)
-                                      ? () => ref
-                                          .read(towerProvider.notifier)
-                                          .buy(u.id)
-                                      : null,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    unlockRow(u),
                 ],
+              if (towerUnlocks.any((u) =>
+                  progress.unlocked.contains(u.id) &&
+                  towerUnlockOffered(u,
+                      on: towerClansOpenOn, callings: towerCallingsOpenOn)))
+                Theme(
+                  data: theme.copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    key: const Key('tower_owned_fold'),
+                    tilePadding: EdgeInsets.zero,
+                    iconColor: inkPaper,
+                    collapsedIconColor: inkPaper,
+                    title: Text(
+                        '${tr(ref, 'tower_owned')} \u00b7 ${towerUnlocks.where((u) => progress.unlocked.contains(u.id) && towerUnlockOffered(u, on: towerClansOpenOn, callings: towerCallingsOpenOn)).length}',
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(color: inkPaper)),
+                    children: [
+                      for (final u in towerUnlocks.where((u) =>
+                          progress.unlocked.contains(u.id) &&
+                          towerUnlockOffered(u,
+                              on: towerClansOpenOn,
+                              callings: towerCallingsOpenOn)))
+                        unlockRow(u),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),
