@@ -934,7 +934,7 @@ extension _FightColossus on _FightScreenState {
     if (pending == null || foe.pendingSpent) {
       return (icon: Icons.help_outline, text: '?', orange: false);
     }
-    final tier = _effectiveTierFor(foe, read: widget.modifiers.foeDiceRead);
+    final tier = _shownTierFor(foe, read: widget.modifiers.foeDiceRead);
     if (tier == TelegraphTier.none) {
       return (icon: Icons.help_outline, text: '?', orange: false);
     }

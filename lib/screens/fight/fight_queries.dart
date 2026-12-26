@@ -112,6 +112,64 @@ extension _FightQueries on _FightScreenState {
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
+  /// The tier the page shows [enemy]'s next move at: [_effectiveTierFor],
+  /// except that in the Tower and the Descent an attack read at the
+  /// category tier is told in full, its number on the foe's plate and as
+  /// the lost part of the hero's bar (the user's rule of 26 December 2026:
+  /// when the page says a foe will attack, it says how much). "?" stays
+  /// "?" (an Ambush's opening, a Dark ground, fog, a high guile), the
+  /// target tier stays a target, and the story reads as before. What the
+  /// read earns (the spoils' Perception slot, the elements known) still
+  /// reads [_effectiveTierFor].
+  TelegraphTier _shownTierFor(_EnemyMember enemy, {int read = 0}) {
+    // The Tower's rule (towerMovesAlwaysTold): told unless the screen says
+    // it is hidden ([_hiddenWhyKey]).
+    if (widget.modifiers.tower && towerMovesAlwaysTold) {
+      return _hiddenWhyKey(enemy) != null || enemy.pendingMove == null
+          ? TelegraphTier.none
+          : TelegraphTier.full;
+    }
+    final tier = _effectiveTierFor(enemy, read: read);
+    if (!widget.modifiers.tower || tier != TelegraphTier.category) return tier;
+    final pending = enemy.pendingMove;
+    return pending != null &&
+            (pending.release || pending.move.intent == EnemyIntent.attack)
+        ? TelegraphTier.full
+        : tier;
+  }
+
+  /// Why [enemy]'s next move is hidden in the Tower and the Descent
+  /// (towerMovesAlwaysTold), the words a tap on its "?" says: an Ambush's
+  /// opening round, a Dark floor, a sky that hides the foes' moves (fog);
+  /// null when nothing hides it.
+  /// A keen eye sees through the fog and the dark (towerSeeThroughFog,
+  /// towerSeeThroughDark): the party's best Perception less the foe's guile.
+  String? _hiddenWhyKey(_EnemyMember enemy) {
+    if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
+      return 'intent_hidden_ambush';
+    }
+    final eye = _bestPartyPerception() - enemy.guile;
+    if (_condition == BattlefieldCondition.dark && eye < towerSeeThroughDark) {
+      return 'intent_hidden_dark';
+    }
+    if ((_sky.pair?.hides ?? false) && eye < towerSeeThroughFog) {
+      return 'intent_hidden_fog';
+    }
+    return null;
+  }
+
+  /// What a keen eye read [enemy]'s move through, for the words a tap on it
+  /// says (the dark first): null when nothing hides it.
+  String? _seenThroughKey(_EnemyMember enemy) {
+    if (_hiddenWhyKey(enemy) != null) return null;
+    if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
+      return null;
+    }
+    if (_condition == BattlefieldCondition.dark) return 'intent_seen_dark';
+    if (_sky.pair?.hides ?? false) return 'intent_seen_fog';
+    return null;
+  }
+
   /// Whether [enemy] is winding up (v2.10.441, QA's play of 2.10.411: a
   /// wind-up always seen the round before it lands): its next move is a
   /// wind-up (EnemyIntent.charge), or it holds one that lands on its next
