@@ -2089,6 +2089,91 @@ extension _FightSimple on _FightScreenState {
     );
   }
 
+  /// The calling's gauge and the mana as two short lines of real letters
+  /// (12 dp), for the short giants' page where the room beside the hero and
+  /// the potion rings is small: "FIL 2/5" then "4/4" (gold when full). With
+  /// [info], the 48 dp (i) beside them. No gauge line for a calling without
+  /// one (the Drawer) or whose core sleeps.
+  Widget _compactCore(TextStyle Function(double, {Color c}) ts,
+      {required bool info}) {
+    String? core, infoKey;
+    String? label;
+    var count = 0, top = 0;
+    Color color = fxPaper;
+    if (_inker) {
+      core = 'rogue';
+      infoKey = 'edge_label';
+      label = tr(ref, 'edge_label');
+      count = _inkerEdge;
+      top = inkerEdgeTop;
+      color = Palette.edgeSteel;
+    } else if (_kindler) {
+      core = 'cleric';
+      infoKey = 'fire_label';
+      label = tr(ref, 'fire_label');
+      top = _fireApi?.cap() ?? 5;
+      count = _core.fire.clamp(0, _fireApi?.cap() ?? 0);
+      color = Palette.flame.shade900;
+    } else if (_tracker) {
+      core = 'ranger';
+      infoKey = 'aim_label';
+      label = tr(ref, 'aim_label');
+      count = _trackerAim;
+      top = trackerAimTop;
+      color = Palette.aimGreen;
+    }
+    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
+      core = null;
+    }
+    return ListenableBuilder(
+        listenable: Listenable.merge(
+            [_inkerTick, _kindlerTick, _trackerTick, _drawerTick]),
+        builder: (context, _) {
+          final full = _mana >= _maxMana && _maxMana > 0;
+          final lines = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (core != null)
+                  Text('${label!.toUpperCase()} $count/$top',
+                      key: const Key('compact_gauge'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(12,
+                          c: _legibleOn(Color.lerp(color, Colors.white, .4)!,
+                              const Color(0xFF0E0E14)))),
+                Text('$_mana/$_maxMana',
+                    key: const Key('compact_mana'),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ts(12, c: full ? inkGold : manaColor)),
+              ]);
+          return Row(
+              key: _manaRowKey,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (core != null)
+                  GestureDetector(
+                      key: const Key('simple_gauge_tap'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _gaugeRule(core!, infoKey!),
+                      child: lines)
+                else
+                  lines,
+                if (core != null && info)
+                  IconButton(
+                      key: const Key('simple_core_info'),
+                      tooltip: tr(ref, infoKey!),
+                      constraints:
+                          const BoxConstraints(minWidth: 48, minHeight: 48),
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.info_outline, color: fxPaper),
+                      onPressed: () => _showCoreStarters(core!, infoKey!,
+                          rule: _gaugeRuleText(core, infoKey))),
+              ]);
+        });
+  }
+
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {

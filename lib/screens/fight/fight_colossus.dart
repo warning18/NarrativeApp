@@ -747,7 +747,7 @@ extension _FightColossus on _FightScreenState {
         Positioned(
             // Right of the hero (his plate ends at 124) and left of the potion
             // rings: the mana and the other gauges never lie on a ring.
-            left: _carver || _oldCoreLine(ts) != null ? 136 : 128,
+            left: _carver ? 136 : 126,
             right: max(
                 60.0,
                 12.0 +
@@ -768,18 +768,19 @@ extension _FightColossus on _FightScreenState {
                         alignment: Alignment.bottomLeft,
                         child: backed(ConstrainedBox(
                             constraints:
-                                BoxConstraints(maxHeight: _carver ? 22 : 44),
+                                BoxConstraints(maxHeight: _carver ? 22 : 48),
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: _carver
-                                    ? SizedBox(
-                                        width: 180,
-                                        child: _buildFuryRow(part: 'meter'))
-                                    : _oldCoreLine(ts) ??
-                                        SizedBox(
-                                            width: 220,
-                                            child: strip.top)))))))),
+                                    ? _compactFury(ts)
+                                    : _oldCoreLine(ts, compact: true) ??
+                                        _compactCore(ts,
+                                            info: !(session.potionCount > 0 &&
+                                                _party.first.statusEffects
+                                                    .isNotEmpty &&
+                                                session.antidoteCount >
+                                                    0))))))))),
     ]);
 
     return PanelFxKeysScope(
@@ -818,7 +819,35 @@ extension _FightColossus on _FightScreenState {
   /// The Descent's older cores on a short screen, at the other floors'
   /// size: "Fury 0/5" (or the Watchfire) on its line, the mana under it.
   /// Null for the callings with a gauge of their own.
-  Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts) {
+  /// The Carver's Fury as one line of real letters (12 dp) on the short
+  /// giants' page: "FUREUR 3/5", "3→1/5" while a spend is previewed; a tap
+  /// says the rule.
+  Widget _compactFury(TextStyle Function(double, {Color c}) ts) =>
+      ValueListenableBuilder<int>(
+          valueListenable: _carverTick,
+          builder: (context, _, __) {
+            final fury = _core.fury, spend = _furySpendPreview;
+            final now = spend > 0
+                ? '$fury\u2192${(fury - spend).clamp(0, furyMax)}'
+                : '$fury';
+            return GestureDetector(
+                key: const Key('simple_fury_tap'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _fightNotice(context,
+                    icon: Icons.local_fire_department,
+                    message: tr(ref,
+                        widget.modifiers.tower ? 'fury_tip_tower' : 'fury_tip'),
+                    duration: const Duration(milliseconds: 4200)),
+                child: Text(
+                    '${tr(ref, 'fury_label').toUpperCase()} $now/$furyMax',
+                    key: const Key('compact_fury'),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ts(12, c: fxWindUp)));
+          });
+
+  Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts,
+      {bool compact = false}) {
     final String? word = switch (_core.core) {
       ProfessionCore.fury => '${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
       ProfessionCore.watchfire => '${tr(ref, 'watchfire_label')} ${_core.fire}',
@@ -830,10 +859,19 @@ extension _FightColossus on _FightScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(word, style: ts(14, c: fxWindUp)),
+          Text(word, style: ts(compact ? 12 : 14, c: fxWindUp)),
           ValueListenableBuilder<int>(
               valueListenable: _drawerTick,
-              builder: (context, _, __) => _buildManaMeter()),
+              builder: (context, _, __) => compact
+                  // The short giants' page: the mana as a number (gold when
+                  // full), no dots, 12 dp.
+                  ? Text('$_mana/$_maxMana',
+                      key: const Key('compact_mana'),
+                      style: ts(12,
+                          c: _mana >= _maxMana && _maxMana > 0
+                              ? inkGold
+                              : manaColor))
+                  : _buildManaMeter()),
         ]);
   }
 
