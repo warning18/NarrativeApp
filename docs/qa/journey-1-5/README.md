@@ -13,4 +13,7 @@ the people; the inside of each fight is counted, not shown. Vica's first bubble
 taken.
 
 - `A1` to `A8`: the journey, 45 screens.
-- `B1`, `B2`: one ordinary fight, moment by moment.
+- `B1`, `B2`: one ordinary fight, moment by moment. The same hero on floor 6,
+  against two foes. This climb had no floor with two foes so early, so its seed
+  was changed to 239 there, and the hero starts hurt (22 of 40) for the spell and
+  the potion to have a use.
