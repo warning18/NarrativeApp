@@ -1,6 +1,6 @@
 # Dead branches in the tests after 2.10.522-524
 
-Many tests press a button only `if` it is there (Enter Battle, Confirm, the ambush banner, the floor page's Fight). Since 2.10.522-524 some of those buttons never come. This lists the branches no test takes any more. Core's and UX's are removed, but for the five left for a second pass; QA removes its own.
+Many tests press a button only `if` it is there (Enter Battle, Confirm, the ambush banner, the floor page's Fight). Since 2.10.522-524 some of those buttons never come. This lists the branches no test takes any more. All are removed but the three under "Left".
 
 **How it was measured** (main 0081603dd): each such condition was wrapped in a recorder in a throwaway worktree, then the 246 test files that reach one were run; all passed. A branch is listed when its condition was evaluated and never true. The line numbers are main's.
 
@@ -70,13 +70,12 @@ Many tests press a button only `if` it is there (Enter Battle, Confirm, the ambu
 | `test/qa_tower_weather_layer_test.dart:761` | Enter Battle | 2 |
 | `test/support/tower_playthrough.dart:376` | Enter Battle | 9 |
 
-### Left for a second pass: 5
+### Left: 3
 
-Open branches change these files (as of 26 December 2026):
+As of 2.10.532 the others are removed. Open branches hold these:
 
-- `tower_auto_roll_test.dart:150`, `ux_armour_chip_test.dart:101`: UX-2's 526 and 527.
-- `ux_tower_card_effect_test.dart:116` and `:137`: UX-3's lean-b.
-- `ux_tower_newcomer_test.dart:101`: Maps' `maps-2`.
+- `ux_tower_card_effect_test.dart:116` and `:137`: removed on UX-3's lean-b.
+- `ux_tower_newcomer_test.dart`: UX-2's `ux-2-529` changes the file.
 
 Remove the `if` and its body. Where a line above only finds the button, remove it too. In a chain (`if … else if …`), the live arm stays: the tap on the flag (`tower_foe_banner`).
 

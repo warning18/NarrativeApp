@@ -98,13 +98,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text(trFor(lang, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       // The foes' throw (and, in an ambush, their blows) comes first: Roll is
       // off until it is over (v2.10.191), so it is tapped as soon as it works.
       final roll = find.text(trFor(lang, 'roll_dice_button'));
