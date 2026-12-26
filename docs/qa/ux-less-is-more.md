@@ -234,6 +234,18 @@ dangerous the next fight is.
 5. Arrival window over "Événement soudain" over the floor: three layers at once
    (floor 6).
 
+## Recounts
+
+Same save, same offers, before (2.10.512) → after. Total in French, English in
+brackets.
+
+| Page | Branch | Total | What changed for a beginner |
+|---|---|---|---|
+| Reward hand | `claude/ux-3-cards-519` (7f5761ead) | 85 → 97 (81 → 91) | the names under the cards are gone (3 buttons less); the total goes up because the side cards show text the middle one used to hide. The side cards' names are now cut and written nowhere in full before a tap |
+| Reward, card lifted | same | 76 → 64 (73 → 63) | lighter; the name is still said twice (card, story) |
+| Level-up hand | same | 101 → 100 (99 → 99) | the star of stats now shows in the page |
+| Level-up, card lifted | same | 99 → 88 (97 → 86) | the lifted card stands lower, its picture less under the tabs |
+
 ## Pictures
 
 `docs/qa/ux-less-is-more/`: 1 start, 2 first floors, 3 rewards, 4 level up,
