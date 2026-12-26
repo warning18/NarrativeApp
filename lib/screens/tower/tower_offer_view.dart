@@ -1798,11 +1798,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             // Rules 10: a rule or fuse card, dealt last, is drawn in
                             // front.
                             front: towerHandFrontOf(offer),
-                            // A Level Up: one tap takes the card (the user,
-                            // 26 Dec); a long press holds it to be read.
-                            onTap: levelUp
-                                ? _pick
-                                : (k) => setState(() => _held = k),
+                            onTap: (k) => setState(() => _held = k),
                             onLift: (k) => setState(() => _held = k),
                             onSwipeUp: _choose,
                           ),
@@ -1887,8 +1883,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // A Level Up takes a card with one tap: no Take.
-        if (!levelUp) take,
+        take,
         if (coins != null || refuse != null)
           LayoutBuilder(builder: (context, box) {
             final half = (box.maxWidth - 8) / 2;
