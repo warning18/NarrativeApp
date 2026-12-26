@@ -1600,12 +1600,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     if (fireBare && run.health < maxHp && maxHp > 0)
                       Positioned(
                         // Centred over his head, on its own dark plate.
-                        left: seat.center.dx - 44,
-                        width: 88,
+                        // Room for large text (QA: "13/29" ran over at
+                        // 1.3x); the plate scales down past it.
+                        left: seat.center.dx - 64,
+                        width: 128,
                         top: seat.top + seat.height * 0.45 - 22,
                         child: Center(
-                            child:
-                                TowerFireHealth(now: run.health, max: maxHp)),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: TowerFireHealth(
+                                    now: run.health, max: maxHp))),
                       ),
                     if (fireBare)
                       Positioned(
