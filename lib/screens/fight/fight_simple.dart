@@ -405,8 +405,10 @@ extension _FightSimple on _FightScreenState {
           _floorWord() != null ||
           _firstTagShown)
         Positioned(
-            left: 8,
-            top: pad.top + 4 + _backRoom,
+            // Beside the back arrow, on its line: the marks keep their height
+            // (lower, they met the foes' plates at 360x640, QA).
+            left: 8 + _backRoom,
+            top: pad.top + 4,
             right: 64,
             child: Material(
                 type: MaterialType.transparency,
@@ -786,7 +788,7 @@ extension _FightSimple on _FightScreenState {
         ]));
   }
 
-  /// The room the direct path's back arrow takes above the corner marks.
+  /// The room the direct path's back arrow takes left of the corner marks.
   double get _backRoom => _directBack ? 40 : 0;
 
   /// Whether the direct path's back arrow shows: before the first roll,
@@ -853,6 +855,8 @@ extension _FightSimple on _FightScreenState {
             top: pad.top + 2,
             child: IconButton(
                 key: const Key('fight_direct_back'),
+                // 40 dp: clear of the rules' line under it.
+                visualDensity: VisualDensity.compact,
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back,

@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show fightDirectStart, simpleFightPage;
+    show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_die_pick.dart';
 import 'package:narrative_data_app/screens/tower/tower_foe_banner.dart';
@@ -29,7 +29,6 @@ void main() {
     rootBundle.clear();
     InkSprites.reset();
     simpleFightPage = true;
-    fightDirectStart = true;
   });
   tearDown(() {
     simpleFightPage = was;

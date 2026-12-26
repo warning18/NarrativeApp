@@ -313,12 +313,6 @@ const StatusEffect _venomousPoison = venomousPoison;
 
 const int _maxRolls = maxRollsPerTurn;
 
-/// Whether a Tower fight on the direct path ([FightScreen.onFirstRoll])
-/// opens on the fight itself, with no pre-battle page (2.10.522). Off in the
-/// tests, as in test/flutter_test_config.dart (the older ones press Enter
-/// Battle); the tests of the direct path turn it on.
-bool fightDirectStart = true;
-
 class FightScreen extends ConsumerStatefulWidget {
   const FightScreen({
     super.key,
@@ -1365,7 +1359,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// the one frame before; null on every other fight (its pre-battle page).
   Widget? _directStart(
       Map<String, dynamic> skills, Map<String, dynamic> items) {
-    if (!_direct || !fightDirectStart) return null;
+    if (!_direct) return null;
     if (!_directStartAsked) {
       _directStartAsked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1565,8 +1559,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: (_colossus != null || _simple) &&
-                (_started || (_direct && fightDirectStart))
+        appBar: (_colossus != null || _simple) && (_started || _direct)
             ? null
             : AppBar(
                 title: _buildTitle(),
@@ -1594,8 +1587,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
                   if (widget.modifiers.tower) const FeedbackSlot(),
                 ],
               ),
-        extendBodyBehindAppBar: (_colossus != null || _simple) &&
-            (_started || (_direct && fightDirectStart)),
+        extendBodyBehindAppBar:
+            (_colossus != null || _simple) && (_started || _direct),
         body: _withEntrance(_victoryTapArea(!_started
             ? _directStart(skills, items) ??
                 _buildSetup(dice, skills, items, session)

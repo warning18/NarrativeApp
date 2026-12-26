@@ -198,7 +198,7 @@ class TowerDiePickSheet extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: TowerFaceRow(
-                            faces: d.faces, side: 20, assigned: d.assigned)))),
+                            faces: d.faces, side: 26, assigned: d.assigned)))),
             SizedBox(
                 width: 22,
                 child: inPlay
