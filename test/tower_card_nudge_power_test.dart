@@ -59,8 +59,14 @@ void main() {
           of: find.byKey(const Key('tower_card_0')),
           matching: find.byKey(const Key('tower_card_power')));
       final onCard = damageOf(textOf(card));
-      // The card's stat chip: the skill raises a stat as it is taken.
-      expect(find.textContaining('+1 '), findsWidgets);
+      // The card's stat chip: the skill raises a stat as it is taken ("+1
+      // INT" at rest, "INT 6→7" in hand, 2.10.520).
+      expect(
+          find.byWidgetPredicate((w) =>
+              w is Text &&
+              RegExp(r'\+1 [A-Z]|[A-Z]{3} \d+\u2192\d+')
+                  .hasMatch(w.data ?? '')),
+          findsWidgets);
 
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
