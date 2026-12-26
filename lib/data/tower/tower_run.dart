@@ -12,7 +12,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import '../../combat/fight_numbers.dart' show potionHealAmount;
+import '../../combat/fight_numbers.dart' show eliteChance, potionHealAmount;
+import '../../combat/fight_opening.dart' show rollFightElite;
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../combat/inker_core.dart' show inkerCallingId;
 import '../../combat/stat_rules.dart' show levelStatPicks;
@@ -155,6 +156,7 @@ class TowerRun {
     this.descentRetune = false,
     this.descentForetold = false,
     this.descentUpdate = false,
+    this.eliteTold = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -440,6 +442,7 @@ class TowerRun {
       descentRetune: json['descentRetune'] == true,
       descentForetold: json['descentForetold'] == true,
       descentUpdate: json['descentUpdate'] == true,
+      eliteTold: json['eliteTold'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -944,6 +947,12 @@ class TowerRun {
   /// and towerEmptyFaceDescentScale32. False on a Tower climb.
   final bool descentUpdate;
 
+  /// Rules 33's Elite told (towerEliteToldRules): a climb begun on rules 33
+  /// or later settles each floor's Elite before its fight
+  /// (towerEliteToldFloorOf), so the banner tells it and the win pays it.
+  /// False on a descent (its own map tells its Elites, rules 32).
+  final bool eliteTold;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1436,6 +1445,7 @@ class TowerRun {
         descentRetune: descentRetune,
         descentForetold: descentForetold,
         descentUpdate: descentUpdate,
+        eliteTold: eliteTold,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1619,6 +1629,7 @@ class TowerRun {
         if (descentRetune) 'descentRetune': true,
         if (descentForetold) 'descentForetold': true,
         if (descentUpdate) 'descentUpdate': true,
+        if (eliteTold) 'eliteTold': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -1874,6 +1885,7 @@ TowerRun towerStart({
         : '',
     rules: rules.clamp(1, towerRulesMax),
     emptyFace: rules.clamp(1, towerRulesMax) >= towerEmptyFaceRules,
+    eliteTold: rules.clamp(1, towerRulesMax) >= towerEliteToldRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
@@ -1973,7 +1985,38 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
         )),
   );
   // The calm first fight (tower_calm_first.dart): a plain fight.
-  return run.calmFirst && run.floor == 1 ? built.calmed() : built;
+  return run.calmFirst && run.floor == 1
+      ? built.calmed()
+      : towerEliteToldFloorOf(run, built);
+}
+
+/// The measure's switch (tower_elite_told sweep): false plays rules 33's
+/// settled Elite paid as the fight's own draw is today (nothing extra, the
+/// option a0); null or true, paid as an Elite (a). Never set in play.
+@visibleForTesting
+bool? towerEliteToldPaidOverride;
+
+/// [floor] of [run]'s Tower floor with its Elite settled before the fight
+/// (rules 33, TowerRun.eliteTold): a lone random-draw foe with no forced
+/// affix is an Elite on the same [eliteChance] the fight's opening drew,
+/// now drawn from the floor's own stream (TowerStream.towerElite), so the
+/// banner tells it (TowerFloor.elite) and the fight draws none
+/// (TowerFloor.eliteTold). A floor already Elite (a shortcut, the Elite
+/// door) stays one. [floor] as it is on a climb begun before rules 33, on a
+/// descent, or on the calm first fight.
+TowerFloor towerEliteToldFloorOf(TowerRun run, TowerFloor floor) {
+  if (!run.eliteTold || run.isDescent || floor.calm) return floor;
+  final elite = rollFightElite(
+    enemies: [
+      for (final id in floor.enemyIds) MapEntry(id, const <String, dynamic>{}),
+    ],
+    forceElite: floor.elite,
+    forcedAffixes: floor.affixes.isNotEmpty,
+    chance: eliteChance,
+    random: towerRandom(run.seed, run.floor, TowerStream.towerElite),
+  );
+  return floor.withEliteTold(elite,
+      unpaid: towerEliteToldPaidOverride == false);
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,

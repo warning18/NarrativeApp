@@ -82,6 +82,12 @@ enum TowerStream {
   /// its map (#1860, tower_descent.dart): towerRandom(node's seed, depth,
   /// descentElite). Appended last, so every other stream keeps its draws.
   descentElite,
+
+  /// Rules 33 (TowerRun.eliteTold): whether a Tower floor's lone foe is an
+  /// Elite, settled before its fight so the banner tells it:
+  /// towerRandom(seed, floor, towerElite). Appended last, so every other
+  /// stream keeps its draws.
+  towerElite,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -120,6 +126,7 @@ class TowerFloor {
     this.elite = false,
     this.elitePack = false,
     this.eliteTold = false,
+    this.eliteUnpaid = false,
     this.events = 0,
     this.heat = 0,
     this.rules = 1,
@@ -194,6 +201,15 @@ class TowerFloor {
   /// opening makes no Elite roll of its own (a Descent's Fight node, #1860).
   final bool eliteTold;
 
+  /// The measure's (a0) only (towerEliteToldPaidOverride false): an Elite
+  /// settled ahead that pays as the fight's own draw does today, nothing
+  /// extra. Never set in play.
+  final bool eliteUnpaid;
+
+  /// Whether the win pays as an Elite's (its coins, XP and loot): [elite],
+  /// but for the measure's unpaid one ([eliteUnpaid]).
+  bool get elitePays => elite && !eliteUnpaid;
+
   /// The floor events' version of the run it is in (TowerRun.events): with
   /// them on, the foes' scale is towerEventsFoeScale and [extra] reads
   /// towerEventsExtras (floor events PR 2).
@@ -238,6 +254,7 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: eliteTold,
+        eliteUnpaid: eliteUnpaid,
         events: events,
         heat: heat,
         rules: rules,
@@ -248,8 +265,9 @@ class TowerFloor {
         lateDamage: lateDamage,
       );
 
-  /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn.
-  TowerFloor withEliteTold(bool elite) => TowerFloor(
+  /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn;
+  /// [unpaid]: the measure's a0 ([eliteUnpaid]).
+  TowerFloor withEliteTold(bool elite, {bool unpaid = false}) => TowerFloor(
         floor: floor,
         kind: kind,
         chapter: chapter,
@@ -259,6 +277,7 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: true,
+        eliteUnpaid: unpaid && elite && !this.elite,
         events: events,
         heat: heat,
         rules: rules,
