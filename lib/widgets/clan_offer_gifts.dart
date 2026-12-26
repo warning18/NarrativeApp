@@ -340,6 +340,10 @@ class _ClanBackdrop extends StatelessWidget {
 
 /// The new gifts as a fanned hand: the cards overlap a little, the [lit] one
 /// rises out of the fan and comes in front. A tap on a card is [onTap]'s.
+/// Pictures only (the manager's variant, 26 Dec): a resting hand of three
+/// lies side by side, no card's rule under another, instead of the fan.
+bool handSideBySide = false;
+
 class ClanHandFan extends StatelessWidget {
   const ClanHandFan({
     super.key,
@@ -636,7 +640,12 @@ class ClanHandFan extends StatelessWidget {
       // under their neighbours by about a third at most, never more than
       // the card in hand.
       final fit = n <= 1 ? width : width / (n - (n - 1) * 0.3);
-      final restW = math.min(math.min(fit, upW * 0.86), width / n * 1.4);
+      // Pictures only (handSideBySide): three cards side by side, about
+      // 118 wide at 384, their frames overlapping by 6 at most.
+      final side = handSideBySide && n == 3;
+      final restW = side
+          ? math.min(118.0, (width + 12) / 3)
+          : math.min(math.min(fit, upW * 0.86), width / n * 1.4);
       final restH = restW * ratio;
       handH = math.max(restH, upW * ratio + lift);
       final total = n * restW;
