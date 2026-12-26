@@ -1179,6 +1179,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         run.stallOffer.isEmpty &&
         !towerDoorPending(run);
     _fireBareNow = fireBare;
+    // Less is more, round 2 (prototype): the doors take the fire's bare page
+    // too (top strip, bag, no title bar, rail or tabs).
+    final doorsBare = towerDoorPending(run) && !run.isDescent;
+    final bare = fireBare || doorsBare;
     final top = MediaQuery.paddingOf(context).top;
     final storeKey = '${run.seed}:${run.floor}';
     // How the merchant looks by the fire (seated, or standing with his banner).
@@ -1239,7 +1243,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           });
         },
         child: Scaffold(
-          appBar: fireBare
+          appBar: bare
               ? null
               : AppBar(
                   title: FittedBox(
@@ -1310,7 +1314,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                   // floor but the card tables and the fire: there the hand (or
                                   // the scene) takes the whole width and the floor's number sits
                                   // with the health or at the top (2.10.519, fire B).
-                                  if (handPage || fireBare)
+                                  if (handPage || bare)
                                     const SizedBox(width: 8)
                                   else
                                     SizedBox(
@@ -1385,7 +1389,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                   child: Column(children: [
                                                     // The hero's health, read-only, over the doors,
                                                     // the pouches, the cards and the confirm (F2).
-                                                    if (towerDoorPending(run) ||
+                                                    if ((towerDoorPending(
+                                                                run) &&
+                                                            !doorsBare) ||
                                                         (choosing &&
                                                             !run.checkPending &&
                                                             !(fireBare &&
@@ -1427,6 +1433,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                       // The fork's three doors come first, before
                                                                       // the floor's fight (rules 12).
                                                                       ? TowerDoorStep(
+                                                                          bare:
+                                                                              doorsBare,
                                                                           run:
                                                                               run,
                                                                           data:
@@ -1697,12 +1705,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
             // The bookmarks sit over the whole floor (the weather too). By the
             // fire they fold behind the bag (fire B), and open from it.
-            if (!fireBare || _bookmark != null)
+            if (!bare || _bookmark != null)
               Positioned(
-                top: fireBare ? top : 0,
+                top: bare ? top : 0,
                 // By the fire the notes button keeps the top right corner
                 // (QA: it lay on the Spells tab): the tabs stand left of it.
-                right: fireBare ? 6 + feedbackSlotWidth : 6,
+                right: bare ? 6 + feedbackSlotWidth : 6,
                 child: TowerBookmarkTabs(
                     open: _bookmark,
                     onTap: (b) {
@@ -1782,17 +1790,37 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             // The bag open: the notes keep their slot on the page (its button
             // is drawn in the top right corner, under the status bar; QA's
             // recount of fire B: without one it lay in the status bar).
-            if (fireBare && _bookmark != null)
+            if (bare && _bookmark != null)
               Positioned(
                   top: top + 8,
                   left: 8,
                   child: const FeedbackSlot(key: Key('tower_fire_notes'))),
             // Fire B's top strip: back, the floor's number, the weather.
-            if (fireBare && _bookmark == null)
+            if (doorsBare && _bookmark == null) ...[
+              Positioned(
+                  top: top + 8,
+                  right: 8,
+                  child: const FeedbackSlot(key: Key('tower_door_notes'))),
+              Positioned(
+                top: top + 56,
+                right: 10,
+                child: TowerFireBag(
+                    onTap: () =>
+                        setState(() => _bookmark = TowerBookmark.stats)),
+              ),
+              if (run.health < towerHeroOf(run, data).maxHealth)
+                Positioned(
+                  top: top + 60,
+                  left: 14,
+                  child: TowerFireHealth(
+                      now: run.health, max: towerHeroOf(run, data).maxHealth),
+                ),
+            ],
+            if (bare && _bookmark == null)
               Positioned(
                 top: top,
                 left: 0,
-                right: 0,
+                right: doorsBare ? feedbackSlotWidth + 6 : 0,
                 child: TowerFireTop(
                   run: run,
                   onBack: _busy ||
@@ -1807,7 +1835,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               ),
             if (_bookmark != null)
               Positioned(
-                top: fireBare ? top + 82 : 82,
+                top: bare ? top + 82 : 82,
                 left: 8,
                 right: 8,
                 bottom: 8 + MediaQuery.paddingOf(context).bottom,
@@ -1817,7 +1845,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run: run,
                       data: data,
                       which: _bookmark!,
-                      ribbons: !fireBare,
+                      ribbons: !bare,
                       onSwitch: (b) => setState(() => _bookmark = b),
                       onClose: () => setState(() => _bookmark = null)),
                 ),

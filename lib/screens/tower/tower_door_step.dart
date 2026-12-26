@@ -13,6 +13,7 @@ import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show towerRivalRounds;
 import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
+import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../theme/palette.dart' show Palette;
@@ -25,6 +26,7 @@ import 'tower_event_card.dart' show TowerEventResultLine;
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
+import 'tower_pinned_actions.dart';
 
 /// A door's painted strip (Art's, 168 x 32 art pixels drawn at 2x), across the
 /// top of its card with the 16 px sign as a stamp in the calm top-left corner.
@@ -137,7 +139,15 @@ String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
 /// taken with the button ([onTake] gets its index).
 class TowerDoorStep extends ConsumerStatefulWidget {
   const TowerDoorStep(
-      {super.key, required this.run, required this.data, required this.onTake});
+      {super.key,
+      required this.run,
+      required this.data,
+      required this.onTake,
+      this.bare = false});
+
+  /// Less is more, round 2 (prototype): the fire's bare page around the
+  /// doors; one tap holds a door, Go through is pinned at the foot.
+  final bool bare;
 
   final TowerRun run;
   final TowerData data;
@@ -208,6 +218,35 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
     final view = towerDoorViewOf(widget.run, widget.data);
     if (view == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    if (widget.bare) {
+      // The prototype: the three doors alone, Go through pinned at the foot.
+      return TowerPinnedActions(
+        body: SingleChildScrollView(
+          key: const Key('tower_door_step'),
+          padding: const EdgeInsets.fromLTRB(8, 92, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < view.doors.length; i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                _card(view, i, 0),
+              ],
+            ],
+          ),
+        ),
+        actions: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+          child: InkButton(
+            buttonKey: const Key('tower_door_take'),
+            primary: true,
+            minWidth: MediaQuery.sizeOf(context).width - 48,
+            height: 48,
+            label: tr(ref, 'tower_door_take'),
+            onPressed: _held < 0 ? null : () => _take(_held),
+          ),
+        ),
+      );
+    }
     return SingleChildScrollView(
       key: const Key('tower_door_step'),
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
@@ -307,8 +346,14 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
           .replaceAll('{n}', '${towerRestFillOf(widget.run, widget.data)}')
           .replaceAll('{max}', '$max');
     }
+    if (widget.bare && fills != null) {
+      final max = towerHealthOf(widget.run, widget.data).max;
+      fills = '${tr(ref, 'health_label')} '
+          '${towerRestFillOf(widget.run, widget.data)}/$max';
+    }
     final card = _DoorCard(
       key: Key('tower_door_$i'),
+      lean: widget.bare,
       door: door,
       fills: fills,
       lit: _held == i,
@@ -338,10 +383,16 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
 /// door. The strip stands inside it.
 class _DoorFrame extends StatelessWidget {
   const _DoorFrame(
-      {required this.child, required this.lit, required this.onTap});
+      {required this.child,
+      required this.lit,
+      required this.onTap,
+      this.gold = false});
 
   final Widget child;
   final bool lit;
+
+  /// The prototype: the held door's edge in gold, not the red frame.
+  final bool gold;
   final VoidCallback onTap;
 
   @override
@@ -350,7 +401,7 @@ class _DoorFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: inkBlack,
         image: DecorationImage(
-          image: AssetImage(lit
+          image: AssetImage(lit && !gold
               ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
               : 'assets/visuals/tower_ink/door_frame_normal.png'),
           centerSlice: const Rect.fromLTRB(6, 6, 42, 26),
@@ -361,6 +412,16 @@ class _DoorFrame extends StatelessWidget {
       ),
       child: Padding(padding: const EdgeInsets.all(14), child: child),
     );
+    if (gold && lit) {
+      return InkSeasonBehind(
+          child: InkWell(
+              onTap: onTap,
+              child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                      border: Border.all(color: inkGold, width: 3)),
+                  child: frame)));
+    }
     return InkSeasonBehind(child: InkWell(onTap: onTap, child: frame));
   }
 }
@@ -371,7 +432,11 @@ class _DoorCard extends ConsumerWidget {
       required this.door,
       required this.lit,
       required this.onTap,
-      this.fills});
+      this.fills,
+      this.lean = false});
+
+  /// The prototype's lean card: half the picture, no kind label, no flavour.
+  final bool lean;
 
   final TowerDoorOption door;
 
@@ -384,31 +449,50 @@ class _DoorCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return _DoorFrame(
+      gold: lean,
       lit: lit,
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TowerDoorStrip(door.kind),
-        const SizedBox(height: 10),
+        if (lean)
+          SizedBox(
+              height: 46,
+              child: ClipRect(
+                  child: OverflowBox(
+                      maxHeight: 64,
+                      alignment: Alignment.center,
+                      child: TowerDoorStrip(door.kind))))
+        else
+          TowerDoorStrip(door.kind),
+        SizedBox(height: lean ? 6 : 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: inkSand, letterSpacing: 1)),
+            if (!lean)
+              Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: inkSand, letterSpacing: 1)),
             Text(towerDoorName(ref, door),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
-            const SizedBox(height: 2),
-            Text(towerDoorLine(ref, door),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            if (!lean) const SizedBox(height: 2),
+            if (!lean)
+              Text(towerDoorLine(ref, door),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             if (fills != null)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Text(fills!,
-                    key: Key('tower_door_fills_${door.id}'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: inkPaper, fontWeight: FontWeight.w700)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (lean) ...[
+                    const Icon(Icons.favorite,
+                        size: IconSize.s16, color: inkRed),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(fills!,
+                      key: Key('tower_door_fills_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ]),
               ),
             if (door.fallTo != null) ...[
               Padding(
@@ -426,7 +510,8 @@ class _DoorCard extends ConsumerWidget {
                   key: Key('tower_door_setback_${door.id}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
             ],
-            if (towerDoorFigures(ref, door).isNotEmpty)
+            if (towerDoorFigures(ref, door).isNotEmpty &&
+                !(lean && fills != null))
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text.rich(
