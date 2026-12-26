@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.525+1607]
+
+- **The hero in a fight is the one you chose.** The figure seen from behind, in the ordinary fights and in the giants' fights, is your own hero (their people and calling), not a stand-in. A hero too dark for the floor gets a thin warm edge, and the health plate starts after the widest figure, so the hero is always whole.
+- **The giants' page** is the ordinary page: the same Roll, Reroll and Confirm boxes, the same plates. On the short giants' page a calling whose core sleeps says so in one quiet line, and the Tracker's warning stays.
+- **The end of a climb is one screen.** What you earned, the marks in the bank and what changed (rank, clan, heat) are on the page; the tally and the recap fold under Details. A win and a loss share the layout; the snow falls behind it.
+
 ## [2.10.524+1606]
 
 - **The door you choose opens at once.** Choose a door on the path and its card comes up straight away, with no extra window before it.
