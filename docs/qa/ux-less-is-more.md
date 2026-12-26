@@ -90,3 +90,151 @@ over another, only the page on top is counted.
 | 71 | Descent: map | **23** | 11 / – | 9 | 2 | 1 | 3 | no button |
 | 72 | Tower door, first visit | **20** | 14 / 16 | 1 | 2 | 3 | 3 | yes |
 | 73 | Fight: hero sheet | **18** | 4 / – | 5 | 6 | 3 | 3 | – |
+
+**What stands out.**
+
+- The fight page is among the lightest screens (38 to 53). The pages around it
+  carry two to three times as much, and there are 3 to 11 taps of them between
+  two fights.
+- Text sizes: 12 on a lifted card, 11 on "place the skill", 4 to 6 in a fight.
+- French is longer than English nearly everywhere: up to 1.8 times on the
+  reward hand (57 words against 36, with other cards).
+- **The main button is out of sight** on: the floor page once the hero owns
+  several dice (one "Combattre avec …" button a die, all below the edge); the
+  end of the climb ("Gravir de nouveau" is the last thing of about three
+  screens); the three doors (third door cut, "Franchir" only after a choice);
+  the story's camp ("Partir en expédition").
+- **There is no button** on: the giant's page before a roll (the die itself has
+  to be tapped, and nothing says so), the fire page (a flag, tapped twice), the
+  clan temple (a banner).
+
+**Taps from a won fight to the next one**, in the French climb:
+
+| After floor | Taps | What they were |
+|---|---|---|
+| 1 | 8 | pouch, Prendre, card, Prendre, Équiper, Vica's Compris, Combattre, Entrer au combat |
+| 5 | 11 | clan, Ouvrir, card, Prendre, Confirmer, La placer ici, close the arrival, close "Événement soudain", choose, Combattre, Entrer au combat |
+| 6 | 4 | Reprendre l'ascension, flag, flag, Entrer au combat |
+| 7 | 11 | pouch, Prendre, card, Prendre, Confirmer, door, Franchir, close "Événement soudain", choose, Combattre, Entrer au combat |
+| 8 | 8 | clan, Ouvrir, card, Prendre, Confirmer, flag, flag, Entrer au combat |
+| 9 | 3 | flag, flag, Entrer au combat |
+
+## 2. A beginner's read of a first climb
+
+**This is a reading, not a test with real people.** I played one new climb in
+French, reading only what the screens say, and noted what someone who has never
+played an RPG would probably see, miss and look for. Fights were played by a
+simple rule (reroll once a blank, a guard or a mana face, then confirm), which
+never casts a spell nor drinks a potion: "never used" for those two is my
+guess, not a finding. The climb ended on floor 11.
+
+| Screen | Looked at first | Not understood | Never used | Needed, not found |
+|---|---|---|---|---|
+| Tower door | the red button | – | – | what the Tower is, and how long a climb lasts |
+| People | the big figure | PV, CON, FOR, ARM; "un soin de pierre" | turning the figure (told twice), Comparer, the die | what choosing a people changes, in one plain sentence |
+| Calling | the figure again | "Attiseur", "Feu de veille", "Éclat d'arme · rang 4 · 300 points" | Comparer | which calling is easy. The one already lit for the Dwarf is the Kindler, whose simulated climbs end lowest (floor 18.7 on average, the others 26 to 27) |
+| Practice (offered) | the glowing button | "Chaque face qui soigne…", four lines on fire before the first fight | – | what ×3 on the foe means, the potion, the spells, a heavy blow |
+| Fire page | the flag, thanks to Vica | the column of small boxes on the left; fog five floors away | the column, the weather box | why the flag must be tapped twice |
+| Page before the fight | the big red button | "ajusté au niveau 1", "Le Jugement", "Ténèbres", "L'Édit" | everything on it: there is nothing to choose | a hint whether this fight is dangerous |
+| Fight | the die and the red button | the lightning box and the flame ×3 on the foe, "FEU 0/17", "4/4" by the shield | Sorts, the potion, the ⓘ | what the foe will do next; a tap on the foe or the hero shows nothing (only a long press does) |
+| Fight, "Prière : Mana +4" with 8/8 mana | the word under the die | that the turn does nothing | – | a warning that it is wasted |
+| Fight, "LOURD au prochain tour" | the red words | what to do about it | – | "gardez-vous" is only in the long-press sheet |
+| Pouches | the three pouches | "Des **pièces** et deux **pièces** mineures": coins, then pieces of gear | – | what is worth taking |
+| Reward cards | the pictures | "ATQ 2", "Résist. Vent 1", "+1" | "Changer la main" | the left card's text, hidden under the next card; whether it beats what I wear |
+| "Équiper … ?" | the red button | "ATQ 2 +2"; "La laisser" after having taken it; "Changer" | La laisser, Changer | nothing: the slot was empty, so the question has one answer |
+| Clan temple | the banners | what a clan is, and that one must be tapped; "Serment 0/4 / FOR" | Retour, the arrows | what I get from this clan |
+| Level-up cards | the middle card | "Serment", "Veille +2 · Domaine −1 · Pacte +1", RÈGLE / ENTRAÎNEMENT / AMÉLIORATION | Changer la main, the star of stats behind | which card suits my hero |
+| Place the skill | the lit face, thanks to the thumb | "agit à 70 % ici"; "Rien n'est perdu" above "La nouvelle compétence est perdue aussi" | Laisser le dé décider, Garder mon dé | – |
+| Three doors | the first door | "Soignez 0 points de vie" offered at full health | – | that there is a third door, and a button |
+| Event | the red button | "d20 +6 contre 10" beside "85 %" | – | – |
+| Test failed on floor 2 | the 2 | "vous chutez à l'étage 2" while the page says floor 2 and the column says 3 | – | which floor I am on |
+| Giant, floor 10 | the giant | that the die must be tapped | – | the "Lancer le dé" button of every other fight |
+| End of the climb | "Vous avez péri", then the red heading | "Refus", "Maîtrise", "Faveur des clans" | – | "Gravir de nouveau", below two more screens. It says "Potions restantes : 5": nothing during the fight had said they would help |
+| Marks | the red "Acheter" | why three rows are grey with enough marks (they need another one first; the page doesn't say) | Atouts, Apparences, Clans | Vica says to spend marks on "atouts, apparences et clans"; none can be bought on a first visit, and the first two stay shut until every unlock is bought |
+
+**In short.** What carried the climb was the red button, the die, and Vica's
+two lines. Nothing on screen ever called for the spells, the potions, the four tabs,
+Comparer, Changer la main or any ⓘ, and floor 11 was reached without them. The three things most missed: what
+the foe is about to do, whether a card is better than what is worn, and how
+dangerous the next fight is.
+
+## 3. The same fact twice
+
+### On one screen
+
+| Screen | Fact | Where |
+|---|---|---|
+| Reward, card lifted | the card's name | on the card, on its label below, above its story: 3 times |
+| Before the fight | the foe's name | page title, golden plate; and the foe itself drawn twice |
+| Before the fight, three alike | the name and the same sentence | 3 names in the title, 3 plates, 3 times the same description |
+| Floor page | the floor number | the heading, the column; on a guardian's floor a red band too |
+| Result of a test | the die's 19 | in the die, "19 + 6 = 25", "Vous obtenez 19, total 25" |
+| Event | the chance | "85 %", its bar, "d20 +6 contre 10", "Charisme +6" on the button |
+| Fire page at the first visits | the fog | the box's two lines, then Vica's three |
+| Tabs | stats and gear | two or four flags at the top, and the same names again as buttons inside the panel |
+| Gear tab | potions and antidotes | a line at the top, two boxes in the bag |
+| Doors | the door's kind | "ORATOIRE" above "Oratoire" |
+| Hero choice | how to turn the figure | "Tenez la figure et glissez", "Glissez, ou touchez une flèche" |
+| Hero choice | what is chosen | the two steps at the top, the lit tile, the "Vous jouerez" card |
+| Floor page, elites | "Élite" | one box a foe: three in a row |
+| End of the climb | marks won | "Vous gagnez 21 marques", "21 Marques de cendre", "mises de côté 21" |
+| End of the climb | the floor reached | heading, sentence, the fall's card, "Meilleur étage 11" |
+
+### From one screen to the next
+
+| Fact | Shown as |
+|---|---|
+| An event | on the floor page before the fight, on its door, in an "Événement soudain" window, then on its own page: up to 3 screens for one choice, and "soudain" after having picked it |
+| The foe | flag, floor page, page before the fight, fight: its name on 4 screens in a row |
+| The weather | arrival window, box, column, page before the fight (a subtitle), fight (a tag): 5 places, 3 wordings |
+| Health | "Votre santé 34 / 34" as a red band, as a bar, as a box over the hero's picture; "PV" on the stats tab and on the people's boxes; "points de vie" on a door |
+| Potions | the gear tab says ×0 while each fight offers 1: the flask's own potion is not told apart from the bag's |
+| Armour | "4/4" on the hero's plate, "2" on the hero's sheet, in the same fight |
+| Damage | "Dégâts 11" on the card, "Dégâts 12" on the next page (the +1 INT has been added), "agit à 70 %" on some faces |
+| A die's guard | the face says 1, the word under it says "Garde 3" in the practice |
+| Oath | "Serment 0/4" under a card whose own boxes show 2 of 4 filled; "Estime" on the oath page; "Faveur" at the end |
+| The Kindler's fire | "FEU 0/17" with an ⓘ in a Tower fight, "Feu de veille 0" without one in the Descent and against giants |
+| The heat of a climb | "Chaleur", "Braises", and "Fièvre 1" once in the Descent, whose records still say "L'ascension simple" |
+| An elite | "Sentinelle du Chœur" on the floor page, "Sentinelle du Chœur d'élite", 57 PV, on the next (floor 2; #1860) |
+| A turn | "tour" in the fight, "manche" in the practice |
+
+### One action, many looks
+
+- **Go to the fight:** a flag tapped twice ("Combattre", then "Touchez encore
+  pour combattre"; "Monter" on floor 10), a slanted red "Combattre" at the
+  bottom left, "Combattre avec Dé de …", then a wide slanted "Entrer au combat".
+- **Take it:** Prendre, Choisir, Ouvrir, Confirmer, La placer ici, Équiper,
+  Acheter, Jurer. A skill needs three of them in a row (Prendre, Confirmer, La
+  placer ici).
+- **No thanks:** Pas maintenant (+2 pièces), La laisser, Garder mon dé tel quel,
+  Décliner, Passer.
+- **Go on:** Reprendre l'ascension, Franchir, Retour à l'escalier, Partir,
+  Touchez pour continuer, Touchez pour fermer, Compris.
+- **Shape and place of the main button:** flat red across the page, flat red in
+  the middle, slanted red at the bottom left, slanted red across, round rings
+  (giants), green (Vica). It sits at the bottom, in the middle or under the
+  heading depending on the page.
+- **In a fight:** Relancer and Confirmer are boxes against ordinary foes, round
+  rings against giants; "Sorts" is in the middle, then at the left.
+- **Lettering:** two very different letterings share most pages, sometimes for
+  the same kind of button ("Prendre" and "Changer la main").
+
+## Faults met on the way (2.10.512, French, 384 x 832)
+
+1. **The page's heading goes almost black** after the first scroll, on every
+   page after it ("Étage 7 vaincu", "Choisissez un clan"). Lifting a card
+   scrolls its page; the fade that comes with it (#1896) is not taken off when
+   the next page opens at its top. Picture 5.
+2. Practice, page before the fight: "Finir l'entraînement" is printed over the
+   ground's tag. Picture 7. Missed in QA's yes for 2.10.512.
+3. Practice: confirming at the "Touchez Relancer" step leaves a later step
+   asking for "Confirmer" while only "Lancer le dé" is there.
+4. Skill card "Étreinte glaciale": its italic line and "Serment" are printed
+   over each other. Picture 4.
+5. Arrival window over "Événement soudain" over the floor: three layers at once
+   (floor 6).
+
+## Pictures
+
+`docs/qa/ux-less-is-more/`: 1 start, 2 first floors, 3 rewards, 4 level up,
+5 the lost heading, 6 fights, 7 end of the climb and late pages.
