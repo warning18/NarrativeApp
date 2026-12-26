@@ -282,17 +282,16 @@ class PracticeStripCoach extends StatelessWidget {
                 if (nextLabel.isNotEmpty) _next(),
               ]),
               const SizedBox(height: 6),
-              if (shrink)
-                Text(text,
-                    key: const Key('practice_sheet_text'),
-                    style: _words(context, text.length > 110 ? 12.5 : 13.5))
-              else
-                Expanded(
-                    child: SingleChildScrollView(
-                        child: Text(text,
-                            key: const Key('practice_sheet_text'),
-                            style: _words(
-                                context, text.length > 110 ? 12.5 : 13.5)))),
+              // At the top of the scene the sheet is as tall as its words (up
+              // to its room: a larger phone text scrolls); over the die strip
+              // it fills the strip.
+              Flexible(
+                  fit: shrink ? FlexFit.loose : FlexFit.tight,
+                  child: SingleChildScrollView(
+                      child: Text(text,
+                          key: const Key('practice_sheet_text'),
+                          style: _words(
+                              context, text.length > 110 ? 12.5 : 13.5)))),
             ]),
       ),
     );

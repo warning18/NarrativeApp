@@ -73,7 +73,7 @@ Rect? _words(WidgetTester tester) {
 /// rerolls twice a round and never casts (QA's endless Drawer): the lesson
 /// still reaches its last step and its End practice, never a dead page.
 Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
-    {bool rerollAlways = false}) async {
+    {bool rerollAlways = false, double textScale = 1}) async {
   final tag = '$calling ${size.width.toInt()}x${size.height.toInt()}';
   await tester.runAsync(loadAppFonts);
   SharedPreferences.setMockInitialValues(
@@ -81,6 +81,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
   practiceOfferOverride = true;
   addTearDown(() => practiceOfferOverride = null);
   usePhone(tester, size, bars: (24, 48));
+  if (textScale != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   await tester.pumpWidget(const ProviderScope(child: MyApp()));
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -152,6 +156,13 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
     final again = key == 'practice_new_roll' && seen.contains(key);
     if (seen.isEmpty || seen.last != key) {
       if (!again) seen.add(key);
+      // A repeat is only accepted when Roll is really the only button.
+      if (again) {
+        expect(
+            find.text(trFor(AppLanguage.fr, 'roll_dice_button')), findsWidgets);
+        expect(find.text(trFor(AppLanguage.fr, 'confirm_roll_button')),
+            findsNothing);
+      }
       await tester.pump(const Duration(milliseconds: 600));
       final words = _words(tester)!;
       final scene = _scene(tester);
