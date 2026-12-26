@@ -108,9 +108,26 @@ void main() {
                   of: bag, matching: find.byKey(const Key('tower_hint_ring'))),
               findsOneWidget,
               reason: 'the ring before the first tap');
+          // The weather's chip always opens the forecast, a clear sky's
+          // too (QA's recount); the floors said with their word.
+          await tester.tap(find.byKey(const Key('tower_sky_chip')));
+          await rig.settle(8);
+          expect(rig.has('tower_forecast'), isTrue, reason: 'the forecast');
+          await tester.tapAt(const Offset(192, 70));
+          await tester.pump(const Duration(seconds: 1));
+          await rig.settle(8);
+          expect(rig.has('tower_forecast'), isFalse, reason: 'closed');
           await tester.tap(bag);
           await rig.settle(8);
           expect(rig.has('tower_bookmark_stats'), isTrue, reason: 'opened');
+          // The notes keep a slot of the page's own, under the status bar.
+          final notes = find.byKey(const Key('tower_fire_notes'));
+          expect(notes, findsOneWidget);
+          expect(
+              tester.getTopLeft(notes).dy,
+              greaterThanOrEqualTo(
+                  MediaQuery.paddingOf(tester.element(notes)).top),
+              reason: 'not in the status bar');
           await tester.tap(find.byKey(const Key('tower_bookmark_stats')));
           await rig.settle(8);
           expect(
@@ -121,8 +138,15 @@ void main() {
               reason: 'no ring once tapped');
         case 'storm':
           final storm = towerSkiesAhead(e.value).first.storm!;
-          final n = find.byKey(const Key('tower_fire_storm_floor'));
-          expect(tester.widget<Text>(n).data, '${storm.floor}');
+          // The floors with their word on the chip (« ét. 6 »).
+          for (final k in ['tower_sky_storm_floor', 'tower_sky_next_floor']) {
+            final t = find.byKey(Key(k));
+            if (t.evaluate().isNotEmpty) {
+              expect(tester.widget<Text>(t).data, startsWith('ét.'), reason: k);
+            }
+          }
+          final n = find.byKey(const Key('tower_sky_storm_floor'));
+          expect(tester.widget<Text>(n).data, contains('${storm.floor}'));
           expect(tester.widget<Text>(n).style?.color, inkPaper,
               reason: 'the storm floor in white');
           expect(rig.has('tower_fire_health'), isFalse, reason: 'whole');

@@ -1576,9 +1576,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       Positioned(
                         left: seat.left - 50,
                         top: seat.center.dy - 24,
-                        child: TowerFireBag(
-                            onTap: () => setState(
-                                () => _bookmark = TowerBookmark.stats)),
+                        child: TowerVicaTarget(
+                            id: 'bag',
+                            child: TowerFireBag(onTap: () {
+                              towerInventoryHintSpent();
+                              setState(() => _bookmark = TowerBookmark.stats);
+                            })),
                       ),
                     Positioned.fromRect(
                       rect: seat,
@@ -1605,7 +1608,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   // is open: it would lie on the store's buttons.
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
-                      heroHint: bonfire || (merchant && _storeUp != storeKey))),
+                      heroHint: bonfire || (merchant && _storeUp != storeKey),
+                      bag: fireBare)),
+            // The bag open: its tabs take the top strip's right end; the
+            // notes keep a slot of the page's own, under the status bar (QA's
+            // recount of fire B: without one it lay in the status bar).
+            if (fireBare && _bookmark != null)
+              Positioned(
+                  top: top + 8,
+                  left: 8,
+                  child: const FeedbackSlot(key: Key('tower_fire_notes'))),
             // Fire B's top strip: back, the floor's number, the weather.
             if (fireBare && _bookmark == null)
               Positioned(
@@ -1619,12 +1631,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                           _ambushUp == '${run.seed}:${run.floor}'
                       ? null
                       : () => _leave(run),
-                  onSky: towerSkyRowsOf(run, data).isEmpty
-                      ? null
-                      : () => setState(() {
-                            _arrivalUp = '${run.seed}:${run.floor}';
-                            _arrivalSky = true;
-                          }),
+                  // The forecast always opens, a clear sky's too (QA's
+                  // recount of fire B).
+                  onSky: () => showTowerForecast(context, run),
                 ),
               ),
             if (_bookmark != null)

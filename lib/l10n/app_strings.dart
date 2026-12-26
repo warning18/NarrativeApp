@@ -530,6 +530,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // one row of what each sky gives and takes, good first.
   // The weather chip on the fire page (2.10.521), read out by screen
   // readers; a tap opens the forecast.
+  // The fire's weather chip: the floor a sky or a storm comes on.
+  'tower_sky_chip_floor': {
+    AppLanguage.en: 'fl. {n}',
+    AppLanguage.fr: 'ét.\u00a0{n}',
+  },
   'tower_fire_sky': {
     AppLanguage.en: 'Weather ahead',
     AppLanguage.fr: 'Le temps à venir',
@@ -17628,6 +17633,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
         'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
+  },
+  // Fire B: the tabs behind the bag by the hero; Vica points at it.
+  'tower_bag_hint': {
+    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.fr:
+        'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
