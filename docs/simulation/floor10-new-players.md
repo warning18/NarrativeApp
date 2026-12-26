@@ -121,7 +121,7 @@ warrior and the ranger.
 
 ## Prepared on `claude/core-floor9-merchant`
 
-Proposal A, built on Core's 2.10.513 (`claude/core-sim-extras`), waiting for
+Proposal A, on main 2.10.513, waiting for
 the user's answer: `lib/data/tower/tower_floor9_stall.dart`, saved with the
 climb (`TowerRun.floor9Stall`), so a climb under way keeps its rules; never in
 the Green Descent. The trader's line there is Narrative's.

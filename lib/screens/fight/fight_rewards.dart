@@ -447,7 +447,13 @@ extension _FightRewards on _FightScreenState {
       unawaited(showOfferIfWaiting(context, ref));
     }
     _update(() => _settled = true);
-    unawaited(_leaveAfterVictory());
+    // The practice stays open for its coach's last word, whose End practice
+    // leaves (practice_coach.dart).
+    if (widget.modifiers.practice) {
+      practiceSignals?.fightWon();
+    } else {
+      unawaited(_leaveAfterVictory());
+    }
   }
 
   /// What the foes beaten leave, each by its own numbers: gold and XP
@@ -825,7 +831,9 @@ extension _FightRewards on _FightScreenState {
   /// The battle, which a tap leaves once the fight is won and settled.
   Widget _victoryTapArea(Widget child) => GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: _over && _won && _settled ? _leaveFight : null,
+        onTap: _over && _won && _settled && !widget.modifiers.practice
+            ? _leaveFight
+            : null,
         child: child,
       );
 

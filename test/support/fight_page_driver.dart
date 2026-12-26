@@ -272,7 +272,8 @@ abstract class FightPageDriver {
 
   /// Closes a sheet or a dialog left open over the fight.
   Future<void> closeSheet() async {
-    final open = find.byWidgetPredicate((w) => w is Dialog || w is BottomSheet);
+    final open = find.byWidgetPredicate((w) =>
+        w is Dialog || w is BottomSheet || w.key == const Key('strip_sheet'));
     for (var i = 0; i < 3 && open.evaluate().isNotEmpty; i++) {
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump(const Duration(milliseconds: 600));

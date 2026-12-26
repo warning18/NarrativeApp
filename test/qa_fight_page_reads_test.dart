@@ -16,6 +16,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 
+import 'support/any_sheet.dart';
 import 'support/fight_page_driver.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
@@ -77,7 +78,7 @@ void main() {
     Future<void> tap(String key) async {
       await tester.tap(keyed((k) => k == key).hitTestable().first);
       await scene.tick(6);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(anySheet, findsNothing);
     }
 
     await tap('simple_foe_enemy_1');
@@ -182,7 +183,7 @@ void main() {
     Future<void> away() async {
       await tester.tapAt(const Offset(180, 12));
       await scene.tick(14);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(anySheet, findsNothing);
     }
 
     Set<String> marks(List<FightPlateStatus> of) => {
@@ -200,20 +201,19 @@ void main() {
       await scene.tick(12);
       final sheet = {
         for (final c in tester.widgetList<FightEffectChip>(find.descendant(
-            of: find.byType(BottomSheet),
-            matching: find.byType(FightEffectChip))))
+            of: anySheet, matching: find.byType(FightEffectChip))))
           c.effect.name,
       }.intersection({'poison', 'weaken'});
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(anySheet, findsOneWidget);
       await away();
       expect(heroPlate, sheet, reason: 'round $round: the hero');
       plate(tester, 0).onLongPress!();
       await scene.tick(12);
       bool has(IconData icon) => find
-          .descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon))
+          .descendant(of: anySheet, matching: find.byIcon(icon))
           .evaluate()
           .isNotEmpty;
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(anySheet, findsOneWidget);
       final foeSheet = {
         if (has(Icons.coronavirus)) 'poison',
         if (has(Icons.trending_down)) 'weaken',

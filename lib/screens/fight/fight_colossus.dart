@@ -630,8 +630,9 @@ extension _FightColossus on _FightScreenState {
                                     style: ts(26, c: fxPaper)))))))),
       // What struck the party and what the ground did (the Tower page's own
       // block: "Caged Flame: 7, blocked 3", "Storm: -3", "Wellspring: Caged
-      // Flame +5"), over the giant's body above the ledge, clear of the
-      // potion and its hint, never cut.
+      // Flame +5"), over the giant's robe (the strip's top row holds the gauge),
+      // top row the dice's) it stands over the giant's robe above the ledge,
+      // clear of the potion and its hint, never cut.
       if (_struckBlock(ts) case final block?)
         Positioned(
             left: tight ? 110 : 140,
@@ -666,7 +667,10 @@ extension _FightColossus on _FightScreenState {
                           // at the left, as on a short screen), never across
                           // him; the other callings' rows lie under his feet.
                           padding: EdgeInsets.only(
-                              left: _carver ? 136 : 12, right: 12),
+                              left: _carver || _oldCoreLine(ts) != null
+                                  ? 136
+                                  : 12,
+                              right: 12),
                           child: SizedBox(
                               height: 44,
                               child: Align(
