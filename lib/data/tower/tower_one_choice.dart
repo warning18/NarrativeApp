@@ -245,10 +245,38 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
 /// direct path fire → fight): the landing's step when it is not the fight
 /// (a skill to place, the doors, a store, an event asking a choice, the
 /// pedlar), in [towerLandingStepOf]'s order; null when the fight is next or
-/// the run is not on a landing. A floor with a real choice keeps it. (A
-/// floor's forced test told on the flag, if the user approves it, comes in
-/// here as one more step.)
+/// the run is not on a landing. A floor with a real choice keeps it. A
+/// floor's setback is no choice and no step: it is told on the banner
+/// ([towerSetbackOnBanner]) and rolled after the win, as ever.
 TowerLandingStep? towerChoiceBeforeFight(TowerRun run, TowerData data) {
   final step = towerLandingStepOf(run, data);
   return step == TowerLandingStep.fight ? null : step;
+}
+
+/// The setback [run]'s floor holds, to tell on the fire's banner (2.10.523,
+/// the user's yes to "the floor 2 test shown on the banner"): the floor's
+/// event view (towerEventOf) when it is a setback still to come, null
+/// otherwise (no setback, a floor met again, none left to take, or the
+/// banner not up: not on a landing, or the fight begun). Its fields: the
+/// [TowerEventView.ability] checked, the [TowerEventView.dc], the hero's
+/// [TowerEventView.modifier] as it stands, the [TowerEventView.chance] to
+/// pass, the floor a fail lands on ([TowerEventView.fallTo]) and the potions
+/// a pass gives ([TowerEventView.gain]); [TowerEventView.picksBeforeCheck]
+/// above 0 says a Level Up pick still to come may move the modifier.
+/// Nothing is rolled here and the rule does not move: the floor's fight
+/// comes first, the check after its win, its picks and its card
+/// (TowerRun.checkPending, rolled by towerResolveCheck).
+TowerEventView? towerSetbackOnBanner(TowerRun run, TowerData data) {
+  if (towerLandingStepOf(run, data) != TowerLandingStep.fight ||
+      run.fightBegun) {
+    return null;
+  }
+  final event = towerEventOf(run, data);
+  if (event == null ||
+      event.kind != TowerEventKind.test ||
+      event.revisit ||
+      event.setbacksLeft <= 0) {
+    return null;
+  }
+  return event;
 }
