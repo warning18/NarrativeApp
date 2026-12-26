@@ -79,6 +79,11 @@ bool? descentRetuneOverride;
 @visibleForTesting
 bool? descentForetoldOverride;
 
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// plays rules 32's update (TowerRun.descentUpdate).
+@visibleForTesting
+bool? descentUpdateOverride;
+
 /// Tests only: in place of [descentGateOn] (a descent begun before it).
 @visibleForTesting
 bool? descentGateOverride;
@@ -146,6 +151,9 @@ TowerRun descentStart({
     // Rules 31's foretold sky, for a descent begun on rules 31 or later.
     if (descentForetoldOverride ?? asked >= towerForetoldSkyRules)
       'descentForetold': true,
+    // Rules 32's update, for a descent begun on rules 32 or later.
+    if (descentUpdateOverride ?? asked >= towerDescentUpdateRules)
+      'descentUpdate': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
@@ -273,8 +281,23 @@ const double descentFoeScale = 1.15;
 @visibleForTesting
 Map<int, double> descentDepthScale = const {};
 
-/// [depth]'s strength factor ([descentDepthScale], else [descentFoeScale]).
-double descentScaleOf(int depth) => descentDepthScale[depth] ?? descentFoeScale;
+/// Rules 32 (#1859): the last guardians harder, the depths after the gate
+/// softer, in place of [descentFoeScale] for a descent begun on rules 32
+/// (TowerRun.descentUpdate). The guardians of 18 and 24 were rests (0.4 to
+/// 4.3% of the descents that met them ended there); now 1 to 12%.
+const Map<int, double> descentDepthScale32 = {
+  18: 1.30,
+  19: 1.08,
+  20: 1.12,
+  24: 1.35,
+};
+
+/// [depth]'s strength factor ([descentDepthScale], else, for a descent on
+/// rules 32 ([update]), [descentDepthScale32], else [descentFoeScale]).
+double descentScaleOf(int depth, {bool update = false}) =>
+    descentDepthScale[depth] ??
+    (update ? descentDepthScale32[depth] : null) ??
+    descentFoeScale;
 
 /// The foes of [node] in the descent of [seed], drawn the way a Tower floor
 /// draws them: on a single depth its guardian; elsewhere one foe of the
@@ -379,7 +402,8 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           events: standIn.events,
           heat: standIn.heat,
           rules: standIn.rules,
-          foeScale: standIn.foeScale * descentScaleOf(node.depth),
+          foeScale: standIn.foeScale *
+              descentScaleOf(node.depth, update: run.descentUpdate),
           armour: standIn.armour,
           quietEarly: run.descentGate,
           lateDamage: run.descentGate
@@ -387,7 +411,8 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
               : 1.0,
         );
   if (node.kind == DescentNodeKind.elite) return towerShortcutFloor(floor);
-  return node.kind == DescentNodeKind.fight
+  // Rules 32 (#1860): a Fight node's Elite settled ahead, so the map tells it.
+  return node.kind == DescentNodeKind.fight && run.descentUpdate
       ? _eliteTold(run, node, floor)
       : floor;
 }
