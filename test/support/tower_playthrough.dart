@@ -16,13 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/l10n/app_locale.dart';
-import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/gamedata/db_schema.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/theme_mode_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
@@ -223,6 +225,26 @@ Future<TowerPlay> playTower(
       container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark));
   await settle(10);
 
+  // Turns the figure to the people [id] (the button names the one shown).
+  Future<void> turnToPeople(String id) async {
+    final rows =
+        container.read(localizedDbProvider(racesSchema)).value ?? const {};
+    final name = '${(rows[id] as Map?)?['raceName'] ?? id}';
+    bool shown() => find
+        .descendant(
+            of: find.byKey(const Key('rp_doll_choose')),
+            matching: find.textContaining(name))
+        .evaluate()
+        .isNotEmpty;
+    for (var i = 0; i < 20 && !shown(); i++) {
+      await tapKey('rp_doll_next');
+    }
+    if (!shown()) {
+      note('STUCK: "$name" is not among the figures. ${seen()}');
+      throw StateError('no $id');
+    }
+  }
+
   // --- the door and the creation ---
   await tester.ensureVisible(find.byKey(const Key('menu_tower')));
   await shot('main-menu');
@@ -236,17 +258,25 @@ Future<TowerPlay> playTower(
     await tapKey('tower_climb');
     await shot('creation-race');
     note('CREATION race ${seen()}');
-    await tapKey('choice_card_$race');
-    await tapKey('rp_next');
+    await turnToPeople(race);
+    await tapKey('rp_doll_choose');
     await shot('creation-calling');
     note('CREATION calling ${seen()}');
-    await tapKey('choice_card_$calling');
+    // The five callings stand in a row, by the Tower's own names.
+    await tapKey('rp_calling_tile_$calling');
+    await tapKey('rp_doll_choose');
     await shot('creation-ready');
     await tapKey('rp_start');
+    // The lesson offered before a first climb.
+    if (has('practice_offer_no')) {
+      await shot('practice-offer');
+      await tapKey('practice_offer_no');
+    }
   }
   await settle(10);
 
   // --- the floors ---
+  bool inFight() => find.byType(FightScreen).evaluate().isNotEmpty;
   var floorsPlayed = 0;
   var swappedDie = false;
   var platesChecked = false;
@@ -256,10 +286,27 @@ Future<TowerPlay> playTower(
     // A fork of doors (rules 12) once the floors asked for are played: the
     // run stops here, as at the next floor's stand.
     if (has('tower_door_step') && floorsPlayed >= maxFloors) break;
-    if (has('tower_fight')) {
+    // What stands over the floor and takes its taps comes first.
+    final over = const [
+      'tower_vica_ok',
+      'tower_event_intro',
+      'tower_event_face',
+      'tower_check_tap',
+      'tower_ambush_banner',
+    ].where(has).firstOrNull;
+    if (over != null && !inFight()) {
+      await shot('event-${over.replaceFirst('tower_', '')}');
+      note('EVENT $over ${seen()}');
+      await tapKey(over);
+      await settle(10);
+      continue;
+    }
+    // The floor's stand, or its fight opened straight from the fire's flag.
+    if (has('tower_fight') || inFight()) {
       // The floors asked for are played: stop at the next floor's stand, so
       // the Level Up, the spoils and the offer of the last one are done first.
-      if (floorsPlayed >= maxFloors) break;
+      // An ambush that opened its fight by itself is played: it has no way out.
+      if (floorsPlayed >= maxFloors && !inFight()) break;
       floorsPlayed++;
       final label = texts(8).join(' | ');
       note('FLOOR $floorsPlayed stand: $label');
@@ -300,6 +347,7 @@ Future<TowerPlay> playTower(
       }
       var waited = 0;
       while (waited < 40 &&
+          !inFight() &&
           !(tester.widget(find.byKey(const Key('tower_fight')).first)
                   as ButtonStyleButton)
               .enabled) {
@@ -313,7 +361,7 @@ Future<TowerPlay> playTower(
             ? 'FINDING Fight button stayed disabled for 10 s on floor $floorsPlayed'
             : 'Fight button waited ${waited * 250} ms on floor $floorsPlayed');
       }
-      await tapKey('tower_fight');
+      if (!inFight()) await tapKey('tower_fight');
       await settle(10);
       if (floorsPlayed >= 6 && floorsPlayed <= 8) {
         note(
@@ -401,6 +449,14 @@ Future<TowerPlay> playTower(
             note('FIGHT $floorsPlayed: the loss screen moved on by itself');
           }
           await settle(10);
+          // The death page may swallow the first press as it settles.
+          for (var i = 0; i < 40 && inFight(); i++) {
+            final on = find.text(t('defeat_continue_button'));
+            if (on.evaluate().isNotEmpty) {
+              await tester.tap(on.first, warnIfMissed: false);
+            }
+            await settle(6);
+          }
           break;
         }
         final confirm = find.text(t('confirm_roll_button'));
@@ -634,6 +690,8 @@ Future<TowerPlay> playTower(
       'tower_shortcut_decline',
       'tower_merchant_leave',
       'tower_continue',
+      'tower_market_leave',
+      'tower_foe_banner',
     ]) {
       if (has(k)) {
         eventKey = k;
@@ -641,6 +699,8 @@ Future<TowerPlay> playTower(
       }
     }
     if (eventKey.isNotEmpty) {
+      // The flag by the fire opens the next floor, or its fight.
+      if (eventKey == 'tower_foe_banner' && floorsPlayed >= maxFloors) break;
       await shot('event-${eventKey.replaceFirst('tower_', '')}');
       note('EVENT $eventKey ${seen()}');
       await tapKey(eventKey);
