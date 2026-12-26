@@ -15883,6 +15883,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: les ascensions plus dures, les portes, le marchand au coin du feu (j’espère du pain). Achevez le mannequin, ou finissez l’entraînement.',
   },
+  // The new fight page's last step: a sheet over the dice, so no "finish
+  // the dummy" there (Narrative rewords).
+  'practice_close_page': {
+    AppLanguage.en:
+        'That is the fight! The rest is the climb: the harder climbs, the doors, the merchant by the fire (I hope for bread). End the practice when you like.',
+    AppLanguage.fr:
+        'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: les ascensions plus dures, les portes, le marchand au coin du feu (j’espère du pain). Finissez l’entraînement quand vous voulez.',
+  },
   'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
   'edge_ready': {
     AppLanguage.en: 'EDGE ×2 crit',

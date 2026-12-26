@@ -176,7 +176,7 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
     }
     final step = steps.firstWhere((s) => s.textKey == key);
     // The endless Drawer reaches the last step: End practice is there.
-    if (rerollAlways && key == 'practice_close') {
+    if (rerollAlways && key == 'practice_close_page') {
       expect(find.byKey(const Key('practice_next')), findsWidgets,
           reason: '$tag: End practice is there');
       break;
@@ -204,13 +204,13 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
       default:
         await act();
     }
-    if (key == 'practice_close') break;
+    if (key == 'practice_close_page') break;
     for (var tries = 0; _stepOnScreen() == key && tries < 3; tries++) {
       await act();
     }
   }
   if (rerollAlways) {
-    expect(seen.last, 'practice_close', reason: '$tag: $seen');
+    expect(seen.last, 'practice_close_page', reason: '$tag: $seen');
     expect(rerolls, greaterThan(0), reason: tag);
   } else {
     expect(seen, [for (final s in steps) s.textKey], reason: tag);
