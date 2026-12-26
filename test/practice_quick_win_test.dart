@@ -1,6 +1,7 @@
 // The Tower's practice fight, won fast: the page closed by itself before the
 // coach's last word. It waits for it now: the coach goes to its last step, the
-// page stays, and End practice leaves.
+// page stays, and End practice leaves. (The new page's last step is
+// practice_close_page, its own words.)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,11 +16,11 @@ void main() {
     expect(practiceStepOnScreen(), 'practice_intro');
     int foe() => tester.widget<FightFoePlate>(find.byType(FightFoePlate)).hp;
     for (var i = 0; i < 80 && practiceIsOpen(); i++) {
-      if (practiceStepOnScreen() == 'practice_close') break;
+      if (practiceStepOnScreen() == 'practice_close_page') break;
       await practicePress(tester);
     }
     expect(practiceIsOpen(), isTrue, reason: 'closed before the last word');
-    expect(practiceStepOnScreen(), 'practice_close');
+    expect(practiceStepOnScreen(), 'practice_close_page');
     expect(foe(), lessThanOrEqualTo(0));
     // However long the player reads, and a tap on the battle, it stays.
     await tester.pump(const Duration(seconds: 10));
@@ -28,7 +29,7 @@ void main() {
     await tester.tapAt(const Offset(6, 200));
     await settle(tester);
     expect(practiceIsOpen(), isTrue);
-    expect(practiceStepOnScreen(), 'practice_close');
+    expect(practiceStepOnScreen(), 'practice_close_page');
     await tester.tap(find.byKey(const Key('practice_next')).first);
     await settle(tester);
     expect(practiceIsOpen(), isFalse);
