@@ -27,6 +27,12 @@ class SkillIcons {
     'tower_wrath_of_dawn': 'wrath_of_dawn',
   };
 
+  /// Whether [skillId] has a drawing of its own (a Tower copy has its
+  /// original's), not another skill's lent to it: what a Tower card shows.
+  static bool hasOwn(String skillId) =>
+      allIds.contains(skillId) &&
+      (!_borrowed.containsKey(skillId) || skillId.startsWith('tower_'));
+
   /// Every skill id with a generated icon -- checked at the call site so a
   /// future skill without a matching PNG falls back gracefully instead of
   /// hitting a broken-asset placeholder.

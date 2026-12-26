@@ -83,6 +83,7 @@ import 'tower_discovery.dart' show towerDiscoveryProvider;
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
 import 'tower_face_disc.dart';
+import 'tower_skill_picture.dart';
 import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
@@ -699,7 +700,7 @@ Widget _styledCardFor(
     contents: towerCardContentsOf(reward),
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
-        : null,
+        : towerSkillPictureOf(reward, '${data0['element'] ?? ''}'),
     badge: badge,
     stats: gearNumbers?.stats ?? const [],
     statsMore: gearNumbers?.more ?? 0,
@@ -1041,6 +1042,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             nameKey: nameKey,
             text: text,
             vignette: art,
+            picture:
+                towerSkillPictureOf(reward, '${_row(reward)['element'] ?? ''}'),
             icon: icon,
             rarity: rarity,
             lightBadge: reward.kind == TowerRewardKind.skill ||
@@ -1180,6 +1183,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           : reward.kind == TowerRewardKind.spell
                               ? towerSpellFamily('${row['effect'] ?? ''}')
                               : null),
+                  picture:
+                      towerSkillPictureOf(reward, '${row['element'] ?? ''}'),
                   lightBadge: reward.kind == TowerRewardKind.skill ||
                       reward.kind == TowerRewardKind.rankUp,
                   name: t.name,

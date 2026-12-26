@@ -12,6 +12,9 @@ const Color inkDeep = Color(0xFF090A14);
 
 /// Cold greys, dark to light.
 const Color inkDark = Color(0xFF202E37);
+
+/// The ground of a skill card's own picture (Art's A2 ink, 2.10.524).
+const Color inkCardGround = Color(0xFF151D28);
 const Color inkSlate = Color(0xFF394A50);
 const Color inkGrey = Color(0xFF9AA3A7);
 
