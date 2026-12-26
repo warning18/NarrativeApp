@@ -80,3 +80,6 @@ Left, both caught by `qa_direct_path_test`:
 2. **A test still to roll** ("Revers") still opens over the old floor page.
 
 "Sudden event" after a door just chosen is still there (2.10.524).
+
+Both were fixed the same day (2064e191e): the flag says its fight on arriving, the
+test comes over the fire. Checked by the guard and by hand on floors 1 to 3.
