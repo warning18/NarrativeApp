@@ -1996,10 +1996,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Vous renoncez au butin de l’étage, à sa carte et aux soins qu’apporte une victoire.',
   },
   // The parley's cost in one short line, under Talk (less is more, round 2;
-  // Narrative's words to come).
+  // Narrative's words).
   'tower_parley_forgo_short': {
     AppLanguage.en: 'No spoils, no card, no healing.',
-    AppLanguage.fr: 'Sans butin, ni carte, ni soins.',
+    AppLanguage.fr: 'Ni butin, ni carte, ni soins.',
   },
   'tower_parley_talk': {
     AppLanguage.en: 'Talk',
@@ -4296,7 +4296,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   // What follows the doors, whichever is taken (it read like the Elite door;
-  // the manager's words, 26 Dec, Narrative to check).
+  // the manager's words, 26 Dec, Narrative's yes).
   'tower_door_landing_elite': {
     AppLanguage.en: 'Past the door: an Elite.',
     AppLanguage.fr: 'Après la porte : un adversaire d’élite.',
