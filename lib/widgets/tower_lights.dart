@@ -294,6 +294,26 @@ class TowerLights extends StatelessWidget {
                     rect: frame,
                     child:
                         picture(descent ? 'stair_dark.png' : 'tower_dark.png')),
+                // Where the picture ends above the page's foot (lifted to
+                // keep its lights clear of the buttons), its last rows fade
+                // into the ground: no straight edge.
+                if (frame.bottom < h - 0.5)
+                  Positioned(
+                      key: const Key('tower_lights_fade'),
+                      left: 0,
+                      right: 0,
+                      top: frame.bottom - 14 * s,
+                      height: 14 * s + 1,
+                      child: IgnorePointer(
+                          child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                            inkDeep.withValues(alpha: 0),
+                            inkDeep
+                          ]))))),
                 if (veil > 0)
                   Positioned.fill(
                       child: ColoredBox(
