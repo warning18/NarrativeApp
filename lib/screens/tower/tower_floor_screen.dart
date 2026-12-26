@@ -207,6 +207,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Whether the floor's page has scrolled from its top (#1881).
   bool _scrolled = false;
 
+  /// The page [_scrolled] was measured on: a new page opens at its top
+  /// without a scroll event, so the fade is put away when the page changes
+  /// (QA's L3: the heading stayed dark on the pages after a lifted card).
+  String? _scrollPage;
+
   /// [page] with its top fading across the width once it has scrolled, so
   /// no line passes between the bookmarks' tags (#1881, the fade look).
   Widget _tabsScrollGuard(Widget page) => TowerTabsFade(
@@ -614,6 +619,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       _pickGear(run, data, true);
       return;
     }
+    // A Level Up's card is taken with Take, no second confirmation (the
+    // user, 26 Dec); a card that asks a choice (a stat to raise) still asks
+    // it.
+    if (run.table == TowerTableKind.levelUp &&
+        run.offer[i].kind != TowerRewardKind.statPick) {
+      towerShowStandingToast(context, ref, run, data, run.offer[i]);
+      _pick(run, data, i);
+      return;
+    }
     _hold(run, i);
   }
 
@@ -1013,6 +1027,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       );
     }
     final choosing = run.status == TowerStatus.choosing;
+    // A card table (the loot and the Level Up hands): no rail (2.10.519).
+    final handPage = choosing &&
+        towerHandPageOf(run) &&
+        !towerDoorPending(run) &&
+        !run.checkPending &&
+        run.pendingGear == null &&
+        _pending == null &&
+        _bookmark == null;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
@@ -1057,6 +1079,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             event?.landsOn != null
         ? (run.floor, event!.landsOn!)
         : null;
+    final page = '${run.seed}:${run.floor}:${run.status.name}:'
+        '${run.offer.length}:${run.atPouchStep}:${run.pendingGear != null}:'
+        '${run.checkPending}:${run.stallOffer.length}';
+    if (page != _scrollPage) {
+      _scrollPage = page;
+      _scrolled = false;
+    }
     // Where the hero's head stands on the rail: on the floor won, it is
     // already on the next notch (or the stair's landing), so the step is
     // taken as the cards open, never after a defeat (the run is over then).
@@ -1165,9 +1194,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   // The rail keeps its place and its width on every screen of the
-                                  // floor, the card choices included: nothing jumps when they open.
-                                  // The fire page has none (fire B).
-                                  if (fireBare)
+                                  // floor but the card tables and the fire: there the hand (or
+                                  // the scene) takes the whole width and the floor's number sits
+                                  // with the health or at the top (2.10.519, fire B).
+                                  if (handPage || fireBare)
                                     const SizedBox(width: 8)
                                   else
                                     SizedBox(
@@ -1246,7 +1276,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                         (choosing &&
                                                             !run.checkPending))
                                                       TowerHealthBand(
-                                                          run: run, data: data),
+                                                          run: run,
+                                                          data: data,
+                                                          floor: handPage &&
+                                                                  !run.isDescent
+                                                              ? run.floor
+                                                              : null),
                                                     Expanded(
                                                         // A setback's check waiting (the event modal): the
                                                         // floor under a dimmed sheet, one button to roll it.
@@ -1565,12 +1600,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     if (fireBare && run.health < maxHp && maxHp > 0)
                       Positioned(
                         // Centred over his head, on its own dark plate.
-                        left: seat.center.dx - 44,
-                        width: 88,
+                        // Room for large text (QA: "13/29" ran over at
+                        // 1.3x); the plate scales down past it.
+                        left: seat.center.dx - 64,
+                        width: 128,
                         top: seat.top + seat.height * 0.45 - 22,
                         child: Center(
-                            child:
-                                TowerFireHealth(now: run.health, max: maxHp)),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: TowerFireHealth(
+                                    now: run.health, max: maxHp))),
                       ),
                     if (fireBare)
                       Positioned(
