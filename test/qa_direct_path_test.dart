@@ -125,6 +125,8 @@ void main() {
         // The flag says what it opens.
         if (next == 'tower_foe_banner') {
           await rig.settle(10);
+          // (The tap before may have opened the fight already.)
+          if (inFight() || !rig.has('tower_foe_banner')) continue;
           if (!rig.has('tower_foe_banner_word') ||
               !rig.has('tower_foe_banner_names')) {
             wrong.add('$name: the flag has no words after $last');
