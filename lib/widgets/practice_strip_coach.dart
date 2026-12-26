@@ -41,6 +41,7 @@ class PracticeStripCoach extends StatelessWidget {
     this.lineTop,
     this.lineRooms = const [],
     this.stacked = false,
+    this.lineAvoid = const [],
     this.veils = const [],
     this.last = false,
   });
@@ -60,6 +61,10 @@ class PracticeStripCoach extends StatelessWidget {
   /// A long line: its Next and Skip go under the words, which get the whole
   /// width (never a narrow column beside the buttons).
   final bool stacked;
+
+  /// Words of the page the line must not half-cover (the round's line, left
+  /// of the die): it covers them whole or clears them.
+  final List<Rect> lineAvoid;
 
   /// The game's own red buttons while Next is asked: veiled grey, so only one
   /// red button asks for the tap.
@@ -197,7 +202,7 @@ class PracticeStripCoach extends StatelessWidget {
     if (small) {
       return Positioned.fill(
           child: CustomSingleChildLayout(
-              delegate: _RoomsLayout(lineRooms), child: words));
+              delegate: _RoomsLayout(lineRooms, lineAvoid), child: words));
     }
     return Positioned(
       left: 10,
@@ -277,9 +282,10 @@ class PracticeLineRoom {
 /// Puts the line in the first room its height fits in; in the tallest one if
 /// none.
 class _RoomsLayout extends SingleChildLayoutDelegate {
-  _RoomsLayout(this.rooms);
+  _RoomsLayout(this.rooms, [this.avoid = const []]);
 
   final List<PracticeLineRoom> rooms;
+  final List<Rect> avoid;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -292,12 +298,31 @@ class _RoomsLayout extends SingleChildLayoutDelegate {
         orElse: () =>
             rooms.reduce((a, b) => b.rect.height > a.rect.height ? b : a));
     final r = room.rect;
-    return Offset(r.left, room.foot ? r.bottom - childSize.height : r.top);
+    final h = childSize.height;
+    var y = room.foot ? r.bottom - h : r.top;
+    // Never half on the page's own words: cover them whole, or clear them.
+    for (final a in avoid) {
+      final cut = Rect.fromLTWH(r.left, y, childSize.width, h).intersect(a);
+      if (cut.width <= 1 || cut.height <= 1 || cut == a) continue;
+      final over = a.top - 2;
+      final below = a.bottom + 2;
+      if (over >= r.top && over + h >= a.bottom) {
+        y = over;
+      } else if (below + h <= r.bottom) {
+        y = below;
+      } else if (a.top - 2 - h >= r.top) {
+        y = a.top - 2 - h;
+      }
+    }
+    return Offset(r.left, y);
   }
 
   @override
   bool shouldRelayout(_RoomsLayout old) =>
       old.rooms.length != rooms.length ||
+      old.avoid.length != avoid.length ||
+      [for (var i = 0; i < avoid.length; i++) old.avoid[i] != avoid[i]]
+          .any((d) => d) ||
       [
         for (var i = 0; i < rooms.length; i++)
           old.rooms[i].rect != rooms[i].rect ||
