@@ -649,11 +649,12 @@ bool _isStore(TowerEventKind kind) =>
 /// The store (floor events PR 4) on the landing after the run of [seed]
 /// wins [floor]: a merchant or a bargain of the peaceful draw
 /// (_peacefulDrawn), or a merchant after each boss of [towerShopFloors]
-/// (rules 11, towerShopFloorsOf: and before the floor-20 boss),
+/// (rules 11, towerShopFloorsOf: and before the floor-20 boss; with
+/// [floor9], before the floor-10 one too),
 /// its clan drawn on that floor's own index of the draw (after its first
 /// draw, as _peacefulDrawn reads them).
-_Drawn? _storeDrawn(int seed, int floor, int rules) {
-  if (towerShopFloorsOf(rules).contains(floor)) {
+_Drawn? _storeDrawn(int seed, int floor, int rules, {bool floor9 = false}) {
+  if (towerShopFloorsOf(rules, floor9: floor9).contains(floor)) {
     final random =
         towerRandom(seed, towerPeacefulDraw + floor, TowerStream.board)
           ..nextDouble();
@@ -680,7 +681,7 @@ _Drawn? _storeOf(TowerRun run, int floor) {
         clanId: drawn.clanId);
   }
   if (!run.doorsOn || !towerForkQuiet(floor)) {
-    return _storeDrawn(run.seed, floor, run.rules);
+    return _storeDrawn(run.seed, floor, run.rules, floor9: run.floor9Stall);
   }
   final id = towerDoorTakenAt(run, floor + 1);
   final store = id == null ? null : towerDoorStoreOf(id);
@@ -712,7 +713,7 @@ TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) {
 /// below it once the landing is reached: floor 20 is a gate.)
 bool _fixedShopUnseen(TowerRun run, int floor) =>
     !run.isDescent &&
-    towerShopFloorsOf(run.rules).contains(floor) &&
+    towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor) &&
     !run.bought.containsKey(floor);
 
 TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
@@ -1010,7 +1011,7 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
 /// (towerStrangerRoll). Never on a Green Descent.
 bool towerStrangerAt(TowerRun run, int floor) {
   if (run.isDescent ||
-      !towerStrangerFloorFits(floor, run.rules) ||
+      !towerStrangerFloorFits(floor, run.rules, floor9: run.floor9Stall) ||
       // The user's call of 9 December 2026 (v2.10.275): he sits by the
       // bonfire only, never behind a Market door (the Market is its own
       // screen, towerMarketOf).
@@ -1048,7 +1049,7 @@ TowerRareKeeper? _rareKeeperDrawnAt(TowerRun run, int floor) {
   final rules = run.isDescent ? towerRareMerchantRules : run.rules;
   if (rules < towerRareMerchantRules ||
       (run.isDescent && !run.descentGate) ||
-      !towerStrangerFloorFits(floor, rules) ||
+      !towerStrangerFloorFits(floor, rules, floor9: run.floor9Stall) ||
       towerIsMarketAt(run, floor)) {
     return null;
   }
@@ -1071,7 +1072,7 @@ bool towerOwnWaresAt(TowerRun run, int floor) =>
 /// bonfire's keeper). Never on a Green Descent.
 bool towerIsMarketAt(TowerRun run, int floor) =>
     !run.isDescent &&
-    (towerShopFloorsOf(run.rules).contains(floor) ||
+    (towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor) ||
         (run.doorsOn && towerForkQuiet(floor)));
 
 /// The first rules whose Markets keep one keeper usually, two at most (the
@@ -1093,7 +1094,8 @@ const int towerMarketKeeperRules = 20;
   }
   return (
     trader: true,
-    smith: smithFloor && towerShopFloorsOf(run.rules).contains(floor),
+    smith: smithFloor &&
+        towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor),
   );
 }
 

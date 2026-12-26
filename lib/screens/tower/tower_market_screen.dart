@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/pixel_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_floor9_stall.dart' show towerFloor9Stall;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_market.dart';
@@ -295,6 +296,9 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
 
   String _greeting(WidgetRef ref, TowerStallKeeper k) => switch (k) {
         TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
+        // Floor 9's (tower_floor9_stall.dart): who waits on the next floor.
+        _ when widget.market.floor == towerFloor9Stall =>
+          tr(ref, 'tower_market_greet_floor9'),
         _ => tr(ref, 'tower_market_greet_trader'),
       };
 

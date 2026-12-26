@@ -82,6 +82,8 @@ void main() {
     // 4,000 seeds the cleric 19.50 -> 19.48 %): was 592 / 60068.
     // The simulator plays the skills' extras (#1798; Dawn Lance pierces):
     // was 593 / 60071.
-    expect(pin, (top: 594, floorSum: 60087));
+    // The merchant of floor 9 (#1241, tower_floor9_stall.dart; 24.75 ->
+    // 25.33 %): was 594 / 60087.
+    expect(pin, (top: 608, floorSum: 59967));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
