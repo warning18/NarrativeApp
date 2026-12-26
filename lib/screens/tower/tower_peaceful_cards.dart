@@ -296,6 +296,10 @@ class TowerParleyCard extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
         if (lead != null) lead!,
+        // Dominion's and Vigil's officers stand guard in person (the sheet's
+        // picture is the event's; the foe's figure is not repeated).
+        if (towerOfficerClans.contains(clanId))
+          const Center(child: TowerNpcFigure('guardian')),
         if (faction != null) ...[
           const SizedBox(height: 8),
           ClanDisc(faction, size: 28, name: true),
