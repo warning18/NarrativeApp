@@ -8884,6 +8884,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Damage Multiplier',
     AppLanguage.fr: 'Multiplicateur de dégâts',
   },
+  // What a skill's blow does to the foes beside its target (splashShare).
+  'splash_label': {
+    AppLanguage.en: 'To other foes',
+    AppLanguage.fr: 'Aux autres ennemis',
+  },
+  'splash_label_one': {
+    AppLanguage.en: 'To one other foe',
+    AppLanguage.fr: 'À un autre ennemi',
+  },
   'active_skill_label': {
     AppLanguage.en: 'Active Skill',
     AppLanguage.fr: 'Compétence active'

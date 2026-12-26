@@ -6,7 +6,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../combat/combat_engine.dart' show SkillPowerKind, skillPowerAt;
 import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
+import '../../combat/skill_extras.dart' show SkillExtras;
 import '../../data/description_text.dart' show withResolvedPlaceholders;
 import '../../data/tower/tower_hero.dart' show towerHeroOf;
 import '../../l10n/app_locale.dart';
@@ -53,6 +55,17 @@ Future<void> showTowerSkillInfo(
   final description =
       skillDescriptionOf(skill, language: lang, calling: calling);
   final rank = towerSkillRank(ref, skillId);
+  // What the blow does to the foes beside its target, as the offer card says
+  // it ("others N": Whirlwind, Rain of Arrows).
+  final run = ref.read(towerProvider).value?.run;
+  final extras = SkillExtras.fromRecord(skill);
+  final power = run == null || data == null
+      ? null
+      : skillPowerAt(skill, rank,
+          baseDamage: towerHeroOf(run, data).baseDamage);
+  final splash = power?.kind == SkillPowerKind.damage
+      ? (power!.value * extras.splashShare).round()
+      : 0;
   return showDetailDialog(
     context,
     title: skillDisplayName(skillId, language: lang),
@@ -65,6 +78,10 @@ Future<void> showTowerSkillInfo(
       if (faceType != null && rank > 0)
         MapEntry(
             t('tower_skill_bonus'), '+$rank ${t(towerBasicUnitKey(faceType))}'),
+      if (splash > 0)
+        MapEntry(
+            t(extras.splashTargets == 1 ? 'splash_label_one' : 'splash_label'),
+            '$splash'),
       if (element != null && element != 'None')
         MapEntry(t('element_label'), element),
       if (cost > 0) MapEntry(t('cost_label'), '$cost'),
