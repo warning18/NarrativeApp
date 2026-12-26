@@ -15,11 +15,11 @@ void main() {
     expect(practiceStepOnScreen(), 'practice_intro');
     int foe() => tester.widget<FightFoePlate>(find.byType(FightFoePlate)).hp;
     for (var i = 0; i < 80 && practiceIsOpen(); i++) {
-      if (practiceStepOnScreen() == 'practice_close') break;
+      if (practiceStepOnScreen() == 'practice_close_page') break;
       await practicePress(tester);
     }
     expect(practiceIsOpen(), isTrue, reason: 'closed before the last word');
-    expect(practiceStepOnScreen(), 'practice_close');
+    expect(practiceStepOnScreen(), 'practice_close_page');
     expect(foe(), lessThanOrEqualTo(0));
     // However long the player reads, and a tap on the battle, it stays.
     await tester.pump(const Duration(seconds: 10));
@@ -28,7 +28,7 @@ void main() {
     await tester.tapAt(const Offset(6, 200));
     await settle(tester);
     expect(practiceIsOpen(), isTrue);
-    expect(practiceStepOnScreen(), 'practice_close');
+    expect(practiceStepOnScreen(), 'practice_close_page');
     await tester.tap(find.byKey(const Key('practice_next')).first);
     await settle(tester);
     expect(practiceIsOpen(), isFalse);
