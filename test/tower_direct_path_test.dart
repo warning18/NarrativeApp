@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_condition.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_dice.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -123,6 +124,38 @@ void main() {
             reason: 'seed $seed floor $floor');
       }
     }
+  });
+
+  test('a floor\'s setback told on the banner, rolled after the win', () {
+    var told = 0, onFloor2 = 0;
+    for (var seed = 1; seed <= 80; seed++) {
+      for (var floor = 1; floor <= 30; floor++) {
+        final run = at(seed, floor).copyWith(fightOpen: false);
+        final event = towerEventOf(run, data);
+        final banner = towerSetbackOnBanner(run, data);
+        final holds = event?.kind == TowerEventKind.test &&
+            !event!.revisit &&
+            event.setbacksLeft > 0 &&
+            towerLandingStepOf(run, data) == TowerLandingStep.fight;
+        expect(banner != null, holds, reason: 'seed $seed floor $floor');
+        if (banner == null) continue;
+        told++;
+        if (floor == 2) onFloor2++;
+        // What the banner tells is what the check's card will roll.
+        expect(banner.ability, isNotNull);
+        expect(banner.dc, event!.dc);
+        expect(banner.modifier, event.modifier);
+        expect(banner.chance, event.chance);
+        expect(banner.fallTo, event.fallTo);
+        // No step before the fight, nothing rolled: the fight comes first.
+        expect(towerChoiceBeforeFight(run, data), isNull);
+        expect(run.checkPending, isFalse);
+        // Once the fight is begun the banner is gone.
+        expect(towerSetbackOnBanner(towerBeginFight(run), data), isNull);
+      }
+    }
+    expect(told, greaterThan(0), reason: 'no setback met');
+    expect(onFloor2, greaterThan(0), reason: 'no setback on floor 2');
   });
 
   test('every floor effect a stable id; an Elite pack its own words', () {
