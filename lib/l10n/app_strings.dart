@@ -5792,6 +5792,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Gardez quelques potions dans le sac\u00a0: elles décident les combats durs.',
   },
+  // Fell with a potion they had the time to drink (#1744).
+  'tower_recap_hint_potion_unused': {
+    AppLanguage.en:
+        'A potion you keep saves no one: drink before the next blow.',
+    AppLanguage.fr:
+        'Une potion gardée ne sauve personne\u00a0: buvez avant le prochain coup.',
+  },
   'tower_recap_hint_die': {
     AppLanguage.en:
         'Carry a die other than your calling’s: it covers what yours cannot.',
