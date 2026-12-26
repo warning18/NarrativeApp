@@ -534,6 +534,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
   },
+  // The Descent's forecast (rules 32): the same box, in depths, with its four
+  // stretches (one sky each, a guardian closing it).
+  'descent_forecast_until': {
+    AppLanguage.en: '{sky} until depth {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à la profondeur {n}, puis {next}',
+  },
+  'descent_forecast_last': {
+    AppLanguage.en: '{sky} to the last depth',
+    AppLanguage.fr: '{sky} jusqu’à la dernière profondeur',
+  },
+  'descent_forecast_storm': {
+    AppLanguage.en: '{name} at depth {n}, from round 2',
+    AppLanguage.fr: '{name} à la profondeur {n}, dès la 2e manche',
+  },
+  'descent_forecast_legend': {
+    AppLanguage.en: 'Outlined square: a guardian',
+    AppLanguage.fr: 'Case cerclée\u00a0: un gardien',
+  },
+  'descent_stretch_1': {AppLanguage.en: 'canopy', AppLanguage.fr: 'canopée'},
+  'descent_stretch_2': {AppLanguage.en: 'groves', AppLanguage.fr: 'bosquets'},
+  'descent_stretch_3': {AppLanguage.en: 'ruins', AppLanguage.fr: 'ruines'},
+  'descent_stretch_4': {AppLanguage.en: 'cistern', AppLanguage.fr: 'citerne'},
   'tower_forecast_last': {
     AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
@@ -543,7 +565,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // present stretch and the next alike, as it names the floor.
   'tower_forecast_storm': {
     AppLanguage.en: '{name} on floor {n}, from round 2',
-    AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
+    AppLanguage.fr: '{name} à l\u2019étage {n}, dès la 2e manche',
   },
   // The long press: what each storm does (n: the share of health).
   'tower_storm_thunderstorm': {
@@ -2088,6 +2110,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_bargain_ember_gain_text': {
     AppLanguage.en: 'heals {n}% of your health',
     AppLanguage.fr: 'rend {n}\u00a0% de votre santé',
+  },
+  'tower_bargain_ember_gain_full': {
+    AppLanguage.en: 'nothing to heal, your health is full',
+    AppLanguage.fr: 'rien à soigner, votre santé est au maximum',
   },
   'tower_bargain_ember_cost_text': {
     AppLanguage.en: '{n} coins',
@@ -4264,6 +4290,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Heal {n} health; a Hex on the next fight is lifted.',
     AppLanguage.fr:
         'Soignez {n} points de vie\u00a0; un mauvais sort sur le prochain combat est levé.',
+  },
+  // At full health (#1946); with no Hex to lift, tower_door_figure_rest_full.
+  'tower_door_figure_shrine_full_hex': {
+    AppLanguage.en: 'Health is full: a Hex on the next fight is lifted.',
+    AppLanguage.fr:
+        'Santé au maximum\u00a0: un mauvais sort sur le prochain combat est levé.',
   },
   'tower_door_figure_cache': {
     AppLanguage.en: '+{coins} coins.',
@@ -17603,8 +17635,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La santé remonte à {n} / {max}',
   },
   'tower_bm_bag': {
-    AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
-    AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
+    AppLanguage.en: 'Potions ×{t} · antidotes ×{a}',
+    AppLanguage.fr: 'Potions ×{t} · antidotes ×{a}',
+  },
+  // A tap on the bag's potion box: where the next fight's potions come from.
+  'tower_bm_potions': {
+    AppLanguage.en: 'Flask {f}, refilled each fight · bag {p}/{cap}',
+    AppLanguage.fr: 'Fiole {f}, remplie à chaque combat · sac {p}/{cap}',
   },
   'tower_inv_bag': {AppLanguage.en: 'Bag', AppLanguage.fr: 'Sac'},
   'tower_inv_bag_aside': {

@@ -202,7 +202,9 @@ int towerBloodCostFor(SimCharacter hero) =>
 /// climb's rules).
 TowerSky towerRunSkyOf(TowerRun run, int floor) => floor <= run.skyClearUntil
     ? const TowerSky(WeatherKind.clear)
-    : towerSkyFor(run.seed, floor, rules: run.rules);
+    : run.descentUpdate
+        ? descentSkyFor(run.seed, floor)
+        : towerSkyFor(run.seed, floor, rules: run.rules);
 
 /// One floor of a map scrap.
 class TowerMapLine {
