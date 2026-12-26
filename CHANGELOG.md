@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.527+1609]
+
+- **Details open with a simple tap.** A curse's title reads on a tap, the clan crest on the compass opens its clan where it has no tap of its own, and a die card of the Tower's offer wears a small (i) that opens its faces (the long press still works).
+- **The Marks shop says what an unlock needs first.** A greyed unlock that needs another one bought has one quiet line under its name: "First: ..." / "D'abord : ...".
+- **The practice opens straight on the fight.** No Enter button first; the coach's sheet sits above the highest plate, a step that needs a thrown die asks for Roll first, and the last step has no counter.
+
 ## [2.10.526+1608]
 
 - **The Marks page is lighter.** The Buy button is one flat red button of one size everywhere. What you own folds under one line, the perks fold while the Unlocks are not all bought, and each tab lights the number of things you can buy now (the same number as the Marks button on the end page). The record (best floor, climbs, wins) sits quietly at the foot of the page. The Looks tab is hidden until the banner trims are drawn; the ones already bought stay in your save.
