@@ -846,17 +846,13 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// [wardRanks] (a climb begun with it, TowerRun.wardRanks): a ward that
 /// deals no damage gains one block a tier and stays a ward, instead of a
 /// multiplier that made it a strike for 1 (#1842).
-/// The rank-up measure's (r1) switch: every climb plays [applySkillTier]'s
-/// rankFloor. Null in play (each climb its own, TowerRun.rankFloor).
-bool? skillRankFloorOverride;
-
 /// [rankFloor] (rules 33, TowerRun.rankFloor): each tier gains at least one
 /// on the skill's main number ([skillPowerAt]) for a hero of [baseDamage]
 /// (a step that already moves keeps its own); Channel and Prayer one mana a
 /// tier and no strike.
 Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier,
     {bool wardRanks = false, int baseDamage = 0, bool rankFloor = false}) {
-  final floored = (skillRankFloorOverride ?? rankFloor) && tier > 0
+  final floored = rankFloor && tier > 0
       ? _rankFloored(skill, tier, wardRanks: wardRanks, baseDamage: baseDamage)
       : null;
   if (floored != null) return floored;

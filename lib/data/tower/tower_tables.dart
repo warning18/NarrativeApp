@@ -246,9 +246,13 @@ const Map<String, double> towerProfessionPeakScale = {
 /// each floor's Elite before the fight, on the same [eliteChance] drawn from
 /// the floor's own stream (towerEliteToldFloorOf), so the banner can say
 /// "Elite"; the fight draws none of its own, and the win pays as an Elite's
-/// (its coins, XP, loot), where the fight's own draw paid nothing extra.
-/// Not live until the user's yes.
-const int towerRulesLive = 32;
+/// its coins and loot, its XP an ordinary floor's (the user's (b); paid in
+/// full it cost half a point a calling). And every rank of a skill gains at
+/// least one on its main number (TowerRun.rankFloor, combat_engine.dart's
+/// applySkillTier): Channel and Prayer a mana a rank, no strike (r1).
+/// Balance-neutral (docs/simulation/elite-told.md). Live: a new climb plays
+/// rules 33 (32 is the switch back).
+const int towerRulesLive = 33;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may

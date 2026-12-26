@@ -177,16 +177,9 @@ String? towerRankUpFor(
 /// [skillId], best first ([towerRankUpFor]'s order); null when [skillId]
 /// would sit on a face of the die (the card stays a skill card), empty
 /// when no skill on the die has a tier left (so does it).
-/// The rank-up measure's (r2) switch: a rank that gains nothing on its
-/// skill's main number for this hero is not offered. Off (null) in play.
-bool? towerSkipEmptyRanksOverride;
-
-/// The measure's count of the rank-up cards dealt, and of those that gain
-/// nothing on the skill's main number for the hero (towerRankGains).
-int debugRanksDealt = 0, debugEmptyRanksDealt = 0;
-
 /// Whether ranking [id] up once more raises its main number for [hero]
-/// (skillPowerAt, at the hero's base damage).
+/// (skillPowerAt, at the hero's base damage): always on rules 33
+/// (TowerRun.rankFloor).
 bool towerRankGains(
     String id, TowerHeroView hero, Map<String, dynamic> skills) {
   final skill = skills[id];
@@ -237,9 +230,9 @@ List<String>? towerRankUpsFor(
     ..addAll(hero.basicSkills
         ? towerBasicRankUps(hero.diceFaces, skills, hero.skillTiers)
         : const [])
-    ..removeWhere((id) =>
-        (towerSkipEmptyRanksOverride ?? false) &&
-        !towerRankGains(id, hero, skills));
+    // Rules 33 (TowerRun.rankFloor): a rank that still raises nothing (a
+    // skill with no main number, Winter's Hush) is not offered.
+    ..removeWhere((id) => hero.rankFloor && !towerRankGains(id, hero, skills));
 }
 
 /// How many skills one card of a table tries before it is left off: each
@@ -808,7 +801,7 @@ List<String> towerSpoilsFor({
     LootContext(
       chapter: floor.chapter,
       playerLuck: luck,
-      isElite: floor.elitePays || floor.kind == TowerFloorKind.warden,
+      isElite: floor.elite || floor.kind == TowerFloorKind.warden,
       hasBossOrUnique: floor.kind == TowerFloorKind.boss,
       enemyCount: floor.enemyIds.length,
       affixCount: floor.affixes.length,
@@ -878,8 +871,6 @@ TowerReward? towerCardOf(TowerHeroView hero, Map<String, dynamic> skills,
   }
   for (final up in ups) {
     if (!onTable(up)) {
-      debugRanksDealt++;
-      if (!towerRankGains(up, hero, skills)) debugEmptyRanksDealt++;
       return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
     }
   }

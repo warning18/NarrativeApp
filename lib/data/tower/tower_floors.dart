@@ -126,7 +126,6 @@ class TowerFloor {
     this.elite = false,
     this.elitePack = false,
     this.eliteTold = false,
-    this.eliteUnpaid = false,
     this.eliteXpUnpaid = false,
     this.events = 0,
     this.heat = 0,
@@ -202,23 +201,14 @@ class TowerFloor {
   /// opening makes no Elite roll of its own (a Descent's Fight node, #1860).
   final bool eliteTold;
 
-  /// The measure's (a0) only (towerEliteToldPaidOverride false): an Elite
-  /// settled ahead that pays as the fight's own draw does today, nothing
-  /// extra. Never set in play.
-  final bool eliteUnpaid;
-
-  /// Rules 33's settled Elite ((b), awaiting the user's yes): its win pays its coins and
+  /// Rules 33's settled Elite (the user's (b)): its win pays its coins and
   /// loot as an Elite's, its Tower XP as an ordinary floor's (paying both
   /// cost about half a point a calling, docs/simulation/elite-told.md).
   final bool eliteXpUnpaid;
 
-  /// Whether the win pays its coins and loot as an Elite's: [elite], but for
-  /// the measure's unpaid one ([eliteUnpaid]).
-  bool get elitePays => elite && !eliteUnpaid;
-
-  /// Whether the win pays its Tower XP as an Elite's: [elitePays], but for
-  /// rules 33's settled Elite ([eliteXpUnpaid]).
-  bool get elitePaysXp => elitePays && !eliteXpUnpaid;
+  /// Whether the win pays its Tower XP as an Elite's: [elite], but for rules
+  /// 33's settled Elite ([eliteXpUnpaid]).
+  bool get elitePaysXp => elite && !eliteXpUnpaid;
 
   /// The floor events' version of the run it is in (TowerRun.events): with
   /// them on, the foes' scale is towerEventsFoeScale and [extra] reads
@@ -264,7 +254,6 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: eliteTold,
-        eliteUnpaid: eliteUnpaid,
         eliteXpUnpaid: eliteXpUnpaid,
         events: events,
         heat: heat,
@@ -277,10 +266,8 @@ class TowerFloor {
       );
 
   /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn;
-  /// [unpaid]: the measure's a0 ([eliteUnpaid]).
-  TowerFloor withEliteTold(bool elite,
-          {bool unpaid = false, bool xpUnpaid = false}) =>
-      TowerFloor(
+  /// [xpUnpaid]: a drawn Elite's XP an ordinary floor's ([eliteXpUnpaid]).
+  TowerFloor withEliteTold(bool elite, {bool xpUnpaid = false}) => TowerFloor(
         floor: floor,
         kind: kind,
         chapter: chapter,
@@ -290,7 +277,6 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: true,
-        eliteUnpaid: unpaid && elite && !this.elite,
         eliteXpUnpaid: xpUnpaid && elite && !this.elite,
         events: events,
         heat: heat,

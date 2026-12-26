@@ -29,11 +29,12 @@ void main() {
               unlocksOwned: towerAllUnlocked.unlocksOwned)
           .copyWith(floor: floor);
 
-  test('rules 33 is the newest, not yet live; a new climb carries it', () {
+  test('rules 33 is live and the newest; a new climb carries it', () {
     expect(towerRulesMax, towerEliteToldRules);
-    expect(towerRulesLive, lessThan(towerEliteToldRules));
+    expect(towerRulesLive, towerEliteToldRules);
     expect(at(1, 1).eliteTold, isTrue);
     expect(at(1, 1, rules: 32).eliteTold, isFalse);
+    expect(at(1, 1, rules: 32).rankFloor, isFalse);
     // Saved and read back.
     final run = at(3, 4);
     expect(TowerRun.fromJson(run.toJson()).eliteTold, isTrue);
@@ -58,10 +59,10 @@ void main() {
         if (old.elite) expect(floorOf.elite, isTrue);
         expect(floorOf.enemyIds, old.enemyIds);
         expect(floorOf.affixes, old.affixes);
-        // The settled Elite pays its coins and loot as an Elite's; its XP
-        // as an ordinary floor's, but where the plan made it one.
-        expect(floorOf.elitePays, floorOf.elite);
+        // The settled Elite pays its coins and loot as an Elite's (elite);
+        // its XP as an ordinary floor's, but where the plan made it one.
         expect(floorOf.elitePaysXp, old.elite);
+        expect(run.rankFloor, isTrue);
         // The floors where the fight would have drawn.
         if (!old.elite &&
             old.enemyIds.length == 1 &&
@@ -86,25 +87,6 @@ void main() {
       final first = towerFloorOf(at(seed, 1), data);
       expect(first.elite, isFalse);
     }
-  });
-
-  test('the measure\'s a0: settled, told, paid as today', () {
-    towerEliteToldPaidOverride = false;
-    addTearDown(() => towerEliteToldPaidOverride = null);
-    var unpaid = 0;
-    for (var seed = 1; seed <= 200; seed++) {
-      for (var floor = 2; floor <= 30; floor++) {
-        final run = at(seed, floor);
-        final f = towerFloorOf(run, data);
-        final planned = towerFloorOf(at(seed, floor, rules: 32), data).elite;
-        if (f.elite && !planned) {
-          unpaid++;
-          expect(f.elitePays, isFalse);
-        }
-        if (planned) expect(f.elitePays, isTrue);
-      }
-    }
-    expect(unpaid, greaterThan(0));
   });
 
   test('how often a told Elite could be talked past (a parley)', () {

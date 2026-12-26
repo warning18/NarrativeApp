@@ -343,9 +343,8 @@ LootContext towerLootContextOf(TowerFloor floor,
     LootContext(
       chapter: floor.chapter,
       playerLuck: luck,
-      isElite: floor.elitePays ||
-          floor.elitePack ||
-          floor.kind == TowerFloorKind.warden,
+      isElite:
+          floor.elite || floor.elitePack || floor.kind == TowerFloorKind.warden,
       hasBossOrUnique: floor.kind == TowerFloorKind.boss,
       enemyCount: floor.enemyIds.length,
       affixCount: floor.affixes.length,
