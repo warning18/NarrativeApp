@@ -190,6 +190,9 @@ void main() {
     final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
     await _open(
         t, TowerEndScreen(run: run, progress: _full, firstWinBonus: 20));
+    // The tally is folded under Details.
+    await t.tap(find.byKey(const Key('tower_end_details')));
+    await _settle(t);
     expect(find.byKey(const Key('tower_end_banked')), findsOneWidget);
     expect(find.byKey(const Key('tower_end_first_win')), findsOneWidget);
     expect(find.textContaining('Coins left: 20'), findsOneWidget);

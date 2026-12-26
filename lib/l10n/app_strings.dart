@@ -2677,6 +2677,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Quitter la Tour\u00a0? L’ascension s’arrête et rapporte ses marques.',
   },
+  // The end screen's folded numbers (UX-2, less-is-more).
+  'tower_end_details': {
+    AppLanguage.en: 'Details',
+    AppLanguage.fr: 'Détails',
+  },
   'tower_back': {
     AppLanguage.en: 'Back to the menu',
     AppLanguage.fr: 'Retour au menu',
@@ -3323,7 +3328,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_recap_place': {
     AppLanguage.en: 'Depth {floor} · round {round}',
-    AppLanguage.fr: 'Profondeur {floor} · tour {round}',
+    AppLanguage.fr: 'Profondeur {floor} · manche {round}',
   },
   'descent_recap_floor': {
     AppLanguage.en: 'Depth {floor}',
@@ -4226,7 +4231,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_recap_place': {
     AppLanguage.en: 'Floor {floor} · round {round}',
-    AppLanguage.fr: 'Étage {floor} · tour {round}',
+    AppLanguage.fr: 'Étage {floor} · manche {round}',
   },
   'tower_recap_floor': {
     AppLanguage.en: 'Floor {floor}',
