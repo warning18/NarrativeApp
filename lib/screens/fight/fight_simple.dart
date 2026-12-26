@@ -2171,6 +2171,14 @@ extension _FightSimple on _FightScreenState {
   /// the potion rings is small: "FIL 2/5" then "4/4" (gold when full). With
   /// [info], the 48 dp (i) beside them. No gauge line for a calling without
   /// one (the Drawer) or whose core sleeps.
+  /// The Tracker's gauge note: a shot that will scatter, or a called shot on
+  /// the table; null when there is none.
+  String? _trackerNote() => (_aimApi?.nextScatters() ?? false)
+      ? tr(ref, 'aim_scatter_warn')
+      : _trackerShotOnTable()
+          ? tr(ref, 'aim_called_shot')
+          : null;
+
   Widget _compactCore(TextStyle Function(double, {Color c}) ts,
       {required bool info}) {
     String? core, infoKey;
@@ -2199,18 +2207,33 @@ extension _FightSimple on _FightScreenState {
       top = trackerAimTop;
       color = Palette.aimGreen;
     }
-    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
-      core = null;
-    }
+    final sleeps = widget.modifiers.tower && widget.modifiers.towerCoreSleeps;
+    if (sleeps) core = null;
     return ListenableBuilder(
         listenable: Listenable.merge(
             [_inkerTick, _kindlerTick, _trackerTick, _drawerTick]),
         builder: (context, _) {
           final full = _mana >= _maxMana && _maxMana > 0;
+          final note = core == 'ranger' ? _trackerNote() : null;
           final lines = Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The core asleep in the Green Descent: its one quiet line,
+                // as on the other pages (core_sleeps_line).
+                if (sleeps && (_inker || _tracker))
+                  ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 190),
+                      child: Text(
+                          tr(ref, 'core_sleeps_line').replaceAll('{core}',
+                              tr(ref, _inker ? 'edge_label' : 'aim_label')),
+                          key: const Key('fight_core_sleeps'),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(11, c: fxPaper.withValues(alpha: .8))
+                              .copyWith(
+                                  fontStyle: FontStyle.italic,
+                                  shadows: gaugeOutline))),
                 if (core != null)
                   Text('${label!.toUpperCase()} $count/$top',
                       key: const Key('compact_gauge'),
@@ -2220,6 +2243,15 @@ extension _FightSimple on _FightScreenState {
                               c: _legibleOn(
                                   Color.lerp(color, Colors.white, .4)!,
                                   Palette.fightInk))
+                          .copyWith(shadows: gaugeOutline)),
+                // The Tracker's warning and its called shot: the words the
+                // gauge's own line carries on the other pages.
+                if (note != null)
+                  Text(note,
+                      key: const Key('compact_gauge_note'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(11, c: fxPaper.withValues(alpha: .9))
                           .copyWith(shadows: gaugeOutline)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(manaIcon, size: IconSize.s16, color: manaColor),

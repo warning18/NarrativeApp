@@ -870,17 +870,20 @@ extension _FightColossus on _FightScreenState {
               builder: (context, _, __) => compact
                   // The short giants' page: the mana as a number (gold when
                   // full), no dots, 12 dp.
-                  ? Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(manaIcon,
-                          size: IconSize.s16, color: manaColor),
-                      const SizedBox(width: 2),
-                      Text('$_mana/$_maxMana',
-                          key: const Key('compact_mana'),
-                          style: ts(12,
-                              c: _mana >= _maxMana && _maxMana > 0
-                                  ? inkGold
-                                  : manaColor)),
-                    ])
+                  ? Row(
+                      key: _manaRowKey,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                          const Icon(manaIcon,
+                              size: IconSize.s16, color: manaColor),
+                          const SizedBox(width: 2),
+                          Text('$_mana/$_maxMana',
+                              key: const Key('compact_mana'),
+                              style: ts(12,
+                                  c: _mana >= _maxMana && _maxMana > 0
+                                      ? inkGold
+                                      : manaColor)),
+                        ])
                   : _buildManaMeter()),
         ]);
   }
