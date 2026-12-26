@@ -45,8 +45,7 @@ void main() {
     }
   }
 
-  testWidgets(
-      'a Level Up table of rules 2: ribbon, styled fan, the change on the badge, no skip',
+  testWidgets('a Level Up table of rules 2: ribbon, styled fan, radar, no skip',
       (tester) async {
     await open(
         tester,
@@ -62,9 +61,7 @@ void main() {
             ]));
     expect(find.byKey(const Key('level_up_ribbon')), findsOneWidget);
     expect(find.byType(TowerStyledCard), findsNWidgets(3));
-    // No radar on the hand (2.10.520): the card in hand's badge says the
-    // change; the radar is in the Stats tab.
-    expect(find.byKey(const Key('tower_levelup_radar')), findsNothing);
+    expect(find.byKey(const Key('tower_levelup_radar')), findsOneWidget);
     // Nothing in hand: Take is off, and a Level Up cannot be skipped.
     expect(
         tester
@@ -79,10 +76,6 @@ void main() {
             .widget<FilledButton>(find.byKey(const Key('tower_take')))
             .onPressed,
         isNotNull);
-    // The card in hand says the whole change: "INT 1→2".
-    expect(
-        find.byWidgetPredicate((w) =>
-            w is Text && RegExp(r'^INT \d+→\d+$').hasMatch(w.data ?? '')),
-        findsOneWidget);
+    expect(find.text('+1 INT'), findsOneWidget);
   });
 }

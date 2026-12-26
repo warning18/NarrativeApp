@@ -61,7 +61,7 @@ import 'tower_no_ink.dart';
 import '../../providers/clans_provider.dart';
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../widgets/clan_offer_gifts.dart';
-import '../../widgets/level_up_art.dart' show LevelUpRibbon;
+import '../../widgets/level_up_art.dart' show LevelUpRibbon, LevelUpStatsArea;
 import '../../widgets/item_lore.dart' show itemRarityLabelFor;
 import '../../widgets/pixel_banner.dart' show clanBannerId;
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
@@ -1697,10 +1697,25 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final run = widget.run;
     final offer = run.offer;
     final levelUp = run.table == TowerTableKind.levelUp;
-    // No radar on a Level Up's hand (2.10.520): the card in hand's badge
-    // says the change ("INT 6→7"); the radar stays in the Stats tab. Its own
-    // commit, so it can come back.
-    const Widget? radar = null;
+    Widget? radar;
+    if (levelUp) {
+      final before = _base;
+      Map<String, int>? after;
+      if (_has) {
+        final stat = _nudgeOf(offer[_held]);
+        if (stat != null) after = {...before, stat: before[stat]! + 1};
+      }
+      radar = Align(
+        alignment: Alignment.centerLeft,
+        child: LevelUpStatsArea(
+            key: const Key('tower_levelup_radar'),
+            before: before,
+            after: after,
+            label: (k) => tr(ref, abilityAbbrevKey(k)),
+            dark: true,
+            compact: true),
+      );
+    }
     final words = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: _styledWords(context));
