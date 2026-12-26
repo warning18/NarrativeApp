@@ -108,12 +108,12 @@ void main() {
         final banner = find.byKey(const Key('tower_foe_banner'));
         expect(banner, findsOneWidget, reason: '$name: the fire scene is up');
         final b = tester.getRect(banner);
-        final foot = towerContentFoot.value;
-        expect(foot, isNotNull, reason: 'the content is measured');
-        if (foot == null) return;
-        // The scene inside the page, above the phone's bar and the foot.
+        // The scene inside the page, above the phone's bar.
         expect(b.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5),
             reason: '$name: banner $b');
+        // Fire B (2.10.521): the page may have no content at all; what it
+        // has (the red tags) never lies on the banner or the hero.
+        final foot = towerContentFoot.value ?? 0;
         expect(foot, lessThanOrEqualTo(b.top), reason: '$name: content on $b');
         final hero = find.byKey(const Key('tower_hero_tap'));
         if (hero.evaluate().isNotEmpty) {
@@ -137,8 +137,11 @@ void main() {
                       .startsWith('tower_condition_'))
               .evaluate()) {
             final r = tester.getRect(find.byWidget(tag.widget));
-            expect(r.bottom, lessThanOrEqualTo(foot + 0.5),
-                reason: '$name: the condition tag $r is cut (foot $foot)');
+            // Whole, and clear of the flag (fire B: under the top strip).
+            expect(r.bottom, lessThanOrEqualTo(b.top + 0.5),
+                reason: '$name: the condition tag $r on the banner $b');
+            expect(r.top, greaterThanOrEqualTo(0),
+                reason: '$name: the condition tag $r is cut');
           }
         }
         for (final k in ['tower_foe_banner_word', 'tower_foe_banner_names']) {
