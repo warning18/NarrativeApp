@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
@@ -233,6 +234,7 @@ void main() {
         child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('tower_foe_real_dice_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     // On by default since v2.10.393; the row turns it off, and back on.

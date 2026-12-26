@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_doors.dart'
@@ -181,14 +182,15 @@ void main() {
         child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('armour_meter_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(container.read(armourTryProvider), isFalse);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(container.read(armourTryProvider), isTrue);
     expect(armourMeterOverride, isTrue);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(armourMeterOverride, isNull,
         reason: 'off puts the game\'s switch back');

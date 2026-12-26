@@ -21,12 +21,6 @@ void main() {
         size: const Size(320, 640), fightSeed: 7);
     await rig.openTower();
     await rig.tapKey('tower_fight', rounds: 14);
-    final enter = find.textContaining('Enter Battle');
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter.last);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(enter.last);
-    }
     await rig.settle(70);
     final hint = find.byKey(const Key('tower_kept_hint'));
     expect(hint, findsOneWidget);

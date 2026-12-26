@@ -947,7 +947,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// A card wrapped to be swiped up: it comes to the front as it lifts.
   Widget _swipable(int i, Widget card) {
     final reward = widget.run.offer[i];
-    // A die's card reads in full on a long-press (its faces, v2.10.274).
+    // A die's card reads in full on a long-press (its faces, v2.10.274) and,
+    // since the card's tap acts, on a small (i) at its corner (527).
     return TowerSwipeToChoose(
       enabled: !_done,
       onLift: () => setState(() => _held = i),
@@ -958,7 +959,31 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               behavior: HitTestBehavior.translucent,
               onLongPress: () =>
                   showTowerDieSheet(context, widget.data, reward.id),
-              child: card)
+              child: Stack(clipBehavior: Clip.none, children: [
+                card,
+                // 44 dp to touch, a quiet 16 dp mark; the card's tap and swipe
+                // stay under it.
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  width: 44,
+                  height: 44,
+                  child: GestureDetector(
+                    key: Key('tower_card_die_info_$i'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        showTowerDieSheet(context, widget.data, reward.id),
+                    child: const Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(0, 6, 6, 0),
+                        child: Icon(Icons.info_outline,
+                            size: IconSize.s16, color: inkGrey),
+                      ),
+                    ),
+                  ),
+                ),
+              ]))
           : card,
     );
   }

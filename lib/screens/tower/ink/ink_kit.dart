@@ -81,7 +81,12 @@ class InkPaperPanel extends StatelessWidget {
     this.title,
     this.padding = const EdgeInsets.fromLTRB(46, 20, 22, 16),
     this.seedText,
+    this.wear = true,
   });
+
+  /// Whether the wear's stains and specks lie over the panel (off where words
+  /// must stay clean: a shop row).
+  final bool wear;
 
   /// What the panel's look is seeded from when it has no key or title.
   final String? seedText;
@@ -106,7 +111,11 @@ class InkPaperPanel extends StatelessWidget {
           // drift rests on the painted top and stops short of its corners.
           edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
-              seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
+              seed: seed,
+              tilt: false,
+              chip: false,
+              marks: wear,
+              child: _body(dark, seed))),
       if (title != null)
         Positioned(
             left: -2,

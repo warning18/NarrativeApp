@@ -177,20 +177,23 @@ void main() {
     await tester.pump();
     expect(worn(), 'coal_guard');
 
-    // A bad title counts while held: no tap, but it can be read.
+    // A bad title counts while held: nothing to wear, but a tap (527) or a
+    // hold reads it.
     await tester.tap(find.byKey(const Key('title_the_marked')));
-    await tester.pump();
-    expect(worn(), 'coal_guard');
-    expect(find.byType(TitleDetailView), findsNothing);
-    await tester.longPress(find.byKey(const Key('title_the_marked')));
     await tester.pump(const Duration(milliseconds: 300));
+    expect(worn(), 'coal_guard', reason: 'a tap wears nothing');
     expect(find.byType(TitleDetailView), findsOneWidget);
     expect(find.text('The Marked'), findsWidgets);
     expect(find.byKey(const Key('title_toggle')), findsNothing,
         reason: 'a brand cannot be worn or taken off');
-    expect(worn(), 'coal_guard', reason: 'reading it wears nothing');
     await tester.tap(find.text('Close'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    // The hold reads it as well.
+    await tester.longPress(find.byKey(const Key('title_the_marked')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TitleDetailView), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
 
     // The worn one reads with "Take off", and the sheet's button does it.
     await tester.longPress(find.byKey(const Key('title_coal_guard')));

@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
+    show towerLooksTabOn;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
@@ -151,6 +153,8 @@ String _label(Element e) {
 }
 
 void main() {
+  setUp(() => towerLooksTabOn = true);
+  tearDown(() => towerLooksTabOn = false);
   testWidgets('the Tower\'s snow rests on its elements, not on rules',
       (tester) async {
     await tester.runAsync(loadAppFonts);

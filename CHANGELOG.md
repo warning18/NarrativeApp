@@ -8,6 +8,23 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.528+1610]
+
+- **A won floor shows what comes next.** The die strip, the Roll button and the skills clear; the gold word stays with the sealed packets the next page offers (their closed pictures) and the coins the floor paid. It holds about a second (never under 0.6 s, whatever the speed) and a tap leaves at once.
+- **Wardens that are not giants wear a GUARDIAN / GARDIEN plate** in the Tower and the Descent: a gold word and an iron edge on their plate (not on Elites).
+
+## [2.10.527+1609]
+
+- **Details open with a simple tap.** A curse's title reads on a tap, the clan crest on the compass opens its clan where it has no tap of its own, and a die card of the Tower's offer wears a small (i) that opens its faces (the long press still works).
+- **The Marks shop says what an unlock needs first.** A greyed unlock that needs another one bought has one quiet line under its name: "First: ..." / "D'abord : ...".
+- **The practice opens straight on the fight.** No Enter button first; the coach's sheet sits above the highest plate, a step that needs a thrown die asks for Roll first, and the last step has no counter.
+
+## [2.10.526+1608]
+
+- **The Marks page is lighter.** The Buy button is one flat red button of one size everywhere. What you own folds under one line, the perks fold while the Unlocks are not all bought, and each tab lights the number of things you can buy now (the same number as the Marks button on the end page). The record (best floor, climbs, wins) sits quietly at the foot of the page. The Looks tab is hidden until the banner trims are drawn; the ones already bought stay in your save.
+- **Settings are folds, one open at a time, with one Fight speed.** Slow, Normal, Fast, x2 or x4 replaces the three older rows (dice speed, action pace and animation speed); your old choices carry over to the nearest. Each setting says one short sentence, the rest is under its (i).
+- **Two letters of the pixel font read better:** the B has a flat left side and the G a wider mouth, so "Brine" no longer reads "Grine".
+
 ## [2.10.525+1607]
 
 - **The hero in a fight is the one you chose.** The figure seen from behind, in the ordinary fights and in the giants' fights, is your own hero (their people and calling), not a stand-in. A hero too dark for the floor gets a thin warm edge, and the health plate starts after the widest figure, so the hero is always whole.

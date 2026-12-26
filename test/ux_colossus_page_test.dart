@@ -85,13 +85,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text('Enter Battle');
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       expect(find.byKey(const Key('colossus_dice_zone')),
           page ? findsOneWidget : findsNothing,
           reason: 'floor $floor');

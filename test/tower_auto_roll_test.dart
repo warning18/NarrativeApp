@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/foe_die.dart';
@@ -74,10 +75,11 @@ void main() {
         child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('tower_auto_roll_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(container.read(towerAutoFirstRollProvider), isFalse);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(container.read(towerAutoFirstRollProvider), isTrue);
   });
