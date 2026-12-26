@@ -40,11 +40,7 @@ void main() {
     await rig.openTower();
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;
-      if (rig.has('tower_ambush_banner')) {
-        await tester.tap(find.byKey(const Key('tower_ambush_banner')));
-      } else if (rig.has('tower_fight')) {
-        await rig.tapKey('tower_fight');
-      } else if (find
+      if (find
           .byKey(const Key('tower_foe_banner'))
           .hitTestable()
           .evaluate()
@@ -58,12 +54,6 @@ void main() {
     }
     for (var k = 0; k < 20; k++) {
       await tester.pump(const Duration(milliseconds: 100));
-    }
-    // The page before the fight, while there is one (gone in v2.10.522).
-    if (rig.has('fight_enter_battle')) {
-      await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byKey(const Key('fight_enter_battle')));
     }
     await tester.pump(const Duration(milliseconds: 200));
     for (var k = 0; k < 40; k++) {
