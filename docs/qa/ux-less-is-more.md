@@ -254,8 +254,27 @@ brackets.
 | Reward, card lifted | same | 76 → 73 (73 → 68) | same |
 | Level-up hand | same | 101 → 84 (99 → 82) | the whole star of stats now shows |
 | Level-up, card lifted | same | 99 → 89 (97 → 86) | nothing cut any more |
+| Level-up hand | a456ec8f7, for 2.10.520 | 101 → 55 (99 → 53) | no star of stats, the badge says the change |
+| Level-up, card lifted | same | 99 → 59 (97 → 57) | "INT 6→7" on the card. The reward hand has not moved (83, 73) |
+| Clan temple | same | – | the banners are named; the pixel letter C reads as an O ("Oorneilles", "Orows") |
+| Fire page, floor 1, first visit | `claude/ux-3-fire` (1acf30314, 2.10.521) | 73 → 16 | see below |
 | Fight, one foe, to roll | #1936 (e072d6b2b, 2.10.516) | 38 → 36 | same words, more room: the scene runs down to the die; "À votre tour" is gone |
 | Fight, one foe, die up | same | 44 → 42 | same |
+
+### The fire page B, read as a beginner (1acf30314)
+
+- **The bag is found**: it glows until tapped. On a first climb it opens the
+  stats alone, with no tabs, as gear and dice are not unlocked yet.
+- **The health is understood**: nothing when full, "22/40" with a red bar when hurt.
+- **The weather sign is not understood.** "sun → three lines 6" does not say that
+  6 is a floor or what fog does. Under a clear sky a tap does nothing, so
+  it also glows for ever (`towerSkyRowsOf` is empty: `onSky` is null and the
+  hint is never marked as read). What the next sky does (rain: healing +15 %,
+  Fire −30 %) was in the box this sign replaces and is now said nowhere on this page.
+- **The notes button** goes under the phone's status bar while the bag is open
+  (centre at 21 of the bar's 41).
+- **Vica** still says to tap the hero twice to see what is worn, beside a
+  glowing bag that opens the same things in one tap.
 
 ## Pictures
 
