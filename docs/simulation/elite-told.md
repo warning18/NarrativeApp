@@ -52,5 +52,41 @@ offered, not kept) 25.45, 22.35, 28.60, 19.12, 23.68. Both within noise of (b)
 (one set of 4,000 is about ±0.9). The newcomer guard (qa_tower_sim_test) holds
 on rules 33.
 
-As shipped (b + r1, the hero weighing its ranks as it plays them): see the
-table below.
+A rank that still gains nothing on rules 33 (Winter's Hush, whose step moves
+no number) is not offered.
+
+## 3. As shipped
+
+Rules 33 live (b + r1), commit 1546dd717, `test/sim_job_elite_told_test.dart`
+(its out file's first line: `# rules 33 rankFloor true eliteTold true`). 4,000
+climbs a calling, all unlocks, Heat 0, seeds 1 to 4000, run on QA's machine
+after it matched one of Core's jobs seed for seed.
+
+| calling | rules 32 | rules 33 | change |
+|---|---|---|---|
+| warrior | 25.80 | 25.80 | 0.00 |
+| mage | 22.40 | 22.50 | +0.10 |
+| rogue | 28.57 | 28.65 | +0.08 |
+| cleric | 19.35 | 19.13 | -0.22 |
+| ranger | 23.90 | 24.53 | +0.63 |
+
+Every calling within noise (a difference of two sets of 4,000 is about ±1.0).
+
+The same job measures a Descent with `RDESC=1`. A Descent's rules are capped
+at 16, so its header reads `rules 16`, and the rank floor is on only for a
+descent begun on rules 33.
+
+Descent, begun on rules 32 (no rank floor) and on rules 33 (rank floor; the
+told Elite is never drawn in a Descent), 4,000 descents a calling, all unlocks,
+seeds 1 to 4000, same commit, run by QA (win %):
+
+| calling | rules 32 | rules 33 |
+|---|---|---|
+| warrior | 32.15 | 32.18 |
+| mage | 41.98 | 41.98 |
+| rogue | 25.28 | 25.23 |
+| cleric | 27.30 | 27.28 |
+| ranger | 30.90 | 30.78 |
+
+At most 5 wins in 4,000 apart: the rank floor touches a Descent's fights, it
+does not move them.
