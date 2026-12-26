@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.519+1601]
+
+- **Every foe tells its next move, with its number.** In the Tower and the Descent you now read what each foe will do and how hard, from the first floor. Only three things hide it: an ambush's first round, a Dark floor and fog's hidden pair. Tap the "?" to see why. A keen eye sees through them: Perception 5 above the foe's guile sees through fog, 8 above sees in the dark. Perception's description gives both thresholds.
+- **A Mana face says the mana it really gives.** The word under the die counts Wisdom's bonus ("Mana +3", not "+1").
+
 ## [2.10.518+1600]
 
 - **The Descent grows.** Its guardians pay at their own depths, the last two guardians are real fights, the jungle has its own weather, announced ahead, and every Elite shows on the map. For new descents only.

@@ -352,7 +352,7 @@ extension _FightFoeDice on _FightScreenState {
   String? _bigHitOf(_EnemyMember enemy) {
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
     if (!widget.modifiers.tower || skills == null) return null;
-    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+    if (_shownTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
         TelegraphTier.full) {
       // The blow it winds up, as its plate tells it; nothing of the rest.
       final pending = enemy.pendingMove;
@@ -495,8 +495,7 @@ extension _FightFoeDice on _FightScreenState {
               enemyId: enemy.enemyId,
               // The Tower's early read (tower_gentle_start.dart): the dice
               // only, not the telegraph badges.
-              tier:
-                  _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
+              tier: _shownTierFor(enemy, read: widget.modifiers.foeDiceRead),
               faces: [for (final f in faces) _toldFace(enemy, f)],
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
