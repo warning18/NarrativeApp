@@ -204,6 +204,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Whether the floor's page has scrolled from its top (#1881).
   bool _scrolled = false;
 
+  /// The page [_scrolled] was measured on: a new page opens at its top
+  /// without a scroll event, so the fade is put away when the page changes
+  /// (QA's L3: the heading stayed dark on the pages after a lifted card).
+  String? _scrollPage;
+
   /// [page] with its top fading across the width once it has scrolled, so
   /// no line passes between the bookmarks' tags (#1881, the fade look).
   Widget _tabsScrollGuard(Widget page) => TowerTabsFade(
@@ -1020,6 +1025,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             event?.landsOn != null
         ? (run.floor, event!.landsOn!)
         : null;
+    final page = '${run.seed}:${run.floor}:${run.status.name}:'
+        '${run.offer.length}:${run.atPouchStep}:${run.pendingGear != null}:'
+        '${run.checkPending}:${run.stallOffer.length}';
+    if (page != _scrollPage) {
+      _scrollPage = page;
+      _scrolled = false;
+    }
     // Where the hero's head stands on the rail: on the floor won, it is
     // already on the next notch (or the stair's landing), so the step is
     // taken as the cards open, never after a defeat (the run is over then).

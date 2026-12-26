@@ -353,6 +353,7 @@ class ClanHandFan extends StatelessWidget {
     this.onLift,
     this.onSwipeUp,
     this.rest = _rest,
+    this.names = const [],
     this.up = _up,
     this.lift = 24,
   });
@@ -365,6 +366,11 @@ class ClanHandFan extends StatelessWidget {
   /// How big the resting cards draw (of a card's own size): a short phone
   /// passes a little less so the hand and its buttons fit (#1882).
   final double rest;
+
+  /// The cards' names, left to right: read out by screen readers (which card
+  /// is in front too), never drawn (the user, 2.10.519: the card in hand says
+  /// its name). Empty: none.
+  final List<String> names;
 
   /// The cards, left to right ([ClanCardView]s drawn at their own size).
   final List<Widget> cards;
@@ -413,10 +419,21 @@ class ClanHandFan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth;
+          // On a narrow hand the resting cards draw a little smaller, so each
+          // side card keeps a strip of its own to be told apart and tapped
+          // (56 dp of step, 48 dp seen at 320 wide, French, 1.3x).
+          final rest = n > 1
+              ? math.min(this.rest,
+                  math.max(0.42, (width - (n - 1) * 60 - 52) / _clanCardWidth))
+              : this.rest;
           final restW = _clanCardWidth * rest;
           final upW = _clanCardWidth * up;
-          final step =
-              n <= 1 ? 0.0 : ((width - restW) / (n - 1)).clamp(0.0, 104.0);
+          // A side card's lean carries its top corner out by about this much:
+          // the fan keeps it inside the hand, where it can still be tapped.
+          final lean = n <= 1 ? 0.0 : _clanCardHeight * rest * 0.11;
+          final step = n <= 1
+              ? 0.0
+              : ((width - restW - 2 * lean) / (n - 1)).clamp(0.0, 104.0);
           // A widened gap before [roomy], taken from the others' steps (each
           // keeps three quarters of its even step, 22 px at the least).
           var even = step, wide = step;
@@ -441,8 +458,11 @@ class ClanHandFan extends StatelessWidget {
             final centre = (n - 1) / 2;
             final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
             final dim = dimOthers && lit >= 0 && !isUp;
+            // Inside the hand: a resting card by its own width and lean
+            // (clamped by the lifted one's, the right card slid under the
+            // front one, 26 dp of it left to tap at 360).
             final left = (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0))
-                .clamp(0.0, width - upW);
+                .clamp(isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean));
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
               duration: Motion.fast,
@@ -460,14 +480,19 @@ class ClanHandFan extends StatelessWidget {
                   opacity: dim ? 0.72 : 1,
                   child: _swipable(
                       i,
-                      GestureDetector(
-                        key: keys[i],
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onTap == null ? null : () => onTap!(i),
-                        child: SizedBox(
-                          width: _clanCardWidth * k,
-                          height: _clanCardHeight * k,
-                          child: FittedBox(child: cards[i]),
+                      Semantics(
+                        button: true,
+                        selected: isUp,
+                        label: i < names.length ? names[i] : null,
+                        child: GestureDetector(
+                          key: keys[i],
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onTap == null ? null : () => onTap!(i),
+                          child: SizedBox(
+                            width: _clanCardWidth * k,
+                            height: _clanCardHeight * k,
+                            child: FittedBox(child: cards[i]),
+                          ),
                         ),
                       )),
                 ),

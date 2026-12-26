@@ -83,6 +83,24 @@ void main() {
         expect(find.byKey(const ValueKey('hand_name_0')), findsNothing,
             reason: where);
         await settled();
+        // The side cards show enough to be told apart and tapped: 48 dp of
+        // their own width beside the front one; each is named for a screen
+        // reader.
+        final cards = [
+          for (var i = 0; i < 3; i++) find.byKey(Key('tower_card_$i')).first
+        ];
+        final r = [for (final c in cards) tester.getRect(c)];
+        expect(r[1].left - r[0].left, greaterThanOrEqualTo(48),
+            reason: '$where: the left card ${r[0]} under ${r[1]}');
+        expect(r[2].right - r[1].right, greaterThanOrEqualTo(48),
+            reason: '$where: the right card ${r[2]} under ${r[1]}');
+        final handle = tester.ensureSemantics();
+        for (var i = 0; i < 3; i++) {
+          expect(tester.getSemantics(cards[i]).label, isNotEmpty,
+              reason: '$where: card $i named for a screen reader');
+        }
+        handle.dispose();
+        await settled();
         whole('none held');
         // A tap on a card takes it in hand: Take lights up.
         await tester.tap(find.byKey(const Key('tower_card_2')).first,
