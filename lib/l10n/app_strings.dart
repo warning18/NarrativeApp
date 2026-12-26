@@ -7159,12 +7159,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Lets you read an enemy\'s next move before it happens — who '
             'they\'ll target, and (with enough Perception relative to '
             'their Guile) what kind of move it is or exactly what it '
-            'does.',
+            'does. In the Tower and the Descent every move is told: '
+            'Perception 5 over a foe\'s Guile reads it through fog, 8 in '
+            'the dark.',
     AppLanguage.fr:
         'Vous permet de lire le prochain coup d’un ennemi avant qu’il '
             'ne survienne — qui il va viser, et (avec assez de '
             'Perspicacité face à sa Ruse) le type de coup ou exactement '
-            'ce qu’il fait.',
+            'ce qu’il fait. Dans la Tour et la Descente, chaque coup est '
+            'annoncé\u00a0: 5 de Perspicacité de plus que la Ruse d’un ennemi '
+            'le lisent dans le brouillard, 8 dans l’obscurité.',
   },
   'fight': {AppLanguage.en: 'Fight', AppLanguage.fr: 'Combattre'},
   'gold_label': {AppLanguage.en: 'gold', AppLanguage.fr: 'or'},
@@ -10814,6 +10818,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ambush: its move is hidden this first round.',
     AppLanguage.fr:
         'Embuscade\u00a0: son coup est caché pendant la première manche.',
+  },
+  // A keen eye (Perception over the foe's guile) reads it all the same.
+  'intent_seen_fog': {
+    AppLanguage.en: '(Your keen eye reads it through the fog.)',
+    AppLanguage.fr: '(Votre œil perçant le lit à travers le brouillard.)',
+  },
+  'intent_seen_dark': {
+    AppLanguage.en: '(Your keen eye reads it in the dark.)',
+    AppLanguage.fr: '(Votre œil perçant le lit dans l’obscurité.)',
   },
   'intent_hidden_dark': {
     AppLanguage.en: 'Too dark to read its next move.',

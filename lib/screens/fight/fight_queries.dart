@@ -142,12 +142,31 @@ extension _FightQueries on _FightScreenState {
   /// (towerMovesAlwaysTold), the words a tap on its "?" says: an Ambush's
   /// opening round, a Dark floor, a sky that hides the foes' moves (fog);
   /// null when nothing hides it.
+  /// A keen eye sees through the fog and the dark (towerSeeThroughFog,
+  /// towerSeeThroughDark): the party's best Perception less the foe's guile.
   String? _hiddenWhyKey(_EnemyMember enemy) {
     if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
       return 'intent_hidden_ambush';
     }
-    if (_condition == BattlefieldCondition.dark) return 'intent_hidden_dark';
-    if (_sky.pair?.hides ?? false) return 'intent_hidden_fog';
+    final eye = _bestPartyPerception() - enemy.guile;
+    if (_condition == BattlefieldCondition.dark && eye < towerSeeThroughDark) {
+      return 'intent_hidden_dark';
+    }
+    if ((_sky.pair?.hides ?? false) && eye < towerSeeThroughFog) {
+      return 'intent_hidden_fog';
+    }
+    return null;
+  }
+
+  /// What a keen eye read [enemy]'s move through, for the words a tap on it
+  /// says (the dark first): null when nothing hides it.
+  String? _seenThroughKey(_EnemyMember enemy) {
+    if (_hiddenWhyKey(enemy) != null) return null;
+    if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
+      return null;
+    }
+    if (_condition == BattlefieldCondition.dark) return 'intent_seen_dark';
+    if (_sky.pair?.hides ?? false) return 'intent_seen_fog';
     return null;
   }
 

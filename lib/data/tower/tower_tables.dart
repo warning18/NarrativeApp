@@ -284,6 +284,16 @@ const Map<String, double> towerEmptyFaceDescentScale = {
 /// snow keeps it unread any more.
 bool get towerMovesAlwaysTold => towerMovesAlwaysToldOverride ?? true;
 
+/// The user's go of 26 December 2026: a keen eye sees through what hides a
+/// foe's move. The party's best Perception less the foe's guile at
+/// [towerSeeThroughFog] or more reads it through fog; at
+/// [towerSeeThroughDark] or more on a Dark floor too. An Ambush's opening
+/// round stays blind (its rule).
+const int towerSeeThroughFog = 5;
+
+/// See [towerSeeThroughFog].
+const int towerSeeThroughDark = 8;
+
 /// Tests only: false reads by Perception as before (an attack read at the
 /// category tier told in full); null, the rule.
 @visibleForTesting

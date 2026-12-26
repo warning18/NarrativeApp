@@ -1388,7 +1388,11 @@ extension _FightSimple on _FightScreenState {
       final skill = skills?[pending.move.skillId];
       final name = skill is Map ? skill['name'] as String? : null;
       final kind = tr(ref, foeCategoryKey(categoryFor(pending.move)));
-      text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
+      final seen = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _seenThroughKey(e)
+          : null;
+      text = '${name == null || name.isEmpty ? kind : '$name \u2014 $kind'}'
+          '${seen == null ? '' : ' ${tr(ref, seen)}'}';
     }
     _fightNotice(context, icon: icon, message: text);
   }

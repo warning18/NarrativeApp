@@ -472,6 +472,83 @@ void main() {
     });
   }
 
+  // A keen eye sees through (the user's go of 26 December 2026): the hero's
+  // Perception less the foe's guile, 5 through fog, 8 on a Dark floor; an
+  // ambush's opening stays blind. In the Tower and the Descent.
+  for (final descent in [false, true]) {
+    for (final (what, perception, seen) in [
+      ('fog', 4, false),
+      ('fog', 5, true),
+      ('dark', 7, false),
+      ('dark', 8, true),
+    ]) {
+      testWidgets(
+          '${descent ? 'Descent' : 'Tower'}, $what, Perception $perception '
+          'over guile 0: ${seen ? 'seen through' : 'hidden'}', (tester) async {
+        final scene = await openStill(
+            tester,
+            Still('keen', (_) async {},
+                floor: 12,
+                descent: descent,
+                read: 0,
+                faces: faces,
+                sky: what == 'fog' ? WeatherKind.fog : null,
+                skyPairs: what == 'fog',
+                dark: what == 'dark',
+                foes: [
+                  (
+                    'street_bandit',
+                    foe('street_bandit',
+                        health: 4000, also: const {'guile': 0, 'damage': 9})
+                  ),
+                ],
+                session: {
+                  ...hero,
+                  'perception': perception
+                }),
+            AppLanguage.en,
+            '',
+            size: const Size(384, 832));
+        await scene.roll();
+        if (seen) {
+          expect(_told(0).n, greaterThan(0));
+        } else {
+          expect(_told(0).n, isNull);
+          expect(_heroLoss(), 0);
+        }
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      });
+    }
+  }
+
+  testWidgets('an ambush\'s opening stays blind, whatever the eye',
+      (tester) async {
+    await openStill(
+        tester,
+        Still('ambush', (_) async {},
+            floor: 12,
+            read: 0,
+            ambush: true,
+            faces: faces,
+            foes: [
+              (
+                'street_bandit',
+                foe('street_bandit', health: 4000, also: const {'guile': 0})
+              ),
+            ],
+            session: const {
+              ...hero,
+              'perception': 30
+            }),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832));
+    expect(_told(0).n, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   // With the read by Perception (the story's; the Tower's before the
   // user's rule of 26 December 2026, towerMovesAlwaysTold).
   testWidgets('an unread plain blow stays "?": nothing on either plate',
