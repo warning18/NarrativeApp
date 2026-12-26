@@ -377,24 +377,14 @@ extension _FightColossus on _FightScreenState {
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => _nextBlowLine(foe),
-                                  child: FightNextBlowTile(foeNext)),
-                              if (foeNext.windUp)
-                                Row(
-                                    key: const Key('colossus_foe_heavy'),
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.hourglass_top,
-                                          size: 12, color: fxRedPale),
-                                      Text(
-                                          foe.chargedBlow != null ||
+                                  child: FightNextBlowTile(foeNext,
+                                      turns: foeNext.windUp
+                                          ? (foe.chargedBlow != null ||
                                                   (foe.pendingMove?.release ??
                                                       false)
-                                              ? '0'
-                                              : '1',
-                                          style: fightPlateText(11,
-                                              color: fxRedPale,
-                                              weight: FontWeight.w800)),
-                                    ]),
+                                              ? 0
+                                              : 1)
+                                          : null)),
                               for (final m in elements)
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(m.icon,

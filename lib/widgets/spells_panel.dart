@@ -153,7 +153,7 @@ class SpellRow extends StatefulWidget {
 
   /// What the spell does, by its sign and its number (heal 6): shown beside
   /// the price; the (i) keeps the rest.
-  final (IconData, String)? effect;
+  final (Widget Function(double size, Color color), String)? effect;
 
   final String name;
   final int cost;
@@ -233,7 +233,7 @@ class _SpellRowState extends State<SpellRow> {
                         ..._drops(),
                         if (widget.effect case final e?) ...[
                           const SizedBox(width: 4),
-                          Icon(e.$1, size: 13, color: c),
+                          e.$1(13, c),
                           Text(' ${e.$2}',
                               key: const Key('spell_effect'),
                               style: TextStyle(
@@ -339,7 +339,7 @@ class _SpellRowState extends State<SpellRow> {
                       ),
                     if (widget.effect case final e?) ...[
                       const SizedBox(width: 6),
-                      Icon(e.$1, size: 15, color: c),
+                      e.$1(15, c),
                       Text(' ${e.$2}',
                           key: const Key('spell_effect'),
                           style: TextStyle(

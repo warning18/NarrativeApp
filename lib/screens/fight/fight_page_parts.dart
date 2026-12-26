@@ -340,26 +340,44 @@ class _RollingTileState extends State<_RollingTile>
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
-  const _NextBlow(this.next);
+  const _NextBlow(this.next, {this.turns});
   final FightNextBlow next;
+
+  /// A heavy blow's count: rounds before it lands (1: next round, 0: this
+  /// round). One box: the fist and its number, then a small hourglass and the
+  /// count; at 0 the hourglass goes and the box turns red.
+  final int? turns;
 
   @override
   Widget build(BuildContext context) {
-    final c = next.windUp ? fxWindUp : fxPaper;
+    final now = next.windUp && turns == 0;
+    final c = now
+        ? fxRedPale
+        : next.windUp
+            ? fxWindUp
+            : fxPaper;
     return Container(
       key: const Key('fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
-          color: next.windUp
-              ? fxWindUp.withValues(alpha: 0.18)
-              : inkBlack.withValues(alpha: 0.5),
+          color: now
+              ? fxRed.withValues(alpha: 0.45)
+              : next.windUp
+                  ? fxWindUp.withValues(alpha: 0.18)
+                  : inkBlack.withValues(alpha: 0.5),
           border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
           borderRadius: BorderRadius.circular(3)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(next.icon, size: 12, color: c),
+        // The heavy-blow hammer for a wind-up, the move's own icon else.
+        Icon(next.windUp ? Icons.hardware : next.icon, size: 12, color: c),
         if (next.text != null) ...[
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
+        ],
+        if (next.windUp && turns != null && turns! > 0) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.hourglass_top, size: 9, color: c),
+          Text('$turns', style: fightPlateText(10, color: c)),
         ],
       ]),
     );
@@ -534,6 +552,9 @@ class FightFoePlate extends StatelessWidget {
         opacity: dead ? 0.4 : 1,
         child: _plate(
           rim: aimed ? inkGold : null,
+          // Every foe's plate stands as tall as the one with its marks line:
+          // the tops sit on one line.
+          minHeight: 76,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,22 +591,9 @@ class FightFoePlate extends StatelessWidget {
                           onTap: onNextTap ?? onTap,
                           child: rolling
                               ? const _RollingTile()
-                              : _NextBlow(next!)),
-                    // "HEAVY" beside the damage; on the next line when the
-                    // plate is narrow.
-                    if (heavy && heavyLabel.isNotEmpty)
-                      Row(
-                          key: const Key('fight_plate_heavy'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.hourglass_top,
-                                size: 12, color: fxRedPale),
-                            Text(heavyLabel,
-                                maxLines: 1,
-                                softWrap: false,
-                                style: fightPlateText(11,
-                                    color: fxRedPale, weight: FontWeight.w800)),
-                          ]),
+                              : _NextBlow(next!,
+                                  turns:
+                                      heavy ? int.tryParse(heavyLabel) : null)),
                   ]),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -890,11 +898,12 @@ class FightHpText extends StatelessWidget {
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
-  const FightNextBlowTile(this.next, {super.key});
+  const FightNextBlowTile(this.next, {super.key, this.turns});
   final FightNextBlow next;
+  final int? turns;
 
   @override
-  Widget build(BuildContext context) => _NextBlow(next);
+  Widget build(BuildContext context) => _NextBlow(next, turns: turns);
 }
 
 /// A status: its icon and its count; a long press names it.

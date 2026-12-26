@@ -662,19 +662,26 @@ extension _FightControls on _FightScreenState {
               // What it does, by sign and number, beside its price.
               effect: switch (spell.effect) {
                 SpellEffectKind.damage => (
-                    Icons.bolt,
+                    (z, c) => Icon(Icons.bolt, size: z, color: c),
                     '${_spellAmountNow(spell, items)}'
                   ),
                 SpellEffectKind.heal => (
-                    Icons.favorite,
+                    (z, c) => Icon(Icons.favorite, size: z, color: c),
                     '+${_spellAmountNow(spell, items)}'
                   ),
                 SpellEffectKind.block => (
-                    Icons.shield_outlined,
+                    (z, c) => Icon(Icons.shield_outlined, size: z, color: c),
                     '+${_spellAmountNow(spell, items)}'
                   ),
-                SpellEffectKind.status => (Icons.sick, ''),
-                SpellEffectKind.cleanse => (Icons.clean_hands, ''),
+                SpellEffectKind.status => (
+                    (z, c) => Icon(Icons.sick, size: z, color: c),
+                    ''
+                  ),
+                // The game's own sign for cleansing: the antidote.
+                SpellEffectKind.cleanse => (
+                    (z, c) => ItemPixelIcon('antidote', 'Potion', size: z),
+                    ''
+                  ),
               },
               needsLabel:
                   '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
