@@ -1,5 +1,26 @@
 # Tests on the direct path (2.10.522)
 
+## State on the real page (26 December, `claude/ux-3-direct` a68befea0)
+
+**No test file turns the direct path off: 0 left.** `fightDirectStart = false`
+is gone from `test/flutter_test_config.dart`. Of the 214 files that draw one of the
+two old pages or changed since, 12 failed with the direct path on: far fewer than
+the forecast below, as only the fights opened by the Tower itself go direct.
+
+- 9 pressed "Enter Battle" themselves: they now press it only when it is there.
+- 1 (`dec_review_fight`) lost its press to a boss's entrance, which now takes
+  the first tap: `dec_fight_harness` presses again.
+- 2 stay red because of the page itself, with the direct path on or off:
+  - `tower_weather_bars`: at 360x640 the first foe's plate lies 21 px over the
+    sky's name before the first roll (the back arrow pushes the name down).
+    Green on main.
+  - `tower_cleared_rest`: the health bar by the fire overflows its 88 px when
+    letters are wide; with the game's font, from enlarged text x1.3
+    (100/113: 7.5 px too wide). A `FittedBox` is enough.
+
+All of it is on `claude/qa-direct-kill`. What follows is the forecast made
+before the page existed.
+
 The fire's banner opens the fight waiting on Roll; the floor page and the page
 before the fight go. This is what that does to the tests.
 
