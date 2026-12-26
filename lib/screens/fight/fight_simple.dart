@@ -333,9 +333,9 @@ extension _FightSimple on _FightScreenState {
                         1
                       ],
                       colors: const [
-                        Color(0xFFFFFFFF),
-                        Color(0xFFFFFFFF),
-                        Color(0x00FFFFFF)
+                        Colors.white,
+                        Colors.white,
+                        Colors.transparent
                       ]).createShader(r),
               child: ClipRect(
                   child: Stack(children: [
