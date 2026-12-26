@@ -29,6 +29,10 @@ Widget _card(String power) => MaterialApp(
       ),
     );
 
+/// The card's italic words (its name is fitted too).
+final _words = find.byWidgetPredicate(
+    (w) => w is FitWordsText && w.text.startsWith('L’eau du port'));
+
 void main() {
   testWidgets('a two-line effect: the words give way to the oath row',
       (tester) async {
@@ -37,7 +41,7 @@ void main() {
         .pumpWidget(_card('Dégâts 11 · Glace · Étourdit pendant 1 tour'));
     await tester.pump();
     expect(find.byKey(const Key('tower_card_power')), findsOneWidget);
-    expect(find.byType(FitWordsText), findsNothing,
+    expect(_words, findsNothing,
         reason: 'no italic words left to lie over the oath row');
     expect(tester.takeException(), isNull);
   });
@@ -46,7 +50,7 @@ void main() {
     await tester.runAsync(loadAppFonts);
     await tester.pumpWidget(_card('Dégâts 8 · Feu'));
     await tester.pump();
-    expect(find.byType(FitWordsText), findsOneWidget);
+    expect(_words, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -405,10 +405,11 @@ class TowerStyledCard extends StatelessWidget {
         // and may take a third line there (2.10.519).
         padding: EdgeInsets.fromLTRB(4 + coverL * towerStyledCardWidth, 4,
             4 + coverR * towerStyledCardWidth, 4),
-        child: Text(name,
+        // Whole words, shrunk before one would break in a narrow strip.
+        child: FitWordsText(name,
             textAlign: TextAlign.center,
             maxLines: coverL + coverR > 0 ? 3 : 2,
-            overflow: TextOverflow.ellipsis,
+            minScale: 0.6,
             style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(

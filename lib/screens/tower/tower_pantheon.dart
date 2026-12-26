@@ -311,22 +311,21 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                         color: inkBlack.withValues(alpha: 0.7),
                         border: Border.all(
                             color: on ? inkGold : inkSlate, width: 1)),
+                    // One line, shrunk rather than broken (French, 320 dp,
+                    // 1.3x text).
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: plateW - 10),
-                        child: Text(towerPouchLabel(ref, pouches[i]),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(
-                                    color: inkPaper,
-                                    fontSize: 11,
-                                    height: 1.1,
-                                    fontWeight: FontWeight.w700)),
-                      ),
+                      child: Text(towerPouchLabel(ref, pouches[i]),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                  color: inkPaper,
+                                  fontSize: 11,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ),
