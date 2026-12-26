@@ -298,31 +298,45 @@ void main() {
             'slum_thug'] as Map<String, dynamic>;
     final navigator =
         tester.state<NavigatorState>(find.byType(Navigator).first);
-    Future<String> strip(WeatherKind? sky) async {
+    // The fight page names its sky in its corner mark (simple_sky_tag, UX-3's
+    // page for 2.10.522): the weather's own word, "Rain". The stage is the
+    // plate behind it, not written. Null when no sky is named.
+    Future<String?> sky(WeatherKind? kind) async {
       navigator.push(MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
               enemyId: 'slum_thug',
               enemy: thug,
               modifiers: EncounterModifiers(
                   tower: true,
-                  sky: sky,
+                  sky: kind,
                   forcedStage: FightStage.hall,
                   forcedGoal: FightGoal.slay))));
       await settleRounds(tester, rounds: 8, realMs: 30);
-      final text = tester
-          .widget<Text>(find.byKey(const Key('fight_ground_strip')).last)
-          .data!;
+      // The page before the fight, while there is one.
+      final enter = find.byKey(const Key('fight_enter_battle'));
+      if (enter.evaluate().isNotEmpty) {
+        await tester.ensureVisible(enter);
+        await tester.tap(enter);
+        await settleRounds(tester, rounds: 8, realMs: 30);
+      }
+      final tag = find.byKey(const Key('simple_sky_tag'));
+      final words = tag.evaluate().isEmpty
+          ? null
+          : [
+              for (final t in tester.widgetList<Text>(
+                  find.descendant(of: tag.first, matching: find.byType(Text))))
+                t.data ?? ''
+            ].join(' ');
       navigator.pop();
       await settleRounds(tester, rounds: 4, realMs: 30);
-      return text;
+      return words;
     }
 
-    // Rules 13: the floor's sky is the fight's, named under its title as the
-    // story's day is.
-    expect(await strip(WeatherKind.rain), endsWith(' · Rain'));
-    expect(await strip(WeatherKind.ash), endsWith(' · Ash fall'));
+    // Rules 13: the floor's sky is the fight's, named on its page.
+    expect(await sky(WeatherKind.rain), contains('Rain'));
+    expect(await sky(WeatherKind.ash), contains('Ash'));
     // Before rules 13 (no sky handed): none, as ever.
-    expect(await strip(null), isNot(contains(' · ')));
+    expect(await sky(null), isNull);
     expect(tester.takeException(), isNull);
   });
 }
