@@ -12,3 +12,13 @@ Boards: `board-two-foes.png` (two foes, mage with six spells), `board-giant.png`
 
 Counts for what is pictured (words / numbers on the plate and the list): foe plate, rule 2: today 66, 60, 2, 3 and a "?" = 4 numbers; new 66, 55, 60, 2, 3 = 5 numbers, no "?". Spells list: today each row = name + drops; new each row = name + drops + 1 icon + 1 number (4 spells: 4 more numbers, 0 more words).
 Branch `claude/ux-2-numbers` holds the prototype. It is for pictures only: its tests are NOT re-pinned (the plates' numbers changed) and it has no version.
+
+
+## Round 2: QA's own fight (journey B: floor 6, a cleric hurt 22/40, armour meter, a bandit that winds up, a rat)
+`board-journey-B-today.png` and `board-journey-B-new.png` (384x832): before the roll, Mana face up, a skill aimed at the rat, spells open. Built on the merge of `claude/ux-2-leftovers` and `claude/core-attack-told` (7cdb91df0); "today" is that merge without my prototype. My harness reproduces the scenario by hand (seed 239 is not QA's script: the script is not in the repo), so numbers differ a little (mana 4/4, armour 8).
+- Rule 1: today the bandit reads "hourglass 0" and the rat "bolt 0" (the armour took them); new: the bandit's 6 and the rat's 2, which never move; the hero's bar tells the shield (8 to 9).
+- Rule 2: today "27 -> 25 ?", new "27 -> 23-25" and the bar in two shades.
+- Rule 3: today "Mana +1"; new "mana +1 . shield +1" (icons), the armour the meter takes from the mana.
+- Rule 4: Mending Light "heart +4", Purge an icon with no number (a status spell).
+- Rule 5: today the sentence "HEAVY next turn" under the bandit; new an hourglass and 1.
+Prototype branch `claude/ux-2-numbers`: pictures only, tests not re-pinned.
