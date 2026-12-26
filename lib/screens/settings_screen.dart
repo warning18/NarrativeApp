@@ -114,10 +114,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 key: const Key('fight_speed_setting'),
                 segments: [
                   for (final value in FightSpeed.values)
+                    // Five on one line: each label shrinks to its segment.
                     ButtonSegment(
                         value: value,
-                        label: Text(tr(ref, 'fight_speed_${value.name}'))),
+                        label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(tr(ref, 'fight_speed_${value.name}'),
+                                maxLines: 1, textAlign: TextAlign.center))),
                 ],
+                style: const ButtonStyle(
+                    padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 2))),
                 selected: {ref.watch(fightSpeedProvider)},
                 showSelectedIcon: false,
                 onSelectionChanged: (picked) =>
