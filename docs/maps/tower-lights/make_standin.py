@@ -22,8 +22,19 @@ def tower():
     """Art's plate C: its dark front as it is, and the 30 windows' fires."""
     dark = np.array(Image.open(ART + 'tower_C_dark.png').convert('RGB')).astype(int)
     lit = np.array(Image.open(ART + 'tower_C_lit.png').convert('RGB')).astype(int)
-    Image.fromarray(dark.astype('uint8')).save(OUT + 'tower_dark.png')
     d = np.abs(lit - dark).sum(-1) > 0
+    # The side buildings' windows and candles must not read as floors won:
+    # every warm pixel outside the thirty windows is dimmed to cold stone,
+    # but the two lanterns at the top corners.
+    warm = (dark[..., 0] > dark[..., 2] + 30) & (dark[..., 0] > 90)
+    keep = np.zeros_like(warm)
+    keep[0:27, 13:31] = True
+    keep[0:27, 149:167] = True
+    side = warm & ~keep
+    lum = dark[..., 0] * .5 + dark[..., 1] * .4 + dark[..., 2] * .1
+    cold = np.stack([0.16 * lum + 22, 0.20 * lum + 30, 0.26 * lum + 44], -1)
+    dark = np.where(side[..., None], cold, dark).astype(int)
+    Image.fromarray(dark.astype('uint8')).save(OUT + 'tower_dark.png')
     fire = np.zeros((320, 180, 4), 'uint8')
     fire[..., :3] = np.where(d[..., None], lit, 0)
     fire[..., 3] = d * 255

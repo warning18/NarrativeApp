@@ -257,6 +257,21 @@ class TowerLights extends StatelessWidget {
                 oy = math.max(low, h - footClear - 4 - place.bottom * s);
               }
             }
+            // A whole row under the top edge, or none: a row the edge would
+            // cut is pushed out of view, or pulled whole into it when one of
+            // its windows is lit.
+            if (!descent && held == null) {
+              for (var i = 0; i < towerLightsWindows.length; i += 3) {
+                final top = towerLightsWindows[i].top * s + oy;
+                final bottom = towerLightsWindows[i].bottom * s + oy;
+                if (top >= topClear || bottom <= topClear) continue;
+                final lit = lights.skip(i).take(3).any((l) => l != null);
+                oy = lit
+                    ? math.min(0.0, oy + topClear + 4 - top)
+                    : math.max(low, oy - (bottom - topClear) - 2);
+                break;
+              }
+            }
             Widget picture(String name) => Image.asset('$_dir$name',
                 fit: BoxFit.fill,
                 filterQuality: FilterQuality.none,
@@ -275,6 +290,7 @@ class TowerLights extends StatelessWidget {
               child: Stack(clipBehavior: Clip.none, children: [
                 const Positioned.fill(child: ColoredBox(color: inkDeep)),
                 Positioned.fromRect(
+                    key: const Key('tower_lights_plate'),
                     rect: frame,
                     child:
                         picture(descent ? 'stair_dark.png' : 'tower_dark.png')),

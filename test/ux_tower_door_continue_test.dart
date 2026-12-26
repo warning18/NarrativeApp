@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,10 +69,20 @@ void main() {
         // The floor is the button's own second line (the user's decision of
         // 26 December 2026: a short stack at the foot).
         expect(find.byKey(const Key('tower_continue_floor')), findsNothing);
-        expect(
-            find.descendant(
-                of: cont, matching: find.textContaining('Étage 7 sur 30')),
-            findsOneWidget);
+        final floor = find.descendant(
+            of: cont, matching: find.textContaining('Étage 7 sur 30'));
+        expect(floor, findsOneWidget);
+        // Both lines fit: inside the button, none cut.
+        final words =
+            find.descendant(of: floor, matching: find.byType(RichText));
+        expect(tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
+            isFalse);
+        final button = tester.getRect(cont);
+        final text = tester.getRect(words);
+        expect(text.top, greaterThanOrEqualTo(button.top));
+        expect(text.bottom, lessThanOrEqualTo(button.bottom));
+        expect(text.left, greaterThanOrEqualTo(button.left));
+        expect(text.right, lessThanOrEqualTo(button.right));
         if (card) {
           final c = tester.getRect(find.byKey(const Key('tower_descent_card')));
           expect(tester.getRect(enter).overlaps(c), isFalse);

@@ -357,6 +357,35 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                               '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}.',
                           ].join(' '),
                         )),
+                        // A first visit, nothing won yet: the goal in one
+                        // line above the buttons (the tower is all dark, so
+                        // the picture alone says too little). Gone once a
+                        // window has been lit.
+                        if (progress.bestFloor == 0 &&
+                            (!saved || run.floorsCleared == 0))
+                          Positioned(
+                              left: 16,
+                              right: 16,
+                              top: room.height -
+                                  foot -
+                                  _enterHeight -
+                                  (saved ? _continueHeight : 0) -
+                                  30,
+                              height: 24,
+                              child: Center(
+                                  child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                    tr(ref, 'tower_door_goal')
+                                        .replaceAll('{n}', '$towerTop'),
+                                    key: const Key('tower_door_goal'),
+                                    maxLines: 1,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: inkPaper,
+                                        shadows: const [
+                                          Shadow(color: inkBlack, blurRadius: 6)
+                                        ])),
+                              ))),
                         // A climb under way (#1764, #1851): Continue is the
                         // main button, in Enter's place under the question,
                         // its floor under it; Enter (a new climb) the second

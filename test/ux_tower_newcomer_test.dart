@@ -34,18 +34,25 @@ void main() {
     var rig = Rig152(tester, '/tmp/newcomer', AppLanguage.en);
     await rig.boot({'tutorial_enabled': false}, size: const Size(384, 832));
     await rig.tapKey('menu_tower', rounds: 20);
-    // The goal is the picture now (the user's decision of 26 December
-    // 2026): the tower's thirty windows, and the sentence for a screen reader.
-    expect(find.byKey(const Key('tower_door_goal')), findsNothing);
-    expect(tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
-        'Reach the top of the Tower: 30\u00a0floors.',
+    // A first visit: the tower is all dark, so the goal is said in one
+    // line above Enter (and by the picture, to a screen reader); it goes
+    // once a window has been lit (the user's decision of 26 December 2026).
+    expect(find.byKey(const Key('tower_door_goal')), findsOneWidget);
+    expect(find.text('Reach the top of the Tower: 30\u00a0floors.'),
+        findsOneWidget,
         reason: 'the door says the goal');
+    expect(tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
+        'Reach the top of the Tower: 30\u00a0floors.');
 
+    // French at 360: the sentence stays on one line, inside the page.
     rig = Rig152(tester, '/tmp/newcomer', AppLanguage.fr);
     await rig.boot({'tutorial_enabled': false}, size: const Size(360, 780));
     await rig.tapKey('menu_tower', rounds: 20);
-    expect(tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
-        contains('30\u00a0étages'));
+    final goal = tester.getRect(find.byKey(const Key('tower_door_goal')));
+    expect(goal.height, lessThan(26), reason: 'one line: $goal');
+    expect(goal.left, greaterThanOrEqualTo(0));
+    expect(goal.right, lessThanOrEqualTo(360));
+    expect(find.textContaining('30\u00a0étages'), findsOneWidget);
 
     // The first landing: Vica points at the flag, with no OK; a tap on the
     // flag sends her away.
