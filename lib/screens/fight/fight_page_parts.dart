@@ -8,6 +8,7 @@ import '../../widgets/fight_block.dart' show FightMark;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../theme/icon_sizes.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
@@ -392,11 +393,11 @@ class _NextBlow extends StatelessWidget {
           const SizedBox.shrink(key: Key('fight_plate_heavy_now')),
         if (stopped) ...[
           const SizedBox(width: 3),
-          Icon(Icons.shield, size: 9, color: c),
+          Icon(Icons.shield, size: IconSize.inline, color: c),
         ],
         if (next.windUp && turns != null && turns! > 0) ...[
           const SizedBox(width: 3),
-          Icon(Icons.hourglass_top, size: 9, color: c),
+          Icon(Icons.hourglass_top, size: IconSize.inline, color: c),
           Text('$turns',
               key: const Key('fight_plate_heavy_turns'),
               style: fightPlateText(10, color: c)),

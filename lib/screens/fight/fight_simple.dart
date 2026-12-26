@@ -1572,7 +1572,7 @@ extension _FightSimple on _FightScreenState {
               children: [
                 for (final (i, b) in bits.indexed) ...[
                   if (i > 0) Text(' \u00b7 ', style: ts(17)),
-                  Icon(icon(b.kind), size: 18, color: fxPaper),
+                  Icon(icon(b.kind), size: IconSize.s16, color: fxPaper),
                   Text(
                       ' ${b.kind == 'hit' || b.kind == 'heavy' ? '' : '+'}${b.n}',
                       style: ts(17)),
