@@ -490,12 +490,6 @@ bool towerHandPageOf(TowerRun run) =>
 /// hint under the fan is told until then, never after.
 const String towerCardTakenId = 'card_taken';
 
-/// Whether a card's effect line [power] may be cut on its face, so it is said
-/// under the fan too: a long one (the card gives it three small lines at
-/// most), or a rare rule card's, which its face does not show.
-bool towerPowerCut(TowerRewardKind kind, String power) =>
-    kind == TowerRewardKind.rare || power.length > 26;
-
 /// Whether [reward]'s words [text] are not on its face whole, so they are
 /// said under the fan: a gamble's (its face is its back), or words longer
 /// than the face holds. A piece of gear shows its numbers and says its
@@ -1461,7 +1455,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             : t.text;
     final power = towerCardPowerLine(ref, widget.run, widget.data, reward);
     final lines = [
-      if (power != null && towerPowerCut(reward.kind, power))
+      if (power != null &&
+          (reward.kind == TowerRewardKind.rare ||
+              towerPowerCutOnFace(context, power,
+                  paneled: reward.clan.isEmpty &&
+                      reward.kind != TowerRewardKind.fuse,
+                  small: reward.kind == TowerRewardKind.fuse ||
+                      reward.kind == TowerRewardKind.spell)))
         Text(power,
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium

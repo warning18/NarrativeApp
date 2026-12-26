@@ -36,10 +36,22 @@ class TowerHealthBand extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, towerTabsReach + 20, 2),
       child: Row(children: [
         if (floor != null) ...[
-          Text('$floor',
-              key: const Key('tower_health_band_floor'),
-              style: style?.copyWith(color: inkGold, fontSize: 13)),
-          const SizedBox(width: 6),
+          // Its own small plate, the bar's height, clear of it.
+          Container(
+            key: const Key('tower_health_band_floor'),
+            height: 20,
+            constraints: const BoxConstraints(minWidth: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: inkBlack,
+                border: Border.all(color: inkGold, width: 1.5)),
+            child: Text('$floor',
+                maxLines: 1,
+                style:
+                    style?.copyWith(color: inkGold, fontSize: 12, height: 1)),
+          ),
+          const SizedBox(width: 8),
         ],
         Expanded(
             child: SizedBox(

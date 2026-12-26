@@ -601,6 +601,7 @@ class ClanHandFan extends StatelessWidget {
                     child: HandCardCover(
                         left: cover.left,
                         right: cover.right,
+                        rest: !isUp,
                         child: FittedBox(child: cards[i])),
                   ),
                 ),
@@ -940,14 +941,18 @@ class HandCardCover extends InheritedWidget {
       {super.key,
       required this.left,
       required this.right,
+      this.rest = false,
       required super.child});
 
   final double left, right;
+
+  /// A resting card (not the one in hand): its small print stays off.
+  final bool rest;
 
   static HandCardCover? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HandCardCover>();
 
   @override
   bool updateShouldNotify(HandCardCover old) =>
-      old.left != left || old.right != right;
+      old.left != left || old.right != right || old.rest != rest;
 }

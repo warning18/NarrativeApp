@@ -1,7 +1,7 @@
 // The card of a Tower table in its type's style (v2.10.26, the user's pick):
 // one rounded card for every type, told apart by its stock, name band, edge,
-// badge and label, so a type reads at a glance and never by colour alone (its
-// glyph and its label stay). Skill: cream with a black band. Rank-up: the
+// picture and label, so a type reads at a glance and never by colour alone
+// (its label stays; the corner badge went in 2.10.520). Skill: cream with a black band. Rank-up: the
 // skill's card with a gold edge, a gold band and a "+1" stamp. Die: black.
 // Spell: violet with a double line. A clan's gift: slate with the clan's hue
 // across the top. Gear: iron with rivets. Supplies: tan with a stitched edge.
@@ -55,6 +55,34 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
   TowerCardStyle.spell: 'assets/visuals/tower_cards/card_bg_spell.png',
   TowerCardStyle.purse: 'assets/visuals/tower_cards/card_bg_purse.png',
 };
+
+/// Whether [power], a card's effect line, is cut on the card's face (its
+/// lines at the card's own size and width, as the card draws them): the
+/// words under the hand say it again only then (2.10.520). [paneled]: the
+/// card's details lie on one of Art's panels (a wider margin); [small]: a
+/// longer card's smaller type (a spell, a fusion).
+bool towerPowerCutOnFace(BuildContext context, String power,
+    {bool paneled = true, bool small = false}) {
+  final size = small
+      ? 8.5
+      : power.length > 26
+          ? 9.0
+          : 11.0;
+  final want = small || power.length > 26 ? 3 : 2;
+  final tp = TextPainter(
+    text: TextSpan(
+        text: power,
+        style: inkProse(size, inkBlack)
+            .copyWith(fontWeight: FontWeight.w800, height: 1.15)),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: want,
+  )..layout(maxWidth: towerStyledCardWidth - (paneled ? 20 : 12));
+  final cut = tp.didExceedMaxLines;
+  tp.dispose();
+  return cut;
+}
 
 /// A material behind a card's details part, and the ink its text takes to
 /// read on it (Art's notes, art/handoff/card-panels).
@@ -261,7 +289,8 @@ class TowerStyledCard extends StatelessWidget {
   /// Instead of the vignette: the thing the card gives (a gear card's item).
   final Widget? art;
 
-  /// The glyph in the corner badge (the badge stays when colour is lost).
+  /// The glyph of the card's kind. Not drawn any more (the user, 2.10.520:
+  /// the corner badge said nothing the card does not); kept for callers.
   final Widget badge;
 
   /// "+1 INT": the stat a skill raises, as a small outlined chip.
@@ -331,6 +360,9 @@ class TowerStyledCard extends StatelessWidget {
     final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.15;
     final cover = HandCardCover.maybeOf(context);
     final coverL = cover?.left ?? 0.0, coverR = cover?.right ?? 0.0;
+    // A resting card in a hand: no kind word, no lore under the effect (the
+    // picture and the frame say the kind; the card in hand says the rest).
+    final atRest = cover?.rest ?? false;
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
@@ -347,20 +379,9 @@ class TowerStyledCard extends StatelessWidget {
                   filterQuality: FilterQuality.none,
                   errorBuilder: (_, __, ___) =>
                       const ColoredBox(color: inkDark)),
-          Positioned(
-            left: 5,
-            top: 5,
-            child: Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color:
-                      darkBadge ? inkBlack.withValues(alpha: 0.85) : inkPaper,
-                  borderRadius: BorderRadius.circular(round ? 11 : 2)),
-              child: badge,
-            ),
-          ),
+          // No corner badge (the user, 2.10.520: it said nothing the card
+          // does not): the picture takes the corner; the kind is read out.
+          Semantics(label: kind),
           if (stamp != null)
             Positioned(
               right: 5,
@@ -435,22 +456,23 @@ class TowerStyledCard extends StatelessWidget {
                               : inkProse(
                                   small ? 8 : (_longNote ? 8.5 : 9.5), ink));
               return Column(children: [
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (kindIcon != null) ...[
-                    kindIcon!,
-                    const SizedBox(width: 3)
-                  ],
-                  Flexible(
-                    child: Text(kind.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: inkProse(8, ink.withValues(alpha: 0.75))
-                            .copyWith(
-                                letterSpacing: small ? 0.2 : 0.6,
-                                fontWeight: FontWeight.w700)),
-                  ),
-                ]),
-                SizedBox(height: small ? 0 : 2),
+                if (!atRest)
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (kindIcon != null) ...[
+                      kindIcon!,
+                      const SizedBox(width: 3)
+                    ],
+                    Flexible(
+                      child: Text(kind.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: inkProse(8, ink.withValues(alpha: 0.75))
+                              .copyWith(
+                                  letterSpacing: small ? 0.2 : 0.6,
+                                  fontWeight: FontWeight.w700)),
+                    ),
+                  ]),
+                if (!atRest) SizedBox(height: small ? 0 : 2),
                 if (faces != null) ...[
                   Text(text,
                       textAlign: TextAlign.center,
@@ -486,7 +508,7 @@ class TowerStyledCard extends StatelessWidget {
                       final left = room.maxHeight - 2 - lines * line;
                       final wordLine =
                           MediaQuery.textScalerOf(context).scale(8) * 1.3;
-                      final roomForWords = left >= wordLine;
+                      final roomForWords = left >= wordLine && !atRest;
                       return Column(children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
