@@ -1,12 +1,12 @@
 # Dead branches in the tests after 2.10.522-524
 
-Many tests press a button only `if` it is there (Enter Battle, Confirm, the ambush banner, the floor page's Fight). Since 2.10.522-524 some of those buttons never come. This lists the branches no test takes any more. Nothing is removed yet.
+Many tests press a button only `if` it is there (Enter Battle, Confirm, the ambush banner, the floor page's Fight). Since 2.10.522-524 some of those buttons never come. This lists the branches no test takes any more. Core's four are removed; the others wait for their owners.
 
 **How it was measured** (main 0081603dd): each such condition was wrapped in a recorder in a throwaway worktree, then the 246 test files that reach one were run; all passed. A branch is listed when its condition was evaluated and never true. The line numbers are main's.
 
 ## To remove: 49 branches
 
-### Core: 4
+### Core: 4 (removed on `claude/core-chosen-door`)
 
 | Branch | Button it waits for | Times checked, never true |
 |---|---|---|

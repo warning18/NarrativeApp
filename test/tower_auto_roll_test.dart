@@ -14,8 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/foe_die.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/l10n/app_locale.dart';
-import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
@@ -32,7 +30,6 @@ import 'support/old_pace.dart';
 
 void main() {
   useOldPace();
-  String t(String key) => trFor(AppLanguage.en, key);
   final data = towerDataFromAssets();
   // Each widget test loads the app's assets afresh.
   setUp(rootBundle.clear);
@@ -146,12 +143,6 @@ void main() {
     await tapKey(tester, 'menu_tower');
     await tapKey(tester, 'tower_continue');
     await tapKey(tester, 'tower_fight');
-    final enter = find.text(t('enter_battle_button'));
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-    }
   }
 
   testWidgets('on: the round opens rolled, Confirm first, the stamp up',
