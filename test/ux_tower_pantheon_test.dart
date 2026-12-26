@@ -62,6 +62,17 @@ void main() {
     expect(find.byKey(const Key('tower_pantheon')), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       expect(find.byKey(Key('tower_pouch_$i')), findsOneWidget);
+      // Each banner named at rest, under it, inside the temple (#1947).
+      final name = find.byKey(Key('tower_pantheon_name_$i'));
+      expect(name, findsOneWidget);
+      expect(find.descendant(of: name, matching: find.byType(Text)),
+          findsOneWidget);
+      final banner = tester.getRect(find.byKey(Key('tower_pouch_$i')));
+      final plate = tester.getRect(name);
+      expect(plate.top, greaterThanOrEqualTo(banner.bottom - 1),
+          reason: 'under its banner');
+      expect((plate.center.dx - banner.center.dx).abs(), lessThan(2));
+      expect(plate.left >= 0 && plate.right <= 368, isTrue, reason: '$plate');
     }
     expect(find.byKey(const Key('tower_pantheon_title')), findsOneWidget);
     // Alone, the temple shows no info.

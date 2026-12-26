@@ -560,8 +560,6 @@ extension _FightView on _FightScreenState {
                 badge(pixelBlade, const Color(0xFFD4A84B), '${enemy.damage}',
                     tr(ref, 'damage_label')),
               ]),
-              Text('(${tr(ref, 'scaled_to_level')} $_playerLevel)',
-                  style: theme.textTheme.labelSmall),
               if (enemy.affixes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 _buildAffixChips(enemy, withDescriptions: true),

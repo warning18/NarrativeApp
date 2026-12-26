@@ -949,7 +949,8 @@ class SkillPower {
 /// multiplier, once per blow, as resolveFace), else its heal, else the mana
 /// it gives, else the block it raises. Null for a skill with none of those.
 /// The Wisdom and alignment bonuses, crits and a channeled face are left
-/// out: the card compares the tiers, not one roll.
+/// out: the card compares the tiers, not one roll. [wardRanks]: a ward's rank
+/// is a block more ([applySkillTier]).
 SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
     {int baseDamage = 0, bool wardRanks = false, bool rankFloor = false}) {
   final s = applySkillTier(skill, tier,

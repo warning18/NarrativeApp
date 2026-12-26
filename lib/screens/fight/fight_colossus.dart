@@ -102,8 +102,18 @@ extension _FightColossus on _FightScreenState {
     // blow is on its way (_shownHp), never two different values.
     final foeShown = _shownHp('e:${foe.key}', foe.currentHealth);
     final foeFrac = foe.maxHealth <= 0 ? 0.0 : foeShown / foe.maxHealth;
-    final pale =
-        foe.maxHealth <= 0 ? 0.0 : min(heroBlow, foeShown) / foe.maxHealth;
+    final unsureFoe = heroBlow > 0 && (preview?.unsureOn(foe) ?? false);
+    final pale = foe.maxHealth <= 0
+        ? 0.0
+        : min(unsureFoe ? preview?.sureDamage ?? heroBlow : heroBlow,
+                foeShown) /
+            foe.maxHealth;
+    final possible = foe.maxHealth <= 0 || !unsureFoe
+        ? 0.0
+        : (min(heroBlow, foeShown) -
+                    min(preview?.sureDamage ?? heroBlow, foeShown))
+                .clamp(0, foeShown) /
+            foe.maxHealth;
     final incoming = _heroLossTold(hero, items);
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
@@ -112,28 +122,39 @@ extension _FightColossus on _FightScreenState {
     final feet = sky + 554;
     final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
-    Widget line(double w, double frac, {double pale = 0}) => SizedBox(
-        width: w,
-        height: 5,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-              color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
-          child: Stack(children: [
-            Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                    widthFactor: frac.clamp(0.0, 1.0),
-                    heightFactor: 1,
-                    child: const ColoredBox(color: fxRed))),
-            if (pale > 0)
-              Positioned(
-                  left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
-                  width: min(pale, frac) * (w - 2),
-                  top: 0,
-                  bottom: 0,
-                  child: const ColoredBox(color: fxRedPale)),
-          ]),
-        ));
+    Widget line(double w, double frac,
+            {double pale = 0, double possible = 0}) =>
+        SizedBox(
+            width: w,
+            height: 5,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: fxBlood,
+                  border: Border.all(color: fxOutline, width: 1)),
+              child: Stack(children: [
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                        widthFactor: frac.clamp(0.0, 1.0),
+                        heightFactor: 1,
+                        child: const ColoredBox(color: fxRed))),
+                if (possible > 0)
+                  Positioned(
+                      left: (frac - pale - possible).clamp(0.0, 1.0) * (w - 2),
+                      width: min(possible, max(0.0, frac - pale)) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child:
+                          ColoredBox(color: fxRedPale.withValues(alpha: .42))),
+                if (pale > 0)
+                  Positioned(
+                      left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
+                      width: min(pale, frac) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child: const ColoredBox(color: fxRedPale)),
+              ]),
+            ));
 
     TextStyle ts(double s, {Color c = fxPaper}) => TextStyle(
             fontFamily: 'PixelifySans',
@@ -331,7 +352,8 @@ extension _FightColossus on _FightScreenState {
                         Semantics(
                             label: '$foeName ${foe.currentHealth} / '
                                 '${foe.maxHealth}',
-                            child: line(plateW - 12, foeFrac, pale: pale)),
+                            child: line(plateW - 12, foeFrac,
+                                pale: pale, possible: possible)),
                         const SizedBox(height: 3),
                         Wrap(
                             spacing: 4,
@@ -346,25 +368,24 @@ extension _FightColossus on _FightScreenState {
                                           ? preview?.sureDamage ?? heroBlow
                                           : 0,
                                       foeShown),
-                                  unsure: heroBlow > 0 &&
-                                      (preview?.unsureOn(foe) ?? false),
+                                  unsure: unsureFoe,
+                                  previewMax:
+                                      unsureFoe ? min(heroBlow, foeShown) : 0,
                                   ko: heroBlow > 0 &&
                                       (preview?.lethal ?? false)),
                               GestureDetector(
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => _nextBlowLine(foe),
-                                  child: FightNextBlowTile(foeNext)),
-                              if (foeNext.windUp)
-                                Text(
-                                    '${tr(ref, 'fury_heavy')} '
-                                    '${tr(ref, foe.chargedBlow != null || (foe.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
-                                    key: const Key('colossus_foe_heavy'),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: fightPlateText(11,
-                                        color: fxRedPale,
-                                        weight: FontWeight.w800)),
+                                  child: FightNextBlowTile(foeNext,
+                                      stopped: foe.isAlive && _toldStopped(foe),
+                                      turns: foeNext.windUp
+                                          ? (foe.chargedBlow != null ||
+                                                  (foe.pendingMove?.release ??
+                                                      false)
+                                              ? 0
+                                              : 1)
+                                          : null)),
                               for (final m in elements)
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(m.icon,
@@ -446,12 +467,7 @@ extension _FightColossus on _FightScreenState {
                             ally: true,
                             child: KeyedSubtree(
                                 key: _memberCardKey(hero.id),
-                                child: Image.asset(
-                                    'assets/visuals/colossus/hero_back.png',
-                                    width: 36,
-                                    height: 68,
-                                    fit: BoxFit.fill,
-                                    filterQuality: FilterQuality.none)))),
+                                child: _giantHero()))),
                   ]))),
       // The floor (or depth), the weather and the anomaly at the top left,
       // a tap explains each; whose turn it is under them.
@@ -499,11 +515,7 @@ extension _FightColossus on _FightScreenState {
                                 ? Text(tr(ref, 'simple_foe_turn'),
                                     key: const Key('colossus_foe_turn'),
                                     style: ts(14, c: fxWindUp))
-                                : (!_over && !_settlingRound && !_rolling)
-                                    ? Text(tr(ref, 'fight_your_turn'),
-                                        key: const Key('colossus_your_turn'),
-                                        style: ts(14))
-                                    : const SizedBox.shrink())),
+                                : const SizedBox.shrink())),
                   ]))),
       if (_editWinButton(skills, items, pad) case final w?) w,
       // Allies stand beside the hero, each with its thin line.
@@ -669,7 +681,7 @@ extension _FightColossus on _FightScreenState {
                           padding: EdgeInsets.only(
                               left: _carver || _oldCoreLine(ts) != null
                                   ? 136
-                                  : 64,
+                                  : _heroSlot(),
                               right: 12),
                           child: SizedBox(
                               height: 44,
@@ -688,7 +700,9 @@ extension _FightColossus on _FightScreenState {
                                                       part: 'meter'))
                                               : _oldCoreLine(ts) ??
                                                   SizedBox(
-                                                      width: box.width - 76,
+                                                      width: box.width -
+                                                          _heroSlot() -
+                                                          12,
                                                       height: 36,
                                                       child: strip.top))))))),
                     const Spacer(),
@@ -733,11 +747,11 @@ extension _FightColossus on _FightScreenState {
                               height: buttonsH - 2,
                               child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
+                                  alignment: Alignment.center,
                                   child: SizedBox(
                                       width: box.width - 24,
                                       height: 48,
-                                      child: b))))
+                                      child: Center(child: b)))))
                     else
                       const SizedBox(height: 2),
                   ])))),
@@ -813,6 +827,7 @@ extension _FightColossus on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ..._directMarks(box, MediaQuery.paddingOf(context)),
         ]));
   }
 
@@ -853,6 +868,33 @@ extension _FightColossus on _FightScreenState {
                     ]));
           });
 
+  /// The hero the player chose, seen from behind, at a whole scale of its
+  /// own pixels (1.5 dp each: 66 dp for a 44 px figure, near the old 68);
+  /// the old stand-in for a hero without a figure.
+  /// How far from the left the gauge lines start: clear of the hero (the
+  /// wide figures of the dwarves and the voidkin reach 62 dp).
+  double _heroSlot() {
+    final ids = heroIdsOf(context);
+    return heroDollNorthAsset(ids.race, ids.calling) != null ? 76 : 64;
+  }
+
+  Widget _giantHero() {
+    final ids = heroIdsOf(context);
+    final doll = heroDollNorthAsset(ids.race, ids.calling);
+    if (doll != null) {
+      return SizedBox(
+          height: 68,
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              child: _SceneFigure(asset: doll, k: 1.5)));
+    }
+    return Image.asset('assets/visuals/colossus/hero_back.png',
+        width: 36,
+        height: 68,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none);
+  }
+
   Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts,
       {bool compact = false}) {
     final String? word = switch (_core.core) {
@@ -874,17 +916,20 @@ extension _FightColossus on _FightScreenState {
               builder: (context, _, __) => compact
                   // The short giants' page: the mana as a number (gold when
                   // full), no dots, 12 dp.
-                  ? Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(manaIcon,
-                          size: IconSize.s16, color: manaColor),
-                      const SizedBox(width: 2),
-                      Text('$_mana/$_maxMana',
-                          key: const Key('compact_mana'),
-                          style: ts(12,
-                              c: _mana >= _maxMana && _maxMana > 0
-                                  ? inkGold
-                                  : manaColor)),
-                    ])
+                  ? Row(
+                      key: _manaRowKey,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                          const Icon(manaIcon,
+                              size: IconSize.s16, color: manaColor),
+                          const SizedBox(width: 2),
+                          Text('$_mana/$_maxMana',
+                              key: const Key('compact_mana'),
+                              style: ts(12,
+                                  c: _mana >= _maxMana && _maxMana > 0
+                                      ? inkGold
+                                      : manaColor)),
+                        ])
                   : _buildManaMeter()),
         ]);
   }
@@ -921,7 +966,7 @@ extension _FightColossus on _FightScreenState {
     if (pending != null && pending.release && !foe.pendingSpent) {
       return (
         icon: Icons.hourglass_bottom,
-        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(foe)) { final n? => '$n', _ => null },
         orange: true
       );
     }
@@ -931,7 +976,7 @@ extension _FightColossus on _FightScreenState {
         categoryFor(pending.move) == MoveCategory.charge) {
       return (
         icon: Icons.hourglass_bottom,
-        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(foe)) { final n? => '$n', _ => null },
         orange: true
       );
     }
@@ -954,7 +999,7 @@ extension _FightColossus on _FightScreenState {
     };
     if (tier == TelegraphTier.full &&
         pending.move.intent == EnemyIntent.attack) {
-      if (_toldLoss(foe) case final n?) {
+      if (_toldBlowRaw(foe) case final n?) {
         return (icon: icon, text: '$n', orange: false);
       }
     }
@@ -987,45 +1032,19 @@ extension _FightColossus on _FightScreenState {
     // shorter it stands up over the ledge in front of the giant; the
     // buttons keep their row. The word goes on its own line under the row.
     final cube = dieBox * .8;
-    final rowH = area;
-    Widget circle(IconData ic, VoidCallback? onTap, Key key,
-            {required String sub, required String label}) =>
-        Semantics(
-            button: true,
-            enabled: onTap != null,
-            label: label,
-            excludeSemantics: true,
-            child: Opacity(
-                opacity: onTap == null ? .45 : 1,
-                child: GestureDetector(
-                    key: key,
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onTap,
-                    child: SizedBox(
-                        width: 84,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                  color: inkBlack,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: fxPaper, width: 2)),
-                              child: Icon(ic, color: fxPaper, size: 32)),
-                          SizedBox(height: tight ? 0 : 2),
-                          MediaQuery.withClampedTextScaling(
-                              maxScaleFactor: 1.0,
-                              child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child:
-                                      Text(sub, maxLines: 1, style: ts(12)))),
-                        ])))));
     // Nobody left to roll (the fight is over): an empty strip.
     if (players.isEmpty) return const SizedBox.shrink();
     final firstLockable = players.firstWhere(
         (a) => !_lockedActorIds.contains(a.id),
         orElse: () => players.first);
+    final VoidCallback? rollNow = (!anyDie ||
+            _rolling ||
+            _settlingRound ||
+            _landing ||
+            _foePhase ||
+            _foeTurn)
+        ? null
+        : () => _rollDice(dice, skills, items);
     final canConfirm =
         _awaitingDecision && !_rolling && !_foesBusy && _allTargetsPicked;
     void confirm() {
@@ -1054,107 +1073,85 @@ extension _FightColossus on _FightScreenState {
                 child: Align(
                     alignment: Alignment.topCenter,
                     child: !rolled
-                        ? Semantics(
-                            button: true,
-                            label: tr(ref, 'roll_dice_button'),
-                            excludeSemantics: true,
-                            child: GestureDetector(
-                                key: const Key('colossus_roll'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: (!anyDie ||
-                                        _rolling ||
-                                        _settlingRound ||
-                                        _landing ||
-                                        _foePhase ||
-                                        _foeTurn)
-                                    ? null
-                                    : () => _rollDice(dice, skills, items),
-                                child: Opacity(
-                                    opacity:
-                                        (_foePhase || _foeTurn || _foesBusy)
-                                            ? .45
-                                            : 1,
-                                    child: SizedBox(
-                                        height: dieBox,
-                                        child: FittedBox(
-                                            fit: BoxFit.contain,
-                                            child: _buildDieTile(
-                                                players.first,
-                                                dice,
-                                                skills,
-                                                items,
-                                                false,
-                                                preview,
-                                                cube: cube,
-                                                hideName: true))))))
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                                circle(
-                                    Icons.refresh,
-                                    (_rolling ||
-                                            _foePhase ||
-                                            _foeTurn ||
-                                            rollsLeft <= 0 ||
-                                            allLocked)
-                                        ? null
-                                        : () => _rollDice(dice, skills, items),
-                                    const Key('colossus_reroll'),
-                                    sub: '${tr(ref, 'reroll_button')} '
-                                        '$rollsLeft',
-                                    label: '${tr(ref, 'reroll_button')} '
-                                        '($rollsLeft)'),
-                                SizedBox(
-                                    width: 150,
-                                    height: rowH,
-                                    child: OverflowBox(
-                                        alignment: Alignment.bottomCenter,
-                                        maxHeight: dieBox,
-                                        child: Column(
+                        // The same red Roll button as the ordinary page, right
+                        // of the die (the die itself rolls on a tap too).
+                        ? Opacity(
+                            opacity:
+                                (_foePhase || _foeTurn || _foesBusy) ? .45 : 1,
+                            child: SizedBox(
+                                height: dieBox + 16,
+                                child: FightDieRow(
+                                    die: _withSwapMark(
+                                        GestureDetector(
+                                            key: const Key('colossus_roll_die'),
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: rollNow,
+                                            child: FittedBox(
+                                                fit: BoxFit.contain,
+                                                child: _buildDieTile(
+                                                    players.first,
+                                                    dice,
+                                                    skills,
+                                                    items,
+                                                    false,
+                                                    preview,
+                                                    cube: cube,
+                                                    hideName: true))),
+                                        dieBox),
+                                    dieSize: dieBox,
+                                    deciding: false,
+                                    rerollLabel: '',
+                                    confirmLabel: '',
+                                    rollLabel: tr(ref, 'roll_dice_button'),
+                                    onRoll: rollNow)))
+                        // Reroll and Confirm: the ordinary page's own boxes,
+                        // either side of the die.
+                        : SizedBox(
+                            height: dieBox + 16,
+                            child: FightDieRow(
+                                die: SizedBox(
+                                    height: dieBox,
+                                    child: FittedBox(
+                                        fit: BoxFit.contain,
+                                        child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              SizedBox(
-                                                  height: dieBox,
-                                                  child: FittedBox(
-                                                      fit: BoxFit.contain,
-                                                      child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: [
-                                                            for (final a
-                                                                in players)
-                                                              Padding(
-                                                                  padding: const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          2),
-                                                                  child: _buildDieTile(
-                                                                      a,
-                                                                      dice,
-                                                                      skills,
-                                                                      items,
-                                                                      canLock,
-                                                                      _previewShown(
-                                                                          skills,
-                                                                          items,
-                                                                          ref
-                                                                              .read(appLanguageProvider))[a
-                                                                          .id],
-                                                                      cube: players.length >
-                                                                              1
-                                                                          ? cube *
-                                                                              .7
-                                                                          : cube,
-                                                                      hideName:
-                                                                          true)),
-                                                          ]))),
+                                              for (final a in players)
+                                                Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 2),
+                                                    child: _buildDieTile(
+                                                        a,
+                                                        dice,
+                                                        skills,
+                                                        items,
+                                                        canLock,
+                                                        _previewShown(
+                                                            skills,
+                                                            items,
+                                                            ref.read(
+                                                                appLanguageProvider))[a
+                                                            .id],
+                                                        cube: players.length > 1
+                                                            ? cube * .7
+                                                            : cube,
+                                                        hideName: true)),
                                             ]))),
-                                circle(Icons.check, canConfirm ? confirm : null,
-                                    const Key('colossus_keep'),
-                                    sub: tr(ref, 'confirm_roll_button'),
-                                    label: tr(ref, 'confirm_roll_button')),
-                              ])))));
+                                dieSize: dieBox,
+                                deciding: true,
+                                rerollLabel: '${tr(ref, 'reroll_button')} '
+                                    '($rollsLeft)',
+                                confirmLabel: tr(ref, 'confirm_roll_button'),
+                                rollLabel: '',
+                                onReroll: (_rolling ||
+                                        _foePhase ||
+                                        _foeTurn ||
+                                        rollsLeft <= 0 ||
+                                        allLocked)
+                                    ? null
+                                    : () => _rollDice(dice, skills, items),
+                                onConfirm: canConfirm ? confirm : null))))));
   }
 }
 
@@ -1348,6 +1345,102 @@ class _ColossusSceneState extends State<_ColossusScene>
           final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
           final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;
           final turn = reduced ? 0.0 : sin(_loop.value * 2 * pi);
+          final margin = max(0.0, (size.width - 360) / 2);
+          Widget composite() => ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                  Colors.white.withValues(alpha: .22 * recoil),
+                  BlendMode.srcATop),
+              child: Transform.translate(
+                  offset: Offset(shakeDx, recoil * 2),
+                  child: _plate(
+                      veil: kind == _Colossus.shroud ||
+                              kind == _Colossus.lantern ||
+                              kind == _Colossus.judge
+                          ? top
+                          : null,
+                      () => [
+                            if (titan) ...[
+                              _layer('titan_base'),
+                              _layer('titan_head_shoulders',
+                                  shift: Offset(0, -b)),
+                              _layer('titan_cracks_gold'),
+                              _layer('titan_cracks_gold_bright',
+                                  alpha: .15 + .85 * b),
+                              _layer('titan_hand',
+                                  shift: Offset(-10 * hk, 24 * hk),
+                                  scale: 1 + .3 * hk,
+                                  about: const Alignment(.22, .19)),
+                            ] else if (kind == _Colossus.statue) ...[
+                              _layer('crumb_base'),
+                              _sand(_loop.value, reduced),
+                              _layer('crumb_eye_lit', alpha: .3 + .7 * b),
+                              _layer('crumb_hand',
+                                  shift: Offset(0, 14 * hk),
+                                  scale: 1 + .15 * hk,
+                                  about: const Alignment(.2, .2)),
+                            ] else if (kind == _Colossus.judge) ...[
+                              _layer('judge_base'),
+                              _strip('judge_chains_sway_4f', frame),
+                              _layer('judge_head', shift: Offset(0, -b)),
+                            ] else if (kind == _Colossus.lantern) ...[
+                              _layer('lantern_base'),
+                              _layer('lantern_glow'),
+                              _layer('lantern_glow_bright', alpha: b),
+                              _strip('lantern_flame_6f', frame6, frames: 6),
+                              _layer('lantern_head', shift: Offset(0, -b)),
+                            ] else if (kind == _Colossus.shroud) ...[
+                              _layer('shroud_base'),
+                              _strip('shroud_snow_8f', frame8, frames: 8),
+                              _layer('shroud_head', shift: Offset(0, -b)),
+                            ] else ...[
+                              _layer('hollow_base'),
+                              _layer('hollow_mask',
+                                  shift: Offset(turn * .5, 0)),
+                              _layer('hollow_stairs'),
+                              _layer('hollow_stairs_glow',
+                                  alpha: .5 + .5 * turn),
+                              _strip('hollow_sand_column_4f', frame),
+                              _layer('hollow_arm',
+                                  shift: Offset(-10 * hk, 20 * hk),
+                                  scale: 1 + .2 * hk,
+                                  about: const Alignment(.2, .2)),
+                            ],
+                          ])));
+          final below = max(0.0, size.height - skyH - 640);
+          Widget plateBody() => OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 0,
+              maxHeight: 640 + below,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(height: 640, child: composite()),
+                // The plate's last row, carried down to the screen's foot.
+                if (below > 0)
+                  SizedBox(
+                      height: below,
+                      child: ClipRect(
+                          child: OverflowBox(
+                              alignment: Alignment.topCenter,
+                              minWidth: 360,
+                              maxWidth: 360,
+                              minHeight: 2,
+                              maxHeight: 2,
+                              child: Transform(
+                                  alignment: Alignment.topCenter,
+                                  transform:
+                                      Matrix4.diagonal3Values(1, below / 2, 1),
+                                  child: ClipRect(
+                                      child: OverflowBox(
+                                          alignment: Alignment.topCenter,
+                                          minHeight: 640,
+                                          maxHeight: 640,
+                                          // (10 dp up from the plate's edge row)
+                                          child: Transform.translate(
+                                              offset: const Offset(0, -628),
+                                              child: SizedBox(
+                                                  width: 360,
+                                                  height: 640,
+                                                  child: composite())))))))),
+              ]));
           return ColoredBox(
               color: const Color(0xFF0F0B15),
               child: Stack(children: [
@@ -1394,77 +1487,32 @@ class _ColossusSceneState extends State<_ColossusScene>
                                           fit: BoxFit.fill,
                                           filterQuality:
                                               FilterQuality.none)))))),
-                Positioned(
-                    left: (size.width - 360) / 2,
-                    top: skyH,
-                    width: 360,
-                    height: 640,
-                    child: ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                            Colors.white.withValues(alpha: .22 * recoil),
-                            BlendMode.srcATop),
-                        child: Transform.translate(
-                            offset: Offset(shakeDx, recoil * 2),
-                            child: _plate(
-                                veil: kind == _Colossus.shroud ||
-                                        kind == _Colossus.lantern ||
-                                        kind == _Colossus.judge
-                                    ? top
-                                    : null,
-                                () => [
-                                      if (titan) ...[
-                                        _layer('titan_base'),
-                                        _layer('titan_head_shoulders',
-                                            shift: Offset(0, -b)),
-                                        _layer('titan_cracks_gold'),
-                                        _layer('titan_cracks_gold_bright',
-                                            alpha: .15 + .85 * b),
-                                        _layer('titan_hand',
-                                            shift: Offset(-10 * hk, 24 * hk),
-                                            scale: 1 + .3 * hk,
-                                            about: const Alignment(.22, .19)),
-                                      ] else if (kind == _Colossus.statue) ...[
-                                        _layer('crumb_base'),
-                                        _sand(_loop.value, reduced),
-                                        _layer('crumb_eye_lit',
-                                            alpha: .3 + .7 * b),
-                                        _layer('crumb_hand',
-                                            shift: Offset(0, 14 * hk),
-                                            scale: 1 + .15 * hk,
-                                            about: const Alignment(.2, .2)),
-                                      ] else if (kind == _Colossus.judge) ...[
-                                        _layer('judge_base'),
-                                        _strip('judge_chains_sway_4f', frame),
-                                        _layer('judge_head',
-                                            shift: Offset(0, -b)),
-                                      ] else if (kind == _Colossus.lantern) ...[
-                                        _layer('lantern_base'),
-                                        _layer('lantern_glow'),
-                                        _layer('lantern_glow_bright', alpha: b),
-                                        _strip('lantern_flame_6f', frame6,
-                                            frames: 6),
-                                        _layer('lantern_head',
-                                            shift: Offset(0, -b)),
-                                      ] else if (kind == _Colossus.shroud) ...[
-                                        _layer('shroud_base'),
-                                        _strip('shroud_snow_8f', frame8,
-                                            frames: 8),
-                                        _layer('shroud_head',
-                                            shift: Offset(0, -b)),
-                                      ] else ...[
-                                        _layer('hollow_base'),
-                                        _layer('hollow_mask',
-                                            shift: Offset(turn * .5, 0)),
-                                        _layer('hollow_stairs'),
-                                        _layer('hollow_stairs_glow',
-                                            alpha: .5 + .5 * turn),
-                                        _strip('hollow_sand_column_4f', frame),
-                                        _layer('hollow_arm',
-                                            shift: Offset(-10 * hk, 20 * hk),
-                                            scale: 1 + .2 * hk,
-                                            about: const Alignment(.2, .2)),
-                                      ],
-                                    ])))),
+                // The plate stands at its own 360 dp; where the screen is wider
+                // its edges are mirrored on, and below it its last row runs on
+                // to the screen's foot (under the die), so the scene goes edge
+                // to edge with no slab and no hard line.
+                for (final side in [-1, 0, 1])
+                  if (side == 0 || margin > 0)
+                    Positioned(
+                        left: side == 0
+                            ? margin
+                            : side < 0
+                                ? 0
+                                : margin + 360,
+                        width: side == 0 ? 360 : margin,
+                        top: skyH,
+                        bottom: 0,
+                        child: ClipRect(
+                            child: OverflowBox(
+                                alignment: Alignment.topLeft,
+                                minWidth: 360,
+                                maxWidth: 360,
+                                child: Transform.translate(
+                                    offset: Offset(
+                                        side < 0 ? -(360 - margin) : 0, 0),
+                                    child: Transform.flip(
+                                        flipX: side != 0,
+                                        child: plateBody()))))),
                 Positioned.fill(
                     child: IgnorePointer(
                         child: CustomPaint(

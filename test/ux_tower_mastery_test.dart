@@ -66,6 +66,9 @@ void main() {
                 debugShowCheckedModeBanner: false,
                 home: TowerEndScreen(run: run, progress: progress)))));
     await settleRounds(tester, rounds: 14, realMs: 20);
+    // The numbers are folded under Details (the end screen is one screen).
+    await tester.tap(find.byKey(const Key('tower_end_details')));
+    await settleRounds(tester, rounds: 8, realMs: 20);
     return b;
   }
 

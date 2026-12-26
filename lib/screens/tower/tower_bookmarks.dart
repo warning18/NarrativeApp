@@ -31,6 +31,7 @@ import '../../widgets/die_tile.dart';
 import '../../widgets/level_up_art.dart' show LevelUpStatsArea, LevelUpSymbol;
 import 'ink/ink_palette.dart';
 import 'tower_ink_tabs.dart';
+import 'tower_skill_picture.dart';
 import 'tower_spells_view.dart';
 import 'tower_vica.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
@@ -117,16 +118,25 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
       final to =
           toOverlay(context, box.localToGlobal(box.size.center(Offset.zero)));
       final art = _vignetteOf(reward);
+      final picture = _pictureOf(reward);
       late OverlayEntry entry;
       entry = OverlayEntry(
           builder: (_) => _FlyingCard(
               asset: art,
+              picture: picture,
               from: Offset(size.width * 0.5, size.height * 0.45),
               to: to,
               onDone: () => entry.remove()));
       overlay.insert(entry);
     }
   }
+
+  /// A skill's own picture, as its card showed it.
+  Widget? _pictureOf(TowerReward r) => towerSkillPictureOf(
+      r,
+      ((ref.read(localizedDbProvider(skillsSchema)).value ?? const {})[r.id]
+              as Map?)?['element']
+          ?.toString());
 
   /// The picture on the card taken, as the card showed it (its element or its
   /// family where it has one).
@@ -228,12 +238,16 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 class _FlyingCard extends StatefulWidget {
   const _FlyingCard(
       {required this.asset,
+      this.picture,
       required this.from,
       required this.to,
       required this.onDone});
 
   /// The picture of the card taken.
   final String asset;
+
+  /// Instead of [asset]: a skill's own picture.
+  final Widget? picture;
   final Offset from;
   final Offset to;
   final VoidCallback onDone;
@@ -278,10 +292,16 @@ class _FlyingCardState extends State<_FlyingCard>
                       border: Border.all(color: inkGold, width: 2),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Image.asset(widget.asset,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                    child: switch (widget.picture) {
+                      final picture? => FittedBox(
+                          child:
+                              SizedBox(width: 96, height: 64, child: picture)),
+                      null => Image.asset(widget.asset,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none,
+                          errorBuilder: (_, __, ___) =>
+                              const SizedBox.shrink()),
+                    },
                   ),
                 ),
               ),
@@ -300,10 +320,16 @@ class TowerBookmarkPanel extends ConsumerWidget {
     required this.which,
     required this.onClose,
     this.onSwitch,
+    this.ribbons = true,
   });
 
   /// The ribbon's tabs (Gear | Stats | Dice | Spells) switch the panel in place.
   final void Function(TowerBookmark)? onSwitch;
+
+  /// The row of four buttons at the panel's top; off by the fire (fire B,
+  /// 2.10.521: the hanging flags above already switch, and say the same),
+  /// where the open tab's title stands instead.
+  final bool ribbons;
 
   final TowerRun run;
   final TowerData data;
@@ -343,7 +369,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
-          child: onSwitch == null
+          child: onSwitch == null || !ribbons
               ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
                   for (final b in const [

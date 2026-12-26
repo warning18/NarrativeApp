@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'package:narrative_data_app/widgets/fit_words_text.dart';
 import 'package:narrative_data_app/widgets/spells_panel.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
@@ -151,12 +152,15 @@ void main() {
     final rig = await _open(tester, run);
     await _lift(tester, rig);
     // The clan's card says the stat it gives, or the clan's stats it lets
-    // the player choose between (v2.10.450).
+    // the player choose between (v2.10.450), on its face (the words under
+    // the fan are only what the card cannot say, v2.10.519).
     final choices = towerStatCardChoicesOf(run, data152, run.offer.first);
     expect(choices, isNotEmpty);
+    final want =
+        choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:';
     expect(
-        find.textContaining(
-            choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:'),
+        find.byWidgetPredicate(
+            (w) => w is FitWordsText && w.text.contains(want)),
         findsWidgets);
     expect(find.text('Stat point'), findsWidgets);
   });
