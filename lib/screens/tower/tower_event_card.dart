@@ -22,7 +22,6 @@ import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanLead;
 import 'tower_providers.dart' show towerProvider;
 import 'tower_rival_reason.dart';
-import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
 import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../widgets/pixel_glyph.dart';
@@ -32,9 +31,6 @@ import 'tower_peaceful_cards.dart'
 
 /// The card of [view]'s event, or nothing when its floor holds none (a floor
 /// met again, or one shown only for its last result).
-/// Less is more, round 2 (prototype, pictures only): one sheet per event.
-const bool towerEventLean = true;
-
 class TowerEventCard extends ConsumerWidget {
   const TowerEventCard(this.view,
       {super.key,
@@ -679,23 +675,12 @@ class _ShortcutCard extends ConsumerWidget {
         .replaceAll('{a}', '${view.floor + 1}')
         .replaceAll('{b}', '${landsOn - 1}')
         .replaceAll('{to}', '$landsOn');
-    return InkPanel(
+    // One frame less (less is more, round 2): the sheet the event opens in
+    // carries its picture and title; the card is its lines and buttons.
+    return Padding(
       key: const Key('tower_event_shortcut'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
-        if (!towerEventLean) ...[
-          const TowerEventVignette('shortcut'),
-          TowerEventTag(PixelGlyphs.towerShortcut,
-              tr(ref, 'tower_event_shortcut'), inkPaper),
-          const SizedBox(height: 6),
-          Text(tr(ref, 'tower_event_shortcut_title'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontFamily: InkFonts.display)),
-          Text(tr(ref, 'tower_event_shortcut_body'),
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ],
         Text(
             tr(
                 ref,
@@ -704,19 +689,6 @@ class _ShortcutCard extends ConsumerWidget {
                     : 'tower_event_shortcut_pack'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        // The tougher fight, marked as on the foes' own panels (an Elite, or
-        // a pack made an Elite pack).
-        if (!towerEventLean &&
-            ((view.elite ?? false) || (view.elitePack ?? false))) ...[
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: InkChip(tr(ref, 'tower_floor_elite'),
-                key: const Key('tower_event_shortcut_elite_chip'),
-                color: inkPaper,
-                dense: true),
-          ),
-        ],
         if (onChoose != null) ...[
           // The stair and the door, each with its own outcome under it.
           TowerChoiceBlock(
@@ -733,11 +705,6 @@ class _ShortcutCard extends ConsumerWidget {
               onPressed: () => onChoose!(false),
               child: Text(tr(ref, 'tower_event_shortcut_decline')),
             ),
-            lines: [
-              if (!towerEventLean)
-                TowerEventOutcome(Icons.check, inkPaper,
-                    tr(ref, 'tower_event_shortcut_door_text'), ''),
-            ],
           ),
         ] else
           ..._stairLines(ref, sub, skip),

@@ -1164,7 +1164,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         run.stallOffer.isEmpty &&
         !towerDoorPending(run);
     _fireBareNow = fireBare;
-    // Less is more, round 2 (prototype): the doors take the fire's bare page
+    // Less is more, round 2: the doors take the fire's bare page
     // too (top strip, bag, no title bar, rail or tabs).
     final doorsBare = towerDoorPending(run) && !run.isDescent;
     final bare = fireBare || doorsBare;
@@ -1759,8 +1759,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 }),
               ),
             // Vica presents what has just arrived (2.10.415), one line at a
-            // time, over the floor; what she points at stays tappable.
-            if (_bookmark == null)
+            // time, over the floor; what she points at stays tappable. Not
+            // while an event's sheet waits for its answer: her tip lay on the
+            // card and took its first tap (seen on 523's stills).
+            if (_bookmark == null &&
+                !run.checkPending &&
+                !(!choosing &&
+                    towerLandingStepOf(run, data) == TowerLandingStep.event))
               Positioned.fill(
                   // Her hint on the hero waits while the merchant's store
                   // is open: it would lie on the store's buttons.
@@ -2474,10 +2479,13 @@ class _FloorIntro extends ConsumerWidget {
       return page;
     }
     // A sudden event first shows its card (B); a tap opens the choice.
-    // One the player chose at the doors opens at once.
+    // One the player chose at the doors opens at once, and so do the
+    // shortcut and the parley: their sheet carries the card's picture and
+    // title (less is more, round 2).
     final shown = event;
     final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
-    if (!towerEventLean &&
+    final oneSheet = towerEventOneSheet.contains(shown?.kind);
+    if (!oneSheet &&
         shown != null &&
         shown.kind != null &&
         onEventIntro != null &&
@@ -2500,9 +2508,9 @@ class _FloorIntro extends ConsumerWidget {
         onFace != null
             ? 'tower_event_modal_forced'
             : 'tower_event_modal_choose');
-    // Less is more (prototype): the event's picture and title head its one
-    // sheet; the line "Choose your way" goes.
-    final Widget lead = towerEventLean && onFace == null && shown?.kind != null
+    // The shortcut's and the parley's one sheet: their picture and title
+    // head it, the line "Choose your way" goes (round 2).
+    final Widget lead = oneSheet && onFace == null
         ? TowerEventHead(shown!.kind!)
         : Text(noteText, style: note);
     // On a short screen the answers stay at the sheet's foot with their odds
@@ -2519,8 +2527,7 @@ class _FloorIntro extends ConsumerWidget {
         children: [
           // Pinned, the line scrolls with the card's words.
           if (pin)
-            Flexible(
-                child: TowerEventPin(lead: lead, child: modalCard))
+            Flexible(child: TowerEventPin(lead: lead, child: modalCard))
           else ...[
             lead,
             const SizedBox(height: 8),

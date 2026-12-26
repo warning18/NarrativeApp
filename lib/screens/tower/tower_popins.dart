@@ -168,8 +168,14 @@ Widget _eventPicture(TowerEventKind kind) {
   );
 }
 
-/// The event's picture and title at the top of its one sheet (less is more,
-/// round 2, prototype): the card before it goes.
+/// The events whose choice opens at once in one sheet, headed by their
+/// picture and title (less is more, round 2): no card before it.
+const Set<TowerEventKind> towerEventOneSheet = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+};
+
+/// The event's picture and title at the top of its one sheet.
 class TowerEventHead extends ConsumerWidget {
   const TowerEventHead(this.kind, {super.key});
 

@@ -1995,6 +1995,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Vous renoncez au butin de l’étage, à sa carte et aux soins qu’apporte une victoire.',
   },
+  // The parley's cost in one short line, under Talk (less is more, round 2;
+  // Narrative's words to come).
+  'tower_parley_forgo_short': {
+    AppLanguage.en: 'No spoils, no card, no healing.',
+    AppLanguage.fr: 'Sans butin, ni carte, ni soins.',
+  },
   'tower_parley_talk': {
     AppLanguage.en: 'Talk',
     AppLanguage.fr: 'Parlementer',

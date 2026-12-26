@@ -145,7 +145,7 @@ class TowerDoorStep extends ConsumerStatefulWidget {
       required this.onTake,
       this.bare = false});
 
-  /// Less is more, round 2 (prototype): the fire's bare page around the
+  /// Less is more, round 2: the fire's bare page around the
   /// doors; one tap holds a door, Go through is pinned at the foot.
   final bool bare;
 
@@ -219,7 +219,8 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
     if (view == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     if (widget.bare) {
-      // The prototype: the three doors alone, Go through pinned at the foot.
+      // The three doors alone, Go through pinned at the foot (round 2): a
+      // door taken cannot be undone, so a tap holds it first.
       return TowerPinnedActions(
         body: SingleChildScrollView(
           key: const Key('tower_door_step'),
@@ -227,6 +228,22 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // What the last event gave when it lands on a fork (a rival
+              // outrun: the floor skipped), said above the doors.
+              if (widget.run.lastEvent case final r?
+                  when r.to == view.floor && r.passed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: TowerEventResultLine(r, rolls: false),
+                ),
+              // The fight after the doors holds an Elite, whichever door is
+              // taken: one short line before the choice (the playtest: a
+              // Cache before an Elite should warn).
+              if (view.landingElite || view.landingElitePack)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _landingElite(view, theme),
+                ),
               for (var i = 0; i < view.doors.length; i++) ...[
                 if (i > 0) const SizedBox(height: 8),
                 _card(view, i, 0),
@@ -287,26 +304,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                                color: inkBlack.withValues(alpha: 0.72),
-                                borderRadius: BorderRadius.circular(4)),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              child: Text(
-                                  tr(
-                                          ref,
-                                          view.landingElitePack
-                                              ? 'tower_door_landing_elite_pack'
-                                              : 'tower_door_landing_elite')
-                                      .replaceAll('{n}', '${view.floor}'),
-                                  key: const Key('tower_door_landing_elite'),
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: Palette.warnRed,
-                                      fontWeight: FontWeight.w600)),
-                            ),
-                          ),
+                          child: _landingElite(view, theme),
                         ),
                       )),
                   ]),
@@ -336,6 +334,27 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
     );
   }
 
+  /// "An Elite foe waits on floor 8": the fight after the doors, whichever
+  /// door is taken, bright on a soft dark ground over the bricks.
+  Widget _landingElite(TowerDoorView view, ThemeData theme) => DecoratedBox(
+        decoration: BoxDecoration(
+            color: inkBlack.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(4)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Text(
+              tr(
+                      ref,
+                      view.landingElitePack
+                          ? 'tower_door_landing_elite_pack'
+                          : 'tower_door_landing_elite')
+                  .replaceAll('{n}', '${view.floor}'),
+              key: const Key('tower_door_landing_elite'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Palette.warnRed, fontWeight: FontWeight.w600)),
+        ),
+      );
+
   Widget _card(TowerDoorView view, int i, double t) {
     final door = view.doors[i];
     // A Rest door says where it brings the hero's health (F2).
@@ -347,9 +366,10 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
           .replaceAll('{max}', '$max');
     }
     if (widget.bare && fills != null) {
-      final max = towerHealthOf(widget.run, widget.data).max;
-      fills = '${tr(ref, 'health_label')} '
-          '${towerRestFillOf(widget.run, widget.data)}/$max';
+      // The health now, then where the rest brings it (the manager: "Santé
+      // 24/29" read as the health now).
+      fills = '${widget.run.health} \u2192 '
+          '${towerRestFillOf(widget.run, widget.data)}';
     }
     final card = _DoorCard(
       key: Key('tower_door_$i'),
@@ -391,7 +411,7 @@ class _DoorFrame extends StatelessWidget {
   final Widget child;
   final bool lit;
 
-  /// The prototype: the held door's edge in gold, not the red frame.
+  /// The held door's edge in gold, not the red frame (round 2).
   final bool gold;
   final VoidCallback onTap;
 
@@ -435,7 +455,8 @@ class _DoorCard extends ConsumerWidget {
       this.fills,
       this.lean = false});
 
-  /// The prototype's lean card: half the picture, no kind label, no flavour.
+  /// The lean card (round 2): a shorter picture, no kind label, no flavour
+  /// line; a Rest door says the health it brings as a heart, "15 → 24".
   final bool lean;
 
   final TowerDoorOption door;

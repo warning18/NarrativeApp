@@ -29,7 +29,6 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
     show
-        towerEventLean,
         TowerChoiceBlock,
         TowerEventOutcome,
         TowerEventPin,
@@ -38,7 +37,6 @@ import 'tower_event_card.dart'
         towerEventColumn,
         towerEventPad;
 import 'ink/ink_sprites.dart';
-import 'tower_look.dart' show TowerFoeFigure;
 import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
 
 String _sub(WidgetRef ref, String key, Map<String, Object> values) {
@@ -272,11 +270,8 @@ class TowerParleyCard extends ConsumerWidget {
   Widget _odds(WidgetRef ref, ThemeData theme, String signed) => _ParleyOdds(
         chance: chance,
         ability: ability,
-        // Less is more (prototype): the roll's maths on a long press.
-        line: towerEventLean
-            ? ''
-            : '${tr(ref, '${ability}_label')} · '
-                '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
+        line: '${tr(ref, '${ability}_label')} · '
+            '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
         abbrev: tr(ref, abilityAbbrevKey(ability)),
         tip: tr(ref, 'stat_mark_tip')
             .replaceAll('{ability}', tr(ref, '${ability}_label')),
@@ -297,31 +292,13 @@ class TowerParleyCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
     final signed = modifier >= 0 ? '+$modifier' : '$modifier';
-    return InkPanel(
+    // One frame less (less is more, round 2): the sheet the event opens in
+    // carries its picture and title; the card is its lines and buttons.
+    return Padding(
       key: const Key('tower_parley'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
         if (lead != null) lead!,
-        if (!towerEventLean)
-        _Head(
-          figure: towerOfficerClans.contains(clanId)
-              ? const TowerNpcFigure('guardian')
-              : foeId == null
-                  ? null
-                  : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
-          children: [
-            TowerEventTag(
-                PixelGlyphs.towerParley, tr(ref, 'tower_parley'), inkPaper),
-            const SizedBox(height: 6),
-            Text(tr(ref, 'tower_parley_title'),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: InkFonts.display)),
-            Text(tr(ref, 'tower_parley_body'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ],
-        ),
         if (faction != null) ...[
           const SizedBox(height: 8),
           ClanDisc(faction, size: 28, name: true),
@@ -353,14 +330,7 @@ class TowerParleyCard extends ConsumerWidget {
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
             firstLines: [
               if (!oathPass) ..._passFail(ref),
-              Text(
-                  // Prototype: the cost in one short line (Narrative's words
-                  // to come).
-                  towerEventLean
-                      ? (tr(ref, 'tower_parley_talk') == 'Parlementer'
-                          ? 'Sans butin, ni carte, ni soins.'
-                          : 'No spoils, no card, no healing.')
-                      : tr(ref, 'tower_parley_forgo'),
+              Text(tr(ref, 'tower_parley_forgo_short'),
                   key: const Key('tower_parley_forgo'),
                   style: theme.textTheme.bodySmall?.copyWith(
                       fontStyle: FontStyle.italic,
@@ -369,11 +339,7 @@ class TowerParleyCard extends ConsumerWidget {
             secondKey: const Key('tower_parley_fight'),
             second: tr(ref, 'tower_parley_fight'),
             onSecond: onFight,
-            secondLines: [
-              if (!towerEventLean)
-                TowerEventOutcome(Icons.check, inkPaper,
-                    tr(ref, 'tower_parley_fight_keep'), ''),
-            ],
+            // Fight needs no line under it (round 2).
           )
         else ...[
           if (!oathPass) ...[_odds(ref, theme, signed), ..._passFail(ref)],
@@ -806,7 +772,9 @@ class _ParleyOddsState extends State<_ParleyOdds> {
         const SizedBox(width: 8),
         Expanded(child: InkBar(value: widget.chance, height: 8)),
       ]),
-      Text(widget.line, style: theme.textTheme.bodySmall),
+      // The roll's maths with the stat's tip, on a tap on its mark (round
+      // 2: "65 % DEX" alone at rest).
+      if (_said) Text(widget.line, style: theme.textTheme.bodySmall),
       if (_said)
         Padding(
           padding: const EdgeInsets.only(top: 2),

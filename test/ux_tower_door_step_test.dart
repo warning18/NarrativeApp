@@ -123,12 +123,13 @@ void main() {
         expect(find.byKey(Key('tower_door_$i')), findsOneWidget, reason: why);
       }
       expect(view.doors.map((d) => d.id), contains('rest'));
-      // The figures under a door's line: the heal of the Rest door.
-      expect(
-          find.byWidgetPredicate(
-              (w) => '${w.key}'.contains('tower_door_figures_rest')),
-          findsOneWidget,
+      // The Rest door says what it heals: the health now and where the rest
+      // brings it ("15 → 24", less is more round 2).
+      expect(find.byKey(const Key('tower_door_fills_rest')), findsOneWidget,
           reason: '$why: the Rest door says what it heals');
+      // The bare page: no title bar, the notes in their corner.
+      expect(find.byKey(const Key('tower_door_notes')), findsOneWidget,
+          reason: why);
       // A door that is a roll shows the stat it is made with.
       for (final d in view.doors) {
         expect(
@@ -138,13 +139,21 @@ void main() {
                 : findsNothing,
             reason: '$why: the ${d.id} door\'s stat mark');
       }
-      expect(find.byKey(const Key('tower_door_floor')), findsOneWidget);
+      // The bare page (less is more, round 2): the floor in the top strip,
+      // no header, no rail over the doors.
+      expect(find.byKey(const Key('tower_door_floor')), findsNothing);
+      expect(find.byKey(const Key('tower_fire_floor')), findsOneWidget);
+      // A door with figures says them under its name.
+      expect(
+          find.byWidgetPredicate(
+              (w) => '${w.key}'.contains('tower_door_figures_')),
+          findsWidgets);
       // The card tables and the stall's boons wait behind the doors.
       expect(find.byKey(const Key('tower_stall_boon_table')), findsNothing);
       expect(find.byWidgetPredicate((w) => '${w.key}'.contains('tower_table_')),
           findsNothing,
           reason: 'tower_table_: no card table under the door step');
-      expect(find.byKey(const Key('tower_ladder_forks')), findsOneWidget);
+      expect(find.byKey(const Key('tower_ladder_forks')), findsNothing);
       expect(
           tester
               .widget<FilledButton>(find.byKey(const Key('tower_door_take')))
