@@ -194,6 +194,9 @@ import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
+import '../data/tower/tower_descent.dart' show descentGuardians;
+import 'tower/tower_coin_view.dart' show TowerCoinDisc;
+import 'tower/tower_ladder.dart' show TowerLadder;
 import 'tower/ink/ink_palette.dart'
     show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate, inkViolet;
 import '../widgets/dice_throw.dart';
@@ -327,12 +330,19 @@ class FightScreen extends ConsumerStatefulWidget {
     this.onFinished,
     this.rival = false,
     this.towerDeathLine,
+    this.towerWinLoot,
   });
 
   /// The Tower's death moment (tower_death_moment.dart): the key of the one
   /// line about this death, once the loss is known (set by onFinished); null
   /// until then and in every other fight, which keeps its own defeat screen.
   final String? Function()? towerDeathLine;
+
+  /// The Tower's floor win (the user's yes of 26 December): what the win
+  /// shows where the foe stood, once the fight is won and saved: the packet
+  /// that opens next (its picture) and the coins the floor paid. Null in every
+  /// other fight, which keeps its word alone.
+  final ({String? packet, int coins})? Function()? towerWinLoot;
 
   /// Told whether the fight was won as soon as it is over and settled,
   /// before its victory or defeat screen closes: the Tower saves its result

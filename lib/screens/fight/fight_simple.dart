@@ -238,6 +238,60 @@ Future<BossFrame> _plainFrameOf(String asset) =>
     });
 
 extension _FightSimple on _FightScreenState {
+  /// The win: the word, and (in the Tower) the packet and the coins.
+  Widget _winMoment(Size box, TextStyle Function(double, {Color c}) ts) {
+    final loot = widget.towerWinLoot?.call();
+    final tower = widget.towerWinLoot != null;
+    final word = DecoratedBox(
+        decoration: BoxDecoration(
+            color: fxBacking, borderRadius: BorderRadius.circular(6)),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text(tr(ref, 'victory_prefix'),
+                key: const Key('simple_victory_word'),
+                style: ts(tower ? 34 : 28, c: tower ? inkGold : fxPaper))));
+    return Positioned(
+        left: 0,
+        right: 0,
+        top: box.height * .30,
+        child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 350),
+                builder: (context, t, child) =>
+                    Opacity(opacity: t, child: child),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Center(child: word),
+                  if (loot != null) ...[
+                    const SizedBox(height: 14),
+                    if (loot.packet != null)
+                      Image.asset(loot.packet!,
+                          key: const Key('simple_win_packet'),
+                          height: 96,
+                          filterQuality: FilterQuality.none),
+                    if (loot.coins > 0) ...[
+                      const SizedBox(height: 8),
+                      DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: fxBacking,
+                              borderRadius: BorderRadius.circular(4)),
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              child: Row(
+                                  key: const Key('simple_win_coins'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const TowerCoinDisc(),
+                                    const SizedBox(width: 6),
+                                    Text('+${loot.coins}',
+                                        style: ts(16, c: fxPaper)),
+                                  ]))),
+                    ],
+                  ],
+                ]))));
+  }
+
   /// A first climb before Vica has shown the odds (floors 1 and 2): the weather
   /// and the unread blows wait, as on today's page (the Tower's modifiers, not
   /// the panel style: this page is built above it).
@@ -535,29 +589,9 @@ extension _FightSimple on _FightScreenState {
                                 child: Text(tr(ref, 'simple_aim_hint'),
                                     key: const Key('simple_aim_hint'),
                                     style: ts(12)))))))),
-      // A win says so before the page leaves.
-      if (_over && _won)
-        Positioned(
-            left: 0,
-            right: 0,
-            top: box.height * .34,
-            child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 350),
-                    builder: (context, t, child) =>
-                        Opacity(opacity: t, child: child),
-                    child: Center(
-                        child: DecoratedBox(
-                            decoration: BoxDecoration(
-                                color: fxBacking,
-                                borderRadius: BorderRadius.circular(6)),
-                            child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 6),
-                                child: Text(tr(ref, 'victory_prefix'),
-                                    key: const Key('simple_victory_word'),
-                                    style: ts(28, c: fxPaper)))))))),
+      // A win says so before the page leaves: in the Tower, in gold where the
+      // foe stood, over the packet that opens next and the coins it paid.
+      if (_over && _won) _winMoment(box, ts),
       // Whose turn: the foes' turn is named, "Your turn" while Roll waits and
       // while the dice are on the table; nothing while a blow plays.
       Positioned(
@@ -606,76 +640,78 @@ extension _FightSimple on _FightScreenState {
                           marks: [for (final t in tags) _ruleTagMark(t, ts)]);
                 }))),
       if (_editWinButton(skills, items, pad) case final w?) w,
-      // The dice zone: the dark strip under the ground.
-      Positioned(
-          key: const Key('simple_strip'),
-          left: 0,
-          right: 0,
-          bottom: pad.bottom,
-          height: dieZone,
-          child: KeyedSubtree(
-              key: _stripKey,
-              child: DecoratedBox(
-                  // No black slab: the page's own ground runs on under the
-                  // strip, dark towards the foot and clear at its top edge
-                  // (a gradual edge, no line between the scene and the die).
-                  decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [
-                        0.0,
-                        0.3,
-                        1.0
-                      ],
-                          colors: [
-                        Color(0x00080810),
-                        Color(0x70080810),
-                        Color(0xBA080810)
-                      ])),
-                  child: Material(
-                      type: MaterialType.transparency,
-                      child: MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.0,
-                          child: Stack(children: [
-                            // 2. Reroll, the die, Confirm and 3. the outcome
-                            // under the die fill the strip down to 4. the row
-                            // of buttons; 1. the calling's gauge at the left
-                            // and the mana at the right lie over the die's
-                            // free top corners (the die keeps its size).
-                            // The whole strip's width, whatever the die row holds:
-                            // the buttons never move between the turns.
-                            Positioned.fill(
-                                child: Column(children: [
-                              Expanded(
-                                  child: _buildSimpleDice(
-                                      acting,
-                                      dice,
-                                      skills,
-                                      items,
-                                      canLock,
-                                      anyDie,
-                                      rollsLeft,
-                                      allLocked,
-                                      preview,
-                                      heroBlow,
-                                      ts,
-                                      tight)),
-                              if (strip.buttons case final b?)
-                                Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                                    child: b),
-                            ])),
-                            Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12),
-                                    child: strip.top)),
-                          ])))))),
+      // The dice zone: the dark strip under the ground (a win in the Tower
+      // clears it: nothing is left to roll or cast).
+      if (!(_over && _won && widget.towerWinLoot != null))
+        Positioned(
+            key: const Key('simple_strip'),
+            left: 0,
+            right: 0,
+            bottom: pad.bottom,
+            height: dieZone,
+            child: KeyedSubtree(
+                key: _stripKey,
+                child: DecoratedBox(
+                    // No black slab: the page's own ground runs on under the
+                    // strip, dark towards the foot and clear at its top edge
+                    // (a gradual edge, no line between the scene and the die).
+                    decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [
+                          0.0,
+                          0.3,
+                          1.0
+                        ],
+                            colors: [
+                          Color(0x00080810),
+                          Color(0x70080810),
+                          Color(0xBA080810)
+                        ])),
+                    child: Material(
+                        type: MaterialType.transparency,
+                        child: MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.0,
+                            child: Stack(children: [
+                              // 2. Reroll, the die, Confirm and 3. the outcome
+                              // under the die fill the strip down to 4. the row
+                              // of buttons; 1. the calling's gauge at the left
+                              // and the mana at the right lie over the die's
+                              // free top corners (the die keeps its size).
+                              // The whole strip's width, whatever the die row holds:
+                              // the buttons never move between the turns.
+                              Positioned.fill(
+                                  child: Column(children: [
+                                Expanded(
+                                    child: _buildSimpleDice(
+                                        acting,
+                                        dice,
+                                        skills,
+                                        items,
+                                        canLock,
+                                        anyDie,
+                                        rollsLeft,
+                                        allLocked,
+                                        preview,
+                                        heroBlow,
+                                        ts,
+                                        tight)),
+                                if (strip.buttons case final b?)
+                                  Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          12, 0, 12, 0),
+                                      child: b),
+                              ])),
+                              Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
+                                      child: strip.top)),
+                            ])))))),
       // After the foes' turn: what the ground did and what struck you, until
       // the next roll. Its own place in the die strip's top row (drawn after
       // the strip, so it is not veiled): never over a foe.
@@ -698,49 +734,50 @@ extension _FightSimple on _FightScreenState {
                     alignment: Alignment.centerLeft,
                     child: _struckBlock(ts,
                         onStrip: true, width: max(90.0, box.width / 2 - 52))))),
-      // Potions and the like: rings, 44 dp to tap.
-      Positioned(
-          right: 6,
-          bottom: pad.bottom + dieZone + 2,
-          child: Row(children: [
-            if (_potionArmed && session.potionCount > 0)
-              Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: fxBacking,
-                          borderRadius: BorderRadius.circular(4)),
-                      child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Text(
-                              '${tr(ref, 'potion_button_prefix')} '
-                              '+${_potionHealAmount + _potionBonus} '
-                              '${tr(ref, 'health_label').toLowerCase()} · '
-                              '${tr(ref, 'simple_tap_again_drink')}',
-                              key: const Key('simple_potion_hint'),
-                              style: ts(11))))),
-            if (session.potionCount > 0)
-              _simpleRing(
-                  Icons.local_drink,
-                  session.potionCount,
-                  !_rolling && !_foesBusy,
-                  _simplePotionTap,
-                  tr(ref, 'potion_button_prefix'),
-                  const Key('simple_potion'),
-                  ts),
-            if (_party.first.statusEffects.isNotEmpty &&
-                session.antidoteCount > 0) ...[
-              const SizedBox(width: 4),
-              _simpleRing(
-                  Icons.healing,
-                  session.antidoteCount,
-                  !_rolling && !_foesBusy,
-                  _useAntidote,
-                  tr(ref, 'antidote_button_prefix'),
-                  const Key('simple_antidote'),
-                  ts),
-            ],
-          ])),
+      // Potions and the like: rings, 44 dp to tap (a Tower win clears them).
+      if (!(_over && _won && widget.towerWinLoot != null))
+        Positioned(
+            right: 6,
+            bottom: pad.bottom + dieZone + 2,
+            child: Row(children: [
+              if (_potionArmed && session.potionCount > 0)
+                Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: fxBacking,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Text(
+                                '${tr(ref, 'potion_button_prefix')} '
+                                '+${_potionHealAmount + _potionBonus} '
+                                '${tr(ref, 'health_label').toLowerCase()} · '
+                                '${tr(ref, 'simple_tap_again_drink')}',
+                                key: const Key('simple_potion_hint'),
+                                style: ts(11))))),
+              if (session.potionCount > 0)
+                _simpleRing(
+                    Icons.local_drink,
+                    session.potionCount,
+                    !_rolling && !_foesBusy,
+                    _simplePotionTap,
+                    tr(ref, 'potion_button_prefix'),
+                    const Key('simple_potion'),
+                    ts),
+              if (_party.first.statusEffects.isNotEmpty &&
+                  session.antidoteCount > 0) ...[
+                const SizedBox(width: 4),
+                _simpleRing(
+                    Icons.healing,
+                    session.antidoteCount,
+                    !_rolling && !_foesBusy,
+                    _useAntidote,
+                    tr(ref, 'antidote_button_prefix'),
+                    const Key('simple_antidote'),
+                    ts),
+              ],
+            ])),
     ]);
 
     return PanelFxKeysScope(
@@ -1161,7 +1198,9 @@ extension _FightSimple on _FightScreenState {
     final far = _farOf(box);
     final n = max(1, foes.length);
     final narrow = FightFoePlate.narrowFor(n, box.width);
-    final plateW = FightFoePlate.widthFor(n, box.width);
+    // A guardian's plate is a little larger than the others.
+    final plateW =
+        FightFoePlate.widthFor(n, box.width) + (_guardianPlate ? 12 : 0);
     final spots = _foeSpots(box);
     // Plates keep their own distance: two plates never touch, however near
     // their foes stand.
@@ -1238,6 +1277,7 @@ extension _FightSimple on _FightScreenState {
                       name:
                           e.plateName.isNotEmpty ? e.plateName : e.displayName,
                       tag: _plateTag(e),
+                      guardian: _guardianPlate && e.isAlive,
                       affixes: e.affixes.isEmpty || squeezed
                           ? null
                           : e.affixes
@@ -1775,7 +1815,20 @@ extension _FightSimple on _FightScreenState {
       return tr(ref, 'frost_frozen');
     }
     if (_isElite && e.isAlive) return tr(ref, 'elite_prefix');
+    if (_guardianPlate && e.isAlive) return tr(ref, 'guardian_prefix');
     return null;
+  }
+
+  /// A guardian's fight (a warden floor of the Tower, a guardian depth of the
+  /// Descent) on the ordinary page: not a giant (its own page), not an Elite.
+  bool get _guardianPlate {
+    if (!widget.modifiers.tower || _isElite || _colossus != null) return false;
+    final run = ref.read(towerProvider).value?.run;
+    final floor = FightPlateOverride.maybeOf(context)?.floor ?? run?.floor;
+    if (floor == null) return false;
+    return run?.isDescent ?? false
+        ? floor > 1 && descentGuardians.containsKey(floor)
+        : TowerLadder.isWarden(floor);
   }
 
   /// Whether [e]'s plate says "HEAVY next turn": it is about to wind up, and

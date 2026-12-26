@@ -13,6 +13,7 @@ import '../../data/tower/tower_events.dart'
 import '../../data/tower/tower_death_line.dart' show towerDeathLineKeyOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
@@ -29,6 +30,7 @@ import '../../widgets/fight_plates.dart' show FightPlateOverride;
 import 'tower_backdrop.dart'
     show descentPlate, towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import 'tower_look.dart' show TowerNight;
+import 'tower_packet.dart' show towerPacketAssetOf;
 import 'tower_providers.dart';
 import '../../data/tower/tower_gentle_start.dart';
 
@@ -50,6 +52,7 @@ FightScreen towerFightScreen(
   void Function(bool won)? onFinished,
   TowerData? data,
   String? Function()? deathLine,
+  ({String? packet, int coins})? Function()? winLoot,
 }) {
   final spare = data == null ? null : towerOpeningDieOf(run, data);
   return FightScreen(
@@ -90,6 +93,7 @@ FightScreen towerFightScreen(
     onRound: onRound,
     onFinished: onFinished,
     towerDeathLine: deathLine,
+    towerWinLoot: winLoot,
   );
 }
 
@@ -130,6 +134,8 @@ Future<TowerFightResult?> towerFightFor(
   ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
   // The death moment's line, known once the fight's loss is saved.
   String? deathKey;
+  // What the win shows: the packet that opens next and the coins paid.
+  ({String? packet, int coins})? winLoot;
   final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
     builder: (_) {
       final screen = fight.wrap(towerFightScreen(
@@ -148,6 +154,14 @@ Future<TowerFightResult?> towerFightFor(
         onFinished: (won) {
           final over = fight.after(run,
               won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
+          if (won) {
+            final pouches = towerPouchesOf(over, data);
+            winLoot = (
+              packet:
+                  pouches.isEmpty ? null : towerPacketAssetOf(pouches.first),
+              coins: over.coins > run.coins ? over.coins - run.coins : 0,
+            );
+          }
           if (!won && over.killer != null) {
             deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
                 descent: run.isDescent);
@@ -155,6 +169,7 @@ Future<TowerFightResult?> towerFightFor(
           ref.read(towerProvider.notifier).fightOver(over);
         },
         deathLine: () => deathKey,
+        winLoot: () => winLoot,
       ));
       // The Tower's fights wear the Tower: a warden's or a boss's floor its
       // own picture, the others their band's, the hall's stone under the dice

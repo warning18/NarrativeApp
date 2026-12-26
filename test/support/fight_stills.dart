@@ -187,6 +187,7 @@ class Still {
       this.ambush = false,
       this.dark = false,
       this.read = 20,
+      this.winLoot,
       this.seed = 7});
   final String name, calling;
   final Future<void> Function(Scene s) play;
@@ -197,6 +198,9 @@ class Still {
   /// The Perception the foes' dice are read with.
   final int read;
   final bool descent, elite;
+
+  /// The Tower's floor win: the packet and the coins shown where the foe stood.
+  final ({String? packet, int coins})? winLoot;
 
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
@@ -312,6 +316,8 @@ Future<void> pushStill(Scene scene, Still still,
                   boardStage: FightStage.hall,
                   floor: still.floor,
                   child: FightScreen(
+                    towerWinLoot:
+                        still.winLoot == null ? null : () => still.winLoot,
                     enemyId: id,
                     enemy: record,
                     additionalEnemyIds: [
