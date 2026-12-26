@@ -236,7 +236,7 @@ dangerous the next fight is.
 
 ## Recounts
 
-Same save, same offers, before (2.10.512) → after. Total in French, English in
+Same save, same offers (the fights: another foe, floor 1), before (2.10.512) → after. Total in French, English in
 brackets.
 
 | Page | Branch | Total | What changed for a beginner |
@@ -245,6 +245,8 @@ brackets.
 | Reward, card lifted | same | 76 → 64 (73 → 63) | lighter; the name is still said twice (card, story) |
 | Level-up hand | same | 101 → 100 (99 → 99) | the star of stats now shows in the page |
 | Level-up, card lifted | same | 99 → 88 (97 → 86) | the lifted card stands lower, its picture less under the tabs |
+| Fight, one foe, to roll | #1936 (e072d6b2b, 2.10.516) | 38 → 36 | same words, more room: the scene runs down to the die; "À votre tour" is gone |
+| Fight, one foe, die up | same | 44 → 42 | same |
 
 ## Pictures
 
