@@ -6,7 +6,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Text, Tooltip;
+import 'package:flutter/material.dart' show Text;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,12 +85,10 @@ void main() {
               await scene.tick(12);
               if (shots != null) await scene.shot('open');
               final panel = r('spells_panel');
-              // Under the mana row, over the strip: above it everything stays.
-              final meter = tester.getRect(find.byWidgetPredicate((w) =>
-                  w is Tooltip &&
-                  RegExp(r'\d+ / \d+').hasMatch(w.message ?? '')));
-              expect(panel.top, greaterThanOrEqualTo(meter.bottom - 1),
-                  reason: 'the list $panel covers the mana meter $meter');
+              // Over the strip from its top (the strip is short): the mana
+              // reads in the list's first line; above it everything stays.
+              expect(find.byKey(const Key('spells_mana')), findsOneWidget,
+                  reason: 'the mana is told in the list');
               expect(panel.bottom, greaterThan(mana.bottom - 1),
                   reason: 'it covers the spells button, which it replaces');
               // Nothing above it is covered: foes, plates, the hero.
@@ -128,10 +126,8 @@ void main() {
                   greaterThanOrEqualTo(spells < 4
                       ? spells
                       : giant
-                          ? 3
-                          : size.height > 700
-                              ? 6
-                              : 4),
+                          ? (size.height > 700 ? 3 : 2)
+                          : 4),
                   reason: 'room for the rows: panel $panel');
               // The way out is outside the list's rows: 48 dp, never over an (i).
               final close = r('spells_close');

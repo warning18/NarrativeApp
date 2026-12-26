@@ -120,10 +120,11 @@ void main() {
       Rect r(String k) => tester.getRect(keyed((x) => x == k).first);
       final panel = r('spells_panel');
       final strip = r('simple_strip');
-      // The list opens under its meter, which is the strip's first row (44
-      // dp), and ends on the strip's foot: the places are the overlay's.
-      expect(panel.top - strip.top, inInclusiveRange(40, 60),
-          reason: 'the list $panel is not under the strip\'s first row $strip');
+      // The list opens from the strip's top (the strip is short since 516: it
+      // tells the mana in its first line) and ends on the strip's foot: the
+      // places are the overlay's, whatever the bars.
+      expect(panel.top - strip.top, inInclusiveRange(0, 12),
+          reason: 'the list $panel does not open from the strip $strip');
       expect(panel.bottom, lessThanOrEqualTo(strip.bottom + 1),
           reason: 'the list $panel runs past the strip $strip');
     });
