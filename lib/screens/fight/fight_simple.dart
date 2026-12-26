@@ -232,7 +232,9 @@ Future<void> precacheFightFigures(
     {required String raceId,
     required String callingId,
     required Iterable<String> enemyIds}) {
-  final hero = heroNorthAsset(heroWalkName(raceId, callingId)) ??
+  // The chosen hero's own back view first (as the page draws it).
+  final hero = heroDollNorthAsset(raceId, callingId) ??
+      heroNorthAsset(heroWalkName(raceId, callingId)) ??
       'assets/visuals/colossus/hero_back.png';
   return Future.wait([
     for (final asset in [
