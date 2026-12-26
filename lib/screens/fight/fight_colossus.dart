@@ -102,8 +102,18 @@ extension _FightColossus on _FightScreenState {
     // blow is on its way (_shownHp), never two different values.
     final foeShown = _shownHp('e:${foe.key}', foe.currentHealth);
     final foeFrac = foe.maxHealth <= 0 ? 0.0 : foeShown / foe.maxHealth;
-    final pale =
-        foe.maxHealth <= 0 ? 0.0 : min(heroBlow, foeShown) / foe.maxHealth;
+    final unsureFoe = heroBlow > 0 && (preview?.unsureOn(foe) ?? false);
+    final pale = foe.maxHealth <= 0
+        ? 0.0
+        : min(unsureFoe ? preview?.sureDamage ?? heroBlow : heroBlow,
+                foeShown) /
+            foe.maxHealth;
+    final possible = foe.maxHealth <= 0 || !unsureFoe
+        ? 0.0
+        : (min(heroBlow, foeShown) -
+                    min(preview?.sureDamage ?? heroBlow, foeShown))
+                .clamp(0, foeShown) /
+            foe.maxHealth;
     final incoming = _heroLossTold(hero, items);
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
@@ -112,28 +122,39 @@ extension _FightColossus on _FightScreenState {
     final feet = sky + 554;
     final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
-    Widget line(double w, double frac, {double pale = 0}) => SizedBox(
-        width: w,
-        height: 5,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-              color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
-          child: Stack(children: [
-            Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                    widthFactor: frac.clamp(0.0, 1.0),
-                    heightFactor: 1,
-                    child: const ColoredBox(color: fxRed))),
-            if (pale > 0)
-              Positioned(
-                  left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
-                  width: min(pale, frac) * (w - 2),
-                  top: 0,
-                  bottom: 0,
-                  child: const ColoredBox(color: fxRedPale)),
-          ]),
-        ));
+    Widget line(double w, double frac,
+            {double pale = 0, double possible = 0}) =>
+        SizedBox(
+            width: w,
+            height: 5,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: fxBlood,
+                  border: Border.all(color: fxOutline, width: 1)),
+              child: Stack(children: [
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                        widthFactor: frac.clamp(0.0, 1.0),
+                        heightFactor: 1,
+                        child: const ColoredBox(color: fxRed))),
+                if (possible > 0)
+                  Positioned(
+                      left: (frac - pale - possible).clamp(0.0, 1.0) * (w - 2),
+                      width: min(possible, max(0.0, frac - pale)) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child:
+                          ColoredBox(color: fxRedPale.withValues(alpha: .42))),
+                if (pale > 0)
+                  Positioned(
+                      left: (frac - pale).clamp(0.0, 1.0) * (w - 2),
+                      width: min(pale, frac) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child: const ColoredBox(color: fxRedPale)),
+              ]),
+            ));
 
     TextStyle ts(double s, {Color c = fxPaper}) => TextStyle(
             fontFamily: 'PixelifySans',
@@ -331,7 +352,8 @@ extension _FightColossus on _FightScreenState {
                         Semantics(
                             label: '$foeName ${foe.currentHealth} / '
                                 '${foe.maxHealth}',
-                            child: line(plateW - 12, foeFrac, pale: pale)),
+                            child: line(plateW - 12, foeFrac,
+                                pale: pale, possible: possible)),
                         const SizedBox(height: 3),
                         Wrap(
                             spacing: 4,
@@ -346,25 +368,24 @@ extension _FightColossus on _FightScreenState {
                                           ? preview?.sureDamage ?? heroBlow
                                           : 0,
                                       foeShown),
-                                  unsure: heroBlow > 0 &&
-                                      (preview?.unsureOn(foe) ?? false),
+                                  unsure: unsureFoe,
+                                  previewMax:
+                                      unsureFoe ? min(heroBlow, foeShown) : 0,
                                   ko: heroBlow > 0 &&
                                       (preview?.lethal ?? false)),
                               GestureDetector(
                                   key: const Key('colossus_foe_next'),
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => _nextBlowLine(foe),
-                                  child: FightNextBlowTile(foeNext)),
-                              if (foeNext.windUp)
-                                Text(
-                                    '${tr(ref, 'fury_heavy')} '
-                                    '${tr(ref, foe.chargedBlow != null || (foe.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
-                                    key: const Key('colossus_foe_heavy'),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: fightPlateText(11,
-                                        color: fxRedPale,
-                                        weight: FontWeight.w800)),
+                                  child: FightNextBlowTile(foeNext,
+                                      stopped: foe.isAlive && _toldStopped(foe),
+                                      turns: foeNext.windUp
+                                          ? (foe.chargedBlow != null ||
+                                                  (foe.pendingMove?.release ??
+                                                      false)
+                                              ? 0
+                                              : 1)
+                                          : null)),
                               for (final m in elements)
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(m.icon,
@@ -806,6 +827,7 @@ extension _FightColossus on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ..._directMarks(box, MediaQuery.paddingOf(context)),
         ]));
   }
 
@@ -944,7 +966,7 @@ extension _FightColossus on _FightScreenState {
     if (pending != null && pending.release && !foe.pendingSpent) {
       return (
         icon: Icons.hourglass_bottom,
-        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(foe)) { final n? => '$n', _ => null },
         orange: true
       );
     }
@@ -954,7 +976,7 @@ extension _FightColossus on _FightScreenState {
         categoryFor(pending.move) == MoveCategory.charge) {
       return (
         icon: Icons.hourglass_bottom,
-        text: switch (_toldLoss(foe)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(foe)) { final n? => '$n', _ => null },
         orange: true
       );
     }
@@ -977,7 +999,7 @@ extension _FightColossus on _FightScreenState {
     };
     if (tier == TelegraphTier.full &&
         pending.move.intent == EnemyIntent.attack) {
-      if (_toldLoss(foe) case final n?) {
+      if (_toldBlowRaw(foe) case final n?) {
         return (icon: icon, text: '$n', orange: false);
       }
     }
@@ -1059,21 +1081,23 @@ extension _FightColossus on _FightScreenState {
                             child: SizedBox(
                                 height: dieBox + 16,
                                 child: FightDieRow(
-                                    die: GestureDetector(
-                                        key: const Key('colossus_roll_die'),
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: rollNow,
-                                        child: FittedBox(
-                                            fit: BoxFit.contain,
-                                            child: _buildDieTile(
-                                                players.first,
-                                                dice,
-                                                skills,
-                                                items,
-                                                false,
-                                                preview,
-                                                cube: cube,
-                                                hideName: true))),
+                                    die: _withSwapMark(
+                                        GestureDetector(
+                                            key: const Key('colossus_roll_die'),
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: rollNow,
+                                            child: FittedBox(
+                                                fit: BoxFit.contain,
+                                                child: _buildDieTile(
+                                                    players.first,
+                                                    dice,
+                                                    skills,
+                                                    items,
+                                                    false,
+                                                    preview,
+                                                    cube: cube,
+                                                    hideName: true))),
+                                        dieBox),
                                     dieSize: dieBox,
                                     deciding: false,
                                     rerollLabel: '',

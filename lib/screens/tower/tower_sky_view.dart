@@ -424,11 +424,23 @@ class DescentStretchRail extends ConsumerWidget {
 /// sign and its depth). A tap opens the forecast ([onOpen]).
 class TowerSkyChip extends ConsumerWidget {
   const TowerSkyChip(
-      {super.key, required this.run, required this.onOpen, this.soon = 2});
+      {super.key,
+      required this.run,
+      required this.onOpen,
+      this.soon = 2,
+      this.floorWord = false,
+      this.stormColor = Palette.warnRed});
 
   final TowerRun run;
   final VoidCallback onOpen;
   final int soon;
+
+  /// The floors said with their word ("fl. 6", « ét. 6 »), not bare (the
+  /// fire's chip, 2.10.521).
+  final bool floorWord;
+
+  /// The colour of the storm's floor (white on the fire).
+  final Color stormColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -440,6 +452,38 @@ class TowerSkyChip extends ConsumerWidget {
     final storm = now.storm;
     const style = TextStyle(
         fontFamily: InkFonts.system, fontSize: 12, color: inkPaper, height: 1);
+    String at(int n) => floorWord
+        ? tr(ref, 'tower_sky_chip_floor').replaceAll('{n}', '$n')
+        : '$n';
+    // In the order of the floors: a storm before the next sky when it comes
+    // first.
+    final parts = [
+      if (changing)
+        (
+          at: next.from,
+          kids: <Widget>[
+            const SizedBox(width: 6),
+            const Icon(Icons.arrow_forward, size: 12, color: inkPaper),
+            const SizedBox(width: 4),
+            TowerSkySign(next.kind),
+            const SizedBox(width: 3),
+            Text(at(next.from),
+                key: const Key('tower_sky_next_floor'), style: style),
+          ]
+        ),
+      if (storm != null)
+        (
+          at: storm.floor,
+          kids: <Widget>[
+            const SizedBox(width: 6),
+            TowerSkySign(now.kind, storm: true),
+            const SizedBox(width: 3),
+            Text(at(storm.floor),
+                key: const Key('tower_sky_storm_floor'),
+                style: style.copyWith(color: stormColor)),
+          ]
+        ),
+    ]..sort((a, b) => a.at.compareTo(b.at));
     return Semantics(
       button: true,
       label: tr(ref, 'weather_${now.kind.name}'),
@@ -451,27 +495,32 @@ class TowerSkyChip extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             TowerSkySign(now.kind, now: true),
-            if (changing) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.arrow_forward, size: 12, color: inkPaper),
-              const SizedBox(width: 4),
-              TowerSkySign(next.kind),
-              const SizedBox(width: 3),
-              Text('${next.from}', style: style),
-            ],
-            if (storm != null) ...[
-              const SizedBox(width: 6),
-              TowerSkySign(now.kind, storm: true),
-              const SizedBox(width: 3),
-              Text('${storm.floor}',
-                  style: style.copyWith(color: Palette.warnRed)),
-            ],
+            for (final p in parts) ...p.kids,
           ]),
         ),
       ),
     );
   }
 }
+
+/// The forecast in an iron pop-up, opened from the weather chip: the sky
+/// until which floor (or depth) and what follows, its effects, a storm
+/// announced on a guardian; the Descent's four stretches under it. A tap
+/// outside closes it. It always opens, a clear sky's too (QA's recount of
+/// fire B: the next sky's effect is said nowhere else).
+Future<void> showTowerForecast(BuildContext context, TowerRun run) =>
+    showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Center(
+            key: const Key('tower_forecast'),
+            child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: InkPopupFrame(
+                        pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
+                        child: TowerSkyBox(
+                            run: run, rail: run.isDescent, bare: true))))));
 
 /// The Descent's forecast, opened from the weather chip: the approved box
 /// (the sky until which depth and what follows, its two effects, a storm

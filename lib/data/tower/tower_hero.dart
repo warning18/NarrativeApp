@@ -284,9 +284,10 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     // TowerRun.coins), nothing of the hero's.
     case TowerRewardKind.gear:
       // A piece bought at a rare stall (amount 1, towerRareWornGear): worn
-      // whatever its score.
-      if (reward.amount > 0) {
-        _towerWearChosen(hero, reward.id, data, true);
+      // whatever its score. The Stranger's sealed piece, answered: worn (1)
+      // or set aside (-1, #1743).
+      if (reward.amount != 0) {
+        _towerWearChosen(hero, reward.id, data, reward.amount > 0);
       } else {
         _wear(hero, reward.id, data);
       }

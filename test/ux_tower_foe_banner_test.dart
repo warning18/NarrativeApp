@@ -1,6 +1,6 @@
 // The next foe's banner by the bonfire (v2.10.265, see tower_foe_banner.dart):
-// a tap selects it, a second tap enters the fight; a long-press reads it when
-// Perception allows; a pack shows its count.
+// one tap enters the fight (2.10.523); a long-press reads it when Perception
+// allows; a pack shows its count; a setback is told under Fight.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,24 +14,21 @@ void main() {
   const warden = TowerFoeInfo('angel_judicator', 'Inquisition Warden',
       words: 'A judge in iron.', windUp: 'Can wind up: −2');
 
-  testWidgets('one tap selects, the next one fights', (tester) async {
+  testWidgets('one tap fights (2.10.523: the first tap said nothing new)',
+      (tester) async {
     var fights = 0;
     await tester.pumpWidget(_app(TowerFoeBanner(
         foes: const [warden], readable: true, onEnter: () => fights++)));
     expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await tester.pump();
-    expect(find.byKey(const Key('tower_foe_banner_name')), findsOneWidget);
-    expect(find.textContaining('Inquisition Warden'), findsOneWidget);
-    expect(find.text('Tap again to fight'), findsOneWidget);
-    expect(fights, 0);
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
     expect(fights, 1);
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
   });
 
   testWidgets(
-      'nothing on arrival; a tap elsewhere puts the plate away, the flag '
-      'shows it again; a double tap fights (v2.10.391)', (tester) async {
+      'nothing on arrival; a long press opens the plate, a tap elsewhere or '
+      'a second long press puts it away', (tester) async {
     var fights = 0;
     await tester.pumpWidget(ProviderScope(
         child: MaterialApp(
@@ -48,25 +45,40 @@ void main() {
               foes: const [warden], readable: true, onEnter: () => fights++)),
     ])))));
     expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
     await tester.pump();
     expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
+    expect(find.byKey(const Key('tower_foe_banner_name')), findsOneWidget);
     await tester.tap(find.byKey(const Key('elsewhere')));
     await tester.pump();
     expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
     expect(fights, 0);
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+  });
+
+  testWidgets(
+      "the setback's line under Fight; the long press says the fall and prize",
+      (tester) async {
+    var fights = 0;
+    await tester.pumpWidget(_app(TowerFoeBanner(
+        foes: const [warden],
+        readable: true,
+        after: 'DEX 65%',
+        afterDetail:
+            'After the fight, a DEX test. Fail: back to floor 1. Pass: +1 potions.',
+        onEnter: () => fights++)));
+    expect(find.text('DEX 65%'), findsOneWidget);
+    expect(
+        find.byKey(const Key('tower_foe_banner_after_detail')), findsNothing);
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
     await tester.pump();
-    expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
-    expect(fights, 0);
-    // A double tap from rest: the first shows, the second fights.
-    await tester.tap(find.byKey(const Key('elsewhere')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
-    await tester.pump();
-    expect(fights, 1);
+    expect(
+        find.byKey(const Key('tower_foe_banner_after_detail')), findsOneWidget);
+    expect(fights, 0, reason: 'the long press reads, it does not fight');
   });
 
   testWidgets('a long-press reads it with Perception, else says it cannot',
@@ -88,6 +100,22 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('tower_foe_banner_unread')), findsOneWidget);
     expect(find.byKey(const Key('tower_foe_banner_info')), findsNothing);
+  });
+
+  testWidgets("an Elite: its word under Fight, its traits in the long press",
+      (tester) async {
+    await tester.pumpWidget(_app(TowerFoeBanner(
+        foes: const [warden],
+        readable: true,
+        elite: true,
+        traits: 'Venomous · Armoured',
+        onEnter: () {})));
+    expect(find.byKey(const Key('tower_foe_banner_elite')), findsOneWidget);
+    expect(find.byKey(const Key('tower_foe_banner_traits')), findsNothing);
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_traits')), findsOneWidget);
+    expect(find.text('Venomous · Armoured'), findsOneWidget);
   });
 
   testWidgets('a pack shows its count and every name; busy: no fight',

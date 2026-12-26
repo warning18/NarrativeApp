@@ -40,10 +40,15 @@ const ColorFilter _darkSpring =
 const double _clear = 64;
 
 class InkRewardLeaves extends StatefulWidget {
-  const InkRewardLeaves({super.key, required this.rarity, this.startAt = 0});
+  const InkRewardLeaves(
+      {super.key, required this.rarity, this.startAt = 0, this.quiet = false});
 
   /// 0 (common, nothing) to 4 (legendary).
   final int rarity;
+
+  /// A page the player reads (the card tables, 2.10.519): the back layer
+  /// alone, without the large quick leaves.
+  final bool quiet;
 
   /// Seconds into the fall to start at (pictures).
   final double startAt;
@@ -115,7 +120,7 @@ class _InkRewardLeavesState extends State<InkRewardLeaves>
                 key: Key('tower_reward_leaves_$_rarity'),
                 size: Size.infinite,
                 painter: RewardLeavesPainter(_rarity, time, _images,
-                    behind: _behind),
+                    quiet: widget.quiet, behind: _behind),
               ),
             ),
           ),
@@ -124,8 +129,12 @@ class _InkRewardLeavesState extends State<InkRewardLeaves>
 
 /// The painter; public so pictures can drive its time by hand.
 class RewardLeavesPainter extends CustomPainter {
-  RewardLeavesPainter(this.rarity, this.time, this.images, {this.behind})
+  RewardLeavesPainter(this.rarity, this.time, this.images,
+      {this.behind, this.quiet = false})
       : super(repaint: time);
+
+  /// The back layer alone (InkRewardLeaves.quiet).
+  final bool quiet;
 
   final int rarity;
   final ValueNotifier<double> time;
@@ -163,7 +172,7 @@ class RewardLeavesPainter extends CustomPainter {
     final hidden = behind?.call() ?? const <Rect>[];
     canvas.save();
     if (hidden.isNotEmpty) canvas.clipPath(inkSeasonOpenArea(size, hidden));
-    for (final front in [false, true]) {
+    for (final front in [false, if (!quiet) true]) {
       final n = front ? counts.$2 : counts.$1;
       final tb = _table(rarity, front, n, names.length);
       final paint = Paint()
@@ -192,5 +201,5 @@ class RewardLeavesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(RewardLeavesPainter old) =>
-      old.rarity != rarity || old.images != images;
+      old.rarity != rarity || old.images != images || old.quiet != quiet;
 }

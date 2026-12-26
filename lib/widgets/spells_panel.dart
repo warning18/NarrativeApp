@@ -147,8 +147,13 @@ class SpellRow extends StatefulWidget {
     required this.onInfo,
     this.infoKey,
     this.blood,
+    this.effect,
     this.compact = false,
   });
+
+  /// What the spell does, by its sign and its number (heal 6): shown beside
+  /// the price; the (i) keeps the rest.
+  final (Widget Function(double size, Color color), String)? effect;
 
   final String name;
   final int cost;
@@ -208,7 +213,8 @@ class _SpellRowState extends State<SpellRow> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
+                padding: EdgeInsets.fromLTRB(8, widget.effect == null ? 4 : 3,
+                    0, widget.effect == null ? 4 : 3),
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,9 +229,28 @@ class _SpellRowState extends State<SpellRow> {
                               height: 1.15,
                               fontWeight: FontWeight.bold,
                               color: c)),
-                      const SizedBox(height: 2),
+                      SizedBox(height: widget.effect == null ? 2 : 1),
                       Row(children: [
                         ..._drops(),
+                        if (widget.effect case final e?) ...[
+                          const SizedBox(width: 4),
+                          // As tall as the drops' line was: the list keeps its
+                          // rows.
+                          SizedBox(
+                              height: 10,
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(children: [
+                                    e.$1(12, c),
+                                    Text(' ${e.$2}',
+                                        key: const Key('spell_effect'),
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1,
+                                            fontWeight: FontWeight.bold,
+                                            color: c)),
+                                  ]))),
+                        ],
                         if (widget.blood case final blood?)
                           Flexible(
                               child: Padding(
@@ -322,6 +347,16 @@ class _SpellRowState extends State<SpellRow> {
                                     ? manaColor
                                     : manaColor.withValues(alpha: 0.35)),
                       ),
+                    if (widget.effect case final e?) ...[
+                      const SizedBox(width: 6),
+                      e.$1(15, c),
+                      Text(' ${e.$2}',
+                          key: const Key('spell_effect'),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
+                    ],
                     if (widget.blood case final blood?) ...[
                       const SizedBox(width: 6),
                       Text(blood,

@@ -50,7 +50,7 @@ void main() {
     throw StateError('no resting floor');
   }
 
-  testWidgets('no Continue; the flag shows on a tap and climbs on to fight',
+  testWidgets('no Continue; one tap on the flag climbs on to fight',
       (tester) async {
     mockTts();
     final run = rest();
@@ -75,7 +75,8 @@ void main() {
             child: MaterialApp(home: TowerFloorScreen()))));
     await settleRounds(tester, rounds: 30, realMs: 20);
 
-    expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
+    // By the fire the page says nothing more (QA's fire guard: no title).
+    expect(find.byKey(const Key('tower_cleared')), findsNothing);
     expect(find.byKey(const Key('tower_bonfire')), findsOneWidget);
     expect(find.byKey(const Key('tower_refuse')), findsNothing,
         reason: 'no Continue: the flag goes on');
@@ -83,12 +84,8 @@ void main() {
         reason: 'the plate is away on arrival');
 
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
-    await settleRounds(tester, rounds: 4, realMs: 20);
-    expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
-    expect(fought, isNull);
-    await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await settleRounds(tester, rounds: 12, realMs: 20);
-    expect(fought, isNotNull, reason: 'the second tap fights');
+    expect(fought, isNotNull, reason: 'one tap fights (2.10.523)');
     expect(fought!.floor, run.floor + 1, reason: 'the floor above, not again');
     // Turned back before the first roll: by the fire again, the plate away.
     expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);

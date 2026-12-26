@@ -379,6 +379,8 @@ extension _FightRounds on _FightScreenState {
       // still lands their dice, fight_foe_dice.dart).
       return;
     }
+    // The first roll commits the fight (FightScreen.onFirstRoll).
+    _commitFight(items);
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();

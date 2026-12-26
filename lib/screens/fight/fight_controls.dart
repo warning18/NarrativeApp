@@ -659,6 +659,35 @@ extension _FightControls on _FightScreenState {
                   : spellEffectColorOnIron(spell.effect),
               enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
               affordable: _canPaySpell(spell),
+              // What it does, by sign and number, beside its price.
+              // (The story's page keeps its list as it was: no effect, the
+              // old padding.)
+              effect: !widget.modifiers.tower
+                  ? null
+                  : switch (spell.effect) {
+                      SpellEffectKind.damage => (
+                          (z, c) => Icon(Icons.bolt, size: z, color: c),
+                          '${_spellAmountNow(spell, items)}'
+                        ),
+                      SpellEffectKind.heal => (
+                          (z, c) => Icon(Icons.favorite, size: z, color: c),
+                          '+${_spellAmountNow(spell, items)}'
+                        ),
+                      SpellEffectKind.block => (
+                          (z, c) =>
+                              Icon(Icons.shield_outlined, size: z, color: c),
+                          '+${_spellAmountNow(spell, items)}'
+                        ),
+                      SpellEffectKind.status => (
+                          (z, c) => Icon(Icons.sick, size: z, color: c),
+                          ''
+                        ),
+                      // The game's own sign for cleansing: the antidote's (the ring's).
+                      SpellEffectKind.cleanse => (
+                          (z, c) => Icon(Icons.healing, size: z, color: c),
+                          ''
+                        ),
+                    },
               needsLabel:
                   '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
               // Ink one drop short: Open Nib pays it in health,
