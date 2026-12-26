@@ -109,13 +109,6 @@ void main() {
       } else {
         await rig.tapKey('tower_fight');
       }
-      final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter.first);
-        await tester.pump();
-        await tester.tap(enter.first, warnIfMissed: false);
-        await rig.settle(10);
-      }
       final confirm = trFor(AppLanguage.en, 'confirm_roll_button');
       final roll = trFor(AppLanguage.en, 'roll_dice_button');
       final own = towerHeroOf(run, data152).maxHealth;

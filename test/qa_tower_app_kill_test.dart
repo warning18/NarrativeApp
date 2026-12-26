@@ -90,16 +90,9 @@ void main() {
     return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
   }
 
-  /// A floor's fight opened from the Tower's stand, past the pre-battle card.
+  /// A floor's fight opened from the Tower's stand.
   Future<void> enterFight(WidgetTester tester) async {
     await tapKey(tester, 'tower_fight');
-    final enter = find.text(t('enter_battle_button'));
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-      await settle(tester, 10);
-    }
   }
 
   Future<void> setup(WidgetTester tester) async {
@@ -170,15 +163,8 @@ void main() {
     // Continue opens its fight's card again (TowerRun.fightOpen): entered,
     // it waits on Roll, not begun; the first roll begins it once more.
     await tapKey(tester, 'tower_continue');
-    final enter = find.text(t('enter_battle_button'));
     expect(find.byType(FightScreen), findsOneWidget,
         reason: 'the fight is not open');
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-      await settle(tester, 10);
-    }
     expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
     expect((await savedRun())!.containsKey('fighting'), isFalse,
         reason: 'a fight not rolled is marked begun');
