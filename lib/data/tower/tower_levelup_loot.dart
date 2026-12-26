@@ -96,7 +96,7 @@ int towerXpFor(TowerFloor floor) => switch (floor.kind) {
       TowerFloorKind.warden => towerXpWarden,
       TowerFloorKind.boss => _towerXpBoss,
       TowerFloorKind.fight =>
-        floor.elitePays || floor.elitePack ? _towerXpElite : towerXpFight,
+        floor.elitePaysXp || floor.elitePack ? _towerXpElite : towerXpFight,
     };
 
 /// The level a climb on rules [rules] stands at with [xp] Tower XP (its

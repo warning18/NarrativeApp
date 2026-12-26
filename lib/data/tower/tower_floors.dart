@@ -127,6 +127,7 @@ class TowerFloor {
     this.elitePack = false,
     this.eliteTold = false,
     this.eliteUnpaid = false,
+    this.eliteXpUnpaid = false,
     this.events = 0,
     this.heat = 0,
     this.rules = 1,
@@ -206,9 +207,18 @@ class TowerFloor {
   /// extra. Never set in play.
   final bool eliteUnpaid;
 
-  /// Whether the win pays as an Elite's (its coins, XP and loot): [elite],
-  /// but for the measure's unpaid one ([eliteUnpaid]).
+  /// The measure's (b) only: an Elite settled ahead whose win pays its coins
+  /// and loot as an Elite's but its Tower XP as an ordinary floor's. Never
+  /// set in play.
+  final bool eliteXpUnpaid;
+
+  /// Whether the win pays its coins and loot as an Elite's: [elite], but for
+  /// the measure's unpaid one ([eliteUnpaid]).
   bool get elitePays => elite && !eliteUnpaid;
+
+  /// Whether the win pays its Tower XP as an Elite's: [elitePays], but for
+  /// the measure's (b) ([eliteXpUnpaid]).
+  bool get elitePaysXp => elitePays && !eliteXpUnpaid;
 
   /// The floor events' version of the run it is in (TowerRun.events): with
   /// them on, the foes' scale is towerEventsFoeScale and [extra] reads
@@ -255,6 +265,7 @@ class TowerFloor {
         elitePack: elitePack,
         eliteTold: eliteTold,
         eliteUnpaid: eliteUnpaid,
+        eliteXpUnpaid: eliteXpUnpaid,
         events: events,
         heat: heat,
         rules: rules,
@@ -267,7 +278,9 @@ class TowerFloor {
 
   /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn;
   /// [unpaid]: the measure's a0 ([eliteUnpaid]).
-  TowerFloor withEliteTold(bool elite, {bool unpaid = false}) => TowerFloor(
+  TowerFloor withEliteTold(bool elite,
+          {bool unpaid = false, bool xpUnpaid = false}) =>
+      TowerFloor(
         floor: floor,
         kind: kind,
         chapter: chapter,
@@ -278,6 +291,7 @@ class TowerFloor {
         elitePack: elitePack,
         eliteTold: true,
         eliteUnpaid: unpaid && elite && !this.elite,
+        eliteXpUnpaid: xpUnpaid && elite && !this.elite,
         events: events,
         heat: heat,
         rules: rules,

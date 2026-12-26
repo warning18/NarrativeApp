@@ -1996,6 +1996,12 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 @visibleForTesting
 bool? towerEliteToldPaidOverride;
 
+/// The measure's split of the pay (with [towerEliteToldPaidOverride] not
+/// false): 'loot' pays the coins and loot but not the XP (b); 'xp' the XP
+/// but not the coins and loot (c); null, all of it. Never set in play.
+@visibleForTesting
+String? towerEliteToldPayPartOverride;
+
 /// [floor] of [run]'s Tower floor with its Elite settled before the fight
 /// (rules 33, TowerRun.eliteTold): a lone random-draw foe with no forced
 /// affix is an Elite on the same [eliteChance] the fight's opening drew,
@@ -2015,8 +2021,10 @@ TowerFloor towerEliteToldFloorOf(TowerRun run, TowerFloor floor) {
     chance: eliteChance,
     random: towerRandom(run.seed, run.floor, TowerStream.towerElite),
   );
+  final part = towerEliteToldPayPartOverride;
   return floor.withEliteTold(elite,
-      unpaid: towerEliteToldPaidOverride == false);
+      unpaid: towerEliteToldPaidOverride == false || part == 'xp',
+      xpUnpaid: part == 'loot');
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
