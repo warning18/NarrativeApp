@@ -107,9 +107,7 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
   await pumpUntil(tester, () => yes.evaluate().isNotEmpty);
   await tester.pump(const Duration(milliseconds: 600));
   await tester.tapAt(tester.getRect(yes).center);
-  final enter = find.byKey(const Key('fight_enter_battle'));
-  await pumpUntil(tester, () => enter.evaluate().isNotEmpty);
-  await tester.tap(enter.first, warnIfMissed: false);
+  // The practice opens on the fight itself (no pre-battle page).
   await settle(tester);
   await pumpUntil(tester, () => _stepOnScreen() != null);
 

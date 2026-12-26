@@ -61,15 +61,10 @@ void main() {
     await pumpUntil(tester, () => yes.evaluate().isNotEmpty);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tapAt(tester.getRect(yes).center);
-    final enter = find.byKey(const Key('fight_enter_battle'));
-    await pumpUntil(tester, () => enter.evaluate().isNotEmpty);
-    // Before the fight: the way out stands above the Enter button.
-    await tester.pump(const Duration(seconds: 1));
-    final end = tester.getRect(find.byKey(const Key('practice_end')));
-    expect(end.bottom, lessThanOrEqualTo(tester.getRect(enter.first).top),
-        reason: 'the way out is above the Enter button');
-    await tester.tap(enter.first, warnIfMissed: false);
+    // The practice opens on the fight itself, as the real fights do: no
+    // pre-battle page, no Enter button.
     await settle(tester);
+    expect(find.byKey(const Key('fight_enter_battle')), findsNothing);
     await pumpUntil(tester, () => _step() != null);
 
     Finder button(String key) => find.text(_w(key));
