@@ -99,6 +99,7 @@ The caps, seeds 1 to 8000, Heat 0, rules 32 → 33 (QA, on c14d2dca8):
 | careful mage (greedy / spell) | 22.64 / 18.11 | 22.80 / 18.38 | 25 |
 | careful cleric (greedy / spell) | 24.40 / 24.41 | 24.32 / 24.36 | 27 |
 
-The new player's pin moving 8 → 7 wins on 200 seeds is that 3.83 → 3.76 %:
-within the cap, with 0.24 point of room. A change that helps a new player needs
-this 8,000-seed measure again.
+The new player on fresh seeds 8001 to 16000: 4.03 → 4.14 % (322 → 331 wins),
+so 3.93 → 3.95 % on 16,000. Rules 33 does not move it, but it sits right at
+the 4 % cap; whether to trim is the manager's or the user's call. A change that
+helps a new player needs this measure again.
