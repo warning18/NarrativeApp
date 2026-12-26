@@ -2306,10 +2306,16 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && face.type == 'Mana' && face.value > 0)
-        (kind: 'mana', n: face.value)
-      else if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained),
+      if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained)
+      else if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
+      // The meter takes a share of the mana the face gives (rules 28).
+      if (_armourMeterOn &&
+          face != null &&
+          (p?.result.manaGained ?? 0) > 0 &&
+          armourMeterFromMana(p!.result.manaGained) > 0)
+        (kind: 'guard', n: armourMeterFromMana(p.result.manaGained)),
     ];
   }
 
