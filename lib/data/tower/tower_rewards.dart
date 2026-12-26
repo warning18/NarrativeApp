@@ -12,7 +12,7 @@ import '../../combat/combat_engine.dart'
 import '../../combat/loot_box.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../sim_policy.dart' show simSkillAssignments;
-import 'tower_basic_skills.dart' show towerBasicRankUps;
+import 'tower_basic_skills.dart' show basicSkillsOf, towerBasicRankUps;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_rare_cards.dart' show towerSecondHalfChance;
@@ -173,10 +173,6 @@ String? towerRankUpFor(
   return ups.first;
 }
 
-/// The skills on [hero]'s die a rank-up card could raise instead of
-/// [skillId], best first ([towerRankUpFor]'s order); null when [skillId]
-/// would sit on a face of the die (the card stays a skill card), empty
-/// when no skill on the die has a tier left (so does it).
 /// Whether ranking [id] up once more raises its main number for [hero]
 /// (skillPowerAt, at the hero's base damage): always on rules 33
 /// (TowerRun.rankFloor).
@@ -184,6 +180,9 @@ bool towerRankGains(
     String id, TowerHeroView hero, Map<String, dynamic> skills) {
   final skill = skills[id];
   if (skill is! Map<String, dynamic>) return true;
+  // A basic skill's rank adds one to every face of its kind (its rank die
+  // says "+1 damage"): it always gains.
+  if (basicSkillsOf(skills).containsValue(id)) return true;
   final t = hero.skillTiers[id] ?? 0;
   final now = skillPowerAt(skill, t,
       baseDamage: hero.baseDamage,
@@ -197,6 +196,10 @@ bool towerRankGains(
   return next.value > now.value;
 }
 
+/// The skills on [hero]'s die a rank-up card could raise instead of
+/// [skillId], best first ([towerRankUpFor]'s order); null when [skillId]
+/// would sit on a face of the die (the card stays a skill card), empty
+/// when no skill on the die has a tier left (so does it).
 List<String>? towerRankUpsFor(
     String skillId, TowerHeroView hero, Map<String, dynamic> skills) {
   if (hero.diceFaces.isEmpty) return null;
