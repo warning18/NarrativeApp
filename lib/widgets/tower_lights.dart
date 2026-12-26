@@ -4,10 +4,9 @@
 // Descent is the mirror: one lamp for each depth, lit going down.
 //
 // A picture only: it reads the run and the best floor it is given, and holds
-// no number of its own. The tower's front is a stand-in cut from plate_c3
-// until Art's plate arrives; the Descent's stair is Art's (claude/art,
-// art/handoff/tower-lights). docs/maps/tower-lights/make_standin.py cuts
-// both; the two tables below are all that moves with a new plate.
+// no number of its own. Both plates are Art's (claude/art,
+// art/handoff/tower-lights): docs/maps/tower-lights/make_standin.py cuts
+// their lights apart; the two tables below are all that moves with a plate.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -17,16 +16,11 @@ import '../data/tower/tower_tables.dart'
     show TowerFloorKind, towerBudgetOf, towerTop;
 import '../screens/tower/ink/ink_palette.dart';
 
-/// What one place of the picture shows.
+/// What one place of the picture shows. Three states and no legend: one
+/// flame for every floor won, whoever held it.
 enum TowerLight {
   /// A floor won in this run.
   fire,
-
-  /// A warden's floor won (the Tower's 5, 15, 25; the Descent's gates).
-  warden,
-
-  /// A giant's floor won (10, 20, 30; the Descent's mid boss and heart).
-  giant,
 
   /// A floor of the best run, not won in this one.
   ember,
@@ -43,21 +37,6 @@ bool towerLightsGuardian(int floor, {required bool descent}) => descent
         floor <= towerTop &&
         towerBudgetOf(floor).kind != TowerFloorKind.fight;
 
-TowerLight _wonLight(int n, bool descent) {
-  if (descent) {
-    return switch (descentSingleDepths[n]) {
-      DescentNodeKind.gate => TowerLight.warden,
-      DescentNodeKind.midBoss || DescentNodeKind.heart => TowerLight.giant,
-      _ => TowerLight.fire,
-    };
-  }
-  return switch (towerBudgetOf(n).kind) {
-    TowerFloorKind.warden => TowerLight.warden,
-    TowerFloorKind.boss => TowerLight.giant,
-    _ => TowerLight.fire,
-  };
-}
-
 /// The light of each place, 1 to the top (or the heart); null is dark.
 /// [won] floors burn, the others up to [best] are embers, [fell] is red.
 List<TowerLight?> towerLightsOf(
@@ -68,7 +47,7 @@ List<TowerLight?> towerLightsOf(
       n == fell
           ? TowerLight.fell
           : n <= won
-              ? _wonLight(n, descent)
+              ? TowerLight.fire
               : n <= best
                   ? TowerLight.ember
                   : null,
@@ -81,38 +60,38 @@ const String _dir = 'assets/visuals/tower_lights/';
 const Size towerLightsSize = Size(180, 320);
 
 /// The tower's thirty windows in the picture's pixels, floor 1 first (left to
-/// right, bottom to top). Floor 2 is the door until Art's plate.
+/// right, bottom to top), on Art's plate C.
 const List<Rect> towerLightsWindows = [
-  Rect.fromLTRB(55, 247, 70, 268),
-  Rect.fromLTRB(80, 244, 99, 280),
-  Rect.fromLTRB(109, 247, 124, 268),
-  Rect.fromLTRB(55, 220, 70, 240),
-  Rect.fromLTRB(82, 220, 97, 240),
-  Rect.fromLTRB(109, 220, 124, 240),
-  Rect.fromLTRB(55, 194, 70, 213),
-  Rect.fromLTRB(82, 194, 97, 213),
-  Rect.fromLTRB(109, 194, 124, 213),
-  Rect.fromLTRB(55, 168, 70, 187),
-  Rect.fromLTRB(82, 168, 97, 187),
-  Rect.fromLTRB(109, 168, 124, 187),
-  Rect.fromLTRB(55, 143, 70, 161),
-  Rect.fromLTRB(82, 143, 97, 161),
-  Rect.fromLTRB(109, 143, 124, 161),
-  Rect.fromLTRB(55, 118, 70, 136),
-  Rect.fromLTRB(82, 118, 97, 136),
-  Rect.fromLTRB(109, 118, 124, 136),
-  Rect.fromLTRB(55, 92, 70, 110),
-  Rect.fromLTRB(82, 92, 97, 110),
-  Rect.fromLTRB(109, 92, 124, 110),
-  Rect.fromLTRB(55, 67, 70, 86),
-  Rect.fromLTRB(81, 60, 98, 87),
-  Rect.fromLTRB(109, 67, 124, 86),
-  Rect.fromLTRB(55, 42, 70, 61),
-  Rect.fromLTRB(82, 42, 97, 61),
-  Rect.fromLTRB(109, 42, 124, 61),
-  Rect.fromLTRB(55, 17, 70, 34),
-  Rect.fromLTRB(82, 17, 97, 34),
-  Rect.fromLTRB(109, 17, 124, 34),
+  Rect.fromLTRB(56, 233, 70, 257),
+  Rect.fromLTRB(83, 233, 97, 253),
+  Rect.fromLTRB(110, 233, 124, 257),
+  Rect.fromLTRB(56, 210, 70, 230),
+  Rect.fromLTRB(83, 210, 97, 230),
+  Rect.fromLTRB(110, 210, 125, 230),
+  Rect.fromLTRB(56, 187, 70, 207),
+  Rect.fromLTRB(83, 187, 97, 207),
+  Rect.fromLTRB(110, 187, 124, 207),
+  Rect.fromLTRB(56, 164, 70, 184),
+  Rect.fromLTRB(83, 164, 97, 184),
+  Rect.fromLTRB(110, 164, 124, 184),
+  Rect.fromLTRB(55, 141, 70, 161),
+  Rect.fromLTRB(83, 141, 97, 161),
+  Rect.fromLTRB(110, 141, 124, 161),
+  Rect.fromLTRB(56, 118, 70, 138),
+  Rect.fromLTRB(83, 118, 97, 138),
+  Rect.fromLTRB(110, 118, 124, 138),
+  Rect.fromLTRB(56, 95, 70, 115),
+  Rect.fromLTRB(83, 95, 97, 115),
+  Rect.fromLTRB(110, 95, 124, 115),
+  Rect.fromLTRB(56, 72, 70, 92),
+  Rect.fromLTRB(83, 72, 97, 92),
+  Rect.fromLTRB(110, 72, 124, 92),
+  Rect.fromLTRB(56, 49, 70, 69),
+  Rect.fromLTRB(83, 49, 97, 69),
+  Rect.fromLTRB(110, 49, 124, 69),
+  Rect.fromLTRB(56, 26, 70, 46),
+  Rect.fromLTRB(83, 26, 97, 46),
+  Rect.fromLTRB(110, 26, 124, 46),
 ];
 
 /// The Descent's 24 lamps on Art's stair, depth 1 first: each box holds the
@@ -160,7 +139,10 @@ Offset _flameOf(int n, bool descent) {
 
 /// The row of the picture kept above the page's foot: the door's sill, the
 /// stair's last step.
-double _footRow(bool descent) => descent ? 300 : 282;
+double _footRow(bool descent) => descent ? 300 : 293;
+
+/// Under this row no light burns: the lowest windows' ledge, the last lamp.
+double _lowestRow(bool descent) => descent ? 298 : 259;
 
 /// A fire's own colours turned into another light: each channel is the
 /// fire's brightness times [k], plus [o].
@@ -177,8 +159,6 @@ ColorFilter _tone(List<double> k, List<double> o) => ColorFilter.matrix([
 
 final Map<TowerLight, ColorFilter?> _tones = {
   TowerLight.fire: null,
-  TowerLight.warden: _tone([1.10, 0.82, 0.22], [25, 5, 0]),
-  TowerLight.giant: _tone([0.85, 0.95, 1.0], [75, 75, 80]),
   TowerLight.ember: _tone([0.50, 0.13, 0.10], [26, 12, 18]),
   TowerLight.fell: _tone([0.85, 0.10, 0.12], [70, 6, 14]),
 };
@@ -254,10 +234,14 @@ class TowerLights extends StatelessWidget {
               oy = h * focusAt -
                   towerLightsPlace(held, descent: descent).center.dy * s;
             } else if (footClear > 0) {
-              oy = h - footClear - _footRow(descent) * s;
+              // The door's sill above what covers the foot, as long as the
+              // picture still reaches the page's foot; it rises past that
+              // only to keep the lowest lights clear.
+              oy = math.max(h - ph, h - footClear - _footRow(descent) * s);
+              final lowest = _lowestRow(descent) * s;
+              if (lowest + oy > h - footClear) oy = h - footClear - lowest;
             }
-            // The picture never leaves a gap at the top; at the foot it may
-            // rise until its last row meets what covers the page there.
+            // The picture never leaves a gap at the top.
             final low = math.min(0.0, h - (held == null ? footClear : 0) - ph);
             oy = oy.clamp(low, 0.0);
             // The furthest light stays in view: the highest window, the

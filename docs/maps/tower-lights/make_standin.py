@@ -1,12 +1,13 @@
-"""Stand-in pictures for "the tower lights up", cut from existing plates.
+"""The pictures of "the tower lights up", cut from Art's plates.
 
 Run from the repository's root: python3 docs/maps/tower-lights/make_standin.py
-Writes assets/visuals/tower_lights/: the tower's front with every window
-dark, its fires alone (transparent elsewhere), Art's stair with its 24 lamps unlit, and the lamps'
-light alone in three pictures. Art's clean plates replace these files; the
-window boxes and lamp points live in lib/widgets/tower_lights.dart.
+Reads Art's pairs kept in docs/maps/tower-lights/art/ (as delivered on
+claude/art, art/handoff/tower-lights/: tower_C_*, stair_code_*, tables.json)
+and writes assets/visuals/tower_lights/: each plate dark, and its lights
+alone (transparent elsewhere). Prints the window and lamp boxes that
+lib/widgets/tower_lights.dart keeps in its two tables.
 """
-import math
+import json
 import warnings
 
 import numpy as np
@@ -14,68 +15,36 @@ from PIL import Image
 
 warnings.filterwarnings('ignore')
 OUT = 'assets/visuals/tower_lights/'
-SRC = np.array(Image.open('assets/visuals/tower_plates/plate_c3.png').convert('RGB')).astype(float)
-COLX = [(55, 70), (82, 97), (109, 124)]
-ROWY = [(17, 34), (42, 61), (67, 86), (92, 110), (118, 136), (143, 161), (168, 187), (194, 213), (220, 240), (247, 268)]
-DOOR = (80, 244, 99, 280)
-FACADE = (34, 8, 147, 282)
-
-
-def box(f):
-    row = 9 - (f - 1) // 3
-    col = (f - 1) % 3
-    if f == 2:
-        return DOOR
-    if col == 1 and row == 2:
-        return (81, 60, 98, 87)
-    return (COLX[col][0], ROWY[row][0], COLX[col][1], ROWY[row][1])
-
-
-def warm(a):
-    return (a[..., 0] > a[..., 2] + 18) & (a[..., 0] > 70)
-
-
-def lum(a):
-    return a[..., 0] * .5 + a[..., 1] * .4 + a[..., 2] * .1
-
-
-def dark(a):
-    m = warm(a)
-    L = lum(a)
-    o = a.copy()
-    o[m] = np.stack([0.10 * L + 20, 0.14 * L + 26, 0.22 * L + 40], -1)[m]
-    return o
+ART = 'docs/maps/tower-lights/art/'
 
 
 def tower():
-    lit = SRC.copy()
-    patch = lit[118:137, 82:98].copy()  # a lit middle window, for the four empty bays
-    for row in (1, 3, 5, 7):
-        y0 = ROWY[row][0]
-        lit[y0:y0 + 19, 82:98] = patch
-    x0, y0, x1, y1 = DOOR  # the door's round window
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    r = np.hypot(xx - 89.5, yy - 267)
-    d = lit[y0:y1, x0:x1]
-    k = (np.clip((9 - r) / 6, 0, 1) * 0.55)[..., None]
-    d[:] = np.where((r < 9)[..., None], d * (1 - k) + np.array([200, 90, 40]) * k, d)
-    d[r < 3.2] = (235, 150, 60)
-    d[r < 1.6] = (255, 220, 140)
-    x0, y0, x1, y1 = FACADE
-    out = SRC.copy()
-    out[y0:y1, x0:x1] = dark(lit[y0:y1, x0:x1])
-    dx0, dy0, dx1, dy1 = DOOR
-    out[dy0:dy1, dx0:dx1] = SRC[dy0:dy1, dx0:dx1]
-    Image.fromarray(out.astype('uint8')).save(OUT + 'tower_dark.png')
+    """Art's plate C: its dark front as it is, and the 30 windows' fires."""
+    dark = np.array(Image.open(ART + 'tower_C_dark.png').convert('RGB')).astype(int)
+    lit = np.array(Image.open(ART + 'tower_C_lit.png').convert('RGB')).astype(int)
+    Image.fromarray(dark.astype('uint8')).save(OUT + 'tower_dark.png')
+    d = np.abs(lit - dark).sum(-1) > 0
     fire = np.zeros((320, 180, 4), 'uint8')
-    for f in range(1, 31):
-        bx0, by0, bx1, by1 = box(f)
-        part = lit[by0:by1, bx0:bx1]
-        m = warm(part) if f != 2 else (np.abs(part - SRC[by0:by1, bx0:bx1]).sum(-1) > 12)
-        fire[by0:by1, bx0:bx1, :3] = np.where(m[..., None], part, 0)
-        fire[by0:by1, bx0:bx1, 3] = m * 255
+    fire[..., :3] = np.where(d[..., None], lit, 0)
+    fire[..., 3] = d * 255
     Image.fromarray(fire).save(OUT + 'tower_fire.png')
-    print('tower boxes:', [box(f) for f in range(1, 31)])
+    boxes = []
+    for w in json.load(open(ART + 'tables.json'))['windows']:
+        u = w['uniform_box']
+        boxes.append((min(u['x'], w['x']), min(u['y'], w['y']),
+                      max(u['x'] + u['w'], w['x'] + w['w']), max(u['y'] + u['h'], w['y'] + w['h'])))
+    # The lowest row's glow on the ledge, a few rows under its frame, is
+    # the window's own.
+    for i, (x0, y0, x1, y1) in enumerate(boxes[:3]):
+        below = np.nonzero(d[y1:y1 + 5, x0:x1].any(axis=1))[0]
+        if len(below):
+            boxes[i] = (x0, y0, x1, y1 + int(below.max()) + 1)
+    covered = np.zeros_like(d)
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        assert not covered[y0:y1, x0:x1].any(), ('windows overlap', i + 1)
+        covered[y0:y1, x0:x1] = True
+    assert not (d & ~covered).any(), 'a lit pixel lies outside every window'
+    print('tower boxes:', boxes)
 
 
 # Art's stair (claude/art, art/handoff/tower-lights/stair_code_*.png): the
@@ -92,9 +61,8 @@ LAYERS = 3
 def stair():
     """Art's dark plate as it is; the lamps' light apart, in three pictures
     (every third depth in each) so that each lamp's box holds only its own."""
-    here = 'docs/maps/tower-lights/art/'
-    dark = np.array(Image.open(here + 'stair_code_dark.png').convert('RGB')).astype(int)
-    lit = np.array(Image.open(here + 'stair_code_lit.png').convert('RGB')).astype(int)
+    dark = np.array(Image.open(ART + 'stair_code_dark.png').convert('RGB')).astype(int)
+    lit = np.array(Image.open(ART + 'stair_code_lit.png').convert('RGB')).astype(int)
     Image.fromarray(dark.astype('uint8')).save(OUT + 'stair_dark.png')
     layers = [np.zeros((320, 180, 4), 'uint8') for _ in range(LAYERS)]
     boxes = []

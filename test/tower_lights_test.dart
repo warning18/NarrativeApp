@@ -16,12 +16,12 @@ void main() {
     final lights = towerLightsOf(won: 8, best: 12, fell: 9);
     expect(lights, hasLength(towerTop));
     expect(lights[0], TowerLight.fire);
-    expect(lights[4], TowerLight.warden, reason: 'floor 5 is a warden');
+    expect(lights[4], TowerLight.fire, reason: 'one flame, a warden\'s too');
     expect(lights[8], TowerLight.fell);
     expect(lights[9], TowerLight.ember);
     expect(lights[11], TowerLight.ember);
     expect(lights[12], isNull);
-    expect(towerLightsOf(won: 30)[9], TowerLight.giant);
+    expect(towerLightsOf(won: 30), everyElement(TowerLight.fire));
     expect(towerLightsOf(won: 30).whereType<TowerLight>(), hasLength(30));
     expect(towerLightsOf(won: 0), everyElement(isNull));
   });
@@ -29,8 +29,8 @@ void main() {
   test('the Descent has one lamp for each depth', () {
     final lamps = towerLightsOf(won: 12, best: 15, descent: true);
     expect(lamps, hasLength(descentDepths));
-    expect(lamps[5], TowerLight.warden);
-    expect(lamps[11], TowerLight.giant);
+    expect(lamps[5], TowerLight.fire);
+    expect(lamps[11], TowerLight.fire);
     expect(lamps[14], TowerLight.ember);
     expect(lamps[15], isNull);
     expect(towerLightsLamps, hasLength(descentDepths));
