@@ -74,6 +74,7 @@ import 'tower_descent.dart'
     show
         descentFloorOf,
         descentNeedsRoute,
+        descentNodeIsElite,
         descentStart,
         descentStep,
         descentWaysOf;
@@ -134,7 +135,7 @@ SimFightOutcome towerBotFight({
           enemies: enemies,
           forceElite: floor.elite,
           forcedAffixes: floor.affixes.isNotEmpty,
-          chance: eliteChance,
+          chance: floor.eliteTold ? 0 : eliteChance,
           random: random);
   final opening = rollFightAffixes(
       enemies: enemies,
@@ -1560,7 +1561,11 @@ DescentNode towerBotWayOf(TowerRun run, TowerData data) {
   final hero = towerHeroOf(run, data);
   final health =
       hero.maxHealth <= 0 ? 1.0 : hero.currentHealth / hero.maxHealth;
-  double score(DescentNode n) => switch (n.kind) {
+  // The kind the map shows: a Fight node that is an Elite has its skull.
+  double score(DescentNode n) => switch (
+          n.kind == DescentNodeKind.fight && descentNodeIsElite(run, n, data)
+              ? DescentNodeKind.elite
+              : n.kind) {
         DescentNodeKind.rest => health < 0.5 ? 6 : (health < 0.8 ? 3 : 1),
         DescentNodeKind.elite => health > 0.75 ? 4 : 0,
         DescentNodeKind.shop => run.coins >= 20 ? 3.5 : 1,
