@@ -1,6 +1,7 @@
 // QA guard (the new fight page's release, December 2026): with no switch
 // touched, a fight of the Tower and of the Green Descent opens the new page; a
-// story fight and the practice fight keep today's.
+// story fight keeps today's. The practice fight opens the new page too (the
+// user's yes, 2.10.512).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,7 +86,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('the practice fight: today\'s page', (tester) async {
+  testWidgets('the practice fight: the new page', (tester) async {
     SharedPreferences.setMockInitialValues({'combat_dice_speed': 'quad'});
     practiceOfferOverride = true;
     addTearDown(() => practiceOfferOverride = null);
@@ -113,7 +114,7 @@ void main() {
     await pumpUntil(tester, bubble);
     expect(bubble(), isTrue, reason: 'the practice fight is on');
     expect(find.byType(FightScreen), findsOneWidget);
-    expect(_newPage, isFalse);
+    expect(_newPage, isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

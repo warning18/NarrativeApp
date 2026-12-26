@@ -119,11 +119,18 @@ enum PracticeUntil {
 /// waits for.
 class PracticeStep {
   const PracticeStep(this.textKey,
-      {this.target, this.until, this.speaker = PracticeSpeaker.guide});
+      {this.target,
+      this.until,
+      this.speaker = PracticeSpeaker.guide,
+      this.sheet = false});
 
   final String textKey;
   final String? target;
   final PracticeUntil? until;
+
+  /// On the new fight page: a step to read, shown in the strip sheet's place
+  /// (else one short line at the top of the scene).
+  final bool sheet;
 
   /// Who says it (v2.10.393): the guide, Vica (her name,
   /// practice_coach_name; her portrait, the dog's, guide_tour.dart's
@@ -187,6 +194,55 @@ List<PracticeStep> practiceStepsFor(String calling) => [
       const PracticeStep('practice_close'),
     ];
 
+/// The practice on the new fight page (#1747; pictures first): the same
+/// lesson in fewer, shorter steps, each pointing at a part of that page
+/// (`page.*`, found by the coach), the gesture steps waiting for their
+/// gesture. The gauge is explained in its own words (its strip sheet's).
+List<PracticeStep> practiceStepsNewPageFor(String calling) => [
+      const PracticeStep('practice_intro', sheet: true),
+      const PracticeStep('practice_new_roll',
+          target: 'page.roll', until: PracticeUntil.rolled),
+      const PracticeStep('practice_new_face', target: 'page.die'),
+      const PracticeStep('practice_new_reroll',
+          target: 'page.reroll', until: PracticeUntil.rerolled),
+      PracticeStep(practiceGaugeTipKey(calling),
+          target: 'page.gauge', sheet: true),
+      const PracticeStep('practice_new_foe', target: 'page.foe'),
+      const PracticeStep('practice_new_confirm',
+          target: 'page.confirm', until: PracticeUntil.confirmed),
+      ...switch (calling) {
+        'mage' => const [
+            PracticeStep('practice_mage_spell',
+                target: 'page.spells', until: PracticeUntil.spellCast),
+          ],
+        'cleric' => const [
+            PracticeStep('practice_cleric_burn', target: 'page.gauge'),
+          ],
+        'ranger' => const [
+            PracticeStep('practice_ranger_full',
+                target: 'page.gauge', until: PracticeUntil.meterFull),
+            PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
+            PracticeStep('practice_ranger_shot', target: 'page.confirm'),
+          ],
+        _ => [
+            PracticeStep('practice_${calling}_full',
+                target: 'page.gauge', until: PracticeUntil.meterFull),
+            // A Next, not the game's Confirm: the payoff may already have
+            // played, or the dummy fallen, so no Confirm may come.
+            PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
+          ],
+      },
+      const PracticeStep('practice_close_page', sheet: true),
+    ];
+
+/// The words the new page's gauge says when tapped, for [calling]: the
+/// practice reads them out (Fury's for the Carver; the others' own).
+String practiceGaugeTipKey(String calling) => switch (calling) {
+      'warrior' => 'fury_tip_tower',
+      'cleric' => 'watchfire_tip_tower',
+      _ => 'practice_${calling}_meter',
+    };
+
 /// Whether [calling]'s meter is at its top in the open fight (the Carver's
 /// Fury, the Inker's Edge, the Tracker's Aim; the Kindler's fire lit).
 bool practiceMeterFull(String calling) => switch (calling) {
@@ -213,6 +269,14 @@ class PracticeSignals {
 
   void note(PracticeUntil cue) {
     counts[cue] = (counts[cue] ?? 0) + 1;
+    changes.value++;
+  }
+
+  /// The dummy has fallen: the coach goes to its last word.
+  bool won = false;
+
+  void fightWon() {
+    won = true;
     changes.value++;
   }
 

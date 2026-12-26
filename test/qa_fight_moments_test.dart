@@ -4,7 +4,8 @@
 // no guard looked). The moments walked, by each of the five callings, against
 // three foes and against a giant:
 //   the opening, the die up, after a reroll, a sheet open, the foes' turn,
-//   between two rounds, a sheet open there, a foe down, the last blow.
+//   between two rounds, a sheet open there, a foe down, the last blow;
+//   and an ambush, a spell in flight, the hero's fall.
 // At each: no words on other words, on a figure or under the die; no figure
 // or plate under another's plate, a button or the sheet.
 // QA_MOMENTS_ALL=1: six phones; QA_MOMENTS_OUT=<folder>: pictures.
@@ -305,6 +306,112 @@ void main() {
         await tester.pump(const Duration(seconds: 5));
       }, timeout: const Timeout(Duration(minutes: 5)));
     }
+  }
+
+  // Three moments a fight does not always have.
+  for (final giant in [false, true]) {
+    testWidgets(
+        'an ambush, a spell in flight, the hero\'s fall, against '
+        '${giant ? 'a giant' : 'three foes'}', (tester) async {
+      final faults = <String>{};
+      final walked = <String>{};
+      final ids = giant
+          ? ['tower_lantern_giant']
+          : ['harbor_rat', 'street_bandit', 'white_soldier'];
+      Still still(String name, String calling,
+              {bool ambush = false, int life = 900, int hits = 1}) =>
+          Still(name, (_) async {},
+              calling: calling,
+              floor: giant ? 15 : 4,
+              ambush: ambush,
+              session: {
+                'maxHealth': 900,
+                'currentHealth': life,
+                'potionCount': 0,
+                'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
+              },
+              faces: [
+                attack()
+              ],
+              foes: [
+                for (final id in ids)
+                  (id, foe(id, health: 400, also: {'damage': hits})),
+              ]);
+      late Scene s;
+      Future<void> moment(String name) async {
+        walked.add(name);
+        for (final (screen, bars) in _phones) {
+          usePhone(tester, screen * 3, pixelRatio: 3, bars: bars);
+          await s.tick(1);
+          final phone = '${screen.width.round()}x${screen.height.round()}';
+          if (_out != null) {
+            await s.shot('$phone-${name.replaceAll(' ', '-')}', ratio: 1);
+          }
+          for (final w in _wrong(tester)) {
+            if (!_known(phone, w)) faults.add('$phone, $name: $w');
+          }
+        }
+      }
+
+      Future<void> next(Still still) async {
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .popUntil((r) => r.isFirst);
+        await s.tick(20);
+        await pushStill(s, still);
+      }
+
+      s = await openStill(
+          tester,
+          still('${giant ? 'giant' : 'three'}-rare', 'mage'),
+          AppLanguage.fr,
+          _out ?? '',
+          size: _phones.first.$1,
+          bars: _phones.first.$2,
+          dpr: 3);
+      await s.roll();
+      await s.page.press(_key('spells_button'));
+      await s.tick(8);
+      await s.page.press(_key('spell_row_spell_arcane_bolt'));
+      await s.tick(6);
+      if (_key('strip_sheet').evaluate().isNotEmpty) {
+        await s.page.press(find.descendant(
+            of: _key('strip_sheet'), matching: find.byType(ListTile)));
+      }
+      for (var i = 0; i < 4; i++) {
+        await s.tick(3);
+        await moment('a spell in flight');
+      }
+      for (final calling in ['warrior', 'rogue', 'cleric', 'ranger', 'mage']) {
+        var struck = 0;
+        final before = s.hits.length;
+        await next(still('ambush-$calling', calling, ambush: true));
+        struck = s.hits.length - before;
+        expect(struck, greaterThan(0),
+            reason: '$calling: the foes did not strike first');
+        await moment('after an ambush, $calling');
+      }
+      for (final calling in ['warrior', 'cleric']) {
+        s.won = null;
+        await next(still('fall-$calling', calling, life: 2, hits: 90));
+        for (var r = 0; r < 6 && s.won == null; r++) {
+          if (!s.page.canConfirm) await s.roll();
+          if (s.page.canConfirm) await s.confirm();
+          for (var i = 0; i < 40 && s.won == null && !s.page.canRoll; i++) {
+            await s.tick(4);
+          }
+        }
+        expect(s.won, isFalse, reason: '$calling did not fall');
+        await moment('the hero\'s fall, $calling');
+        await s.tick(20);
+        await moment('after the fall, $calling');
+      }
+      debugPrint('MOMENTS ${walked.join(' | ')}\n  FAULTS ${faults.length}\n  '
+          '${faults.join('\n  ')}');
+      expect(faults, isEmpty, reason: '\n${faults.join('\n')}');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    }, timeout: const Timeout(Duration(minutes: 5)));
   }
 }
 
