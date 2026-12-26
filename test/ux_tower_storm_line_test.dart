@@ -1,6 +1,6 @@
 // The guardian's storm in the forecast (rules 29, the user's yes of 25
 // December): a line of its own under the forecast while the storm is in this
-// stretch ("Orage à l'étage 5, dès le 2e tour"), its words on the long press;
+// stretch ("Orage à l'étage 5, dès la 2e manche"), its words on the long press;
 // a storm in the next stretch is only marked on the rail; on the guardian's
 // floor itself the line stays and the rail's mark goes. At 360 x 640 in French the
 // floor's main button stays on screen. UX_SHOTS=<folder> saves the pictures.
