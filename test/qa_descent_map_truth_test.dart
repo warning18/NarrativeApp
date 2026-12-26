@@ -10,7 +10,10 @@
 //   (a pack is an Elite one by its floor, TowerFloor.elitePack: the fight has
 //   no word of its own for it);
 // - the fight's sky, and its storm, are the sky told for that depth
-//   (towerRunSkyOf, what the Descent's pages say).
+//   (towerRunSkyOf, what the Descent's pages say);
+// - and the forecast told from the way in (towerSkiesAhead, the weather
+//   sign's box): the stretch holding that depth has the fight's sky, and its
+//   storm stands on that depth exactly when the fight storms.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -20,6 +23,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_sky_news.dart'
+    show towerSkiesAhead;
+import 'package:narrative_data_app/data/tower/tower_weather.dart'
+    show towerRunWeatherAt;
 import 'package:narrative_data_app/data/tower/tower_stranger.dart'
     show towerRunSkyOf;
 import 'package:narrative_data_app/providers/fight_events_provider.dart';
@@ -63,7 +70,7 @@ void main() {
       addTearDown(heard.cancel);
 
       final wrong = <String>[];
-      var fights = 0, skulls = 0, hidden = 0;
+      var fights = 0, skulls = 0, hidden = 0, forecastStorms = 0;
       final skies = <String>{};
       for (var seed = 1; seed <= _seeds; seed++) {
         final start = descentStart(
@@ -78,6 +85,9 @@ void main() {
           reason: 'a new descent plays the Descent\'s update',
         );
         final map = descentMapOfRun(start);
+        // The forecast as the way in tells it, before the first step.
+        final ahead = towerSkiesAhead(start);
+        expect(ahead, isNotEmpty, reason: 'seed $seed: no forecast');
         final shown = DescentProgress.ofRun(start, data: data);
         for (final node in map.nodes.values) {
           if (node.kind != DescentNodeKind.fight &&
@@ -137,6 +147,22 @@ void main() {
               '${mods.skyStorm ? ', a storm' : ''}',
             );
           }
+          final span = ahead
+              .where((s) => s.from <= node.depth && node.depth <= s.until)
+              .firstOrNull;
+          if (span == null) {
+            wrong.add('$where: the forecast says nothing of this depth');
+          } else {
+            final storms = span.storm?.floor == node.depth;
+            if (span.kind != mods.sky || storms != mods.skyStorm) {
+              wrong.add(
+                '$where: the forecast tells ${span.kind}'
+                '${storms ? ', a storm' : ''}, the fight\'s ${mods.sky}'
+                '${mods.skyStorm ? ', a storm' : ''}',
+              );
+            }
+            if (storms) forecastStorms++;
+          }
           fights++;
           if (skull) skulls++;
           if (skull && node.kind == DescentNodeKind.fight) hidden++;
@@ -147,7 +173,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       debugPrint(
         'DESCENT MAP $fights fights, $skulls skulls ($hidden on Fight '
-        'nodes), skies $skies',
+        'nodes), skies $skies, $forecastStorms storms foretold',
       );
       expect(wrong, isEmpty, reason: '\n${wrong.join('\n')}');
       // The case would check nothing without them.
@@ -157,4 +183,33 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
+
+  // The storm half, which six descents may not meet: over 300 descents, the
+  // forecast from the way in names a storm on exactly the depths whose fight
+  // storms (towerRunWeatherAt, what the fight's modifiers are built from).
+  test("the forecast's storms are the fights' storms, 300 descents", () {
+    var storms = 0;
+    for (var seed = 1; seed <= 300; seed++) {
+      final start = descentStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+      );
+      final told = {
+        for (final span in towerSkiesAhead(start))
+          if (span.storm case final storm?) storm.floor,
+      };
+      for (var depth = 1; depth <= descentDepths; depth++) {
+        final fight = towerRunWeatherAt(start.copyWith(floor: depth), depth)!;
+        expect(told.contains(depth), fight.sky.storm,
+            reason: 'seed $seed, depth $depth');
+        if (fight.sky.storm) {
+          storms++;
+          expect(fight.stormCertain, isTrue, reason: 'seed $seed, $depth');
+        }
+      }
+    }
+    expect(storms, greaterThan(50));
+  });
 }
