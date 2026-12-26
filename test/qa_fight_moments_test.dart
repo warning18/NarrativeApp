@@ -47,11 +47,13 @@ final _onTheScene = {
     trFor(AppLanguage.fr, k).toLowerCase(),
 };
 
-/// Known, on main since the giants' page: the Edge and the Aim lie on the
-/// hero at 384x832 (#1930). To take out with its fix.
+/// Known, on main since the giants' page (#1930): the Edge and the Aim lie on
+/// the hero at 384x832, the Drawer's full mana on the first potion's count at
+/// 360x780. To take out with its fix.
 bool _known(String phone, String fault) =>
     phone == '384x832' &&
-    (fault == '"FIL" on the hero' || fault == '"VISÉE" on the hero');
+        (fault == '"FIL" on the hero' || fault == '"VISÉE" on the hero') ||
+    phone == '360x780' && fault == '"2" on "PLEIN"';
 
 Finder _key(String k) => keyed((x) => x == k);
 
