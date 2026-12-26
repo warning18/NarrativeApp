@@ -14,9 +14,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
+    show towerLootContextOf, towerXpOf;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
-    show towerEliteToldRules, towerRulesLive;
+    show TowerFloorKind, towerEliteToldRules, towerRulesLive;
 import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -108,4 +111,52 @@ void main() {
     expect(alone, greaterThan(50));
     expect(elites, greaterThan(0));
   }, timeout: const Timeout(Duration(minutes: 4)));
+
+  // The user's choice of 26 December 2026: an Elite the chance made pays its
+  // coins and its loot as an Elite, its Tower XP as an ordinary floor.
+  test('an Elite told ahead pays coins and loot, and an ordinary floor\'s XP',
+      () {
+    final rules = max(towerRulesLive, towerEliteToldRules);
+    final wrong = <String>[];
+    var drawn = 0, planned = 0, plain = 0;
+    for (var seed = 1; seed <= 150; seed++) {
+      // The same climb before the rule: its Elites are the floors' own.
+      final old = climb152(seed, rules: towerEliteToldRules - 1);
+      final now = climb152(seed, rules: rules);
+      for (var n = 1; n < 30; n++) {
+        final floor = towerFloorOf(now.copyWith(floor: n), data152);
+        if (floor.kind != TowerFloorKind.fight ||
+            floor.enemyIds.length > 1 ||
+            floor.elitePack) {
+          continue;
+        }
+        final own = towerFloorOf(old.copyWith(floor: n), data152).elite;
+        final won = towerAfterFight(now.copyWith(floor: n), data152,
+            won: true, healthLeft: now.health);
+        final band = (n - 1) ~/ 10 + 1;
+        final coins = won.coins - now.coins;
+        final xp = towerXpOf(won) - towerXpOf(now);
+        final loot = towerLootContextOf(floor).isElite;
+        final where = 'seed $seed, floor $n';
+        final (wantCoins, wantXp) = floor.elite
+            ? (band * (towerCoinsPerBand + towerCoinsElite), own ? 3 : 2)
+            : (band * towerCoinsPerBand, 2);
+        if (coins != wantCoins) {
+          wrong.add('$where: $coins coins, not $wantCoins');
+        }
+        if (xp != wantXp) wrong.add('$where: $xp XP, not $wantXp');
+        if (loot != floor.elite) wrong.add('$where: Elite loot $loot');
+        if (!floor.elite) {
+          plain++;
+        } else {
+          own ? planned++ : drawn++;
+        }
+      }
+    }
+    debugPrint('TOWER ELITE PAY $drawn drawn, $planned planned, $plain plain');
+    expect(wrong, isEmpty,
+        reason: '${wrong.length}:\n${wrong.take(20).join('\n')}');
+    expect(drawn, greaterThan(30));
+    expect(planned, greaterThan(30));
+  });
 }
