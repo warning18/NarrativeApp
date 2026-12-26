@@ -5114,6 +5114,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les looks sont scellés. Achetez tous les déblocages pour les ouvrir.',
   },
+  'settings_group_fights': {
+    AppLanguage.en: 'Fights',
+    AppLanguage.fr: 'Combats',
+  },
+  'settings_group_tower': {
+    AppLanguage.en: 'The Tower',
+    AppLanguage.fr: 'La Tour',
+  },
+  'settings_group_story': {
+    AppLanguage.en: 'Story',
+    AppLanguage.fr: 'Histoire',
+  },
   'tower_perks_locked': {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
     AppLanguage.fr:
