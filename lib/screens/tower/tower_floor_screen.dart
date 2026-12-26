@@ -2518,7 +2518,15 @@ class _FloorIntro extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                if (headed) TowerEventHead(shown.kind!),
+                if (headed)
+                  TowerEventHead(shown.kind!,
+                      // A setback says its own test as its one title.
+                      title: shown.kind == TowerEventKind.test &&
+                              shown.ability != null
+                          ? tr(ref, 'tower_event_test_title').replaceAll(
+                              '{ability}',
+                              tr(ref, '${shown.ability}_label').toLowerCase())
+                          : null),
                 if (onFace != null)
                   Text(noteText, textAlign: TextAlign.center, style: note),
               ]);

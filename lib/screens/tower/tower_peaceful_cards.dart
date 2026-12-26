@@ -667,22 +667,6 @@ class TowerBargainCard extends ConsumerWidget {
               _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
         ];
 
-  /// A fresher Bargain's story, without its closing "Price: ... In return: ..."
-  /// line: the gain and cost block under the buttons says it again (the L3 of
-  /// v2.10.152 found the card too long for it, the Courtier's button below
-  /// the fold).
-  String _freshBody(WidgetRef ref) {
-    final cost = _costText(ref), gain = _gainText(ref);
-    final lines =
-        _sub(ref, _key('body'), {'cost': cost, 'gain': gain}).split('\n');
-    if (lines.length > 1 &&
-        lines.last.contains(cost) &&
-        lines.last.contains(gain)) {
-      lines.removeLast();
-    }
-    return lines.join('\n');
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -699,15 +683,7 @@ class TowerBargainCard extends ConsumerWidget {
             Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
-            // The deal in the character's own words (it says what is
-            // traded), one line under its name.
-            Text(
-                _fresh
-                    ? _freshBody(ref)
-                    : tr(ref,
-                        towerKeyFor('tower_bargain_body', descent: descent)),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            // Name and figure only: the gain and the cost say the deal.
           ],
         ),
         if (onAccept != null || onRefuse != null)

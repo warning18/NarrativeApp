@@ -16,7 +16,7 @@ import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/motion.dart';
-import 'ink/ink_kit.dart' show InkBar, InkButton;
+import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanLead;
 import 'tower_providers.dart' show towerProvider;
@@ -536,7 +536,6 @@ class _TestCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final ability = tr(ref, '${view.ability}_label').toLowerCase();
     final chance = view.chance ?? 0;
     String sub(String key, Map<String, Object> values) {
       var text = tr(ref, key);
@@ -550,11 +549,6 @@ class _TestCard extends ConsumerWidget {
       key: const Key('tower_event_test'),
       padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
-        Text(sub('tower_event_test_title', {'ability': ability}),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleSmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 8),
         if (onFace != null) const TowerPinHere(),
         Row(children: [
           Text('${(chance * 100).round()}%',
@@ -602,11 +596,14 @@ class _TestCard extends ConsumerWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         if (onFace != null) ...[
           const SizedBox(height: 10),
-          InkButton(
-              buttonKey: const Key('tower_event_face'),
-              label: tr(ref, 'tower_event_face'),
-              onPressed: onFace,
-              primary: true),
+          // The same flat red as the other events' answers, full width.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+                key: const Key('tower_event_face'),
+                onPressed: onFace,
+                child: Text(tr(ref, 'tower_event_face'))),
+          ),
         ],
       ]),
     );
