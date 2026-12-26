@@ -3,6 +3,7 @@
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
 import '../../data/tower/tower_first_legate.dart' show towerFirstLegateFor;
+import '../../data/tower/tower_floor9_stall.dart' show towerFloor9StallOn;
 import '../../data/tower/tower_upper_slope.dart' show towerUpperSlopeOn;
 import 'dart:async';
 import 'dart:convert';
@@ -428,6 +429,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // The December review's rule fixes: new climbs only.
     started = started.copyWith(
         decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
+    // The merchant of floor 9 (tower_floor9_stall.dart): new climbs only.
+    started = started.copyWith(floor9Stall: !descent && towerFloor9StallOn);
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {

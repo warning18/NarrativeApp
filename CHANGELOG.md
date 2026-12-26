@@ -8,11 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.514+1596]
+## [2.10.516+1598]
 
+- **The die's strip is shorter and shows the floor.** The black slab under the fight is a quarter lower: the scene gets the room, and the page's own ground runs on under the die, darker towards the foot, with no hard line. The die keeps its size. The "FULL" word of the ink pool is gone (the number turns gold when full), and so is "Your turn" (the lit button says it; "Foes' turn" stays). The spells list opens from the strip's top and tells the mana in its first line.
 - **The gauges on a short giant's page can be read.** On a short phone the calling's gauge and the mana were shrunk to a sliver beside the potions. They are now two short lines of real letters: the gauge ("Aim 2/5", "Edge 2/5", the Carver's "Fury 3/5") and the mana with its drop before the number, gold when full. They no longer lie across the hero or a potion's ring. On a taller phone the Edge and Aim gauges start beside the hero, not on him.
 - **The round's line no longer hangs.** After the foes' turn, each foe that struck has its own line in the little space left of the die; a long name wraps instead of leaving a dot.
 - **French:** the Tower's storm line says "dès la 2e manche".
+
+## [2.10.515+1597]
+
+- **Whirlwind and Reaping Whirl hit every foe.** The target takes the full blow and each other foe takes half, as the skill's page now says. Before, only the target was hit. (#1879)
+- **A merchant waits on floor 9 of the Ashen Tower.** You can mend and buy potions before the boss of floor 10, where many new climbs ended. New climbs only: a climb already under way keeps its floors. (#1241)
+- **A cleared floor with nothing to choose always rests by the fire.** After a test, a parley, a rival, a shortcut, an Elite, a Warden or a boss, the page could be bare with only "Continue the climb". The hero now sits by the fire, and the banner names the next foes and leads on.
 
 ## [2.10.513+1595]
 
