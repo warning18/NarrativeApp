@@ -306,7 +306,11 @@ Future<TowerPlay> playTower(
       // The floors asked for are played: stop at the next floor's stand, so
       // the Level Up, the spoils and the offer of the last one are done first.
       // An ambush that opened its fight by itself is played: it has no way out.
-      if (floorsPlayed >= maxFloors && !inFight()) break;
+      if (floorsPlayed >= maxFloors && !inFight()) {
+        // A test just failed can still open one.
+        await settle(40);
+        if (!inFight()) break;
+      }
       floorsPlayed++;
       final label = texts(8).join(' | ');
       note('FLOOR $floorsPlayed stand: $label');
