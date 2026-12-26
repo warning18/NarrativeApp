@@ -1829,7 +1829,7 @@ class _FloorIntro extends ConsumerWidget {
       // Under the top strip (back, number, weather), at the right.
       return Padding(
         key: const Key('tower_fire_tags'),
-        padding: const EdgeInsets.fromLTRB(8, 56, 0, 0),
+        padding: const EdgeInsets.fromLTRB(8, 56, 8, 0),
         child: Align(
           alignment: Alignment.topRight,
           child: Wrap(
