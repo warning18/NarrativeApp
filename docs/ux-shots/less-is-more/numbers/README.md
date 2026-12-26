@@ -22,3 +22,9 @@ Branch `claude/ux-2-numbers` holds the prototype. It is for pictures only: its t
 - Rule 4: Mending Light "heart +4", Purge an icon with no number (a status spell).
 - Rule 5: today the sentence "HEAVY next turn" under the bandit; new an hourglass and 1.
 Prototype branch `claude/ux-2-numbers`: pictures only, tests not re-pinned.
+
+## Round 3 (the Manager's four fixes) - boards replaced
+1. One heavy sign: a hammer and the blow (6), then a small hourglass and the count (1) inside the same box; when it lands this round the hourglass goes and the box turns red (coded, red state not pictured).
+2. The hero's plate tells the coming hit before the roll, with the die up and with the spells open: shield 8 to 6, then 8 to 7 with the Mana face (+1 mana-armour, minus the rat's drain), 8 to 6 with the skill. For this I gave the rat a blow of 5 in my harness. With a blow of 2 the meter did not move, and the rule is: armour first cuts every blow by a flat 78% of itself (here 3, armourMeterFlatCut), and only what is left drains the meter. A 2 is under the cut, so it takes nothing, and the Mana face's 8 to 9 then also "includes" the rat's 2 (soaked to 0). One reason; Core confirms or corrects.
+3. Both plates' tops on one line (the foe plate keeps the height of the one with its marks line).
+4. Purge: the game's own sign for cleansing, the antidote, in place of the hand.
