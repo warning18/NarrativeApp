@@ -104,7 +104,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
       return;
     }
     final target = _step.target == null ? null : _targetRect(_step.target!);
-    final veiled = _newPage ? _redButtons().join() : '';
+    final veiled =
+        _newPage ? '${_redButtons().join()}|${_roundLines().join()}' : '';
     if (on != _fightOn || target != _target || veiled != _veiled) {
       _veiled = veiled;
       setState(() {
@@ -217,6 +218,22 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
     WidgetsBinding.instance.rootElement?.visitChildren(visit);
     return down;
+  }
+
+  /// The round's line, left of the die between rounds (its words).
+  List<Rect> _roundLines() {
+    final out = <Rect>[];
+    void visit(Element e) {
+      final k = e.widget.key;
+      if (k is ValueKey<String> && k.value.startsWith('simple_struck_line_')) {
+        final r = _globalOf(e);
+        if (r != null) out.add(r);
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return out;
   }
 
   Rect? _globalOf(Element? e) {
@@ -439,7 +456,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         final asksNext = !sheet && (_step.until == null || _last);
         // While Next is asked, the game's own red buttons are veiled grey.
         // The part the step lights stays red (the strike's Confirm).
-        final veils = asksNext
+        // Not at the last step: "Finish the dummy, or end the practice".
+        final veils = asksNext && !_last
             ? [
                 for (final r in _redButtons())
                   if (t == null || !r.shift(-origin).overlaps(t))
@@ -451,6 +469,9 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           lineTop: yourTurn?.top,
           lineRooms: rooms,
           stacked: long && !sheet,
+          lineAvoid: [
+            for (final r in _roundLines()) r.shift(-origin),
+          ],
           veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,

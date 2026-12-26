@@ -49,6 +49,14 @@ Map<String, Rect> _scene(WidgetTester tester) {
           (w.key! as ValueKey<String>).value.startsWith('simple_foe_')));
   add('foe plate', find.byType(FightFoePlate));
   add('hero plate', find.byType(FightHeroPlate));
+  // The round's line, left of the die between rounds.
+  add(
+      'round line',
+      find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>)
+              .value
+              .startsWith('simple_struck_line_')));
   return out;
 }
 
@@ -61,9 +69,11 @@ Rect? _words(WidgetTester tester) {
 }
 
 /// Walks [calling]'s practice on a [size] phone (with its bars), checking
-/// every step's words against the scene.
-Future<void> walkPracticePage(
-    WidgetTester tester, String calling, Size size) async {
+/// every step's words against the scene. With [rerollAlways], the player
+/// rerolls twice a round and never casts (QA's endless Drawer): the lesson
+/// still reaches its last step and its End practice, never a dead page.
+Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
+    {bool rerollAlways = false}) async {
   final tag = '$calling ${size.width.toInt()}x${size.height.toInt()}';
   await tester.runAsync(loadAppFonts);
   SharedPreferences.setMockInitialValues(
@@ -99,13 +109,26 @@ Future<void> walkPracticePage(
   await settle(tester);
   await pumpUntil(tester, () => _stepOnScreen() != null);
 
+  var rerolls = 0, streak = 0;
   Future<void> act({bool confirm = false}) async {
     String w(String k) => trFor(AppLanguage.fr, k);
     final roll = find.text(w('roll_dice_button'));
     final reroll = find.textContaining('${w('reroll_button')} (');
     final ok = find.text(w('confirm_roll_button'));
-    for (final f in confirm ? [ok, roll, reroll] : [roll, reroll, ok]) {
+    // The endless Drawer: two rerolls a round, then she confirms.
+    final order = rerollAlways
+        ? (streak < 2 ? [reroll, roll, ok] : [ok, roll, reroll])
+        : confirm
+            ? [ok, roll, reroll]
+            : [roll, reroll, ok];
+    for (final f in order) {
       if (f.evaluate().isNotEmpty) {
+        if (identical(f, reroll)) {
+          rerolls++;
+          streak++;
+        } else {
+          streak = 0;
+        }
         await tester.tap(f.first, warnIfMissed: false);
         break;
       }
@@ -117,7 +140,7 @@ Future<void> walkPracticePage(
   final steps = practiceStepsNewPageFor(calling);
   final seen = <String>[];
   final covered = <String>[];
-  for (var guard = 0; guard < 40; guard++) {
+  for (var guard = 0; guard < (rerollAlways ? 120 : 40); guard++) {
     var key = _stepOnScreen();
     for (var wait = 0; key == null && wait < 30; wait++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -142,6 +165,9 @@ Future<void> walkPracticePage(
       }
       for (final part in scene.entries) {
         final cut = words.intersect(part.value);
+        // The round's line hidden whole under a sheet is clean; words that
+        // only partly lie on it would tangle.
+        if (part.key.startsWith('round line') && cut == part.value) continue;
         if (cut.width > 1 && cut.height > 1) {
           covered.add('$key covers ${part.key} '
               '(words $words, part ${part.value})');
@@ -149,6 +175,12 @@ Future<void> walkPracticePage(
       }
     }
     final step = steps.firstWhere((s) => s.textKey == key);
+    // The endless Drawer reaches the last step: End practice is there.
+    if (rerollAlways && key == 'practice_close') {
+      expect(find.byKey(const Key('practice_next')), findsWidgets,
+          reason: '$tag: End practice is there');
+      break;
+    }
     switch (step.until) {
       case null:
         await tester.tap(find.byKey(const Key('practice_next')).first,
@@ -156,6 +188,8 @@ Future<void> walkPracticePage(
         await settle(tester);
       case PracticeUntil.confirmed:
         await act(confirm: true);
+      case PracticeUntil.spellCast when rerollAlways:
+        await act();
       case PracticeUntil.spellCast:
         final spells = find.byKey(const Key('spells_button'));
         expect(spells, findsWidgets, reason: tag);
@@ -175,7 +209,12 @@ Future<void> walkPracticePage(
       await act();
     }
   }
-  expect(seen, [for (final s in steps) s.textKey], reason: tag);
+  if (rerollAlways) {
+    expect(seen.last, 'practice_close', reason: '$tag: $seen');
+    expect(rerolls, greaterThan(0), reason: tag);
+  } else {
+    expect(seen, [for (final s in steps) s.textKey], reason: tag);
+  }
   expect(covered, isEmpty, reason: tag);
   expect(tester.takeException(), isNull, reason: tag);
 }
