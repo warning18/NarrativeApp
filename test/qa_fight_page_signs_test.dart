@@ -19,6 +19,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 
+import 'support/any_sheet.dart';
 import 'support/fight_page_driver.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
@@ -169,7 +170,7 @@ void main() {
       await scene.round();
       await tester.tap(keyed((k) => k.startsWith('party_slot_')).first);
       await scene.tick(12);
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(anySheet, findsOneWidget);
       for (final old in [
         'momentum_tip',
         'mark_top_row',
@@ -179,7 +180,7 @@ void main() {
         expect(says(scene, old), isFalse, reason: 'today\'s page: $old');
       }
       final log = find.descendant(
-          of: find.byType(BottomSheet),
+          of: anySheet,
           matching: find.textContaining(trFor(_en, 'battle_log_title')));
       expect(log, findsOneWidget, reason: 'no way to the log');
       await tester.ensureVisible(log);
@@ -188,10 +189,7 @@ void main() {
       await scene.tick(16);
       final foe = _plain(id);
       final name = '${foe['towerName'] ?? foe['enemyName']}';
-      expect(
-          find.descendant(
-              of: find.byType(BottomSheet),
-              matching: find.textContaining(name)),
+      expect(find.descendant(of: anySheet, matching: find.textContaining(name)),
           findsWidgets,
           reason: 'the log tells what $name did');
       await close(tester);
