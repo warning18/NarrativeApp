@@ -58,7 +58,8 @@ void main() {
     expect(
         tester.widget<Text>(find.byKey(const Key('tower_event_chance'))).data,
         '${(view.chance! * 100).round()}%');
-    expect(find.textContaining('${view.dc}', findRichText: true), findsWidgets);
+    // The roll's maths (d20 + bonus against the DC) is not on the sheet at
+    // rest (less is more, round 2): the odds and the outcomes say it.
     expect(find.textContaining('floor ${view.fallTo}', findRichText: true),
         findsOneWidget);
   });

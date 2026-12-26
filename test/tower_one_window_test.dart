@@ -16,7 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_popins.dart'
-    show towerEventOneSheet;
+    show towerEventHeaded, towerEventOneSheet;
 
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -83,7 +83,10 @@ void main() {
       if (towerEventOneSheet.contains(kind)) {
         expect(card, findsNothing, reason: '${kind.name}: one sheet');
         expect(sheet, findsOneWidget, reason: kind.name);
-        expect(find.byKey(const Key('tower_event_head')), findsOneWidget,
+        // The event's picture and title head it; a Bargain's character heads
+        // its own card.
+        expect(find.byKey(const Key('tower_event_head')),
+            towerEventHeaded.contains(kind) ? findsOneWidget : findsNothing,
             reason: '${kind.name}: the sheet says what it is');
         await tester.pumpWidget(const SizedBox());
         continue;
