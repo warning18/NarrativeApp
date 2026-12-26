@@ -245,6 +245,10 @@ brackets.
 | Reward, card lifted | same | 76 → 64 (73 → 63) | lighter; the name is still said twice (card, story) |
 | Level-up hand | same | 101 → 100 (99 → 99) | the star of stats now shows in the page |
 | Level-up, card lifted | same | 99 → 88 (97 → 86) | the lifted card stands lower, its picture less under the tabs |
+| Reward hand | 519 v3 (c480e4efd) | 85 → 88 (81 → 82) | larger cards, every name readable at rest, no column of floors |
+| Reward, card lifted | same | 76 → 77 (73 → 72) | the side cards stay readable |
+| Level-up hand | same | 101 → 74 (99 → 74) | same |
+| Level-up, card lifted | same | 99 → 83 (97 → 81) | the lifted card's top is cut off: to fix before it ships |
 | Fight, one foe, to roll | #1936 (e072d6b2b, 2.10.516) | 38 → 36 | same words, more room: the scene runs down to the die; "À votre tour" is gone |
 | Fight, one foe, die up | same | 44 → 42 | same |
 
