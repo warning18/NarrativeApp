@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/player_session_provider.dart' show playerSessionProvider;
+import '../data/tower/tower_tables.dart'
+    show towerSeeThroughDark, towerSeeThroughFog;
 import 'app_locale.dart';
 
 /// A small hand-maintained UI string table. Covers navigation chrome, the
@@ -7159,16 +7161,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Lets you read an enemy\'s next move before it happens — who '
             'they\'ll target, and (with enough Perception relative to '
             'their Guile) what kind of move it is or exactly what it '
-            'does. In the Tower and the Descent every move is told: '
-            'Perception 5 over a foe\'s Guile reads it through fog, 8 in '
-            'the dark.',
+            'does. In the Tower and the Descent every move is announced: '
+            'with {a} more Perception than a foe\'s Guile you read it '
+            'through fog, {b} more in the dark.',
     AppLanguage.fr:
         'Vous permet de lire le prochain coup d’un ennemi avant qu’il '
             'ne survienne — qui il va viser, et (avec assez de '
-            'Perspicacité face à sa Ruse) le type de coup ou exactement '
+            'Perception face à sa Ruse) le type de coup ou exactement '
             'ce qu’il fait. Dans la Tour et la Descente, chaque coup est '
-            'annoncé\u00a0: 5 de Perspicacité de plus que la Ruse d’un ennemi '
-            'le lisent dans le brouillard, 8 dans l’obscurité.',
+            'annoncé\u00a0: avec {a} de Perception de plus que la Ruse '
+            'd’un ennemi, vous le lisez dans le brouillard, avec {b} dans '
+            'l’obscurité.',
   },
   'fight': {AppLanguage.en: 'Fight', AppLanguage.fr: 'Combattre'},
   'gold_label': {AppLanguage.en: 'gold', AppLanguage.fr: 'or'},
@@ -21560,7 +21563,15 @@ String trFor(AppLanguage language, String key, {String? calling}) {
     final own = _strings['${key}_$calling'];
     if (own != null) return own[language] ?? own[AppLanguage.en] ?? key;
   }
-  return _strings[key]?[language] ?? _strings[key]?[AppLanguage.en] ?? key;
+  final text =
+      _strings[key]?[language] ?? _strings[key]?[AppLanguage.en] ?? key;
+  // Perception's line names the Tower's thresholds as they stand
+  // (towerSeeThroughFog, towerSeeThroughDark), not typed into the text.
+  return key == 'perception_desc'
+      ? text
+          .replaceAll('{a}', '$towerSeeThroughFog')
+          .replaceAll('{b}', '$towerSeeThroughDark')
+      : text;
 }
 
 /// [key] in the app's language; a key of [callingLabelKeys] in the words of
