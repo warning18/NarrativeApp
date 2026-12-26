@@ -231,6 +231,26 @@ void main() {
     expect(find.byKey(const Key('tower_marks_tab_lit_0')), findsOneWidget);
   });
 
+  testWidgets('Marks: an unlock that needs another says which, only then',
+      (t) async {
+    await openMarks(t, marks(marks: 500));
+    final line = find.byKey(const Key('tower_unlock_first_tide_die'),
+        skipOffstage: false);
+    expect(line, findsOneWidget);
+    expect(t.widget<Text>(line).data, startsWith('First: '));
+    expect(
+        find.byKey(const Key('tower_unlock_first_shield_t5'),
+            skipOffstage: false),
+        findsNothing,
+        reason: 'a row that needs nothing has no line');
+    // Once the first is bought, the line is gone.
+    await openMarks(t, marks(marks: 500, unlocked: {'flame_die'}));
+    expect(
+        find.byKey(const Key('tower_unlock_first_tide_die'),
+            skipOffstage: false),
+        findsNothing);
+  });
+
   testWidgets(
       'Marks round 2: the perks fold while the Unlocks are not all '
       'bought', (t) async {

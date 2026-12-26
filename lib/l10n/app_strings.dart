@@ -2670,6 +2670,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Buy',
     AppLanguage.fr: 'Acheter',
   },
+  'tower_unlock_first': {
+    AppLanguage.en: 'First: ',
+    AppLanguage.fr: 'D’abord : ',
+  },
   'tower_owned': {
     AppLanguage.en: 'Owned',
     AppLanguage.fr: 'Acquis',
