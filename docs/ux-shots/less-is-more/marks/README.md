@@ -20,5 +20,5 @@ Pictures: `marks-today.png` / `marks-new.png` (the four tabs), `marks-perks-open
 | Clans: favour numbers | KEEP "0 / 10" under the bar | |
 
 Already right: the paper balance panel, the Buy button's red when affordable, the owned/worn badges, the open Perks list.
-Gain: the Clans tab goes from about 1050 to 700 dp; the Unlocks tab shows only what can be bought; Looks from 6 rows to 2 lines.
+Gain (page height at 384 wide, measured, today to new): Unlocks 711 to 435 dp, Perks (sealed) 598 to 335, Looks 599 to 375, Clans 1042 to 700.
 Prototype branch `claude/ux-2-review-marks` (pictures only; the Marks tests are not re-pinned).
