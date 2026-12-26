@@ -1141,10 +1141,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               }),
           ],
           keys: [for (final i in gifts) Key('tower_card_$i')],
-          names: [
-            for (final i in gifts)
-              towerCardText(ref, offer[i], tier: _tierOf(offer[i])).name,
-          ],
           lit: _has ? gifts.indexOf(_held) : -1,
           // The middle card is in front, none chosen.
           front: gifts.length ~/ 2,
@@ -1376,14 +1372,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   Widget _styledCard(int i) =>
       towerStyledCardFor(ref, widget.run, widget.data, widget.run.offer[i],
           key: Key('tower_styled_$i'), nudge: _nudgeOf(widget.run.offer[i]));
-
-  /// A card's name as its words under the fan say it (a clan's stat card
-  /// names its stat).
-  String _cardName(int i) {
-    final reward = widget.run.offer[i];
-    return _towerStatCardWords(ref, widget.run, widget.data, reward)?.name ??
-        towerCardText(ref, reward, tier: _tierOf(reward)).name;
-  }
 
   /// Whether [reward]'s words are a skill's own, under its effect line: a
   /// plain skill, a rank-up or a fusion with a number to say.
@@ -1691,7 +1679,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           ],
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
           // The three names whole before any tap (#1882).
-          names: [for (var i = 0; i < offer.length; i++) _cardName(i)],
           lit: _has ? _held : -1,
           // Rules 10: a rule or fuse card, dealt last, is drawn in front;
           // a merge dealt beside a rule (#1779) comes in front of it, and

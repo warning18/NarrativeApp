@@ -1,8 +1,8 @@
-// The hand's three names whole under the fan (#1882): each card's name in a
-// tappable label before any tap. Take, Change the hand and Not now stay
-// fixed at the foot, whole on screen, with no card held and with one held,
-// measured once the hand has settled: 320 wide in French at 1.3x, 360x640
-// and 360x800, English and French.
+// The hand with no row of names under the fan (the user's less-is-more
+// review, 2.10.519: the card in hand says its name): Take, Change the hand
+// and Not now stay fixed at the foot, whole on screen, with no card held and
+// with one held (a tap on the card), measured once the hand has settled: 320
+// wide in French at 1.3x, 360x640 and 360x800, English and French.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
-import 'package:narrative_data_app/widgets/fit_words_text.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -21,8 +20,7 @@ void main() {
   setUp(() => towerDiscoveryOn = false);
   // One test for every case (a second test in a file leaks the first's
   // state, as in ux_tower_discovery_test).
-  testWidgets('three names under the fan, the choices on screen',
-      (tester) async {
+  testWidgets('no names under the fan, the choices on screen', (tester) async {
     await tester.runAsync(loadAppFonts);
     for (final (w, h, scale) in [
       (360.0, 640.0, 1.0),
@@ -81,17 +79,13 @@ void main() {
           }
         }
 
-        for (var i = 0; i < 3; i++) {
-          final name = find.byKey(ValueKey('hand_name_$i'));
-          expect(name, findsOneWidget, reason: '$where name $i');
-          final text = tester.widget<FitWordsText>(
-              find.descendant(of: name, matching: find.byType(FitWordsText)));
-          expect(text.text, isNotEmpty, reason: '$where name $i');
-        }
+        // No row of names under the fan any more.
+        expect(find.byKey(const ValueKey('hand_name_0')), findsNothing,
+            reason: where);
         await settled();
         whole('none held');
-        // A tap on a name takes that card in hand: Take lights up.
-        await tester.tap(find.byKey(const ValueKey('hand_name_2')),
+        // A tap on a card takes it in hand: Take lights up.
+        await tester.tap(find.byKey(const Key('tower_card_2')).first,
             warnIfMissed: false);
         await settled();
         final take = find.byKey(const Key('tower_take'));
