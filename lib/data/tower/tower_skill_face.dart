@@ -285,7 +285,8 @@ int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
             tiers: hero.skillTiers,
             damage: hero.baseDamage,
             caster: hero.knownSpells.isNotEmpty,
-            maxHealth: hero.maxHealth)
+            maxHealth: hero.maxHealth,
+            rankFloor: hero.rankFloor)
         : towerOfferedSkillFace(hero, skillId, data);
 
 /// Sim only: the bot places with the old pick ([towerBestSkillFace]).
@@ -314,7 +315,8 @@ int towerOfferedSkillFace(SimCharacter hero, String skillId, TowerData data) {
     ...data.skills,
     for (final MapEntry(:key, :value) in hero.skillTiers.entries)
       if (data.skills[key] is Map<String, dynamic> && value > 0)
-        key: applySkillTier(data.skills[key] as Map<String, dynamic>, value),
+        key: applySkillTier(data.skills[key] as Map<String, dynamic>, value,
+            rankFloor: hero.rankFloor, baseDamage: hero.baseDamage),
   };
   double worth(Map<String, String> assigned) =>
       simDieValue(hero.diceFaces, assigned, tiered,
@@ -347,13 +349,15 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     {Map<String, int> tiers = const {},
     required int damage,
     bool caster = false,
-    int maxHealth = 0}) {
+    int maxHealth = 0,
+    bool rankFloor = false}) {
   final current = Map<String, String>.of(assigned);
   final tiered = {
     ...skills,
     for (final MapEntry(:key, :value) in tiers.entries)
       if (skills[key] is Map<String, dynamic> && value > 0)
-        key: applySkillTier(skills[key] as Map<String, dynamic>, value),
+        key: applySkillTier(skills[key] as Map<String, dynamic>, value,
+            rankFloor: rankFloor, baseDamage: damage),
   };
   double worth(Map<String, String> a) => simDieValue(faces, a, tiered,
       damage: damage, caster: caster, maxHealth: maxHealth);

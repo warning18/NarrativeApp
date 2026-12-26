@@ -3,6 +3,9 @@
 // marks, another climb, the menu).
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/tower_lights.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../data/tower/descent_map.dart' show descentDepths;
@@ -210,6 +213,27 @@ class _TowerEndBody extends ConsumerWidget {
                 ? null
                 : towerEndPlate(won: won),
             child: Stack(children: [
+              // The tower behind the page (the user's decision of 26
+              // December 2026): the best climb's embers, the floor of the
+              // fall in red, held in the gap above the buttons; the whole
+              // front lit for a win.
+              if (run.status != TowerStatus.abandoned)
+                Positioned.fill(
+                    child: TowerLights(
+                  descent: run.isDescent,
+                  won: won ? run.floorReached : run.floorsCleared,
+                  best: math.max(run.floorReached,
+                      run.isDescent ? progress.bestDepth : progress.bestFloor),
+                  fell: won ? null : run.floorReached,
+                  focus: won ? null : run.floorReached,
+                  focusAt: 0.71,
+                  topClear: 100,
+                  veil: 0.58,
+                  label: tr(ref,
+                          towerKeyFor('tower_best', descent: run.isDescent))
+                      .replaceAll('{n}',
+                          '${math.max(run.floorReached, run.isDescent ? progress.bestDepth : progress.bestFloor)}'),
+                )),
               if (inkSnowFieldOf(context) case final snow?)
                 Positioned.fill(child: SnowFlakesLayer(field: snow)),
               SafeArea(
@@ -392,89 +416,116 @@ class _TowerEndBody extends ConsumerWidget {
                     ),
                   ),
                   // The way on, pinned: one width each, the snow behind them.
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    child: LayoutBuilder(builder: (context, c) {
-                      final full = c.maxWidth;
-                      final half = (full - 10) / 2;
-                      return InkSeasonBehind(
-                        minWidth: 0,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Align(
-                              alignment: Alignment.centerLeft,
-                              child: InkButton(
-                                buttonKey: const Key('tower_end_again_same'),
-                                primary: true,
-                                height: 46,
-                                minWidth: full,
-                                label: tr(
-                                    ref,
-                                    run.isDescent
-                                        ? 'descent_again_same'
-                                        : 'tower_climb_same'),
-                                onPressed: () => _climbSame(context, ref),
-                              )),
-                          const SizedBox(height: 8),
-                          Row(children: [
-                            wide(
-                                half,
-                                InkButton(
-                                  buttonKey: const Key('tower_end_again'),
-                                  height: 46,
-                                  minWidth: half,
-                                  label: tr(
-                                      ref,
-                                      towerKeyFor('tower_climb_again',
-                                          descent: run.isDescent)),
-                                  onPressed: () => Navigator.of(context)
-                                      .pushReplacement(MaterialPageRoute(
-                                          builder: (_) =>
-                                              const TowerStartScreen())),
-                                )),
-                            const SizedBox(width: 10),
-                            wide(
-                                half,
-                                Stack(
-                                    alignment: Alignment.centerRight,
-                                    children: [
-                                      InkButton(
-                                        buttonKey: const Key('tower_end_marks'),
+                  // No lit window behind the buttons or the gold line: from
+                  // the first button down the tower goes to near black (it
+                  // fades in over the block's first rows).
+                  DecoratedBox(
+                      key: const Key('tower_end_foot_shade'),
+                      decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: const [
+                            0,
+                            0.08
+                          ],
+                              colors: [
+                            inkDeep.withValues(alpha: 0),
+                            inkDeep.withValues(alpha: towerEndFootShade),
+                          ])),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                        child: LayoutBuilder(builder: (context, c) {
+                          final full = c.maxWidth;
+                          final half = (full - 10) / 2;
+                          return InkSeasonBehind(
+                            minWidth: 0,
+                            child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: InkButton(
+                                        buttonKey:
+                                            const Key('tower_end_again_same'),
+                                        primary: true,
                                         height: 46,
-                                        minWidth: half,
-                                        label: tr(ref, 'tower_marks_button'),
-                                        onPressed: () => Navigator.of(context)
-                                            .push(MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const TowerMarksScreen())),
-                                      ),
-                                      // Lit only when something can be bought.
-                                      if (buyable > 0)
-                                        Padding(
-                                            padding: const EdgeInsets.only(
-                                                right: 12),
-                                            child: IgnorePointer(
-                                                child: Text('$buyable',
-                                                    key: const Key(
-                                                        'tower_end_marks_lit'),
-                                                    style: paper.titleMedium
-                                                        ?.copyWith(
-                                                            color: inkGold,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w800)))),
-                                    ])),
-                          ]),
-                          TextButton(
-                            key: const Key('tower_end_back'),
-                            onPressed: () => Navigator.of(context)
-                                .popUntil((r) => r.isFirst),
-                            child: Text(tr(ref, 'tower_back')),
-                          ),
-                        ]),
-                      );
-                    }),
-                  ),
+                                        minWidth: full,
+                                        label: tr(
+                                            ref,
+                                            run.isDescent
+                                                ? 'descent_again_same'
+                                                : 'tower_climb_same'),
+                                        onPressed: () =>
+                                            _climbSame(context, ref),
+                                      )),
+                                  const SizedBox(height: 8),
+                                  Row(children: [
+                                    wide(
+                                        half,
+                                        InkButton(
+                                          buttonKey:
+                                              const Key('tower_end_again'),
+                                          height: 46,
+                                          minWidth: half,
+                                          label: tr(
+                                              ref,
+                                              towerKeyFor('tower_climb_again',
+                                                  descent: run.isDescent)),
+                                          onPressed: () => Navigator.of(context)
+                                              .pushReplacement(MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      const TowerStartScreen())),
+                                        )),
+                                    const SizedBox(width: 10),
+                                    wide(
+                                        half,
+                                        Stack(
+                                            alignment: Alignment.centerRight,
+                                            children: [
+                                              InkButton(
+                                                buttonKey: const Key(
+                                                    'tower_end_marks'),
+                                                height: 46,
+                                                minWidth: half,
+                                                label: tr(
+                                                    ref, 'tower_marks_button'),
+                                                onPressed: () => Navigator.of(
+                                                        context)
+                                                    .push(MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const TowerMarksScreen())),
+                                              ),
+                                              // Lit only when something can be bought.
+                                              if (buyable > 0)
+                                                Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            right: 12),
+                                                    child: IgnorePointer(
+                                                        child: Text('$buyable',
+                                                            key: const Key(
+                                                                'tower_end_marks_lit'),
+                                                            style: paper
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                                    color:
+                                                                        inkGold,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w800)))),
+                                            ])),
+                                  ]),
+                                  TextButton(
+                                    key: const Key('tower_end_back'),
+                                    onPressed: () => Navigator.of(context)
+                                        .popUntil((r) => r.isFirst),
+                                    child: Text(tr(ref, 'tower_back')),
+                                  ),
+                                ]),
+                          );
+                        }),
+                      )),
                 ]),
               ),
             ])),
@@ -482,3 +533,6 @@ class _TowerEndBody extends ConsumerWidget {
     );
   }
 }
+
+/// How dark the page's foot lies over the tower, under the way on.
+const double towerEndFootShade = 0.94;

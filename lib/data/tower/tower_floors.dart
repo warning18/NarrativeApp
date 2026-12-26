@@ -82,6 +82,12 @@ enum TowerStream {
   /// its map (#1860, tower_descent.dart): towerRandom(node's seed, depth,
   /// descentElite). Appended last, so every other stream keeps its draws.
   descentElite,
+
+  /// Rules 33 (TowerRun.eliteTold): whether a Tower floor's lone foe is an
+  /// Elite, settled before its fight so the banner tells it:
+  /// towerRandom(seed, floor, towerElite). Appended last, so every other
+  /// stream keeps its draws.
+  towerElite,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -120,6 +126,7 @@ class TowerFloor {
     this.elite = false,
     this.elitePack = false,
     this.eliteTold = false,
+    this.eliteXpUnpaid = false,
     this.events = 0,
     this.heat = 0,
     this.rules = 1,
@@ -194,6 +201,15 @@ class TowerFloor {
   /// opening makes no Elite roll of its own (a Descent's Fight node, #1860).
   final bool eliteTold;
 
+  /// Rules 33's settled Elite (the user's (b)): its win pays its coins and
+  /// loot as an Elite's, its Tower XP as an ordinary floor's (paying both
+  /// cost about half a point a calling, docs/simulation/elite-told.md).
+  final bool eliteXpUnpaid;
+
+  /// Whether the win pays its Tower XP as an Elite's: [elite], but for rules
+  /// 33's settled Elite ([eliteXpUnpaid]).
+  bool get elitePaysXp => elite && !eliteXpUnpaid;
+
   /// The floor events' version of the run it is in (TowerRun.events): with
   /// them on, the foes' scale is towerEventsFoeScale and [extra] reads
   /// towerEventsExtras (floor events PR 2).
@@ -238,6 +254,7 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: eliteTold,
+        eliteXpUnpaid: eliteXpUnpaid,
         events: events,
         heat: heat,
         rules: rules,
@@ -248,8 +265,9 @@ class TowerFloor {
         lateDamage: lateDamage,
       );
 
-  /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn.
-  TowerFloor withEliteTold(bool elite) => TowerFloor(
+  /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn;
+  /// [xpUnpaid]: a drawn Elite's XP an ordinary floor's ([eliteXpUnpaid]).
+  TowerFloor withEliteTold(bool elite, {bool xpUnpaid = false}) => TowerFloor(
         floor: floor,
         kind: kind,
         chapter: chapter,
@@ -259,6 +277,7 @@ class TowerFloor {
         elite: elite,
         elitePack: elitePack,
         eliteTold: true,
+        eliteXpUnpaid: xpUnpaid && elite && !this.elite,
         events: events,
         heat: heat,
         rules: rules,
@@ -337,7 +356,8 @@ class TowerFloor {
           bool kindlerSpells = true,
           bool coreSleeps = false,
           bool decFixes = false,
-          bool wardRanks = false}) =>
+          bool wardRanks = false,
+          bool rankFloor = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -371,6 +391,7 @@ class TowerFloor {
         // The December review's rule fixes (TowerRun.decFixes).
         towerDecFixes: decFixes,
         towerWardRanks: wardRanks,
+        towerRankFloor: rankFloor,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

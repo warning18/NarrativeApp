@@ -1,0 +1,804 @@
+{
+ "canvas": [
+  180,
+  320
+ ],
+ "note": "180x320 plate px. Windows: floor 1 bottom left, 30 top right; tower_C_lit/dark.png. Lamps: depth 1 top ... 24 bottom; stair_code_lit/dark.png",
+ "windows": [
+  {
+   "floor": 1,
+   "x": 57,
+   "y": 235,
+   "w": 12,
+   "h": 18,
+   "cx": 63,
+   "row_top": 233,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 233,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 2,
+   "x": 85,
+   "y": 235,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 233,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 233,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 3,
+   "x": 112,
+   "y": 235,
+   "w": 10,
+   "h": 15,
+   "cx": 117,
+   "row_top": 233,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 233,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 4,
+   "x": 57,
+   "y": 212,
+   "w": 12,
+   "h": 18,
+   "cx": 63,
+   "row_top": 210,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 210,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 5,
+   "x": 85,
+   "y": 211,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 210,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 210,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 6,
+   "x": 111,
+   "y": 212,
+   "w": 14,
+   "h": 18,
+   "cx": 117,
+   "row_top": 210,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 210,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 7,
+   "x": 57,
+   "y": 189,
+   "w": 12,
+   "h": 18,
+   "cx": 63,
+   "row_top": 187,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 187,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 8,
+   "x": 85,
+   "y": 189,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 187,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 187,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 9,
+   "x": 112,
+   "y": 189,
+   "w": 10,
+   "h": 15,
+   "cx": 117,
+   "row_top": 187,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 187,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 10,
+   "x": 58,
+   "y": 166,
+   "w": 10,
+   "h": 15,
+   "cx": 63,
+   "row_top": 164,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 164,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 11,
+   "x": 85,
+   "y": 166,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 164,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 164,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 12,
+   "x": 112,
+   "y": 166,
+   "w": 10,
+   "h": 16,
+   "cx": 117,
+   "row_top": 164,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 164,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 13,
+   "x": 55,
+   "y": 143,
+   "w": 14,
+   "h": 18,
+   "cx": 63,
+   "row_top": 141,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 141,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 14,
+   "x": 85,
+   "y": 143,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 141,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 141,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 15,
+   "x": 112,
+   "y": 143,
+   "w": 10,
+   "h": 15,
+   "cx": 117,
+   "row_top": 141,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 141,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 16,
+   "x": 58,
+   "y": 120,
+   "w": 10,
+   "h": 15,
+   "cx": 63,
+   "row_top": 118,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 118,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 17,
+   "x": 85,
+   "y": 120,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 118,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 118,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 18,
+   "x": 112,
+   "y": 120,
+   "w": 10,
+   "h": 16,
+   "cx": 117,
+   "row_top": 118,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 118,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 19,
+   "x": 58,
+   "y": 97,
+   "w": 10,
+   "h": 16,
+   "cx": 63,
+   "row_top": 95,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 95,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 20,
+   "x": 84,
+   "y": 97,
+   "w": 12,
+   "h": 18,
+   "cx": 90,
+   "row_top": 95,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 95,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 21,
+   "x": 112,
+   "y": 96,
+   "w": 10,
+   "h": 17,
+   "cx": 117,
+   "row_top": 95,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 95,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 22,
+   "x": 58,
+   "y": 74,
+   "w": 10,
+   "h": 15,
+   "cx": 63,
+   "row_top": 72,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 72,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 23,
+   "x": 85,
+   "y": 74,
+   "w": 10,
+   "h": 17,
+   "cx": 90,
+   "row_top": 72,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 72,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 24,
+   "x": 112,
+   "y": 74,
+   "w": 10,
+   "h": 16,
+   "cx": 117,
+   "row_top": 72,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 72,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 25,
+   "x": 58,
+   "y": 51,
+   "w": 10,
+   "h": 16,
+   "cx": 63,
+   "row_top": 49,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 49,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 26,
+   "x": 84,
+   "y": 51,
+   "w": 12,
+   "h": 18,
+   "cx": 90,
+   "row_top": 49,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 49,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 27,
+   "x": 112,
+   "y": 50,
+   "w": 10,
+   "h": 17,
+   "cx": 117,
+   "row_top": 49,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 49,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 28,
+   "x": 58,
+   "y": 27,
+   "w": 10,
+   "h": 17,
+   "cx": 63,
+   "row_top": 26,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 56,
+    "y": 26,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 29,
+   "x": 84,
+   "y": 28,
+   "w": 12,
+   "h": 18,
+   "cx": 90,
+   "row_top": 26,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 83,
+    "y": 26,
+    "w": 14,
+    "h": 20
+   }
+  },
+  {
+   "floor": 30,
+   "x": 112,
+   "y": 28,
+   "w": 10,
+   "h": 17,
+   "cx": 117,
+   "row_top": 26,
+   "note": "x,y,w,h = the bounding box of the pixels that differ between the lit and the dark plate (the lit opening and its arch)",
+   "uniform_box": {
+    "x": 110,
+    "y": 26,
+    "w": 14,
+    "h": 20
+   }
+  }
+ ],
+ "lamps": [
+  {
+   "depth": 1,
+   "hook_x": 104,
+   "hook_y": 56,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 100,
+   "sprite_y": 54,
+   "pool_cx": 104,
+   "pool_cy": 69,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 2,
+   "hook_x": 112,
+   "hook_y": 66,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 108,
+   "sprite_y": 64,
+   "pool_cx": 112,
+   "pool_cy": 79,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 3,
+   "hook_x": 121,
+   "hook_y": 76,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 117,
+   "sprite_y": 74,
+   "pool_cx": 121,
+   "pool_cy": 89,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 4,
+   "hook_x": 127,
+   "hook_y": 88,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 123,
+   "sprite_y": 86,
+   "pool_cx": 127,
+   "pool_cy": 101,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 5,
+   "hook_x": 129,
+   "hook_y": 100,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 125,
+   "sprite_y": 98,
+   "pool_cx": 129,
+   "pool_cy": 113,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 6,
+   "hook_x": 121,
+   "hook_y": 112,
+   "w": 10,
+   "h": 14,
+   "sprite_x": 116,
+   "sprite_y": 110,
+   "pool_cx": 121,
+   "pool_cy": 127,
+   "pool_rx": 11,
+   "pool_ry": 4
+  },
+  {
+   "depth": 7,
+   "hook_x": 112,
+   "hook_y": 122,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 108,
+   "sprite_y": 120,
+   "pool_cx": 112,
+   "pool_cy": 135,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 8,
+   "hook_x": 105,
+   "hook_y": 131,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 101,
+   "sprite_y": 129,
+   "pool_cx": 105,
+   "pool_cy": 144,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 9,
+   "hook_x": 94,
+   "hook_y": 141,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 90,
+   "sprite_y": 139,
+   "pool_cx": 94,
+   "pool_cy": 154,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 10,
+   "hook_x": 84,
+   "hook_y": 151,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 80,
+   "sprite_y": 149,
+   "pool_cx": 84,
+   "pool_cy": 164,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 11,
+   "hook_x": 75,
+   "hook_y": 162,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 71,
+   "sprite_y": 160,
+   "pool_cx": 75,
+   "pool_cy": 175,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 12,
+   "hook_x": 67,
+   "hook_y": 171,
+   "w": 10,
+   "h": 14,
+   "sprite_x": 62,
+   "sprite_y": 169,
+   "pool_cx": 67,
+   "pool_cy": 186,
+   "pool_rx": 11,
+   "pool_ry": 4
+  },
+  {
+   "depth": 13,
+   "hook_x": 55,
+   "hook_y": 180,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 51,
+   "sprite_y": 178,
+   "pool_cx": 55,
+   "pool_cy": 193,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 14,
+   "hook_x": 48,
+   "hook_y": 191,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 44,
+   "sprite_y": 189,
+   "pool_cx": 48,
+   "pool_cy": 204,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 15,
+   "hook_x": 51,
+   "hook_y": 202,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 47,
+   "sprite_y": 200,
+   "pool_cx": 51,
+   "pool_cy": 215,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 16,
+   "hook_x": 59,
+   "hook_y": 212,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 55,
+   "sprite_y": 210,
+   "pool_cx": 59,
+   "pool_cy": 225,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 17,
+   "hook_x": 70,
+   "hook_y": 222,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 66,
+   "sprite_y": 220,
+   "pool_cx": 70,
+   "pool_cy": 235,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 18,
+   "hook_x": 81,
+   "hook_y": 230,
+   "w": 10,
+   "h": 14,
+   "sprite_x": 76,
+   "sprite_y": 228,
+   "pool_cx": 81,
+   "pool_cy": 245,
+   "pool_rx": 11,
+   "pool_ry": 4
+  },
+  {
+   "depth": 19,
+   "hook_x": 92,
+   "hook_y": 237,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 88,
+   "sprite_y": 235,
+   "pool_cx": 92,
+   "pool_cy": 250,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 20,
+   "hook_x": 101,
+   "hook_y": 246,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 97,
+   "sprite_y": 244,
+   "pool_cx": 101,
+   "pool_cy": 259,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 21,
+   "hook_x": 116,
+   "hook_y": 252,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 112,
+   "sprite_y": 250,
+   "pool_cx": 116,
+   "pool_cy": 265,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 22,
+   "hook_x": 126,
+   "hook_y": 260,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 122,
+   "sprite_y": 258,
+   "pool_cx": 126,
+   "pool_cy": 273,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 23,
+   "hook_x": 138,
+   "hook_y": 267,
+   "w": 8,
+   "h": 12,
+   "sprite_x": 134,
+   "sprite_y": 265,
+   "pool_cx": 138,
+   "pool_cy": 280,
+   "pool_rx": 9,
+   "pool_ry": 3.4
+  },
+  {
+   "depth": 24,
+   "hook_x": 150,
+   "hook_y": 276,
+   "w": 10,
+   "h": 14,
+   "sprite_x": 145,
+   "sprite_y": 274,
+   "pool_cx": 150,
+   "pool_cy": 291,
+   "pool_rx": 11,
+   "pool_ry": 4
+  }
+ ],
+ "windows_note": "uniform_box is the same size for all 30 windows (14x20, the frame); x,y,w,h is the tight lit area, which varies by a pixel or two with the flame shape"
+}

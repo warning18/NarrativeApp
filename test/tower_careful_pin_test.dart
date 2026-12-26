@@ -101,6 +101,8 @@ void main() {
     // The simulator plays the skills' extras (#1798: a pierce, a splash, a
     // status on every foe): was 51 / 5839.
     // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was 50 / 5828.
-    expect(pin, (top: 52, floorSum: 5815));
+    // 2.10.530, rules 33 (the Elite told before its fight, its XP unpaid;
+    // every rank gains at least one): was 52 / 5815.
+    expect(pin, (top: 51, floorSum: 5809));
   });
 }
