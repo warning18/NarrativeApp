@@ -318,11 +318,14 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                         child: Text(towerPouchLabel(ref, pouches[i]),
                             textAlign: TextAlign.center,
                             maxLines: 2,
-                            style: const TextStyle(
-                                color: inkPaper,
-                                fontSize: 11,
-                                height: 1.1,
-                                fontWeight: FontWeight.w700)),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(
+                                    color: inkPaper,
+                                    fontSize: 11,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
