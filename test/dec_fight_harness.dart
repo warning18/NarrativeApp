@@ -160,7 +160,11 @@ Future<DecFight> enterDecFight(
               ))));
   // The page before the fight, while there is one (gone in v2.10.522).
   await pumpUntil(tester, () => shows('Enter Battle') || shows('Roll Dice'));
-  if (shows('Enter Battle')) await tester.tap(find.text('Enter Battle'));
+  // A boss's entrance takes the first press (it ends it).
+  for (var i = 0; i < 4 && shows('Enter Battle'); i++) {
+    await tester.tap(find.text('Enter Battle'));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   await settle(tester);
   await pumpUntil(tester, () => shows('Roll Dice'));
   return fight;

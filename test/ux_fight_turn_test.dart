@@ -103,7 +103,12 @@ void main() {
     if (tapEnter) await settle(12);
     final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
     if (tapLate) {
-      for (var i = 0; i < 100 && enter.evaluate().isEmpty; i++) {
+      // Since v2.10.522 the fight opens by itself: its first frames are the
+      // foes' turn.
+      bool begun() =>
+          find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
+          find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
+      for (var i = 0; i < 100 && enter.evaluate().isEmpty && !begun(); i++) {
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump(const Duration(milliseconds: 20));

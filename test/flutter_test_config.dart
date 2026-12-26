@@ -27,8 +27,6 @@ import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
     show towerEntryPlays;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
-import 'package:narrative_data_app/screens/fight_screen.dart'
-    show fightDirectStart;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:narrative_data_app/widgets/journey_world_map.dart'
     show worldMoveTimeScale;
@@ -56,9 +54,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // An ordinary floor shows the foes' preview, not the bonfire (the tests read
   // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
   towerBonfireOn = false;
-  // A Tower fight opens on its pre-battle page in the older tests (Enter
-  // Battle); the direct path's tests open it on the fight (2.10.522).
-  fightDirectStart = false;
   // The store's menu stays on the floor in the tests; the Market's room is
   // played by test/ux_tower_market_test.dart (v2.10.276).
   towerMarketScreenOn = false;
