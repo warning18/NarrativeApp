@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.514+1596]
+
+- **The gauges on a short giant's page can be read.** On a short phone the calling's gauge and the mana were shrunk to a sliver beside the potions. They are now two short lines of real letters: the gauge ("Aim 2/5", "Edge 2/5", the Carver's "Fury 3/5") and the mana with its drop before the number, gold when full. They no longer lie across the hero or a potion's ring. On a taller phone the Edge and Aim gauges start beside the hero, not on him.
+- **The round's line no longer hangs.** After the foes' turn, each foe that struck has its own line in the little space left of the die; a long name wraps instead of leaving a dot.
+- **French:** the Tower's storm line says "dès la 2e manche".
+
 ## [2.10.513+1595]
 
 - **The balance simulator now plays the skills' extra effects.** Splash, piercing, a status on every foe, a second status and a cleanse were counted as plain hits; the simulated hero now plays them as the fight does. Nothing changes in the game itself: the balance figures moved by at most 0.11 point.
