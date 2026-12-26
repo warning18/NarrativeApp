@@ -22,6 +22,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 
 import 'support/fight_page_driver.dart';
@@ -167,13 +168,18 @@ void main() {
         reason: 'the resumed run cannot be continued');
 
     // Continue opens its fight's card again (TowerRun.fightOpen): entered,
-    // the fight is begun once more.
+    // it waits on Roll, not begun; the first roll begins it once more.
     await tapKey(tester, 'tower_continue');
     final enter = find.text(t('enter_battle_button'));
     expect(enter, findsOneWidget, reason: 'the fight\'s card is not open');
     await tester.ensureVisible(enter);
     await tester.pump();
     await tester.tap(enter);
+    await settle(tester, 10);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    expect((await savedRun())!.containsKey('fighting'), isFalse,
+        reason: 'a fight not rolled is marked begun');
+    await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
     expect((await savedRun())!['fighting'], isTrue);
   }
@@ -218,14 +224,35 @@ void main() {
     expect(find.byType(TowerEndScreen), findsNothing);
     expect(find.byKey(const Key('tower_continue')), findsOneWidget);
 
-    // Once the battle is entered the screen does not let go: Back is refused
-    // and the marker stays (the app killed there is the first scenario: the
-    // fight starts again).
+    // The battle entered, no die rolled: nothing is begun, and Back leaves
+    // with the run as it was (v2.10.522, Back until the first roll).
     await tapKey(tester, 'tower_continue');
+    final before = (await savedRun())!;
     await enterFight(tester);
-    expect((await savedRun())!['fighting'], isTrue);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    expect((await savedRun())!.containsKey('fighting'), isFalse,
+        reason: 'a fight not rolled is marked begun');
     final nav2 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav2.maybePop);
+    await settle(tester, 10);
+    expect(find.byType(FightScreen), findsNothing,
+        reason: 'Back before the first roll did not leave the fight');
+    final left = (await savedRun())!;
+    expect(left.containsKey('fighting'), isFalse);
+    expect(left['floor'], before['floor']);
+    expect(left['health'], before['health'],
+        reason: 'leaving before the first roll cost health');
+
+    // Once rolled the screen does not let go: Back is refused and the marker
+    // stays (the app killed there is the first scenario: the fight starts
+    // again).
+    await enterFight(tester);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
+    await settle(tester, 10);
+    expect((await savedRun())!['fighting'], isTrue);
+    final nav3 = tester.state<NavigatorState>(find.byType(Navigator).first);
+    await tester.runAsync(nav3.maybePop);
     await settle(tester, 6);
     expect(find.text('No retreat in the Tower.'), findsOneWidget,
         reason: 'Back left a fight begun');

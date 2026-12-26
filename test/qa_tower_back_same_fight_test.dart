@@ -185,6 +185,18 @@ void main() {
       await boot();
       final before = play.holds();
       await play.open();
+      if (name == 'an ambush' && !play.rig.has('fight_enter_battle')) {
+        // Opened straight on the fight, an ambush's first blows begin it:
+        // from there Back is refused.
+        expect(play.holds(), contains('begun true'),
+            reason: 'the ambush struck and the fight is not begun');
+        await tester.binding.handlePopRoute();
+        await play.rig.settle(12);
+        expect(play.inFight, isTrue, reason: 'Back left an ambush that struck');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+        return;
+      }
       final first = play.words();
       for (var i = 0; i < 2; i++) {
         await play.back();
