@@ -463,8 +463,8 @@ class TowerSkyChip extends ConsumerWidget {
               const SizedBox(width: 6),
               TowerSkySign(now.kind, storm: true),
               const SizedBox(width: 3),
-              Text('${storm.floor}',
-                  style: style.copyWith(color: Palette.warnRed)),
+              // The sign is red; the floor it falls on is read in white.
+              Text('${storm.floor}', style: style),
             ],
           ]),
         ),
