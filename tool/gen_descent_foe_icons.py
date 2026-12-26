@@ -21,6 +21,8 @@ FOES = [
     'descent_leafcutters',
     'descent_relic_hunters',
     'descent_thorn_liana',
+    # The jaguar had a round blob of its own (2.10.243); cut the same way.
+    'descent_jaguar',
 ]
 SRC = Path('assets/visuals/descent/foes')
 SIZE, FIT = 32, 30
