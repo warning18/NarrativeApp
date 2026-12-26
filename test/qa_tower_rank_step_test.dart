@@ -17,12 +17,17 @@ import 'support/tower_screens_152.dart';
 
 /// Whether a rank-up of [id] can come on a card to [hero] with it on the one
 /// skill face of its die, whatever skill of [dealt] the card would have been.
-bool _offered(TowerRun run, SimCharacter hero, String id, List<String> dealt) {
+/// A basic skill has no skill face: [besideFace] is the face of its kind,
+/// and the die's one skill is any of [dealt].
+bool _offered(TowerRun run, SimCharacter hero, String id, List<String> dealt,
+    {String? besideFace}) {
   hero
     ..diceFaces = [
       {'faceName': 'Skill', 'type': 'Skill', 'value': 2},
+      if (besideFace != null)
+        {'faceName': besideFace, 'type': besideFace, 'value': 2},
     ]
-    ..diceSkillAssignments = {'0': id};
+    ..diceSkillAssignments = {'0': besideFace == null ? id : dealt.first};
   final view = towerHeroView(run, hero);
   return dealt.any((other) =>
       other != id &&
@@ -82,6 +87,15 @@ void main() {
         for (var rank = 0; rank < maxSkillTier; rank++) {
           expect(worth(rank + 1), greaterThan(worth(rank)),
               reason: '$type, rank $rank');
+          // And its rank does come on a card (the filter of the empty ranks
+          // once dropped the basic skills' too).
+          hero.baseDamage = 4;
+          hero.skillTiers
+            ..clear()
+            ..[id] = rank;
+          expect(_offered(run, hero, id, dealt, besideFace: type), isTrue,
+              reason: '$calling, $id, rank ${rank + 1} to ${rank + 2}: '
+                  'never offered');
         }
       }
     }
