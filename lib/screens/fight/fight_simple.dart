@@ -220,13 +220,20 @@ Future<BossFrame> _plainFrameOf(String asset) =>
       final image = (await codec.getNextFrame()).image;
       final bytes = (await image.toByteData())!.buffer.asUint8List();
       var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
+      var lum = 0.0, seen = 0;
       for (var y = 0; y < image.height; y++) {
         for (var x = 0; x < image.width; x++) {
-          if (bytes[(y * image.width + x) * 4 + 3] > 8) {
+          final i = (y * image.width + x) * 4;
+          if (bytes[i + 3] > 8) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
+            lum += (0.2126 * bytes[i] +
+                    0.7152 * bytes[i + 1] +
+                    0.0722 * bytes[i + 2]) /
+                255;
+            seen++;
           }
         }
       }
@@ -234,7 +241,8 @@ Future<BossFrame> _plainFrameOf(String asset) =>
           ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
           : Rect.fromLTRB(
               minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
-      return BossFrame(image, box);
+      return BossFrame(image, box,
+          dark: seen > 0 && lum / seen < darkFigureLimit);
     });
 
 extension _FightSimple on _FightScreenState {
@@ -795,8 +803,9 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset =
-        heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
+    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
+        heroNorthAsset(name) ??
+        'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
     // apart, three spread over the whole width in a shallow triangle (the
     // middle one a little further back).
@@ -2648,13 +2657,34 @@ class _SceneFigurePainter extends CustomPainter {
   final BossFrame frame;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-      frame.image,
-      frame.box,
-      Offset.zero & size,
-      Paint()
+  void paint(Canvas canvas, Size size) {
+    // A figure too dark for the floor: a 1 px warm rim round it (one pixel
+    // of the picture, drawn behind in four directions).
+    if (frame.dark) {
+      final px = size.width / frame.box.width;
+      final rim = Paint()
         ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false);
+        ..isAntiAlias = false
+        ..colorFilter =
+            const ColorFilter.mode(Palette.apolloSand, BlendMode.srcIn);
+      for (final d in [
+        Offset(px, 0),
+        Offset(-px, 0),
+        Offset(0, px),
+        Offset(0, -px),
+      ]) {
+        canvas.drawImageRect(
+            frame.image, frame.box, (Offset.zero & size).shift(d), rim);
+      }
+    }
+    canvas.drawImageRect(
+        frame.image,
+        frame.box,
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false);
+  }
 
   @override
   bool shouldRepaint(_SceneFigurePainter old) => old.frame != frame;
