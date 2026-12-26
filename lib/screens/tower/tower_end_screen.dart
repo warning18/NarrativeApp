@@ -223,7 +223,7 @@ class _TowerEndBody extends ConsumerWidget {
                   Expanded(
                     // Flakes fall behind the band, the cards and the buttons.
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -283,7 +283,7 @@ class _TowerEndBody extends ConsumerWidget {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -296,7 +296,7 @@ class _TowerEndBody extends ConsumerWidget {
                                             descent: run.isDescent,
                                             killer: run.killer!,
                                             hint: _recapHint(ref))),
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: 8),
                                   ],
                                   InkSeasonBehind(
                                     minWidth: 0,
@@ -399,7 +399,7 @@ class _TowerEndBody extends ConsumerWidget {
                   ),
                   // The way on, pinned: one width each, the snow behind them.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                     child: LayoutBuilder(builder: (context, c) {
                       final full = c.maxWidth;
                       final half = (full - 10) / 2;

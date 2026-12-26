@@ -15,7 +15,7 @@ import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
-import 'tower_card_art.dart';
+import '../fight_screen.dart' show foeFigureOf;
 import 'tower_end_style.dart';
 import '../../data/tower/tower_enemy_name.dart';
 
@@ -162,11 +162,18 @@ class TowerRecapPanel extends ConsumerWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 96,
-              height: 64,
+              height: compact ? 56 : 64,
               decoration:
                   BoxDecoration(border: Border.all(color: inkIron, width: 2)),
-              child: Image.asset(towerCardVignette('fall'),
-                  fit: BoxFit.cover, filterQuality: FilterQuality.none),
+              // The killer's own figure, as the fight draws it.
+              child: ColoredBox(
+                  color: inkBlack,
+                  child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: FittedBox(
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                          child: foeFigureOf(killer.foeId)))),
             ),
             const SizedBox(width: 12),
             Expanded(

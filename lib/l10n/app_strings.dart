@@ -3300,7 +3300,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_recap_place': {
     AppLanguage.en: 'Depth {floor} · round {round}',
-    AppLanguage.fr: 'Profondeur {floor} · tour {round}',
+    AppLanguage.fr: 'Profondeur {floor} · manche {round}',
   },
   'descent_recap_floor': {
     AppLanguage.en: 'Depth {floor}',
@@ -4203,7 +4203,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_recap_place': {
     AppLanguage.en: 'Floor {floor} · round {round}',
-    AppLanguage.fr: 'Étage {floor} · tour {round}',
+    AppLanguage.fr: 'Étage {floor} · manche {round}',
   },
   'tower_recap_floor': {
     AppLanguage.en: 'Floor {floor}',

@@ -2368,6 +2368,14 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 /// One figure of the scene, drawn from its own ink box at [k] screen pixels
 /// per image pixel, standing on the bottom edge of its box, centred (the same
 /// scale for every figure of the scene, so a far figure is a smaller [k]).
+/// A foe's own figure as the fight draws it (its front view, cropped to the
+/// figure): the end screen's recap shows the one that killed the hero.
+Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
+    asset: bossSouthAsset(enemyId) ??
+        _frontAssetOf(enemyId) ??
+        enemyFightSprite(enemyId)?.idleAsset,
+    k: k);
+
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
 
