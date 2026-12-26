@@ -240,7 +240,7 @@ extension _FightCards on _FightScreenState {
           round: _roundsStarted + 1);
     }
     final hit = _expectedHit(foe, skills, items);
-    return hit == null ? null : hit.net + hit.absorbed;
+    return hit?.raw;
   }
 
   /// What [foe]'s next blow takes from its target's health, for the plates:
