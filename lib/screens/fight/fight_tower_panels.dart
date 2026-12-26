@@ -776,32 +776,70 @@ extension _TowerPanels on _FightScreenState {
   /// keep only the name and a thin bar): the health in numbers, the armour
   /// and the damage, and the status marks with their own popins.
   Future<void> _showTowerHeroSheet(
-      _PartyMember member, int armor, int damage, List<Widget> icons) {
+      _PartyMember member, int armor, int damage, List<Widget> icons,
+      {Map<String, dynamic>? items}) {
     final newPage = _simple || _colossus != null;
+    // What the foes' next blows do, and whose they are (the new pages): the
+    // plate says only the sum.
+    final hits = <String>[];
+    if (newPage && items != null) {
+      final losses = _incomingBreakdown(member, items).losses;
+      for (final e in _enemies) {
+        final n = losses[e.key] ?? 0;
+        if (n > 0) hits.add('${e.displayName} −$n');
+      }
+    }
     final theme = Theme.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      builder: (sheet) => Theme(
-        data: theme,
+    return _hereSheet<void>(
+      (sheet) => Theme(
+        // The strip sheet's own theme on the new pages: one font for every
+        // sheet.
+        data: newPage ? Theme.of(sheet) : theme,
         child: TowerPanelStyle(
           child: SafeArea(
             child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
               // Clear of the iron sheet's frame (16 at its top and sides).
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+              padding: newPage
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.fromLTRB(22, 22, 22, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(member.displayName,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 10),
-                  Text('${member.currentHealth} / ${member.maxHealth}',
-                      key: const Key('tower_hero_sheet_hp'),
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 8),
+                  if (newPage) ...[
+                    // Statuses first, then block and the hits; health small
+                    // (the plate above shows the bar).
+                    Builder(builder: (c) {
+                      final t = Theme.of(c).textTheme;
+                      return Row(children: [
+                        Expanded(
+                            child: Text(member.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    t.titleMedium?.copyWith(color: inkPaper))),
+                        Text('${member.currentHealth} / ${member.maxHealth}',
+                            key: const Key('tower_hero_sheet_hp'),
+                            style: t.bodyMedium?.copyWith(color: inkPaper)),
+                      ]);
+                    }),
+                    if (icons.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 4, runSpacing: 4, children: icons),
+                    ],
+                    const SizedBox(height: 6),
+                  ] else ...[
+                    Text(member.displayName,
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 10),
+                    Text('${member.currentHealth} / ${member.maxHealth}',
+                        key: const Key('tower_hero_sheet_hp'),
+                        style: theme.textTheme.headlineSmall
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 8),
+                  ],
                   Row(children: [
                     const Icon(Icons.shield_outlined,
                         size: IconSize.s16, color: inkPaper),
@@ -833,10 +871,22 @@ extension _TowerPanels on _FightScreenState {
                                   style: theme.textTheme.titleMedium
                                       ?.copyWith(color: inkPaper)),
                             ]))),
-                  if (icons.isNotEmpty) ...[
+                  if (!newPage && icons.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  if (hits.isNotEmpty)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                            '${tr(ref, 'hero_next_hits')}'
+                            '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}'
+                            ': ${hits.join(' · ')}',
+                            key: const Key('hero_sheet_hits'),
+                            style: Theme.of(sheet)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: inkPaper))),
                   // Every mark the panel shows, said once (v2.10.311).
                   FightMarkLegend(
                     title: tr(ref, 'mark_legend_title'),

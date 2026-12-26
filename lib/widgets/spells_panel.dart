@@ -200,8 +200,8 @@ class _SpellRowState extends State<SpellRow> {
           ),
       ];
 
-  /// The half-width cell (two columns): name on its own line, one line, shrunk
-  /// to the cell rather than cut; the drops, the price and the (i) under it.
+  /// The half-width cell (two columns): name on its own line(s), one size, two
+  /// lines at most; the drops, the price and the (i) under it.
   Widget _compact(Color c) => ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: IntrinsicHeight(
@@ -213,16 +213,16 @@ class _SpellRowState extends State<SpellRow> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(widget.name,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: c))),
+                      // One size for the whole list; a long name takes a
+                      // second line (never shrunk to a smaller size).
+                      Text(widget.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 14,
+                              height: 1.15,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
                       const SizedBox(height: 2),
                       Row(children: [
                         ..._drops(),

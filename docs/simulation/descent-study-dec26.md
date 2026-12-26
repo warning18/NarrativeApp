@@ -185,3 +185,36 @@ Lethality at 18 and 24 with (a) or (b):
 | 1810 | marks, mastery, favour, tally and perks at the real guardians | −1 mark and −1 mastery a descent; the run within 0.7 | yes; keep the card's better rarity before the guardian |
 | 1859 | guardians 18 ×1.30 and 24 ×1.35, depths 19–20 softer | −2.2 to +0.7; mage −1.5 | yes, (b) |
 | 1831 | the Descent's own sky (table above) | +1.6 to +5.3 alone | agree the table; ship later with a counterweight by calling and UX's box |
+
+## All four together (the manager's ask, 26 December)
+
+This combines:
+- the rewards at the guardians, with the better card kept before each one;
+- the guardians' option (b);
+- the Descent's own sky;
+- the simulator's extras;
+- Core-2's #1860 (`claude/core-descent-elites`).
+
+All of it is for new descents only, under one rules number. The counterweight
+by calling uses rules 30's Descent scale past depth 5: warrior 0.99 → 1.02,
+mage 1.10 → 1.15, rogue 1.00 → 1.02, cleric 1.065 → 1.08, ranger 1.00 (as
+today). 8,000 descents each:
+
+| Descent win % | warrior | mage | rogue | cleric | ranger |
+|---|---|---|---|---|---|
+| today | 32.89 | 42.80 | 25.11 | 26.69 | 31.39 |
+| #1860 alone (4,000) | 33.6 | 42.9 | 25.9 | 25.8 | 31.7 |
+| all four, no counterweight (4,000) | 36.6 | 45.9 | 27.6 | 29.4 | 30.9 |
+| **all four with the counterweight** | **33.24** | **42.55** | **24.55** | **27.79** | **30.19** |
+
+The mage's figure is from its 1.15 run; the other callings were run with the
+mage at 1.14, which gave it 43.02.
+
+Every calling stays within 1.5 points of today, the mage is lower, and the
+rogue stays above 24. Lethality in the combined run:
+
+| Lethality | warrior | mage | rogue | cleric | ranger |
+|---|---|---|---|---|---|
+| guardian 18 | 6.0% | 4.5% | 7.5% | 2.2% | 9.8% |
+| guardian 24 | 6.6% | 4.3% | 12.1% | 1.2% | 11.9% |
+| depth 19 | 11.5% | 10.5% | 13.5% | 19.3% | 11.2% |

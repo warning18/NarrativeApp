@@ -71,11 +71,11 @@ double simpleDieZoneOf(double screenHeight, {int? step}) =>
     _stepRoom[step ?? simpleSceneStep];
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
-/// (their modifiers), never against a giant alone and never the practice
-/// fight (it sets `tutorial`; it keeps today's page).
+/// (their modifiers), never against a giant alone. The practice fight too
+/// (#1747: it teaches this page; [tutorial] is kept for its callers).
 bool simpleFightPageOf(
         {required bool tower, required bool giant, bool tutorial = false}) =>
-    simpleFightPage && tower && !giant && !tutorial;
+    simpleFightPage && tower && !giant;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as
@@ -170,6 +170,8 @@ const Set<String> _frontIds = {
   'unmade_knight',
   'void_hound',
   'void_wisp',
+  // The practice fight's straw dummy (Art, #1747).
+  'practice_dummy',
 };
 
 /// How tall, in image pixels, the foes whose sprite stands above the 54 px
@@ -453,35 +455,6 @@ extension _FightSimple on _FightScreenState {
             child: PackBreakLine(
                 broken: _length.packBroken && _enemies.any((e) => e.fled),
                 text: tr(ref, 'pack_breaks_log'))),
-      // After the foes' turn: what the ground did and what struck you, until
-      // the next roll. Its own place under the foes' feet, right of the hero:
-      // the potion and its hint never cover it, and it is never cut.
-      if ((_strikes.isNotEmpty ||
-              _notesNow().isNotEmpty ||
-              _foeNotesNow().isNotEmpty) &&
-          !_rolling &&
-          !_awaitingDecision &&
-          !_foesBusy)
-        Positioned(
-            left: 120,
-            right: 8,
-            // Its bottom stands just above the hero's plate and it grows
-            // upwards, so it never covers his health however many lines.
-            bottom: box.height -
-                (min(
-                        max(
-                            box.height -
-                                pad.bottom -
-                                dieZone -
-                                _heroGapOf(box) -
-                                18 * _sceneScales(box).k,
-                            _farOf(box) + 70),
-                        box.height - pad.bottom - dieZone - _heroGapOf(box)) -
-                    58),
-            child: IgnorePointer(
-                child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: _struckBlock(ts)))),
       // The foes' turn of a first fight: how to hurry it, once.
       if ((_foePhase || _foeTurn || _foeActing != null) &&
           !_over &&
@@ -644,6 +617,28 @@ extension _FightSimple on _FightScreenState {
                                       const EdgeInsets.fromLTRB(12, 0, 12, 0),
                                   child: b),
                           ])))))),
+      // After the foes' turn: what the ground did and what struck you, until
+      // the next roll. Its own place in the die strip's top row (drawn after
+      // the strip, so it is not veiled): never over a foe.
+      if ((_strikes.isNotEmpty ||
+              _notesNow().isNotEmpty ||
+              _foeNotesNow().isNotEmpty) &&
+          !_rolling &&
+          !_awaitingDecision &&
+          !_foesBusy)
+        Positioned(
+            // Between rounds, left of the die (where Reroll stands later;
+            // nothing is there before the roll), under the gauge row: clear
+            // of every gauge and of the foes. Words wrap to the cell.
+            left: 8,
+            width: max(90.0, box.width / 2 - 52),
+            top: box.height - pad.bottom - dieZone + 46,
+            height: max(40.0, dieZone - 46 - 58),
+            child: IgnorePointer(
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _struckBlock(ts,
+                        onStrip: true, width: max(90.0, box.width / 2 - 52))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           right: 6,
@@ -797,8 +792,7 @@ extension _FightSimple on _FightScreenState {
                                                         e.enemyId) ??
                                                     _frontAssetOf(e.enemyId) ??
                                                     enemyFightSprite(e.enemyId)
-                                                        ?.idleAsset ??
-                                                    heroAsset,
+                                                        ?.idleAsset,
                                                 k: kf)))))))))),
       // Allies stand small beside the hero.
       for (final (i, ally) in _party.where((m) => !m.isPlayer).indexed)
@@ -860,7 +854,8 @@ extension _FightSimple on _FightScreenState {
         hero.baseDamage +
             equipmentBonusFor(hero.equippedItemIds, items, 'attackDamage') +
             scaling.damageBonus,
-        _partyEffectIcons(hero));
+        _partyEffectIcons(hero),
+        items: items);
   }
 
   /// What a splash takes off [e] as its plate tells it: only the sure part
@@ -959,7 +954,7 @@ extension _FightSimple on _FightScreenState {
       ));
     }
     final rs = _roundsStarted;
-    final level = tideLevel(rs);
+    final level = _tideNow;
     final boss = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     if (level > 0) {
@@ -971,7 +966,7 @@ extension _FightSimple on _FightScreenState {
             .replaceAll('{party}', pct(tidePartyStep, level))
             .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
       ));
-    } else if (tideStartRound - rs <= 3 && rs > 0) {
+    } else if (_tideOn && tideStartRound - rs <= 3 && rs > 0) {
       tags.add((
         label: tr(ref, 'tide_soon_mark')
             .replaceAll('{n}', '${tideStartRound - rs}'),
@@ -1413,25 +1408,38 @@ extension _FightSimple on _FightScreenState {
   /// What the ground did and what struck the party, as one small block of
   /// at most two lines, the ground's line first; null when there is nothing
   /// to say. Shared with the giants' page (which places it itself).
-  Widget? _struckBlock(TextStyle Function(double, {Color c}) ts) {
+  Widget? _struckBlock(TextStyle Function(double, {Color c}) ts,
+      {bool onStrip = false, double width = 120}) {
     final notes = [..._notesNow(), ..._foeNotesNow()];
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
       ...notes,
       if (_strikes.isNotEmpty) ..._strikeLines(compact: notes.isNotEmpty),
     ];
+    final block = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            onStrip ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        children: [
+          for (final (i, l) in lines.indexed)
+            Text(l,
+                key: Key('simple_struck_line_$i'),
+                maxLines: onStrip ? 2 : 1,
+                softWrap: onStrip,
+                textAlign: onStrip ? TextAlign.left : TextAlign.center,
+                style: ts(onStrip ? 11 : 12)),
+        ]);
     return DecoratedBox(
         decoration: BoxDecoration(
             color: fxBacking, borderRadius: BorderRadius.circular(4)),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              for (final (i, l) in lines.indexed)
-                Text(l,
-                    key: Key('simple_struck_line_$i'),
-                    textAlign: TextAlign.center,
-                    style: ts(12)),
-            ])));
+            child: onStrip
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(width: width - 12, child: block))
+                : block));
   }
 
   /// The parts of a strike's number, one line each, none at 0, the total
@@ -1519,7 +1527,9 @@ extension _FightSimple on _FightScreenState {
       for (final n in party)
         '${n.you ? tr(ref, 'you_label') : n.who} ${sign(n.mend, n.change)}',
     ];
-    return ['${now.first.name}: ${parts.join(', ')}'];
+    return [
+      '${now.first.name}${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: ${parts.join(', ')}'
+    ];
   }
 
   /// What struck the party since the last roll, one short line a foe (two at
@@ -1582,7 +1592,8 @@ extension _FightSimple on _FightScreenState {
             .join(' \u00b7 ');
     return [
       if (named2 != null && named2.isNotEmpty) named2,
-      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}: '
+      '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}'
+          '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: '
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
   }
@@ -2360,11 +2371,20 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
 
-  final String asset;
+  /// Null: no picture of this fighter exists (a last resort no foe reaches
+  /// today): a neutral dark silhouette, never someone else's picture.
+  final String? asset;
   final double k;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<BossFrame>(
+  Widget build(BuildContext context) => asset == null
+      ? SizedBox(
+          width: 24 * k,
+          height: 44 * k,
+          child: CustomPaint(painter: _SilhouettePainter()))
+      : _picture(asset!);
+
+  Widget _picture(String asset) => FutureBuilder<BossFrame>(
       future: _plainFrameOf(asset),
       builder: (context, snap) {
         final f = snap.data;
@@ -2391,6 +2411,25 @@ class _SceneFigure extends StatelessWidget {
                   child: CustomPaint(painter: _SceneFigurePainter(f))),
             ]));
       });
+}
+
+class _SilhouettePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xFF14161C)
+      ..isAntiAlias = false;
+    final w = size.width, h = size.height;
+    canvas.drawCircle(Offset(w / 2, h * .16), w * .22, p);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * .15, h * .32, w * .7, h * .68),
+            Radius.circular(w * .2)),
+        p);
+  }
+
+  @override
+  bool shouldRepaint(_SilhouettePainter old) => false;
 }
 
 class _SceneFigurePainter extends CustomPainter {
