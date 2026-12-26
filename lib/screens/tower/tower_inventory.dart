@@ -13,6 +13,7 @@ import '../../data/sim_combat.dart';
 import '../../data/tower/tower_coins.dart' show towerBagCapOf;
 import '../../data/tower/tower_gear_choice.dart' show towerGearCompareOf;
 import '../../data/tower/tower_hero.dart' show TowerData;
+import '../../data/tower/tower_rules4.dart' show towerFlaskOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
@@ -57,7 +58,9 @@ class TowerInventoryView extends ConsumerStatefulWidget {
 
 class _InventoryState extends ConsumerState<TowerInventoryView> {
   /// A worn slot ('Weapon') or a piece set aside (its id) being read.
+  /// The potion box is read as a piece, by its key.
   String? _slot, _piece;
+  static const _potions = 'tower_bag_potions';
 
   @override
   Widget build(BuildContext context) {
@@ -125,11 +128,22 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
 
     final walk = heroWalkName(hero.raceId, hero.professionId);
 
+    // What the next fight offers (#1943): the flask's potions, filled for each
+    // fight, on top of the bag's. A floor won looks at the floor above.
+    final run = widget.run;
+    final flask = towerFlaskOf(run.status == TowerStatus.choosing
+        ? run.copyWith(floor: run.floor + 1)
+        : run);
+
     // The bag's cells: the potions, the antidotes, then the pieces set aside.
     final cells = <Widget>[
-      _supply('tower_bag_potions', 'potion', widget.run.potions,
-          towerBagCapOf(widget.run)),
-      _supply('tower_bag_antidotes', 'antidote', widget.run.antidotes, null),
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () =>
+            setState(() => _piece = _piece == _potions ? null : _potions),
+        child: _supply(_potions, 'potion', flask + run.potions),
+      ),
+      _supply('tower_bag_antidotes', 'antidote', run.antidotes),
       for (final id in aside)
         _bagPiece(id, row(id), on: _piece == id, onTap: () {
           setState(() => _piece = _piece == id ? null : id);
@@ -154,8 +168,8 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
               tr(ref, 'tower_bm_bag')
-                  .replaceAll('{p}', '${widget.run.potions}')
-                  .replaceAll('{a}', '${widget.run.antidotes}'),
+                  .replaceAll('{t}', '${flask + run.potions}')
+                  .replaceAll('{a}', '${run.antidotes}'),
               key: const Key('tower_bag_line'),
               style: inkProse(12, inkPaper, weight: FontWeight.w700)),
         ),
@@ -212,6 +226,16 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
               i < cells.length ? cells[i] : _emptyCell(),
           ],
         ),
+        if (_piece == _potions) ...[
+          const SizedBox(height: 8),
+          Text(
+              tr(ref, 'tower_bm_potions')
+                  .replaceAll('{f}', '$flask')
+                  .replaceAll('{p}', '${run.potions}')
+                  .replaceAll('{cap}', '${towerBagCapOf(run)}'),
+              key: const Key('tower_bag_potions_detail'),
+              style: inkProse(12, inkPaper)),
+        ],
         if (read != null) ...[
           const SizedBox(height: 8),
           _compareBar(read, readId!, lang, aside: _piece != null, row: row),
@@ -226,7 +250,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             border: Border.all(color: inkGrey.withValues(alpha: 0.5))),
       );
 
-  Widget _supply(String key, String icon, int n, int? cap) => DecoratedBox(
+  Widget _supply(String key, String icon, int n) => DecoratedBox(
         key: Key(key),
         decoration: BoxDecoration(
             color: inkBlack, border: Border.all(color: inkGold, width: 1.2)),
@@ -240,7 +264,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           Positioned(
               right: 3,
               bottom: 1,
-              child: Text(cap == null ? '×$n' : '$n/$cap',
+              child: Text('×$n',
                   style: inkProse(10, inkPaper, weight: FontWeight.w700))),
         ]),
       );
