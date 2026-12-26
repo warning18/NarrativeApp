@@ -271,76 +271,81 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       );
     }
 
-    // What the chosen face holds now, and what is said of it: one line under
-    // the ring, in red when something is lost (the strip is folded into the
-    // chosen plate, whose red ring and name say which face is replaced).
-    final cur = offered[sel];
-    final face = faces[sel];
-    String line;
-    var losing = true;
-    if (towerFaceShowsEmpty(face, setSkill: heldSkill(sel))) {
-      // The new dice's empty face (rules 28): nothing is lost there.
-      losing = false;
-      line = tr(ref, 'tower_place_empty');
-    } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
-      losing = false;
-      line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
-    } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
-      final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
-      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-          .replaceAll('{what}',
-              '${skillDisplayName(cur.skillId!, language: lang)}$tier');
-    } else {
-      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-          .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
-      // On a Guard or Mana face the skill plays at 70% with no floor (an
-      // Attack or Heal face keeps at least its own number): said here, where
-      // the face is picked (the December review).
-      final type = '${face['type'] ?? ''}';
-      if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
-        line =
-            '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+    // What face [i] holds now and what is said of it: one line under the
+    // ring, in red when something is lost.
+    ({String line, bool losing, Widget before}) said(int i) {
+      // What the chosen face holds now, and what is said of it: one line under
+      // the ring, in red when something is lost (the strip is folded into the
+      // chosen plate, whose red ring and name say which face is replaced).
+      final cur = offered[i];
+      final face = faces[i];
+      String line;
+      var losing = true;
+      if (towerFaceShowsEmpty(face, setSkill: heldSkill(i))) {
+        // The new dice's empty face (rules 28): nothing is lost there.
+        losing = false;
+        line = tr(ref, 'tower_place_empty');
+      } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
+        losing = false;
+        line = tr(ref, 'tower_place_open').replaceAll('{n}', '${i + 1}');
+      } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
+        final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
+        line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+            .replaceAll('{what}',
+                '${skillDisplayName(cur.skillId!, language: lang)}$tier');
+      } else {
+        line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+            .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
+        // On a Guard or Mana face the skill plays at 70% with no floor (an
+        // Attack or Heal face keeps at least its own number): said here, where
+        // the face is picked (the December review).
+        final type = '${face['type'] ?? ''}';
+        if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
+          line =
+              '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+        }
       }
-    }
 
-    // A climb begun before TowerRun.dieKeeps: another skill the choice would
-    // push off the die is said too (#1795).
-    final pushed = towerPushedOffBy(run, data, sel, hero: hero);
-    if (pushed.isNotEmpty) {
-      losing = true;
-      line =
-          '$line ${tr(ref, 'tower_place_pushed').replaceAll('{what}', pushed.map((id) => skillDisplayName(id, language: lang)).join(', '))}';
-    }
+      // A climb begun before TowerRun.dieKeeps: another skill the choice would
+      // push off the die is said too (#1795).
+      final pushed = towerPushedOffBy(run, data, i, hero: hero);
+      if (pushed.isNotEmpty) {
+        losing = true;
+        line =
+            '$line ${tr(ref, 'tower_place_pushed').replaceAll('{what}', pushed.map((id) => skillDisplayName(id, language: lang)).join(', '))}';
+      }
 
-    // The Slam on the chosen face: where it goes, or that it goes with it.
-    final slamTo = towerSlamAfterPlacing(
-        faces, hero.diceSkillAssignments, kit, sel,
-        skillId: skillId);
-    if (slamTo != null) {
-      final slam = skillDisplayName(bastionSlamSkillId, language: lang);
-      losing = true;
-      line = slamTo < 0
-          // No face left for it: the Slam is what is lost.
-          ? tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-              .replaceAll('{what}', slam)
-          // It moves: the face's own line, then where the Slam goes.
-          : '$line ${tr(ref, 'tower_place_slam_moves').replaceAll('{skill}', slam).replaceAll('{n}', '${slamTo + 1}')}';
-    }
+      // The Slam on the chosen face: where it goes, or that it goes with it.
+      final slamTo = towerSlamAfterPlacing(
+          faces, hero.diceSkillAssignments, kit, i,
+          skillId: skillId);
+      if (slamTo != null) {
+        final slam = skillDisplayName(bastionSlamSkillId, language: lang);
+        losing = true;
+        line = slamTo < 0
+            // No face left for it: the Slam is what is lost.
+            ? tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+                .replaceAll('{what}', slam)
+            // It moves: the face's own line, then where the Slam goes.
+            : '$line ${tr(ref, 'tower_place_slam_moves').replaceAll('{skill}', slam).replaceAll('{n}', '${slamTo + 1}')}';
+      }
 
-    // What the chosen face holds now, small, before the arrow.
-    final Widget before;
-    if (sel == slamNow) {
-      // The Slam the fight puts on this face (#1902).
-      before = const SkillPixelIcon(bastionSlamSkillId, size: IconSize.s24);
-    } else if (cur != null &&
-        cur.kind == TowerSkillFaceKind.skill &&
-        cur.skillId != null) {
-      before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
-    } else {
-      before = SizedBox(
-          width: 34,
-          height: 34,
-          child: FittedBox(child: towerDieGlyph(face, lang: lang)));
+      // What the chosen face holds now, small, before the arrow.
+      final Widget before;
+      if (i == slamNow) {
+        // The Slam the fight puts on this face (#1902).
+        before = const SkillPixelIcon(bastionSlamSkillId, size: IconSize.s24);
+      } else if (cur != null &&
+          cur.kind == TowerSkillFaceKind.skill &&
+          cur.skillId != null) {
+        before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
+      } else {
+        before = SizedBox(
+            width: 34,
+            height: 34,
+            child: FittedBox(child: towerDieGlyph(face, lang: lang)));
+      }
+      return (line: line, losing: losing, before: before);
     }
 
     // On a small phone with large text the step scrolls instead of
@@ -349,50 +354,56 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final short = MediaQuery.sizeOf(context).height < 600;
     return LayoutBuilder(builder: (context, box) {
       final width = math.min(box.maxWidth - 8, 372.0);
-      // What the choice keeps or loses, Place it here, and the two other ways.
-      // The strip's room is kept when nothing is lost (two lines' worth), so
-      // the faces above never move from one choice to the next (QA: up to
-      // 30 px of jump under the thumb).
-      final stripRoom =
-          math.max(34.0, 2 * (short ? 12 * 1.2 : 13.5 * 1.25)) + 2;
+      // What the choice keeps or loses, Place it here, and Keep my die. The
+      // strip keeps the height of the tallest line among the faces that can
+      // be chosen (measured as drawn: width, language, text scale), so the
+      // faces above never move from one choice to the next (QA: up to 30 px
+      // of jump under the thumb).
+      Widget strip(int i, {required bool shown}) {
+        final s = said(i);
+        if (!s.losing) return const SizedBox.shrink();
+        return InkSeasonBehind(
+            child: Padding(
+          key: shown ? const Key('tower_place_strip') : null,
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            s.before,
+            const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(Icons.arrow_forward,
+                    size: IconSize.inline, color: inkGold)),
+            SkillPixelIcon(skillId, size: IconSize.s24),
+            const SizedBox(width: 8),
+            Flexible(
+                // On a short phone two lines at most, a size down (the faces
+                // need the room); never cut below a readable size.
+                child: Text(s.line,
+                    key: shown ? const Key('tower_place_line') : null,
+                    maxLines: short ? 2 : null,
+                    overflow: short ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: short ? 12 : 13.5,
+                        height: short ? 1.2 : 1.25,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFFFF8A80)))),
+          ]),
+        ));
+      }
+
+      final choosable = [
+        for (final i in offered.keys)
+          if (offered[i]?.locked == false || i == sel) i
+      ]..sort();
       final stripPart = <Widget>[
-        // What the choice keeps or loses, read with the buttons; nothing
-        // said when nothing is lost (less is more, round 2).
-        if (!losing) SizedBox(height: stripRoom),
-        if (losing)
-          ConstrainedBox(
-              constraints: BoxConstraints(minHeight: stripRoom),
-              child: Center(
-                  child: InkSeasonBehind(
-                      child: Padding(
-                key: const Key('tower_place_strip'),
-                padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
-                child:
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  before,
-                  const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(Icons.arrow_forward,
-                          size: IconSize.inline, color: inkGold)),
-                  SkillPixelIcon(skillId, size: IconSize.s24),
-                  const SizedBox(width: 8),
-                  Flexible(
-                      // On a short phone two lines at most, a size down (the faces
-                      // need the room); never cut below a readable size.
-                      child: Text(line,
-                          key: const Key('tower_place_line'),
-                          maxLines: short ? 2 : null,
-                          overflow: short ? TextOverflow.ellipsis : null,
-                          style: TextStyle(
-                              fontFamily: InkFonts.prose,
-                              fontSize: short ? 12 : 13.5,
-                              height: short ? 1.2 : 1.25,
-                              fontWeight: FontWeight.w600,
-                              color: losing
-                                  ? const Color(0xFFFF8A80)
-                                  : inkPaper))),
-                ]),
-              )))),
+        IndexedStack(
+          key: const Key('tower_place_strip_room'),
+          alignment: Alignment.center,
+          index: choosable.indexOf(sel),
+          children: [
+            for (final i in choosable) strip(i, shown: i == sel),
+          ],
+        ),
       ];
       final confirmPart = <Widget>[
         Padding(
