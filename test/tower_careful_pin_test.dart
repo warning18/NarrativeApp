@@ -100,6 +100,7 @@ void main() {
     // 4,000 seeds the mage 21.57 -> 21.62 %): was 52 / 5842.
     // The simulator plays the skills' extras (#1798: a pierce, a splash, a
     // status on every foe): was 51 / 5839.
-    expect(pin, (top: 50, floorSum: 5828));
+    // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was 50 / 5828.
+    expect(pin, (top: 52, floorSum: 5815));
   });
 }

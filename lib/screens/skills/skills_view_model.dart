@@ -336,6 +336,14 @@ List<({String key, List<String> values})> tierTable(
       ],
     ));
   }
+  // A blow that falls on the others too (Whirlwind, Rain of Arrows): its share.
+  final extras = SkillExtras.fromRecord(skill);
+  if (extras.splashShare > 0) {
+    rows.add((
+      key: extras.splashTargets == 1 ? 'splash_label_one' : 'splash_label',
+      values: [for (final _ in tiers) '${(extras.splashShare * 100).round()}%'],
+    ));
+  }
   if (n(skill, 'healAmount', 0) > 0) {
     rows.add((
       key: 'heal_amount',
