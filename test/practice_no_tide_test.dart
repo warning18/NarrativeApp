@@ -28,17 +28,23 @@ void main() {
       (tester) async {
     await openPractice(tester, 'mage');
     int hp() => tester.widget<FightHeroPlate>(find.byType(FightHeroPlate)).hp;
-    final losses = <int>[];
-    // Seven presses a round (the roll, the rerolls, Confirm): some 17 rounds.
-    for (var i = 0; i < 120; i++) {
+    // The rounds are counted, not the blows: some are dodged or blocked. The
+    // lesson is played until the dummy has hurt the hero in three rounds
+    // where a real fight's Tide has risen; seven presses a round at most (the
+    // roll, the rerolls, Confirm).
+    var round = 1;
+    final early = <int>[], late = <int>[];
+    for (var i = 0; i < 280 && late.length < 3; i++) {
       final before = hp();
-      await practicePress(tester, rerolls: true);
+      final confirmed = await practicePress(tester, rerolls: true);
       expect(practiceIsOpen(), isTrue, reason: 'press $i');
-      if (practiceStepOnScreen() == 'practice_close_page') break;
-      if (hp() < before) losses.add(before - hp());
+      if (hp() < before) {
+        (round > tideStartRound ? late : early).add(before - hp());
+      }
       expect(find.textContaining('Tide'), findsNothing, reason: 'press $i');
+      if (confirmed) round++;
     }
-    expect(losses.length, greaterThan(tideStartRound));
-    expect(losses, everyElement(1));
+    expect(late, hasLength(3), reason: 'reached round $round');
+    expect([...early, ...late], everyElement(1));
   });
 }
