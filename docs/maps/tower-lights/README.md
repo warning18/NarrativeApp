@@ -51,10 +51,11 @@ Descent, and the one-second view after guardians only (the Tower's 5, 10, 15,
 
 - `lib/widgets/tower_lights.dart`: the picture and the second. Two tables
   (`towerLightsWindows`, `towerLightsLamps`) are all that moves with a plate.
-- `assets/visuals/tower_lights/`: the tower's front is still the stand-in cut
-  from `plate_c3.png`; the stair is Art's (`art/` here keeps Art's pair as
-  delivered on `claude/art`, `art/handoff/tower-lights/`).
+- `assets/visuals/tower_lights/`: both plates are Art's (plate C for the
+  tower, the code stair for the Descent); `art/` here keeps Art's pairs and
+  tables as delivered on `claude/art`, `art/handoff/tower-lights/`.
 - `make_standin.py` cuts both: `python3 docs/maps/tower-lights/make_standin.py`.
 - No number and no save field: lit = the run's floors won, embers = the best
-  floor already kept, red = the floor of the fall.
+  floor already kept, red = the floor of the fall. Three states, one flame
+  colour, no legend (the Manager's correction of 26 December).
 - Stills of the real pages: `built-*.png`.

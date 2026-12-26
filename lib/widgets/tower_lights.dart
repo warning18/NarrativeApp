@@ -241,9 +241,10 @@ class TowerLights extends StatelessWidget {
               final lowest = _lowestRow(descent) * s;
               if (lowest + oy > h - footClear) oy = h - footClear - lowest;
             }
-            // The picture never leaves a gap at the top.
+            // The picture never leaves a gap at the top, but under what
+            // covers the page there when a place is held ([topClear]).
             final low = math.min(0.0, h - (held == null ? footClear : 0) - ph);
-            oy = oy.clamp(low, 0.0);
+            oy = oy.clamp(low, held == null ? 0.0 : topClear);
             // The furthest light stays in view: the highest window, the
             // deepest lamp.
             final far = lights.lastIndexWhere((l) => l != null) + 1;

@@ -433,7 +433,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: InkButton(
           buttonKey: const Key('tower_continue'),
           primary: true,
-          height: _continueHeight - 4,
+          height: _continueHeight - 16,
           minWidth: 210,
           label: [
             tr(ref, run.isDescent ? 'descent_continue' : 'tower_continue'),
@@ -495,7 +495,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       );
 
   /// The resume block (the button and the floor under it).
-  static const double _continueHeight = 60;
+  static const double _continueHeight = 72;
 
   /// The Green Descent as one line under the climb's buttons: its name (a
   /// tap says what it is) and the button that begins it (tower_descent).

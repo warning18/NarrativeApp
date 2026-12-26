@@ -65,13 +65,13 @@ void main() {
         }
         expect(tester.getRect(cont).bottom,
             lessThanOrEqualTo(tester.getRect(enter).top));
-        // The floor on its dark band, right under Continue (it stands on the
-        // arch's stones).
-        final floor =
-            tester.getRect(find.byKey(const Key('tower_continue_floor')));
-        expect(floor.top, greaterThanOrEqualTo(tester.getRect(cont).bottom));
-        expect(floor.top - tester.getRect(cont).bottom, lessThan(12));
-        expect(find.text('Étage 7 sur 30'), findsOneWidget);
+        // The floor is the button's own second line (the user's decision of
+        // 26 December 2026: a short stack at the foot).
+        expect(find.byKey(const Key('tower_continue_floor')), findsNothing);
+        expect(
+            find.descendant(
+                of: cont, matching: find.textContaining('Étage 7 sur 30')),
+            findsOneWidget);
         if (card) {
           final c = tester.getRect(find.byKey(const Key('tower_descent_card')));
           expect(tester.getRect(enter).overlaps(c), isFalse);
