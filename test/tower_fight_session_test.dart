@@ -129,8 +129,13 @@ void main() {
     expect(inner.read(playerSessionProvider).raceId, 'human');
 
     // A Tower floor has no retreat: once the fight starts it is won or lost.
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The page before the fight, while there is one (2.10.522 opens the
+    // fight directly).
+    final enter = find.byKey(const Key('fight_enter_battle'));
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.tap(enter);
+    }
     await settleApp(tester);
     expect(find.byIcon(Icons.directions_run), findsNothing);
 
