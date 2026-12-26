@@ -29,6 +29,7 @@ import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
     show
+        towerEventLean,
         TowerChoiceBlock,
         TowerEventOutcome,
         TowerEventPin,
@@ -271,8 +272,11 @@ class TowerParleyCard extends ConsumerWidget {
   Widget _odds(WidgetRef ref, ThemeData theme, String signed) => _ParleyOdds(
         chance: chance,
         ability: ability,
-        line: '${tr(ref, '${ability}_label')} · '
-            '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
+        // Less is more (prototype): the roll's maths on a long press.
+        line: towerEventLean
+            ? ''
+            : '${tr(ref, '${ability}_label')} · '
+                '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
         abbrev: tr(ref, abilityAbbrevKey(ability)),
         tip: tr(ref, 'stat_mark_tip')
             .replaceAll('{ability}', tr(ref, '${ability}_label')),
@@ -299,6 +303,7 @@ class TowerParleyCard extends ConsumerWidget {
       padding: towerEventPad(context),
       child: towerEventColumn(context, [
         if (lead != null) lead!,
+        if (!towerEventLean)
         _Head(
           figure: towerOfficerClans.contains(clanId)
               ? const TowerNpcFigure('guardian')
@@ -348,7 +353,14 @@ class TowerParleyCard extends ConsumerWidget {
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
             firstLines: [
               if (!oathPass) ..._passFail(ref),
-              Text(tr(ref, 'tower_parley_forgo'),
+              Text(
+                  // Prototype: the cost in one short line (Narrative's words
+                  // to come).
+                  towerEventLean
+                      ? (tr(ref, 'tower_parley_talk') == 'Parlementer'
+                          ? 'Sans butin, ni carte, ni soins.'
+                          : 'No spoils, no card, no healing.')
+                      : tr(ref, 'tower_parley_forgo'),
                   key: const Key('tower_parley_forgo'),
                   style: theme.textTheme.bodySmall?.copyWith(
                       fontStyle: FontStyle.italic,
@@ -358,8 +370,9 @@ class TowerParleyCard extends ConsumerWidget {
             second: tr(ref, 'tower_parley_fight'),
             onSecond: onFight,
             secondLines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_parley_fight_keep'), ''),
+              if (!towerEventLean)
+                TowerEventOutcome(Icons.check, inkPaper,
+                    tr(ref, 'tower_parley_fight_keep'), ''),
             ],
           )
         else ...[

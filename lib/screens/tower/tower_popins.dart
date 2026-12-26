@@ -168,6 +168,27 @@ Widget _eventPicture(TowerEventKind kind) {
   );
 }
 
+/// The event's picture and title at the top of its one sheet (less is more,
+/// round 2, prototype): the card before it goes.
+class TowerEventHead extends ConsumerWidget {
+  const TowerEventHead(this.kind, {super.key});
+
+  final TowerEventKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(height: 96, child: FittedBox(child: _eventPicture(kind))),
+        const SizedBox(height: 8),
+        Text(tr(ref, towerEventTitleKey(kind)),
+            key: const Key('tower_event_head'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
+        const SizedBox(height: 6),
+      ]);
+}
+
 /// The words of an event's card, by its kind (Narrative's teasers
 /// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {

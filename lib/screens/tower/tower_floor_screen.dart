@@ -2463,7 +2463,8 @@ class _FloorIntro extends ConsumerWidget {
     // A sudden event first shows its card (B); a tap opens the choice.
     final shown = event;
     final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
-    if (shown != null &&
+    if (!towerEventLean &&
+        shown != null &&
         shown.kind != null &&
         onEventIntro != null &&
         eventIntroSeen != introKey) {
@@ -2484,6 +2485,11 @@ class _FloorIntro extends ConsumerWidget {
         onFace != null
             ? 'tower_event_modal_forced'
             : 'tower_event_modal_choose');
+    // Less is more (prototype): the event's picture and title head its one
+    // sheet; the line "Choose your way" goes.
+    final Widget lead = towerEventLean && onFace == null && shown?.kind != null
+        ? TowerEventHead(shown!.kind!)
+        : Text(noteText, style: note);
     // On a short screen the answers stay at the sheet's foot with their odds
     // and outcomes, and the words above scroll under a fade (the user's rule
     // of pinned buttons); a tall one shows the card whole.
@@ -2499,10 +2505,9 @@ class _FloorIntro extends ConsumerWidget {
           // Pinned, the line scrolls with the card's words.
           if (pin)
             Flexible(
-                child: TowerEventPin(
-                    lead: Text(noteText, style: note), child: modalCard))
+                child: TowerEventPin(lead: lead, child: modalCard))
           else ...[
-            Text(noteText, style: note),
+            lead,
             const SizedBox(height: 8),
             modalCard,
           ],
