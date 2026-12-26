@@ -1376,9 +1376,13 @@ extension _FightSimple on _FightScreenState {
       text = tr(ref, 'intent_charged_label');
     } else if (pending == null ||
         e.pendingSpent ||
-        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) ==
+        _shownTierFor(e, read: widget.modifiers.foeDiceRead) ==
             TelegraphTier.none) {
-      text = tr(ref, 'simple_cannot_read');
+      // The Tower says why its "?" hides the move (fog, ambush, dark).
+      final why = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _hiddenWhyKey(e)
+          : null;
+      text = tr(ref, why ?? 'simple_cannot_read');
     } else {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
       final skill = skills?[pending.move.skillId];

@@ -10788,6 +10788,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Perception too low to read its next blow.',
     AppLanguage.fr: 'Perception trop faible pour lire son prochain coup.',
   },
+  // In the Tower and the Descent a foe's next move is always told, unless
+  // one of these hides it: what a tap on its "?" says.
+  'intent_hidden_fog': {
+    AppLanguage.en: 'The fog hides its next move.',
+    AppLanguage.fr: 'Le brouillard cache son prochain coup.',
+  },
+  'intent_hidden_ambush': {
+    AppLanguage.en: 'Ambush: you only see its move once it strikes.',
+    AppLanguage.fr:
+        'Embuscade : vous ne voyez son coup qu’au moment où il frappe.',
+  },
+  'intent_hidden_dark': {
+    AppLanguage.en: 'Too dark to see its next move.',
+    AppLanguage.fr: 'Il fait trop sombre pour voir son prochain coup.',
+  },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
     AppLanguage.fr: 'critique',

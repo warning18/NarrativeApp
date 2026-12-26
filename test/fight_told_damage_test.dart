@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/fight_events.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show towerMovesAlwaysToldOverride;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
     show FightHeroPlate;
@@ -405,8 +407,10 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
 
-  testWidgets('the target tier tells no number: a target is not an attack read',
+  testWidgets('the old read (by Perception): the target tier tells no number',
       (tester) async {
+    towerMovesAlwaysToldOverride = false;
+    addTearDown(() => towerMovesAlwaysToldOverride = null);
     final scene = await openStill(
         tester,
         Still('target', (_) async {}, floor: 12, read: 0, faces: faces, foes: [
@@ -425,8 +429,55 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  // The user's rule (towerMovesAlwaysTold): every move told, its number too,
+  // unless the screen says it is hidden (fog's pair).
+  for (final fog in [false, true]) {
+    testWidgets(
+        'moves always told: ${fog ? 'fog hides the blow' : 'a blow no hero reads, told'}',
+        (tester) async {
+      towerMovesAlwaysToldOverride = true;
+      addTearDown(() => towerMovesAlwaysToldOverride = null);
+      final scene = await openStill(
+          tester,
+          Still('always', (_) async {},
+              floor: 12,
+              read: 0,
+              faces: faces,
+              sky: fog ? WeatherKind.fog : null,
+              skyPairs: fog,
+              foes: [
+                (
+                  'street_bandit',
+                  foe('street_bandit',
+                      health: 4000, also: const {'guile': 9, 'damage': 9})
+                ),
+              ],
+              session: const {
+                ...hero,
+                'perception': 0
+              }),
+          AppLanguage.en,
+          '',
+          size: const Size(384, 832));
+      await scene.roll();
+      if (fog) {
+        expect(_told(0).n, isNull);
+        expect(_heroLoss(), 0);
+      } else {
+        expect(_told(0).n, greaterThan(0));
+        expect(_heroLoss(), _told(0).n);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
+
+  // With the read by Perception (the story's; the Tower's before the
+  // user's rule of 26 December 2026, towerMovesAlwaysTold).
   testWidgets('an unread plain blow stays "?": nothing on either plate',
       (tester) async {
+    towerMovesAlwaysToldOverride = false;
+    addTearDown(() => towerMovesAlwaysToldOverride = null);
     final scene = await openStill(
         tester,
         Still('unread', (_) async {},

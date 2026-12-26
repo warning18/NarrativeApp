@@ -221,6 +221,7 @@ import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
 import '../tutorial/practice_fight.dart'
     show PracticeUntil, practiceNote, practiceSignals;
 import '../data/tower/tower_enemy_name.dart';
+import '../data/tower/tower_tables.dart' show towerMovesAlwaysTold;
 import '../widgets/ink_popup.dart'
     show InkPopupBorder, InkPopupLook, inkPopupFill, inkPopupText;
 

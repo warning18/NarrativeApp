@@ -122,6 +122,13 @@ extension _FightQueries on _FightScreenState {
   /// read earns (the spoils' Perception slot, the elements known) still
   /// reads [_effectiveTierFor].
   TelegraphTier _shownTierFor(_EnemyMember enemy, {int read = 0}) {
+    // The Tower's rule (towerMovesAlwaysTold): told unless the screen says
+    // it is hidden ([_hiddenWhyKey]).
+    if (widget.modifiers.tower && towerMovesAlwaysTold) {
+      return _hiddenWhyKey(enemy) != null || enemy.pendingMove == null
+          ? TelegraphTier.none
+          : TelegraphTier.full;
+    }
     final tier = _effectiveTierFor(enemy, read: read);
     if (!widget.modifiers.tower || tier != TelegraphTier.category) return tier;
     final pending = enemy.pendingMove;
@@ -129,6 +136,19 @@ extension _FightQueries on _FightScreenState {
             (pending.release || pending.move.intent == EnemyIntent.attack)
         ? TelegraphTier.full
         : tier;
+  }
+
+  /// Why [enemy]'s next move is hidden in the Tower and the Descent
+  /// (towerMovesAlwaysTold), the words a tap on its "?" says: an Ambush's
+  /// opening round, a Dark floor, a sky that hides the foes' moves (fog);
+  /// null when nothing hides it.
+  String? _hiddenWhyKey(_EnemyMember enemy) {
+    if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
+      return 'intent_hidden_ambush';
+    }
+    if (_condition == BattlefieldCondition.dark) return 'intent_hidden_dark';
+    if (_sky.pair?.hides ?? false) return 'intent_hidden_fog';
+    return null;
   }
 
   /// Whether [enemy] is winding up (v2.10.441, QA's play of 2.10.411: a
