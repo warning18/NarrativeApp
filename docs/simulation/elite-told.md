@@ -90,3 +90,15 @@ seeds 1 to 4000, same commit, run by QA (win %):
 
 At most one win in 4,000 apart: the rank floor touches a Descent's fights, it
 does not move them.
+
+The caps, seeds 1 to 8000, Heat 0, rules 32 → 33 (QA, on c14d2dca8):
+
+| guard | rules 32 | rules 33 | cap |
+|---|---|---|---|
+| new player (no unlocks) | 3.83 | 3.76 | 4 |
+| careful mage (greedy / spell) | 22.64 / 18.11 | 22.80 / 18.38 | 25 |
+| careful cleric (greedy / spell) | 24.40 / 24.41 | 24.32 / 24.36 | 27 |
+
+The new player's pin moving 8 → 7 wins on 200 seeds is that 3.83 → 3.76 %:
+within the cap, with 0.24 point of room. A change that helps a new player needs
+this 8,000-seed measure again.
