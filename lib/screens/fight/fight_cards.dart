@@ -151,7 +151,7 @@ extension _FightCards on _FightScreenState {
           !(pending.release || pending.move.intent == EnemyIntent.attack) ||
           isStunned(enemy.statusEffects) ||
           (!(pending.release && tellsWindUps) &&
-              _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+              _shownTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
                   TelegraphTier.full)) {
         continue;
       }
@@ -572,8 +572,7 @@ extension _FightCards on _FightScreenState {
   Widget _buildIntentBox(_EnemyMember enemy, {bool compact = false}) {
     final colorScheme = Theme.of(context).colorScheme;
     final pending = enemy.pendingMove;
-    final tier =
-        pending == null ? TelegraphTier.none : _effectiveTierFor(enemy);
+    final tier = pending == null ? TelegraphTier.none : _shownTierFor(enemy);
     final hit = tier == TelegraphTier.full
         ? _expectedHit(
             enemy,

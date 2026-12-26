@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart';
@@ -113,10 +114,14 @@ void main() {
                 (
                   'street_bandit',
                   _plain('street_bandit',
-                      also: {'guile': read ? 0 : 60, 'damage': 7})
+                      // Guile alone hides nothing in the Tower (2.10.518):
+                      // the blow is unread in fog, under an eye too weak.
+                      also: {'guile': 60, 'damage': 7})
                 )
               ],
-              read: read ? 40 : 0,
+              read: 0,
+              sky: read ? null : WeatherKind.fog,
+              skyPairs: !read,
               session: _sturdy),
           AppLanguage.en,
           '');
