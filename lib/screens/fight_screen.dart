@@ -323,6 +323,8 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.onFirstRoll,
+    this.reopened = false,
     this.onFoeDice,
     this.onFinished,
     this.rival = false,
@@ -349,6 +351,19 @@ class FightScreen extends ConsumerStatefulWidget {
   /// the Tower's rival counts the rounds a fight took. Null (every other
   /// fight) changes nothing.
   final ValueChanged<int>? onRound;
+
+  /// The direct path (2.10.522, the Tower and the Descent): told once, when
+  /// the fight is committed: the first roll (the first Roll press, or the
+  /// auto-roll's first throw), or the first blow of an ambush, which strikes
+  /// before any roll. Until then Back leaves the page and nothing is spent:
+  /// the charms armed are burnt only now. Null (every other fight): the
+  /// fight is committed as it starts, as before.
+  final VoidCallback? onFirstRoll;
+
+  /// The page opened again on the same fight before its first roll (the
+  /// die picked again, towerRepickDie): its entrance is not played twice.
+  /// Looks only.
+  final bool reopened;
 
   /// Told the round's foes' dice as they land (fight_foe_dice.dart's
   /// FoeDieView list, read at the party's tier), each round of a fight
@@ -405,6 +420,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   late final FightSnapshotHub _snapshotHub = ref.read(fightSnapshotProvider);
   bool _started = false;
+
+  /// Whether the fight is committed ([FightScreen.onFirstRoll]): its first
+  /// roll made, or an ambush's first blow struck. Every fight with no
+  /// onFirstRoll is committed as it starts.
+  bool _committed = false;
   bool _over = false;
   bool _won = false;
 
@@ -1478,7 +1498,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // the story records it.
     return PopScope(
       // The practice is a lesson: back leaves it at any time, as Skip does.
-      canPop: !_started || widget.modifiers.practice,
+      canPop: !_started ||
+          widget.modifiers.practice ||
+          // The direct path: Back until the first roll (or an ambush's
+          // first blow), nothing spent.
+          (widget.onFirstRoll != null && !_committed),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_over) {

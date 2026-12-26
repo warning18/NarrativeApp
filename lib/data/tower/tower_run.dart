@@ -2141,6 +2141,12 @@ TowerRun towerBeginFight(TowerRun run) =>
         ? run
         : run.copyWith(fightBegun: true, fightOpen: false);
 
+/// [run] left before its fight's first roll (the direct path's Back,
+/// 2.10.522): the page closed, nothing spent, nothing begun: the run as it
+/// was, its fight not open. [run] as it is once the fight has begun.
+TowerRun towerLeaveFight(TowerRun run) =>
+    run.fightBegun ? run : run.copyWith(fightOpen: false);
+
 /// Whether a fight the app closed in starts again as it began (v2.10.436,
 /// the user's pick on QA's #1742): on. Off, it counts as lost, as before.
 const bool towerResumeFightLive = true;

@@ -3885,6 +3885,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Il soigne les racines là où le chemin descendant s’arrête, et ne demande qu’une chose\u00a0: que vous ne les piétiniez pas.',
   },
+  // A pack whose every foe is an Elite (2.10.522; Narrative rewords).
+  'tower_floor_elite_pack': {
+    AppLanguage.en: 'Elite pack',
+    AppLanguage.fr: 'Meute d’élite',
+  },
   'tower_floor_elite': {
     AppLanguage.en: 'Elite',
     AppLanguage.fr: 'Élite',

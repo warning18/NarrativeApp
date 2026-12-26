@@ -240,3 +240,15 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
       ),
   ];
 }
+
+/// What the fire must settle before its banner says "Fight" (2.10.522, the
+/// direct path fire → fight): the landing's step when it is not the fight
+/// (a skill to place, the doors, a store, an event asking a choice, the
+/// pedlar), in [towerLandingStepOf]'s order; null when the fight is next or
+/// the run is not on a landing. A floor with a real choice keeps it. (A
+/// floor's forced test told on the flag, if the user approves it, comes in
+/// here as one more step.)
+TowerLandingStep? towerChoiceBeforeFight(TowerRun run, TowerData data) {
+  final step = towerLandingStepOf(run, data);
+  return step == TowerLandingStep.fight ? null : step;
+}

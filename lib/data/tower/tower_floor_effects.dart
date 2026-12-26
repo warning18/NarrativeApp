@@ -42,7 +42,15 @@ class TowerFloorEffect {
     required this.lineKey,
     required this.red,
     this.args = const {},
-  });
+    String? id,
+  }) : _id = id;
+
+  final String? _id;
+
+  /// A stable id a page keys its chip on (2.10.522, the fight page's
+  /// chips): the kind's name, with what tells two apart: `elite_pack`,
+  /// `affix_NAME`, `condition_NAME`, `heat_KEY`.
+  String get id => _id ?? kind.name;
 
   final TowerFloorEffectKind kind;
   final String nameKey;
@@ -115,7 +123,12 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
     if (floor.elite || floor.elitePack)
       TowerFloorEffect(
           kind: TowerFloorEffectKind.elite,
-          nameKey: 'tower_floor_elite',
+          // A pack whose foes are all Elites has its own words (QA: the
+          // fight page had none for it).
+          id: floor.elitePack && !floor.elite ? 'elite_pack' : null,
+          nameKey: floor.elitePack && !floor.elite
+              ? 'tower_floor_elite_pack'
+              : 'tower_floor_elite',
           // No word of a chest where none is dealt (#1792); an Elite door's
           // waits for the next one.
           lineKey: towerDoorEliteOf(run) ||
@@ -133,6 +146,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
     for (final affix in floor.affixes)
       TowerFloorEffect(
           kind: TowerFloorEffectKind.affix,
+          id: 'affix_${affix.name}',
           nameKey: affixLabelKey(affix),
           lineKey: affixDescriptionKey(affix),
           red: true),
@@ -154,6 +168,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
       if (towerConditionOf(run, floor) case final condition?)
         TowerFloorEffect(
             kind: TowerFloorEffectKind.condition,
+            id: 'condition_${condition.name}',
             nameKey: conditionLabelKey(condition),
             lineKey: conditionDescriptionKey(condition),
             red: condition == BattlefieldCondition.ambush ||
@@ -161,6 +176,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
     for (final level in towerHeatCursesOf(run.heat))
       TowerFloorEffect(
           kind: TowerFloorEffectKind.heat,
+          id: 'heat_${level.nameKey}',
           nameKey: level.nameKey,
           lineKey: level.lineKey,
           red: false),
