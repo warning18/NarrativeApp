@@ -124,7 +124,14 @@ List<InlineSpan> _figures(String template, List<int> values, Color figure) {
 /// sky.
 class TowerSkyBox extends ConsumerWidget {
   const TowerSkyBox(
-      {super.key, required this.run, this.fire = false, this.onOpen});
+      {super.key,
+      required this.run,
+      this.fire = false,
+      this.onOpen,
+      this.rail = false});
+
+  /// The Descent's four stretches under the forecast (the opened forecast).
+  final bool rail;
 
   final TowerRun run;
 
@@ -145,8 +152,14 @@ class TowerSkyBox extends ConsumerWidget {
     String lower(String w) =>
         w.isEmpty ? w : w[0].toLowerCase() + w.substring(1);
     final head = next == null
-        ? tr(ref, 'tower_forecast_last').replaceAll('{sky}', sky(now.kind))
-        : tr(ref, 'tower_forecast_until')
+        ? tr(ref,
+                run.isDescent ? 'descent_forecast_last' : 'tower_forecast_last')
+            .replaceAll('{sky}', sky(now.kind))
+        : tr(
+                ref,
+                run.isDescent
+                    ? 'descent_forecast_until'
+                    : 'tower_forecast_until')
             .replaceAll('{sky}', sky(now.kind))
             .replaceAll('{n}', '${now.until}')
             .replaceAll('{next}', lower(sky(next.kind)));
@@ -188,7 +201,11 @@ class TowerSkyBox extends ConsumerWidget {
     final storm = now.storm;
     final stormLine = storm == null
         ? null
-        : tr(ref, 'tower_forecast_storm')
+        : tr(
+                ref,
+                run.isDescent
+                    ? 'descent_forecast_storm'
+                    : 'tower_forecast_storm')
             .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
             .replaceAll('{n}', '${storm.floor}');
     final stormSentence = storm == null
@@ -247,6 +264,7 @@ class TowerSkyBox extends ConsumerWidget {
                       ]),
                 ),
               ]),
+              if (rail && run.isDescent) DescentStretchRail(run: run),
               if (warns) TowerSkyVicaLine(kind: next.kind),
             ]),
       ),
@@ -328,3 +346,136 @@ String towerUpperFirst(String s) =>
 /// [s] with its first letter small (read on after a colon).
 String towerLowerFirst(String s) =>
     s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+
+/// The Descent's 24 depths in four stretches of six, one sky each: the depth
+/// in force gold, the depths behind it slate, a guardian closing each stretch
+/// (outlined square), the stretches named, the sky of each one's sign above.
+class DescentStretchRail extends ConsumerWidget {
+  const DescentStretchRail({super.key, required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final depth = run.floor;
+    final stretchNow = ((depth - 1) ~/ 6).clamp(0, 3);
+    const small = TextStyle(
+        fontFamily: InkFonts.system, fontSize: 10, color: inkGrey, height: 1.2);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          key: const Key('descent_stretch_rail'),
+          height: 28,
+          child: Row(children: [
+            for (var s = 0; s < 4; s++) ...[
+              if (s > 0) const SizedBox(width: 3),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        for (var d = 1; d <= 6; d++)
+                          Expanded(
+                            child: Container(
+                              height: 10,
+                              margin: const EdgeInsets.only(right: 1),
+                              decoration: BoxDecoration(
+                                  color: s * 6 + d == depth
+                                      ? inkGold
+                                      : s * 6 + d < depth
+                                          ? inkSlate
+                                          : inkDark,
+                                  border: d == 6
+                                      ? Border.all(color: inkPaper)
+                                      : null),
+                            ),
+                          ),
+                      ]),
+                      const SizedBox(height: 3),
+                      Text(tr(ref, 'descent_stretch_${s + 1}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: small.copyWith(
+                              color: s == stretchNow ? inkGold : inkGrey)),
+                    ]),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 4),
+        Text(tr(ref, 'descent_forecast_legend'), style: small),
+      ]),
+    );
+  }
+}
+
+/// The weather as one small sign (the user's "almost empty", 26 December):
+/// the sky in force, gold-edged, in a 48 dp touch cell. It grows only when
+/// the sky changes within [soon] depths (the next sky's sign and the depth it
+/// comes) or a guardian's storm is announced in this stretch (the storm's
+/// sign and its depth). A tap opens the forecast ([onOpen]).
+class TowerSkyChip extends ConsumerWidget {
+  const TowerSkyChip(
+      {super.key, required this.run, required this.onOpen, this.soon = 2});
+
+  final TowerRun run;
+  final VoidCallback onOpen;
+  final int soon;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spans = towerSkiesAhead(run);
+    if (spans.isEmpty) return const SizedBox.shrink();
+    final now = spans.first;
+    final next = spans.length > 1 ? spans[1] : null;
+    final changing = next != null && next.from - run.floor <= soon;
+    final storm = now.storm;
+    const style = TextStyle(
+        fontFamily: InkFonts.system, fontSize: 12, color: inkPaper, height: 1);
+    return Semantics(
+      button: true,
+      label: tr(ref, 'weather_${now.kind.name}'),
+      child: GestureDetector(
+        key: const Key('tower_sky_chip'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            TowerSkySign(now.kind, now: true),
+            if (changing) ...[
+              const SizedBox(width: 6),
+              const Text('\u2192', style: style),
+              const SizedBox(width: 4),
+              TowerSkySign(next.kind),
+              const SizedBox(width: 3),
+              Text('${next.from}', style: style),
+            ],
+            if (storm != null) ...[
+              const SizedBox(width: 6),
+              TowerSkySign(now.kind, storm: true),
+              const SizedBox(width: 3),
+              Text('${storm.floor}',
+                  style: style.copyWith(color: Palette.warnRed)),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Descent's forecast, opened from the weather chip: the approved box
+/// (the sky until which depth and what follows, its two effects, a storm
+/// announced on a guardian) with the four stretches under it, in an iron
+/// pop-up; a tap outside closes it.
+Future<void> showDescentForecast(BuildContext context, TowerRun run) =>
+    showDialog<void>(
+        context: context,
+        barrierColor: const Color(0x99000000),
+        builder: (dialogContext) => Dialog(
+            key: const Key('descent_forecast'),
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TowerSkyBox(run: run, rail: true)));

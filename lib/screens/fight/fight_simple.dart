@@ -884,8 +884,7 @@ extension _FightSimple on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return const SizedBox.shrink();
     final run = ref.watch(towerProvider).value?.run;
-    final sky = towerSkyOf(run?.seed ?? 0, tower.floor,
-        rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0);
+    final sky = towerSkyOfRun(run, tower.floor);
     if (!sky.storm) return const SizedBox.shrink();
     return IgnorePointer(
         child: RepaintBoundary(

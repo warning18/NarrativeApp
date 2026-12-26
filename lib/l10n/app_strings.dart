@@ -532,6 +532,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
   },
+  // The Descent's forecast (rules 32): the same box, in depths, with its four
+  // stretches (one sky each, a guardian closing it).
+  'descent_forecast_until': {
+    AppLanguage.en: '{sky} until depth {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à la profondeur {n}, puis {next}',
+  },
+  'descent_forecast_last': {
+    AppLanguage.en: '{sky} to the last depth',
+    AppLanguage.fr: '{sky} jusqu’à la dernière profondeur',
+  },
+  'descent_forecast_storm': {
+    AppLanguage.en: '{name} at depth {n}, from round 2',
+    AppLanguage.fr: '{name} à la profondeur {n}, dès la 2e manche',
+  },
+  'descent_forecast_legend': {
+    AppLanguage.en: 'Outlined square: a guardian',
+    AppLanguage.fr: 'Case cerclée\u00a0: un gardien',
+  },
+  'descent_stretch_1': {
+    AppLanguage.en: 'the canopy',
+    AppLanguage.fr: 'la canopée'
+  },
+  'descent_stretch_2': {
+    AppLanguage.en: 'the groves',
+    AppLanguage.fr: 'les bosquets'
+  },
+  'descent_stretch_3': {
+    AppLanguage.en: 'the ruins',
+    AppLanguage.fr: 'les ruines'
+  },
+  'descent_stretch_4': {
+    AppLanguage.en: 'the cistern',
+    AppLanguage.fr: 'la citerne'
+  },
   'tower_forecast_last': {
     AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
