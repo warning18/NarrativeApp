@@ -153,7 +153,7 @@ void main() {
     (Size(360, 740), 'en', 1.0),
     (Size(360, 740), 'fr', 1.0),
     (Size(384, 832), 'fr', 1.3),
-  ])
+  ]) {
     testWidgets(
         'the faces stay still from one choice to the next '
         '(${size.width.toInt()}x${size.height.toInt()} $lang ${scale}x)',
@@ -163,6 +163,9 @@ void main() {
       final run = climb();
       final faces = towerSkillFacesOf(run, data);
       await boot(tester, run, size: size, lang: lang);
+      // The strip's room holds the tallest face's line, so the ring under
+      // it keeps its place.
+      expect(find.byKey(const Key('tower_place_strip_room')), findsOneWidget);
       double top() =>
           tester.getRect(find.byKey(const Key('tower_place_slot_1'))).top;
       final first = top();
@@ -173,6 +176,7 @@ void main() {
             reason: 'face ${f.index} chosen: the ring moved');
       }
     });
+  }
 
   testWidgets('two ways only: no random face; Keep says what it costs',
       (tester) async {
