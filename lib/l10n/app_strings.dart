@@ -550,22 +550,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Outlined square: a guardian',
     AppLanguage.fr: 'Case cerclée\u00a0: un gardien',
   },
-  'descent_stretch_1': {
-    AppLanguage.en: 'the canopy',
-    AppLanguage.fr: 'la canopée'
-  },
-  'descent_stretch_2': {
-    AppLanguage.en: 'the groves',
-    AppLanguage.fr: 'les bosquets'
-  },
-  'descent_stretch_3': {
-    AppLanguage.en: 'the ruins',
-    AppLanguage.fr: 'les ruines'
-  },
-  'descent_stretch_4': {
-    AppLanguage.en: 'the cistern',
-    AppLanguage.fr: 'la citerne'
-  },
+  'descent_stretch_1': {AppLanguage.en: 'canopy', AppLanguage.fr: 'canopée'},
+  'descent_stretch_2': {AppLanguage.en: 'groves', AppLanguage.fr: 'bosquets'},
+  'descent_stretch_3': {AppLanguage.en: 'ruins', AppLanguage.fr: 'ruines'},
+  'descent_stretch_4': {AppLanguage.en: 'cistern', AppLanguage.fr: 'citerne'},
   'tower_forecast_last': {
     AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',

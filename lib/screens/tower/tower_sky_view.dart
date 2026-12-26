@@ -15,6 +15,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/player_session_provider.dart';
 import '../../theme/palette.dart' show Palette;
+import '../../widgets/ink_popup.dart' show InkPopupFrame;
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../tutorial/guide_tour.dart' show guidePortraitAsset;
 import 'ink/ink_palette.dart';
@@ -128,7 +129,11 @@ class TowerSkyBox extends ConsumerWidget {
       required this.run,
       this.fire = false,
       this.onOpen,
-      this.rail = false});
+      this.rail = false,
+      this.bare = false});
+
+  /// Inside a frame of its own (the opened forecast): no edge, no margin.
+  final bool bare;
 
   /// The Descent's four stretches under the forecast (the opened forecast).
   final bool rail;
@@ -220,10 +225,12 @@ class TowerSkyBox extends ConsumerWidget {
             .replaceAll('{bad}', '${pair.bad.$2.abs()}'));
     final box = Container(
       key: const Key('tower_sky_box'),
-      margin: EdgeInsets.only(top: fire ? 6 : 10),
+      margin: bare ? EdgeInsets.zero : EdgeInsets.only(top: fire ? 6 : 10),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
-      decoration: BoxDecoration(
-          color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
+      decoration: bare
+          ? const BoxDecoration(color: inkBlack)
+          : BoxDecoration(
+              color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
       child: DefaultTextStyle.merge(
         style: style,
         child: Column(
@@ -446,7 +453,7 @@ class TowerSkyChip extends ConsumerWidget {
             TowerSkySign(now.kind, now: true),
             if (changing) ...[
               const SizedBox(width: 6),
-              const Text('\u2192', style: style),
+              const Icon(Icons.arrow_forward, size: 12, color: inkPaper),
               const SizedBox(width: 4),
               TowerSkySign(next.kind),
               const SizedBox(width: 3),
@@ -473,9 +480,13 @@ class TowerSkyChip extends ConsumerWidget {
 Future<void> showDescentForecast(BuildContext context, TowerRun run) =>
     showDialog<void>(
         context: context,
-        barrierColor: const Color(0x99000000),
-        builder: (dialogContext) => Dialog(
+        builder: (dialogContext) => Center(
             key: const Key('descent_forecast'),
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TowerSkyBox(run: run, rail: true)));
+            child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: InkPopupFrame(
+                        pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
+                        child:
+                            TowerSkyBox(run: run, rail: true, bare: true))))));
