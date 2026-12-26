@@ -5064,6 +5064,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
   },
+  'settings_group_fights': {
+    AppLanguage.en: 'Fights',
+    AppLanguage.fr: 'Combats',
+  },
+  'settings_group_tower': {
+    AppLanguage.en: 'The Tower',
+    AppLanguage.fr: 'La Tour',
+  },
+  'settings_group_ships': {
+    AppLanguage.en: 'Ship battles',
+    AppLanguage.fr: 'Batailles navales',
+  },
+  'settings_group_story': {
+    AppLanguage.en: 'Story rules',
+    AppLanguage.fr: 'Règles de l’histoire',
+  },
   'tower_perks_locked': {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
     AppLanguage.fr:
