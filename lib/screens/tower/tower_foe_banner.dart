@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/hero_anim.dart' show heroAnimOn;
 import 'tower_banner_family.dart';
@@ -24,6 +25,15 @@ import 'tower_bonfire.dart' show towerBonfireNext;
 const double towerFoeBannerWidth = 86;
 const double towerFoeBannerHeight = 130;
 const double _bannerK = 1.35;
+
+/// One icon at the foot of the banner's cloth: [id] names it for the tests,
+/// [label] for a screen reader.
+class TowerBannerMark {
+  const TowerBannerMark(this.id, this.icon, this.label);
+  final String id;
+  final IconData icon;
+  final String label;
+}
 
 /// What the long-press shows of one foe: its name, its words, and what it can
 /// do (null when it has nothing to say).
@@ -44,7 +54,41 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     this.enabled = true,
     this.climb = false,
     this.edgeRoom = double.infinity,
+    this.marks = const [],
+    this.guardian = false,
+    this.after,
+    this.afterDetail,
+    this.elite = false,
+    this.traits = '',
+    this.roomFree = false,
   });
+
+  /// Nothing of the page above the flag (the bare fire, 2.10.523): its words
+  /// always show (the content's foot measured on the page before hid them
+  /// when the climb arrived, QA's replay).
+  final bool roomFree;
+
+  /// An Elite's fight: its word in gold under "Fight", as a guardian's.
+  final bool elite;
+
+  /// The Elite's traits (Venomous, Armoured...), told in the long press's
+  /// plate; empty: none.
+  final String traits;
+
+  /// The floor's setback, told before its fight (2.10.523, Core's
+  /// towerSetbackOnBanner): one short line under "Fight" ("After the fight:
+  /// DEX 65 %"); the long press's plate says [afterDetail] (where a fail
+  /// lands, what a pass gives). The check is still rolled after the win.
+  final String? after;
+  final String? afterDetail;
+
+  /// The floor's fight as small icons in a row at the cloth's foot (2.10.522:
+  /// an Elite, foes that strike first, a guardian, a storm); the pack's
+  /// count stays under the foe's shadow.
+  final List<TowerBannerMark> marks;
+
+  /// A guardian's floor: its word in gold under "Fight".
+  final bool guardian;
 
   /// The room between the banner's right side and the screen's edge: its
   /// words stay 10 dp inside the edge.
@@ -101,16 +145,12 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
     super.dispose();
   }
 
+  /// One tap enters (2.10.523, the user: the first tap only repeated what
+  /// the flag says); Back before the first roll covers a mistaken tap. The
+  /// long press opens the plate (the foes' words, what they can do).
   void _tap() {
     if (!widget.enabled) return;
-    if (_selected && !_info) {
-      widget.onEnter();
-      return;
-    }
-    setState(() {
-      _selected = true;
-      _info = false;
-    });
+    widget.onEnter();
   }
 
   @override
@@ -136,7 +176,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               key: const Key('tower_foe_banner_name'),
               style: theme.textTheme.labelMedium?.copyWith(color: inkPaper)),
           if (_info && widget.readable)
-            for (final f in foes) ...[
+            for (final (i, f) in foes.indexed) ...[
               const SizedBox(height: 3),
               Text(
                   [
@@ -144,16 +184,28 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     if (f.words.isNotEmpty) f.words,
                     if (f.windUp != null) f.windUp!,
                   ].join(' · '),
-                  key: const Key('tower_foe_banner_info'),
+                  // One key each (a pack's lines).
+                  key: Key(i == 0
+                      ? 'tower_foe_banner_info'
+                      : 'tower_foe_banner_info_$i'),
                   style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
             ]
-          else if (_info)
+          else
             Text(tr(ref, 'tower_banner_unread'),
                 key: const Key('tower_foe_banner_unread'),
-                style: theme.textTheme.bodySmall?.copyWith(color: inkSand))
-          else
-            Text(tr(ref, 'tower_banner_again'),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+          if (widget.traits.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(widget.traits,
+                key: const Key('tower_foe_banner_traits'),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+          ],
+          if (widget.afterDetail case final d? when !widget.climb) ...[
+            const SizedBox(height: 3),
+            Text(d,
+                key: const Key('tower_foe_banner_after_detail'),
                 style: theme.textTheme.bodySmall?.copyWith(color: inkGold)),
+          ],
         ],
       ),
     );
@@ -172,9 +224,10 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             key: const Key('tower_foe_banner'),
             behavior: HitTestBehavior.opaque,
             onTap: _tap,
+            // The long press opens the plate, and puts it away again.
             onLongPress: () => setState(() {
-              _selected = true;
-              _info = !_info;
+              _selected = !_selected;
+              _info = _selected;
             }),
             child: SizedBox(
               width: towerFoeBannerWidth,
@@ -224,6 +277,30 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     ]),
                   ),
                 ),
+                if (widget.marks.isNotEmpty)
+                  Positioned(
+                    left: _flag(foes.first.id) ? 20 : 0,
+                    right: 0,
+                    bottom: 8,
+                    child: Center(
+                      child: Container(
+                        key: const Key('tower_foe_banner_marks'),
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                            color: inkBlack.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(3)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (final m in widget.marks)
+                            Semantics(
+                                label: m.label,
+                                child: Icon(m.icon,
+                                    key: Key('tower_banner_mark_${m.id}'),
+                                    size: IconSize.s16,
+                                    color: inkGold)),
+                        ]),
+                      ),
+                    ),
+                  ),
               ]),
             ),
           ),
@@ -264,7 +341,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                         widget.climb
                             ? 'tower_banner_climb'
                             : 'tower_banner_fight');
-                    final room = _roomAbove(foot);
+                    final room =
+                        widget.roomFree ? double.infinity : _roomAbove(foot);
                     final dir = Directionality.of(context);
                     final scale = MediaQuery.textScalerOf(context);
                     double tall(String text, TextStyle? style, int lines) =>
@@ -289,6 +367,34 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                             Text(word,
                                 key: const Key('tower_foe_banner_word'),
                                 style: wordStyle),
+                            if (widget.after case final a? when !widget.climb)
+                              Padding(
+                                key: const Key('tower_foe_banner_after'),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.casino_outlined,
+                                          size: IconSize.s16, color: inkGold),
+                                      const SizedBox(width: 3),
+                                      Text(a,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: wordStyle?.copyWith(
+                                              color: inkGold, fontSize: 12)),
+                                    ]),
+                              ),
+                            if (widget.elite && !widget.climb)
+                              Text(tr(ref, 'tower_floor_elite'),
+                                  key: const Key('tower_foe_banner_elite'),
+                                  style: wordStyle?.copyWith(
+                                      color: inkGold, fontSize: 11)),
+                            if (widget.guardian && !widget.climb)
+                              Text(tr(ref, 'tower_banner_guardian'),
+                                  key: const Key('tower_foe_banner_guardian'),
+                                  style: wordStyle?.copyWith(
+                                      color: inkGold, fontSize: 11)),
                             if (showNames)
                               Text(names.join(', '),
                                   key: const Key('tower_foe_banner_names'),

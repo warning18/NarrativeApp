@@ -74,8 +74,13 @@ void main() {
             ))));
     await loadApp(tester);
     final end = FightEnd(tester);
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The page before the fight, while there is one (2.10.522 opens the
+    // fight directly).
+    final enter = find.byKey(const Key('fight_enter_battle'));
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.tap(enter);
+    }
     await settle(tester);
 
     for (var round = 0; round < 6 && end.won == null; round++) {

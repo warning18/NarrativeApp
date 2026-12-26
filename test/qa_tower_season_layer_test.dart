@@ -835,7 +835,11 @@ void main() {
         });
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     expect(await r.tap('tower_fight', rounds: 12), isTrue);
-    await tester.tap(find.text('Enter Battle'), warnIfMissed: false);
+    // The page before the fight, while there is one (gone in v2.10.522).
+    final enter = find.text('Enter Battle');
+    if (enter.evaluate().isNotEmpty) {
+      await tester.tap(enter, warnIfMissed: false);
+    }
     await r.settle(20);
     for (var i = 0; i < 60 && _roll.evaluate().isEmpty; i++) {
       await r.settle(1);

@@ -186,6 +186,9 @@ class Still {
       this.runRules,
       this.ambush = false,
       this.dark = false,
+      this.onFirstRoll,
+      this.dieSheet,
+      this.onFirstFrame,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -220,6 +223,15 @@ class Still {
 
   /// A Dark floor (BattlefieldCondition.dark).
   final bool dark;
+
+  /// The direct path's commit (FightScreen.onFirstRoll), when set.
+  final VoidCallback? onFirstRoll;
+
+  /// The direct path's die sheet (FightScreen.dieSheet), when set.
+  final Widget Function(BuildContext, double, VoidCallback)? dieSheet;
+
+  /// Told on the first frame the fight's page is drawn (before any wait).
+  final void Function()? onFirstFrame;
   final Map<String, dynamic> session;
 }
 
@@ -314,6 +326,8 @@ Future<void> pushStill(Scene scene, Still still,
                   child: FightScreen(
                     enemyId: id,
                     enemy: record,
+                    onFirstRoll: still.onFirstRoll,
+                    dieSheet: still.dieSheet,
                     additionalEnemyIds: [
                       for (final f in still.foes.skip(1)) f.$1,
                     ],
@@ -342,6 +356,17 @@ Future<void> pushStill(Scene scene, Still still,
                       towerMageMana: still.calling == 'mage' ? 4 : 0,
                     ),
                   )))));
+  if (still.onFirstFrame != null) {
+    // The first frame the fight's scene is drawn (its data loaded, the
+    // fight started): the hero's place is on the page.
+    final hero = find.byKey(const Key('simple_hero'));
+    for (var i = 0; i < 200 && hero.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump();
+    }
+    still.onFirstFrame!();
+  }
   await settleRounds(tester, rounds: 8, realMs: 60);
   final enter = trFor(lang, 'enter_battle_button');
   for (var i = 0; i < 40 && find.text(enter).evaluate().isEmpty; i++) {

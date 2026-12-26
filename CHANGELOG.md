@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.522+1604]
+
+- **The fire page says almost nothing, and the scene says the rest.** By the fire there is no title bar and no floor rail. At the top: a back arrow, the floor's number in large letters and one weather sign. The weather sign shows today's sky, the next one and the floor it comes on ("ét. 6"), and a storm in white; a tap always opens the forecast. Under it, the foes striking first, when they do, in a small dark tag.
+- **The tabs sit behind a bag beside the hero.** Tap the bag to open them; it glows until you have tapped it once, and Vica now points at the bag. With the bag open, the notes button keeps its own corner, so every tab takes a tap.
+- **Your health shows over the hero only when you are hurt**, a small bar with its numbers, and it stays whole with large text.
+- **A cleared floor's fire tells nothing twice.** No more title, coins and health band under the new top line; a stair taken still says where it led.
+- **A Level Up has no stats wheel and no second confirmation.** Hold a card, then Take: the card is yours. A card that asks a choice (a stat to raise) still asks it.
+
+## [2.10.521+1603]
+
+- **The numbers on a fight's plates are the ones that land.** A foe's plate tells the blow before armour and the hero's plate tells what he loses to it, with a small shield when armour stops the whole blow. A blow that could be small or big shows its range ("5-9"), and a heavy blow shows its hourglass beside its number. A face that gives two things (mana and armour) says each with its sign and number.
+- **A spell tells its effect in a picture and a number** in the list, the compact rows keep their height.
+- **Pixel letters read better.** The C now has its opening, so it is no longer mistaken for an O, and "fi" and "fl" are drawn as two letters ("Confirmer" no longer reads "ConArmer").
+
 ## [2.10.520+1602]
 
 - **The Tower's cards read at a glance.** Three cards stand side by side, the side ones a little covered; four or more go in two rows. A card you hold grows where it is, and the others keep a strip you can still tap. Under the cards there are words only where a card cannot say them, and the hint stays until you take your first card.

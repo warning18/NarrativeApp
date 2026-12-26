@@ -52,9 +52,12 @@ void main() {
     for (var k = 0; k < 20; k++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The page before the fight, while there is one (gone in v2.10.522).
+    if (rig.has('fight_enter_battle')) {
+      await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    }
     await tester.pump(const Duration(milliseconds: 200));
     for (var k = 0; k < 40; k++) {
       await tester.pump(const Duration(milliseconds: 50));

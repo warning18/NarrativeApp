@@ -83,7 +83,9 @@ Future<void> enterCarverFight(WidgetTester tester,
                 modifiers: modifiers,
               )));
   await settle(tester);
-  await tester.tap(find.text('Enter Battle'));
+  // The page before the fight, while there is one (gone in v2.10.522).
+  final enter = find.text('Enter Battle');
+  if (enter.evaluate().isNotEmpty) await tester.tap(enter);
   await settle(tester);
   await pumpUntil(tester, () => shows('Roll Dice'));
 }

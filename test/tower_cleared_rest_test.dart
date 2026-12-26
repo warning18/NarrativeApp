@@ -115,14 +115,14 @@ void main() {
       ], towerFloorOf(to.copyWith(floor: above), data).enemyIds, reason: held);
 
       if (held == 'test') {
-        await tester.tap(find.byKey(const Key('tower_foe_banner')));
-        await settleRounds(tester, rounds: 4, realMs: 20);
+        // One tap on the flag goes on (2.10.523).
         await tester.tap(find.byKey(const Key('tower_foe_banner')));
         await settleRounds(tester, rounds: 12, realMs: 20);
         expect(container.read(towerProvider).value!.run!.checkPending, isTrue,
             reason: 'the flag leads to the check');
-        expect(find.byKey(const Key('tower_bonfire')), findsNothing,
-            reason: 'no fire under a check to roll');
+        // The check's sheet comes up over the fire, not the old floor page.
+        expect(find.byKey(const Key('tower_bonfire')), findsOneWidget,
+            reason: 'the check to roll shows over the fire');
       }
       await tester.pumpWidget(const SizedBox());
       container.dispose();

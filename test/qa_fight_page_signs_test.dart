@@ -325,9 +325,12 @@ void main() {
       await rig.openTower();
       await rig.tapKey('tower_fight', rounds: 14);
       final enter = find.textContaining('Enter Battle');
-      await tester.ensureVisible(enter.last);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(enter.last);
+      // The page before the fight, while there is one (gone in v2.10.522).
+      if (enter.evaluate().isNotEmpty) {
+        await tester.ensureVisible(enter.last);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(enter.last);
+      }
       await rig.settle(80);
       final plates = find.byType(FightFoePlate);
       expect(plates, findsWidgets);
