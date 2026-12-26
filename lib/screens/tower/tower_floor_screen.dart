@@ -414,7 +414,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // names the floor above and goes on to it (no Continue button since
     // v2.10.391, the user's note of 19 December).
     final resting = run.status == TowerStatus.choosing;
-    final ahead = resting ? towerPick(run, data, null) : run;
+    var ahead = resting ? towerPick(run, data, null) : run;
+    // Still on a floor won (a test to roll first, a shortcut's table to take):
+    // the flag names the floor after it.
+    if (resting && ahead.status == TowerStatus.choosing) {
+      ahead = ahead.copyWith(
+          status: TowerStatus.climbing,
+          floor: ahead.floor + 1,
+          checkPending: false);
+    }
     final floor = towerFloorOf(ahead, data);
     final windUps = towerFoeWindUpOf(ahead, data);
     // Vica's first line points at the flag; tapping it is the answer.
@@ -1593,14 +1601,22 @@ bool _merchantNow(TowerRun run, dynamic event) =>
 
 /// Whether the floor shows the bonfire now: an ordinary floor, the fight the
 /// next step, no event on it, no reward waiting; and the quiet landing of a
-/// cleared ordinary floor that has nothing to choose (no cards, no stats, no
-/// check): the bonfire marks that rest too (the user, v2.10.264).
+/// cleared floor, whatever it held, that has nothing to choose (no cards, no
+/// stats, no check waiting): the bonfire marks that rest too (the user, v2.10.264).
 bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
-  if (event != null || !towerBonfireFloor(run, data)) return false;
+  final cleared = run.status == TowerStatus.choosing;
+  // Before the fight, an ordinary floor with no event only. Once cleared, any
+  // floor rests (an Elite's, a boss's, an event's: a test is only asked on the
+  // way up), but for a store still open.
+  if (cleared
+      ? !towerBonfireOn || (event?.storeOpen ?? false)
+      : event != null || !towerBonfireFloor(run, data)) {
+    return false;
+  }
   // An ambush floor does not stop at the fire: its banner, then the fight
   // (the user's note 26, 10 December).
   if (towerAmbushSkipsFire && _ambushFloor(run, data)) return false;
-  if (run.status != TowerStatus.choosing) {
+  if (!cleared) {
     return towerLandingStepOf(run, data) == TowerLandingStep.fight;
   }
   // Nothing to choose: not the pouches (the pantheon), not a gear piece

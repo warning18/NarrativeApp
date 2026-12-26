@@ -111,9 +111,10 @@ double towerStrangerRollValue(int seed, int floor) =>
     Random(seed * 48271 + floor * 2654435 + 911).nextDouble();
 
 /// Whether a merchant after [floor] may be the Stranger on [rules]: rules
-/// 19 or more, and not a fixed shop's floor.
-bool towerStrangerFloorFits(int floor, int rules) =>
-    rules >= towerStrangerRules && !towerShopFloorsOf(rules).contains(floor);
+/// 19 or more, and not a fixed shop's floor ([floor9], towerShopFloorsOf's).
+bool towerStrangerFloorFits(int floor, int rules, {bool floor9 = false}) =>
+    rules >= towerStrangerRules &&
+    !towerShopFloorsOf(rules, floor9: floor9).contains(floor);
 
 /// The three wares the Stranger lays out at the stall after [floor] of the
 /// climb of [seed], in the order shown: three of his five, drawn.
