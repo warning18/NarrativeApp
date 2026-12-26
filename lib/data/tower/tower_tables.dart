@@ -3,6 +3,7 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'tower_floor9_stall.dart' show towerFloor9Stall;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:math' show pow;
 
@@ -478,9 +479,13 @@ const Map<String, double> towerR11GiftHealth = {
 /// spent on a salve, potions or the boon.
 const Set<int> towerR11ShopFloors = {10, 19, 20};
 
-/// The floors whose landing always holds a merchant on rules [rules].
-Set<int> towerShopFloorsOf(int rules) =>
-    rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors;
+/// The floors whose landing always holds a merchant on rules [rules];
+/// [floor9], for a climb that has the merchant of floor 9
+/// (tower_floor9_stall.dart, TowerRun.floor9Stall).
+Set<int> towerShopFloorsOf(int rules, {bool floor9 = false}) => {
+      if (floor9) towerFloor9Stall,
+      ...rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors,
+    };
 
 /// K3's factor on the foes' damage of [floor] against a hero of [raceId]
 /// on rules [rules]: 1 off rules 7's first floors or for another people.

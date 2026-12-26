@@ -130,6 +130,14 @@ void main() {
       expect((rain.splashShare, rain.splashTargets), (0.8, 0));
     });
 
+    test('Whirlwind and Reaping Whirl catch every other foe for half (#1879)',
+        () {
+      for (final id in ['warrior_whirlwind', 'warrior_reaping_whirl']) {
+        final e = _cast(id).extras;
+        expect((e.splashShare, e.splashTargets), (0.5, 0), reason: id);
+      }
+    });
+
     test('Bastion Slam hits harder for more armor', () {
       final bare = _cast('warrior_bastion_slam');
       final plated = _cast('warrior_bastion_slam', armor: 6);
