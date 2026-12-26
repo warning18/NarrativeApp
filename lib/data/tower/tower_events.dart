@@ -40,6 +40,7 @@ import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_run.dart';
+import 'tower_skill_face.dart' show towerDieAssignmentsOf;
 import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rare_merchants.dart';
 import 'tower_stranger.dart';
@@ -847,6 +848,17 @@ List<TowerSmithFace> towerSmithableFaces(
         TowerRun run, TowerData data, int dieIndex,
         {SimCharacter? hero}) =>
     towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex, data);
+
+/// The skills on the faces of the hero's die [dieIndex] (towerSmithDiceOf's
+/// order), by face index: the smith's lists name them, so a hone is never
+/// paid for an "Attack 1" the die does not play (#1842).
+Map<String, String> towerSmithSkillsOf(
+    TowerRun run, TowerData data, int dieIndex,
+    {SimCharacter? hero}) {
+  final dice = towerSmithDiceOf(hero ?? towerHeroOf(run, data));
+  if (dieIndex < 0 || dieIndex >= dice.length) return const {};
+  return towerDieAssignmentsOf(run, data, dice[dieIndex]);
+}
 
 /// [run] with face [face] of the hero's die [dieIndex] honed +1 at the
 /// store on its landing: offered ([towerSmithOffered]), not used here yet,
