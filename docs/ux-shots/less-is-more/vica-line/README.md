@@ -1,10 +1,10 @@
 # Vica's line (before / after), FR 384x832
 
-Top row today (parchment bubble, green Compris), bottom row the new iron line: portrait, one sentence, a tap anywhere closes. Columns: fire bag, cards, fight. The new line sits where it covers neither the main button, the hero, the foes nor the die; today's fight bubble covers the foe's plate.
+Top row today (parchment bubble, green Compris), bottom row the new iron line, round 2 after the Manager's four notes: she is drawn at 64 dp (one dp per picture pixel), a thin gold ring marks what the line names, the page is not dimmed, the cards' line sits in the column right of the ladder between the last button and the foot. Columns: fire bag, cards, flag (the flag line already has one short sentence and no button; it keeps its rule, it goes when the flag is tapped; only its look changes).
 
-The cards tip today is a plain grey line under the cards; in the new look it is Vica's line and the plain one goes.
+The fight page has no Vica any more: the four fight lines (odds, kept, facetip, foedie) have their target only on the old framed page, which no climb opens. They cannot appear on the simple page: to be removed, not reworded.
 
-Long first-sight texts (more than one sentence or over 80 characters) for Narrative to cut to one sentence:
+Lines that remain (they have a target on the floor, the start or the heat screens), long ones for Narrative to cut to ONE sentence:
 
 - discover_stats (3 sentences, 104 characters): Woof! These are your Stats: health, armour and abilities. Peek in whenever you wonder how you are doing.
 - discover_gear (2 sentences, 73 characters): That is your Gear: what you wear. Look here when you find a better piece.
@@ -16,7 +16,5 @@ Long first-sight texts (more than one sentence or over 80 characters) for Narrat
 - discover_oaths (2 sentences, 113 characters): A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.
 - discover_descent (3 sentences, 80 characters): You won! A second way down opens: the Green Descent, here. Choose it to go down.
 - discover_heat (2 sentences, 86 characters): The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.
-- discover_odds (2 sentences, 86 characters): Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.
-- discover_kept (2 sentences, 89 characters): A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.
-- discover_facetip (2 sentences, 102 characters): That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.
-- discover_foedie (3 sentences, 71 characters): That ? is the enemy’s next move. With more Perception, you can read it.
+
+Already one sentence: discover_flag, discover_setback, tower_bag_hint (fire bag), tower_swipe_hint (cards).
