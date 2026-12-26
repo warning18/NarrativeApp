@@ -69,6 +69,13 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         PracticeUntil.meterFull => practiceMeterFull(widget.calling) ||
             widget.signals.countOf(PracticeUntil.confirmed) >
                 (_baseline[PracticeUntil.confirmed] ?? 0),
+        // A reroll or a stroke the player skips: the round confirmed moves
+        // the lesson on all the same (never stuck while rounds go by).
+        PracticeUntil.rerolled ||
+        PracticeUntil.spellCast =>
+          widget.signals.countOf(step.until!) > (_baseline[step.until!] ?? 0) ||
+              widget.signals.countOf(PracticeUntil.confirmed) >
+                  (_baseline[PracticeUntil.confirmed] ?? 0),
         final cue => widget.signals.countOf(cue) > (_baseline[cue] ?? 0),
       };
 
@@ -84,6 +91,16 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         strip != null;
     if (on && !_last && _done(_step)) {
       _next();
+      return;
+    }
+    // The hero down (the fight goes on with no button): straight to the
+    // last step, whose End practice is the way out.
+    if (on && !_last && _newPage && _heroDown()) {
+      setState(() {
+        _index = _steps.length - 1;
+        _baseline = Map.of(widget.signals.counts);
+        _target = null;
+      });
       return;
     }
     final target = _step.target == null ? null : _targetRect(_step.target!);
@@ -183,6 +200,23 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     final lines = painter.computeLineMetrics().length;
     painter.dispose();
     return lines;
+  }
+
+  /// Whether the hero's plate reads 0 health.
+  bool _heroDown() {
+    var down = false;
+    void visit(Element e) {
+      if (down) return;
+      final w = e.widget;
+      if (w is FightHeroPlate && w.hp <= 0) {
+        down = true;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return down;
   }
 
   Rect? _globalOf(Element? e) {
@@ -300,6 +334,16 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         // strip sheet, so the line never lies on the scene (the foe's plate
         // stands right under the title bar there).
         final words = tr(ref, _step.textKey);
+        final long = _step.until == null &&
+            !_last &&
+            top != null &&
+            _linesBesideButtons(words, size.width) > 4;
+        final pad0 = MediaQuery.paddingOf(context);
+        final t0 = _target;
+        final sheetLeavesPart = t0 == null ||
+            top == null ||
+            t0.bottom < top ||
+            size.height - pad0.bottom - t0.bottom >= 140;
         final sheet = _step.sheet ||
             (_step.until == null &&
                 size.height < 700 &&
@@ -308,11 +352,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
                 // About the scene, or too long for the strip's free row.
                 (_target!.bottom < top || words.length > 110)) ||
             // A line to read that would run past four lines beside its
-            // buttons (a narrow column): the sheet, on any phone.
-            (_step.until == null &&
-                !_last &&
-                top != null &&
-                _linesBesideButtons(words, size.width) > 4);
+            // buttons (a narrow column): the sheet, on any phone, unless the
+            // sheet would cover the part it speaks of (then the line puts
+            // its buttons under the words).
+            (long && sheetLeavesPart);
         // A sheet about the gauge opens under it, the gauge lit above.
         // Not when that leaves it too little room (a part low in the strip,
         // on a short phone): then it covers the strip, the words say where.
@@ -407,6 +450,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           last: _last,
           lineTop: yourTurn?.top,
           lineRooms: rooms,
+          stacked: long && !sheet,
           veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,

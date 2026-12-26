@@ -128,7 +128,19 @@ Future<void> walkPracticePage(
       seen.add(key);
       await tester.pump(const Duration(milliseconds: 600));
       final words = _words(tester)!;
-      for (final part in _scene(tester).entries) {
+      final scene = _scene(tester);
+      // The die step: its words never cover the die they speak of.
+      if (key == 'practice_new_face') {
+        final row = find.byType(FightDieRow);
+        if (row.evaluate().isNotEmpty) {
+          final side = tester.widget<FightDieRow>(row.first).dieSize;
+          scene['die'] = Rect.fromCenter(
+              center: tester.getRect(row.first).center,
+              width: side,
+              height: side);
+        }
+      }
+      for (final part in scene.entries) {
         final cut = words.intersect(part.value);
         if (cut.width > 1 && cut.height > 1) {
           covered.add('$key covers ${part.key} '

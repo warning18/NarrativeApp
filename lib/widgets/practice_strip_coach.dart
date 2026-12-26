@@ -40,6 +40,7 @@ class PracticeStripCoach extends StatelessWidget {
     this.stepKey,
     this.lineTop,
     this.lineRooms = const [],
+    this.stacked = false,
     this.veils = const [],
     this.last = false,
   });
@@ -55,6 +56,10 @@ class PracticeStripCoach extends StatelessWidget {
   /// plate and the figures stay readable, best first. The line takes the
   /// first its height fits in (empty: at [lineTop]).
   final List<PracticeLineRoom> lineRooms;
+
+  /// A long line: its Next and Skip go under the words, which get the whole
+  /// width (never a narrow column beside the buttons).
+  final bool stacked;
 
   /// The game's own red buttons while Next is asked: veiled grey, so only one
   /// red button asks for the tap.
@@ -157,10 +162,8 @@ class PracticeStripCoach extends StatelessWidget {
       shape: const InkPopupBorder.notice(),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-        child: Row(children: [
-          _face(small ? 26 : 34),
-          const SizedBox(width: 8),
-          Expanded(
+        child: () {
+          final says = Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -174,13 +177,21 @@ class PracticeStripCoach extends StatelessWidget {
                 Text(text,
                     key: const Key('practice_line_text'),
                     style: _words(context, small ? 12.5 : 13.5)),
-              ])),
-          if (nextLabel.isNotEmpty) ...[
-            const SizedBox(width: 6),
-            _next(),
-          ],
-          _skip(context),
-        ]),
+              ]));
+          final buttons = [
+            if (nextLabel.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              _next(),
+            ],
+            _skip(context),
+          ];
+          final face = [_face(small ? 26 : 34), const SizedBox(width: 8)];
+          if (!stacked) return Row(children: [...face, says, ...buttons]);
+          return Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [...face, says, const SizedBox(width: 6)]),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: buttons),
+          ]);
+        }(),
       ),
     );
     if (small) {
@@ -225,20 +236,19 @@ class PracticeStripCoach extends StatelessWidget {
                         fontWeight: FontWeight.w700)),
               ),
               // Skip and Next on the title's row: the words get the rest. The
-              // counter and Skip give way to a long Next (End practice).
+              // counter gives way to a long Next (End practice); Skip keeps
+              // its 44 dp.
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(counter,
-                        style: _words(context, 12)
-                            .copyWith(fontWeight: FontWeight.w600)),
-                    // The last step's End practice does what Skip does.
-                    if (!last) _skip(context),
-                  ]),
+                  child: Text(counter,
+                      style: _words(context, 12)
+                          .copyWith(fontWeight: FontWeight.w600)),
                 ),
               ),
+              // The last step's End practice does what Skip does.
+              if (!last) _skip(context),
               if (nextLabel.isNotEmpty) _next(),
             ]),
             const SizedBox(height: 6),
