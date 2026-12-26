@@ -56,6 +56,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 void main() {
+  WidgetsApp.debugAllowBannerOverride = false;
   final dir = Platform.environment['QA_HAND'] ?? '';
   if (dir.isEmpty) {
     test('the hand-played app opens only with QA_HAND', () {});
@@ -131,7 +132,7 @@ void main() {
       final box = shotKey.currentContext?.findRenderObject();
       if (box is! RenderRepaintBoundary) return;
       await tester.runAsync(() async {
-        final image = await box.toImage(pixelRatio: 1);
+        final image = await box.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$dir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
@@ -184,7 +185,8 @@ void main() {
         case 'tap' || 'long' || 'dbl':
           final f = key(arg);
           if (f.evaluate().isEmpty) return 'no key $arg';
-          await tester.ensureVisible(f.first);
+          // Only when it is out of reach: a player does not scroll to what they see.
+          if (f.first.hitTestable().evaluate().isEmpty) await tester.ensureVisible(f.first);
           await tester.pump();
           if (w.first == 'long') {
             await tester.longPress(f.first, warnIfMissed: false);

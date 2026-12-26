@@ -221,7 +221,8 @@ dangerous the next fight is.
 
 ## Faults met on the way (2.10.512, French, 384 x 832)
 
-1. **The page's heading goes almost black** after the first scroll, on every
+1. **The page's heading goes almost black** after the first scroll (a player's
+   own: QA's tool scrolled for each tap, which made it look more frequent), on every
    page after it ("Étage 7 vaincu", "Choisissez un clan"). Lifting a card
    scrolls its page; the fade that comes with it (#1896) is not taken off when
    the next page opens at its top. Picture 5.
@@ -248,7 +249,11 @@ brackets.
 | Reward hand | 519 v3 (c480e4efd) | 85 → 88 (81 → 82) | larger cards, every name readable at rest, no column of floors |
 | Reward, card lifted | same | 76 → 77 (73 → 72) | the side cards stay readable |
 | Level-up hand | same | 101 → 74 (99 → 74) | same |
-| Level-up, card lifted | same | 99 → 83 (97 → 81) | the lifted card's top is cut off: to fix before it ships |
+| Level-up, card lifted | same | 99 → 83 (97 → 81) | the lifted card's top is cut off: fixed since. Partly QA's own tool, which scrolled the page before each tap |
+| Reward hand | 0d02a5cd8, for 2.10.520 | 85 → 83 (81 → 77) | names whole, no corner badge |
+| Reward, card lifted | same | 76 → 73 (73 → 68) | same |
+| Level-up hand | same | 101 → 84 (99 → 82) | the whole star of stats now shows |
+| Level-up, card lifted | same | 99 → 89 (97 → 86) | nothing cut any more |
 | Fight, one foe, to roll | #1936 (e072d6b2b, 2.10.516) | 38 → 36 | same words, more room: the scene runs down to the die; "À votre tour" is gone |
 | Fight, one foe, die up | same | 44 → 42 | same |
 
