@@ -435,8 +435,15 @@ Future<void> showTowerLightsMoment(BuildContext context,
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    barrierColor: inkDeep,
+    // The view draws its own ground: it covers the page from its first
+    // frame (the page under it changes meanwhile) and fades only as it
+    // leaves.
+    barrierColor: inkDeep.withValues(alpha: 0),
     transitionDuration: const Duration(milliseconds: 120),
+    transitionBuilder: (context, enter, _, child) =>
+        enter.status == AnimationStatus.reverse
+            ? FadeTransition(opacity: enter, child: child)
+            : child,
     pageBuilder: (context, _, __) =>
         _Moment(won: won, best: best, descent: descent, label: label),
   );
@@ -480,6 +487,9 @@ class _MomentState extends State<_Moment> with SingleTickerProviderStateMixin {
 
   void _close() {
     if (_closed || !mounted) return;
+    // Already leaving (the phone's Back): a second pop would close the
+    // page under the view.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     _closed = true;
     Navigator.of(context).pop();
   }

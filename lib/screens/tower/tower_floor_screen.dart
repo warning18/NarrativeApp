@@ -679,11 +679,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       } else {
         _resumed = true; // this visit opens the Level Up itself
         // A guardian beaten: the view pulls back to the tower for a second
-        // and its window catches (a tap skips it).
+        // and its window catches (a tap skips it). The view covers the
+        // page at once and the win is saved under it, not after it: the
+        // app closed during that second keeps the floor won.
+        Future<void>? moment;
         if (result.won &&
             towerLightsGuardian(run.floor, descent: run.isDescent)) {
           final best = ref.read(towerProvider).value?.progress;
-          await showTowerLightsMoment(context,
+          moment = showTowerLightsMoment(context,
               won: next.floorsCleared,
               best: (run.isDescent ? best?.bestDepth : best?.bestFloor) ?? 0,
               descent: run.isDescent,
@@ -691,9 +694,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run.isDescent ? 'descent_depth_short' : 'tower_floor_of')
                   .replaceAll('{n}', '${run.floor}')
                   .replaceAll('{max}', '$descentDepths'));
-          if (!mounted) return;
         }
         await ref.read(towerProvider.notifier).setRun(next);
+        await moment;
+        if (!mounted) return;
         // A floor that gained a level: its pick, before the cards.
         if (towerPendingPicks(next) > 0 && mounted) {
           await _levelUp(next, data);
