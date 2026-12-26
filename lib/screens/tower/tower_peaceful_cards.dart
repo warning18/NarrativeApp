@@ -669,7 +669,6 @@ class TowerBargainCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     // One frame less (round 2): the Bargain's character heads its card in
     // the sheet; no panel of its own.
     return Padding(
@@ -677,15 +676,19 @@ class TowerBargainCard extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
         if (lead != null) lead!,
-        _Head(
-          figure: TowerNpcFigure(towerBargainNpcOf(deal)),
-          children: [
-            Text(tr(ref, _key('title')),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: InkFonts.display)),
-            // Name and figure only: the gain and the cost say the deal.
-          ],
+        // The character heads its sheet as the other events' picture and
+        // title do: its figure centred, its name under it (round 2; the gain
+        // and the cost below say the deal).
+        Center(child: TowerNpcFigure(towerBargainNpcOf(deal))),
+        const SizedBox(height: 6),
+        Center(
+          child: Text(tr(ref, _key('title')),
+              key: const Key('tower_bargain_name'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
         ),
+        const SizedBox(height: 6),
         if (onAccept != null || onRefuse != null)
           _Choice(
             firstKey: const Key('tower_bargain_accept'),
