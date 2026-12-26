@@ -85,7 +85,12 @@ import '../../data/sim_combat.dart' show SimCharacter;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_market.dart' show towerMarketOf;
 import '../../data/tower/tower_one_choice.dart'
-    show TowerLandingStep, towerLandingStepOf, towerStoreGoodsOf;
+    show
+        TowerLandingStep,
+        towerLandingStepOf,
+        towerSetbackOnBanner,
+        towerStoreGoodsOf;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
@@ -113,6 +118,8 @@ import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
 import 'tower_fuse_moment.dart';
 import 'tower_sky.dart' show towerSkyOfRun;
+import 'tower_die_pick.dart' show TowerRuleTag;
+import '../fight_screen.dart' show precacheFightFigures;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
@@ -410,6 +417,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Whether the bonfire is on the floor now, and whether the hero is leaving
   /// it for the fight.
   bool _bonfireShown = false;
+
+  /// Whether the page is the bare fire (fire B), for the flag's words.
+  bool _fireBareNow = false;
+
+  /// The floor whose fight's pictures are decoded already ('seed:floor').
+  String? _figuresCached;
   bool _bonfireLeaving = false;
 
   /// The next foe's banner by the bonfire (tower_foe_banner.dart): a tap
@@ -433,43 +446,126 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
     final floor = towerFloorOf(ahead, data);
     final windUps = towerFoeWindUpOf(ahead, data);
-    // Vica's first line points at the flag; tapping it is the answer.
-    return TowerVicaTarget(
-        id: 'flag',
-        child: Listener(
-            onPointerDown: (_) =>
-                ref.read(towerDiscoveryProvider.notifier).told('flag'),
-            child: TowerFoeBanner(
-              // A new one on each visit: the plate never shows on arrival.
-              key: ValueKey(
-                  'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
-              // A boon bought by the fire waits for its pick: no fight yet.
-              enabled: !_busy && run.stallOffer.isEmpty,
-              climb: resting,
-              edgeRoom: edgeRoom,
-              readable: !towerDiceUnreadable(ahead, data),
-              // A merchant's landing: the store is left as Back to the stair did,
-              // then the fight (v2.10.406).
-              onEnter: () => resting
-                  ? _climbOn(run, data)
-                  : _merchantNow(run, towerEventOf(run, data))
-                      ? _leaveMerchant(run, data)
-                      : _fight(run, data),
-              foes: [
-                for (var i = 0; i < floor.enemyIds.length; i++)
-                  TowerFoeInfo(
-                    floor.enemyIds[i],
-                    towerEnemyName(
-                        enemies[floor.enemyIds[i]], floor.enemyIds[i]),
-                    words:
-                        '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
-                    windUp: i < windUps.length && windUps[i] != null
-                        ? tr(ref, 'tower_windup_plate')
-                            .replaceAll('{n}', '${windUps[i]}')
-                        : null,
-                  ),
-              ],
-            )));
+    final guardian = floor.kind == TowerFloorKind.warden ||
+        floor.kind == TowerFloorKind.boss;
+    final storm = ahead.weather && towerSkyOfRun(ahead, ahead.floor).storm;
+    final first = towerAmbushFloor(ahead) ||
+        towerConditionOf(ahead, floor) == BattlefieldCondition.ambush;
+    // The floor's setback, told before its fight, rolled after the win
+    // (Core's towerSetbackOnBanner).
+    final setback = resting ? null : towerSetbackOnBanner(ahead, data);
+    final setbackLine = setback == null
+        ? null
+        : tr(ref, 'tower_banner_setback')
+            .replaceAll('{stat}',
+                tr(ref, abilityAbbrevKey(setback.ability ?? 'dexterity')))
+            .replaceAll('{p}', '${((setback.chance ?? 0) * 100).round()}');
+    final setbackDetail = setback == null
+        ? null
+        : tr(ref, 'tower_banner_setback_detail')
+            .replaceAll('{stat}',
+                tr(ref, abilityAbbrevKey(setback.ability ?? 'dexterity')))
+            .replaceAll('{f}', '${setback.fallTo ?? ahead.floor}')
+            .replaceAll('{g}', '${setback.gain ?? 0}');
+    // The first setback told on a flag: Vica says what it is, once.
+    if (setback != null && towerDiscoveryOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('setback');
+      });
+    }
+    // The floor's fight on the cloth's foot (2.10.522).
+    final marks = [
+      if (floor.elite || floor.elitePack)
+        TowerBannerMark('elite', Icons.star, tr(ref, 'tower_floor_elite')),
+      if (first)
+        TowerBannerMark(
+            'first', Icons.flash_on, tr(ref, 'condition_ambush_tag')),
+      if (guardian)
+        TowerBannerMark(
+            'guardian', Icons.shield, tr(ref, 'tower_banner_guardian')),
+      if (storm)
+        TowerBannerMark(
+            'storm', Icons.thunderstorm, tr(ref, 'anomaly_thunderstorm')),
+    ];
+    // The fight's pictures decoded while the player rests by the fire: the
+    // hero and the foes are drawn on its first frame (2.10.523).
+    final figuresKey = '${ahead.seed}:${ahead.floor}';
+    if (_figuresCached != figuresKey) {
+      _figuresCached = figuresKey;
+      precacheFightFigures(
+              raceId: ahead.raceId,
+              callingId: ahead.professionId,
+              enemyIds: floor.enemyIds)
+          .ignore();
+    }
+    // Vica's first line points at the flag; tapping it is the answer. Under
+    // a setback's sheet, before its roll, the flag is away: the floor it
+    // names would give the result away (QA, 523).
+    return Visibility(
+        visible: !run.checkPending,
+        maintainState: true,
+        maintainSize: true,
+        maintainAnimation: true,
+        child: TowerVicaTarget(
+            id: 'flag',
+            child: Listener(
+                onPointerDown: (_) =>
+                    ref.read(towerDiscoveryProvider.notifier).told('flag'),
+                child: TowerFoeBanner(
+                  // A new one on each visit: the plate never shows on arrival.
+                  key: ValueKey(
+                      'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
+                  // A boon bought by the fire waits for its pick: no fight yet.
+                  // Nor while a choice of the floor (its sheet over the fire)
+                  // waits: the fight comes after it.
+                  enabled: !_busy &&
+                      run.stallOffer.isEmpty &&
+                      !run.checkPending &&
+                      (resting ||
+                          towerLandingStepOf(run, data) !=
+                              TowerLandingStep.event),
+                  climb: resting,
+                  edgeRoom: edgeRoom,
+                  // A cleared floor's flag says the next fight's too (QA's star
+                  // guard): it leads on to it.
+                  marks: marks,
+                  roomFree: _fireBareNow,
+                  guardian: floor.kind == TowerFloorKind.warden,
+                  elite: floor.elite || floor.elitePack,
+                  // What the fire no longer says over the scene: the traits, the
+                  // ground's condition, a Hex.
+                  traits: [
+                    for (final a in floor.affixes) tr(ref, affixLabelKey(a)),
+                    if (towerConditionOf(ahead, floor) case final c?
+                        when c != BattlefieldCondition.ambush)
+                      towerConditionTag(ref, c),
+                    if (towerHexedOf(ahead)) tr(ref, 'tower_hex_tag'),
+                  ].join(' · '),
+                  after: setbackLine,
+                  afterDetail: setbackDetail,
+                  readable: !towerDiceUnreadable(ahead, data),
+                  // A merchant's landing: the store is left as Back to the stair did,
+                  // then the fight (v2.10.406).
+                  onEnter: () => resting
+                      ? _climbOn(run, data)
+                      : _merchantNow(run, towerEventOf(run, data))
+                          ? _leaveMerchant(run, data)
+                          : _fight(run, data),
+                  foes: [
+                    for (var i = 0; i < floor.enemyIds.length; i++)
+                      TowerFoeInfo(
+                        floor.enemyIds[i],
+                        towerEnemyName(
+                            enemies[floor.enemyIds[i]], floor.enemyIds[i]),
+                        words:
+                            '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
+                        windUp: i < windUps.length && windUps[i] != null
+                            ? tr(ref, 'tower_windup_plate')
+                                .replaceAll('{n}', '${windUps[i]}')
+                            : null,
+                      ),
+                  ],
+                ))));
   }
 
   /// The merchant's panel up on a merchant's landing (`seed:floor`), and the
@@ -1066,6 +1162,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         !merchant &&
         run.stallOffer.isEmpty &&
         !towerDoorPending(run);
+    _fireBareNow = fireBare;
     final top = MediaQuery.paddingOf(context).top;
     final storeKey = '${run.seed}:${run.floor}';
     // How the merchant looks by the fire (seated, or standing with his banner).
@@ -1661,7 +1758,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
                       heroHint: bonfire || (merchant && _storeUp != storeKey),
-                      bag: fireBare)),
+                      bag: fireBare,
+                      fills: {
+                    if (towerSetbackOnBanner(run, data)?.ability case final a?)
+                      '{stat}': tr(ref, '${a}_label'),
+                  })),
             // The bag open: the notes keep their slot on the page (its button
             // is drawn in the top right corner, under the status bar; QA's
             // recount of fire B: without one it lay in the status bar).
@@ -1724,24 +1825,38 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 /// The floor's fight rules as red tags (the forced ambush, the condition, the
 /// Hex, the affixes, the Elite marks): on the floor page under the foes, and
 /// by the fire under the top strip (fire B keeps them, 2.10.521).
-List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor) => [
+List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor,
+        {bool fire = false}) =>
+    [
       // Rules 5's early floors: the forced ambush, foes first.
+      // The foes striking first: the small dark tag with its icon, as the
+      // fight shows it (2.10.522).
       if (towerAmbushFloor(run))
-        towerTagBehind(InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+        towerTagBehind(TowerRuleTag(tr(ref, 'tower_ambush_tag'))),
       // Rules 29: the fight's condition, told before it (an
       // Ambush, the Dark, the High Ground, a Shrine, Cramped).
+      // By the fire only the foes striking first stays on the scene; the
+      // other conditions are told in the flag's details (2.10.523).
       if (towerConditionOf(run, floor) case final c?
-          when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)))
-        towerTagBehind(InkTag(towerConditionTag(ref, c),
-            key: Key('tower_condition_${c.name}'), red: true)),
+          when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)) &&
+              (!fire || c == BattlefieldCondition.ambush))
+        towerTagBehind(c == BattlefieldCondition.ambush
+            ? TowerRuleTag(towerConditionTag(ref, c),
+                key: Key('tower_condition_${c.name}'))
+            : InkTag(towerConditionTag(ref, c),
+                key: Key('tower_condition_${c.name}'), red: true)),
       // The Hex of a gamble card: this floor's foes 15% stronger.
-      if (towerHexedOf(run))
+      if (towerHexedOf(run) && !fire)
         towerTagBehind(InkTag(tr(ref, 'tower_hex_tag'), red: true)),
-      for (final a in floor.affixes)
-        towerTagBehind(InkTag(tr(ref, affixLabelKey(a)), red: true)),
-      for (var i = 0; i < floor.enemyIds.length; i++)
-        if ((i == 0 && floor.elite) || floor.elitePack)
-          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+      // By the fire the flag says the Elite (its star, its word) and its
+      // details the traits: no chips again over the scene (2.10.523).
+      if (!fire) ...[
+        for (final a in floor.affixes)
+          towerTagBehind(InkTag(tr(ref, affixLabelKey(a)), red: true)),
+        for (var i = 0; i < floor.enemyIds.length; i++)
+          if ((i == 0 && floor.elite) || floor.elitePack)
+            towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+      ],
     ];
 
 /// Whether an ambush floor skips the bonfire (note 26, v2.10.291): its banner,
@@ -1772,25 +1887,37 @@ bool _merchantNow(TowerRun run, dynamic event) =>
 /// stats, no check waiting): the bonfire marks that rest too (the user, v2.10.264).
 bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   final cleared = run.status == TowerStatus.choosing;
-  // Before the fight, an ordinary floor with no event only. Once cleared, any
-  // floor rests (an Elite's, a boss's, an event's: a test is only asked on the
-  // way up), but for a store still open.
+  // Before the fight: every floor whose next step is its fight (2.10.523,
+  // the user: "always the fire"), an Elite's, a guardian's, a floor whose
+  // setback comes after its fight (told on the flag) or whose talk is over;
+  // a choice still open keeps its page. Once cleared, any floor rests, but
+  // for a store still open.
   if (cleared
       ? !towerBonfireOn || (event?.storeOpen ?? false)
-      : event != null || !towerBonfireFloor(run, data)) {
+      : !towerBonfireOn) {
     return false;
   }
   // An ambush floor does not stop at the fire: its banner, then the fight
   // (the user's note 26, 10 December).
   if (towerAmbushSkipsFire && _ambushFloor(run, data)) return false;
   if (!cleared) {
-    return towerLandingStepOf(run, data) == TowerLandingStep.fight;
+    // The pedlar's question pops over the fire (a dialog), as it did over
+    // the floor page.
+    final step = towerLandingStepOf(run, data);
+    return step == TowerLandingStep.fight ||
+        step == TowerLandingStep.pedlar ||
+        // A talk, a shortcut or a bargain to choose: its sheet over the fire.
+        (step == TowerLandingStep.event && towerEventModalOn);
   }
   // Nothing to choose: not the pouches (the pantheon), not a gear piece
   // waiting, not a stall's boons (the user's note 22: the banner shows on the
   // bonfire scene only, never over another step).
+  // A setback still to roll (its test after the won fight) comes up in its
+  // sheet over the fire too (QA's replay of 523).
   return run.offer.isEmpty &&
-      !run.checkPending &&
+      (!run.checkPending ||
+          (towerEventModalOn &&
+              towerEventOf(run, data)?.kind == TowerEventKind.test)) &&
       towerPendingPicks(run) == 0 &&
       !run.atPouchStep &&
       run.pendingGear == null &&
@@ -1910,22 +2037,26 @@ class _FloorIntro extends ConsumerWidget {
     final bonfire = _bonfireNow(run, data, event) || restMerchant;
     // Fire B: by the fire the page says nothing; the scene, its top strip
     // and the foe's flag say it all (2.10.521).
+    // (A choice still open on the floor, a talk or a shortcut, comes up in
+    // its sheet over the fire: see fireOnly below.)
+    Widget? fireOnly;
     if (bonfire && !restMerchant && !run.isDescent) {
-      final tags = _floorRedTags(ref, run, towerFloorOf(run, data));
-      if (tags.isEmpty) return const SizedBox.shrink();
+      final tags = _floorRedTags(ref, run, towerFloorOf(run, data), fire: true);
       // Under the top strip (back, number, weather), at the right.
-      return Padding(
-        key: const Key('tower_fire_tags'),
-        padding: const EdgeInsets.fromLTRB(8, 56, 8, 0),
-        child: Align(
-          alignment: Alignment.topRight,
-          child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 6,
-              runSpacing: 4,
-              children: tags),
-        ),
-      );
+      fireOnly = tags.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              key: const Key('tower_fire_tags'),
+              padding: const EdgeInsets.fromLTRB(8, 56, 8, 0),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: tags),
+              ),
+            );
     }
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
@@ -1962,6 +2093,7 @@ class _FloorIntro extends ConsumerWidget {
         TowerEventCard(e, onBargain: onBargain),
       _ => null,
     };
+    if (fireOnly != null && modalCard == null) return fireOnly;
     final scrollView = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
         child: Column(
@@ -2277,20 +2409,21 @@ class _FloorIntro extends ConsumerWidget {
             event?.accepted != null) &&
         !((event?.storeOpen ?? false) &&
             event?.kind == TowerEventKind.merchant);
-    final page = pinFight
-        ? TowerPinnedActions(
-            padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
-            body: scrollView,
-            actions: Align(
-              alignment: Alignment.centerLeft,
-              child: InkButton(
-                buttonKey: const Key('tower_fight'),
-                label: tr(ref, 'tower_fight'),
-                onPressed: busy ? null : onFight,
-                primary: true,
-              ),
-            ))
-        : scrollView;
+    final page = fireOnly ??
+        (pinFight
+            ? TowerPinnedActions(
+                padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+                body: scrollView,
+                actions: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InkButton(
+                    buttonKey: const Key('tower_fight'),
+                    label: tr(ref, 'tower_fight'),
+                    onPressed: busy ? null : onFight,
+                    primary: true,
+                  ),
+                ))
+            : scrollView);
     if (waits && (modalCard != null || storeAlone)) {
       return IgnorePointer(child: page);
     }

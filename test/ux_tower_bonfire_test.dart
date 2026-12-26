@@ -18,10 +18,12 @@ void main() {
 
   // One test for every case (a second one in a file leaks the first's state).
   testWidgets(
-      'a sitting hero by the bonfire on an ordinary floor, the foes on a boss floor',
+      'a sitting hero by the bonfire, on an ordinary floor and a guardian\'s',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    for (final (floor, bonfire) in [(2, true), (5, false)]) {
+    // Every floor whose next step is its fight has the fire now, a
+    // guardian's too (2.10.523: "always the fire").
+    for (final (floor, bonfire) in [(2, true), (5, true)]) {
       final run =
           climb152(7, calling: 'mage', events: 0).copyWith(floor: floor);
       final rig = Rig152(tester, '/tmp/ux_bonfire', AppLanguage.en);
@@ -41,15 +43,15 @@ void main() {
       expect(rig.has('tower_health'), !bonfire,
           reason: 'the floor page keeps its health');
       expect(rig.has('tower_fire_health'), isFalse, reason: 'whole: no bar');
-      // By the fire the flag is the way in; a boss floor keeps Fight
-      // (the user's note of 20 December, v2.10.403).
+      // By the fire the flag is the way in.
       expect(rig.has('tower_fight'), !bonfire,
           reason: 'Fight only where there is no flag');
-      // The next foe is a banner by the fire (a tap names it), not a line.
+      // The next foe is a banner by the fire (a long press names it, a tap
+      // fights), not a line.
       expect(rig.has('tower_foe_banner'), bonfire, reason: 'the next foe');
       expect(find.textContaining('Next: '), findsNothing);
       if (bonfire) {
-        await tester.tap(find.byKey(const Key('tower_foe_banner')));
+        await tester.longPress(find.byKey(const Key('tower_foe_banner')));
         await rig.settle(5);
         expect(find.textContaining('Next: '), findsOneWidget);
       }

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/battlefield_condition.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky_view.dart'
     show TowerSkySign, TowerSkyVicaLine;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,7 +127,9 @@ void main() {
         case 'condition':
           final floor = towerFloorOf(run, data);
           final c = towerConditionOf(run, floor)!;
-          expect(find.byKey(Key('tower_condition_${c.name}')), findsOneWidget,
+          // By the fire only the foes striking first is a tag (2.10.523).
+          expect(find.byKey(Key('tower_condition_${c.name}')),
+              c == BattlefieldCondition.ambush ? findsOneWidget : findsNothing,
               reason: at);
         default:
           break;

@@ -180,8 +180,10 @@ void main() {
       navigator.push(MaterialPageRoute<bool>(builder: (_) => build()));
       await settleRounds(tester, rounds: 4, realMs: 20);
       final enter = find.text('Enter Battle');
-      await tester.ensureVisible(enter);
-      await tester.tap(enter, warnIfMissed: false);
+      if (enter.evaluate().isNotEmpty) {
+        await tester.ensureVisible(enter);
+        await tester.tap(enter, warnIfMissed: false);
+      }
       await settleRounds(tester, rounds: 4, realMs: 20);
       final shown =
           find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty ||
