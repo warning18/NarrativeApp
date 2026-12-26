@@ -228,7 +228,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
             const SizedBox(height: 2),
             SizedBox(
               width: t + 14,
-              child: Text(label,
+              // Only the chosen face says its name (less is more, round 2).
+              child: Text(chosen ? label : '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -351,8 +352,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final width = math.min(box.maxWidth - 8, 372.0);
       // What the choice keeps or loses, Place it here, and the two other ways.
       final stripPart = <Widget>[
-        // What the choice keeps or loses, read with the buttons.
-        InkSeasonBehind(
+        // What the choice keeps or loses, read with the buttons; nothing
+        // said when nothing is lost (less is more, round 2).
+        if (losing) InkSeasonBehind(
             child: Padding(
           key: const Key('tower_place_strip'),
           padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
@@ -396,27 +398,14 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final otherParts = <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Row(children: [
-            Expanded(
-              child: InkButton(
-                buttonKey: const Key('tower_place_decide'),
-                maxLines: short ? 1 : 2,
-                label: tr(ref, 'tower_place_decide'),
-                minWidth: (box.maxWidth - 42) / 2,
-                onPressed: () => widget.onPlace(pick),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: InkButton(
-                buttonKey: const Key('tower_place_keep'),
-                maxLines: short ? 1 : 2,
-                label: tr(ref, 'tower_place_keep'),
-                minWidth: (box.maxWidth - 42) / 2,
-                onPressed: () => widget.onPlace(towerSkillKeptOff),
-              ),
-            ),
-          ]),
+          // Two ways only (the manager, 26 Dec): the random face goes.
+          child: InkButton(
+            buttonKey: const Key('tower_place_keep'),
+            maxLines: 1,
+            label: tr(ref, 'tower_place_keep'),
+            minWidth: box.maxWidth - 32,
+            onPressed: () => widget.onPlace(towerSkillKeptOff),
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, short ? 4 : 6, 16, short ? 8 : 14),
@@ -430,8 +419,11 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       ];
       Widget scroll(double room) => SingleChildScrollView(
           key: const Key('tower_place_scroll'),
-          child: Column(
+          child: ConstrainedBox(
+           constraints: BoxConstraints(minHeight: room),
+           child: Column(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Column(
@@ -439,6 +431,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (false)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                         // On one line, a size down if it must: the skill's
@@ -502,12 +495,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                                                   height: 1.2,
                                                   fontWeight: FontWeight.w700,
                                                   color: inkGold)),
-                                        Text(tr(ref, 'tower_place_hint'),
-                                            style: const TextStyle(
-                                                fontFamily: InkFonts.prose,
-                                                fontSize: 12.5,
-                                                height: 1.25,
-                                                color: inkGrey)),
+
                                       ])),
                                 ]),
                               ))),
@@ -540,7 +528,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                 // without scrolling, the line just under them).
                 if (short) ...stripPart,
                 if (short) ...otherParts,
-              ]));
+              ])));
       // Place it here, Let the die decide and Keep my die stay fixed at the
       // foot, always in reach (360 x 640 with the phone's bars put them
       // below the screen); the die and its faces scroll above them.
