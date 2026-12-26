@@ -51,19 +51,21 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
     case FightEffect.poison:
       return fill('impact_poison', {'n': '$n', 'turns': '$turns'});
     case FightEffect.burn:
+      final storm =
+          tick?.doused ?? false ? ' ${trFor(lang, 'impact_burn_storm')}' : '';
       if (tick != null && tick.reasons.isNotEmpty) {
         // The sky changed the tick (rain halves it): "−2 → −1 HP (Rain)".
-        return fill('impact_burn_sky', {
-          'from': '${tick.base}',
-          'n': '${tick.amount}',
-          'why': tick.reasons.map((r) => trFor(lang, r)).join(', '),
-          'turns': '${tick.turnsLeft}',
-        });
+        return '${fill('impact_burn_sky', {
+              'from': '${tick.base}',
+              'n': '${tick.amount}',
+              'why': tick.reasons.map((r) => trFor(lang, r)).join(', '),
+              'turns': '${tick.turnsLeft}',
+            })}$storm';
       }
-      return fill('impact_burn', {
-        'n': '${tick?.amount ?? n}',
-        'turns': '${tick?.turnsLeft ?? turns}'
-      });
+      return '${fill('impact_burn', {
+            'n': '${tick?.amount ?? n}',
+            'turns': '${tick?.turnsLeft ?? turns}'
+          })}$storm';
     case FightEffect.chill:
       // n stacks out of max: each cuts its hits, at max it freezes.
       final left = cutting ?? n;

@@ -1660,9 +1660,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Someone names a price, and a prize.',
     AppLanguage.fr: 'Quelqu’un annonce un prix et un gain.',
   },
-  'tower_event_setback': {
-    AppLanguage.en: 'Setback',
-    AppLanguage.fr: 'Revers',
+  // The Trial before its roll: no word of its outcome (#1842).
+  'tower_event_trial': {
+    AppLanguage.en: 'A test',
+    AppLanguage.fr: 'Une épreuve',
   },
   'tower_event_rival': {
     AppLanguage.en: 'Rival',
@@ -6137,14 +6138,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Il vous laisse choisir quelle ligne il souligne.',
   },
   'tower_ware_skill_fresh': {
-    AppLanguage.en: 'A line struck out',
-    AppLanguage.fr: 'Une ligne rayée',
+    AppLanguage.en: 'A fresh line',
+    AppLanguage.fr: 'Une ligne neuve',
   },
   'tower_ware_skill_fresh_desc': {
-    AppLanguage.en:
-        'One of your skills struck out, and three fresh ones set before you.',
+    AppLanguage.en: 'Three rarer skills set before you: pick one.',
     AppLanguage.fr:
-        'Une de vos compétences rayée, et trois nouvelles posées devant vous.',
+        'Trois compétences plus rares posées devant vous\u00a0: à vous d’en choisir une.',
   },
   'tower_ware_dice_mastery': {
     AppLanguage.en: 'The die not yet earned',
@@ -16707,6 +16707,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Next turn: −{from} → −{n} HP ({why}) · {turns} turns left.',
     AppLanguage.fr:
         'Au prochain tour\u00a0: −{from} → −{n} PV ({why}) · encore {turns} tours.',
+  },
+  'impact_burn_storm': {
+    AppLanguage.en: 'The storm puts out every Burn after one tick.',
+    AppLanguage.fr: 'L’orage éteint toute Brûlure après un tour.',
   },
   'word_crit': {AppLanguage.en: 'Critical!', AppLanguage.fr: 'Critique\u00a0!'},
   'word_burn': {AppLanguage.en: 'Burning!', AppLanguage.fr: 'Brûlure\u00a0!'},

@@ -19,12 +19,7 @@ import '../../data/tower/tower_market.dart';
 import '../../data/tower/tower_tables.dart' show TowerTableKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_events.dart'
-    show
-        towerBloodHone,
-        towerBuy,
-        towerBuyExtraBoon,
-        towerSmith,
-        towerSmithableFaces;
+    show towerBloodHone, towerBuyExtraBoon, towerSmith, towerSmithableFaces;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
@@ -35,6 +30,7 @@ import 'tower_merchant_keeper.dart';
 import 'tower_floor_header.dart';
 import 'tower_offer_view.dart' show TowerOfferView, towerDieName;
 import 'tower_providers.dart';
+import 'tower_stall_gear.dart';
 import 'tower_store_menu.dart';
 
 /// Whether a Market is its own screen (the app); the tests keep the store's
@@ -97,7 +93,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
     return TowerStoreMenu(
       goods: market.stalls[i].goods,
       wallet: run.coins,
-      onBuy: (id) => tower.setRun(towerBuy(_now(), data, id)),
+      onBuy: (id) => towerBuyAsking(context, this.ref, _now(), data, id),
       onBuyExtra: () => tower.setRun(
           towerBuyExtraBoon(_now(), data, hero: towerHeroOf(_now(), data))),
       smithDice: [

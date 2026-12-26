@@ -441,6 +441,7 @@ class StatusTick {
     required this.amount,
     required this.turnsLeft,
     this.reasons = const [],
+    this.doused = false,
   });
 
   final StatusEffectType type;
@@ -448,6 +449,9 @@ class StatusTick {
   final int amount;
   final int turnsLeft;
   final List<String> reasons;
+
+  /// A rain storm puts the Burn out after this tick.
+  final bool doused;
 
   @override
   String toString() =>
@@ -480,7 +484,8 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
       shielded ||
       !burnSkyOn ||
       sky.factorFor('Fire') == 1) {
-    return StatusTick(type: type, base: base, amount: base, turnsLeft: turns);
+    return StatusTick(
+        type: type, base: base, amount: base, turnsLeft: turns, doused: doused);
   }
   return StatusTick(
     type: type,
@@ -488,5 +493,6 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     amount: max(1, sky.damage(base, 'Fire')),
     turnsLeft: turns,
     reasons: ['weather_${sky.kind.name}'],
+    doused: doused,
   );
 }

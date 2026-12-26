@@ -174,6 +174,8 @@ void main() {
     expect(burnDamageFor(stormDouse(burning, storm)), 0);
     // So the tip promises the one tick that comes, not both (#1826).
     expect(
+        nextTickFor(burning, StatusEffectType.burn, sky: storm).doused, isTrue);
+    expect(
         nextTickFor(burning, StatusEffectType.burn, sky: storm).turnsLeft, 1);
     expect(
         nextTickFor(burning, StatusEffectType.burn,

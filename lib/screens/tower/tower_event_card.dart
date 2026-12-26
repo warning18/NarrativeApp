@@ -556,7 +556,7 @@ class _TestCard extends ConsumerWidget {
       child: towerEventColumn(context, [
         const TowerEventVignette('setback'),
         TowerEventTag(
-            PixelGlyphs.towerSetback, tr(ref, 'tower_event_setback'), inkRed),
+            PixelGlyphs.towerSetback, tr(ref, 'tower_event_trial'), inkRed),
         const SizedBox(height: 6),
         Text(sub('tower_event_test_title', {'ability': ability}),
             style: theme.textTheme.titleMedium

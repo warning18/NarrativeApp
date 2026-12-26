@@ -1120,7 +1120,12 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.weaken => Icons.trending_down,
               },
               // Chill and Shock last "until used": their count is the stacks.
-              count: s.remainingTurns >= 1000 ? s.magnitude : s.remainingTurns,
+              // A Burn's turns are the sky's (a rain storm: one, #1826).
+              count: s.type == StatusEffectType.burn
+                  ? nextTickFor(effects, s.type, sky: _sky).turnsLeft
+                  : s.remainingTurns >= 1000
+                      ? s.magnitude
+                      : s.remainingTurns,
               color: switch (s.type) {
                 StatusEffectType.poison => Colors.lightGreenAccent,
                 StatusEffectType.burn => Colors.deepOrangeAccent,
@@ -1143,7 +1148,10 @@ extension _FightSimple on _FightScreenState {
                     StatusEffectType.weaken => FightEffect.weaken,
                   },
                   n: s.magnitude,
-                  turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns)),
+                  turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns,
+                  tick: s.type == StatusEffectType.burn
+                      ? nextTickFor(effects, s.type, sky: _sky)
+                      : null)),
       ];
 
   /// The foes' plates in one row above the group, never touching, and the
