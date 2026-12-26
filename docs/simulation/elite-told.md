@@ -102,4 +102,4 @@ The caps, seeds 1 to 8000, Heat 0, rules 32 → 33 (QA, on c14d2dca8):
 The new player on fresh seeds 8001 to 16000: 4.03 → 4.14 % (322 → 331 wins),
 so 3.93 → 3.95 % on 16,000. Rules 33 does not move it, but it sits right at
 the 4 % cap; whether to trim is the manager's or the user's call. A change that
-helps a new player needs this measure again.
+helps a new player needs a 16,000-seed reading first.
