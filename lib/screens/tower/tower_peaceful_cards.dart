@@ -274,12 +274,15 @@ class TowerParleyCard extends ConsumerWidget {
             .replaceAll('{ability}', tr(ref, '${ability}_label')),
       );
 
-  List<Widget> _passFail(WidgetRef ref) => [
+  // [cost] stands under the success line: it is what a talk that works
+  // gives up, not the price of failing (QA, round 2).
+  List<Widget> _passFail(WidgetRef ref, {Widget? cost}) => [
         TowerEventOutcome(
             Icons.check_circle_outline,
             inkPaper,
             tr(ref, 'tower_parley_pass'),
             _sub(ref, 'tower_parley_pass_text', {'n': landsOn})),
+        if (cost != null) cost,
         TowerEventOutcome(Icons.sports_mma, inkRed,
             tr(ref, 'tower_parley_fail'), tr(ref, 'tower_parley_fail_text')),
       ];
@@ -289,6 +292,15 @@ class TowerParleyCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
     final signed = modifier >= 0 ? '+$modifier' : '$modifier';
+    final cost = Padding(
+      // Under the success line's words, past its 16 px mark and gap.
+      padding: EdgeInsets.only(left: oathPass ? 0 : 24, top: 2),
+      child: Text(tr(ref, 'tower_parley_forgo_short'),
+          key: const Key('tower_parley_forgo'),
+          style: theme.textTheme.bodySmall?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: theme.colorScheme.onSurfaceVariant)),
+    );
     // One frame less (less is more, round 2): the sheet the event opens in
     // carries its picture and title; the card is its lines and buttons.
     return Padding(
@@ -330,12 +342,7 @@ class TowerParleyCard extends ConsumerWidget {
             onFirst: onTalk,
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
             firstLines: [
-              if (!oathPass) ..._passFail(ref),
-              Text(tr(ref, 'tower_parley_forgo_short'),
-                  key: const Key('tower_parley_forgo'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      fontStyle: FontStyle.italic,
-                      color: theme.colorScheme.onSurfaceVariant)),
+              if (oathPass) cost else ..._passFail(ref, cost: cost),
             ],
             secondKey: const Key('tower_parley_fight'),
             second: tr(ref, 'tower_parley_fight'),
