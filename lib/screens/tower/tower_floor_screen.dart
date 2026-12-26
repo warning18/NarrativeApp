@@ -112,7 +112,7 @@ import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
 import 'tower_fuse_moment.dart';
-import 'tower_sky.dart' show towerSkyOf;
+import 'tower_sky.dart' show towerSkyOfRun;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
@@ -1962,6 +1962,10 @@ class _FloorIntro extends ConsumerWidget {
                 TowerNextLootChip(run: run),
                 if (run.heat > 0)
                   TowerHeatChip(heat: run.heat, fever: run.isDescent),
+                if (run.isDescent && towerSkiesAhead(run).isNotEmpty)
+                  TowerSkyChip(
+                      run: run,
+                      onOpen: () => showDescentForecast(context, run)),
               ]),
             ),
             if (!run.isDescent)
@@ -2094,6 +2098,10 @@ class _FloorIntro extends ConsumerWidget {
               // older climbs keep their tags.
               if (towerSkiesAhead(run).isEmpty)
                 TowerWeatherTags(run: run, data: data)
+              // The Descent (rules 32): its weather is one small sign among the
+              // chips under the title, the forecast on tap (nothing here).
+              else if (run.isDescent)
+                const SizedBox.shrink()
               else
                 TowerSkyBox(
                     run: run,
@@ -2426,11 +2434,7 @@ class TowerSkeletonHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final kind = run.weather
-        ? towerSkyOf(run.seed, run.floor,
-                rules: run.rules, clearUntil: run.skyClearUntil)
-            .kind
-        : null;
+    final kind = run.weather ? towerSkyOfRun(run, run.floor).kind : null;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
