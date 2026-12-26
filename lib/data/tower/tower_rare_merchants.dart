@@ -233,10 +233,14 @@ List<TowerReward> towerRareFreshCards(
   return cards;
 }
 
+/// The mastery die of [hero]'s calling, owned or not.
+String? towerRareMasteryDieIdOf(SimCharacter hero) =>
+    towerMasteryDice[hero.professionId]?.id;
+
 /// The dice seller's mastery die: the calling's sidegrade die
 /// (towerMasteryDice) while the hero has none of it; null otherwise.
 String? towerRareMasteryDieOf(SimCharacter hero, TowerData data) {
-  final id = towerMasteryDice[hero.professionId]?.id;
+  final id = towerRareMasteryDieIdOf(hero);
   if (id == null || data.dice[id] == null) return null;
   if (hero.ownedDice.containsKey(id) || hero.diceId == id) return null;
   return id;
@@ -283,6 +287,20 @@ String? towerRareRelicOf(
   ]..sort();
   if (relics.isEmpty) return null;
   return relics[_rareRandom(run, floor, 3).nextInt(relics.length)];
+}
+
+/// The Relic [run] bought from the relic seller after [floor], or null.
+String? towerRareRelicSoldAt(TowerRun run, TowerData data, int floor) {
+  for (final card in run.stallExtra[floor] ?? const <TowerReward>[]) {
+    final item = data.items[card.id];
+    if (card.kind == TowerRewardKind.gear &&
+        card.id != towerPhoenixSigilId &&
+        item is Map &&
+        item['rarity'] == 'Relic') {
+      return card.id;
+    }
+  }
+  return null;
 }
 
 /// A piece of gear bought at a rare stall (the Relic, the Sigil): worn at

@@ -254,11 +254,14 @@ extension _FightBoardView on _FightScreenState {
               who: who,
               turns: effect.remainingTurns,
               body: body(FightEffect.weaken, effect)),
+          // Its turns too as the sky leaves them (a rain storm: one).
           StatusEffectType.burn => _effectIcon(
               FightEffect.burn, tr(ref, 'status_burn_label'),
-              badge: '${effect.remainingTurns}',
+              badge:
+                  '${nextTickFor(effects, StatusEffectType.burn, sky: _sky).turnsLeft}',
               who: who,
-              turns: effect.remainingTurns,
+              turns: nextTickFor(effects, StatusEffectType.burn, sky: _sky)
+                  .turnsLeft,
               // The next tick as the sky will make it (rain: −2 → −1).
               body: fightEffectBody(lang, FightEffect.burn,
                   tick:

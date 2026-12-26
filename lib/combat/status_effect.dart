@@ -456,7 +456,8 @@ class StatusTick {
 
 /// The next tick of [type] (Poison or Burn) on a fighter with [effects]
 /// under [sky]: 0 when the fighter has none. A Burn under a sky with a
-/// Fire factor ticks by it while [burnSkyOn] (at least 1).
+/// Fire factor ticks by it while [burnSkyOn] (at least 1); a rain storm puts
+/// it out as the round turns ([stormDouse]), so it has one tick left (#1826).
 StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     {WeatherEffects? sky}) {
   final base = switch (type) {
@@ -464,9 +465,13 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     StatusEffectType.burn => burnDamageFor(effects),
     _ => 0,
   };
-  final turns = effects
+  final lasting = effects
       .where((e) => e.type == type)
       .fold(0, (most, e) => max(most, e.remainingTurns));
+  final doused = type == StatusEffectType.burn &&
+      sky != null &&
+      !identical(stormDouse(effects, sky), effects);
+  final turns = doused ? min(1, lasting) : lasting;
   final shielded =
       effects.any((e) => e.type == StatusEffectType.burn && e.ignoresWeather);
   if (base <= 0 ||

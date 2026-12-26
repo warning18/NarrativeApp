@@ -172,6 +172,14 @@ void main() {
     expect(storm.storm, isTrue);
     expect(WeatherEffects.of(WeatherKind.dust, storm: true).storm, isFalse);
     expect(burnDamageFor(stormDouse(burning, storm)), 0);
+    // So the tip promises the one tick that comes, not both (#1826).
+    expect(
+        nextTickFor(burning, StatusEffectType.burn, sky: storm).turnsLeft, 1);
+    expect(
+        nextTickFor(burning, StatusEffectType.burn,
+                sky: WeatherEffects.of(WeatherKind.rain))
+            .turnsLeft,
+        2);
     expect(stormDouse(burning, WeatherEffects.of(WeatherKind.rain)),
         same(burning));
     const legend = [
@@ -182,6 +190,7 @@ void main() {
           ignoresWeather: true)
     ];
     expect(stormDouse(legend, storm), same(legend));
+    expect(nextTickFor(legend, StatusEffectType.burn, sky: storm).turnsLeft, 2);
     burnSkyOverride = false;
     expect(stormDouse(burning, storm), same(burning));
   });

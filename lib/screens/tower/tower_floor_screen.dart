@@ -34,6 +34,7 @@ import '../../data/tower/tower_floor_effects.dart'
 import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
+        towerDoorChose,
         towerDoorKindOf,
         towerDoorOfferOf,
         towerDoorPending,
@@ -2158,11 +2159,13 @@ class _FloorIntro extends ConsumerWidget {
       return page;
     }
     // A sudden event first shows its card (B); a tap opens the choice.
+    // One the player chose at the doors opens at once.
     final shown = event;
     final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
     if (shown != null &&
         shown.kind != null &&
         onEventIntro != null &&
+        !towerDoorChose(run, shown.kind!) &&
         eventIntroSeen != introKey) {
       return Stack(fit: StackFit.expand, children: [
         IgnorePointer(child: Opacity(opacity: 0.35, child: page)),

@@ -202,7 +202,14 @@ void main() {
         .cardId!;
     run = towerBuy(run, data, 'relic_piece');
     expect(towerHeroOf(run, data).equippedBySlot.values, contains(relic));
+    // Its line, sold, still shows the one bought (#1729).
+    String? shown() => towerEventOf(run, data)!
+        .stock!
+        .firstWhere((s) => s.id == 'relic_piece')
+        .cardId;
+    expect(shown(), relic);
     run = towerBuy(run, data, 'relic_sigil');
+    expect(shown(), relic);
     final hero = towerHeroOf(run, data);
     // Worn whatever its score (the Relic before it off, when they share a
     // slot).

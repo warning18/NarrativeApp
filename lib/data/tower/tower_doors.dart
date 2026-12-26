@@ -449,6 +449,11 @@ TowerEventKind? towerDoorEventOn(TowerRun run) {
   return id == null ? null : towerDoorEventOf(id);
 }
 
+/// Whether the event or the store [kind] on [run]'s landing is the door the
+/// player has just chosen there: no surprise to announce.
+bool towerDoorChose(TowerRun run, TowerEventKind kind) =>
+    run.floor > run.crest && towerDoorTakenAt(run, run.floor) == kind.name;
+
 /// [run]'s floor is fought behind an Elite door: its fork's landing, met
 /// for the first time, its door the Elite (towerFloorOf: the foes as a
 /// shortcut's).
