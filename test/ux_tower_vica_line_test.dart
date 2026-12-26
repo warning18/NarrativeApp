@@ -88,4 +88,24 @@ void main() {
     await t.pump();
     expect(s.log, ['closed']);
   });
+
+  testWidgets('a ring on the page edge makes no box of negative size',
+      (t) async {
+    await t.binding.setSurfaceSize(const Size(384, 832));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Stack(children: [
+      TowerVicaLine(
+        text: 'x',
+        portrait: guidePortraitAsset('Neutral'),
+        top: 300,
+        ring: const Rect.fromLTWH(0, 0, 60, 60),
+        onClose: () {},
+      ),
+    ]))));
+    await t.pump();
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const Key('tower_vica_line_ring')), findsOneWidget);
+  });
 }

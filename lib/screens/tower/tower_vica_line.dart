@@ -53,7 +53,9 @@ class TowerVicaLine extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.expand(
         child: LayoutBuilder(builder: (context, box) {
           final all = Offset.zero & box.biggest;
-          final hole = ring?.inflate(3);
+          // Kept inside the page, so a ring on an edge never makes a box of
+          // negative size.
+          final hole = ring?.inflate(3).intersect(all);
           return Stack(children: [
             // The tap that closes is taken here: the page never sees it.
             if (hole == null)
