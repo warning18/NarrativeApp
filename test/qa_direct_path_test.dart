@@ -38,14 +38,19 @@ bool _plain(TowerRun run) {
 
 /// The first climb with one of [floors], won with half the health, that leads
 /// to a floor that is [next] (no ambush: it opens its fight by itself).
-TowerRun _won(List<int> floors, bool Function(TowerRun run) next) {
+/// [tested]: the floor won asks its test on the way up.
+TowerRun _won(List<int> floors, bool Function(TowerRun run) next,
+    {bool tested = false}) {
   for (var seed = 1; seed <= 300; seed++) {
     final start = climb152(seed);
     for (final floor in floors) {
       final run = towerAfterFight(start.copyWith(floor: floor), data152,
           won: true, healthLeft: start.health ~/ 2);
       final up = start.copyWith(floor: floor + 1);
-      if (!run.checkPending &&
+      if ((_eventOf(start.copyWith(floor: floor))?.kind ==
+                  TowerEventKind.test) ==
+              tested &&
+          (tested || !run.checkPending) &&
           !_floorOf(up).ambush &&
           !towerAmbushFloor(up) &&
           next(up)) {
@@ -75,12 +80,14 @@ void main() {
         (TowerRun next) => _eventOf(next)?.kind == TowerEventKind.test
       ),
       ('a guardian next', [4], (TowerRun next) => _eventOf(next) == null),
+      ('a floor won whose test is still to roll', [1, 2], (TowerRun _) => true),
     ]) {
       rootBundle.clear();
       InkSprites.reset();
       final rig = Rig152(tester, '/tmp/qa_direct_path', AppLanguage.en);
       await rig.boot({
-        ...runPrefs152(_won(floors, which)),
+        ...runPrefs152(
+            _won(floors, which, tested: name.contains('still to roll'))),
         'tower_auto_first_roll': false,
       }, size: const Size(384, 832));
       await rig.openTower();
@@ -110,9 +117,20 @@ void main() {
           'tower_fight',
           'tower_foe_banner',
         ].where(rig.has).firstOrNull;
+        // Behind a sheet too; a fork's doors alone keep their page.
         if (rig.has('tower_floor_label') &&
-            (next == null || next == 'tower_fight')) {
+            !(next ?? last ?? '').startsWith('tower_door')) {
           old.add('after $last');
+        }
+        // The flag says what it opens.
+        if (next == 'tower_foe_banner') {
+          await rig.settle(10);
+          // (The tap before may have opened the fight already.)
+          if (inFight() || !rig.has('tower_foe_banner')) continue;
+          if (!rig.has('tower_foe_banner_word') ||
+              !rig.has('tower_foe_banner_names')) {
+            wrong.add('$name: the flag has no words after $last');
+          }
         }
         if (next == null) {
           await rig.settle(4);
