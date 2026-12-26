@@ -2122,11 +2122,12 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && face.type == 'Mana' && face.value > 0)
-        (kind: 'mana', n: face.value)
-      // A mana skill (the Drawer's Dip the Nib): the ink it draws.
-      else if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained),
+      // The mana the face gives, Wisdom's bonus in it (QA's board B: "+1"
+      // for a face worth 3); a mana skill's (the Drawer's Dip the Nib) too.
+      if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained)
+      else if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
     ];
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
