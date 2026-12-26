@@ -210,6 +210,8 @@ void main() {
       // The end tally, with coins left and a first-win bonus.
       final over = _table().copyWith(status: TowerStatus.dead, floor: 23);
       await open(TowerEndScreen(run: over, progress: _full, firstWinBonus: 20));
+      await tester.tap(find.byKey(const Key('tower_end_details')));
+      await settle();
       await whole('tower_end_banked', 'the end tally', tappable: false);
       await whole('tower_end_first_win', 'the end tally', tappable: false);
 

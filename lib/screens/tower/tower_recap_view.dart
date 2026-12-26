@@ -136,7 +136,12 @@ class TowerRecapPanel extends ConsumerWidget {
       {super.key,
       required this.killer,
       required this.hint,
-      this.descent = false});
+      this.descent = false,
+      this.compact = false});
+
+  /// The end screen's own: the killer and the hint only (the blows and the
+  /// potions left are one tap away, TowerRecapDetails).
+  final bool compact;
 
   final TowerKiller killer;
   final String hint;
@@ -150,7 +155,7 @@ class TowerRecapPanel extends ConsumerWidget {
     final paper = towerEndText(context);
     return TowerEndSlab(
       key: const Key('tower_recap_panel'),
-      title: tr(ref, 'tower_recap_title'),
+      title: compact ? null : tr(ref, 'tower_recap_title'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -184,15 +189,17 @@ class TowerRecapPanel extends ConsumerWidget {
               ),
             ),
           ]),
-          if (w.blows.isNotEmpty) ...[
+          if (!compact && w.blows.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(tr(ref, 'tower_recap_blows').toUpperCase(),
                 style: paper.labelSmall?.copyWith(letterSpacing: 0.8)),
             const SizedBox(height: 3),
             _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
           ],
-          const SizedBox(height: 4),
-          Text(w.potions, style: paper.bodySmall),
+          if (!compact) ...[
+            const SizedBox(height: 4),
+            Text(w.potions, style: paper.bodySmall),
+          ],
           if (w.hint.isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
@@ -208,5 +215,34 @@ class TowerRecapPanel extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// What the compact recap leaves out: the last blows and the potions left.
+class TowerRecapDetails extends ConsumerWidget {
+  const TowerRecapDetails(
+      {super.key,
+      required this.killer,
+      required this.hint,
+      this.descent = false});
+
+  final TowerKiller killer;
+  final String hint;
+  final bool descent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final w = towerRecapWordsOf(ref, killer, hint, descent: descent);
+    final paper = towerEndText(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (w.blows.isNotEmpty) ...[
+        Text(tr(ref, 'tower_recap_blows').toUpperCase(),
+            style: paper.labelSmall?.copyWith(letterSpacing: 0.8)),
+        const SizedBox(height: 3),
+        _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
+      ],
+      const SizedBox(height: 4),
+      Text(w.potions, style: paper.bodySmall),
+    ]);
   }
 }
