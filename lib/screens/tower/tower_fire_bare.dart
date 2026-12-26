@@ -78,8 +78,14 @@ class TowerFireTop extends ConsumerWidget {
                     style: inkDisplay(13, inkGrey, height: 1)
                         .copyWith(shadows: shade)),
               ])),
-        const Spacer(),
-        TowerFireSky(run: run, onTap: onSky),
+        // The weather takes the room left, smaller when a storm and the
+        // next sky need more (a cleared floor's chip ran over, Core's test).
+        Expanded(
+            child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TowerFireSky(run: run, onTap: onSky)))),
         const FeedbackSlot(),
       ]),
     );
