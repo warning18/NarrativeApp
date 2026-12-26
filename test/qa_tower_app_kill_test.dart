@@ -171,11 +171,14 @@ void main() {
     // it waits on Roll, not begun; the first roll begins it once more.
     await tapKey(tester, 'tower_continue');
     final enter = find.text(t('enter_battle_button'));
-    expect(enter, findsOneWidget, reason: 'the fight\'s card is not open');
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
-    await settle(tester, 10);
+    expect(find.byType(FightScreen), findsOneWidget,
+        reason: 'the fight is not open');
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.pump();
+      await tester.tap(enter);
+      await settle(tester, 10);
+    }
     expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
     expect((await savedRun())!.containsKey('fighting'), isFalse,
         reason: 'a fight not rolled is marked begun');
@@ -209,8 +212,8 @@ void main() {
     await tapKey(tester, 'tower_continue');
     // The fight's card is opened, the battle not entered: back out.
     await tapKey(tester, 'tower_fight');
-    expect(find.text(t('enter_battle_button')), findsOneWidget,
-        reason: 'the pre-battle card is not there');
+    expect(find.byType(FightScreen), findsOneWidget,
+        reason: 'the fight did not open');
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav.maybePop);
     await settle(tester, 10);

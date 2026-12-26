@@ -756,7 +756,11 @@ void main() {
       InkWeatherStore.save('tower', _underSky);
       expect(await r.tap('tower_fight', rounds: 12), isTrue);
       InkWeatherStore.save('tower', _underSky);
-      await tester.tap(find.text('Enter Battle'), warnIfMissed: false);
+      // The page before the fight, while there is one (gone in v2.10.522).
+      final enter = find.text('Enter Battle');
+      if (enter.evaluate().isNotEmpty) {
+        await tester.tap(enter, warnIfMissed: false);
+      }
       await r.settle(20);
       // The foes' dice land and the board is the player's.
       for (var i = 0; i < 60 && roll.evaluate().isEmpty; i++) {

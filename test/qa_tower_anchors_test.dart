@@ -83,11 +83,12 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
     expect(find.byType(FightScreen), findsOneWidget, reason: 'no fight');
-    // The set-up's page first: Enter the battle.
-    expect(rig.has('fight_enter_battle'), isTrue, reason: 'no set-up page');
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The set-up's page first, while there is one: Enter the battle.
+    if (rig.has('fight_enter_battle')) {
+      await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    }
     await tester.pump(const Duration(milliseconds: 200));
     // The sprites load off the main loop.
     for (var i = 0;
