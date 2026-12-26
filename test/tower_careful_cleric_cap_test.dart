@@ -84,6 +84,8 @@ void main() {
     // was 593 / 60071.
     // The merchant of floor 9 (#1241, tower_floor9_stall.dart; 24.75 ->
     // 25.33 %): was 594 / 60087.
-    expect(pin, (top: 608, floorSum: 59967));
+    // 2.10.530, rules 33 (the Elite told before its fight, its XP unpaid;
+    // every rank gains at least one): was 608 / 59967.
+    expect(pin, (top: 602, floorSum: 60005));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

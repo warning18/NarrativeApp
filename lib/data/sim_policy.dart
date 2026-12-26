@@ -205,6 +205,8 @@ Map<String, String> simSkillAssignments({
   required Map<String, dynamic> skills,
   Map<String, int> tiers = const {},
   Set<int> taken = const {},
+  bool rankFloor = false,
+  int baseDamage = 0,
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
@@ -226,8 +228,9 @@ Map<String, String> simSkillAssignments({
     }
   }
   int tier(String id) => tiers[id] ?? 0;
-  double score(String id) => simSkillScore(
-      applySkillTier(skills[id] as Map<String, dynamic>, tier(id)));
+  double score(String id) =>
+      simSkillScore(applySkillTier(skills[id] as Map<String, dynamic>, tier(id),
+          rankFloor: rankFloor, baseDamage: baseDamage));
   final ranked = [
     for (final id in unlocked)
       if (!placed.contains(id) &&

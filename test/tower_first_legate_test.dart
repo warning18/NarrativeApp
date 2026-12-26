@@ -92,6 +92,8 @@ void main() {
         // The simulator plays the skills' extras (#1798): was 21 / 7 / 3327.
         // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was
         // 21 / 7 / 3323.
-        (wall: 10, top: 8, floorSum: 3448));
+        // 2.10.530, rules 33 (the Elite told before its fight, its XP
+        // unpaid; every rank gains at least one): was 10 / 8 / 3448.
+        (wall: 8, top: 7, floorSum: 3426));
   });
 }
