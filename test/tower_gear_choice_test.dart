@@ -209,7 +209,8 @@ void main() {
         final after = towerPick(run, data, 0);
         final got = after.loot[run.floor]!;
         if (got.kind != TowerRewardKind.gear) {
-          expect(after.pendingGear, isNull);
+          // Its second card may still ask (#1822).
+          expect(after.pendingGear?.twin ?? true, isTrue);
           continue;
         }
         // As weak as the piece the fixture wears: the replay's tie, not ours.
