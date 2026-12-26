@@ -319,7 +319,9 @@ void main() {
   // floor): was 15 / 145 / 8074.
   // The simulator plays the skills' extras (#1798, QA's OK): was
   // 17 / 143 / 8056.
-  const none = (top: 17, floor20: 142, floorSum: 8052);
+  // #1879 (Whirlwind and Reaping Whirl deal half to the other foes): no
+  // unlocks was 17 / 142 / 8052; all unlocks unchanged.
+  const none = (top: 17, floor20: 142, floorSum: 8050);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
