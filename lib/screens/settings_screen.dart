@@ -814,7 +814,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Expanded(
             child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis)),
         const SizedBox(width: 6),
-        const Icon(Icons.info_outline, size: 18),
+        const Icon(Icons.info_outline, size: IconSize.s16),
       ]),
     );
   }
