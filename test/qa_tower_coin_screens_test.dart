@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
+    show towerLooksTabOn;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -59,6 +61,8 @@ final _full = TowerProgress(
     worn: const ['purse']);
 
 void main() {
+  setUp(() => towerLooksTabOn = true);
+  tearDown(() => towerLooksTabOn = false);
   // Not about the clan pouches (on since v2.10.82): pinned off so the
   // screens walked here meet no pouch step (ux_tower_pouch_screen_test
   // holds that step).
@@ -201,11 +205,6 @@ void main() {
       await tester.tap(find.byKey(const Key('tower_marks_tab_2')));
       await settle();
       await whole('tower_trim_ash', 'the trims tab');
-
-      // The door's perk slot (at the top of the Marks screen since v2.10.249).
-      await open(const TowerMarksScreen(),
-          prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())});
-      await whole('tower_door_slot_0', 'the door');
 
       // The end tally, with coins left and a first-win bonus.
       final over = _table().copyWith(status: TowerStatus.dead, floor: 23);

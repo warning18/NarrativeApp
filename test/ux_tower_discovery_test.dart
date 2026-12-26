@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -125,6 +126,7 @@ void main() {
         container: cs, child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = key('tower_show_all_switch');
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(cs.read(towerDiscoveryProvider).showAll, isFalse);

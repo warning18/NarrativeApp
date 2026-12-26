@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.526+1608]
+
+- **The Marks page is lighter.** The Buy button is one flat red button of one size everywhere. What you own folds under one line, the perks fold while the Unlocks are not all bought, and each tab lights the number of things you can buy now (the same number as the Marks button on the end page). The record (best floor, climbs, wins) sits quietly at the foot of the page. The Looks tab is hidden until the banner trims are drawn; the ones already bought stay in your save.
+- **Settings are folds, one open at a time, with one Fight speed.** Slow, Normal, Fast, x2 or x4 replaces the three older rows (dice speed, action pace and animation speed); your old choices carry over to the nearest. Each setting says one short sentence, the rest is under its (i).
+- **Two letters of the pixel font read better:** the B has a flat left side and the G a wider mouth, so "Brine" no longer reads "Grine".
+
 ## [2.10.525+1607]
 
 - **The hero in a fight is the one you chose.** The figure seen from behind, in the ordinary fights and in the giants' fights, is your own hero (their people and calling), not a stand-in. A hero too dark for the floor gets a thin warm edge, and the health plate starts after the widest figure, so the hero is always whole.
