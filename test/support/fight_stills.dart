@@ -187,6 +187,7 @@ class Still {
       this.ambush = false,
       this.dark = false,
       this.onFirstRoll,
+      this.dieSheet,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -224,6 +225,9 @@ class Still {
 
   /// The direct path's commit (FightScreen.onFirstRoll), when set.
   final VoidCallback? onFirstRoll;
+
+  /// The direct path's die sheet (FightScreen.dieSheet), when set.
+  final Widget Function(BuildContext, double, VoidCallback)? dieSheet;
   final Map<String, dynamic> session;
 }
 
@@ -319,6 +323,7 @@ Future<void> pushStill(Scene scene, Still still,
                     enemyId: id,
                     enemy: record,
                     onFirstRoll: still.onFirstRoll,
+                    dieSheet: still.dieSheet,
                     additionalEnemyIds: [
                       for (final f in still.foes.skip(1)) f.$1,
                     ],

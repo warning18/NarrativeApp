@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_sky_view.dart'
+    show TowerSkySign, TowerSkyVicaLine;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/climate.dart';
@@ -104,34 +106,82 @@ void main() {
       }
       final at = '$name $lang ${w.round()}x${h.round()}';
       expect(tester.takeException(), isNull, reason: at);
-      expect(find.byKey(const Key('tower_sky_box')), findsOneWidget,
-          reason: at);
-      expect(find.byKey(const Key('tower_sky_head')), findsOneWidget,
-          reason: at);
-      // The coming sky's sign on the route.
-      expect(find.byKey(const Key('tower_ladder_sky_next')), findsWidgets,
-          reason: at);
-      final vica =
-          find.byWidgetPredicate((x) => '${x.key}'.contains('tower_sky_vica_'));
+      // Fire B (2.10.521): by the fire the weather is one chip at the top
+      // (the sky now, the one coming when it changes soon); a tap opens the
+      // forecast with every effect. The floor's condition stays a red tag.
+      final chip = find.byKey(const Key('tower_fire_sky'));
+      expect(chip, findsOneWidget, reason: at);
+      final signs =
+          find.descendant(of: chip, matching: find.byType(TowerSkySign));
+      expect(signs, findsWidgets, reason: at);
       switch (name) {
-        case 'sheet' || 'fog':
-          expect(find.byKey(const Key('tower_sky_effects')), findsOneWidget,
-              reason: at);
-          expect(vica, findsNothing, reason: at);
         case 'vica':
-          // By the fire, before the ash: Vica's warning.
-          expect(find.byKey(const Key('tower_sky_vica_ash')), findsOneWidget,
-              reason: at);
+          // Before the ash: the chip says it is coming.
+          expect(
+              tester
+                  .widgetList<TowerSkySign>(signs)
+                  .any((s) => s.kind == WeatherKind.ash),
+              isTrue,
+              reason: '$at: the ash coming, on the chip');
         case 'condition':
           final floor = towerFloorOf(run, data);
           final c = towerConditionOf(run, floor)!;
           expect(find.byKey(Key('tower_condition_${c.name}')), findsOneWidget,
               reason: at);
+        default:
+          break;
+      }
+      if (name == 'sheet' || name == 'fog') {
+        await tester.tap(chip);
+        await settleRounds(tester, rounds: 12, realMs: 30);
+        expect(
+            find.byWidgetPredicate(
+                (x) => '${x.key}'.contains('tower_arrival_')),
+            findsWidgets,
+            reason: '$at: the forecast from the chip');
       }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 3));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 80)));
     }
+
+    // Off the fire (a floor page): the sky box with its head and effects,
+    // as before fire B.
+    towerBonfireOn = false;
+    mockTts();
+    final page = at(start(rainy), 2);
+    SharedPreferences.setMockInitialValues({
+      'tutorial_enabled': false,
+      'app_language': 'en',
+      ...runPrefs152(page),
+      'tower_run_v1': jsonEncode(page.toJson()),
+    });
+    usePhone(tester, const Size(360, 800));
+    final c2 = ProviderContainer();
+    addTearDown(c2.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: c2, child: const MaterialApp(home: TowerFloorScreen())));
+    await settleRounds(tester, rounds: 30, realMs: 30);
+    for (final got in ['Got it', 'Compris']) {
+      if (find.text(got).evaluate().isNotEmpty) {
+        await tester.tap(find.text(got).first, warnIfMissed: false);
+        await settleRounds(tester, rounds: 12, realMs: 30);
+      }
+    }
+    expect(find.byKey(const Key('tower_sky_box')), findsOneWidget);
+    expect(find.byKey(const Key('tower_sky_head')), findsOneWidget);
+    expect(find.byKey(const Key('tower_sky_effects')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Vica warns of a hard sky ahead, by a fire that keeps its box',
+      (tester) async {
+    await tester.pumpWidget(const ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(body: TowerSkyVicaLine(kind: WeatherKind.ash)))));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_sky_vica_ash')), findsOneWidget);
   });
 }

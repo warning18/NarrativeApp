@@ -530,6 +530,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The sky as the floor's sheet foretells it (rules 29, Maps' mock-up;
   // Narrative's words, docs/proposals/tower-weather-words.md): the line, then
   // one row of what each sky gives and takes, good first.
+  // The weather chip on the fire page (2.10.521), read out by screen
+  // readers; a tap opens the forecast.
+  'tower_fire_sky': {
+    AppLanguage.en: 'Weather ahead',
+    AppLanguage.fr: 'Le temps à venir',
+  },
   'tower_forecast_until': {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
@@ -543,7 +549,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // present stretch and the next alike, as it names the floor.
   'tower_forecast_storm': {
     AppLanguage.en: '{name} on floor {n}, from round 2',
-    AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
+    AppLanguage.fr: '{name} à l\u2019étage {n}, dès la 2e manche',
   },
   // The long press: what each storm does (n: the share of health).
   'tower_storm_thunderstorm': {
@@ -2089,6 +2095,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'heals {n}% of your health',
     AppLanguage.fr: 'rend {n}\u00a0% de votre santé',
   },
+  'tower_bargain_ember_gain_full': {
+    AppLanguage.en: 'nothing to heal, your health is full',
+    AppLanguage.fr: 'rien à soigner, votre santé est au maximum',
+  },
   'tower_bargain_ember_cost_text': {
     AppLanguage.en: '{n} coins',
     AppLanguage.fr: '{n} pièces',
@@ -2464,6 +2474,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
+  // The bag by the hero on the fire page (2.10.521): the four tabs behind
+  // it, read out by screen readers.
+  'tower_fire_bag': {
+    AppLanguage.en: 'Bag: stats, gear, dice and spells',
+    AppLanguage.fr: 'Sac\u00a0: caractéristiques, équipement, dés et sorts',
+  },
   'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
   'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
   'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},
@@ -4265,6 +4281,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Soignez {n} points de vie\u00a0; un mauvais sort sur le prochain combat est levé.',
   },
+  // At full health (#1946); with no Hex to lift, tower_door_figure_rest_full.
+  'tower_door_figure_shrine_full_hex': {
+    AppLanguage.en: 'Health is full: a Hex on the next fight is lifted.',
+    AppLanguage.fr:
+        'Santé au maximum\u00a0: un mauvais sort sur le prochain combat est levé.',
+  },
   'tower_door_figure_cache': {
     AppLanguage.en: '+{coins} coins.',
     AppLanguage.fr: '+{coins}\u00a0pièces.',
@@ -5039,6 +5061,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_hand_banish_first': {
     AppLanguage.en: 'Hold a card first',
     AppLanguage.fr: 'Tenez d’abord une carte',
+  },
+  // The direct path (2.10.522): the die's ⇄ mark on the fight page, and the
+  // sheet of the hero's dice it opens before the first roll.
+  // The fire's flag (2.10.522): a guardian's floor says so under "Fight".
+  'tower_banner_guardian': {
+    AppLanguage.en: 'Guardian',
+    AppLanguage.fr: 'Gardien',
+  },
+  'tower_die_swap': {
+    AppLanguage.en: 'Change die',
+    AppLanguage.fr: 'Changer de dé',
+  },
+  'tower_die_pick_title': {
+    AppLanguage.en: 'Fight with',
+    AppLanguage.fr: 'Combattre avec',
   },
   'tower_fight_with': {
     AppLanguage.en: 'Fight with {die}',
@@ -17603,8 +17640,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La santé remonte à {n} / {max}',
   },
   'tower_bm_bag': {
-    AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
-    AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
+    AppLanguage.en: 'Potions ×{t} · antidotes ×{a}',
+    AppLanguage.fr: 'Potions ×{t} · antidotes ×{a}',
+  },
+  // A tap on the bag's potion box: where the next fight's potions come from.
+  'tower_bm_potions': {
+    AppLanguage.en: 'Flask {f}, refilled each fight · bag {p}/{cap}',
+    AppLanguage.fr: 'Fiole {f}, remplie à chaque combat · sac {p}/{cap}',
   },
   'tower_inv_bag': {AppLanguage.en: 'Bag', AppLanguage.fr: 'Sac'},
   'tower_inv_bag_aside': {

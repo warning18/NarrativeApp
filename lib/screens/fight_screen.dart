@@ -215,6 +215,7 @@ import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
 import 'tower/descent_words.dart' show towerKeyFor;
+import 'tower/tower_die_pick.dart' show TowerDieSwapMark, TowerRuleTag;
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
@@ -312,6 +313,12 @@ const StatusEffect _venomousPoison = venomousPoison;
 
 const int _maxRolls = maxRollsPerTurn;
 
+/// Whether a Tower fight on the direct path ([FightScreen.onFirstRoll])
+/// opens on the fight itself, with no pre-battle page (2.10.522). Off in the
+/// tests, as in test/flutter_test_config.dart (the older ones press Enter
+/// Battle); the tests of the direct path turn it on.
+bool fightDirectStart = true;
+
 class FightScreen extends ConsumerStatefulWidget {
   const FightScreen({
     super.key,
@@ -325,6 +332,7 @@ class FightScreen extends ConsumerStatefulWidget {
     this.onRound,
     this.onFirstRoll,
     this.reopened = false,
+    this.dieSheet,
     this.onFoeDice,
     this.onFinished,
     this.rival = false,
@@ -364,6 +372,12 @@ class FightScreen extends ConsumerStatefulWidget {
   /// die picked again, towerRepickDie): its entrance is not played twice.
   /// Looks only.
   final bool reopened;
+
+  /// The direct path's die picker (2.10.522): the hero's dice, in a sheet
+  /// the die's ⇄ mark opens on the fight page before the first roll, at most
+  /// [maxHeight] tall; [close] puts it away. Null: no mark.
+  final Widget Function(
+      BuildContext context, double maxHeight, VoidCallback close)? dieSheet;
 
   /// Told the round's foes' dice as they land (fight_foe_dice.dart's
   /// FoeDieView list, read at the party's tier), each round of a fight
@@ -425,6 +439,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// roll made, or an ambush's first blow struck. Every fight with no
   /// onFirstRoll is committed as it starts.
   bool _committed = false;
+
+  /// The direct path (2.10.522): a Tower fight with [FightScreen.onFirstRoll]
+  /// has no pre-battle page, it opens on the fight itself; set once its
+  /// start is asked for.
+  bool _directStartAsked = false;
+
+  /// Whether the direct path's die sheet is up ([FightScreen.dieSheet]).
+  bool _dieSheetOpen = false;
+
+  /// Whether this fight takes the direct path ([_directStart]).
+  bool get _direct => widget.onFirstRoll != null && widget.modifiers.tower;
   bool _over = false;
   bool _won = false;
 
@@ -1318,11 +1343,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// [child] with the entrance card of the first boss or named foe in this
   /// fight laid over it (hasEntranceCard); none in a test or a lesson.
   Widget _withEntrance(Widget child) {
-    final named = widget.modifiers.isTest || widget.modifiers.tutorial
-        ? null
-        : widget._allEnemyEntries
-            .where((e) => hasEntranceCard(e.key, e.value))
-            .firstOrNull;
+    // A fight opened again (its die picked again) plays it once only.
+    final named =
+        widget.reopened || widget.modifiers.isTest || widget.modifiers.tutorial
+            ? null
+            : widget._allEnemyEntries
+                .where((e) => hasEntranceCard(e.key, e.value))
+                .firstOrNull;
     if (named == null) return child;
     return FightEntrance(
       enemyId: named.key,
@@ -1331,6 +1358,21 @@ class _FightScreenState extends ConsumerState<FightScreen>
       boss: isBossEnemy(named.key, named.value),
       child: child,
     );
+  }
+
+  /// The direct path's opening (2.10.522): a Tower fight with
+  /// [FightScreen.onFirstRoll] starts as it opens, its ground alone shown for
+  /// the one frame before; null on every other fight (its pre-battle page).
+  Widget? _directStart(
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    if (!_direct || !fightDirectStart) return null;
+    if (!_directStartAsked) {
+      _directStartAsked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_started) _startFight(skills, items);
+      });
+    }
+    return IgnorePointer(child: _buildBackdrop(veil: 0));
   }
 
   /// [setState] for the part files: it is @protected, so the extensions
@@ -1523,7 +1565,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: (_colossus != null || _simple) && _started
+        appBar: (_colossus != null || _simple) &&
+                (_started || (_direct && fightDirectStart))
             ? null
             : AppBar(
                 title: _buildTitle(),
@@ -1551,9 +1594,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
                   if (widget.modifiers.tower) const FeedbackSlot(),
                 ],
               ),
-        extendBodyBehindAppBar: (_colossus != null || _simple) && _started,
+        extendBodyBehindAppBar: (_colossus != null || _simple) &&
+            (_started || (_direct && fightDirectStart)),
         body: _withEntrance(_victoryTapArea(!_started
-            ? _buildSetup(dice, skills, items, session)
+            ? _directStart(skills, items) ??
+                _buildSetup(dice, skills, items, session)
             : _colossus != null
                 ? FightNoticeScope(
                     show: _fightNoticeShow,

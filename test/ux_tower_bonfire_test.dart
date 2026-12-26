@@ -32,9 +32,15 @@ void main() {
       await tester.tapAt(const Offset(5, 500));
       await rig.settle(10);
       expect(rig.has('tower_bonfire'), bonfire, reason: 'floor $floor');
-      expect(rig.has('tower_bonfire_info'), bonfire, reason: 'the words');
+      // Fire B (2.10.521): by the fire the page says nothing (the scene,
+      // its top strip and the flag say it); the health shows over the hero
+      // only when hurt (this hero is whole).
+      expect(rig.has('tower_bonfire_info'), isFalse, reason: 'no words');
+      expect(rig.has('tower_fire_floor'), bonfire, reason: 'the top strip');
       expect(rig.has('tower_hero_figure'), !bonfire, reason: 'the hero band');
-      expect(rig.has('tower_health'), isTrue, reason: 'health is always there');
+      expect(rig.has('tower_health'), !bonfire,
+          reason: 'the floor page keeps its health');
+      expect(rig.has('tower_fire_health'), isFalse, reason: 'whole: no bar');
       // By the fire the flag is the way in; a boss floor keeps Fight
       // (the user's note of 20 December, v2.10.403).
       expect(rig.has('tower_fight'), !bonfire,
