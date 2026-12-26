@@ -101,6 +101,71 @@ void main() {
     await close(tester);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  testWidgets('a guardian felled: no foe and no plate stand behind the win',
+      (tester) async {
+    final s = await open(
+        tester,
+        Still('guardian-win', (_) async {}, floor: 5, faces: [
+          attack('None', 9)
+        ], foes: [
+          ('brine_jack', foe('brine_jack', health: 4))
+        ], winLoot: (
+          packets: ['assets/visuals/tower_packets/packet_gear_closed.png'],
+          coins: 4
+        )));
+    for (var i = 0; i < 8 && s.won == null; i++) {
+      await s.round();
+    }
+    for (var i = 0; i < 8; i++) {
+      await s.tick();
+    }
+    expect(find.byKey(const Key('simple_victory_word')), findsOneWidget);
+    expect(
+        find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == 'FightFoePlate'),
+        findsNothing,
+        reason: 'the felled guardian\'s plate is gone');
+    // The foe's figure fades out: nothing of it shows.
+    final figure = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('simple_foe_'));
+    for (final e in figure.evaluate()) {
+      final fade = find.ancestor(
+          of: find.byWidget(e.widget), matching: find.byType(AnimatedOpacity));
+      expect(tester.widget<AnimatedOpacity>(fade.first).opacity, 0,
+          reason: 'the foe is gone behind the word');
+    }
+    // Word, packet and coins on one axis (the page's middle).
+    final middle =
+        tester.getCenter(find.byKey(const Key('simple_victory_word'))).dx;
+    expect(tester.getCenter(find.byKey(const Key('simple_win_packet_0'))).dx,
+        closeTo(middle, 1));
+    expect(tester.getCenter(find.byKey(const Key('simple_win_coins'))).dx,
+        closeTo(middle, 1));
+    await close(tester);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  testWidgets('a guardian with a companion: one gold word, plates apart',
+      (tester) async {
+    await open(
+        tester,
+        Still('guardian-pair', (_) async {}, floor: 5, faces: [
+          attack('None', 2)
+        ], foes: [
+          ('brine_jack', foe('brine_jack', health: 96)),
+          ('slum_thug', foe('slum_thug', health: 30)),
+        ]));
+    final plates = find
+        .byWidgetPredicate((w) => w.runtimeType.toString() == 'FightFoePlate');
+    expect(plates, findsNWidgets(2));
+    final words = find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText().contains('GUARDIAN'));
+    expect(words, findsOneWidget, reason: 'only the guardian wears the word');
+    final a = tester.getRect(plates.at(0)), b = tester.getRect(plates.at(1));
+    expect(a.overlaps(b), isFalse, reason: 'the plates do not touch: $a $b');
+    await close(tester);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   for (final (floor, guardian) in [(5, true), (4, false)]) {
     testWidgets(
         'floor $floor: ${guardian ? 'a guardian' : 'an ordinary foe'}\'s plate',
