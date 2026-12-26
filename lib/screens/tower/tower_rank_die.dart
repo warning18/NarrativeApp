@@ -53,8 +53,10 @@ List<({String key, String from, String to})> towerRankDieNumbers(
   // With the hero's base damage: the whole blow, as the fight resolves it
   // (#1856: the skill's own addition alone read "3 to 4" at every rank).
   if (baseDamage != null) {
-    final a = skillPowerAt(skill, tier, baseDamage: baseDamage);
-    final b = skillPowerAt(skill, next, baseDamage: baseDamage);
+    final a =
+        skillPowerAt(skill, tier, baseDamage: baseDamage, wardRanks: wardRanks);
+    final b =
+        skillPowerAt(skill, next, baseDamage: baseDamage, wardRanks: wardRanks);
     if (a != null &&
         b != null &&
         (a.kind == SkillPowerKind.damage || a.kind == SkillPowerKind.heal)) {

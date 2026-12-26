@@ -400,6 +400,16 @@ class _RenderFitWords extends RenderBox {
       ..textDirection = _direction;
   }
 
+  /// The height the text is painted at: past the box's own when it runs out of
+  /// it (a test reads it, the words being no RichText).
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('text', _text))
+      ..add(DoubleProperty('textHeight', _painter?.height));
+  }
+
   @override
   void detach() {
     _painter?.dispose();

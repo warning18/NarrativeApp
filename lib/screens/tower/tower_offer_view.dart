@@ -9,7 +9,7 @@ import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
 import '../../combat/combat_engine.dart'
-    show SkillPowerKind, maxSkillTier, skillPowerAt;
+    show SkillPowerKind, applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/enemy_intent.dart' show elementLabel;
 import '../../combat/skill_extras.dart' show SkillExtras;
 import '../../data/tower/tower_card_rarity.dart';
@@ -2249,11 +2249,12 @@ String? towerCardPowerLine(
   final tier = reward.kind == TowerRewardKind.rankUp
       ? hero.skillTiers[reward.id] ?? 0
       : 0;
-  final now = skillPowerAt(skill, tier, baseDamage: hero.baseDamage);
+  final now = skillPowerAt(skill, tier,
+      baseDamage: hero.baseDamage, wardRanks: run.wardRanks);
   if (now == null) return null;
   final next = reward.kind == TowerRewardKind.rankUp
       ? skillPowerAt(skill, (tier + 1).clamp(0, maxSkillTier),
-          baseDamage: hero.baseDamage)
+          baseDamage: hero.baseDamage, wardRanks: run.wardRanks)
       : null;
   final n = next == null || next.value == now.value
       ? '${now.value}'
@@ -2275,8 +2276,26 @@ String? towerCardPowerLine(
   }
   return [
     tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n),
+    // A healing ward's rank is its block's (Lantern Ward).
+    if (next != null && now.kind != SkillPowerKind.block)
+      ..._towerWardRankPart(ref, skill, tier, run.wardRanks),
     ..._towerSkillExtraParts(ref, skill),
   ].join(' \u00b7 ');
+}
+
+/// The block a rank of [skill] adds at [tier], "Block 2 \u2192 3"; none for a
+/// skill whose rank adds no block.
+List<String> _towerWardRankPart(
+    WidgetRef ref, Map<String, dynamic> skill, int tier, bool wardRanks) {
+  int at(int t) =>
+      (applySkillTier(skill, t, wardRanks: wardRanks)['blockAmount'] as num?)
+          ?.toInt() ??
+      0;
+  final a = at(tier), b = at((tier + 1).clamp(0, maxSkillTier));
+  return [
+    if (a != b)
+      tr(ref, 'tower_card_power_block').replaceAll('{n}', '$a \u2192 $b')
+  ];
 }
 
 /// What a skill adds to its number, from its own fields (Narrative's
