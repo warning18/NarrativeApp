@@ -437,7 +437,7 @@ extension _FightView on _FightScreenState {
     return Container(
       key: const Key('fight_setup_die'),
       decoration: BoxDecoration(
-          color: const Color(0xFF0E0E14),
+          color: Palette.fightInk,
           border: Border.all(color: Palette.pixelSlate)),
       padding: const EdgeInsets.all(6),
       child: Row(children: [

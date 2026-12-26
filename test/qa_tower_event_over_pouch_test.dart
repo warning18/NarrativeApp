@@ -65,6 +65,7 @@ import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 /// One case: a climb of [seed] on the live rules and events, standing on
 /// [floor], which opens pouch [pouch] of its loot.
@@ -123,6 +124,8 @@ void main() {
       data: data,
       clanPool: towerAllUnlocked.clans,
     ).copyWith(floor: c.floor);
+    // Every slot worn: a piece for an empty one asks nothing (#1944).
+    run = towerAllWorn(run, data);
     if (c.door) {
       run = towerDealDoors(run, data: data);
       final at = run.doorOffer?.indexOf('test') ?? -1;
