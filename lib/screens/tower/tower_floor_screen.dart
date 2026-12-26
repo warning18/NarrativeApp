@@ -755,6 +755,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final shown = _stopShown;
     final view = descentStopOf(run);
     final stem = shown?.stem ?? descentStopStem(view!);
+    final healthFull = run.health >= towerHeroOf(run, data).maxHealth;
     Future<void> choose(int option) async {
       final language = ref.read(appLanguageProvider);
       final next = descentChooseStop(run, data, option);
@@ -770,7 +771,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       final outcome = descentOutcomeLine(language, stem, option,
           passed: done?.passed,
           hexed: hexed,
-          stat: towerHeroOf(run, data).preferredStat);
+          stat: towerHeroOf(run, data).preferredStat,
+          healthFull: healthFull);
       if (key != null && mounted) {
         setState(() => _stopShown = (
               stem: stem,
@@ -818,7 +820,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             resultKey: shown?.result,
             effects: [
               for (var i = 0; i < options; i++)
-                descentEffectLine(language, stem, i),
+                descentEffectLine(language, stem, i, healthFull: healthFull),
             ],
             outcome: shown?.outcome,
             onChoose: choose,
