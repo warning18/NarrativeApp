@@ -21,7 +21,6 @@ const _unreferenced = <String>{
   'tower_end_line',
   'tower_end_next_perk',
   'tower_event_revisit',
-  'tower_event_shortcut_won',
   'tower_event_vignette_',
   'tower_ladder_bands',
   'tower_ladder_ward_',

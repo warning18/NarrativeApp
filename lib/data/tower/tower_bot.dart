@@ -8,6 +8,7 @@
 // the bot tries it before it rolls it (towerBotRollBest).
 
 import 'tower_first_legate.dart';
+import 'tower_floor9_stall.dart';
 import 'tower_upper_slope.dart';
 import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_grudges.dart' show towerWithPast;
@@ -394,6 +395,8 @@ TowerRun playTowerRun({
   run = run.copyWith(clanOathPace: towerClanOathPaceOn);
   // The December review's rule fixes, as the app's start.
   run = run.copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
+  // The merchant of floor 9 (tower_floor9_stall.dart), as the app's start.
+  run = run.copyWith(floor9Stall: !down && towerFloor9StallOn);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
