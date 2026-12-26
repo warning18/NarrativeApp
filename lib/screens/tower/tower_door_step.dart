@@ -424,7 +424,10 @@ class _DoorFrame extends StatelessWidget {
           image: AssetImage(lit && !gold
               ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
               : 'assets/visuals/tower_ink/door_frame_normal.png'),
-          centerSlice: const Rect.fromLTRB(6, 6, 42, 26),
+          // The corners hold the rivets (art pixels 5-6 and 41-42): cut at 7
+          // and 41 x 25, a rivet cut through was stretched into a grey dash
+          // along the card's foot (the manager's question, 26 Dec).
+          centerSlice: const Rect.fromLTRB(7, 7, 41, 25),
           scale: 0.5,
           fit: BoxFit.fill,
           filterQuality: FilterQuality.none,

@@ -4290,14 +4290,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
+  // What follows the doors, whichever is taken (it read like the Elite door;
+  // the manager's words, 26 Dec, Narrative to check).
   'tower_door_landing_elite': {
-    AppLanguage.en: 'An Elite waits on floor {n}.',
-    AppLanguage.fr: 'Un adversaire d’élite vous attend à l’étage {n}.',
+    AppLanguage.en: 'Past the door: an Elite.',
+    AppLanguage.fr: 'Après la porte : un adversaire d’élite.',
   },
   'tower_door_landing_elite_pack': {
-    AppLanguage.en: 'An Elite pack waits on floor {n}.',
-    AppLanguage.fr:
-        'Une meute d’adversaires d’élite vous attend à l’étage {n}.',
+    AppLanguage.en: 'Past the door: an Elite pack.',
+    AppLanguage.fr: 'Après la porte : une meute d’élite.',
   },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,
