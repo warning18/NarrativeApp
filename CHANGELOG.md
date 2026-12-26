@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.530+1612]
+
+- **An Elite is told before you meet it.** In the Tower, whether a floor's foe is an Elite is settled when the floor is drawn, and its banner says so before the fight. A told Elite pays its coins and loot as before, but no extra XP.
+- **Every skill rank does something.** On a new climb each rank raises the skill's main number by at least one; Channel and Prayer give one more mana a rank instead of a strike, and the rank die says so ("Mana 2 to 3"). A rank that would still change nothing is not offered.
+- **A skill card says the damage you will deal.** A new skill or a rank-up that also raises a stat ("+1 INT") counts that point in its damage line, so the card, the next page and the fight say the same number.
+- Climbs and descents begun before this update keep their old rules. Measured on 4,000 climbs a calling: no calling's win rate moves beyond noise.
+
 ## [2.10.529+1611]
 
 - **The tower lights up.** The Tower's entrance shows the tower's front with its thirty windows: every floor won in a saved climb burns, the best climb stays as embers. The picture replaces the question and, once a floor has been won, the goal's sentence (still read to a screen reader). Continue carries its floor on a second line, the new climb sits under it, and the Green Descent is one line at the foot (its sentence on a tap of its name).

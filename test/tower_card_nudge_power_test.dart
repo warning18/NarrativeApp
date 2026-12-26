@@ -70,10 +70,6 @@ void main() {
 
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
-      if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(const Key('tower_confirm')));
-        await rig.settle(16);
-      }
       final placed =
           damageOf(textOf(find.byKey(const Key('tower_place_power'))));
       expect(onCard, placed);
