@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_ladder.dart'
+    show TowerLadder;
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
     show towerCardTakenId;
 
@@ -84,6 +86,11 @@ void main() {
 
         // No row of names under the fan any more.
         expect(find.byKey(const ValueKey('hand_name_0')), findsNothing,
+            reason: where);
+        // No rail on a card table: the hand takes the whole width, the
+        // floor's number sits small before the health (as by the fire).
+        expect(find.byType(TowerLadder), findsNothing, reason: where);
+        expect(find.byKey(const Key('tower_health_band_floor')), findsOneWidget,
             reason: where);
         await settled();
         // The side cards show enough to be told apart and tapped: 48 dp of

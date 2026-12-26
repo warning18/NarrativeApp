@@ -13,6 +13,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/clan_offer_gifts.dart' show HandCardCover;
+
 import '../../widgets/fit_words_text.dart';
 
 import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
@@ -327,6 +329,8 @@ class TowerStyledCard extends StatelessWidget {
     // A big text setting gives the words a larger share of the card and the
     // picture a smaller one.
     final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.15;
+    final cover = HandCardCover.maybeOf(context);
+    final coverL = cover?.left ?? 0.0, coverR = cover?.right ?? 0.0;
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
@@ -376,10 +380,13 @@ class TowerStyledCard extends StatelessWidget {
       Container(
         color: look.band,
         width: double.infinity,
-        padding: const EdgeInsets.all(4),
+        // In a hand, the name keeps to what its neighbours leave of the card
+        // and may take a third line there (2.10.519).
+        padding: EdgeInsets.fromLTRB(4 + coverL * towerStyledCardWidth, 4,
+            4 + coverR * towerStyledCardWidth, 4),
         child: Text(name,
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: coverL + coverR > 0 ? 3 : 2,
             overflow: TextOverflow.ellipsis,
             style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
@@ -473,6 +480,13 @@ class TowerStyledCard extends StatelessWidget {
                       final fit = ((room.maxHeight - 2) / line).floor();
                       final lines = math.min(want, fit);
                       if (lines < 1) return words;
+                      // The words give way when less than one whole line of
+                      // them is left under the effect (#1941: a two-line
+                      // effect put the italic line over the oath's row).
+                      final left = room.maxHeight - 2 - lines * line;
+                      final wordLine =
+                          MediaQuery.textScalerOf(context).scale(8) * 1.3;
+                      final roomForWords = left >= wordLine;
                       return Column(children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
@@ -484,7 +498,7 @@ class TowerStyledCard extends StatelessWidget {
                               style: inkProse(size, ink).copyWith(
                                   fontWeight: FontWeight.w800, height: 1.15)),
                         ),
-                        Expanded(child: words),
+                        if (roomForWords) Expanded(child: words),
                       ]);
                     }),
                   ),

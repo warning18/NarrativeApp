@@ -479,6 +479,13 @@ String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
         );
 }
 
+/// Whether [run]'s table is dealt as a hand of styled cards (rules 2's loot
+/// and Level Up tables).
+bool towerHandPageOf(TowerRun run) =>
+    run.rules >= 2 &&
+    run.offer.isNotEmpty &&
+    (run.table == TowerTableKind.loot || run.table == TowerTableKind.levelUp);
+
 /// The discovery id set once the player has taken a first card: the swipe
 /// hint under the fan is told until then, never after.
 const String towerCardTakenId = 'card_taken';
@@ -1355,13 +1362,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   // the approved card styles, the Level Up's ribbon, the radar beside the
   // held card's words, Take, and "Not now" on the loot only.
 
-  bool get _styled {
-    final run = widget.run;
-    return run.rules >= 2 &&
-        run.offer.isNotEmpty &&
-        (run.table == TowerTableKind.loot ||
-            run.table == TowerTableKind.levelUp);
-  }
+  bool get _styled => towerHandPageOf(widget.run);
 
   /// The stat each card of the table raises for this hero (null: none, or its
   /// cap is reached), worked out once per table: the hero is replayed from
@@ -1684,14 +1685,18 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             opacity: _done ? 0.35 : 1,
             duration: Motion.base,
             child: Stack(children: [
-              Positioned.fill(
-                  child: _offerList(theme, run, levelUp, radar, words)),
-              // The rarest card's leaves, behind the cards and the buttons.
+              // The rarest card's leaves, under the page (cards, words and
+              // buttons all over them), and only the small back ones: the
+              // player reads here (2.10.519).
               Positioned.fill(
                   child: InkRewardLeaves(
+                      quiet: true,
                       rarity: [
-                for (final r in offer) towerCardRarityOf(r, widget.data),
-              ].fold(0, math.max))),
+                        for (final r in offer)
+                          towerCardRarityOf(r, widget.data),
+                      ].fold(0, math.max))),
+              Positioned.fill(
+                  child: _offerList(theme, run, levelUp, radar, words)),
             ])));
   }
 
@@ -1701,56 +1706,93 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final tower = ref.read(towerProvider.notifier);
     final short = MediaQuery.sizeOf(context).height < 600;
     // Take, Change the hand and Not now stay fixed at the foot, always whole
-    // (#1764, #1882); the hand and its names scroll above them if they must.
-    final list = ListView(
-      scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
+    // (#1764, #1882). The header at the top; under it the hand and its words, centred in
+    // the room left, the words in a place of their own so nothing jumps
+    // when a card is taken in hand (2.10.519). A short room scrolls.
+    const wordsRoom = 64.0;
+    final list = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ..._tableHeader(theme, run, levelUp,
-            levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
-        ..._openedPouch(run),
-        if (widget.event?.kind == TowerEventKind.test &&
-            !towerEventModalOn) ...[
-          const SizedBox(height: 8),
-          TowerEventCard(widget.event!,
-              bagFull: run.potions >= towerBagCapOf(run)),
-        ],
-        if (widget.event?.kind == TowerEventKind.shortcut &&
-            (widget.event?.accepted ?? false)) ...[
-          const SizedBox(height: 8),
-          TowerShortcutWonLine(widget.event!),
-        ],
-        SizedBox(height: short ? 0 : 12),
-        ClanHandFan(
-          // A short room (360 x 640 with the phone's bars): the card in hand
-          // a little smaller and lower, so it stands whole above Take.
-          up: short ? 0.71 : 0.84,
-          lift: short ? 8 : 24,
-          cards: [
-            for (var i = 0; i < offer.length; i++) _styledCard(i),
-          ],
-          keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
-          // The three names whole before any tap (#1882).
-          names: [for (var i = 0; i < offer.length; i++) _cardName(i)],
-          lit: _has ? _held : -1,
-          // Rules 10: a rule or fuse card, dealt last, is drawn in front;
-          // a merge dealt beside a rule (#1779) comes in front of it, and
-          // the rule under it keeps a wider strip.
-          front: towerHandFrontOf(offer),
-          roomy: towerHandRoomyOf(offer),
-          onTap: (k) => setState(() => _held = k),
-          onLift: (k) => setState(() => _held = k),
-          onSwipeUp: _choose,
-        ),
         Padding(
-          padding: const EdgeInsets.only(top: 6),
-          // The words under the hand: the fall goes behind them too.
-          child: InkSeasonBehind(minWidth: 0, child: words),
+          padding: const EdgeInsets.fromLTRB(8, 4, 16, 0),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ..._tableHeader(theme, run, levelUp,
+                levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
+            ..._openedPouch(run),
+          ]),
         ),
-        // The radar (a Level Up) scrolls with the hand.
-        if (radar != null)
-          Padding(padding: const EdgeInsets.only(top: 8), child: radar),
-        if (widget.controls != null) widget.controls!,
+        Expanded(
+          child: LayoutBuilder(builder: (context, box) {
+            final room = box.maxHeight - wordsRoom - (short ? 12 : 16);
+            return SingleChildScrollView(
+                child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (widget.event?.kind == TowerEventKind.test &&
+                              !towerEventModalOn) ...[
+                            const SizedBox(height: 8),
+                            TowerEventCard(widget.event!,
+                                bagFull: run.potions >= towerBagCapOf(run)),
+                          ],
+                          if (widget.event?.kind == TowerEventKind.shortcut &&
+                              (widget.event?.accepted ?? false)) ...[
+                            const SizedBox(height: 8),
+                            TowerShortcutWonLine(widget.event!),
+                          ],
+                          SizedBox(height: short ? 4 : 10),
+                          ClanHandFan(
+                            spread: true,
+                            maxHeight: math.max(room, 200),
+                            up: short ? 0.71 : 0.84,
+                            lift: short ? 8 : 16,
+                            cards: [
+                              for (var i = 0; i < offer.length; i++)
+                                _styledCard(i),
+                            ],
+                            keys: [
+                              for (var i = 0; i < offer.length; i++)
+                                Key('tower_card_$i')
+                            ],
+                            // Read out by screen readers.
+                            names: [
+                              for (var i = 0; i < offer.length; i++)
+                                _cardName(i)
+                            ],
+                            lit: _has ? _held : -1,
+                            // Rules 10: a rule or fuse card, dealt last, is drawn in
+                            // front.
+                            front: towerHandFrontOf(offer),
+                            onTap: (k) => setState(() => _held = k),
+                            onLift: (k) => setState(() => _held = k),
+                            onSwipeUp: _choose,
+                          ),
+                          ConstrainedBox(
+                            constraints:
+                                const BoxConstraints(minHeight: wordsRoom),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 6, 8, 0),
+                              // The words under the hand: the fall goes behind them
+                              // too.
+                              child: InkSeasonBehind(minWidth: 0, child: words),
+                            ),
+                          ),
+                          // The radar (a Level Up) scrolls with the hand.
+                          if (radar != null)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: radar),
+                          if (widget.controls != null) widget.controls!,
+                        ],
+                      ),
+                    )));
+          }),
+        ),
       ],
     );
     return TowerPinnedActions(

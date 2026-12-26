@@ -356,7 +356,19 @@ class ClanHandFan extends StatelessWidget {
     this.names = const [],
     this.up = _up,
     this.lift = 24,
+    this.spread = false,
+    this.maxHeight,
   });
+
+  /// The Tower's card tables (2.10.519): the hand takes the whole width and
+  /// its room ([maxHeight]); the resting cards draw as large as both allow,
+  /// only their edges overlapping (a hidden edge's name plate wraps in what
+  /// shows, [HandCardCover]); four cards or more lie in two rows. The hand's
+  /// height stays the same whether a card is held or not.
+  final bool spread;
+
+  /// The room the hand may take (with [spread]); null: what it needs.
+  final double? maxHeight;
 
   /// How big the card in hand draws, and how far it rises: a short phone
   /// passes less so the card in hand stays whole above the offer's buttons.
@@ -414,6 +426,7 @@ class ClanHandFan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (spread) return LayoutBuilder(builder: _spreadHand);
     final n = cards.length;
     return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -560,6 +573,189 @@ class ClanHandFan extends StatelessWidget {
           );
           return hand;
         }));
+  }
+
+  /// One card of the hand, at [w] wide, its taps and swipe on the card as
+  /// drawn, [cover] what lies over its edges.
+  Widget _spreadCard(int i, double w, double angle, HandCardCover cover,
+          {required bool isUp, required bool dim}) =>
+      Transform.rotate(
+        angle: angle,
+        alignment: Alignment.bottomCenter,
+        child: AnimatedOpacity(
+          duration: Motion.fast,
+          opacity: dim ? 0.72 : 1,
+          child: _swipable(
+              i,
+              Semantics(
+                button: true,
+                selected: isUp,
+                label: i < names.length ? names[i] : null,
+                child: GestureDetector(
+                  key: keys[i],
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTap == null ? null : () => onTap!(i),
+                  child: SizedBox(
+                    width: w,
+                    height: w * _clanCardHeight / _clanCardWidth,
+                    child: HandCardCover(
+                        left: cover.left,
+                        right: cover.right,
+                        child: FittedBox(child: cards[i])),
+                  ),
+                ),
+              )),
+        ),
+      );
+
+  Widget _spreadHand(BuildContext context, BoxConstraints box) {
+    final n = cards.length;
+    final width = box.maxWidth;
+    const ratio = _clanCardHeight / _clanCardWidth;
+    const gap = 8.0, strip = 50.0, minRest = 120.0;
+    final room = maxHeight ?? double.infinity;
+    final held = lit >= 0 && lit < n;
+    // The card in hand: [up] of a card, less if the room is short.
+    var upW = _clanCardWidth * up;
+    if (upW * ratio + lift > room) {
+      upW = math.max(minRest, (room - lift) / ratio);
+    }
+    // Two rows for four cards or more, when they give the larger cards (a
+    // short room keeps one row, its edges overlapping more).
+    final cols0 = (n + 1) ~/ 2;
+    final gridW = math.min(
+        (width - (cols0 - 1) * gap) / cols0, ((room - gap) / 2) / ratio);
+    final rowW = math.min((width - 8) / (n - (n - 1) * 0.3), upW * 0.86);
+    final rows = n >= 4 && gridW >= rowW;
+    final List<Rect> slots;
+    final double handH;
+    if (!rows) {
+      final width = box.maxWidth - 8;
+      // One row: as large as the width allows with the side cards' edges
+      // under their neighbours by about a third at most, never more than
+      // the card in hand.
+      final fit = n <= 1 ? width : width / (n - (n - 1) * 0.3);
+      final restW = math.min(math.min(fit, upW * 0.86), width / n * 1.4);
+      final restH = restW * ratio;
+      handH = math.max(restH, upW * ratio + lift);
+      final total = n * restW;
+      final ov = n <= 1 || total <= width ? 0.0 : (total - width) / (n - 1);
+      final step = restW - ov;
+      final used = restW + step * (n - 1);
+      final gapW = n <= 1 || total >= width ? 0.0 : (width - total) / (n + 1);
+      final left0 = total >= width ? (width - used) / 2 : gapW;
+      slots = [
+        for (var i = 0; i < n; i++)
+          Rect.fromLTWH(
+              left0 + i * (step + gapW), (handH - restH) / 2, restW, restH),
+      ];
+    } else {
+      final cols = (n + 1) ~/ 2;
+      final cellW = math.min(
+          (width - (cols - 1) * gap) / cols, ((room - gap) / 2) / ratio);
+      final cellH = cellW * ratio;
+      handH = cellH * 2 + gap;
+      final left0 = (width - (cols * cellW + (cols - 1) * gap)) / 2;
+      slots = [
+        for (var i = 0; i < n; i++)
+          Rect.fromLTWH(
+              // The second row's cards centred under the first's.
+              left0 +
+                  (i < cols ? i : (i - cols) + (cols - (n - cols)) / 2) *
+                      (cellW + gap),
+              i < cols ? 0 : cellH + gap,
+              cellW,
+              cellH),
+      ];
+    }
+    // The card in hand: larger in its place, inside the hand; in one row
+    // the others step aside, each keeping a strip of its own beside it.
+    final rects = [...slots];
+    if (held) {
+      final s = slots[lit];
+      var w = math.max(s.width, upW);
+      if (!rows && n > 1) {
+        final before = lit, after = n - 1 - lit;
+        w = math.min(w, width - strip * before - strip * after);
+        final minL = strip * before.toDouble();
+        final maxL = math.max(minL, width - w - strip * after);
+        final l = math.min(maxL, math.max(minL, s.center.dx - w / 2));
+        final h = w * ratio;
+        rects[lit] = Rect.fromLTWH(l, math.max(0, handH - h - lift), w, h);
+        for (var i = 0; i < n; i++) {
+          if (i == lit) continue;
+          final r = slots[i];
+          final x = i < lit
+              ? (before == 0 ? 0.0 : l / before * i)
+              : l + w + (width - l - w) / after * (i - lit) - r.width;
+          rects[i] = Rect.fromLTWH(x, r.top, r.width, r.height);
+        }
+      } else {
+        final h = w * ratio;
+        final l = (s.center.dx - w / 2).clamp(0.0, math.max(0.0, width - w));
+        final t = (s.center.dy - h / 2).clamp(0.0, math.max(0.0, handH - h));
+        rects[lit] = Rect.fromLTWH(l.toDouble(), t.toDouble(), w, h);
+      }
+    }
+    // Drawn left to right, the card in front (or in hand) last; with a card
+    // in hand in one row, the cards on its right lie the nearer on top.
+    final top = held ? lit : front;
+    final order = held && !rows
+        ? [
+            for (var i = 0; i < lit; i++) i,
+            for (var i = n - 1; i > lit; i--) i,
+            lit,
+          ]
+        : [
+            for (var i = 0; i < n; i++)
+              if (i != top) i,
+            if (top >= 0 && top < n) top,
+          ];
+    // What lies over each card's edges, as a share of its width.
+    HandCardCover coverOf(int i) {
+      final me = rects[i];
+      var l = 0.0, r = 0.0;
+      // At rest only: under a card in hand, a name may hide.
+      if (!held) {
+        for (final j in order.skip(order.indexOf(i) + 1)) {
+          final o = rects[j];
+          if (o.right <= me.left || o.left >= me.right) continue;
+          if (o.top >= me.bottom || o.bottom <= me.top) continue;
+          if (o.center.dx >= me.center.dx) {
+            r = math.max(r, me.right - o.left);
+          } else {
+            l = math.max(l, o.right - me.left);
+          }
+        }
+      }
+      return HandCardCover(
+          left: (l / me.width).clamp(0.0, 0.7),
+          right: (r / me.width).clamp(0.0, 0.7),
+          child: const SizedBox.shrink());
+    }
+
+    return SizedBox(
+      height: handH,
+      child: Stack(clipBehavior: Clip.none, children: [
+        for (final i in order)
+          AnimatedPositioned(
+            key: ValueKey('hand_slot_$i'),
+            duration: Motion.fast,
+            curve: Curves.easeOut,
+            left: rects[i].left,
+            top: rects[i].top,
+            child: _spreadCard(
+                i,
+                rects[i].width,
+                rows || n <= 1
+                    ? 0
+                    : (i - (n - 1) / 2) * 0.035 * (i == lit ? 0.25 : 1),
+                coverOf(i),
+                isUp: i == lit,
+                dim: dimOthers && held && i != lit),
+          ),
+      ]),
+    );
   }
 }
 
@@ -736,3 +932,22 @@ Widget clanCardFlag(String? bannerId, {required Widget plain}) =>
             height: pixelBannerSize.height,
             child: PixelBanner(id: bannerId, scale: 1),
           );
+
+/// What lies over a card's edges in a hand, as a share of its width: the
+/// card's name plate keeps to what shows (ClanHandFan.spread, 2.10.519).
+class HandCardCover extends InheritedWidget {
+  const HandCardCover(
+      {super.key,
+      required this.left,
+      required this.right,
+      required super.child});
+
+  final double left, right;
+
+  static HandCardCover? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HandCardCover>();
+
+  @override
+  bool updateShouldNotify(HandCardCover old) =>
+      old.left != left || old.right != right;
+}

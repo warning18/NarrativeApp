@@ -991,6 +991,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       );
     }
     final choosing = run.status == TowerStatus.choosing;
+    // A card table (the loot and the Level Up hands): no rail (2.10.519).
+    final handPage = choosing &&
+        towerHandPageOf(run) &&
+        !towerDoorPending(run) &&
+        !run.checkPending &&
+        run.pendingGear == null &&
+        _pending == null &&
+        _bookmark == null;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
@@ -1138,52 +1146,59 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   // The rail keeps its place and its width on every screen of the
-                                  // floor, the card choices included: nothing jumps when they open.
-                                  SizedBox(
-                                    width: towerLadderWidth + 12,
-                                    child: ClipRect(
-                                      child: OverflowBox(
-                                        alignment: Alignment.centerLeft,
-                                        minWidth: 0,
-                                        maxWidth: towerLadderWidth + 12,
-                                        child: run.isDescent
-                                            ? Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: DescentMiniMap(
-                                                    progress:
-                                                        DescentProgress.ofRun(
-                                                            run,
-                                                            data: data),
-                                                    width: towerLadderWidth,
-                                                    onOpen: () =>
-                                                        _openDescentMap(
-                                                            context, run)))
-                                            : Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: TowerLadder(
-                                                    key: _ladder,
-                                                    floor: headFloor,
-                                                    jump: jump,
-                                                    forks: _forkMarks(run),
-                                                    skipped: run.skippedFloors,
-                                                    skies: towerSkySigns(run),
-                                                    storm: towerStormSignFloor(
-                                                        run),
-                                                    best: ref
-                                                            .watch(
-                                                                towerProvider)
-                                                            .value
-                                                            ?.progress
-                                                            .bestFloor ??
-                                                        0),
-                                              ),
+                                  // floor but the card tables: there the hand takes the whole
+                                  // width and the floor's number sits small before the health
+                                  // (as by the fire, 2.10.519).
+                                  if (handPage)
+                                    const SizedBox(width: 8)
+                                  else
+                                    SizedBox(
+                                      width: towerLadderWidth + 12,
+                                      child: ClipRect(
+                                        child: OverflowBox(
+                                          alignment: Alignment.centerLeft,
+                                          minWidth: 0,
+                                          maxWidth: towerLadderWidth + 12,
+                                          child: run.isDescent
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: DescentMiniMap(
+                                                      progress:
+                                                          DescentProgress.ofRun(
+                                                              run,
+                                                              data: data),
+                                                      width: towerLadderWidth,
+                                                      onOpen: () =>
+                                                          _openDescentMap(
+                                                              context, run)))
+                                              : Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: TowerLadder(
+                                                      key: _ladder,
+                                                      floor: headFloor,
+                                                      jump: jump,
+                                                      forks: _forkMarks(run),
+                                                      skipped:
+                                                          run.skippedFloors,
+                                                      skies: towerSkySigns(run),
+                                                      storm:
+                                                          towerStormSignFloor(
+                                                              run),
+                                                      best: ref
+                                                              .watch(
+                                                                  towerProvider)
+                                                              .value
+                                                              ?.progress
+                                                              .bestFloor ??
+                                                          0),
+                                                ),
+                                        ),
                                       ),
                                     ),
-                                  ),
                                   Expanded(
                                       // Its content never lies on the fire
                                       // scene (tower_content_foot.dart).
@@ -1213,7 +1228,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                         (choosing &&
                                                             !run.checkPending))
                                                       TowerHealthBand(
-                                                          run: run, data: data),
+                                                          run: run,
+                                                          data: data,
+                                                          floor: handPage &&
+                                                                  !run.isDescent
+                                                              ? run.floor
+                                                              : null),
                                                     Expanded(
                                                         // A setback's check waiting (the event modal): the
                                                         // floor under a dimmed sheet, one button to roll it.
