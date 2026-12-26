@@ -24,7 +24,11 @@ def lamp(big,lit):
                 d=abs(x-(w-1)/2)/((w-4)/2+0.01)
                 v=(1-d*0.9)*(0.6+0.5*(1-abs(t-0.55)*1.6))
                 s[y,x]=CR if v>0.95 else Y2 if v>0.78 else Y1 if v>0.6 else Y0 if v>0.45 else O1
-            else: s[y,x]=N1 if (x+y)%3 else INK
+            else: s[y,x]=G1 if (x==2 and y==top+2) else (H('202E37') if (x+y)%2 else N1)
+    if not lit:
+        s[top+2:h-2,w//2]=G1                                  # a bar of the cage
+        s[top+3,2]=G3; s[top+4,2]=G2                        # a glint on the glass
+        s[0,cx-1:cx+1]=G3; s[1,cx-1]=G3                     # a lighter hook
     s[h-2,1:w-1]=G1 if not lit else G2; s[h-2,0]=INK; s[h-2,w-1]=INK
     s[h-1,2:w-2]=INK
     return s
