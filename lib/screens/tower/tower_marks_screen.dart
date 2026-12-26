@@ -7,7 +7,6 @@ import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/tower/tower_coins.dart' show towerPerks, towerTrims;
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
@@ -63,6 +62,7 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
         theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
     final progress =
         (ref.watch(towerProvider).value ?? const TowerState()).progress;
+    final counts = towerMarksCounts(progress);
 
     Widget unlockRow(TowerUnlock u) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -139,24 +139,9 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                 tab: _tab,
                 onTab: (i) => setState(() => _tab = i),
                 // A tab lights only when something on it can be bought now.
-                lit: [
-                  for (final u in towerUnlocks)
-                    if (progress.canBuy(u.id) &&
-                        towerUnlockOffered(u,
-                            on: towerClansOpenOn,
-                            callings: towerCallingsOpenOn))
-                      u,
-                ].length,
-                litPerks: [
-                  for (final pk in towerPerks)
-                    if (progress.canBuyPerk(pk.id)) pk,
-                ].length,
-                litLooks: !towerLooksTabOn
-                    ? 0
-                    : [
-                        for (final t in towerTrims)
-                          if (progress.canBuyTrim(t.id)) t,
-                      ].length),
+                lit: counts.unlocks,
+                litPerks: counts.perks,
+                litLooks: counts.looks),
             if (_tab == 1) const TowerPerksTab(),
             if (_tab == 2) const TowerLooksTab(),
             if (_tab == 3) TowerClansTab(progress: progress),
@@ -212,6 +197,21 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                   ),
                 ),
             ],
+            // The record, quiet, at the foot (it left the head of the page).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+              child: Text(
+                  [
+                    tr(ref, 'tower_best')
+                        .replaceAll('{n}', '${progress.bestFloor}'),
+                    tr(ref, 'tower_runs_line')
+                        .replaceAll('{r}', '${progress.runs}')
+                        .replaceAll('{w}', '${progress.wins}'),
+                  ].join(' \u00b7 '),
+                  key: const Key('tower_record_line'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+            ),
           ],
         ),
       )),

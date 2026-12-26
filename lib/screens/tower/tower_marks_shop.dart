@@ -6,8 +6,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_clans_open.dart'
+    show towerCallingsOpenOn, towerClansOpenOn, towerUnlockOffered;
 import '../../data/tower/tower_coins.dart';
-import '../../data/tower/tower_tables.dart' show towerRulesLive;
+import '../../data/tower/tower_progress.dart' show TowerProgress;
+import '../../data/tower/tower_tables.dart' show towerRulesLive, towerUnlocks;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
@@ -17,6 +20,31 @@ import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
 import '../../widgets/ink_popup.dart';
+
+/// What each tab can buy now, for the numbers that light (the Marks screen's
+/// tabs and the end page's Marks button): ONE count for both. An unlock counts
+/// only when it is offered (a clan or a calling not yet open is not shown on
+/// the screen, so it does not light a number), and the Looks only while their
+/// tab shows.
+({int unlocks, int perks, int looks}) towerMarksCounts(TowerProgress p) => (
+      unlocks: [
+        for (final u in towerUnlocks)
+          if (p.canBuy(u.id) &&
+              towerUnlockOffered(u,
+                  on: towerClansOpenOn, callings: towerCallingsOpenOn))
+            u,
+      ].length,
+      perks: [
+        for (final pk in towerPerks)
+          if (p.canBuyPerk(pk.id)) pk,
+      ].length,
+      looks: !towerLooksTabOn
+          ? 0
+          : [
+              for (final t in towerTrims)
+                if (p.canBuyTrim(t.id)) t,
+            ].length,
+    );
 
 /// Unlocks | Perks | Looks.
 /// Whether the Looks tab shows. The trims are bought here but nothing draws

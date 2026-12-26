@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
-    show towerLooksTabOn;
+    show towerLooksTabOn, towerMarksCounts;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -292,6 +292,41 @@ void main() {
           looksOn ? findsOneWidget : findsNothing);
     });
   }
+
+  // ONE count for both screens: the Marks screen's tabs and the end page's
+  // button light the same numbers (a save rich in marks, clans and callings
+  // open).
+  testWidgets('Marks round 2: both screens give the same count', (t) async {
+    towerLooksTabOn = false;
+    const p = TowerProgress(marks: 5000, runs: 20, wins: 5, bestFloor: 30);
+    final counts = towerMarksCounts(p);
+    final total = counts.unlocks + counts.perks + counts.looks;
+    expect(total, greaterThan(0), reason: 'something to buy');
+    // The end page's number is that total.
+    final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
+    await _open(t, TowerEndScreen(run: run, progress: p, firstWinBonus: 0));
+    expect(find.byKey(const Key('tower_end_marks_lit')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('tower_end_marks_lit'))).data,
+        '$total');
+    // The Marks screen's tabs: the unlocks' number is the same count.
+    await _open(t, const TowerMarksScreen(),
+        prefs: {towerMarksPrefsKey: _prog(p)});
+    expect(t.widget<Text>(find.byKey(const Key('tower_marks_tab_lit_0'))).data,
+        '${counts.unlocks}');
+  });
+
+  testWidgets('Marks round 2: the record sits quietly at the foot of the page',
+      (t) async {
+    await _open(t, const TowerMarksScreen(), prefs: {
+      towerMarksPrefsKey:
+          _prog(const TowerProgress(marks: 5, runs: 9, wins: 3, bestFloor: 23))
+    });
+    final line = find.byKey(const Key('tower_record_line'));
+    await t.ensureVisible(line);
+    expect(t.widget<Text>(line).data, contains('23'));
+    expect(t.widget<Text>(line).data, contains('9'));
+    expect(t.widget<Text>(line).data, contains('3'));
+  });
 
   testWidgets('the end tally', (t) async {
     final run = _table().copyWith(status: TowerStatus.dead, floor: 23);

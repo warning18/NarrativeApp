@@ -74,14 +74,21 @@ void main() {
     expect(button('tower_climb').primary, isFalse);
   });
 
-  testWidgets('the Marks screen carries no record line (round 2: less on it)',
+  testWidgets('the record is quiet at the foot of the Marks screen (round 2)',
       (tester) async {
     await boot(tester);
     await tester.tap(find.byKey(const Key('tower_marks_button')));
     await settleRounds(tester, rounds: 12, realMs: 20);
     expect(find.byType(TowerMarksScreen), findsOneWidget);
-    expect(find.byKey(const Key('tower_record_line')), findsNothing);
     expect(find.byKey(const Key('tower_marks_balance')), findsOneWidget);
+    final line = find.byKey(const Key('tower_record_line'));
+    // Below the balance: at the foot, not the head of the page.
+    expect(
+        tester.getTopLeft(line).dy,
+        greaterThan(tester
+            .getTopLeft(find.byKey(const Key('tower_marks_balance')))
+            .dy));
+    expect(find.textContaining('Best floor 0'), findsOneWidget);
   });
 
   test('the zoom grows evenly and never shrinks', () {
