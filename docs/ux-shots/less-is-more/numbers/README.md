@@ -28,3 +28,8 @@ Prototype branch `claude/ux-2-numbers`: pictures only, tests not re-pinned.
 2. The hero's plate tells the coming hit before the roll, with the die up and with the spells open: shield 8 to 6, then 8 to 7 with the Mana face (+1 mana-armour, minus the rat's drain), 8 to 6 with the skill. For this I gave the rat a blow of 5 in my harness. With a blow of 2 the meter did not move, and the rule is: armour first cuts every blow by a flat 78% of itself (here 3, armourMeterFlatCut), and only what is left drains the meter. A 2 is under the cut, so it takes nothing, and the Mana face's 8 to 9 then also "includes" the rat's 2 (soaked to 0). One reason; Core confirms or corrects.
 3. Both plates' tops on one line (the foe plate keeps the height of the one with its marks line).
 4. Purge: the game's own sign for cleansing, the antidote, in place of the hand.
+
+## Round 4 (the Manager's leftovers)
+- `stopped-blow-shield.png`: the rat's 2 is stopped whole by the armour (net 0, raw 2): its box keeps "2" and gains a small shield. The bit comes from `_expectedHit` (raw above 0, net 0), no Core change needed.
+- `landing-round-red-box.png`: left, the round the bandit winds up (hammer 6 and hourglass 1); middle and right, the round it lands: no hourglass, the box turns red (taken before the shield mark was added).
+- `purge-icon-spells.png`: Purge wears the sign of the antidote ring (the bandage cross); the pixel antidote picture I used first did not draw in the list.
