@@ -67,13 +67,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text('Enter Battle');
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       Finder key(String k) => find.byKey(Key(k));
       expect(key('colossus_dice_zone'), findsOneWidget);
       // The words over the picture.

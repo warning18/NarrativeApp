@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
+    show TowerBuyButton;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
@@ -153,7 +155,7 @@ void main() {
     // bought; the Tide Die needs it and costs 20.
     final tide = find.byKey(const Key('tower_buy_tide_die'));
     await tester.ensureVisible(tide);
-    expect(tester.widget<FilledButton>(tide).onPressed, isNull);
+    expect(tester.widget<TowerBuyButton>(tide).can, isFalse);
     final flame = find.byKey(const Key('tower_buy_flame_die'));
     await tester.ensureVisible(flame);
     await tester.tap(flame);

@@ -33,6 +33,10 @@ const Set<String> _drawnClans = {
 String _name(TowerPouch pouch) =>
     pouch.kind == TowerPouchKind.clan ? 'clan_${pouch.id}' : pouch.id;
 
+/// The picture of [pouch]'s packet in [state] (closed, cracked or open).
+String towerPacketAssetOf(TowerPouch pouch, [String state = 'closed']) =>
+    _asset(pouch, state);
+
 String _asset(TowerPouch pouch, String state) {
   if (pouch.kind == TowerPouchKind.clan && !_drawnClans.contains(pouch.id)) {
     return 'assets/visuals/tower_packets/packet_blank_closed.png';

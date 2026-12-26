@@ -39,7 +39,7 @@ void main() {
     expect(PaceNow.anim, 1.0);
   });
 
-  testWidgets('Settings has both rows, and a tap sets and saves the pace',
+  testWidgets('Settings has one Fight speed row, and a tap sets and saves all',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 880));
@@ -51,20 +51,48 @@ void main() {
     ));
     final c =
         ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    final action = find.byKey(const Key('action_pace_setting'));
-    await tester.scrollUntilVisible(action, 300,
+    await tester
+        .tap(find.byKey(const Key('settings_fold_head_settings_group_fights')));
+    await tester.pump(const Duration(milliseconds: 400));
+    final speed = find.byKey(const Key('fight_speed_setting'));
+    await tester.scrollUntilVisible(speed, 300,
         scrollable: find.byType(Scrollable).first);
-    expect(find.byKey(const Key('anim_pace_setting')), findsOneWidget);
-    expect(c.read(actionPaceProvider), FightPace.normal);
-    await tester.tap(find.descendant(of: action, matching: find.text('Slow')));
+    // One row for the three older settings.
+    expect(find.byKey(const Key('action_pace_setting')), findsNothing);
+    expect(find.byKey(const Key('anim_pace_setting')), findsNothing);
+    expect(find.byKey(const Key('dice_speed_setting')), findsNothing);
+    expect(c.read(fightSpeedProvider), FightSpeed.normal);
+    await tester.tap(find.descendant(of: speed, matching: find.text('Slow')));
     await tester.pump();
     expect(c.read(actionPaceProvider), FightPace.slow);
+    expect(c.read(animPaceProvider), FightPace.slow);
     expect(PaceNow.action, 2.0);
-    expect(c.read(animPaceProvider), FightPace.normal,
-        reason: 'the two rows are separate');
+    expect(PaceNow.anim, 2.0);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('fight_action_pace'), 'slow');
+    expect(prefs.getString('fight_anim_pace'), 'slow');
+    await tester.tap(find.descendant(of: speed, matching: find.text('×2')));
+    await tester.pump();
+    expect(c.read(diceSpeedProvider), DiceSpeed.double);
+    expect(c.read(fightSpeedProvider), FightSpeed.faster);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  });
+
+  test('the old three settings come to the nearest fight speed', () {
+    // A dice speed above 1x wins; else the action pace.
+    expect(FightSpeed.of(DiceSpeed.quad, FightPace.slow), FightSpeed.fastest);
+    expect(
+        FightSpeed.of(DiceSpeed.double, FightPace.normal), FightSpeed.faster);
+    expect(FightSpeed.of(DiceSpeed.normal, FightPace.slow), FightSpeed.slow);
+    expect(
+        FightSpeed.of(DiceSpeed.normal, FightPace.normal), FightSpeed.normal);
+    expect(FightSpeed.of(DiceSpeed.normal, FightPace.fast), FightSpeed.fast);
+    // Every speed round-trips.
+    for (final v in FightSpeed.values) {
+      expect(FightSpeed.of(v.dice, v.pace), v);
+    }
   });
 }

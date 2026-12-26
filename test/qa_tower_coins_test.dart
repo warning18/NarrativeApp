@@ -464,20 +464,12 @@ void main() {
     expect((await saved()).containsKey('coins'), isFalse);
     await tapKey('tower_fight');
     final end = FightEnd(tester);
-    final enter = find.text('Enter Battle');
-    for (var i = 0; i < 20 && enter.evaluate().isEmpty; i++) {
-      // The page before the fight is gone in v2.10.522: Roll is there.
+    for (var i = 0; i < 20; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty &&
           FightPageDriver.of(tester).canRoll) {
         break;
       }
       await settle(2);
-    }
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-      await settle(10);
     }
     for (var i = 0; i < 300 && end.won == null; i++) {
       await FightPageDriver.of(tester).playOn();

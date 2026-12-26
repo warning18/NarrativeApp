@@ -110,6 +110,7 @@ void main() {
     await tester.tap(find.descendant(
         of: find.byType(TowerDoorPerks), matching: find.byType(InkWell)));
     await rig.settle(6);
+    expect(_key('tower_door_pick_title'), findsOneWidget);
     await tester.tap(_key('tower_door_pick_none'));
     await rig.settle(6);
     expect(worn(), [towerPerkFourthCard]);

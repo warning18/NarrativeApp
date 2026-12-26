@@ -48,6 +48,9 @@ void main() {
     await settleRounds(tester, rounds: 8, realMs: 20);
     expect(const TowerProgress(marks: 500).treeFull, isFalse);
     expect(find.byKey(const Key('tower_perks_locked')), findsOneWidget);
+    // The sealed list is folded: open it, then tap a perk.
+    await tester.tap(find.byKey(const Key('tower_perks_fold')));
+    await settleRounds(tester, rounds: 8, realMs: 20);
     await tester.tap(find.byKey(Key('tower_perk_${towerPerks.first.id}')));
     await tester.pump();
     expect(find.byType(SnackBar), findsOneWidget);
