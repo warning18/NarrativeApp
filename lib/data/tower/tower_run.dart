@@ -177,6 +177,7 @@ class TowerRun {
     this.clanOathPace = false,
     this.decFixes = false,
     this.wardRanks = false,
+    this.floor9Stall = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -482,6 +483,8 @@ class TowerRun {
       decFixes: json['decFixes'] == true,
       // A ward's rank adds block (towerWardRanksOn): absent, off.
       wardRanks: json['wardRanks'] == true,
+      // The merchant of floor 9 (tower_floor9_stall.dart): absent, none.
+      floor9Stall: json['floor9Stall'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -1061,6 +1064,10 @@ class TowerRun {
   /// began. A climb saved before it is false: as before.
   final bool wardRanks;
 
+  /// The merchant of floor 9 (tower_floor9_stall.dart), as the climb began.
+  /// A climb saved before it is false: as before.
+  final bool floor9Stall;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1316,6 +1323,7 @@ class TowerRun {
     bool? clanOathPace,
     bool? decFixes,
     bool? wardRanks,
+    bool? floor9Stall,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1440,6 +1448,7 @@ class TowerRun {
         clanOathPace: clanOathPace ?? this.clanOathPace,
         decFixes: decFixes ?? this.decFixes,
         wardRanks: wardRanks ?? this.wardRanks,
+        floor9Stall: floor9Stall ?? this.floor9Stall,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1621,6 +1630,7 @@ class TowerRun {
         if (clanOathPace) 'oathPace': true,
         if (decFixes) 'decFixes': true,
         if (wardRanks) 'wardRanks': true,
+        if (floor9Stall) 'floor9Stall': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,

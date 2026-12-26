@@ -90,6 +90,8 @@ void main() {
         // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on
         // 8,000 seeds 3.85 -> 3.62 %): was 21 / 6 / 3306.
         // The simulator plays the skills' extras (#1798): was 21 / 7 / 3327.
-        (wall: 21, top: 7, floorSum: 3323));
+        // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was
+        // 21 / 7 / 3323.
+        (wall: 10, top: 8, floorSum: 3448));
   });
 }

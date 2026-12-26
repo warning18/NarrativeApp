@@ -5850,6 +5850,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les pièces d’abord, l’ami. Baumes, potions, et une faveur si vous l’osez.',
   },
+  // Floor 9's trader, before the floor-10 boss (#1241).
+  'tower_market_greet_floor9': {
+    AppLanguage.en:
+        'The Blank Judge holds the next floor, friend. Mend first, and stock up on potions.',
+    AppLanguage.fr:
+        'Le Juge sans visage tient l’étage d’après. Soignez-vous, prenez des potions, l’ami.',
+  },
   'tower_market_greet_smith': {
     AppLanguage.en: 'Bring me a die and a few coins, and I will recut a face.',
     AppLanguage.fr:
