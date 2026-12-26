@@ -4,7 +4,7 @@
 // so here every fight is opened, on the real fight screen, with a random that
 // lets every chance fall, and asked what it settled.
 //
-// For descents begun on today's rules, on every Fight and Elite node:
+// For descents begun on today's rules, on every node that is fought:
 // - the map's skull (DescentProgress.kindOf, what descent_map_view.dart
 //   draws) stands exactly on the fights that open as an Elite
 //   (a pack is an Elite one by its floor, TowerFloor.elitePack: the fight has
@@ -51,6 +51,15 @@ class _EveryChance implements Random {
 
 const _seeds = 6;
 
+/// The nodes that are fights: a storm only falls on a guardian's depth.
+const _fought = {
+  DescentNodeKind.fight,
+  DescentNodeKind.elite,
+  DescentNodeKind.gate,
+  DescentNodeKind.midBoss,
+  DescentNodeKind.heart,
+};
+
 void main() {
   final data = towerDataFromAssets();
 
@@ -90,10 +99,7 @@ void main() {
         expect(ahead, isNotEmpty, reason: 'seed $seed: no forecast');
         final shown = DescentProgress.ofRun(start, data: data);
         for (final node in map.nodes.values) {
-          if (node.kind != DescentNodeKind.fight &&
-              node.kind != DescentNodeKind.elite) {
-            continue;
-          }
+          if (!_fought.contains(node.kind)) continue;
           final run = start.copyWith(
             floor: node.depth,
             path: [for (var d = 1; d < node.depth; d++) '', node.id],
@@ -140,11 +146,14 @@ void main() {
           }
           final told = towerRunSkyOf(run, node.depth);
           final mods = screen.modifiers;
-          if (mods.sky != told.kind || mods.skyStorm != told.storm) {
+          // A storm reaches the fight as its anomaly, set and not rolled.
+          final fall = mods.forcedAnomaly;
+          final fought = '${mods.sky?.name}'
+              '${fall == null ? '' : ', ${fall.anomaly.id} from round ${fall.onset}'}';
+          if (mods.sky != told.kind || (fall != null) != told.storm) {
             wrong.add(
-              '$where: the sky told is ${told.kind}'
-              '${told.storm ? ', a storm' : ''}, the fight\'s ${mods.sky}'
-              '${mods.skyStorm ? ', a storm' : ''}',
+              '$where: the sky told is ${told.kind.name}'
+              '${told.storm ? ', a storm' : ''}, the fight\'s $fought',
             );
           }
           final span = ahead
@@ -153,12 +162,13 @@ void main() {
           if (span == null) {
             wrong.add('$where: the forecast says nothing of this depth');
           } else {
-            final storms = span.storm?.floor == node.depth;
-            if (span.kind != mods.sky || storms != mods.skyStorm) {
+            final storm = span.storm?.floor == node.depth ? span.storm : null;
+            final storms = storm != null;
+            final foretold = '${span.kind.name}'
+                '${storm == null ? '' : ', ${storm.id} from round ${storm.onset}'}';
+            if (foretold != fought) {
               wrong.add(
-                '$where: the forecast tells ${span.kind}'
-                '${storms ? ', a storm' : ''}, the fight\'s ${mods.sky}'
-                '${mods.skyStorm ? ', a storm' : ''}',
+                '$where: the forecast tells $foretold, the fight\'s $fought',
               );
             }
             if (storms) forecastStorms++;
@@ -180,11 +190,12 @@ void main() {
       expect(fights, greaterThan(100));
       expect(hidden, greaterThan(5));
       expect(skies.length, greaterThan(2));
+      expect(forecastStorms, greaterThan(0));
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
 
-  // The storm half, which six descents may not meet: over 300 descents, the
+  // The storm half, rare in six descents: over 300 descents, the
   // forecast from the way in names a storm on exactly the depths whose fight
   // storms (towerRunWeatherAt, what the fight's modifiers are built from).
   test("the forecast's storms are the fights' storms, 300 descents", () {
