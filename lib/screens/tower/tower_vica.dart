@@ -99,10 +99,6 @@ const Set<String> towerVicaFloorIds = {
 const Set<String> towerVicaStartIds = {'marks', 'oaths', 'descent'};
 const Set<String> towerVicaHeatIds = {'heat'};
 
-/// Lines that wait for a gesture, not OK: the flag's goes when the flag is
-/// tapped (2.10.445).
-const Set<String> _gestureIds = {'flag'};
-
 /// Whether something presenting [target] is on the screen.
 bool _present(String? target) =>
     (_targets[target] ?? const <BuildContext>{}).any((c) => c.mounted);
@@ -260,8 +256,6 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
       portrait:
           guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
       ring: _rect,
-      // The flag waits for its own tap: that one tap starts the fight.
-      passRing: _gestureIds.contains(id),
       top: onOffer ? null : 120,
       bottom: onOffer ? 24 : null,
       left: onOffer ? 58 : 12,

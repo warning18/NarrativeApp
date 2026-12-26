@@ -11,7 +11,7 @@ import 'package:narrative_data_app/tutorial/guide_tour.dart';
 
 void main() {
   Future<({List<String> log, List<bool> open})> pump(WidgetTester t,
-      {required bool pass}) async {
+      {bool pass = true}) async {
     final log = <String>[];
     final open = [true];
     await t.binding.setSurfaceSize(const Size(384, 832));
@@ -45,7 +45,6 @@ void main() {
                 portrait: guidePortraitAsset('Neutral'),
                 top: 120,
                 ring: const Rect.fromLTWH(250, 600, 120, 160),
-                passRing: pass,
                 onClose: () {
                   log.add('closed');
                   set(() => open[0] = false);
@@ -75,14 +74,15 @@ void main() {
     expect(s.log, ['closed', 'other']);
   });
 
-  testWidgets('the ring lets one tap through where the line waits for it',
+  testWidgets('a tap on the ringed thing does it, once, and closes the line',
       (t) async {
     var s = await pump(t, pass: true);
-    // A tap on the flag: the flag gets it, in one tap.
     await t.tap(find.byKey(const Key('page_flag')));
     await t.pump();
-    expect(s.log, ['flag']);
-    // A tap elsewhere closes the line and goes no further.
+    expect(s.log, unorderedEquals(['flag', 'closed']),
+        reason: 'one tap does it and closes');
+    expect(find.byKey(const Key('tower_vica_line_text')), findsNothing);
+    // A tap elsewhere only closes the line and goes no further.
     s = await pump(t, pass: true);
     await t.tap(find.byKey(const Key('page_other')), warnIfMissed: false);
     await t.pump();

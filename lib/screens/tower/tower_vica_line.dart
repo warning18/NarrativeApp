@@ -2,9 +2,9 @@
 // bubble with a green "Got it"): an iron frame with her portrait at whole
 // pixels and ONE short sentence; a tap anywhere closes it, and that tap does
 // nothing else on the page under it. A thin gold ring marks what it names,
-// the page is not dimmed. Where the line waits for a gesture on what it names
-// (the flag), [passRing] lets that one tap through to the page: a tap on the
-// ring does what it does (and reads the line away), a tap elsewhere closes.
+// the page is not dimmed. A tap on the ringed thing does what the line tells
+// the player to do, in ONE tap, and reads the line away; a tap anywhere else
+// only closes it.
 import 'package:flutter/material.dart';
 
 import '../../widgets/ink_popup.dart';
@@ -23,7 +23,6 @@ class TowerVicaLine extends StatelessWidget {
     this.bottom,
     this.left = 12,
     this.ring,
-    this.passRing = false,
   });
 
   final String text;
@@ -41,10 +40,6 @@ class TowerVicaLine extends StatelessWidget {
   /// it, the page not dimmed.
   final Rect? ring;
 
-  /// A tap inside [ring] goes through to the page (the flag starts the fight
-  /// in one tap); every other tap closes the line and goes no further.
-  final bool passRing;
-
   Widget _barrier(Rect r, {Key? key}) => Positioned.fromRect(
         rect: r,
         child: GestureDetector(
@@ -58,7 +53,7 @@ class TowerVicaLine extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.expand(
         child: LayoutBuilder(builder: (context, box) {
           final all = Offset.zero & box.biggest;
-          final hole = passRing && ring != null ? ring!.inflate(3) : null;
+          final hole = ring?.inflate(3);
           return Stack(children: [
             // The tap that closes is taken here: the page never sees it.
             if (hole == null)
@@ -74,11 +69,17 @@ class TowerVicaLine extends StatelessWidget {
             if (ring != null)
               Positioned.fromRect(
                 rect: ring!.inflate(3),
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    key: const Key('tower_vica_line_ring'),
-                    decoration: BoxDecoration(
-                        border: Border.all(color: inkGold, width: 2)),
+                // The tap goes through to the thing (it does what the line
+                // says) and the line reads away with it.
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerUp: (_) => onClose(),
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      key: const Key('tower_vica_line_ring'),
+                      decoration: BoxDecoration(
+                          border: Border.all(color: inkGold, width: 2)),
+                    ),
                   ),
                 ),
               ),
