@@ -71,6 +71,15 @@ double simpleDieZoneOf(double screenHeight, {int? step}) =>
         _stepRoom[step ?? simpleSceneStep]) *
     simpleStripShare;
 
+/// A thin dark outline for the gauges' words on the paving (no plate): four
+/// hard shadows a pixel off.
+const List<Shadow> gaugeOutline = [
+  Shadow(color: Color(0xE605060A), offset: Offset(1, 0), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(-1, 0), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(0, 1), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(0, -1), blurRadius: 1),
+];
+
 /// The die strip's share of its old height (the user, 26 December: "reduce the
 /// zone by 0.75"): the scene gets the rest, the die keeps its size.
 const double simpleStripShare = 0.75;
@@ -617,7 +626,10 @@ extension _FightSimple on _FightScreenState {
                             // of buttons; 1. the calling's gauge at the left
                             // and the mana at the right lie over the die's
                             // free top corners (the die keeps its size).
-                            Column(children: [
+                            // The whole strip's width, whatever the die row holds:
+                            // the buttons never move between the turns.
+                            Positioned.fill(
+                                child: Column(children: [
                               Expanded(
                                   child: _buildSimpleDice(
                                       acting,
@@ -637,7 +649,7 @@ extension _FightSimple on _FightScreenState {
                                     padding:
                                         const EdgeInsets.fromLTRB(12, 0, 12, 0),
                                     child: b),
-                            ]),
+                            ])),
                             Positioned(
                                 top: 0,
                                 left: 0,
@@ -1936,7 +1948,9 @@ extension _FightSimple on _FightScreenState {
                                 ? 'fury_tip_tower'
                                 : 'fury_tip'),
                         duration: const Duration(milliseconds: 4200)),
-                    child: _buildFuryRow(part: 'meter')))),
+                    child: DefaultTextStyle.merge(
+                        style: const TextStyle(shadows: gaugeOutline),
+                        child: _buildFuryRow(part: 'meter'))))),
         buttons: SizedBox(height: 44, child: _buildFuryRow(part: 'arts')),
       );
     }
@@ -1954,12 +1968,14 @@ extension _FightSimple on _FightScreenState {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(children: [
-                Text(title.toUpperCase(), style: ts(13, c: color)),
+                Text(title.toUpperCase(),
+                    style: ts(13, c: color).copyWith(shadows: gaugeOutline)),
                 const SizedBox(width: 6),
                 // A tall gauge (the cleric's Fire) is a number, not a row of
                 // tiny pips.
                 if (top > 8)
-                  Text('${count()}/$top', style: ts(13, c: fxPaper))
+                  Text('${count()}/$top',
+                      style: ts(13, c: fxPaper).copyWith(shadows: gaugeOutline))
                 else
                   for (var i = 0; i < top; i++)
                     Padding(
@@ -2177,8 +2193,10 @@ extension _FightSimple on _FightScreenState {
                       maxLines: 1,
                       softWrap: false,
                       style: ts(12,
-                          c: _legibleOn(Color.lerp(color, Colors.white, .4)!,
-                              Palette.fightInk))),
+                              c: _legibleOn(
+                                  Color.lerp(color, Colors.white, .4)!,
+                                  Palette.fightInk))
+                          .copyWith(shadows: gaugeOutline)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(manaIcon, size: IconSize.s16, color: manaColor),
                   const SizedBox(width: 2),
@@ -2186,7 +2204,8 @@ extension _FightSimple on _FightScreenState {
                       key: const Key('compact_mana'),
                       maxLines: 1,
                       softWrap: false,
-                      style: ts(12, c: full ? inkGold : manaColor)),
+                      style: ts(12, c: full ? inkGold : manaColor)
+                          .copyWith(shadows: gaugeOutline)),
                 ]),
               ]);
           return Row(

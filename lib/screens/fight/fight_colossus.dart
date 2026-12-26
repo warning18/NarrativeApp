@@ -848,7 +848,8 @@ extension _FightColossus on _FightScreenState {
                           key: const Key('compact_fury'),
                           maxLines: 1,
                           softWrap: false,
-                          style: ts(12, c: fxWindUp)),
+                          style: ts(12, c: fxWindUp)
+                              .copyWith(shadows: gaugeOutline)),
                     ]));
           });
 
@@ -865,7 +866,9 @@ extension _FightColossus on _FightScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(word, style: ts(compact ? 12 : 14, c: fxWindUp)),
+          Text(word,
+              style: ts(compact ? 12 : 14, c: fxWindUp)
+                  .copyWith(shadows: gaugeOutline)),
           ValueListenableBuilder<int>(
               valueListenable: _drawerTick,
               builder: (context, _, __) => compact
