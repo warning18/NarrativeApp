@@ -370,21 +370,29 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   foot -
                                   _enterHeight -
                                   (saved ? _continueHeight : 0) -
-                                  30,
-                              height: 24,
+                                  32,
+                              height: 26,
+                              // On the thin dark band the page's small
+                              // lines stand on: it lies over the door.
                               child: Center(
+                                  child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                    color: inkBlack.withValues(alpha: 0.82),
+                                    borderRadius: BorderRadius.circular(2)),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
                                   child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                    tr(ref, 'tower_door_goal')
-                                        .replaceAll('{n}', '$towerTop'),
-                                    key: const Key('tower_door_goal'),
-                                    maxLines: 1,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: inkPaper,
-                                        shadows: const [
-                                          Shadow(color: inkBlack, blurRadius: 6)
-                                        ])),
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                        tr(ref, 'tower_door_goal')
+                                            .replaceAll('{n}', '$towerTop'),
+                                        key: const Key('tower_door_goal'),
+                                        maxLines: 1,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(color: inkPaper)),
+                                  ),
+                                ),
                               ))),
                         // A climb under way (#1764, #1851): Continue is the
                         // main button, in Enter's place under the question,
