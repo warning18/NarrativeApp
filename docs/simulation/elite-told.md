@@ -57,18 +57,18 @@ no number) is not offered.
 
 ## 3. As shipped
 
-Rules 33 live (b + r1), commit 1546dd717, `test/sim_job_elite_told_test.dart`
+Rules 33 live (b + r1), commit 01fff6eb7, `test/sim_job_elite_told_test.dart`
 (its out file's first line: `# rules 33 rankFloor true eliteTold true`). 4,000
 climbs a calling, all unlocks, Heat 0, seeds 1 to 4000, run on QA's machine
 after it matched one of Core's jobs seed for seed.
 
 | calling | rules 32 | rules 33 | change |
 |---|---|---|---|
-| warrior | 25.80 | 25.80 | 0.00 |
-| mage | 22.40 | 22.50 | +0.10 |
-| rogue | 28.57 | 28.65 | +0.08 |
+| warrior | 25.80 | 25.78 | -0.02 |
+| mage | 22.40 | 22.53 | +0.13 |
+| rogue | 28.57 | 28.63 | +0.06 |
 | cleric | 19.35 | 19.13 | -0.22 |
-| ranger | 23.90 | 24.53 | +0.63 |
+| ranger | 23.90 | 24.55 | +0.65 |
 
 Every calling within noise (a difference of two sets of 4,000 is about ±1.0).
 
@@ -83,10 +83,10 @@ seeds 1 to 4000, same commit, run by QA (win %):
 | calling | rules 32 | rules 33 |
 |---|---|---|
 | warrior | 32.15 | 32.18 |
-| mage | 41.98 | 41.98 |
-| rogue | 25.28 | 25.23 |
-| cleric | 27.30 | 27.28 |
-| ranger | 30.90 | 30.78 |
+| mage | 41.98 | 42.00 |
+| rogue | 25.28 | 25.28 |
+| cleric | 27.30 | 27.30 |
+| ranger | 30.90 | 30.93 |
 
-At most 5 wins in 4,000 apart: the rank floor touches a Descent's fights, it
+At most one win in 4,000 apart: the rank floor touches a Descent's fights, it
 does not move them.
