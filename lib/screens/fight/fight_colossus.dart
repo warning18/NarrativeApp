@@ -733,7 +733,7 @@ extension _FightColossus on _FightScreenState {
                                   child: SizedBox(
                                       width: box.width - 24,
                                       height: 48,
-                                      child: b))))
+                                      child: Center(child: b)))))
                     else
                       const SizedBox(height: 2),
                   ])))),
