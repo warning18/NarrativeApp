@@ -1145,6 +1145,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ],
       if (gifts.isNotEmpty)
         ClanHandFan(
+          apart: true,
           cards: [
             for (final i in gifts)
               Builder(builder: (context) {

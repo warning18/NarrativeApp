@@ -338,12 +338,12 @@ class _ClanBackdrop extends StatelessWidget {
   }
 }
 
-/// The new gifts as a fanned hand: the cards overlap a little, the [lit] one
-/// rises out of the fan and comes in front. A tap on a card is [onTap]'s.
 /// Pictures only (the manager's variant, 26 Dec): a resting hand of three
 /// lies side by side, no card's rule under another, instead of the fan.
 bool handSideBySide = false;
 
+/// The new gifts as a fanned hand: the cards overlap a little, the [lit] one
+/// rises out of the fan and comes in front. A tap on a card is [onTap]'s.
 class ClanHandFan extends StatelessWidget {
   const ClanHandFan({
     super.key,
@@ -361,8 +361,15 @@ class ClanHandFan extends StatelessWidget {
     this.up = _up,
     this.lift = 24,
     this.spread = false,
+    this.apart = false,
     this.maxHeight,
   });
+
+  /// The Tower's clan offer (2.10.520): on a narrow hand the resting cards
+  /// draw a little smaller, the side cards' lean stays inside the hand, and
+  /// a card in hand pushes the others aside, each keeping a 50 dp strip.
+  /// Off (the story's offers): the fan as it was.
+  final bool apart;
 
   /// The Tower's card tables (2.10.519): the hand takes the whole width and
   /// its room ([maxHeight]); the resting cards draw as large as both allow,
@@ -439,7 +446,7 @@ class ClanHandFan extends StatelessWidget {
           // On a narrow hand the resting cards draw a little smaller, so each
           // side card keeps a strip of its own to be told apart and tapped
           // (56 dp of step, 48 dp seen at 320 wide, French, 1.3x).
-          final rest = n > 1
+          final rest = apart && n > 1
               ? math.min(this.rest,
                   math.max(0.42, (width - (n - 1) * 60 - 52) / _clanCardWidth))
               : this.rest;
@@ -447,7 +454,7 @@ class ClanHandFan extends StatelessWidget {
           final upW = _clanCardWidth * up;
           // A side card's lean carries its top corner out by about this much:
           // the fan keeps it inside the hand, where it can still be tapped.
-          final lean = n <= 1 ? 0.0 : _clanCardHeight * rest * 0.11;
+          final lean = !apart || n <= 1 ? 0.0 : _clanCardHeight * rest * 0.11;
           final step = n <= 1
               ? 0.0
               : ((width - restW - 2 * lean) / (n - 1)).clamp(0.0, 104.0);
@@ -474,7 +481,7 @@ class ClanHandFan extends StatelessWidget {
           // seen and tapped, with no names under the fan to reach a hidden
           // one (2.10.519). The card in hand is drawn a little smaller only
           // when the hand is too narrow for both.
-          final held = lit >= 0 && lit < n && n > 1;
+          final held = apart && lit >= 0 && lit < n && n > 1;
           // 50 laid out, so the lean leaves 48 as drawn.
           const strip = 50.0;
           final before = held ? lit : 0, after = held ? n - 1 - lit : 0;
@@ -513,8 +520,11 @@ class ClanHandFan extends StatelessWidget {
             // Inside the hand: a resting card by its own width and lean.
             final left = held
                 ? (isUp ? heldLeft : heldSide(i))
-                : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
-                    isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean));
+                : apart
+                    ? (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                        isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean))
+                    : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0))
+                        .clamp(0.0, width - upW);
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
               duration: Motion.fast,
