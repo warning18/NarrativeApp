@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/battlefield_condition.dart';
 
 import 'package:narrative_data_app/data/tower/tower_condition.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -153,12 +154,22 @@ void main() {
         case 'condition':
           final floor = towerFloorOf(e.value, data152);
           final c = towerConditionOf(e.value, floor)!;
-          expect(
-              find.descendant(
-                  of: find.byKey(const Key('tower_fire_tags')),
-                  matching: find.byKey(Key('tower_condition_${c.name}'))),
-              findsOneWidget,
-              reason: 'the condition, a red tag by the fire');
+          // 2.10.523: by the fire only the foes striking first is a tag;
+          // another condition is told in the flag's details.
+          if (c == BattlefieldCondition.ambush) {
+            expect(find.byKey(Key('tower_condition_${c.name}')), findsOneWidget,
+                reason: 'the foes strike first, a dark tag by the fire');
+          } else {
+            expect(find.byKey(Key('tower_condition_${c.name}')), findsNothing,
+                reason: 'no chip over the scene');
+            expect(find.byKey(const Key('tower_fire_tags')), findsNothing,
+                reason: 'the scene says nothing more');
+            await tester.longPress(find.byKey(const Key('tower_foe_banner')));
+            await rig.settle(4);
+            expect(find.byKey(const Key('tower_foe_banner_traits')),
+                findsOneWidget,
+                reason: 'the condition, in the flag\'s details');
+          }
       }
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(

@@ -513,8 +513,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               marks: marks,
               guardian: floor.kind == TowerFloorKind.warden,
               elite: floor.elite || floor.elitePack,
+              // What the fire no longer says over the scene: the traits, the
+              // ground's condition, a Hex.
               traits: [
                 for (final a in floor.affixes) tr(ref, affixLabelKey(a)),
+                if (towerConditionOf(ahead, floor) case final c?
+                    when c != BattlefieldCondition.ambush)
+                  towerConditionTag(ref, c),
+                if (towerHexedOf(ahead)) tr(ref, 'tower_hex_tag'),
               ].join(' · '),
               after: setbackLine,
               afterDetail: setbackDetail,
@@ -1805,15 +1811,18 @@ List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor,
         towerTagBehind(TowerRuleTag(tr(ref, 'tower_ambush_tag'))),
       // Rules 29: the fight's condition, told before it (an
       // Ambush, the Dark, the High Ground, a Shrine, Cramped).
+      // By the fire only the foes striking first stays on the scene; the
+      // other conditions are told in the flag's details (2.10.523).
       if (towerConditionOf(run, floor) case final c?
-          when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)))
+          when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)) &&
+              (!fire || c == BattlefieldCondition.ambush))
         towerTagBehind(c == BattlefieldCondition.ambush
             ? TowerRuleTag(towerConditionTag(ref, c),
                 key: Key('tower_condition_${c.name}'))
             : InkTag(towerConditionTag(ref, c),
                 key: Key('tower_condition_${c.name}'), red: true)),
       // The Hex of a gamble card: this floor's foes 15% stronger.
-      if (towerHexedOf(run))
+      if (towerHexedOf(run) && !fire)
         towerTagBehind(InkTag(tr(ref, 'tower_hex_tag'), red: true)),
       // By the fire the flag says the Elite (its star, its word) and its
       // details the traits: no chips again over the scene (2.10.523).
