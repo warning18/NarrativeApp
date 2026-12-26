@@ -131,11 +131,6 @@ void main() {
     // line is the piece's own category (a weapon here), not "Gear".
     expect(find.textContaining('vs your'), findsNothing);
     expect(find.text('Nothing worn in this slot yet'), findsNothing);
-    final card = find.byKey(const Key('tower_card_0'));
-    expect(find.descendant(of: card, matching: find.text('WEAPON')),
-        findsOneWidget);
-    expect(
-        find.descendant(of: card, matching: find.text('GEAR')), findsNothing);
     // One picture of the piece: the item art on the card.
     expect(find.byType(ItemPixelIcon), findsAtLeastNWidgets(1));
     // Lift the gear card (a point of it as drawn, inside the hand's box).
@@ -145,6 +140,13 @@ void main() {
     await tester.tapAt(Offset(
         fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
     await settle(tester, 6);
+    // The kind word is on the card in hand (a resting card leaves its small
+    // print off, 2.10.520).
+    final card = find.byKey(const Key('tower_card_0'));
+    expect(find.descendant(of: card, matching: find.text('WEAPON')),
+        findsOneWidget);
+    expect(
+        find.descendant(of: card, matching: find.text('GEAR')), findsNothing);
     await shot(tester, 'gear-card-numbers-360');
   });
 
