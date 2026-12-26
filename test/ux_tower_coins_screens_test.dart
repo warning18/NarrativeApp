@@ -269,6 +269,30 @@ void main() {
     expect(find.byKey(const Key('tower_buy_trim_moth')), findsOneWidget);
   });
 
+  // The Looks tab is hidden: its trims light no number (the end page's, the
+  // Marks screen's own tab count).
+  for (final looksOn in [false, true]) {
+    testWidgets(
+        'Marks round 2: only a trim is affordable: the end page\'s number is '
+        '${looksOn ? 'lit' : 'not lit'}', (t) async {
+      towerLooksTabOn = looksOn;
+      final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
+      await _open(
+          t,
+          TowerEndScreen(
+              run: run,
+              progress: TowerProgress(
+                  marks: 12,
+                  runs: 9,
+                  wins: 3,
+                  bestFloor: 23,
+                  unlocked: {for (final u in towerUnlocks) u.id}),
+              firstWinBonus: 0));
+      expect(find.byKey(const Key('tower_end_marks_lit')),
+          looksOn ? findsOneWidget : findsNothing);
+    });
+  }
+
   testWidgets('the end tally', (t) async {
     final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
     await _open(

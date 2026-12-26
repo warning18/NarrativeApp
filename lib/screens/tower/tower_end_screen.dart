@@ -30,6 +30,7 @@ import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_floor_screen.dart';
 import 'tower_providers.dart';
 import 'tower_recap_view.dart';
+import 'tower_marks_shop.dart' show towerLooksTabOn;
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
 import 'tower_clan_rank_view.dart' show TowerClanEndCard;
@@ -195,8 +196,11 @@ class _TowerEndBody extends ConsumerWidget {
         if (progress.canBuy(u.id)) u,
       for (final pk in towerPerks)
         if (progress.canBuyPerk(pk.id)) pk,
-      for (final t in towerTrims)
-        if (progress.canBuyTrim(t.id)) t,
+      // The Looks tab is hidden (its trims are not for sale yet): its
+      // trims do not light the number.
+      if (towerLooksTabOn)
+        for (final t in towerTrims)
+          if (progress.canBuyTrim(t.id)) t,
     ].length;
 
     Widget wide(double w, Widget b) => SizedBox(width: w, child: b);

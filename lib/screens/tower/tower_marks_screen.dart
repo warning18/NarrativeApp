@@ -151,10 +151,12 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                   for (final pk in towerPerks)
                     if (progress.canBuyPerk(pk.id)) pk,
                 ].length,
-                litLooks: [
-                  for (final t in towerTrims)
-                    if (progress.canBuyTrim(t.id)) t,
-                ].length),
+                litLooks: !towerLooksTabOn
+                    ? 0
+                    : [
+                        for (final t in towerTrims)
+                          if (progress.canBuyTrim(t.id)) t,
+                      ].length),
             if (_tab == 1) const TowerPerksTab(),
             if (_tab == 2) const TowerLooksTab(),
             if (_tab == 3) TowerClansTab(progress: progress),
