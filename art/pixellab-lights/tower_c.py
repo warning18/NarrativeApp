@@ -12,6 +12,8 @@ INK=H('090A14'); N1=H('151D28'); N2=H('202E37'); G1=H('394A50'); G2=H('577277');
 # c3's left-column window rows (top y of each window), top row first; door row last
 LTOP=[17,42,67,92,118,143,168,194,220,247]
 PITCH=23; TOP0=26                    # new window tops: 26, 49, ... 233
+# c3's windows with the strongest flames (window top y, column x): the lit rows 4-9 of c3, left and right columns
+STRONG=[(194,63),(220,117),(247,63),(194,117),(220,63),(247,117),(143,117)]
 XL,XR=52,128                         # the facade strip that is rebuilt
 def win_cell(src,y0,xc):             # a window with its frame: 24 wide x 23 tall around column centre xc
     return src[y0-2:y0+21, xc-12:xc+12].copy()
@@ -26,10 +28,13 @@ def build():
         y0=TOP0+PITCH*r; sy=LTOP[s]
         strip=c3[sy-3:sy+20, XL:XR].copy()    # 23 rows: 3 above, the window (20), the ledge is added below
         out[y0-3:y0+20, XL:XR]=strip
-        # the middle window: a copy of the left (even rows) or the right (odd rows) window
-        srcxc=63 if r%2==0 else 117
-        cell=c3[sy-3:sy+20, srcxc-12:srcxc+12].copy()
-        out[y0-3:y0+20, 90-12:90+12]=cell
+        # every window gets one of c3's strong flames (a few shapes, varied), so all 30 read as lit
+        # the middle column's recess and frame: a copy of the neighbouring column's cell of the same row
+        mcell=c3[sy-3:sy+20, (63 if r%2==0 else 117)-12:(63 if r%2==0 else 117)+12].copy()
+        out[y0-3:y0+20, 90-12:90+12]=mcell
+        for col,xc in enumerate((63,90,117)):
+            ssy,sxc=STRONG[(r*3+col*2+r//3)%len(STRONG)]
+            out[y0:y0+20, xc-7:xc+7]=c3[ssy:ssy+20, sxc-7:sxc+7]       # just the window, so the row keeps its own surround
         # ledge below the row (3 px), over the piers' gaps too
         out[y0+20,XL:XR]=G2; out[y0+21,XL:XR]=G1; out[y0+22,XL:XR]=N2
         # keep the piers continuous: copy c3's pier columns (x 74..79 and 101..107) from the strip as drawn
@@ -77,6 +82,10 @@ def make(lit):
                     R,G,B=a[y,x]; lum=(0.3*R+0.59*G+0.11*B)/255
                     if R>G+14 or lum>0.42:
                         k=min(4,int(lum*5.5)); out[y,x]=[INK,H('10141F'),N1,N2,G1][k]
+        for y in range(14,262):
+            for x in range(XL,XR):
+                R,G,B=out[y,x].astype(int)
+                if R>140 and R>B+40: out[y,x]=N2
     return out
 if __name__=='__main__':
     for lit in (True,False): Image.fromarray(make(lit)).save(f'art/pixellab-lights/tower_C_{"lit" if lit else "dark"}.png')
