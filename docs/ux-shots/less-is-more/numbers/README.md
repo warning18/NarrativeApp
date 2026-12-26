@@ -30,6 +30,6 @@ Prototype branch `claude/ux-2-numbers`: pictures only, tests not re-pinned.
 4. Purge: the game's own sign for cleansing, the antidote, in place of the hand.
 
 ## Round 4 (the Manager's leftovers)
-- `stopped-blow-shield.png`: the rat's 2 is stopped whole by the armour (net 0, raw 2): its box keeps "2" and gains a small shield. The bit comes from `_expectedHit` (raw above 0, net 0), no Core change needed.
+- `stopped-blow-shield.png`: the rat's 2 is stopped whole by the armour (net 0, raw 2): its box keeps "2" and gains a small shield. The bit comes from `_expectedHit` (raw above 0, net 0 and nothing taken from the meter: the flat cut alone stops it), no Core change needed.
 - `landing-round-red-box.png`: left, the round the bandit winds up (hammer 6 and hourglass 1); right, the next round, when it lands: no hourglass, the box turns red, and the shield mark on the rat (a blow of 2 against armour 4).
 - `purge-icon-spells.png`: Purge wears the sign of the antidote ring (the bandage cross); the pixel antidote picture I used first did not draw in the list.
