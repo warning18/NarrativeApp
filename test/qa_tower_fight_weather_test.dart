@@ -108,7 +108,9 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
                       forcedStage: FightStage.hall,
                       forcedGoal: FightGoal.slay))))));
   await settle();
-  await t.tap(find.text('Enter Battle'));
+  // The page before the fight, while there is one (gone in v2.10.522).
+  final enter = find.text('Enter Battle');
+  if (enter.evaluate().isNotEmpty) await t.tap(enter);
   for (var i = 0; i < 12; i++) {
     await t
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));

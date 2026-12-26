@@ -158,8 +158,9 @@ Future<DecFight> enterDecFight(
                 onRound: fight.rounds.add,
                 onFinished: (won) => fight.won = won,
               ))));
-  await pumpUntil(tester, () => shows('Enter Battle'));
-  await tester.tap(find.text('Enter Battle'));
+  // The page before the fight, while there is one (gone in v2.10.522).
+  await pumpUntil(tester, () => shows('Enter Battle') || shows('Roll Dice'));
+  if (shows('Enter Battle')) await tester.tap(find.text('Enter Battle'));
   await settle(tester);
   await pumpUntil(tester, () => shows('Roll Dice'));
   return fight;
