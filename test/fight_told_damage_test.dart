@@ -363,6 +363,68 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  // The user's floor-2 Street Bandit (26 December): a hero of Perception 2
+  // with the early floors' read (+5) reads a guile-0 foe at the category
+  // tier. In the Tower an attack read so tells how much, before the roll, on
+  // the foe's plate and as the lost part of the hero's bar, armour and block
+  // counted: one foe, then three.
+  for (final count in [1, 3]) {
+    testWidgets(
+        'floor 2, read at the category tier: $count foe(s) tell how much',
+        (tester) async {
+      Still still() => Still('category', (_) async {},
+              floor: 2,
+              read: 5,
+              armourMeter: true,
+              faces: faces,
+              foes: [
+                for (var i = 0; i < count; i++)
+                  (
+                    'street_bandit',
+                    foe('street_bandit',
+                        health: 4000, also: const {'damage': 9})
+                  ),
+              ],
+              session: const {
+                ...hero,
+                'perception': 2
+              });
+      // Before the first roll: a number on every plate.
+      final scene = await openStill(tester, still(), AppLanguage.en, '',
+          size: const Size(384, 832), bars: (41, 48));
+      for (var i = 0; i < count; i++) {
+        expect(_told(i).n, isNotNull, reason: 'foe $i before the roll');
+      }
+      expect(scene.page.canRoll, isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+      // Fourteen rounds: every number told is the health the blow takes.
+      final r = await play(tester, still());
+      expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
+      expect(r.exact, greaterThan(3));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  }
+
+  testWidgets('the target tier tells no number: a target is not an attack read',
+      (tester) async {
+    final scene = await openStill(
+        tester,
+        Still('target', (_) async {}, floor: 12, read: 0, faces: faces, foes: [
+          ('street_bandit', foe('street_bandit', health: 4000)),
+        ], session: const {
+          ...hero,
+          'perception': 2
+        }),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832));
+    await scene.roll();
+    expect(_told(0).n, isNull);
+    expect(_heroLoss(), 0);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('an unread plain blow stays "?": nothing on either plate',
       (tester) async {
     final scene = await openStill(

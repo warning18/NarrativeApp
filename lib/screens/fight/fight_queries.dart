@@ -112,6 +112,25 @@ extension _FightQueries on _FightScreenState {
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
+  /// The tier the page shows [enemy]'s next move at: [_effectiveTierFor],
+  /// except that in the Tower and the Descent an attack read at the
+  /// category tier is told in full, its number on the foe's plate and as
+  /// the lost part of the hero's bar (the user's rule of 26 December 2026:
+  /// when the page says a foe will attack, it says how much). "?" stays
+  /// "?" (an Ambush's opening, a Dark ground, fog, a high guile), the
+  /// target tier stays a target, and the story reads as before. What the
+  /// read earns (the spoils' Perception slot, the elements known) still
+  /// reads [_effectiveTierFor].
+  TelegraphTier _shownTierFor(_EnemyMember enemy, {int read = 0}) {
+    final tier = _effectiveTierFor(enemy, read: read);
+    if (!widget.modifiers.tower || tier != TelegraphTier.category) return tier;
+    final pending = enemy.pendingMove;
+    return pending != null &&
+            (pending.release || pending.move.intent == EnemyIntent.attack)
+        ? TelegraphTier.full
+        : tier;
+  }
+
   /// Whether [enemy] is winding up (v2.10.441, QA's play of 2.10.411: a
   /// wind-up always seen the round before it lands): its next move is a
   /// wind-up (EnemyIntent.charge), or it holds one that lands on its next
