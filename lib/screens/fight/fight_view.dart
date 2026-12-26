@@ -5,6 +5,11 @@ part of '../fight_screen.dart';
 const double _stripReachTop = 8;
 const double _stripReachBottom = 6;
 
+/// The Tower's pre-fight screen almost empty (the less-is-more review,
+/// pictures only): the foes big, each with its marks (weakness, heavy blow,
+/// affixes) on a line under its name, the die to take, Enter Battle.
+bool towerSetupLean = true;
+
 /// The setup screen, the battle layout and the dice tray.
 extension _FightView on _FightScreenState {
   Widget _buildSetup(
@@ -75,7 +80,7 @@ extension _FightView on _FightScreenState {
           figures: FightFigures(
             allies: [for (final m in _party) _headIdFor(m)],
             foes: [for (final e in _enemies) e.enemyId],
-            height: 96,
+            height: widget.modifiers.tower && towerSetupLean ? 150 : 96,
           ),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +234,10 @@ extension _FightView on _FightScreenState {
                 const SizedBox(height: 8),
               ],
               for (final enemy in _enemies) ...[
-                _buildEnemySetupCard(enemy),
+                if (widget.modifiers.tower && towerSetupLean)
+                  _buildLeanFoeRow(enemy)
+                else
+                  _buildEnemySetupCard(enemy),
                 const SizedBox(height: 8),
               ],
               if (charmCounts.isNotEmpty) ...[
@@ -265,7 +273,8 @@ extension _FightView on _FightScreenState {
                   ],
                 ),
               ],
-              if (damageBonus > 0 || armorBonus > 0) ...[
+              if ((damageBonus > 0 || armorBonus > 0) &&
+                  !(widget.modifiers.tower && towerSetupLean)) ...[
                 const SizedBox(height: 4),
                 Text(
                   '${tr(ref, 'your_equipment_prefix')}: +$damageBonus ${tr(ref, 'damage_word')}, '
@@ -283,7 +292,9 @@ extension _FightView on _FightScreenState {
                 ),
               ],
               const SizedBox(height: 4),
-              if (widget.modifiers.tower)
+              if (widget.modifiers.tower && towerSetupLean)
+                const SizedBox.shrink()
+              else if (widget.modifiers.tower)
                 // The Tower: the line, and the note behind an info icon.
                 _SetupManaLine(
                   key: const Key('fight_setup_mana'),
@@ -310,10 +321,13 @@ extension _FightView on _FightScreenState {
                 Text(tr(ref, 'mana_faces_note'),
                     style: Theme.of(context).textTheme.labelSmall),
               ],
-              const SizedBox(height: 24),
-              Text(tr(ref, 'equipped_die_label'),
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              if (!(widget.modifiers.tower && towerSetupLean)) ...[
+                const SizedBox(height: 24),
+                Text(tr(ref, 'equipped_die_label'),
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+              ] else
+                const SizedBox(height: 4),
               if (equippedDie == null)
                 Card(
                   child: ListTile(
@@ -425,6 +439,89 @@ extension _FightView on _FightScreenState {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  /// The lean Tower setup's foe: its name on its plaque (a tap reads its
+  /// words), its health and damage, its weakness (gold element marks, ×3),
+  /// its heavy blow (red, the most its wind-up lands) and its affixes (names;
+  /// a tap reads the rule), all on one line under the name.
+  Widget _buildLeanFoeRow(_EnemyMember enemy) {
+    final theme = Theme.of(context);
+    final i = _enemies.indexOf(enemy);
+    final gold = _isElite ? const Color(0xFFEB8C28) : const Color(0xFFD4A84B);
+    final words = enemyDescriptionFor(
+        enemy.data, ref.watch(appLanguageProvider) == AppLanguage.fr);
+    const num = TextStyle(
+        fontFamily: 'PixelifySans',
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+        color: Palette.pixelCream);
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+    int? heavy;
+    if (skills != null) {
+      for (final f in enemyDieFacesOf(
+          {...enemy.data, 'damage': enemy.damage}, skills,
+          healthPercent: 100)) {
+        if (f.category == MoveCategory.charge && f.damage > (heavy ?? 0)) {
+          heavy = f.damage;
+        }
+      }
+    }
+    final marks = _elementMarks(enemy).where((m) => m.weak).toList();
+    return Column(
+      key: Key('fight_setup_foe_$i'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Tooltip(
+          message: words ?? enemy.displayName,
+          triggerMode: TooltipTriggerMode.tap,
+          child: PixelPlaque(
+              key: Key('fight_setup_foe_name_$i'),
+              color: gold,
+              child: Text(enemy.displayName,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(color: gold, fontWeight: FontWeight.bold))),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                PixelBitmap(pixelHeart, color: const Color(0xFFD24646)),
+                const SizedBox(width: 4),
+                Text('${enemy.maxHealth}', style: num),
+              ]),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                PixelBitmap(pixelBlade, color: const Color(0xFFD4A84B)),
+                const SizedBox(width: 4),
+                Text('${enemy.damage}', style: num),
+              ]),
+              for (final m in marks)
+                Tooltip(
+                  message: m.tip,
+                  triggerMode: TooltipTriggerMode.tap,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(m.icon, size: 14, color: const Color(0xFFD4A84B)),
+                    Text(m.text,
+                        style: num.copyWith(
+                            fontSize: 12, color: const Color(0xFFD4A84B))),
+                  ]),
+                ),
+              if (heavy != null)
+                Container(
+                  key: Key('fight_setup_heavy_$i'),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFFB03030),
+                      border: Border.all(color: Palette.pixelCream)),
+                  child: Text('−$heavy', style: num.copyWith(fontSize: 12)),
+                ),
+              if (enemy.affixes.isNotEmpty) _buildAffixChips(enemy),
+            ]),
       ],
     );
   }
