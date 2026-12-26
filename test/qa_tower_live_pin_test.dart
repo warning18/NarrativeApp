@@ -317,7 +317,9 @@ void main() {
   // 18 / 138 / 7921.
   // 25 December 2026, rules 31 (#1917: no untold anomaly on an ordinary
   // floor): was 15 / 145 / 8074.
-  const none = (top: 17, floor20: 143, floorSum: 8056);
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 17 / 143 / 8056.
+  const none = (top: 17, floor20: 142, floorSum: 8052);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -335,7 +337,9 @@ void main() {
   // again as a player does, QA's find): was
   // 113 / 380 / 12076.
   // Rules 31 (#1917): was 115 / 385 / 12121.
-  const all = (top: 120, floor20: 390, floorSum: 12202);
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 120 / 390 / 12202.
+  const all = (top: 121, floor20: 391, floorSum: 12212);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

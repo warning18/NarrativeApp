@@ -98,6 +98,8 @@ void main() {
     // seeds 21.96 -> 22.12 %): was 53 / 5835.
     // 2.10.510 (#1795: a placed skill takes its face alone, for new climbs; on
     // 4,000 seeds the mage 21.57 -> 21.62 %): was 52 / 5842.
-    expect(pin, (top: 51, floorSum: 5839));
+    // The simulator plays the skills' extras (#1798: a pierce, a splash, a
+    // status on every foe): was 51 / 5839.
+    expect(pin, (top: 50, floorSum: 5828));
   });
 }

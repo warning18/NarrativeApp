@@ -80,6 +80,8 @@ void main() {
     // 24.67 %): was 590 / 60029.
     // 2.10.510 (#1795: a placed skill takes its face alone, for new climbs; on
     // 4,000 seeds the cleric 19.50 -> 19.48 %): was 592 / 60068.
-    expect(pin, (top: 593, floorSum: 60071));
+    // The simulator plays the skills' extras (#1798; Dawn Lance pierces):
+    // was 593 / 60071.
+    expect(pin, (top: 594, floorSum: 60087));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
