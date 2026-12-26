@@ -1,0 +1,4 @@
+{"name": "market", "words": 22, "behind": 0, "numbers": 4, "icons": 3, "pictures": 1, "buttons": 5, "sizes": [12.0, 14.0, 22.0, 28.0], "area": 7, "scroll": 0, "below": []}
+{"name": "stall", "words": 21, "behind": 0, "numbers": 4, "icons": 8, "pictures": 0, "buttons": 4, "sizes": [12.0, 13.0, 14.0, 20.0], "area": 5, "scroll": 0, "below": []}
+{"name": "z", "words": 22, "behind": 0, "numbers": 4, "icons": 3, "pictures": 1, "buttons": 5, "sizes": [12.0, 14.0, 22.0, 28.0], "area": 7, "scroll": 0, "below": []}
+{"name": "smith", "words": 20, "behind": 0, "numbers": 2, "icons": 4, "pictures": 0, "buttons": 2, "sizes": [12.0, 13.0, 14.0, 20.0], "area": 4, "scroll": 0, "below": []}

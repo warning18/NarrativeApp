@@ -1,0 +1,25 @@
+{"name": "door2", "words": 44, "behind": 0, "numbers": 5, "icons": 4, "pictures": 6, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 24.0], "area": 12, "scroll": 0, "below": []}
+{"name": "marks", "words": 50, "behind": 0, "numbers": 9, "icons": 8, "pictures": 7, "buttons": 8, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 17, "scroll": 0, "below": []}
+{"name": "marks_perks", "words": 125, "behind": 0, "numbers": 10, "icons": 9, "pictures": 2, "buttons": 12, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 29, "scroll": 229, "below": []}
+{"name": "marks_looks", "words": 30, "behind": 0, "numbers": 9, "icons": 8, "pictures": 2, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 11, "scroll": 0, "below": []}
+{"name": "marks_clans", "words": 81, "behind": 0, "numbers": 20, "icons": 7, "pictures": 2, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 24, "scroll": 279, "below": []}
+{"name": "z", "words": 44, "behind": 0, "numbers": 5, "icons": 4, "pictures": 6, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 24.0], "area": 12, "scroll": 0, "below": []}
+{"name": "oath", "words": 41, "behind": 0, "numbers": 8, "icons": 12, "pictures": 3, "buttons": 9, "sizes": [8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 22.0, 26.0], "area": 11, "scroll": 0, "below": []}
+{"name": "tab_stats", "words": 29, "behind": 0, "numbers": 14, "icons": 19, "pictures": 3, "buttons": 12, "sizes": [8.0, 10.0, 10.5, 12.0, 13.0, 17.0, 22.0], "area": 6, "scroll": 0, "below": []}
+{"name": "tab_gear", "words": 28, "behind": 0, "numbers": 6, "icons": 17, "pictures": 3, "buttons": 19, "sizes": [8.0, 8.5, 10.0, 11.5, 12.0, 14.0, 22.0], "area": 8, "scroll": 0, "below": []}
+{"name": "tab_dice", "words": 29, "behind": 2, "numbers": 6, "icons": 16, "pictures": 3, "buttons": 22, "sizes": [8.0, 11.0, 12.0, 13.0, 15.0, 17.0, 22.0], "area": 6, "scroll": 65, "below": ["6 SKL Flicked Line"]}
+{"name": "tab_spells", "words": 47, "behind": 0, "numbers": 3, "icons": 10, "pictures": 2, "buttons": 12, "sizes": [8.0, 11.0, 12.0, 13.0, 22.0], "area": 8, "scroll": 0, "below": []}
+{"name": "z2", "words": 41, "behind": 0, "numbers": 8, "icons": 12, "pictures": 3, "buttons": 9, "sizes": [8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 22.0, 26.0], "area": 11, "scroll": 0, "below": []}
+{"name": "K_tower_oath_not_now_1", "words": 41, "behind": 0, "numbers": 8, "icons": 12, "pictures": 3, "buttons": 9, "sizes": [8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 22.0, 26.0], "area": 11, "scroll": 0, "below": []}
+{"name": "K_tower_pouch_2", "words": 31, "behind": 0, "numbers": 8, "icons": 13, "pictures": 5, "buttons": 13, "sizes": [8.0, 11.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "K_tower_pouch_take_3", "words": 31, "behind": 0, "numbers": 8, "icons": 13, "pictures": 5, "buttons": 14, "sizes": [8.0, 11.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "K_tower_card_4", "words": 40, "behind": 17, "numbers": 10, "icons": 17, "pictures": 8, "buttons": 14, "sizes": [8.0, 9.0, 11.0, 12.0, 13.0, 14.0, 15.0, 17.0, 22.0, 24.0], "area": 12, "scroll": 0, "below": []}
+{"name": "K_tower_take_5", "words": 31, "behind": 18, "numbers": 11, "icons": 17, "pictures": 7, "buttons": 14, "sizes": [8.0, 11.0, 11.5, 12.0, 13.0, 14.0, 15.0, 16.5, 21.5, 22.0, 24.0], "area": 12, "scroll": 0, "below": []}
+{"name": "K_tower_confirm_6", "words": 25, "behind": 0, "numbers": 9, "icons": 16, "pictures": 4, "buttons": 9, "sizes": [8.0, 11.0, 12.0, 14.0, 20.5, 22.0, 24.0, 26.5], "area": 12, "scroll": 17, "below": []}
+{"name": "K_tower_oath_not_now_7", "words": 41, "behind": 0, "numbers": 8, "icons": 14, "pictures": 3, "buttons": 9, "sizes": [8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 22.0, 26.0], "area": 11, "scroll": 0, "below": []}
+{"name": "K_tower_pouch_8", "words": 12, "behind": 0, "numbers": 6, "icons": 13, "pictures": 5, "buttons": 10, "sizes": [8.0, 11.0, 12.0, 20.0, 22.0], "area": 4, "scroll": 0, "below": []}
+{"name": "K_tower_pantheon_open_9", "words": 25, "behind": 0, "numbers": 7, "icons": 17, "pictures": 5, "buttons": 14, "sizes": [8.0, 11.0, 12.0, 13.0, 14.0, 18.0, 22.0], "area": 6, "scroll": 0, "below": []}
+{"name": "K_tower_card_10", "words": 51, "behind": 7, "numbers": 14, "icons": 21, "pictures": 9, "buttons": 13, "sizes": [8.0, 9.0, 11.0, 12.0, 12.5, 13.0, 14.0, 22.0, 24.0], "area": 13, "scroll": 145, "below": []}
+{"name": "K_tower_take_11", "words": 53, "behind": 6, "numbers": 15, "icons": 16, "pictures": 7, "buttons": 13, "sizes": [8.0, 9.0, 11.0, 11.5, 12.0, 13.0, 13.5, 14.0, 16.0, 16.5, 22.0], "area": 18, "scroll": 344, "below": []}
+{"name": "K_tower_confirm_12", "words": 29, "behind": 0, "numbers": 8, "icons": 14, "pictures": 5, "buttons": 9, "sizes": [8.0, 11.0, 12.0, 14.0, 17.0, 19.5, 20.5, 22.0, 24.0], "area": 12, "scroll": 0, "below": []}
+{"name": "K_tower_place_confirm_13", "words": 64, "behind": 3, "numbers": 3, "icons": 7, "pictures": 4, "buttons": 12, "sizes": [8.0, 10.5, 11.0, 12.5, 13.0, 13.5, 14.0, 17.0, 22.0, 26.0, 35.0], "area": 18, "scroll": 0, "below": []}

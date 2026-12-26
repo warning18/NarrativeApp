@@ -1,0 +1,36 @@
+{"name": "door", "words": 14, "behind": 0, "numbers": 1, "icons": 2, "pictures": 3, "buttons": 3, "sizes": [14.0, 22.0, 24.0], "area": 6, "scroll": 0, "below": []}
+{"name": "p_1", "words": 14, "behind": 0, "numbers": 1, "icons": 2, "pictures": 3, "buttons": 3, "sizes": [14.0, 22.0, 24.0], "area": 6, "scroll": 0, "below": []}
+{"name": "p_2", "words": 54, "behind": 0, "numbers": 6, "icons": 5, "pictures": 3, "buttons": 9, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 14, "scroll": 0, "below": []}
+{"name": "p_3", "words": 62, "behind": 0, "numbers": 4, "icons": 12, "pictures": 3, "buttons": 14, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 18, "scroll": 354, "below": []}
+{"name": "p_4", "words": 58, "behind": 0, "numbers": 4, "icons": 15, "pictures": 3, "buttons": 13, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 18, "scroll": 498, "below": []}
+{"name": "p_end", "words": 40, "behind": 0, "numbers": 0, "icons": 0, "pictures": 0, "buttons": 2, "sizes": [14.0, 16.0], "area": 14, "scroll": 0, "below": []}
+{"name": "pr1", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr2", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr3", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr4", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr5", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr6", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr7", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr8", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr9", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr10", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr11", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr12", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr13", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "pr14", "words": 32, "behind": 2, "numbers": 6, "icons": 9, "pictures": 1, "buttons": 5, "sizes": [11.0, 12.0, 14.0, 15.0, 16.0, 22.0, 22.5], "area": 14, "scroll": 0, "below": []}
+{"name": "q1", "words": 30, "behind": 9, "numbers": 6, "icons": 4, "pictures": 3, "buttons": 8, "sizes": [10.0, 11.0, 12.0, 12.5, 13.0, 14.0], "area": 9, "scroll": 0, "below": []}
+{"name": "q2", "words": 18, "behind": 4, "numbers": 7, "icons": 8, "pictures": 3, "buttons": 11, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0], "area": 6, "scroll": 0, "below": []}
+{"name": "q3", "words": 24, "behind": 5, "numbers": 9, "icons": 8, "pictures": 3, "buttons": 13, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0, 17.0], "area": 8, "scroll": 0, "below": []}
+{"name": "q4", "words": 21, "behind": 4, "numbers": 9, "icons": 9, "pictures": 3, "buttons": 13, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0, 17.0], "area": 9, "scroll": 0, "below": []}
+{"name": "q5", "words": 51, "behind": 11, "numbers": 10, "icons": 6, "pictures": 3, "buttons": 10, "sizes": [10.0, 11.0, 12.0, 12.5, 13.0, 14.0], "area": 11, "scroll": 0, "below": []}
+{"name": "q6", "words": 23, "behind": 7, "numbers": 9, "icons": 7, "pictures": 3, "buttons": 11, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0], "area": 6, "scroll": 0, "below": []}
+{"name": "q7", "words": 22, "behind": 4, "numbers": 9, "icons": 8, "pictures": 3, "buttons": 11, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0], "area": 7, "scroll": 0, "below": []}
+{"name": "q8", "words": 20, "behind": 4, "numbers": 9, "icons": 9, "pictures": 3, "buttons": 13, "sizes": [10.0, 11.0, 12.0, 13.0, 13.5, 14.0, 17.0], "area": 7, "scroll": 0, "below": []}
+{"name": "q9", "words": 39, "behind": 11, "numbers": 8, "icons": 6, "pictures": 3, "buttons": 10, "sizes": [10.0, 11.0, 12.0, 12.5, 13.0, 14.0], "area": 9, "scroll": 0, "below": []}
+{"name": "q10", "words": 36, "behind": 14, "numbers": 6, "icons": 4, "pictures": 3, "buttons": 7, "sizes": [10.0, 11.0, 12.0, 12.5, 14.0], "area": 11, "scroll": 0, "below": []}
+{"name": "q11", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}
+{"name": "q12", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}
+{"name": "q13", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}
+{"name": "q14", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}
+{"name": "q15", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}
+{"name": "q16", "words": 57, "behind": 0, "numbers": 10, "icons": 8, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 28.0], "area": 20, "scroll": 0, "below": []}

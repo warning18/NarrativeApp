@@ -1,0 +1,5 @@
+{"name": "z", "words": 69, "behind": 49, "numbers": 3, "icons": 11, "pictures": 2, "buttons": 7, "sizes": [8.0, 12.5, 13.0, 17.0, 22.0], "area": 19, "scroll": 526, "below": ["Fight with Flame Die", "Fight with Lantern Die", "Fight with Tearglass Die", "Fight with Tide Die"]}
+{"name": "floor3", "words": 40, "behind": 0, "numbers": 12, "icons": 15, "pictures": 9, "buttons": 9, "sizes": [8.0, 8.5, 11.0, 12.0, 14.0, 22.0, 28.0], "area": 14, "scroll": 526, "below": ["Fight with Flame Die", "Fight with Lantern Die", "Fight with Tearglass Die", "Fight with Tide Die"]}
+{"name": "setup3", "words": 94, "behind": 0, "numbers": 17, "icons": 12, "pictures": 4, "buttons": 5, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0], "area": 29, "scroll": 129, "below": []}
+{"name": "open3", "words": 13, "behind": 1, "numbers": 15, "icons": 12, "pictures": 6, "buttons": 17, "sizes": [9.0, 10.0, 11.0, 12.0, 14.0], "area": 6, "scroll": 0, "below": []}
+{"name": "die3", "words": 22, "behind": 0, "numbers": 17, "icons": 13, "pictures": 6, "buttons": 18, "sizes": [9.0, 10.0, 11.0, 12.0, 14.0, 17.0], "area": 8, "scroll": 0, "below": []}

@@ -1,0 +1,4 @@
+{"name": "a", "words": 46, "behind": 0, "numbers": 11, "icons": 9, "pictures": 9, "buttons": 9, "sizes": [8.0, 11.0, 12.0, 14.0, 22.0, 28.0], "area": 15, "scroll": 562, "below": ["Combattre avec Dé de flamme", "Combattre avec Dé de la lanterne", "Combattre avec Dé de verre-larme", "Combattre avec Dé de marée"]}
+{"name": "late_setup", "words": 94, "behind": 0, "numbers": 16, "icons": 10, "pictures": 4, "buttons": 4, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0], "area": 32, "scroll": 173, "below": []}
+{"name": "late_open", "words": 21, "behind": 1, "numbers": 15, "icons": 12, "pictures": 6, "buttons": 16, "sizes": [9.0, 10.0, 11.0, 12.0, 14.0], "area": 8, "scroll": 0, "below": []}
+{"name": "late_die", "words": 29, "behind": 0, "numbers": 17, "icons": 13, "pictures": 6, "buttons": 18, "sizes": [9.0, 10.0, 11.0, 12.0, 14.0, 17.0], "area": 12, "scroll": 0, "below": []}

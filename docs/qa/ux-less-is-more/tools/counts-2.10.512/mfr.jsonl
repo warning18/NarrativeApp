@@ -1,0 +1,41 @@
+{"name": "settings", "words": 107, "behind": 0, "numbers": 1, "icons": 8, "pictures": 0, "buttons": 9, "sizes": [12.0, 13.0, 14.0, 15.0, 16.0, 22.0], "area": 41, "scroll": 4479, "below": ["Automatique (selon le récit)", "Encre cousue", "Violet profond", "Terre patinée", "Prairie automnale", "Horizon crépusculaire", "Aurore crépusculaire", "Rose et noir", "Brume d’ardoise", "Système", "Clair", "Sombre", "Complet", "Court", "Aucun", "Normal", "Lent", "Désactivé", "1×", "2×", "4×", "Rapide", "Rechercher des mises à jour", "Enregistrer", "Effacer", "Simuler une partie", "Envoyer les modifications vers GitHub"]}
+{"name": "back1", "words": 44, "behind": 0, "numbers": 1, "icons": 5, "pictures": 6, "buttons": 4, "sizes": [10.0, 11.0, 16.0, 18.0, 36.0], "area": 19, "scroll": 19, "below": []}
+{"name": "door2", "words": 37, "behind": 0, "numbers": 5, "icons": 3, "pictures": 7, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 24.0], "area": 13, "scroll": 0, "below": []}
+{"name": "marks", "words": 57, "behind": 0, "numbers": 9, "icons": 3, "pictures": 12, "buttons": 8, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 28, "scroll": 17, "below": []}
+{"name": "back2", "words": 37, "behind": 0, "numbers": 5, "icons": 3, "pictures": 7, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 24.0], "area": 13, "scroll": 0, "below": []}
+{"name": "oath", "words": 44, "behind": 0, "numbers": 8, "icons": 12, "pictures": 3, "buttons": 9, "sizes": [8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 22.0, 26.0], "area": 15, "scroll": 0, "below": []}
+{"name": "marks0", "words": 57, "behind": 0, "numbers": 9, "icons": 3, "pictures": 12, "buttons": 8, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 28, "scroll": 17, "below": []}
+{"name": "marks_perks", "words": 123, "behind": 0, "numbers": 9, "icons": 8, "pictures": 2, "buttons": 11, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 36, "scroll": 327, "below": []}
+{"name": "marks_looks", "words": 36, "behind": 0, "numbers": 9, "icons": 8, "pictures": 2, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 15, "scroll": 0, "below": []}
+{"name": "marks_clans", "words": 84, "behind": 0, "numbers": 20, "icons": 7, "pictures": 2, "buttons": 6, "sizes": [12.0, 14.0, 16.0, 22.0, 28.0], "area": 27, "scroll": 295, "below": []}
+{"name": "desc_start", "words": 26, "behind": 0, "numbers": 1, "icons": 1, "pictures": 0, "buttons": 3, "sizes": [14.0, 15.0, 24.0], "area": 13, "scroll": 0, "below": []}
+{"name": "heat_start", "words": 26, "behind": 0, "numbers": 1, "icons": 1, "pictures": 0, "buttons": 3, "sizes": [14.0, 15.0, 24.0], "area": 13, "scroll": 0, "below": []}
+{"name": "heat_start", "words": 50, "behind": 0, "numbers": 1, "icons": 7, "pictures": 1, "buttons": 7, "sizes": [12.0, 14.0, 22.0], "area": 18, "scroll": 0, "below": []}
+{"name": "dback", "words": 32, "behind": 0, "numbers": 3, "icons": 3, "pictures": 6, "buttons": 5, "sizes": [12.0, 14.0, 16.0, 22.0, 24.0], "area": 11, "scroll": 0, "below": []}
+{"name": "desc1", "words": 52, "behind": 0, "numbers": 1, "icons": 6, "pictures": 2, "buttons": 7, "sizes": [12.0, 14.0, 22.0], "area": 16, "scroll": 0, "below": []}
+{"name": "desc2", "words": 51, "behind": 0, "numbers": 6, "icons": 5, "pictures": 3, "buttons": 9, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 14, "scroll": 0, "below": []}
+{"name": "desc_s1", "words": 61, "behind": 0, "numbers": 4, "icons": 12, "pictures": 3, "buttons": 14, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 18, "scroll": 354, "below": []}
+{"name": "desc_s2", "words": 57, "behind": 0, "numbers": 4, "icons": 15, "pictures": 3, "buttons": 13, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 18, "scroll": 498, "below": []}
+{"name": "desc_s3", "words": 37, "behind": 41, "numbers": 2, "icons": 9, "pictures": 2, "buttons": 7, "sizes": [8.0, 13.0, 17.0, 22.0], "area": 11, "scroll": 0, "below": []}
+{"name": "desc3", "words": 21, "behind": 0, "numbers": 9, "icons": 10, "pictures": 2, "buttons": 10, "sizes": [8.0, 11.0, 12.0, 14.0, 22.0, 28.0], "area": 12, "scroll": 0, "below": []}
+{"name": "desc_map", "words": 11, "behind": 0, "numbers": 9, "icons": 2, "pictures": 1, "buttons": 1, "sizes": [12.0, 13.0, 22.0], "area": 4, "scroll": 1127, "below": []}
+{"name": "desc_foe", "words": 32, "behind": 0, "numbers": 6, "icons": 7, "pictures": 3, "buttons": 4, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 12, "scroll": 0, "below": []}
+{"name": "desc_fight", "words": 13, "behind": 1, "numbers": 9, "icons": 8, "pictures": 2, "buttons": 9, "sizes": [10.0, 11.0, 12.0, 14.0], "area": 4, "scroll": 0, "below": []}
+{"name": "G_1_fight", "words": 13, "behind": 1, "numbers": 9, "icons": 8, "pictures": 2, "buttons": 9, "sizes": [10.0, 11.0, 12.0, 14.0], "area": 4, "scroll": 0, "below": []}
+{"name": "G_2", "words": 29, "behind": 0, "numbers": 4, "icons": 7, "pictures": 5, "buttons": 14, "sizes": [8.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "G_3", "words": 29, "behind": 0, "numbers": 4, "icons": 7, "pictures": 5, "buttons": 15, "sizes": [8.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "G_4", "words": 40, "behind": 6, "numbers": 6, "icons": 11, "pictures": 7, "buttons": 15, "sizes": [8.0, 9.0, 12.0, 13.0, 14.0, 15.0, 17.0, 22.0, 24.0], "area": 16, "scroll": 0, "below": []}
+{"name": "G_5", "words": 30, "behind": 7, "numbers": 7, "icons": 11, "pictures": 6, "buttons": 15, "sizes": [8.0, 11.5, 12.0, 13.0, 14.0, 15.0, 16.5, 21.5, 22.0, 24.0], "area": 13, "scroll": 0, "below": []}
+{"name": "G_6", "words": 24, "behind": 0, "numbers": 5, "icons": 10, "pictures": 4, "buttons": 10, "sizes": [8.0, 12.0, 14.0, 20.5, 22.0, 24.0, 26.5], "area": 13, "scroll": 17, "below": []}
+{"name": "K_descent_way_d2l2_1", "words": 15, "behind": 0, "numbers": 3, "icons": 8, "pictures": 2, "buttons": 5, "sizes": [12.0, 17.0, 22.0], "area": 8, "scroll": 0, "below": []}
+{"name": "K_descent_go_2", "words": 15, "behind": 0, "numbers": 3, "icons": 8, "pictures": 2, "buttons": 6, "sizes": [12.0, 17.0, 22.0], "area": 8, "scroll": 0, "below": []}
+{"name": "stop1", "words": 29, "behind": 0, "numbers": 4, "icons": 7, "pictures": 5, "buttons": 14, "sizes": [8.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "K_tower_pouch_1", "words": 29, "behind": 0, "numbers": 4, "icons": 7, "pictures": 5, "buttons": 14, "sizes": [8.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "K_tower_pouch_take_2", "words": 29, "behind": 0, "numbers": 4, "icons": 7, "pictures": 5, "buttons": 15, "sizes": [8.0, 12.0, 14.0, 22.0, 24.0], "area": 9, "scroll": 0, "below": []}
+{"name": "K_tower_card_3", "words": 41, "behind": 6, "numbers": 5, "icons": 11, "pictures": 7, "buttons": 15, "sizes": [8.0, 9.0, 12.0, 13.0, 14.0, 15.0, 17.0, 22.0, 24.0], "area": 16, "scroll": 0, "below": []}
+{"name": "K_tower_take_4", "words": 31, "behind": 7, "numbers": 6, "icons": 10, "pictures": 6, "buttons": 15, "sizes": [8.0, 11.5, 12.0, 13.0, 14.0, 15.0, 16.5, 21.5, 22.0, 24.0], "area": 14, "scroll": 0, "below": []}
+{"name": "K_tower_confirm_5", "words": 24, "behind": 0, "numbers": 5, "icons": 10, "pictures": 4, "buttons": 10, "sizes": [8.0, 12.0, 14.0, 20.5, 22.0, 24.0, 26.5], "area": 13, "scroll": 17, "below": []}
+{"name": "K_descent_way_d3l2_6", "words": 15, "behind": 0, "numbers": 2, "icons": 5, "pictures": 2, "buttons": 5, "sizes": [12.0, 17.0, 22.0], "area": 7, "scroll": 0, "below": []}
+{"name": "K_descent_go_7", "words": 15, "behind": 0, "numbers": 2, "icons": 5, "pictures": 2, "buttons": 5, "sizes": [12.0, 17.0, 22.0], "area": 7, "scroll": 0, "below": []}
+{"name": "K_tower_descent_stop_choice_8", "words": 27, "behind": 0, "numbers": 4, "icons": 2, "pictures": 2, "buttons": 3, "sizes": [11.0, 12.0, 13.0, 14.0, 16.0, 22.0, 24.0], "area": 15, "scroll": 0, "below": []}
+{"name": "merchant", "words": 74, "behind": 0, "numbers": 8, "icons": 6, "pictures": 1, "buttons": 3, "sizes": [11.0, 12.0, 14.0, 16.0, 22.0], "area": 20, "scroll": 0, "below": []}
