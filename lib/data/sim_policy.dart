@@ -14,7 +14,7 @@ import '../combat/combat_engine.dart'
         channeledPower,
         elementFieldPrefixes,
         elementMultiplierFor;
-import '../combat/dice_faces.dart' show isOpenSkillFace;
+import '../combat/dice_faces.dart' show isOpenSkillFace, isTowerEmptyFace;
 import '../combat/face_element.dart' show faceHitElement;
 import '../combat/face_keywords.dart';
 import '../combat/gear_effects.dart';
@@ -195,16 +195,26 @@ bool _isManaSkill(Map<String, dynamic> skills, String skillId) {
 /// skill with no tier, the ranked by their score at their tier, so a tier
 /// once given keeps its face while the die has one (#1147: a later skill,
 /// or the die rolled afresh, no longer pushes it off).
+///
+/// [taken]: faces already spoken for (a skill the player set there): left
+/// out, no skill dealt to them (#1795).
 Map<String, String> simSkillAssignments({
   required List<Map<String, dynamic>> faces,
   required Map<String, String> current,
   required Iterable<String> unlocked,
   required Map<String, dynamic> skills,
   Map<String, int> tiers = const {},
+  Set<int> taken = const {},
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) &&
+          !isTowerEmptyFace(faces[i]) &&
+          !taken.contains(i))
+        i,
+    // Rules 28's Empty Face last: the technique's face keeps its skill.
+    for (var i = 0; i < faces.length; i++)
+      if (isTowerEmptyFace(faces[i]) && !taken.contains(i)) i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};
@@ -367,6 +377,8 @@ double simFaceValue(
         final linked = face['linkedSkillID']?.toString() ?? '';
         final id =
             assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        // Rules 28's Empty Face with nothing set: it casts nothing.
+        if (id == 'tower_blank') return 0.0;
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
             damage + simSkillScore(skills[id] as Map<String, dynamic>?));

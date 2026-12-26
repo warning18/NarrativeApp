@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('foe_die_detail_e0')), findsOneWidget);
     expect(find.textContaining('Brine Jack · Strike −4'), findsOneWidget);
-    expect(find.text('4 (before Weaken)'), findsOneWidget);
+    expect(find.text('4 (before your armour)'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
     expect(find.byKey(const Key('foe_die_then_e0')), findsOneWidget);
     expect(find.textContaining('then: Wind-up −18'), findsOneWidget);

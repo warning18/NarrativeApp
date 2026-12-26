@@ -138,16 +138,37 @@ String? _nextOf(TowerDiscoveryState d, Set<String> ids,
 String _textKeyOf(String id) =>
     id == 'hero' ? 'tower_inv_hint' : 'discover_$id';
 
+/// The floor ('seed:floor') on which Vica has said her line, if any: one a
+/// floor at most ([TowerVicaGuide.floorKey]).
+String? towerVicaToldOn;
+
+/// The line in her bubble, and the floor it is said on: kept outside the
+/// guide, which leaves the tree while a tab is open (a tap on the tab reads
+/// the line away).
+String? _shown;
+String? _shownOn;
+
+/// A new visit to the floors: she may speak again where she stands.
+void towerVicaNewVisit() => towerVicaToldOn = _shown = _shownOn = null;
+
 /// Vica and her bubble, over the whole floor (or the start page, or the Heat
 /// step): the first line of [ids] still to be said. [heroHint]: the floor has
 /// the fire, where she shows the double-tap once, after the Gear is known and
 /// when nothing newer waits.
 class TowerVicaGuide extends ConsumerStatefulWidget {
   const TowerVicaGuide(
-      {super.key, this.ids = towerVicaFloorIds, this.heroHint = false});
+      {super.key,
+      this.ids = towerVicaFloorIds,
+      this.heroHint = false,
+      this.floorKey});
 
   final Set<String> ids;
   final bool heroHint;
+
+  /// The floor she speaks on ('seed:floor'), or null (the start page, the
+  /// Heat step). On a floor she says one line at most (#1863, QA's finding
+  /// 8): once it is read, the next waits for the next floor.
+  final String? floorKey;
 
   @override
   ConsumerState<TowerVicaGuide> createState() => _GuideState();
@@ -155,6 +176,7 @@ class TowerVicaGuide extends ConsumerStatefulWidget {
 
 class _GuideState extends ConsumerState<TowerVicaGuide> {
   bool _heroDue = false;
+
   Rect? _rect;
 
   @override
@@ -184,18 +206,37 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
   @override
   Widget build(BuildContext context) {
     final d = ref.watch(towerDiscoveryProvider);
+    final floorKey = widget.floorKey;
+    // A line read by a touch on what it presents (the flag's) counts too.
+    if (_shown case final shown? when !d.pending.contains(shown)) {
+      if (_shownOn != null) towerVicaToldOn = _shownOn;
+      _shown = _shownOn = null;
+    }
+    if (floorKey != null && towerVicaToldOn == floorKey) {
+      return const SizedBox.shrink();
+    }
     final String id;
-    final VoidCallback done;
+    final VoidCallback told;
     // A line waits for what it presents (the weather's for a floor with
     // weather, the Descent's for its card).
     if (_nextOf(d, widget.ids, needsTarget: true) case final next?) {
       id = next;
-      done = () => ref.read(towerDiscoveryProvider.notifier).told(id);
+      told = () => ref.read(towerDiscoveryProvider.notifier).told(id);
     } else if (widget.heroHint && _heroDue && d.shows('gear')) {
       id = 'hero';
-      done = _heroDone;
+      told = _heroDone;
     } else {
       return const SizedBox.shrink();
+    }
+    void done() {
+      if (floorKey != null) towerVicaToldOn = floorKey;
+      _shown = _shownOn = null;
+      told();
+    }
+
+    if (id != 'hero') {
+      _shown = id;
+      _shownOn = floorKey;
     }
     _measure(id == 'hero' ? 'hero' : _targetOf[id]);
     final named = ref.watch(companionNameProvider);

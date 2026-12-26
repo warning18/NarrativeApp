@@ -15,6 +15,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import '../../theme/palette.dart' show Palette;
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
@@ -24,7 +25,6 @@ import 'tower_event_card.dart' show TowerEventResultLine;
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
-import 'tower_tabs_clear.dart';
 
 /// A door's painted strip (Art's, 168 x 32 art pixels drawn at 2x), across the
 /// top of its card with the 16 px sign as a stamp in the calm top-left corner.
@@ -108,8 +108,16 @@ String towerDoorLine(WidgetRef ref, TowerDoorOption door) =>
 /// empty for a door with none (a merchant, a bargain).
 String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
   if (door.kind == TowerDoorKind.market) return '';
-  final key =
-      'tower_door_figure_${door.id}${door.id == 'rest' && door.heal == 0 ? '_full' : ''}';
+  // At full health a Rest or a Shrine heals nothing and says so; the Shrine
+  // still lifts the Hex when there is one (#1946).
+  final key = switch (door.kind) {
+    TowerDoorKind.shrine when door.heal == 0 && door.liftsHex =>
+      'tower_door_figure_shrine_full_hex',
+    TowerDoorKind.rest ||
+    TowerDoorKind.shrine when door.heal == 0 =>
+      'tower_door_figure_rest_full',
+    _ => 'tower_door_figure_${door.id}',
+  };
   final line = tr(ref, key);
   if (line == key) return '';
   final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
@@ -220,18 +228,49 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
               TowerFloorHeader(
                   run: widget.run,
                   floor: view.floor,
-                  floorKey: const Key('tower_door_floor')),
-              quiet(Padding(
-                padding: const EdgeInsets.only(
-                    top: 4, right: towerTabsReach, bottom: 14),
-                child: InkSeasonBehind(
-                  minWidth: 0,
-                  tight: true,
-                  child: Text(tr(ref, 'tower_door_title'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                ),
-              )),
+                  floorKey: const Key('tower_door_floor'),
+                  extra: [
+                    quiet(Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 14),
+                      child: InkSeasonBehind(
+                        minWidth: 0,
+                        tight: true,
+                        child: Text(tr(ref, 'tower_door_title'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ),
+                    )),
+                    // The fight after the doors holds an Elite: say so before
+                    // the choice (the playtest: a Cache before an Elite should
+                    // warn), bright on a soft dark ground over the bricks.
+                    if (view.landingElite || view.landingElitePack)
+                      quiet(Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                color: inkBlack.withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
+                              child: Text(
+                                  tr(
+                                          ref,
+                                          view.landingElitePack
+                                              ? 'tower_door_landing_elite_pack'
+                                              : 'tower_door_landing_elite')
+                                      .replaceAll('{n}', '${view.floor}'),
+                                  key: const Key('tower_door_landing_elite'),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: Palette.warnRed,
+                                      fontWeight: FontWeight.w600)),
+                            ),
+                          ),
+                        ),
+                      )),
+                  ]),
               // What the last event gave when it lands on a fork (a rival
               // outrun: the floor skipped), said above the doors.
               if (widget.run.lastEvent case final r?
@@ -239,23 +278,6 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                 quiet(Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: TowerEventResultLine(r, rolls: false),
-                )),
-              // The fight after the doors holds an Elite: say so before the
-              // choice (the playtest: a Cache before an Elite should warn).
-              if (view.landingElite || view.landingElitePack)
-                quiet(Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: 10, right: towerTabsReach),
-                  child: Text(
-                      tr(
-                              ref,
-                              view.landingElitePack
-                                  ? 'tower_door_landing_elite_pack'
-                                  : 'tower_door_landing_elite')
-                          .replaceAll('{n}', '${view.floor}'),
-                      key: const Key('tower_door_landing_elite'),
-                      style:
-                          theme.textTheme.bodyMedium?.copyWith(color: inkRed)),
                 )),
               for (var i = 0; i < view.doors.length; i++) ...[
                 if (i > 0) const SizedBox(height: 10),

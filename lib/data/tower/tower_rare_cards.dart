@@ -88,6 +88,22 @@ const Map<String, double> towerRareCallingScale = {
 @visibleForTesting
 Map<String, double>? towerRareCallingScaleOverride;
 
+/// [floor] with rules 28's foes (TowerRun.emptyFace): each calling's
+/// towerEmptyFaceLateScale past floor 5; past depth 5 of the Descent, its
+/// [towerEmptyFaceDescentScale]; as it is otherwise.
+TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
+  if (!run.emptyFace || run.floor <= 5) return floor;
+  // The Descent: its own scales (towerEmptyFaceDescentScale).
+  final scale = run.isDescent
+      ? (run.descentUpdate
+          ? towerEmptyFaceDescentScale32
+          : run.descentRetune
+              ? towerEmptyFaceDescentScale30
+              : towerEmptyFaceDescentScale)[run.professionId]
+      : towerEmptyFaceLateScale[run.professionId];
+  return scale == null ? floor : floor.scaledBy(scale);
+}
+
 /// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
 /// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
 /// fight).
@@ -96,7 +112,9 @@ TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
-  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  // Rules 28's foes (TowerRun.emptyFace), the bot's descent included.
+  return towerEmptyFaceFloorOf(
+      run, scale == null || scale == 1.0 ? floor : floor.scaledBy(scale));
 }
 
 /// The fuse card in the app: on.

@@ -56,6 +56,22 @@ extension _FightView on _FightScreenState {
             child: IgnorePointer(child: _buildBackdrop(veil: 0.55))),
         Positioned.fill(child: _buildWeatherOverlay()),
         _SetupBody(
+          // The Tower's "Enter Battle", an ink-and-paper button (v2.10.391),
+          // pinned at the foot: on a small phone the page scrolls above it.
+          foot: widget.modifiers.tower
+              ? InkButton(
+                  buttonKey: const Key('fight_enter_battle'),
+                  label: tr(ref, 'enter_battle_button'),
+                  // The slanted red plate that moves on (the consistency
+                  // rules).
+                  primary: true,
+                  height: 52,
+                  minWidth: double.infinity,
+                  onPressed: equippedDie == null
+                      ? null
+                      : () => _startFight(skills, items),
+                )
+              : null,
           figures: FightFigures(
             allies: [for (final m in _party) _headIdFor(m)],
             foes: [for (final e in _enemies) e.enemyId],
@@ -327,20 +343,9 @@ extension _FightView on _FightScreenState {
                 const SizedBox(height: 8),
                 _buildLoadoutPicker(dice, skills, session),
               ],
-              const SizedBox(height: 16),
-              if (widget.modifiers.tower)
-                // An ink-and-paper button, the Tower's look (v2.10.391).
-                InkButton(
-                  buttonKey: const Key('fight_enter_battle'),
-                  label: tr(ref, 'enter_battle_button'),
-                  paper: true,
-                  height: 52,
-                  minWidth: double.infinity,
-                  onPressed: equippedDie == null
-                      ? null
-                      : () => _startFight(skills, items),
-                )
-              else
+              // The Tower's button is pinned at the page's foot (below).
+              if (!widget.modifiers.tower) const SizedBox(height: 16),
+              if (!widget.modifiers.tower)
                 ElevatedButton.icon(
                   onPressed: equippedDie == null
                       ? null
@@ -432,7 +437,7 @@ extension _FightView on _FightScreenState {
     return Container(
       key: const Key('fight_setup_die'),
       decoration: BoxDecoration(
-          color: const Color(0xFF0E0E14),
+          color: Palette.fightInk,
           border: Border.all(color: Palette.pixelSlate)),
       padding: const EdgeInsets.all(6),
       child: Row(children: [
@@ -643,7 +648,16 @@ extension _FightView on _FightScreenState {
   /// battlefield condition (if any) and the momentum meter.
   /// What the sky does to the fight (the same sentence the Journey gives
   /// its weather), when it does anything.
-  String? _skyTip() => switch (_sky.kind.name) {
+  String? _skyTip() {
+    final tip = _skyWords();
+    // The Tower's sentence is written to follow a colon; alone, it starts
+    // with a capital.
+    return tip == null || tip.isEmpty
+        ? tip
+        : tip[0].toUpperCase() + tip.substring(1);
+  }
+
+  String? _skyWords() => switch (_sky.kind.name) {
         'rain' ||
         'snow' ||
         'fog' ||
@@ -651,8 +665,8 @@ extension _FightView on _FightScreenState {
         'ash' =>
           // The Tower and the Descent say what the percentages count on for
           // a strike (#1842).
-          '${tr(ref, 'weather_effect_${_sky.kind.name}')}'
-              '${widget.modifiers.tower ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
+          '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
+              '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
         _ => null,
       };
 
@@ -793,8 +807,10 @@ extension _FightView on _FightScreenState {
                                       for (final e in _enemies)
                                         if (e.isAlive && e.pendingMove != null)
                                           e.key: FoeDieFaceView.of(
-                                              foeDieFaceOfMove(
-                                                  e.pendingMove!.move),
+                                              _toldFace(
+                                                  e,
+                                                  foeDieFaceOfMove(
+                                                      e.pendingMove!.move)),
                                               TelegraphTier.full),
                                     },
                                     ambush: _isAmbushRound,
@@ -999,7 +1015,7 @@ extension _FightView on _FightScreenState {
   /// "Tide ×N" with what it adds to each side's blows; a few rounds before,
   /// when it will.
   Widget _buildTideMark() {
-    final level = tideLevel(_roundsStarted);
+    final level = _tideNow;
     final bossFight = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     final enemyStep = bossFight ? tideBossEnemyStep : tideEnemyStep;
@@ -1012,7 +1028,9 @@ extension _FightView on _FightScreenState {
           tip: tr(ref, 'tide_mark_tip')
               .replaceAll('{party}', pct(tidePartyStep, level))
               .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'));
-    } else if (tideStartRound - _roundsStarted <= 3 && _roundsStarted > 0) {
+    } else if (_tideOn &&
+        tideStartRound - _roundsStarted <= 3 &&
+        _roundsStarted > 0) {
       chip = _telegraphChip(
           Icons.waves,
           tr(ref, 'tide_soon_mark')
@@ -1151,7 +1169,10 @@ extension _FightView on _FightScreenState {
       squashAt: squashAt,
       glowScale: _foeTime(1000).inMilliseconds / 1000,
       rolling: spinning,
-      fx: face == null ? null : dieFxOf(_faceKindOf(face)),
+      // The simple pages add no burst round the die (fewer added lines).
+      fx: face == null || _colossus != null || _simple
+          ? null
+          : dieFxOf(_faceKindOf(face)),
       big: face != null && (face.type == 'Skill' || face.value >= 8),
       dim: face == null && !spinning,
       still: MediaQuery.of(context).disableAnimations,
@@ -1380,7 +1401,20 @@ extension _FightView on _FightScreenState {
         _dieLocks.selected = actor.id;
         _draggingDie = actor.id;
       }),
-      onDragEnd: (_) => _update(() => _draggingDie = null),
+      onDragEnd: (d) {
+        _update(() => _draggingDie = null);
+        // The simple pages confirm the throw with a swipe up: one that starts
+        // on the die (this drag) and is dropped on no figure counts too.
+        if ((_colossus != null || _simple) &&
+            !d.wasAccepted &&
+            d.velocity.pixelsPerSecond.dy < -250 &&
+            _awaitingDecision &&
+            !_rolling &&
+            !_foesBusy &&
+            _allTargetsPicked) {
+          _confirmRoll(skills, items);
+        }
+      },
       feedback: IgnorePointer(
         child: Transform.translate(
           // Up and to the left of the finger, so the figure it is over stays
@@ -1631,6 +1665,10 @@ extension _FightView on _FightScreenState {
   /// a pale plaque ringed in what the skill does so the pixel art reads on
   /// the dark stone (v1.214); any other face, its type icon over its value.
   Widget _cubeGlyph(DiceFaceResult face, {bool plated = false}) {
+    // The new dice's empty face (rules 28): a dark inset and a dash.
+    if (face.type == 'Skill' && towerShowsEmpty(face.linkedSkillID)) {
+      return const EmptyFaceMark(size: 40);
+    }
     // On a plate (v2.10.186) the type icon and value are cream with a dark
     // edge so they read on any texture; the kind is the tile's border.
     if (face.type != 'Skill') {
@@ -1741,7 +1779,8 @@ extension _FightView on _FightScreenState {
       final target = preview.target;
       final targetLine = target == null || preview.shown <= 0
           ? null
-          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
+          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}'
+              '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
               '${preview.shown} ${trFor(lang, 'damage_word')}'
               '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
@@ -1762,7 +1801,7 @@ extension _FightView on _FightScreenState {
 
     // The face the sheet is turned to: the one on the table until a tap.
     var shown = rolled;
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
@@ -1778,9 +1817,41 @@ extension _FightView on _FightScreenState {
         final nudgeTo = info.nudgeTo;
         // Scrolls: a face with keywords, a curse and a nudge to offer
         // runs taller than a phone's sheet.
+        final newPage = _simple || _colossus != null;
+        // The new pages: the six faces in one small row under the outcome,
+        // no labels (the sheet has little room).
+        final facesRow = faces.isEmpty
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(trFor(lang, 'die_faces_label'),
+                          style: theme.textTheme.labelSmall),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        for (var i = 0; i < faces.length; i++)
+                          Expanded(
+                              child: Center(
+                                  child: _buildMiniFace(
+                                      faces[i],
+                                      i,
+                                      i == rolled.faceIndex,
+                                      accent,
+                                      actor,
+                                      sheetContext,
+                                      compact: true,
+                                      isShown: i == face.faceIndex,
+                                      onTap: (f) =>
+                                          setSheet(() => shown = f)))),
+                      ])
+                    ]));
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: newPage
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1816,6 +1887,9 @@ extension _FightView on _FightScreenState {
                     ),
                   ],
                 ),
+                // The new pages: the six faces right under the header, in view
+                // whatever the outcome's length.
+                if (newPage) facesRow,
                 const SizedBox(height: 10),
                 Text(preview.result.message, style: theme.textTheme.bodyMedium),
                 if (targetLine != null) ...[
@@ -1899,7 +1973,7 @@ extension _FightView on _FightScreenState {
                         .replaceAll('{n}', '$_nudgesLeft')),
                   ),
                 ],
-                if (faces.isNotEmpty) ...[
+                if (!newPage && faces.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Text(trFor(lang, 'die_faces_label'),
                       style: theme.textTheme.titleSmall),
@@ -1938,6 +2012,7 @@ extension _FightView on _FightScreenState {
     _PartyMember actor,
     BuildContext sheetContext, {
     bool isShown = false,
+    bool compact = false,
     void Function(DiceFaceResult face)? onTap,
   }) {
     final assigned = applyFaceAssignment(
@@ -1955,13 +2030,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: 60,
+        width: compact ? 40 : 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: compact ? 36 : 40,
+              height: compact ? 36 : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -1990,14 +2065,16 @@ extension _FightView on _FightScreenState {
                 ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              face.faceName.isEmpty ? face.type : face.faceName,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 9),
-            ),
+            if (!compact) ...[
+              const SizedBox(height: 2),
+              Text(
+                face.faceName.isEmpty ? face.type : face.faceName,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9),
+              ),
+            ],
           ],
         ),
       ),
@@ -2011,10 +2088,14 @@ extension _FightView on _FightScreenState {
 /// battle (QA, v1.915), and a page that fills the screen is as it was. The
 /// room is measured after layout, so it never changes the page's own layout.
 class _SetupBody extends StatefulWidget {
-  const _SetupBody({required this.content, required this.figures});
+  const _SetupBody({required this.content, required this.figures, this.foot});
 
   final Widget content;
   final Widget figures;
+
+  /// Pinned under the scrolling content, always in sight (the Tower's
+  /// "Enter Battle", QA's L3 of 2.10.498 finding 4, #1764).
+  final Widget? foot;
 
   @override
   State<_SetupBody> createState() => _SetupBodyState();
@@ -2039,7 +2120,31 @@ class _SetupBodyState extends State<_SetupBody> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final body = _body(context);
+    final foot = widget.foot;
+    if (foot == null) return body;
+    return Column(children: [
+      // The page's foot fades out above the pinned button, so a page that
+      // goes on below reads as going on (not cut).
+      Expanded(
+          child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, 1 - 28 / rect.height.clamp(28, double.infinity), 1],
+          colors: const [Colors.black, Colors.black, Colors.transparent],
+        ).createShader(rect),
+        child: body,
+      )),
+      Padding(
+          padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 8),
+          child: foot),
+    ]);
+  }
+
+  Widget _body(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
           _measure(box.maxHeight);
           return Stack(

@@ -5,6 +5,7 @@
 // towerHeroOf, never saved. The bot, the Dice tab and the played fight
 // read them through smithedFaces, as the story reads the Hammersmith's work.
 
+import '../../combat/dice_faces.dart' show isTowerEmptyFace;
 import '../../combat/face_smithing.dart';
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_bargains.dart' show towerBargainDealAt;
@@ -89,6 +90,11 @@ Map<String, DieUpgrades> towerSessionDieUpgradesOf(
     if (raw.length != held.length) continue;
     final work = <String, FaceUpgrade>{};
     for (var i = 0; i < raw.length; i++) {
+      // Rules 28's Empty Face (towerApplyEmptyFace): the whole face.
+      if (isTowerEmptyFace(held[i]) && !isTowerEmptyFace(raw[i])) {
+        work['$i'] = const FaceUpgrade(blank: true);
+        continue;
+      }
       if (raw[i]['type'] != held[i]['type']) continue;
       final by = ((held[i]['value'] as num?)?.toInt() ?? 0) -
           ((raw[i]['value'] as num?)?.toInt() ?? 0);

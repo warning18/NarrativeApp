@@ -3,6 +3,23 @@ part of '../fight_screen.dart';
 /// Rolling and confirming the party's dice and the party's round (the
 /// enemies' turn: fight_enemy_turn.dart; the signs: fight_sign_rounds.dart).
 extension _FightRounds on _FightScreenState {
+  /// What the Tower's sky (rules 29) makes of a strike or a heal, after the
+  /// log's own words for the face: ' (Dusty air: 66)'; '' when it changes
+  /// nothing.
+  String _skyNote(PlayerActionResult result, AppLanguage lang) {
+    final strikes = result.damageDealt > 0;
+    final plain = strikes ? result.damageDealt : result.healingDone;
+    final said =
+        strikes ? _sky.strike(plain) : (plain * _sky.healFactor).round();
+    return said == plain ? '' : ' (${_skyName(lang)}$said)';
+  }
+
+  /// The sky's name and its colon in the log; on the Tower's pairs the French
+  /// one has its no-break space.
+  String _skyName(AppLanguage lang) =>
+      '${trFor(lang, 'weather_${_sky.kind.name}')}'
+      '${_sky.pair != null && lang == AppLanguage.fr ? '\u00a0' : ''}: ';
+
   /// What [raw] healing from [actor]'s [face] heals this round: the heal
   /// rule (heal_rules.dart), the same as the simulator's. [count] false:
   /// the round's preview, which counts no heal (fight_dice_rules.dart).
@@ -24,6 +41,7 @@ extension _FightRounds on _FightScreenState {
         source: source,
         raw: raw,
         noHealFaces: noHealFaces,
+        sky: _sky.healFactor,
         shrine: _condition == BattlefieldCondition.shrine,
         watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
         roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
@@ -300,7 +318,20 @@ extension _FightRounds on _FightScreenState {
       return false;
     }
     if (skill == BastionSkill.brace && !_armourMeterOn) return false;
+    if (_bastionArtDudKey(art) != null) return false;
     return _core.fury >= _bastionArtCost(skill);
+  }
+
+  /// Why Bastion's [art] would do nothing now (carver_bastion.dart's
+  /// bastionArtDud), a string key for the dimmed chip; null otherwise.
+  String? _bastionArtDudKey(String art) {
+    final skill = _bastionArt(art);
+    final player = _party.where((m) => m.isPlayer).firstOrNull;
+    if (skill == null || player == null) return null;
+    return bastionArtDud(skill,
+        meter: player.armourMeter,
+        cap: _meterCapOf(player),
+        rolled: _awaitingDecision || _landing);
   }
 
   /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
@@ -795,8 +826,10 @@ extension _FightRounds on _FightScreenState {
         guardianId = actor.id;
         guardianBlock = actor.block;
       }
-      newEntries
-          .add(_LogEntry('${_actorPrefix(actor)}${result.message}', kind));
+      newEntries.add(_LogEntry(
+          '${_actorPrefix(actor)}${result.message}'
+          '${_skyNote(result, lang)}',
+          kind));
       if (actor.isPlayer) {
         _applySignFaceExtras(
             actor, face, result, healing, signShield, newEntries, lang);
@@ -837,7 +870,7 @@ extension _FightRounds on _FightScreenState {
       if (target != null) {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
-        final struck = comboDamage(result.damageDealt, combos);
+        final struck = comboDamage(_sky.strike(result.damageDealt), combos);
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1091,7 +1124,20 @@ extension _FightRounds on _FightScreenState {
         _party.where((m) => !m.isKnockedOut).length > 1 ? guardianId : null;
     _checkChargeBreaks(newEntries, lang);
     _applyEnemyResponses(played, results, newEntries, lang);
-    _advanceBossPhases(newEntries, lang, skills);
+    // A phase the round's blows crossed is said once the last has landed, as
+    // the giant's bar takes the phase's heal (_holdHpSteps' last step): the
+    // name and its "+4" come together, after the blow's number.
+    _advanceBossPhases(newEntries, lang, skills,
+        afterMs: !_effectsOn || _quick || fxIndex == 0
+            ? 0
+            : _hpLag
+                ? _foeTime((fxIndex - 1) * playerActMs +
+                        playerActGlowMs +
+                        playerFlightMs +
+                        playerNumberMs +
+                        playerBarMs)
+                    .inMilliseconds
+                : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round());
 
     if (hitsLanded > 0) {
       final before = _momentum;
@@ -1236,6 +1282,8 @@ extension _FightRounds on _FightScreenState {
     final newEntries = <_LogEntry>[];
     var playerDied = false;
     _roundsStarted++;
+    // No health held from an earlier round stays on a bar.
+    _clearHpHolds();
     widget.onRound?.call(_roundsStarted);
     // The foes' dice, thrown first (fight_foe_dice.dart).
     _openFoePhase();
@@ -1277,7 +1325,7 @@ extension _FightRounds on _FightScreenState {
     // The ground's anomaly: its omen, its break, its tick, its end.
     _groundRoundStart(newEntries, lang);
     // The Tide, risen this round (fight_length.dart).
-    final tide = tideLevel(_roundsStarted);
+    final tide = _tideNow;
     if (tide > 0) {
       newEntries.add(_LogEntry(
           trFor(lang, tide == 1 ? 'tide_turns_log' : 'tide_rises_log')
@@ -1547,8 +1595,9 @@ extension _FightRounds on _FightScreenState {
             result.extras.pierces ||
             _core.piercing;
         final damage = pierce
-            ? result.damageDealt
-            : strikeDamageAfterAffixes(result.damageDealt, face.type,
+            ? _sky.strike(result.damageDealt)
+            : strikeDamageAfterAffixes(
+                _sky.strike(result.damageDealt), face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
         final landed = _landHitOnEnemy(target, damage, element, entries, lang,
             pierce: pierce, edge: true);

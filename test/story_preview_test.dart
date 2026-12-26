@@ -2,6 +2,8 @@
 // preview since #1848): the foe's weakness, a resistance once known, armour,
 // a raised guard, the second targets and a full Fury are counted in. What a
 // strike does is unchanged: the same seed plays the same fight.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -151,6 +153,27 @@ void main() {
       if (calling == 'warrior') expect(dealt, contains(15));
     });
   }
+
+  testWidgets('a Corsair\'s Eye: the Verdict is in the number', (tester) async {
+    final fight = await enterDecFight(tester,
+        professionId: 'ranger',
+        faces: [_light, _light, _light],
+        foes: [_foe()],
+        session: const {
+          'specIds': ['corsairs_eye'],
+        },
+        modifiers: _story());
+    final dealt = <int>[];
+    for (var round = 0; round < 6; round++) {
+      final r = await _round(tester, fight);
+      expect(r.shown, r.dealt, reason: 'round $round');
+      dealt.add(r.dealt.single);
+    }
+    await fight.end();
+    // One face in three is the deck's last, its blow a good half harder.
+    expect(dealt.toSet().length, greaterThan(1), reason: '$dealt');
+    expect(dealt.reduce(max), greaterThan(dealt.first * 1.4), reason: '$dealt');
+  });
 
   testWidgets('the same seed plays the same fight as before the preview',
       (tester) async {

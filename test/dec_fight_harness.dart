@@ -61,6 +61,9 @@ class DecFight {
   int get round => int.parse(_now['round']!);
   String get dice => _now['dice']!;
 
+  /// Where the hero's number comes from (strike_parts.dart), or null.
+  String? get strike => _now['strike'];
+
   /// Rolls, up to the decision (Confirm up).
   Future<void> roll() async {
     await tapWhenEnabled(tester, 'Roll Dice');

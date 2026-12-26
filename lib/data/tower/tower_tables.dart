@@ -3,6 +3,7 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'tower_floor9_stall.dart' show towerFloor9Stall;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:math' show pow;
 
@@ -188,7 +189,204 @@ const Map<String, double> towerProfessionPeakScale = {
 /// it failed on, whatever the fall drawn (1 to towerSetbackMaxFall before).
 /// A climb begun on rules 24 keeps its fall. Live: a new climb plays rules
 /// 25 (24 is the switch back).
-const int towerRulesLive = 25;
+///
+/// 26, the giants (towerGiantWardensRules, the user's go of 24 December
+/// 2026): floors 15 and 25's guardian is the floor's giant
+/// ([towerGiantWardens]) in place of the drawn warden, with the strength of
+/// the pool's average warden. A climb begun on rules 25 keeps its warden.
+/// Live: a new climb plays rules 26 (25 is the switch back).
+///
+/// 27, no spell for the Carver (towerCarverNoSpellsRules, the user's go of
+/// 24 December 2026, #1854): the Carver, whose Fury row stands where the
+/// Spells button is, is dealt no spell card and knows none. A climb begun
+/// on rules 26 keeps its deal. Live: a new climb plays rules 27 (26 is the
+/// switch back).
+///
+/// 28, the one Empty Face (towerEmptyFaceRules, the user's go of 24
+/// December 2026): the start die has one Empty Face (the starter die's
+/// second Slash, the apprentice die's Arcane Jab), a new skill goes there
+/// first, the people's technique stays; each calling's foes past floor 5
+/// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
+/// die. Live: a new climb plays rules 28 (27 is the switch back).
+///
+/// 29, the weather in stretches (towerStretchWeatherRules, the user's go of
+/// 24 December 2026): one sky per five floors, told ahead, each with one good
+/// and one bad thing (weather_effects.dart's towerSkyPairs), and the fight's
+/// condition told before it (tower_condition.dart). A climb begun on rules 28
+/// keeps its skies; the Descent keeps today's. Live: a new climb plays rules
+/// 29 (28 is the switch back).
+///
+/// 30, the Descent's correction (towerDescentRetuneRules, the user's go of
+/// 25 December 2026): rules 28's Descent scales were measured with a bot
+/// that kept the Empty Face; measured again with the bot rerolling it, the
+/// warrior's depths ×0.99 and the cleric's ×1.065
+/// (towerEmptyFaceDescentScale30). A descent begun before keeps 0.97 and
+/// 1.05 (TowerRun.descentRetune); the Tower plays as on rules 29. Live: a
+/// new climb plays rules 30 (29 is the switch back).
+///
+/// 31, a sky foretold (towerForetoldSkyRules, issue #1917): an ordinary
+/// floor rolls no field anomaly of its own any more; only the sky the box
+/// tells and the guardians' storm. The player sees every weather coming.
+/// Balance-neutral (an anomaly fell on either side): every calling within
+/// half a point of rules 30. A climb begun before keeps its surprises; a
+/// descent begun since has none (TowerRun.descentForetold). Live: a new
+/// climb plays rules 31 (30 is the switch back).
+///
+/// 32, the Descent's update (towerDescentUpdateRules; the user's go,
+/// docs/simulation/descent-study-dec26.md): a descent begun on rules 32 or
+/// later (TowerRun.descentUpdate) pays its guardians' marks, mastery,
+/// favour, tally and perks at its own guardians (6, 12, 18, 24, #1810),
+/// meets harder last guardians and a softer depth 19 (#1859), plays its own
+/// jungle sky (#1831), tells every Elite on its map (#1860), and meets
+/// towerEmptyFaceDescentScale32. The Tower plays as on rules 31. Live: a
+/// new climb plays rules 32 (31 is the switch back).
+const int towerRulesLive = 32;
+
+/// The Empty Face's own "skill": no skill of that id, so it fizzles while
+/// nothing is set on it; it is no signature face, so a learned skill may
+/// be set on it (dice_faces.dart's isTowerEmptyFace).
+const String towerBlankSkillId = 'tower_blank';
+
+/// The Empty Face (rules 28): an open Skill face, nothing set, worth 0.
+const Map<String, Object> towerEmptyFace = {
+  'faceName': 'Empty Face',
+  'type': 'Skill',
+  'linkedSkillID': towerBlankSkillId,
+  'value': 0,
+  'weight': 1.0,
+};
+
+/// The first rules of the one Empty Face (TowerRun.emptyFace).
+const int towerEmptyFaceRules = 28;
+
+/// Rules 28: each calling's foes past floor 5 (Tower floors, Descent
+/// depths), health in full and blows about half as much (the curve), so no
+/// calling runs away with the Empty Face (the user's targets, 24 December
+/// 2026: warrior ~25, rogue ~28, ranger ~24, mage ~23, cleric ~20 % wins,
+/// every unlock, Heat 0). The ranger plays today's foes.
+const Map<String, double> towerEmptyFaceLateScale = {
+  'warrior': 1.045,
+  'rogue': 1.015,
+  'cleric': 1.05,
+  'mage': 1.10,
+};
+
+/// Rules 28's foes in the Descent's depths past 5, by calling: the casters
+/// take their [towerEmptyFaceLateScale] (unscaled, the Empty Face gave the
+/// mage +10 and the cleric +8 points there); the warrior's are a little
+/// weaker, to win back what the Empty Face costs it there (every unlock,
+/// Heat 0: 33.0 % wins today, 28.2 with the Empty Face, 33.2 with these
+/// foes); the rogue and the ranger play today's depths. The user's
+/// choices, 24 and 25 December 2026.
+const Map<String, double> towerEmptyFaceDescentScale = {
+  'mage': 1.10,
+  'cleric': 1.05,
+  'warrior': 0.97,
+};
+
+/// The user's rule of 26 December 2026 (the feedback "missing the white bar
+/// before the roll"): in the Tower and the Descent every foe's next move is
+/// told, an attack with its number, unless the screen says it is hidden: an
+/// Ambush's opening round, a Dark floor, or a sky whose pair hides the foes'
+/// moves (fog); a tap on its "?" says which (fight_queries.dart's
+/// _shownTierFor, _hiddenWhyKey). Neither guile nor Perception nor dust or
+/// snow keeps it unread any more.
+bool get towerMovesAlwaysTold => towerMovesAlwaysToldOverride ?? true;
+
+/// The user's go of 26 December 2026: a keen eye sees through what hides a
+/// foe's move. The party's best Perception less the foe's guile at
+/// [towerSeeThroughFog] or more reads it through fog; at
+/// [towerSeeThroughDark] or more on a Dark floor too. An Ambush's opening
+/// round stays blind (its rule).
+const int towerSeeThroughFog = 5;
+
+/// See [towerSeeThroughFog].
+const int towerSeeThroughDark = 8;
+
+/// Tests only: false reads by Perception as before (an attack read at the
+/// category tier told in full); null, the rule.
+@visibleForTesting
+bool? towerMovesAlwaysToldOverride;
+
+/// The first rules of the Descent's correction (TowerRun.descentRetune).
+const int towerDescentRetuneRules = 30;
+
+/// The first rules with no anomaly on an ordinary floor (issue #1917): only
+/// the sky told ahead and the guardians' storm (tower_weather.dart). A
+/// descent begun on these rules or later plays so too
+/// (TowerRun.descentForetold).
+const int towerForetoldSkyRules = 31;
+
+/// The first rules of the Descent's update (TowerRun.descentUpdate).
+const int towerDescentUpdateRules = 32;
+
+/// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
+/// 32 or later, the counterweight to its update (8,000 descents a calling,
+/// every unlock, Heat 0: warrior 33.2, mage 42.6, rogue 24.6, cleric 27.8,
+/// ranger 30.2 %, each within 1.5 points of rules 31).
+const Map<String, double> towerEmptyFaceDescentScale32 = {
+  'mage': 1.15,
+  'cleric': 1.08,
+  'warrior': 1.02,
+  'rogue': 1.02,
+};
+
+/// Rules 30: [towerEmptyFaceDescentScale] measured again with the bot
+/// rerolling an unset Empty Face as a player does (8,000 descents each,
+/// every unlock, Heat 0): the warrior 36.5 % at 0.97 -> 32.7 at 0.99
+/// (today 33.0); the cleric 28.0 at 1.05 -> 26.5 at 1.065 (shown 26.1).
+/// The mage's stays. A descent begun before keeps the map above.
+const Map<String, double> towerEmptyFaceDescentScale30 = {
+  'mage': 1.10,
+  'cleric': 1.065,
+  'warrior': 0.99,
+};
+
+/// The first rules whose Carver is dealt no spell (#1854).
+const int towerCarverNoSpellsRules = 27;
+
+/// The first rules whose floors 15 and 25 hold the giants.
+const int towerGiantWardensRules = 26;
+
+/// The giant guarding a warden floor on rules [towerGiantWardensRules] and
+/// up (enemies.json, `towerOnly`): health, damage and guile the pool's
+/// average (damage x health kept), one phase as the wardens', one
+/// signature skill.
+const Map<int, String> towerGiantWardens = {
+  15: 'tower_lantern_giant',
+  25: 'tower_banner_shroud',
+};
+
+/// The wardens a giant replaced, met instead as the lone Elites of the four
+/// floors before it (rules [towerGiantWardensRules], the user's yes of 24
+/// December 2026): floor 15's pool on floors 11-14, floor 25's on 21-24.
+/// Null on any other floor.
+List<String>? towerOldWardenPoolOf(int floor) => switch (floor) {
+      >= 11 && <= 14 => towerWardens[15],
+      >= 21 && <= 24 => towerWardens[25],
+      _ => null,
+    };
+
+/// Those fights' foes scaled by this, so they play as Elites and not on the
+/// wardens' boss curve (fitted on the climbs).
+const double towerOldWardenEliteScale = 1.0;
+
+/// Tests and the simulator only: in place of [towerOldWardenEliteScale].
+double? towerOldWardenEliteScaleOverride;
+
+/// The same on floors 21-24, where the lone warden takes a pack's place
+/// (fitted on 1,000 climbs a calling against main 2.10.462: every average
+/// within 0.2, no calling moved by more than 0.8; 1.0 cost up to 1.8, 0.7
+/// gave +0.9). Rolled at the floor's own Elite chance, without Heat's.
+const double towerOldWardenLateScale = 0.8;
+
+/// Tests and the simulator only: in place of [towerOldWardenLateScale].
+double? towerOldWardenLateScaleOverride;
+
+/// The scale of floor [floor]'s old-warden Elite.
+double towerOldWardenScaleOf(int floor) => floor >= 21
+    ? towerOldWardenLateScaleOverride ?? towerOldWardenLateScale
+    : towerOldWardenEliteScaleOverride ?? towerOldWardenEliteScale;
 
 /// The first rules on which a failed test replays one floor.
 const int towerReplayOneRules = 25;
@@ -214,7 +412,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 25;
+const int towerRulesMax = 32;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -314,9 +512,13 @@ const Map<String, double> towerR11GiftHealth = {
 /// spent on a salve, potions or the boon.
 const Set<int> towerR11ShopFloors = {10, 19, 20};
 
-/// The floors whose landing always holds a merchant on rules [rules].
-Set<int> towerShopFloorsOf(int rules) =>
-    rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors;
+/// The floors whose landing always holds a merchant on rules [rules];
+/// [floor9], for a climb that has the merchant of floor 9
+/// (tower_floor9_stall.dart, TowerRun.floor9Stall).
+Set<int> towerShopFloorsOf(int rules, {bool floor9 = false}) => {
+      if (floor9) towerFloor9Stall,
+      ...rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors,
+    };
 
 /// K3's factor on the foes' damage of [floor] against a hero of [raceId]
 /// on rules [rules]: 1 off rules 7's first floors or for another people.

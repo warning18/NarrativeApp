@@ -15,8 +15,10 @@ import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() {
     towerDiscoveryOn = true;
     // The landing by the fire, with its flag, as on a phone.
@@ -106,9 +108,11 @@ void main() {
       expect(find.byIcon(Icons.flag_outlined),
           veteran ? findsWidgets : findsNothing,
           reason: '$who: the rounds');
-      // This floor's foe is not read: its "?" waits on a first climb.
-      expect(rig.has('foe_die_chip_enemy_0'), veteran,
-          reason: '$who: the foe\'s unread die');
+      // Every foe's move is told in the Tower now (the user's rule of 26
+      // December 2026, towerMovesAlwaysTold): no unread "?" to wait, so its
+      // die shows on a first climb too (was: shown to a veteran only).
+      expect(rig.has('foe_die_chip_enemy_0'), isTrue,
+          reason: '$who: the foe\'s told die');
       expect(rig.has('foe_windup_sign'), isFalse);
       expect(tester.takeException(), isNull);
     }

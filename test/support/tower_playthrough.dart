@@ -24,13 +24,16 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/theme_mode_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 
+import 'fight_page_driver.dart';
 import 'fonts.dart';
 import '../support/mocks.dart';
 import '../support/pump.dart';
 import '../support/overflow.dart';
 import 'tower_data.dart';
+import 'tower_worn.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -99,13 +102,18 @@ Future<TowerPlay> playTower(
     // (the live rules and floor events, the rules of v2.10.200 on): a climb
     // on rules 1 is closed as it loads (towerRetireOldRules).
     if (seed != null)
-      towerRunPrefsKey: jsonEncode(towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: calling,
-        rules: rules,
-        data: towerDataFromAssets(),
-      ).toJson()),
+      // Every slot worn: a piece for an empty one is put on without the
+      // question (#1944), and these screens show the question.
+      towerRunPrefsKey: jsonEncode(towerAllWorn(
+              towerStart(
+                seed: seed,
+                raceId: race,
+                professionId: calling,
+                rules: rules,
+                data: towerDataFromAssets(),
+              ),
+              towerDataFromAssets())
+          .toJson()),
   };
   SharedPreferences.setMockInitialValues(initial);
   // A second run in the same test finds the first one's saves: wipe them and
@@ -322,7 +330,20 @@ Future<TowerPlay> playTower(
       }
       var shotRolled = false;
       var rounds = 0;
+      final ended = FightEnd(tester);
       for (var i = 0; i < 800; i++) {
+        // The new page has no button to leave a won fight by: it says
+        // "Victory" and goes, or a tap hurries it.
+        if (find.byType(FightScreen).evaluate().isEmpty) {
+          if (ended.won == null) {
+            note('STUCK: the fight of floor $floorsPlayed went with no end');
+          } else {
+            note('FIGHT $floorsPlayed ${ended.won! ? 'won' : 'lost'} in '
+                '$rounds rounds; the page left by itself. ${seen()}');
+          }
+          await settle(6);
+          break;
+        }
         final back = find.text(t('victory_return_button'));
         if (back.evaluate().isNotEmpty) {
           // The Return button can wait (the chest, a clan's offer after a
@@ -384,7 +405,9 @@ Future<TowerPlay> playTower(
         }
         final confirm = find.text(t('confirm_roll_button'));
         final roll = find.textContaining(t('roll_dice_button'));
-        if (confirm.evaluate().isNotEmpty) {
+        // The new page's Confirm stands there greyed while the die tumbles.
+        if (confirm.evaluate().isNotEmpty &&
+            (fightPageOffers('Confirm') ?? true)) {
           if (!shotRolled) {
             await shot('floor-$floorsPlayed-rolled');
             shotRolled = true;
@@ -392,9 +415,9 @@ Future<TowerPlay> playTower(
               platesChecked = true;
               // The plates' bars carry their numbers (v2.10.43); one tap on
               // the hero's still opens the sheet.
-              final numbers =
-                  find.textContaining(RegExp(r'^\d+ / \d+$')).evaluate().length;
-              if (numbers == 0) {
+              final page = FightPageDriver.of(tester, lang);
+              note('PAGE ${page.runtimeType}');
+              if (page.healthLines().isEmpty) {
                 note('FINDING plates: no health numbers on the bars');
               }
               final plate = find.byWidgetPredicate((w) =>
@@ -421,17 +444,25 @@ Future<TowerPlay> playTower(
           await tester.tap(confirm.first);
           rounds++;
         } else if (roll.evaluate().isNotEmpty) {
-          // a potion when the health shows under half
+          // A potion when the hero's health shows under half: read on the
+          // hero's plate, where the armour ("4/10") is not the health.
           final hp = RegExp(r'^(\d+) ?/ ?(\d{2,})$');
-          for (final e in find.byType(Text).evaluate()) {
+          final health = find.descendant(
+              of: find.descendant(
+                  of: find.byWidgetPredicate((w) =>
+                      w.key is ValueKey<String> &&
+                      (w.key! as ValueKey<String>)
+                          .value
+                          .startsWith('party_slot_')),
+                  matching: find.byKey(const Key('fight_plate_hp'))),
+              matching: find.byType(Text),
+              matchRoot: true);
+          for (final e in health.evaluate()) {
             final m = hp.firstMatch((e.widget as Text).data ?? '');
             if (m != null &&
                 int.parse(m.group(1)!) * 2 < int.parse(m.group(2)!)) {
-              final potion = find.byIcon(Icons.local_drink);
-              if (potion.evaluate().isNotEmpty) {
-                await tester.tap(potion.first);
-                await tester.pump(const Duration(milliseconds: 200));
-              }
+              await FightPageDriver.of(tester, lang).potion();
+              await tester.pump(const Duration(milliseconds: 200));
               break;
             }
           }

@@ -26,6 +26,8 @@ import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../combat/fight_numbers.dart' show eliteChance;
+import '../../combat/fight_opening.dart' show rollFightElite;
 import 'descent_map.dart';
 import 'descent_stops.dart' show descentGiftsOn, descentStoreWaiting;
 import 'tower_events.dart' show towerShortcutFloor;
@@ -63,6 +65,25 @@ const int towerDescentRules = towerLootEveryRules - 1;
 /// v2.10.452): on.
 const bool descentGateOn = true;
 
+/// Tests only: false starts a descent as before rules 28's dice.
+@visibleForTesting
+bool? descentEmptyFaceOverride;
+
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// meets rules 30's Descent scales (TowerRun.descentRetune).
+@visibleForTesting
+bool? descentRetuneOverride;
+
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// plays rules 31's foretold sky (TowerRun.descentForetold).
+@visibleForTesting
+bool? descentForetoldOverride;
+
+/// Tests only: in place of the rules asked, whether a descent begun now
+/// plays rules 32's update (TowerRun.descentUpdate).
+@visibleForTesting
+bool? descentUpdateOverride;
+
 /// Tests only: in place of [descentGateOn] (a descent begun before it).
 @visibleForTesting
 bool? descentGateOverride;
@@ -99,6 +120,7 @@ TowerRun descentStart({
 }) {
   // The Descent was tuned on rules 16: rules 17's loot every 3 floors and
   // its retune are the climb's (towerDescentRules).
+  final asked = rules;
   rules = min(rules, towerDescentRules);
   final run = towerStart(
     seed: seed,
@@ -121,6 +143,17 @@ TowerRun descentStart({
     ...run.toJson(),
     // The gate (v2.10.452): cores and quiet first depths, new descents.
     if (descentGateOverride ?? descentGateOn) 'descentGate': true,
+    // Rules 28's dice: a descent begun now (the Descent keeps rules 16).
+    if (descentEmptyFaceOverride ?? true) 'emptyFace': true,
+    // Rules 30's Descent scales, for a descent begun on rules 30 or later.
+    if (descentRetuneOverride ?? asked >= towerDescentRetuneRules)
+      'descentRetune': true,
+    // Rules 31's foretold sky, for a descent begun on rules 31 or later.
+    if (descentForetoldOverride ?? asked >= towerForetoldSkyRules)
+      'descentForetold': true,
+    // Rules 32's update, for a descent begun on rules 32 or later.
+    if (descentUpdateOverride ?? asked >= towerDescentUpdateRules)
+      'descentUpdate': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
@@ -248,8 +281,23 @@ const double descentFoeScale = 1.15;
 @visibleForTesting
 Map<int, double> descentDepthScale = const {};
 
-/// [depth]'s strength factor ([descentDepthScale], else [descentFoeScale]).
-double descentScaleOf(int depth) => descentDepthScale[depth] ?? descentFoeScale;
+/// Rules 32 (#1859): the last guardians harder, the depths after the gate
+/// softer, in place of [descentFoeScale] for a descent begun on rules 32
+/// (TowerRun.descentUpdate). The guardians of 18 and 24 were rests (0.4 to
+/// 4.3% of the descents that met them ended there); now 1 to 12%.
+const Map<int, double> descentDepthScale32 = {
+  18: 1.30,
+  19: 1.08,
+  20: 1.12,
+  24: 1.35,
+};
+
+/// [depth]'s strength factor ([descentDepthScale], else, for a descent on
+/// rules 32 ([update]), [descentDepthScale32], else [descentFoeScale]).
+double descentScaleOf(int depth, {bool update = false}) =>
+    descentDepthScale[depth] ??
+    (update ? descentDepthScale32[depth] : null) ??
+    descentFoeScale;
 
 /// The foes of [node] in the descent of [seed], drawn the way a Tower floor
 /// draws them: on a single depth its guardian; elsewhere one foe of the
@@ -298,6 +346,40 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
   final map = descentMapOfRun(run);
   final node = descentNodeOf(run) ??
       (descentWaysOf(run).firstOrNull ?? map.nodes[run.path.last]!);
+  final fought = _descentNodeFloor(run, node, data);
+  // The calm first fight (tower_calm_first.dart) plays at the way in.
+  return run.calmFirst && node.depth == 1 ? fought.calmed() : fought;
+}
+
+/// Whether [node] of [run]'s map is fought as an Elite: an elite node, or
+/// a fight node whose lone foe is one (its stand-in floor's Elite, or the
+/// fight's own chance settled ahead, #1860). The map shows its skull then, so it never says
+/// "Fight" for an Elite. The calm first fight is never one.
+bool descentNodeIsElite(TowerRun run, DescentNode node, TowerData data) {
+  if (run.calmFirst && node.depth == 1) return false;
+  final floor = _descentNodeFloor(run, node, data);
+  return floor.elite || floor.elitePack;
+}
+
+/// [floor] of Fight node [node] with its Elite settled here, not as the fight
+/// opens (#1860): a lone foe with no forced affix is one on the same chance
+/// ([eliteChance]), drawn from the node's own seed, so the map tells it.
+TowerFloor _eliteTold(TowerRun run, DescentNode node, TowerFloor floor) {
+  final elite = rollFightElite(
+    enemies: [
+      for (final id in floor.enemyIds) MapEntry(id, const <String, dynamic>{}),
+    ],
+    forceElite: floor.elite,
+    forcedAffixes: floor.affixes.isNotEmpty,
+    chance: eliteChance,
+    random: towerRandom(
+        descentNodeSeed(run.seed, node), node.depth, TowerStream.descentElite),
+  );
+  return floor.withEliteTold(elite);
+}
+
+/// [node]'s fight on [run]'s map, before the calm first fight.
+TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
   final standIn = towerFloorsFor(
     descentNodeSeed(run.seed, node),
     data.enemies,
@@ -320,15 +402,17 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           events: standIn.events,
           heat: standIn.heat,
           rules: standIn.rules,
-          foeScale: standIn.foeScale * descentScaleOf(node.depth),
+          foeScale: standIn.foeScale *
+              descentScaleOf(node.depth, update: run.descentUpdate),
           armour: standIn.armour,
           quietEarly: run.descentGate,
           lateDamage: run.descentGate
               ? descentLateFoeDamageOverride ?? descentLateFoeDamage
               : 1.0,
         );
-  final fought =
-      node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;
-  // The calm first fight (tower_calm_first.dart) plays at the way in.
-  return run.calmFirst && node.depth == 1 ? fought.calmed() : fought;
+  if (node.kind == DescentNodeKind.elite) return towerShortcutFloor(floor);
+  // Rules 32 (#1860): a Fight node's Elite settled ahead, so the map tells it.
+  return node.kind == DescentNodeKind.fight && run.descentUpdate
+      ? _eliteTold(run, node, floor)
+      : floor;
 }

@@ -32,7 +32,7 @@ class _SimFight {
     this.affixes = const [],
     this.elite = false,
     this.rerollWeakFaces = false,
-    this.ambush = false,
+    this.condition,
     this.damageMultiplier = 1.0,
     this.spareFaces = const [],
     this.spareAssignments = const {},
@@ -189,7 +189,17 @@ class _SimFight {
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
   /// [simulateSimFight]).
-  final bool ambush;
+  bool get ambush => condition == BattlefieldCondition.ambush;
+
+  /// The fight's battlefield condition (battlefield_condition.dart); null,
+  /// none. Dark changes nothing here: the hero reads no intent.
+  final BattlefieldCondition? condition;
+
+  /// [block] raised by the High Ground, as the fight screen's.
+  int highGround(int block) =>
+      condition == BattlefieldCondition.highGround && block > 0
+          ? (block * highGroundBlockMultiplier).round()
+          : block;
 
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
@@ -342,14 +352,16 @@ class _SimFight {
 
   /// What [raw] healing from [source] heals: the heal rule the fight
   /// screen uses (heal_rules.dart), with the ground's rule of [round]
-  /// (default this round) and the fatigue when its clash rule is on. The
-  /// simulator has no battlefield conditions, so no shrine.
+  /// (default this round), the Shrine, and the fatigue when its clash rule
+  /// is on.
   int healed(HealSource source, int raw,
       {bool noHealFaces = false, int? round}) {
     final healing = healDealt(
       source: source,
       raw: raw,
       noHealFaces: noHealFaces,
+      sky: weather?.healFactor ?? 1,
+      shrine: condition == BattlefieldCondition.shrine,
       watchfire: core == ProfessionCore.watchfire,
       roundRule: switch (ctx) {
         final rule? => (amount) => rule.heal(amount, round ?? ctxRound),

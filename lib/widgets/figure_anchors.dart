@@ -67,9 +67,21 @@ class FigureAnchors {
   /// Whether [figure] is on its sprite (false: on its card, or nowhere).
   static bool hasSprite(GlobalKey figure) => _boxOf(figure) != null;
 
+  /// [context]'s render object, or null when it is not in the tree: an
+  /// element a rebuild has just deactivated is still `mounted` and would
+  /// throw (the fight page rebuilds in its LayoutBuilder).
+  static RenderObject? _renderOf(BuildContext? context) {
+    if (context == null) return null;
+    try {
+      return context.findRenderObject();
+    } on FlutterError {
+      return null;
+    }
+  }
+
   static Rect? _cardBox(GlobalKey figure) {
     final card = _cards[figure];
-    final box = card?.currentContext?.findRenderObject();
+    final box = _renderOf(card?.currentContext);
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     return MatrixUtils.transformRect(
         box.getTransformTo(null), Offset.zero & box.size);
@@ -78,7 +90,7 @@ class FigureAnchors {
   static RenderBox? _boxOf(GlobalKey figure) {
     final mark = _marks[figure];
     if (mark == null || !mark.mounted) return null;
-    final box = mark.findRenderObject();
+    final box = _renderOf(mark);
     return box is RenderBox && box.attached && box.hasSize ? box : null;
   }
 

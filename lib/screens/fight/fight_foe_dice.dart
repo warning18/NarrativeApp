@@ -74,7 +74,21 @@ extension _FightFoePacing on _FightScreenState {
   /// The health a bar shows for [id] (`m:` plus a member's id or `e:` plus a foe's key): held at what
   /// it was while a blow's effect plays, so the number reads before the bar
   /// moves.
-  int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+  int _shownHp(String id, int actual) =>
+      // A hold lives only while a timer will let it go: with none pending the
+      // real health shows (a hold that outlived its timers once kept an old
+      // number on a giant's bar).
+      _hpTimers.isEmpty ? actual : (_hpHold[id] ?? actual);
+
+  /// Lets every hold go and cancels the timers that would have: at a round's
+  /// start, so no health from an earlier round stays on a bar.
+  void _clearHpHolds() {
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
+    _hpTimers.clear();
+    _hpHold.clear();
+  }
 
   /// The health of every fighter now, by bar id.
   Map<String, int> _hpSnapshot() => {
@@ -95,12 +109,17 @@ extension _FightFoePacing on _FightScreenState {
         if (e.value != before[e.key]) e.key,
     ];
     if (ids.isEmpty) return;
+    // The last round's steps are over: none of them may move this round's bars.
+    for (final k in [..._hpTimers.keys]) {
+      if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
+    }
     for (final id in ids) {
       _hpHold[id] = before[id]!;
-      _hpTimers[id]?.cancel();
+      _hpTimers.remove(id)?.cancel();
     }
     for (final (k, step) in steps.indexed) {
       _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        _hpTimers.remove('step#$k');
         for (final id in ids) {
           if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
         }
@@ -108,6 +127,7 @@ extension _FightFoePacing on _FightScreenState {
       });
     }
     _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      _hpTimers.remove('step#end');
       for (final id in ids) {
         _hpHold.remove(id);
       }
@@ -243,6 +263,7 @@ extension _FightFoePacing on _FightScreenState {
         if (k.startsWith('step#')) _hpTimers.remove(k)?.cancel();
       }
       _hpTimers['step#end'] = Timer(_foeTime(playerNumberMs), () {
+        _hpTimers.remove('step#end');
         _hpHold.clear();
         if (mounted) _update(() {});
       });
@@ -307,6 +328,14 @@ extension _FightFoeDice on _FightScreenState {
             .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
             .length
         : 0;
+    // The new page turns every next-blow tile over once, all foes together
+    // (a flicker on each plate), then reads the result: under a second.
+    if (_simple) {
+      _foePhaseTimer = Timer(_foeTime(800), () {
+        if (identical(_foePhaseDone, done)) _closeFoePhase();
+      });
+      return;
+    }
     _foePhaseTimer = Timer(
         _foeTime(foeThrowBannerMs +
             foeThrowTumbleMs +
@@ -318,14 +347,19 @@ extension _FightFoeDice on _FightScreenState {
 
   /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
   /// face says (enemyDieFacesOf); null without one, and in the story. Only
-  /// once the foe's die is fully read; '?' while the board announces its big
-  /// hit unread ([_foeWindingUp]), as the board gives no number then.
+  /// once the foe's die is fully read, or for the blow it winds up now, which
+  /// its plate tells whatever the read ([_foeWindingUp]).
   String? _bigHitOf(_EnemyMember enemy) {
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
     if (!widget.modifiers.tower || skills == null) return null;
-    if (_effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+    if (_shownTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
         TelegraphTier.full) {
-      return _foeWindingUp(enemy) ? '?' : null;
+      // The blow it winds up, as its plate tells it; nothing of the rest.
+      final pending = enemy.pendingMove;
+      if (!_foeWindingUp(enemy)) return null;
+      return pending != null && pending.move.intent == EnemyIntent.charge
+          ? '${_toldFace(enemy, foeDieFaceOfMove(pending.move), round: _roundsStarted + (pending.release ? 0 : 1)).damage}'
+          : '?';
     }
     final faces = enemyDieFacesOf(
         {...enemy.data, 'damage': enemy.damage}, skills,
@@ -333,12 +367,47 @@ extension _FightFoeDice on _FightScreenState {
             ? 100
             : enemy.currentHealth / enemy.maxHealth * 100,
         elementsHit: enemy.elementsHitThisRound);
+    // The round it can land in at the soonest: now when it is held, the next
+    // while it winds up, else the one after.
+    final pending = enemy.pendingMove;
+    final ahead = pending?.release ?? false
+        ? 0
+        : pending?.move.intent == EnemyIntent.charge
+            ? 1
+            : 2;
     final hits = [
       for (final f in faces)
-        if (f.category == MoveCategory.charge) f.damage,
+        if (f.category == MoveCategory.charge)
+          _toldFace(enemy, f, round: _roundsStarted + ahead).damage,
     ];
     return hits.isEmpty ? null : '${hits.reduce(max)}';
   }
+
+  /// [face] of [enemy]'s die with the damage its blow really has, before the
+  /// hero's armour: the weather, the Tide of the round it lands in and all the
+  /// rest ([_incomingDamage], #1827).
+  FoeDieFace _toldFace(_EnemyMember enemy, FoeDieFace face, {int? round}) =>
+      face.damage <= 0
+          ? face
+          : FoeDieFace(
+              skillId: face.skillId,
+              intent: face.intent,
+              category: face.category,
+              element: face.element,
+              damage: _incomingDamage(
+                  enemy,
+                  EnemyMoveResult(
+                      damage: face.damage, message: '', element: face.element),
+                  leaderStanding: _leaderStanding,
+                  announced: true,
+                  plan: _plannedFaces(
+                      ref.read(localizedDbProvider(skillsSchema)).value ??
+                          const {},
+                      ref.read(localizedDbProvider(itemsSchema)).value ??
+                          const {}),
+                  round: round ??
+                      _roundsStarted +
+                          (face.intent == EnemyIntent.charge ? 1 : 0)));
 
   /// [enemy]'s die built from its moves and set on the one it rolled; face
   /// down when it rolls at its own turn (a reactive foe).
@@ -426,16 +495,19 @@ extension _FightFoeDice on _FightScreenState {
               enemyId: enemy.enemyId,
               // The Tower's early read (tower_gentle_start.dart): the dice
               // only, not the telegraph badges.
-              tier:
-                  _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
-              faces: faces,
+              tier: _shownTierFor(enemy, read: widget.modifiers.foeDiceRead),
+              faces: [for (final f in faces) _toldFace(enemy, f)],
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
               locked: _foeDieLocked.contains(enemy.key),
               live: faces.isEmpty,
               next: enemy.nextMove == null
                   ? null
-                  : foeDieFaceOfMove(enemy.nextMove!.move),
+                  : _toldFace(enemy, foeDieFaceOfMove(enemy.nextMove!.move),
+                      round: _roundsStarted +
+                          (enemy.nextMove!.move.intent == EnemyIntent.charge
+                              ? 2
+                              : 1)),
               broken: _foeDieLocked.contains(enemy.key) &&
                   enemy.isAlive &&
                   enemy.chargedBlow == null,
@@ -462,7 +534,11 @@ extension _FightFoeFlight on _FightScreenState {
       final from = _globalRectOf(_foeTrayKeys[view.enemyKey]);
       final to = _globalRectOf(_foeChipKeys[view.enemyKey]);
       if (from == null || to == null) continue;
-      flights.add((from: from, to: to, face: foeLandedFaceOf(view)));
+      flights.add((
+        from: rectToOverlay(context, from),
+        to: rectToOverlay(context, to),
+        face: foeLandedFaceOf(view)
+      ));
     }
     if (flights.isEmpty) return;
     _foeFlying = true;

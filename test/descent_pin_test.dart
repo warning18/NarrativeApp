@@ -50,12 +50,31 @@ void main() {
     // Option A (Edge and Aim asleep in a gated descent): was rogue
     // (3, 365), ranger (6, 371).
     // Main 2.10.467: was mage (2, 364).
+    // 2.10.487 (rules 28's Empty Face with its Descent scales, and the
+    // bot's descent meeting the app's foes, towerFloorOf): was warrior
+    // (3, 352), mage (3, 367), rogue (2, 335), cleric (3, 331), ranger
+    // (5, 369).
+    // The simulated hero rolls the Empty Face again, as a player does (Core's
+    // correction, ff0b3182b; the Descent has no weather): was warrior
+    // (5, 364), mage (3, 356), rogue (5, 343), cleric (5, 347), ranger
+    // (3, 337).
+    // 2.10.496 (rules 30's Descent scales for new descents: warrior x0.99,
+    // cleric x1.065): was warrior (4, 362), cleric (6, 369).
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary depth, only the
+    // storms; on 8,000 seeds every calling within +0.26 points): was warrior
+    // (4, 349), mage (2, 362), rogue (5, 333), cleric (6, 365), ranger
+    // (3, 337).
+    // Rules 32, the Descent's update (rewards at the guardians, the last
+    // guardians harder, its own sky, its Elites told, the counterweight by
+    // calling; on 8,000 seeds every calling within 1.5 points): was warrior
+    // (4, 347), mage (4, 376), rogue (5, 329), cleric (5, 355), ranger
+    // (4, 346).
     expect(play(), const {
-      'warrior': (3, 352),
-      'mage': (3, 367),
-      'rogue': (2, 335),
-      'cleric': (3, 331),
-      'ranger': (5, 369),
+      'warrior': (6, 372),
+      'mage': (7, 409),
+      'rogue': (5, 385),
+      'cleric': (2, 331),
+      'ranger': (7, 365),
     });
   });
 
@@ -66,12 +85,28 @@ void main() {
     // (5, 361), cleric (6, 373), ranger (5, 332).
     // Main 2.10.462: was warrior (8, 370), mage (8, 415), rogue (7, 373),
     // cleric (5, 352), ranger (6, 363).
+    // 2.10.487 (rules 28's Empty Face with its Descent scales, and the
+    // bot's descent meeting the app's foes, towerFloorOf): was warrior
+    // (8, 366), mage (4, 382), rogue (6, 379), cleric (5, 358), ranger
+    // (7, 362).
+    // The simulated hero rolls the Empty Face again (ff0b3182b): was
+    // warrior (4, 352), mage (7, 387), rogue (3, 347), cleric (6, 331),
+    // ranger (5, 342).
+    // 2.10.496 (rules 30's Descent scales: this test lifts only the gate, so
+    // its descents are begun on rules 30: warrior x0.99, cleric x1.065): was
+    // warrior (4, 357), cleric (6, 344).
+    // 2.10.506, rules 31 (this test lifts only the gate, so its descents
+    // are begun on rules 31 and carry descentForetold): was warrior (4, 349),
+    // mage (7, 391), rogue (4, 346), cleric (6, 339), ranger (6, 353).
+    // Rules 32 (this test lifts only the gate, so its descents are begun on
+    // rules 32 and carry descentUpdate): was warrior (6, 348), mage (6, 390),
+    // rogue (5, 340), cleric (7, 349), ranger (6, 352).
     expect(play(), const {
-      'warrior': (8, 366),
-      'mage': (4, 382),
-      'rogue': (6, 379),
-      'cleric': (5, 358),
-      'ranger': (7, 362),
+      'warrior': (10, 427),
+      'mage': (9, 425),
+      'rogue': (5, 378),
+      'cleric': (4, 341),
+      'ranger': (7, 378),
     });
   });
 }

@@ -5,6 +5,7 @@
 // hero's abilities on the big radar, the Level Up nudges against their caps,
 // HP and level), Gear (the hero with a tile for each slot) and Dice (the
 // climb's dice like the Journey's, a ring of faces round the die).
+import '../../widgets/overlay_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,6 +46,7 @@ import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
 import '../../data/tower/tower_rewards.dart' show TowerReward;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
+import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
@@ -106,13 +108,14 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     if (!motion.full) return;
     // The card, small, from the middle of the floor to each tab.
     final overlay = Overlay.maybeOf(context);
-    final size = MediaQuery.sizeOf(context);
+    final size = overlaySizeOf(context);
     if (overlay == null) return;
     for (final reward in change.gained) {
       final tab = towerTabOf(reward.kind);
       final box = _keys[tab]!.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
-      final to = box.localToGlobal(box.size.center(Offset.zero));
+      final to =
+          toOverlay(context, box.localToGlobal(box.size.center(Offset.zero)));
       final art = _vignetteOf(reward);
       late OverlayEntry entry;
       entry = OverlayEntry(
@@ -365,7 +368,15 @@ class TowerBookmarkPanel extends ConsumerWidget {
                                   width: 1.2)),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_bm_title_${b.name}'),
+                            // Stats in its short word (« Carac. », as on
+                            // the banner): the long one shrank far below
+                            // its neighbours in French.
+                            child: Text(
+                                tr(
+                                    ref,
+                                    b == TowerBookmark.stats
+                                        ? 'tower_bm_stats'
+                                        : 'tower_bm_title_${b.name}'),
                                 style: inkProse(
                                     12, b == which ? inkPaper : inkGrey,
                                     weight: FontWeight.w700)),
@@ -573,7 +584,6 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     final id = ids.contains(_die)
         ? _die!
         : (ids.contains(inPlay) ? inPlay : ids.first);
-    final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
     // The skills of the die's faces show on its discs, as the fight rolls
     // them (the picks that hold, a skill face's own skill): the die in play,
@@ -581,6 +591,12 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     final assignments = id == inPlay
         ? hero.diceSkillAssignments
         : towerDieAssignmentsOf(widget.run, widget.data, id);
+    // As the fight rolls it: a Bastion Carver's Carved Guard and Bastion
+    // Slam on their faces (#1902).
+    final faces = towerFacesAsRolled(
+        hero.ownedDice[id] ?? const <Map<String, dynamic>>[],
+        assignments,
+        towerBastionKitOf(widget.run, hero));
     final kept = limitedFaceAssignments(
         faces, assignments, widget.data.skills.cast<String, dynamic>());
     String? placed(int i) => faceSkillId(faces[i], kept['$i']);

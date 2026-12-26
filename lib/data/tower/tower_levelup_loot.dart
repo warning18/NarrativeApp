@@ -34,7 +34,8 @@ import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
-import 'tower_gear_choice.dart' show towerGearChoiceOn, towerTwinGearWaiting;
+import 'tower_gear_choice.dart'
+    show towerAskGear, towerGearChoiceOn, towerTwinGearWaiting;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
     show
@@ -858,13 +859,13 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   if (run.table == TowerTableKind.loot && towerGearChoiceOn) {
     final got = next.loot[run.floor];
     if (card != null && got != null && got.kind == TowerRewardKind.gear) {
-      return next.copyWith(
-          pendingGear: TowerPendingGear(floor: run.floor, itemId: got.id));
+      return towerAskGear(
+          next, data, TowerPendingGear(floor: run.floor, itemId: got.id));
     }
     // A Twin whose first card is no gear: its second asks at once (#1822).
     if (card != null) {
       if (towerTwinGearWaiting(next) case final twin?) {
-        return next.copyWith(pendingGear: twin);
+        return towerAskGear(next, data, twin);
       }
     }
   }

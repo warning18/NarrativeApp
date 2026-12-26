@@ -76,7 +76,22 @@ void main() {
         // v2.10.454 (the merged skills' rules): was 19 / 1 / 3103.
         // The December review's rule fixes (#1791, #1792, #1797, #1800):
         // was 19 / 0 / 3213.
-        // The oaths held back as the app's (#1816): was 19 / 0 / 3210.
-        (wall: 21, top: 0, floorSum: 3220));
+        // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+        // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 19 / 0 / 3210.
+        // The giants on 2.10.474 (with #1884's five Tower fixes): was
+        // 19 / 1 / 3216.
+        // Rules 27 (#1854: no spell dealt to the Carver): was 21 / 1 / 3214.
+        // 2.10.487 (rules 28's Empty Face; the simulator placing a skill
+        // as the app's offer does): was 19 / 2 / 3300.
+        // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+        // condition told before it): was
+        // 19 / 5 / 3200 (on 32,000 seeds 3.57 -> 3.71 % win,
+        // the simulated hero rolling the Empty Face again as a player does).
+        // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on
+        // 8,000 seeds 3.85 -> 3.62 %): was 21 / 6 / 3306.
+        // The simulator plays the skills' extras (#1798): was 21 / 7 / 3327.
+        // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was
+        // 21 / 7 / 3323.
+        (wall: 10, top: 8, floorSum: 3448));
   });
 }

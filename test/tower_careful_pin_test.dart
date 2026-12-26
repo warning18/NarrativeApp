@@ -26,11 +26,6 @@ const _seeds = 60;
 /// its ceiling reads 240 seeds (the same 25 %, not looser).
 const _mageSeeds = 240;
 
-/// The careful cleric's seeds (v2.10.440): on 60 its top reached 16, one
-/// over its ceiling, while 240 seeds put it at 18 % (43 of 240), so its
-/// ceiling reads 240 seeds (the same 25 %, not looser).
-const _clericSeeds = 240;
-
 /// (won the top, sum of the floors reached) of [calling]'s careful player
 /// on seeds 1 to [seeds].
 ({int top, int floorSum}) _careful(String calling, {int seeds = _seeds}) {
@@ -55,36 +50,9 @@ void main() {
   setUp(() => simSpellFirst = true);
   tearDown(() => simSpellFirst = false);
 
-  test('the careful cleric, every unlock, Heat 0', () {
-    final pin = _careful('cleric', seeds: _clericSeeds);
-    expect(pin.top, lessThanOrEqualTo(_clericSeeds * 0.25),
-        reason: 'the careful cleric wins far more than the retune allows');
-    // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
-    // v2.10.335 (rules 22): was 7 / 1355.
-    // v2.10.375 (the Kindler live for the cleric in the Tower): was 10 / 1372.
-    // v2.10.382 (the skill pools' guard put the cleric at 17 of 60, over
-    // the ceiling; its foes ×1.10, was 1.035, towerR11ProfessionScale): was
-    // 13 / 1425.
-    // v2.10.393 (the foes roll their own dice in new climbs, their blow
-    // matched per calling; on 3,000 seeds the cleric's top within 0.8 of
-    // the move lists'): was 15 / 1436.
-    // v2.10.399 (the person bosses throw the tempest die): was 12 / 1343.
-    // v2.10.406, rules 23 (the rare merchants): was 12 / 1352.
-    // v2.10.440 (the preselected face rates a skill on a plain face; read
-    // on 240 seeds from here): was 13 / 1356 on 60 seeds (440 won 16 of
-    // them).
-    // v2.10.443, rules 24 (the Kindler's spells, its foes 1.11): was
-    // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
-    // v2.10.447 (the clans by oath): was 50 / 5988.
-    // v2.10.454 (the merged skills' rules, Core's check): was 48 / 6001.
-    // The December review's climb fixes (#1801 to #1838): was 46 / 6033.
-    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
-    // 47 / 6045. Rules 25 (a failed test replays one floor): was 47 / 6047
-    // with those, 49 / 6043 without.
-    // The December review's rule fixes (#1791, #1792, #1797, #1800): was
-    // 49 / 6045.
-    expect(pin, (top: 52, floorSum: 6049));
-  });
+  // The careful cleric reads 2,400 seeds in its own file
+  // (tower_careful_cleric_cap_test.dart, the user's decision of 25
+  // December 2026).
 
   test('the careful mage, every unlock, Heat 0', () {
     final pin = _careful('mage', seeds: _mageSeeds);
@@ -117,6 +85,22 @@ void main() {
     // Rules 25: was 49 / 5595 with those, 45 / 5625 without.
     // The December review's rule fixes (#1791, #1792, #1797, #1800): was
     // 50 / 5633.
-    expect(pin, (top: 50, floorSum: 5637));
+    // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+    // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 50 / 5637.
+    // 2.10.487 (rules 28's Empty Face with the mage's late foes x1.10; the
+    // simulator placing a skill as the app's offer does): was 44 / 5804
+    // (45 of 240 now; 63 on rules 27 with that simulator, over the 60).
+    // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+    // condition told before it): was
+    // 45 / 5799 (53 of 240 now, under the 60; on 2,400 seeds 22.5 -> 22.0 %, the
+    // simulated hero rolling the Empty Face again as a player does).
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on 2,400
+    // seeds 21.96 -> 22.12 %): was 53 / 5835.
+    // 2.10.510 (#1795: a placed skill takes its face alone, for new climbs; on
+    // 4,000 seeds the mage 21.57 -> 21.62 %): was 52 / 5842.
+    // The simulator plays the skills' extras (#1798: a pierce, a splash, a
+    // status on every foe): was 51 / 5839.
+    // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was 50 / 5828.
+    expect(pin, (top: 52, floorSum: 5815));
   });
 }

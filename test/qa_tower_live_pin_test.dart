@@ -305,9 +305,23 @@ void main() {
   // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
   // The December review's rule fixes (#1791, #1792, #1797, #1800): was
   // 7 / 133 / 7833.
-  // The new player's oaths held back as the app's (#1816), Hexborn (#1802):
-  // was 5 / 133 / 7820.
-  const none = (top: 4, floor20: 135, floorSum: 7787);
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 5 / 133 / 7820.
+  // The giants on 2.10.474 (with #1884's five Tower fixes): was 5 / 138 / 7913.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 4 / 140 / 7887.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 8 / 153 / 8080.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 18 / 138 / 7921.
+  // 25 December 2026, rules 31 (#1917: no untold anomaly on an ordinary
+  // floor): was 15 / 145 / 8074.
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 17 / 143 / 8056.
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241,
+  // tower_floor9_stall.dart): was 17 / 142 / 8052.
+  const none = (top: 19, floor20: 157, floorSum: 8347);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -315,7 +329,21 @@ void main() {
   // 96 / 392 / 12165 without.
   // The December review's rule fixes (#1791, #1792, #1797, #1800): was
   // 98 / 391 / 12153.
-  const all = (top: 100, floor20: 391, floorSum: 12155);
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 100 / 391 / 12155.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 88 / 390 / 12109.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 97 / 392 / 12190.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 113 / 380 / 12076.
+  // Rules 31 (#1917): was 115 / 385 / 12121.
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 120 / 390 / 12202.
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241): was
+  // 121 / 391 / 12212.
+  const all = (top: 114, floor20: 391, floorSum: 12171);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
@@ -352,6 +380,8 @@ void main() {
         reason: 'the bot\'s climb does not play a rule of v2.10.200');
   });
 
+  // #1795 (a placed skill takes its face alone, for new climbs): no unlocks
+  // was 17 / 143 / 8058; all unlocks unchanged.
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
     expect(m, none,

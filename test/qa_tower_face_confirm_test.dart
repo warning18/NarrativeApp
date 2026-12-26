@@ -19,8 +19,10 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -77,19 +79,14 @@ Future<void> _boot(WidgetTester tester, int fightSeed) async {
 }
 
 Future<void> _tapRoll(WidgetTester tester) async {
-  final roll = find.ancestor(
-      of: find.byIcon(Icons.casino),
-      matching: find.bySubtype<ButtonStyleButton>());
-  bool enabled() =>
-      roll.evaluate().isNotEmpty &&
-      tester.widget<ButtonStyleButton>(roll.first).onPressed != null;
+  bool enabled() => FightPageDriver.of(tester).canRoll;
   for (var i = 0; i < 100 && !enabled(); i++) {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 100));
   }
   expect(enabled(), isTrue, reason: 'Roll never became enabled');
-  await tester.tap(find.byIcon(Icons.casino));
+  await FightPageDriver.of(tester).roll();
   for (var i = 0; i < 40; i++) {
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
@@ -100,7 +97,7 @@ Future<void> _tapRoll(WidgetTester tester) async {
 final _tiles = find.byWidgetPredicate((w) =>
     w.key is ValueKey &&
     '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
-final _confirm = find.text('Confirm');
+bool _confirm(WidgetTester tester) => FightPageDriver.of(tester).canConfirm;
 
 void main() {
   setUp(() {
@@ -117,8 +114,8 @@ void main() {
         final noDie = _tiles.evaluate().isEmpty;
         // ignore: avoid_print
         print('PROBE seed $s tiles ${_tiles.evaluate().length} '
-            'confirm ${_confirm.evaluate().isNotEmpty}');
-        if (noDie && _confirm.evaluate().isNotEmpty) hits.add(s);
+            'confirm ${_confirm(tester)}');
+        if (noDie && _confirm(tester)) hits.add(s);
         await tester.pumpWidget(const SizedBox());
       }
       // ignore: avoid_print
@@ -142,9 +139,8 @@ void main() {
       // steady_keeps_itself_test.
       expect(_tiles, findsWidgets,
           reason: 'seed $seed lands the Tower Face, which no longer locks');
-      expect(_confirm, findsOneWidget, reason: 'Confirm is offered');
-      await tester.ensureVisible(_confirm);
-      await tester.tap(_confirm);
+      expect(_confirm(tester), isTrue, reason: 'Confirm is offered');
+      await FightPageDriver.of(tester).confirm();
       for (var i = 0; i < 40; i++) {
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 30)));
@@ -152,9 +148,15 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       // The round went on: Roll is back (or the fight is won), no stuck board.
-      final back = find.byIcon(Icons.casino).evaluate().isNotEmpty ||
-          find.textContaining('Victory').evaluate().isNotEmpty;
-      expect(back, isTrue, reason: 'after Confirm the next round never opened');
+      expect(
+          await FightPageDriver.wait(
+              tester,
+              (page) =>
+                  page.canRoll ||
+                  find.textContaining('Victory').evaluate().isNotEmpty ||
+                  find.byType(FightScreen).evaluate().isEmpty),
+          isTrue,
+          reason: 'after Confirm the next round never opened');
     });
   }
 }

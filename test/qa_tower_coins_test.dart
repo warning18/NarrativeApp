@@ -30,6 +30,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -398,7 +399,11 @@ void main() {
     final wins = onTwo.where((r) => r.status == TowerStatus.won).toList();
     final wonMean =
         wins.map((r) => r.coinsEarned).reduce((a, b) => a + b) / wins.length;
-    expect(mean, inInclusiveRange(25, 70), reason: 'a climb earns $mean coins');
+    // 2.10.487: re-centred as wide as before (it was 25 to 70): 73.15 a
+    // climb, the honest bot (it places a learned skill as the app's offer
+    // does), on rules 2: these climbs have no Empty Face. A won climb
+    // 99.37, inside its band below (300 climbs, 101 won).
+    expect(mean, inInclusiveRange(51, 96), reason: 'a climb earns $mean coins');
     expect(wonMean, inInclusiveRange(55, 120),
         reason: 'a won climb earns $wonMean coins');
   }, timeout: const Timeout(Duration(minutes: 5)));
@@ -457,6 +462,7 @@ void main() {
     await settle(10);
     expect((await saved()).containsKey('coins'), isFalse);
     await tapKey('tower_fight');
+    final end = FightEnd(tester);
     final enter = find.text('Enter Battle');
     for (var i = 0; i < 20 && enter.evaluate().isEmpty; i++) {
       await settle(2);
@@ -465,30 +471,14 @@ void main() {
     await tester.pump();
     await tester.tap(enter);
     await settle(10);
-    final back = find.text('Victory! Return');
-    for (var i = 0; i < 300 && back.evaluate().isEmpty; i++) {
-      final confirm = find.text('Confirm');
-      final roll = find.textContaining('Roll Dice');
-      if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm.first);
-      } else if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
-      }
+    for (var i = 0; i < 300 && end.won == null; i++) {
+      await FightPageDriver.of(tester).playOn();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 40)));
     }
-    expect(back, findsOneWidget, reason: 'floor 1 was not won');
-    for (var i = 0; i < 60; i++) {
-      final b = find.ancestor(
-          of: back,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-      if ((tester.widget(b.first) as ButtonStyleButton).enabled) break;
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
-      await tester.pump(const Duration(milliseconds: 250));
-    }
-    await tester.tap(back.first);
+    expect(end.won, isTrue, reason: 'floor 1 was not won');
+    expect(await end.leave(), isTrue, reason: 'the won fight cannot be left');
     await settle(20);
     final json = await saved();
     final paid = towerCoinsFor(floor1);

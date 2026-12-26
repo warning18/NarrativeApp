@@ -68,20 +68,27 @@ Map<String, dynamic> practiceDummyRecord(String name) => {
 /// heritage face, never fixed). However the player paces the rerolls, the
 /// meter reaches its top by the fifth landing.
 ///
-/// - mage (apprentice die: 0 Focus, 2 Arcane Jab, 4 the calling's
-///   technique): Focus pours first, mana for a spell, then a strike.
-/// - warrior, rogue and ranger (starter die: 0 and 1 Slash): every landing
+/// - mage (apprentice die: 0 Focus, 4 the calling's technique; 2, its Arcane
+///   Jab, is the Empty Face from rules 28): Focus pours first, mana for a
+///   spell, then the technique strikes.
+/// - warrior, rogue and ranger (starter die: 0 Slash; 1, its second Slash,
+///   is the Empty Face from rules 28): every landing
 ///   strikes, so Fury, Edge or Aim tops out on the fifth (and, for the
 ///   ranger, the next face strikes too: the bar warns a reroll would
 ///   scatter the Aim).
-/// - cleric (apprentice die: 0 Focus, 3 Ward, 4 Holy Light): a Ward rerolled
+/// - cleric (apprentice die: 0 Focus, 3 Ward, 4 Holy Light; 2 the Empty
+///   Face, never rolled): a Ward rerolled
 ///   away (Ember Ward kindles), then Focus and Holy Light kindle the fire.
 const Map<String, List<int>> practiceFacesByCalling = {
-  'mage': [0, 0, 0, 0, 2, 0, 4, 0, 2],
-  'warrior': [0, 1, 0, 1, 0, 1, 0, 1, 0],
-  'rogue': [0, 1, 0, 1, 0, 1, 0, 1, 0],
-  'cleric': [3, 0, 4, 0, 4, 2, 0, 4, 0],
-  'ranger': [0, 1, 0, 1, 0, 1, 0, 1, 0],
+  // Was 0, 0, 0, 0, 2, 0, 4, 0, 2 (2: Arcane Jab, now the Empty Face).
+  'mage': [0, 0, 0, 0, 4, 0, 4, 0, 4],
+  // The starter die's one Slash (face 1): from rules 28 its second Slash
+  // is the Empty Face, which a lesson never rolls (was 0, 1, 0, 1...).
+  'warrior': [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  'rogue': [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  // Was 3, 0, 4, 0, 4, 2, 0, 4, 0 (2: Arcane Jab, now the Empty Face).
+  'cleric': [3, 0, 4, 0, 4, 4, 0, 4, 0],
+  'ranger': [0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
 
 /// What a coach step waits for before it moves on by itself. Such a step
@@ -112,11 +119,18 @@ enum PracticeUntil {
 /// waits for.
 class PracticeStep {
   const PracticeStep(this.textKey,
-      {this.target, this.until, this.speaker = PracticeSpeaker.guide});
+      {this.target,
+      this.until,
+      this.speaker = PracticeSpeaker.guide,
+      this.sheet = false});
 
   final String textKey;
   final String? target;
   final PracticeUntil? until;
+
+  /// On the new fight page: a step to read, shown in the strip sheet's place
+  /// (else one short line at the top of the scene).
+  final bool sheet;
 
   /// Who says it (v2.10.393): the guide, Vica (her name,
   /// practice_coach_name; her portrait, the dog's, guide_tour.dart's
@@ -180,6 +194,55 @@ List<PracticeStep> practiceStepsFor(String calling) => [
       const PracticeStep('practice_close'),
     ];
 
+/// The practice on the new fight page (#1747; pictures first): the same
+/// lesson in fewer, shorter steps, each pointing at a part of that page
+/// (`page.*`, found by the coach), the gesture steps waiting for their
+/// gesture. The gauge is explained in its own words (its strip sheet's).
+List<PracticeStep> practiceStepsNewPageFor(String calling) => [
+      const PracticeStep('practice_intro', sheet: true),
+      const PracticeStep('practice_new_roll',
+          target: 'page.roll', until: PracticeUntil.rolled),
+      const PracticeStep('practice_new_face', target: 'page.die'),
+      const PracticeStep('practice_new_reroll',
+          target: 'page.reroll', until: PracticeUntil.rerolled),
+      PracticeStep(practiceGaugeTipKey(calling),
+          target: 'page.gauge', sheet: true),
+      const PracticeStep('practice_new_foe', target: 'page.foe'),
+      const PracticeStep('practice_new_confirm',
+          target: 'page.confirm', until: PracticeUntil.confirmed),
+      ...switch (calling) {
+        'mage' => const [
+            PracticeStep('practice_mage_spell',
+                target: 'page.spells', until: PracticeUntil.spellCast),
+          ],
+        'cleric' => const [
+            PracticeStep('practice_cleric_burn', target: 'page.gauge'),
+          ],
+        'ranger' => const [
+            PracticeStep('practice_ranger_full',
+                target: 'page.gauge', until: PracticeUntil.meterFull),
+            PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
+            PracticeStep('practice_ranger_shot', target: 'page.confirm'),
+          ],
+        _ => [
+            PracticeStep('practice_${calling}_full',
+                target: 'page.gauge', until: PracticeUntil.meterFull),
+            // A Next, not the game's Confirm: the payoff may already have
+            // played, or the dummy fallen, so no Confirm may come.
+            PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
+          ],
+      },
+      const PracticeStep('practice_close_page', sheet: true),
+    ];
+
+/// The words the new page's gauge says when tapped, for [calling]: the
+/// practice reads them out (Fury's for the Carver; the others' own).
+String practiceGaugeTipKey(String calling) => switch (calling) {
+      'warrior' => 'fury_tip_tower',
+      'cleric' => 'watchfire_tip_tower',
+      _ => 'practice_${calling}_meter',
+    };
+
 /// Whether [calling]'s meter is at its top in the open fight (the Carver's
 /// Fury, the Inker's Edge, the Tracker's Aim; the Kindler's fire lit).
 bool practiceMeterFull(String calling) => switch (calling) {
@@ -206,6 +269,14 @@ class PracticeSignals {
 
   void note(PracticeUntil cue) {
     counts[cue] = (counts[cue] ?? 0) + 1;
+    changes.value++;
+  }
+
+  /// The dummy has fallen: the coach goes to its last word.
+  bool won = false;
+
+  void fightWon() {
+    won = true;
     changes.value++;
   }
 

@@ -3,7 +3,9 @@
 // one ordered list, so the pop-in and the floor's tags never drift apart.
 // Read-only; it changes no rule.
 
+import '../../combat/battlefield_condition.dart';
 import '../../combat/enemy_affix.dart';
+import 'tower_condition.dart' show towerConditionOf;
 import 'tower_descent.dart' show towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorEliteOf;
 import 'tower_hero.dart';
@@ -22,6 +24,11 @@ enum TowerFloorEffectKind {
   affix,
   weather,
   storm,
+
+  /// Rules 29's battlefield condition, told before the fight: an Ambush, the
+  /// Dark, the High Ground, a Shrine, close quarters (tower_condition.dart).
+  /// Not [ambush], which skips the bonfire.
+  condition,
   heat,
 }
 
@@ -93,7 +100,9 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           kind: TowerFloorEffectKind.warden,
           nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
           lineKey: descent
-              ? 'descent_arrival_warden_line'
+              ? (run.floor == 18
+                  ? 'descent_boss_line_18'
+                  : 'descent_arrival_warden_line')
               : towerArrivalWardenLineKey,
           red: true,
           args: n),
@@ -132,6 +141,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           kind: TowerFloorEffectKind.weather,
           nameKey: 'weather_${weather!.sky.kind.name}',
           lineKey: effect,
+          args: weather.effects.effectArgs,
           red: false),
     if (weather != null && weather.stormCertain)
       TowerFloorEffect(
@@ -140,6 +150,14 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           lineKey: 'anomaly_omen_storm',
           red: true,
           args: {'name': 'anomaly_${weather.anomaly!.anomaly.id}'}),
+    if (!floor.ambush)
+      if (towerConditionOf(run, floor) case final condition?)
+        TowerFloorEffect(
+            kind: TowerFloorEffectKind.condition,
+            nameKey: conditionLabelKey(condition),
+            lineKey: conditionDescriptionKey(condition),
+            red: condition == BattlefieldCondition.ambush ||
+                condition == BattlefieldCondition.dark),
     for (final level in towerHeatCursesOf(run.heat))
       TowerFloorEffect(
           kind: TowerFloorEffectKind.heat,

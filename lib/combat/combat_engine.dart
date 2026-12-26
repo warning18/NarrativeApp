@@ -288,6 +288,8 @@ PlayerActionResult resolvePlayerFace(
   int armor = 0,
 }) {
   String t(String key) => trFor(language, key);
+  // French sets a space before a colon (non-breaking, so the line never starts with it).
+  final colon = language == AppLanguage.fr ? '\u00A0:' : ':';
   int withCrit(int rawDamage) => forceCritical
       ? criticalDamage(rawDamage)
       : _withCritical(rawDamage, luck, random, critChanceBonus);
@@ -301,7 +303,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: 0,
         isCritical: crit,
-        message: '${face.faceName}: ${t('you_deal_prefix')} $damage '
+        message: '${face.faceName}$colon ${t('you_deal_prefix')} $damage '
             '${t('damage_word')}${crit ? ' ${t('critical_hit_suffix')}' : ''}.',
       );
     case 'Defend':
@@ -310,7 +312,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: face.value,
         message:
-            '${face.faceName}: ${t('you_brace_prefix')} ${face.value} ${t('block_word')}.',
+            '${face.faceName}$colon ${t('you_brace_prefix')} ${face.value} ${t('block_word')}.',
       );
     case 'Skill':
       final effectiveSkillId =
@@ -415,8 +417,11 @@ PlayerActionResult resolvePlayerFace(
         if (manaGain > 0)
           '${t('you_recover_prefix')} $manaGain ${t('mana_label')}',
       ];
-      final message =
-          statParts.isEmpty ? flavor : '$flavor ${statParts.join(', ')}.';
+      // The numbers open a sentence after the flavour: a capital first.
+      final stats = statParts.join(', ');
+      final message = statParts.isEmpty
+          ? flavor
+          : '$flavor ${stats[0].toUpperCase()}${stats.substring(1)}.';
       return PlayerActionResult(
         damageDealt: damage,
         healingDone: healAmount,
@@ -434,7 +439,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: healAmount,
         blockAmount: 0,
         message:
-            '${face.faceName}: ${t('you_recover_prefix')} $healAmount ${t('hp_label')}.',
+            '${face.faceName}$colon ${t('you_recover_prefix')} $healAmount ${t('hp_label')}.',
       );
     case 'Mana':
       final manaGain = face.value + wisdomManaBonus;
@@ -444,7 +449,7 @@ PlayerActionResult resolvePlayerFace(
         blockAmount: 0,
         manaGained: manaGain,
         message:
-            '${face.faceName}: ${t('you_recover_prefix')} $manaGain ${t('mana_label')}.',
+            '${face.faceName}$colon ${t('you_recover_prefix')} $manaGain ${t('mana_label')}.',
       );
     case 'Empty':
     default:
@@ -453,7 +458,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: 0,
         message:
-            '${face.faceName.isEmpty ? t('miss_label') : face.faceName}: ${t('nothing_happens')}',
+            '${face.faceName.isEmpty ? t('miss_label') : face.faceName}$colon ${t('nothing_happens')}',
       );
   }
 }
@@ -1059,6 +1064,11 @@ DifficultyCurve difficultyCurveFor({
 /// story draw, a champion or a Tower floor's.
 bool isDescentOnlyEnemy(Object? enemy) =>
     enemy is Map && enemy['descentOnly'] == true;
+
+/// Whether [enemy] is met only in the Tower (its giants, `towerOnly`):
+/// never a story draw.
+bool isTowerOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['towerOnly'] == true;
 
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;

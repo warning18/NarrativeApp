@@ -482,12 +482,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 }
 
-/// From this window width and height the tabs sit in a rail at the side (a
+/// From this room's width and height the tabs sit in a rail at the side (a
 /// tablet in either direction, a desktop window); under either, the bar at
 /// the bottom. The height keeps a phone on its side (844 x 390) on the bar:
-/// a rail of five tabs needs about 480 px.
+/// a rail of five tabs needs about 470 px. The room is the page's own
+/// (main.dart: the screen less the phone's bars and the 12 dp at the foot),
+/// so a 480 px window without bars keeps its rail as before.
 const double _wideShellWidth = 840;
-const double _wideShellHeight = 480;
+const double _wideShellHeight = 468;
 
 /// The Camp tab's index among the play-mode tabs.
 const int _campTab = 2;

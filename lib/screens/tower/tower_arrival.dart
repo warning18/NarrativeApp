@@ -13,6 +13,9 @@ import '../../widgets/effect_values.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_floor_effects.dart';
+import '../../data/tower/tower_weather.dart' show towerRunWeatherAt;
+import '../../data/tower/tower_run.dart' show TowerRun;
+import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -20,6 +23,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_sand_streaks.dart';
 import 'tower_motion.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 /// Whether the weather's row keeps the pop-in up until a tap and opens it with
 /// Art's vignette (v2.10.269; the taller panel scrolls on a small phone). The
@@ -33,9 +37,11 @@ bool towerArrivalWeatherStays = true;
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
-/// The picture of an effect's row (Art's 16 px icons, drawn 2x).
+/// The picture of an effect's row (Art's 16 px icons, drawn 2x). A told
+/// condition (rules 29) borrows the ambush's until it has its own.
 String towerArrivalAsset(TowerFloorEffectKind kind) =>
-    'assets/visuals/tower_arrival/arrival_${kind.name}.png';
+    'assets/visuals/tower_arrival/arrival_'
+    '${kind == TowerFloorEffectKind.condition ? 'ambush' : kind.name}.png';
 
 /// The vignette of the weather's row (Art's 192 x 128 pictures, v2.10.269), or
 /// null: the weather kinds with a picture (rain, fog, dust, ash, snow) and the
@@ -54,6 +60,40 @@ String? towerArrivalVignetteOf(TowerFloorEffect e) {
       ? kind
       : null;
 }
+
+/// The floor's effects as the pop-in tells them (#1863, QA's finding 8): the
+/// weather's row only on the first floor, when the sky changes from the floor
+/// below, or when a guardian's storm is certain here. Otherwise the sky box's
+/// small sign keeps it, and a tap on the sign opens it ([TowerSkyBox]).
+List<TowerFloorEffect> towerArrivalEffectsOf(
+    TowerRun run, List<TowerFloorEffect> effects) {
+  final storm = effects.any((e) => e.kind == TowerFloorEffectKind.storm);
+  if (storm || run.floor <= 1) return effects;
+  final here = towerRunWeatherAt(run, run.floor)?.sky.kind;
+  final below = towerRunWeatherAt(run, run.floor - 1)?.sky.kind;
+  if (here != below) return effects;
+  return [
+    for (final e in effects)
+      if (e.kind != TowerFloorEffectKind.weather) e,
+  ];
+}
+
+/// Whether [effects] tell the sky alone (its weather, a certain storm): the
+/// pop-in then says nothing of the foes' dice.
+bool towerArrivalSkyOnly(List<TowerFloorEffect> effects) =>
+    effects.isNotEmpty &&
+    effects.every((e) =>
+        e.kind == TowerFloorEffectKind.weather ||
+        e.kind == TowerFloorEffectKind.storm);
+
+/// The weather's rows of [run]'s floor (its sky and a certain storm): what a
+/// tap on the sky box opens.
+List<TowerFloorEffect> towerSkyRowsOf(TowerRun run, TowerData data) => [
+      for (final e in towerFloorEffectsOf(run, data))
+        if (e.kind == TowerFloorEffectKind.weather ||
+            e.kind == TowerFloorEffectKind.storm)
+          e,
+    ];
 
 /// Where the pop-in's panel starts: under the floor's header and its Stats,
 /// Gear and Dice chips (the L3 of v2.10.152 found them over its first row).
@@ -196,10 +236,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   Widget _banner() => Container(
         key: const Key('tower_arrival_banner'),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.9),
-            border: Border.all(color: inkPaper, width: 1.5)),
+        padding: inkPopupInside(context, gap: 4, thin: true)
+            .add(const EdgeInsets.symmetric(horizontal: 10)),
+        decoration: inkPopupPanel(context, thin: true),
         child: Text(
             tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
             style: const TextStyle(
@@ -239,11 +278,8 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   Widget _panel() => Container(
         key: const Key('tower_arrival_panel'),
         margin: const EdgeInsets.symmetric(horizontal: 22),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.96),
-            border: Border.all(color: inkPaper, width: 2),
-            borderRadius: BorderRadius.circular(10)),
+        padding: inkPopupInside(context),
+        decoration: inkPopupPanel(context),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Flexible(
             child: SingleChildScrollView(

@@ -14,6 +14,7 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
+import '../../widgets/empty_face.dart';
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
@@ -36,6 +37,8 @@ String towerFaceWord(String type, AppLanguage lang,
 /// no number ("Skill 0" read oddly).
 String towerFaceLine(Map<String, dynamic> face, AppLanguage lang,
     {bool ownName = false}) {
+  // The new dice's empty face (rules 28): "Empty".
+  if (towerFaceShowsEmpty(face)) return trFor(lang, 'die_face_empty');
   final word = towerFaceWord('${face['type']}', lang,
       faceName: face['faceName'] as String?, ownName: ownName);
   final value = (face['value'] as num?)?.toInt() ?? 0;
@@ -47,6 +50,9 @@ String towerFaceLine(Map<String, dynamic> face, AppLanguage lang,
 /// name and value.
 String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
     {String? assigned, Map<String, dynamic>? skills}) {
+  if (towerFaceShowsEmpty(face, setSkill: assigned)) {
+    return trFor(lang, 'die_face_empty');
+  }
   if (face['type'] == 'Skill') {
     final linked = face['linkedSkillID'] as String?;
     final id = assigned ?? linked;
@@ -118,6 +124,45 @@ class TowerFaceDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     // A face that casts a skill (its own, or the one placed on it) is a skill
     // disc, whatever its number.
+    // The new dice's empty face (rules 28): a dimmer ring, a dash, "EMPTY".
+    if (towerFaceShowsEmpty(face, setSkill: skillId)) {
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          key: const Key('tower_face_disc_empty'),
+          width: side,
+          height: side,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: inkDark,
+              border: Border.all(
+                  color: selected ? inkRed : inkSlate,
+                  width: selected ? 2.5 : 1.5)),
+          alignment: Alignment.center,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+                width: side * 0.3,
+                height: (side * 0.06).clamp(1.5, 4.0),
+                margin: EdgeInsets.symmetric(vertical: side * 0.1),
+                color: inkGrey),
+            SizedBox(
+              width: side * 0.8,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(trFor(lang, 'die_face_empty').toUpperCase(),
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: side * 0.17,
+                        height: 1.2,
+                        color: inkGrey,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
     final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     final badge = skill ? null : basic;
     final ranked = badge != null && badge.rank > 0;
@@ -236,7 +281,10 @@ class TowerFaceRow extends ConsumerWidget {
 /// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
 /// skill step): a skill face a gold star, the others their value and kind.
 Widget towerDieGlyph(Map<String, dynamic> f,
-    {String? skillId, AppLanguage lang = AppLanguage.en}) {
+    {String? skillId, AppLanguage lang = AppLanguage.en, bool kind = true}) {
+  if (towerFaceShowsEmpty(f, setSkill: skillId)) {
+    return const EmptyFaceMark(size: 38);
+  }
   if (f['type'] == 'Skill' || (skillId?.isNotEmpty ?? false)) {
     return _skillMark(skillId, IconSize.s32, const Color(0xFFFFE08A));
   }
@@ -247,8 +295,13 @@ Widget towerDieGlyph(Map<String, dynamic> f,
             fontWeight: FontWeight.w800,
             height: 1,
             color: Colors.white)),
-    Text(towerFaceKindAbbr('${f['type']}', lang),
-        style: const TextStyle(
-            fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+    // [kind]: the face's kind (ATK, DEF...) under its value; a small plate
+    // leaves it to the name under it.
+    if (kind)
+      Text(towerFaceKindAbbr('${f['type']}', lang),
+          style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: Colors.white70)),
   ]);
 }

@@ -34,6 +34,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -343,7 +344,7 @@ void main() {
             climb(seed: seed, floor: 7, crest: 6), data,
             won: true, healthLeft: 20);
         if (table.table != TowerTableKind.loot) continue;
-        final run = table.copyWith(
+        final run = towerAllWorn(table, data).copyWith(
             offer: [
               const TowerReward(TowerRewardKind.gamble),
               TowerReward(TowerRewardKind.gear, id: gear[0]),

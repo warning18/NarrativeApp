@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
+import 'support/any_sheet.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 
@@ -38,7 +39,7 @@ void main() {
     await rig.settle(40);
     await tester.longPress(find.byKey(const Key('die_tile_player')));
     await rig.settle(30);
-    expect(find.byType(BottomSheet), findsWidgets);
+    expect(anySheet, findsWidgets);
     expect(find.text('Every face of this die'), findsOneWidget);
     final faces = find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&
@@ -46,8 +47,8 @@ void main() {
     expect(faces, findsWidgets);
     // Tap another face: the header turns to it.
     String header() => tester
-        .widgetList<Text>(find.descendant(
-            of: find.byType(BottomSheet), matching: find.byType(Text)))
+        .widgetList<Text>(
+            find.descendant(of: anySheet, matching: find.byType(Text)))
         .map((t) => t.data ?? '')
         .join('|');
     final before = header();

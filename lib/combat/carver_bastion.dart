@@ -105,6 +105,24 @@ const int bastionShoulderMax = 6;
 int bastionShoulderBonus(int meter) =>
     min(bastionShoulderMax, max(0, meter) ~/ 4);
 
+/// Why Bastion's [art] would spend Fury for nothing now, as a string key
+/// (its reason, under the dimmed chip), or null when it would do something
+/// (QA's round two, 24 December 2026): Shoulder In on a [meter] under 4
+/// (its bonus is a quarter of it), Brace with the meter at its [cap], and
+/// Ram on an empty meter once the die is [rolled]: the strike comes before
+/// the round's heal and mana fill the meter, so nothing can fill it in time
+/// (QA's played check, 24 December 2026). Before the roll Ram is never
+/// refused. The bot never spends any of them so.
+String? bastionArtDud(BastionSkill art,
+        {required int meter, required int cap, bool rolled = false}) =>
+    switch (art) {
+      BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
+        'bastion_dud_shoulder',
+      BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+      BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
+      _ => null,
+    };
+
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;
 
@@ -122,9 +140,8 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
 
 /// A Bastion Carver's die for a fight holding [kit]: Tower Face gives the
 /// first Defend face [bastionTowerFaceBonus] more (not Steady: it
-/// doesn't keep itself), and Bastion Slam takes the Heavy Blow face's
-/// place (a face with no skill set on it by [assignments]). [faces] is not
-/// changed.
+/// doesn't keep itself), and Bastion Slam takes the face
+/// [bastionSlamFace] picks. [faces] is not changed.
 List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
     Map<String, String> assignments, Set<BastionSkill> kit) {
   final out = [for (final f in faces) Map<String, dynamic>.of(f)];
@@ -141,11 +158,8 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
     }
   }
   if (kit.contains(BastionSkill.bastionSlam)) {
-    for (var i = 0; i < out.length; i++) {
-      if (out[i]['linkedSkillID'] != 'heavy_attack' ||
-          assignments.containsKey('$i')) {
-        continue;
-      }
+    final i = bastionSlamFace(out, assignments);
+    if (i >= 0) {
       out[i] = {
         'faceName': 'Bastion Slam',
         'type': 'Skill',
@@ -153,10 +167,32 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         'linkedSkillID': bastionSlamSkillId,
         'weight': out[i]['weight'] ?? 1.0,
       };
-      break;
     }
   }
   return out;
+}
+
+/// The face Bastion Slam takes on a die of [faces] with the skills
+/// [assignments] set on it, -1 when none is free: Heavy Blow's face. On a
+/// die with rules 28's Empty Face (linkedSkillID 'tower_blank'), failing
+/// that its last plain Attack face (no skill set on it), never the Empty
+/// Face: the user's rule of 25 December 2026, nothing hides on a face that
+/// shows empty, and the first new skill finds it free.
+int bastionSlamFace(
+    List<Map<String, dynamic>> faces, Map<String, String> assignments) {
+  bool free(int i) => !assignments.containsKey('$i');
+  for (var i = 0; i < faces.length; i++) {
+    if (faces[i]['linkedSkillID'] == 'heavy_attack' && free(i)) return i;
+  }
+  if (!faces.any((f) => f['linkedSkillID'] == 'tower_blank')) return -1;
+  for (var i = faces.length - 1; i >= 0; i--) {
+    if (faces[i]['type'] == 'Attack' &&
+        faces[i]['linkedSkillID'] != 'tower_blank' &&
+        free(i)) {
+      return i;
+    }
+  }
+  return -1;
 }
 
 /// Overbuilt: the Fury [block] past the meter's [cap] carves, from a meter

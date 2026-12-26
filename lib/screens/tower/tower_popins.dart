@@ -21,6 +21,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_rival_reason.dart';
 import 'tower_motion.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 /// How long the ambush banner stays before it closes by itself.
 const Duration towerAmbushBannerStay = Duration(milliseconds: 1600);
@@ -137,9 +138,8 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
 
 /// The picture of an event's card: its own vignette, or (a parley, a
 /// bargain) the picture of its card cropped to the vignette's shape.
-/// The event card's corners and its picture's (the user: "make the card
-/// rounder").
-const double _cardRadius = 14;
+/// The event card's picture's corners (the card itself wears the iron
+/// frame, consistency PR 5).
 const double _pictureRadius = 6;
 
 Widget _eventPicture(TowerEventKind kind) {
@@ -252,12 +252,8 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
             },
             child: Container(
               width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-              decoration: BoxDecoration(
-                color: inkBlack,
-                borderRadius: BorderRadius.circular(_cardRadius),
-                border: Border.all(color: inkPaper, width: 3),
-              ),
+              padding: inkPopupInside(context, gap: 4),
+              decoration: inkPopupPanel(context),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(tr(ref, 'tower_popin_sudden_head').toUpperCase(),
                     style:

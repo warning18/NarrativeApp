@@ -126,6 +126,19 @@ extension _SimFightPartyTurn on _SimFight {
               );
       }
     }
+    if (simWindUpReact > 0 &&
+        c.potions > 0 &&
+        c.currentHealth < c.maxHealth &&
+        _windUpLoss(count: true) >= c.currentHealth) {
+      c.potions--;
+      potionsUsed++;
+      c.currentHealth = min(
+          c.maxHealth,
+          c.currentHealth +
+              healed(HealSource.potion,
+                  _potionHeal + s.potionBonus + perks.potionBonus,
+                  round: rounds + 1));
+    }
     int castOnceRaw() => _castSpellIfWorth(
           c,
           ens,
@@ -187,7 +200,7 @@ extension _SimFightPartyTurn on _SimFight {
     // Watchfire, as the fight screen's.
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
-      final block = castOnceRaw();
+      final block = highGround(castOnceRaw());
       if (kindlerOn &&
           kindlerSpells &&
           kindlerSpellKindle > 0 &&
@@ -271,6 +284,39 @@ extension _SimFightPartyTurn on _SimFight {
     spareTurn = false;
     c.diceFaces = faces;
     c.diceSkillAssignments = placed;
+  }
+
+  /// What the wind-ups the page tells now would take from the hero, with the
+  /// armour and block as they stand ([simWindUpReact]).
+  int _windUpLoss({bool count = false}) {
+    if (simWindUpReact == 0) return 0;
+    if (condition == BattlefieldCondition.ambush && rounds <= 1) return 0;
+    var loss = 0;
+    for (final e in ens) {
+      if (!e.isAlive || e.staggered || isStunned(e.statusEffects)) continue;
+      final held = e.charged;
+      final move = held ?? e.planned;
+      if (move == null || move.intent != EnemyIntent.charge) continue;
+      if (held == null) {
+        final tier = telegraphTierFor(
+            c.perception + simFoeRead - (weather?.perceptionPenalty ?? 0),
+            (e.data['guile'] as num?)?.toInt() ?? 0);
+        final read =
+            condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
+        if (read == TelegraphTier.none) {
+          if (count) debugSimWindUpsNew++;
+          if (simWindUpReact < 2) continue;
+        }
+      }
+      if (count) debugSimWindUpsTold++;
+      loss += ctx?.blow(move.damage, rounds + (held == null ? 1 : 0),
+              byParty: false,
+              element: move.element,
+              bossFight: bossFlags.any((b) => b),
+              enemyTideCap: tideCap) ??
+          move.damage;
+    }
+    return max(0, loss - meter - block);
   }
 
   /// The hero's die: rolled, shaped by the signs, cores and
@@ -384,6 +430,20 @@ extension _SimFightPartyTurn on _SimFight {
         simFaceValue(c.diceFaces, f.faceIndex, c.diceSkillAssignments, skills,
                 damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth) <
             mean;
+    // A wind-up told that would cost a quarter of the health left: a guard or
+    // a heal is sought, and kept.
+    final braces = simWindUpReact > 0 &&
+        simWindUpGuards &&
+        !spareTurn &&
+        _windUpLoss() * 4 >= c.currentHealth;
+    bool shelters(DiceFaceResult f) =>
+        const {'Defend', 'Heal'}.contains(applyFaceAssignment(
+                f,
+                c.diceFaces[f.faceIndex],
+                c.diceSkillAssignments[f.faceIndex.toString()])
+            .type);
+    final canShelter = braces &&
+        c.diceFaces.any((f) => const {'Defend', 'Heal'}.contains(f['type']));
     do {
       rolls++;
       if (trail != null && !spareTurn) {
@@ -436,10 +496,18 @@ extension _SimFightPartyTurn on _SimFight {
           simDrawerFish > 0 &&
           c.mana < c.maxMana &&
           (simDrawerFish >= 2 || face.type == 'Mana');
+      // Rules 28's Empty Face with nothing set casts nothing: a player
+      // always rolls it again while a roll is left.
+      final emptyFace = !spareTurn &&
+          face.faceIndex < c.diceFaces.length &&
+          isTowerEmptyFace(c.diceFaces[face.faceIndex],
+              assigned: c.diceSkillAssignments, index: face.faceIndex);
+      if (emptyFace) debugSimEmptyFaceRolled++;
       again = !spareTurn &&
           (blank(face) ||
+              emptyFace ||
               redraw ||
-              weak(face) ||
+              (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
               carveFish ||
               inkFish ||
@@ -553,6 +621,16 @@ extension _SimFightPartyTurn on _SimFight {
         if (again) feet(face);
       }
     } while (again);
+    // Tests only: an unset Empty Face kept with a roll left (a Tracker at
+    // full Aim keeps what it rolls, its Aim at stake).
+    if (!spareTurn &&
+        rolls < _maxRolls &&
+        face.faceIndex < c.diceFaces.length &&
+        !(aimTop > 0 && core == ProfessionCore.trail && fury >= aimTop) &&
+        isTowerEmptyFace(c.diceFaces[face.faceIndex],
+            assigned: c.diceSkillAssignments, index: face.faceIndex)) {
+      debugSimEmptyFaceKeptEarly++;
+    }
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],
@@ -833,6 +911,13 @@ extension _SimFightPartyTurn on _SimFight {
     }
     var piercing = face.hasKeyword(FaceKeyword.pierce);
     if (called) piercing = true;
+    final extras = result.extras;
+    void countExtra(String key) =>
+        debugSimExtras.update(key, (n) => n + 1, ifAbsent: () => 1);
+    if (simSkillExtras && extras.pierces && result.damageDealt > 0) {
+      piercing = true;
+      countExtra('pierce');
+    }
     // True Edge: a heavy blow with no overflow this round Pierces.
     if (heavy && cleanEdge) {
       piercing = true;
@@ -869,6 +954,10 @@ extension _SimFightPartyTurn on _SimFight {
     final pain = face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0;
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
+    // The Tower's sky (rules 29), an Attack or Skill face's.
+    if (weather != null && (attack || face.type == 'Skill')) {
+      dealt = weather!.strike(dealt);
+    }
     if (ctx != null) {
       dealt = ctx.blow(dealt, rounds,
           byParty: true, element: element, bossFight: bossFlags.any((b) => b));
@@ -1057,6 +1146,27 @@ extension _SimFightPartyTurn on _SimFight {
           }
         }
       }
+      // A skill's splash (#1798): the other foes standing take a
+      // share, all of them or as many as it names.
+      if (simSkillExtras && extras.splashShare > 0) {
+        var hit = 0;
+        for (final other in ens) {
+          if (identical(other, target) || !other.isAlive) continue;
+          if (extras.splashTargets > 0 && hit >= extras.splashTargets) break;
+          hit++;
+          final splash = (dealt * extras.splashShare).round();
+          if (splash <= 0) continue;
+          if (clash) {
+            other.landHit(splash, element, rounds, react: on('reaction'));
+          } else {
+            other.health = max(
+              0,
+              other.health - other.takeHit(splash, element),
+            );
+          }
+        }
+        if (hit > 0) countExtra('splash');
+      }
       if (attack && landed > 0) rollStatuses(s.strikeStatuses, target);
     }
     final inflicted = result.inflictedStatus;
@@ -1065,6 +1175,33 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects,
         s.playerInflicted(inflicted),
       );
+    }
+    // A skill's status on every foe, its second status, its cleanse
+    // (#1798), as the fight plays them (fight_rounds.dart).
+    if (simSkillExtras && target != null) {
+      final laid = [
+        if (inflicted != null) s.playerInflicted(inflicted),
+        if (extras.secondStatus != null) extras.secondStatus!,
+      ];
+      if (extras.secondStatus != null) countExtra('second');
+      if (extras.statusAll && laid.isNotEmpty) countExtra('statusAll');
+      for (final enemy in extras.statusAll ? ens : [target]) {
+        if (!enemy.isAlive) continue;
+        for (final status in laid) {
+          // The struck foe has its first status already.
+          if (identical(enemy, target) &&
+              inflicted != null &&
+              identical(status, laid.first)) {
+            continue;
+          }
+          enemy.statusEffects = applyStatusEffect(enemy.statusEffects, status);
+        }
+      }
+    }
+    if (simSkillExtras && extras.cleanse.isNotEmpty) {
+      final before = c.statusEffects.length;
+      c.statusEffects = extras.cleansed(c.statusEffects);
+      if (c.statusEffects.length < before) countExtra('cleanse');
     }
     // A heal mends the most wounded member standing (heal_target.dart),
     // and what heals past full counts on them.
@@ -1127,6 +1264,8 @@ extension _SimFightPartyTurn on _SimFight {
     }
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
+    // The High Ground: what the face blocks, before the parry and the meter.
+    final faceBlock = highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;
@@ -1143,7 +1282,7 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       if (mark != null) {
-        mark.parryBlock += parryAmount(result.blockAmount);
+        mark.parryBlock += parryAmount(faceBlock);
         parried = true;
       }
     }
@@ -1152,14 +1291,13 @@ extension _SimFightPartyTurn on _SimFight {
     final doubled = armourMeter &&
         (face.linkedSkillID == glacialWardSkillId ||
             (verdict && face.type == 'Defend'));
-    if (!parried) block += result.blockAmount * (doubled ? 2 : 1);
+    if (!parried) block += faceBlock * (doubled ? 2 : 1);
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&
         mods.defendFeedsFire &&
         result.blockAmount > 0) {
-      fire = min(
-          (c.maxHealth * watchfireCapShare).round(), fire + result.blockAmount);
+      fire = min((c.maxHealth * watchfireCapShare).round(), fire + faceBlock);
     }
     // A Defend face arms the guard signs, and may heal.
     if (face.type == 'Defend' && result.blockAmount > 0) {
@@ -1296,7 +1434,11 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects =
             applyStatusEffect(target.statusEffects, inflicted);
       }
-      var heal = ctx?.heal(result.healingDone, rounds) ?? result.healingDone;
+      var heal = result.healingDone;
+      if (condition == BattlefieldCondition.shrine) {
+        heal = (heal * shrineHealMultiplier).round();
+      }
+      heal = ctx?.heal(heal, rounds) ?? heal;
       if (on('fatigue') && heal > 0) heal = fatiguedHeal(heal, a.healsGiven++);
       // A companion's heal mends the most wounded member standing too.
       final allyIndex = allies.indexOf(a) + 1;
@@ -1305,7 +1447,7 @@ extension _SimFightPartyTurn on _SimFight {
               ? healTargetOf(allyIndex)
               : allyIndex;
       mend(allyHealTo < 0 ? allyIndex : allyHealTo, heal);
-      a.block += result.blockAmount;
+      a.block += highGround(result.blockAmount);
       if (face.type == 'Defend' && result.blockAmount > 0) {
         alliesDefending++;
         if (guardian == null || a.block > guardian!.block) guardian = a;

@@ -23,27 +23,31 @@ void main() {
   setUp(() => towerArrivalWeatherStays = true);
   tearDown(() => towerArrivalWeatherStays = false);
 
-  /// A floor from the fourth on whose arrival pop-in holds a weather row.
+  /// A floor from the fourth on whose arrival pop-in holds a weather row: the
+  /// sky is another than on the floor below (#1863: told as it comes).
   TowerRun weatherFloor() {
     for (var seed = 1; seed < 200; seed++) {
+      final start = towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: towerRulesLive,
+          data: data152,
+          events: 0);
+      TowerRun on(int floor) => TowerRun.fromJson({
+            ...start.toJson(),
+            'rules': towerRulesLive,
+            'weather': true,
+            'floor': floor,
+          });
+      String? skyOf(TowerRun run) => towerFloorEffectsOf(run, data152)
+          .where((e) => e.kind == TowerFloorEffectKind.weather)
+          .firstOrNull
+          ?.nameKey;
       for (var floor = 4; floor <= 29; floor++) {
-        final start = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            rules: towerRulesLive,
-            data: data152,
-            events: 0);
-        final run = TowerRun.fromJson({
-          ...start.toJson(),
-          'rules': towerRulesLive,
-          'weather': true,
-          'floor': floor,
-        });
-        if (towerFloorEffectsOf(run, data152)
-            .any((e) => e.kind == TowerFloorEffectKind.weather)) {
-          return run;
-        }
+        final run = on(floor);
+        final sky = skyOf(run);
+        if (sky != null && sky != skyOf(on(floor - 1))) return run;
       }
     }
     throw StateError('no weather floor');

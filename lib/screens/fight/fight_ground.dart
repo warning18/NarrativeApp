@@ -37,6 +37,8 @@ extension _FightGround on _FightScreenState {
   void _setTheGround({required bool lesson}) {
     final modifiers = widget.modifiers;
     _stage = _stageHere();
+    // A practice fight lasts as long as the player likes: no Tide.
+    if (modifiers.practice) _length.rule = ContextRule.still;
     if (lesson) return;
     // The fight's context rule (context_rules.dart): a test fight keeps
     // the Tide alone.
@@ -217,11 +219,14 @@ extension _FightGround on _FightScreenState {
 
   /// [amount] of [element] after the day's sky and the anomaly (when it is
   /// upon the fight), struck by the party or by an enemy.
-  int _groundDamage(int amount, String element, {required bool byParty}) {
+  /// [round]: the round it lands in, this one when not said.
+  int _groundDamage(int amount, String element,
+      {required bool byParty, int? round}) {
     final skied = _sky.damage(amount, element);
     final plan = _anomaly;
     if (plan == null) return skied;
-    return plan.damage(skied, element, byParty: byParty, round: _roundsStarted);
+    return plan.damage(skied, element,
+        byParty: byParty, round: round ?? _roundsStarted);
   }
 
   /// What is taken off the party's Perception by the sky and the anomaly.
@@ -301,6 +306,15 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            name: name,
+            who: member.displayName,
+            foe: false,
+            you: member.isPlayer,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
@@ -321,8 +335,19 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
+          _notes.add((
+            name: name,
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
           _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
-              delayMs: delay += 140,
+              // Never over a wind-up's ring: a foe holding a blow takes its
+              // heal a beat later.
+              delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
           entries.add(_tickEntry(lang, hit.mend, name, enemy.displayName,
@@ -465,9 +490,7 @@ extension _FightGround on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return _sky.kind;
     final run = ref.read(towerProvider).value?.run;
-    return towerSkyOf(run?.seed ?? 0, tower.floor,
-            rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0)
-        .kind;
+    return towerSkyOfRun(run, tower.floor).kind;
   }
 
   /// The day's weather over the whole screen, cards and board included: it
