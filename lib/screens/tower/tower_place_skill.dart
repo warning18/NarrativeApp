@@ -350,37 +350,49 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     return LayoutBuilder(builder: (context, box) {
       final width = math.min(box.maxWidth - 8, 372.0);
       // What the choice keeps or loses, Place it here, and the two other ways.
+      // The strip's room is kept when nothing is lost (two lines' worth), so
+      // the faces above never move from one choice to the next (QA: up to
+      // 30 px of jump under the thumb).
+      final stripRoom =
+          math.max(34.0, 2 * (short ? 12 * 1.2 : 13.5 * 1.25)) + 2;
       final stripPart = <Widget>[
         // What the choice keeps or loses, read with the buttons; nothing
         // said when nothing is lost (less is more, round 2).
+        if (!losing) SizedBox(height: stripRoom),
         if (losing)
-          InkSeasonBehind(
-              child: Padding(
-            key: const Key('tower_place_strip'),
-            padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              before,
-              const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.arrow_forward,
-                      size: IconSize.inline, color: inkGold)),
-              SkillPixelIcon(skillId, size: IconSize.s24),
-              const SizedBox(width: 8),
-              Flexible(
-                  // On a short phone two lines at most, a size down (the faces
-                  // need the room); never cut below a readable size.
-                  child: Text(line,
-                      key: const Key('tower_place_line'),
-                      maxLines: short ? 2 : null,
-                      overflow: short ? TextOverflow.ellipsis : null,
-                      style: TextStyle(
-                          fontFamily: InkFonts.prose,
-                          fontSize: short ? 12 : 13.5,
-                          height: short ? 1.2 : 1.25,
-                          fontWeight: FontWeight.w600,
-                          color: losing ? const Color(0xFFFF8A80) : inkPaper))),
-            ]),
-          )),
+          ConstrainedBox(
+              constraints: BoxConstraints(minHeight: stripRoom),
+              child: Center(
+                  child: InkSeasonBehind(
+                      child: Padding(
+                key: const Key('tower_place_strip'),
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+                child:
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  before,
+                  const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(Icons.arrow_forward,
+                          size: IconSize.inline, color: inkGold)),
+                  SkillPixelIcon(skillId, size: IconSize.s24),
+                  const SizedBox(width: 8),
+                  Flexible(
+                      // On a short phone two lines at most, a size down (the faces
+                      // need the room); never cut below a readable size.
+                      child: Text(line,
+                          key: const Key('tower_place_line'),
+                          maxLines: short ? 2 : null,
+                          overflow: short ? TextOverflow.ellipsis : null,
+                          style: TextStyle(
+                              fontFamily: InkFonts.prose,
+                              fontSize: short ? 12 : 13.5,
+                              height: short ? 1.2 : 1.25,
+                              fontWeight: FontWeight.w600,
+                              color: losing
+                                  ? const Color(0xFFFF8A80)
+                                  : inkPaper))),
+                ]),
+              )))),
       ];
       final confirmPart = <Widget>[
         Padding(

@@ -147,6 +147,22 @@ void main() {
     expect(find.byKey(const Key('tower_place_skill')), findsNothing);
   });
 
+  testWidgets('the faces stay still from one choice to the next',
+      (tester) async {
+    final run = climb();
+    final faces = towerSkillFacesOf(run, data);
+    await boot(tester, run, size: const Size(412, 900));
+    double top() =>
+        tester.getRect(find.byKey(const Key('tower_place_slot_1'))).top;
+    final first = top();
+    for (final f in faces.where((f) => !f.locked)) {
+      await tester.tap(find.byKey(Key('tower_place_face_${f.index}')));
+      await tester.pump();
+      expect(top(), moreOrLessEquals(first, epsilon: 0.5),
+          reason: 'face ${f.index} chosen: the ring moved');
+    }
+  });
+
   testWidgets('two ways only: no random face; Keep says what it costs',
       (tester) async {
     await boot(tester, climb());
