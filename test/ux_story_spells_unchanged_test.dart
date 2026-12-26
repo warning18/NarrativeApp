@@ -29,7 +29,7 @@ void main() {
           modifiers: tower
               ? const EncounterModifiers(
                   tower: true, calmOpening: true, towerFloor: 20)
-              : const EncounterModifiers(),
+              : EncounterModifiers.none,
           session: {
             'knownSpellIds': ['spell_mending_light'],
             'mana': 9,
