@@ -256,7 +256,7 @@ extension _FightCards on _FightScreenState {
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     final hit = _expectedHit(foe, skills, items);
-    return hit != null && hit.raw > 0 && hit.net == 0;
+    return hit != null && hit.raw > 0 && hit.net == 0 && hit.absorbed == 0;
   }
 
   /// What [foe]'s next blow takes from its target's health, for the plates:
