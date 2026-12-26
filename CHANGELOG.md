@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.532+1614]
+
+- **The end of a climb reads on a small phone.** The tower's lit windows no longer show behind the buttons and "Back to the menu": from the first button down the picture goes to near black, on every size. The gap above the buttons still shows the tower.
+
 ## [2.10.531+1613]
 
 - **A potion left undrunk is the first advice after a fall.** When a hero of the Tower or the Green Descent falls with a potion they had the time to drink, the recap says so before any other advice. It says nothing of it when there was no time: an ambush's opening blows, or one round from full health.
