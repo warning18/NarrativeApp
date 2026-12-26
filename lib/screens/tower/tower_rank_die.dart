@@ -48,15 +48,22 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
     Map<String, dynamic> skill, int tier,
-    {int? baseDamage, bool wardRanks = false, bool rankFloor = false}) {
+    {int? baseDamage,
+    int? nextBaseDamage,
+    bool wardRanks = false,
+    bool rankFloor = false}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
   // With the hero's base damage: the whole blow, as the fight resolves it
   // (#1856: the skill's own addition alone read "3 to 4" at every rank).
   if (baseDamage != null) {
     final a = skillPowerAt(skill, tier,
         baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
+    // [nextBaseDamage]: the hero's once the card's +1 stat is in (the
+    // card's chip, towerNudgeOn).
     final b = skillPowerAt(skill, next,
-        baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
+        baseDamage: nextBaseDamage ?? baseDamage,
+        wardRanks: wardRanks,
+        rankFloor: rankFloor);
     // Rules 33 (rankFloor): a mana skill's rank gives a mana (Channel,
     // Prayer), told as such.
     if (a != null &&
@@ -126,6 +133,7 @@ class TowerRankDie extends ConsumerWidget {
     required this.skillId,
     this.tile = 46,
     this.tier = 0,
+    this.nudge,
   });
 
   final TowerRun run;
@@ -137,6 +145,10 @@ class TowerRankDie extends ConsumerWidget {
 
   /// A face's side.
   final double tile;
+
+  /// The stat the card's "+1" chip raises (towerNudgeOn): the step's
+  /// number is the hero's with it.
+  final String? nudge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -174,6 +186,9 @@ class TowerRankDie extends ConsumerWidget {
             ? const <({String key, String from, String to})>[]
             : towerRankDieNumbers(skillRow, tier,
                 baseDamage: hero.baseDamage,
+                nextBaseDamage: nudge == null
+                    ? null
+                    : (hero.copy()..addAbilities({nudge!: 1})).baseDamage,
                 wardRanks: run.wardRanks,
                 rankFloor: run.rankFloor);
     final skin = dieSkinOf(hero.diceId);
