@@ -114,99 +114,118 @@ void main() {
   }
 
   // The round's summary ("Soldat Blanc 4 · Rat des quais 2 / 3 ennemis : 8")
-  // stands in the die strip's top row: never over a foe, a plate or the hero.
-  for (final (size, bars, lang) in [
-    (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
-    (const Size(360, 640), (24.0, 48.0), AppLanguage.fr),
-  ]) {
-    testWidgets(
-        '${size.width.toInt()}x${size.height.toInt()}: the round\'s '
-        'summary covers nobody', (tester) async {
-      await tester.runAsync(loadAppFonts);
-      rootBundle.clear();
-      InkSprites.reset();
-      final was = simpleFightPage;
-      simpleFightPage = true;
-      addTearDown(() => simpleFightPage = was);
-      final scene = await openStill(
-          tester,
-          Still('round-summary', (_) async {},
-              calling: 'mage',
-              floor: 4,
-              session: {
-                'maxHealth': 900,
-                'currentHealth': 900
-              },
-              faces: [
-                attack()
-              ],
-              foes: [
-                for (final id in [
-                  'harbor_rat',
-                  'street_bandit',
-                  'white_soldier'
-                ])
-                  (id, foe(id, health: 90))
-              ]),
-          lang,
-          '',
-          size: size,
-          bars: bars,
-          dpr: 3);
-      await scene.roll();
-      await scene.confirm();
-      await scene.until(() => scene.page.canRoll || scene.page.canConfirm);
-      await scene.tick(30);
-      final line = keyed((k) => k == 'simple_struck_line_0');
-      expect(line, findsOneWidget, reason: 'no summary after the foes\' turn');
-      // Opaque and drawn over the strip, not under it (a veil made it a ghost).
-      expect(tester.widget<Text>(line.first).style!.color!.a, 1.0);
-      expect(
-          find.ancestor(
-              of: line.first,
-              matching: find.byWidgetPredicate((w) =>
-                  (w is Opacity && w.opacity < 1) ||
-                  (w is AnimatedOpacity && w.opacity < 1) ||
-                  (w is FadeTransition && w.opacity.value < 1))),
-          findsNothing,
-          reason: 'the summary is faded');
-      final stripBox = tester.getRect(keyed((k) => k == 'simple_strip').first);
-      final order = <String>[];
-      tester
-          .element(keyed((k) => k == 'simple_strip').first)
-          .visitAncestorElements((a) {
-        if (a.widget is Stack) {
-          a.visitChildElements((c) {
-            if (c.widget.key == const Key('simple_strip') ||
-                find
-                    .descendant(
-                        of: find.byElementPredicate((x) => x == c),
-                        matching: line)
-                    .evaluate()
-                    .isNotEmpty) {
-              order.add(
-                  c.widget.key == const Key('simple_strip') ? 'strip' : 'line');
-            }
-          });
-          return false;
+  // stands left of the die, under the gauge row, between rounds: never over a
+  // foe, a plate, the hero or a calling's gauge.
+  for (final calling in ['mage', 'warrior', 'rogue', 'ranger', 'cleric']) {
+    for (final (size, bars, lang) in [
+      (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
+      (const Size(320, 640), (24.0, 48.0), AppLanguage.fr),
+    ]) {
+      testWidgets(
+          '$calling ${size.width.toInt()}x${size.height.toInt()}: the round\'s '
+          'summary covers nobody', (tester) async {
+        await tester.runAsync(loadAppFonts);
+        rootBundle.clear();
+        InkSprites.reset();
+        final was = simpleFightPage;
+        simpleFightPage = true;
+        addTearDown(() => simpleFightPage = was);
+        final scene = await openStill(
+            tester,
+            Still('round-summary', (_) async {},
+                calling: calling,
+                floor: 4,
+                session: {
+                  'maxHealth': 900,
+                  'currentHealth': 900
+                },
+                faces: [
+                  attack()
+                ],
+                foes: [
+                  for (final id in [
+                    'harbor_rat',
+                    'street_bandit',
+                    'white_soldier'
+                  ])
+                    (id, foe(id, health: 90))
+                ]),
+            lang,
+            '',
+            size: size,
+            bars: bars,
+            dpr: 3);
+        await scene.roll();
+        await scene.confirm();
+        await scene.until(() => scene.page.canRoll || scene.page.canConfirm);
+        await scene.tick(30);
+        final line = keyed((k) => k == 'simple_struck_line_0');
+        expect(line, findsOneWidget,
+            reason: 'no summary after the foes\' turn');
+        // Opaque and drawn over the strip, not under it (a veil made it a ghost).
+        expect(tester.widget<Text>(line.first).style!.color!.a, 1.0);
+        expect(
+            find.ancestor(
+                of: line.first,
+                matching: find.byWidgetPredicate((w) =>
+                    (w is Opacity && w.opacity < 1) ||
+                    (w is AnimatedOpacity && w.opacity < 1) ||
+                    (w is FadeTransition && w.opacity.value < 1))),
+            findsNothing,
+            reason: 'the summary is faded');
+        final stripBox =
+            tester.getRect(keyed((k) => k == 'simple_strip').first);
+        final order = <String>[];
+        tester
+            .element(keyed((k) => k == 'simple_strip').first)
+            .visitAncestorElements((a) {
+          if (a.widget is Stack) {
+            a.visitChildElements((c) {
+              if (c.widget.key == const Key('simple_strip') ||
+                  find
+                      .descendant(
+                          of: find.byElementPredicate((x) => x == c),
+                          matching: line)
+                      .evaluate()
+                      .isNotEmpty) {
+                order.add(c.widget.key == const Key('simple_strip')
+                    ? 'strip'
+                    : 'line');
+              }
+            });
+            return false;
+          }
+          return true;
+        });
+        expect(order, ['strip', 'line'],
+            reason: 'the summary is under the strip: $order');
+        expect(stripBox.overlaps(tester.getRect(line.first)), isTrue);
+        final box = tester.getRect(line.first).inflate(2);
+        final others = [
+          for (final e in find
+              .byWidgetPredicate((w) => w is FigureAnchorMark)
+              .evaluate())
+            tester.getRect(find.byElementPredicate((x) => x == e)),
+          for (final k in ['party_slot_player', 'enemy_slot_enemy_0'])
+            if (keyed((x) => x == k).evaluate().isNotEmpty)
+              tester.getRect(keyed((x) => x == k).first),
+        ];
+        for (final r in others) {
+          expect(box.overlaps(r), isFalse,
+              reason: 'the summary $box covers $r');
         }
-        return true;
+        // Under the gauge row and left of the die: every calling's gauge is
+        // in that row, the die waits to its right.
+        final strip = tester.getRect(keyed((k) => k == 'simple_strip').first);
+        expect(box.top, greaterThanOrEqualTo(strip.top + 44),
+            reason: 'the summary $box is in the gauge row of $strip');
+        final die = keyed((k) => k.startsWith('die_cube_'));
+        if (die.evaluate().isNotEmpty) {
+          expect(
+              box.right, lessThanOrEqualTo(tester.getRect(die.first).left + 2),
+              reason: 'the summary $box is over the die');
+        }
       });
-      expect(order, ['strip', 'line'],
-          reason: 'the summary is under the strip: $order');
-      expect(stripBox.overlaps(tester.getRect(line.first)), isTrue);
-      final box = tester.getRect(line.first).inflate(2);
-      final others = [
-        for (final e
-            in find.byWidgetPredicate((w) => w is FigureAnchorMark).evaluate())
-          tester.getRect(find.byElementPredicate((x) => x == e)),
-        for (final k in ['party_slot_player', 'enemy_slot_enemy_0'])
-          if (keyed((x) => x == k).evaluate().isNotEmpty)
-            tester.getRect(keyed((x) => x == k).first),
-      ];
-      for (final r in others) {
-        expect(box.overlaps(r), isFalse, reason: 'the summary $box covers $r');
-      }
-    });
+    }
   }
 }
