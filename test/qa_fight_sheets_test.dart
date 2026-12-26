@@ -146,6 +146,71 @@ void main() {
     for (var r = 0; r < rounds; r++) {
       await s.round();
     }
+
+    /// The round's line at [phone]: over nobody and no word, under no die.
+    void lineClear(String phone, Map<String, Rect> figures) {
+      // The round's line is read whole: not under the die.
+      final die = key('die_tile_player');
+      if (die.evaluate().isNotEmpty) {
+        // The drawn die, inside the tile's own ring.
+        final box = tester.getRect(die.first);
+        final drawn = box.deflate(box.shortestSide * .2);
+        for (final line
+            in figures.entries.where((e) => e.key.contains('line'))) {
+          if (line.value.overlaps(drawn)) {
+            faults.add('$phone: the die lies on ${line.key}');
+          }
+        }
+      }
+      // Nor over another word: the gauge's, a plate's (#1933: "Blow: 7" over
+      // "Fury", and over the Kindler's Watchfire).
+      final told = keyed((k) => k.startsWith('simple_struck_line_'));
+      if (told.evaluate().isNotEmpty) {
+        final own =
+            find.descendant(of: told, matching: find.byType(Text)).evaluate();
+        final line = tester.getRect(told.first).deflate(2);
+        for (final e in find.byType(Text).hitTestable().evaluate()) {
+          final said = (e.widget as Text).data ?? '';
+          if (own.contains(e) ||
+              told.evaluate().contains(e) ||
+              said.trim().isEmpty) {
+            continue;
+          }
+          final at = tester.getRect(find.byElementPredicate((x) => x == e));
+          final i = at.intersect(line);
+          if (i.width > 2 && i.height > 2) {
+            faults.add('$phone: the round\'s line lies on "$said"');
+          }
+        }
+      }
+      // The round's line stands clear of everyone, before anything opens.
+      for (final line in figures.entries.where((e) => e.key.contains('line'))) {
+        // (A giant fills the page: its line stands on its robe.)
+        for (final who in figures.entries.where((e) =>
+            !e.key.contains('line') &&
+            !(up('colossus_hero') && e.key == 'foe 1'))) {
+          final i = line.value.intersect(who.value);
+          if (i.width > 2 && i.height > 3) {
+            faults.add('$phone: ${line.key} lies ${i.height.round()} dp on '
+                '${who.key}');
+          }
+        }
+      }
+    }
+
+    // Between two rounds, before the die is rolled: the line is there, and
+    // it stays until the roll (#1933: it lay on the gauge of four callings).
+    var lines = 0;
+    for (final (screen, bars) in _phones) {
+      final phone = '${screen.width.round()}x${screen.height.round()}';
+      usePhone(tester, screen * _dpr, pixelRatio: _dpr, bars: bars);
+      await s.tick(6);
+      if (_out != null) await s.shot('$phone-before', ratio: 1);
+      final figures = cast(tester, still.foes.length);
+      lines += figures.keys.where((k) => k.contains('line')).length;
+      lineClear('$phone, before the roll', figures);
+    }
+    expect(lines, greaterThan(0), reason: 'the round told no line');
     await s.roll();
     for (final (screen, bars) in _phones) {
       final phone = '${screen.width.round()}x${screen.height.round()}';
@@ -198,54 +263,7 @@ void main() {
       }
 
       if (_out != null) await s.shot('$phone-page', ratio: 1);
-      // The round's line is read whole: not under the die.
-      final die = key('die_tile_player');
-      if (die.evaluate().isNotEmpty) {
-        // The drawn die, inside the tile's own ring.
-        final box = tester.getRect(die.first);
-        final drawn = box.deflate(box.shortestSide * .2);
-        for (final line
-            in figures.entries.where((e) => e.key.contains('line'))) {
-          if (line.value.overlaps(drawn)) {
-            faults.add('$phone: the die lies on ${line.key}');
-          }
-        }
-      }
-      // Nor over another word: the gauge's, a plate's (#1933: "Blow: 7" over
-      // "Fury", and over the Kindler's Watchfire).
-      final told = keyed((k) => k.startsWith('simple_struck_line_'));
-      if (told.evaluate().isNotEmpty) {
-        final own =
-            find.descendant(of: told, matching: find.byType(Text)).evaluate();
-        final line = tester.getRect(told.first).deflate(2);
-        for (final e in find.byType(Text).hitTestable().evaluate()) {
-          final said = (e.widget as Text).data ?? '';
-          if (own.contains(e) ||
-              told.evaluate().contains(e) ||
-              said.trim().isEmpty) {
-            continue;
-          }
-          final at = tester.getRect(find.byElementPredicate((x) => x == e));
-          final i = at.intersect(line);
-          if (i.width > 2 && i.height > 2) {
-            faults.add('$phone: the round\'s line lies on "$said"');
-          }
-        }
-      }
-      // The round's line stands clear of everyone, before anything opens.
-      for (final line in figures.entries.where((e) => e.key.contains('line'))) {
-        // (A giant fills the page: its line stands on its robe.)
-        for (final who in figures.entries.where((e) =>
-            !e.key.contains('line') &&
-            !(up('colossus_hero') && e.key == 'foe 1'))) {
-          final i = line.value.intersect(who.value);
-          if (i.width > 2 && i.height > 3) {
-            faults.add('$phone: ${line.key} lies ${i.height.round()} dp on '
-                '${who.key}');
-          }
-        }
-      }
-
+      lineClear(phone, figures);
       final barriers = find.byType(ModalBarrier).evaluate().length;
 
       Future<void> closeAll() async {
