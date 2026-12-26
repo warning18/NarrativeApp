@@ -69,6 +69,8 @@ void main() {
             .onPressed,
         isNull);
     expect(find.byKey(const Key('tower_refuse')), findsNothing);
+    // At rest the card's badge says the gain plainly.
+    expect(find.text('+1 INT'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_card_1')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(
@@ -76,6 +78,10 @@ void main() {
             .widget<FilledButton>(find.byKey(const Key('tower_take')))
             .onPressed,
         isNotNull);
-    expect(find.text('+1 INT'), findsOneWidget);
+    // The card in hand says the whole change: "INT 1→2".
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Text && RegExp(r'^INT \d+→\d+$').hasMatch(w.data ?? '')),
+        findsOneWidget);
   });
 }

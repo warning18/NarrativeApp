@@ -66,29 +66,42 @@ class TowerOathPips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      key: const Key('tower_oath_pips'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(word, style: TextStyle(fontSize: 8, color: color)),
-        const SizedBox(width: 4),
-        for (var i = 0; i < max; i++)
-          Container(
-            key: Key('tower_oath_pip_$i'),
-            width: 6,
-            height: 6,
-            margin: const EdgeInsets.only(right: 2),
-            decoration: BoxDecoration(
-                color: i < now
-                    ? color
-                    : i < now + gain
-                        ? inkGold
-                        : Colors.transparent,
-                border: Border.all(
-                    color: i < now + gain ? color : color.withValues(alpha: .5),
-                    width: 1)),
-          ),
-      ],
-    );
+    // A size down rather than past the card's edge when room is short.
+    return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          key: const Key('tower_oath_pips'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(word, style: TextStyle(fontSize: 8, color: color)),
+            const SizedBox(width: 4),
+            for (var i = 0; i < max; i++)
+              Container(
+                key: Key('tower_oath_pip_$i'),
+                width: 6,
+                height: 6,
+                margin: const EdgeInsets.only(right: 2),
+                // What the card adds reads as new, not as won: a gold outline
+                // round a hollow, and "+2" after the pips (2.10.520: two lit
+                // pips beside "Serment 0/6" read as a contradiction).
+                decoration: BoxDecoration(
+                    color: i < now ? color : Colors.transparent,
+                    border: Border.all(
+                        color: i < now
+                            ? color
+                            : i < now + gain
+                                ? inkGold
+                                : color.withValues(alpha: .5),
+                        width: i >= now && i < now + gain ? 1.5 : 1)),
+              ),
+            if (gain > 0)
+              Text('+$gain',
+                  key: const Key('tower_oath_gain'),
+                  style: const TextStyle(
+                      fontSize: 8,
+                      color: inkGold,
+                      fontWeight: FontWeight.w800)),
+          ],
+        ));
   }
 }

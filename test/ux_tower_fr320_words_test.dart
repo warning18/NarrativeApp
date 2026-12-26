@@ -10,7 +10,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -256,9 +255,10 @@ void main() {
     // hand's box).
     final c0 =
         tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
-    final fan = tester.getRect(find.byType(ClanHandFan));
-    await tester.tapAt(Offset(
-        fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
+    // (inside the first card's own strip, left of the next card: the fan
+    // keeps its lean inside the hand since 2.10.519).
+    await tester.tapAt(
+        c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)));
     await settle(tester, 4);
     final takeGear = find.byKey(const Key('tower_take'));
     await tester.ensureVisible(takeGear);
