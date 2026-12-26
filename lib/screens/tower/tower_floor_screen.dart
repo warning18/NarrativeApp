@@ -1094,31 +1094,47 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // A new skill waits for its face (the trial, tower_skill_face.dart): the
     // step comes before anything else on the landing.
     if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
+      // No title bar (less is more, round 2): the fire's top strip, the
+      // notes in their corner.
+      final topPad = MediaQuery.paddingOf(context).top;
       return Scaffold(
-        appBar: AppBar(
-          title: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(_towerTitleOf(ref, run))),
-          actions: const [FeedbackSlot()],
-        ),
         // A descent's jungle stays behind the step (#1842: a Tower room,
         // a warden's at depths 5 to 20).
         body: TowerBackdrop(
           floor: run.floor,
           descent: run.isDescent,
-          child: SafeArea(
-            // The standing note waits until the step closes.
-            child: TowerToastHold(
-              child: TowerPlaceSkill(
-                run: run,
-                data: data,
-                onPlace: (face) => ref
-                    .read(towerProvider.notifier)
-                    .placeSkill(face, data: data),
+          child: Stack(children: [
+            Positioned.fill(
+              child: SafeArea(
+                // The standing note waits until the step closes.
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 52),
+                  child: TowerToastHold(
+                    child: TowerPlaceSkill(
+                      run: run,
+                      data: data,
+                      onPlace: (face) => ref
+                          .read(towerProvider.notifier)
+                          .placeSkill(face, data: data),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            Positioned(
+              top: topPad,
+              left: 0,
+              right: feedbackSlotWidth + 6,
+              child: TowerFireTop(
+                  run: run,
+                  onBack: () => _leave(run),
+                  onSky: () => showTowerForecast(context, run)),
+            ),
+            Positioned(
+                top: topPad + 4,
+                right: 4,
+                child: const FeedbackSlot(key: Key('tower_place_notes'))),
+          ]),
         ),
       );
     }
