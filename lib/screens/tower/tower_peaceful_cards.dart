@@ -623,6 +623,7 @@ class TowerBargainCard extends ConsumerWidget {
     this.deal,
     this.dealCost = 0,
     this.dealGain = 0,
+    this.healthFull = false,
     this.lead,
     this.onAccept,
     this.onRefuse,
@@ -643,6 +644,10 @@ class TowerBargainCard extends ConsumerWidget {
   final int dealCost;
   final int dealGain;
 
+  /// The hero's health is full: the Ember Sister's heal says it gives nothing
+  /// (#1946).
+  final bool healthFull;
+
   /// A greeting and a gold strip of the clan's rank, above the card.
   final Widget? lead;
   final VoidCallback? onAccept;
@@ -655,10 +660,13 @@ class TowerBargainCard extends ConsumerWidget {
       _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
       descent: descent);
 
-  String _gainText(WidgetRef ref) => _sub(ref, _key('gain_text'), {
-        'n': dealGain,
-        'stat': tr(ref, '${towerCroupierStat}_label'),
-      });
+  String _gainText(WidgetRef ref) =>
+      healthFull && deal == TowerBargainDeal.ember
+          ? tr(ref, 'tower_bargain_ember_gain_full')
+          : _sub(ref, _key('gain_text'), {
+              'n': dealGain,
+              'stat': tr(ref, '${towerCroupierStat}_label'),
+            });
   String _costText(WidgetRef ref) =>
       _sub(ref, _key('cost_text'), {'n': dealCost});
 

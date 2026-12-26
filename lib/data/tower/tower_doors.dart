@@ -33,6 +33,7 @@ import 'tower_fresh.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_rare_cards.dart' show towerHexbornTiersOf;
+import 'tower_rules4.dart' show towerHexedOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -524,6 +525,7 @@ class TowerDoorOption {
     this.event,
     this.store,
     this.heal,
+    this.liftsHex = false,
     this.foeIds,
     this.elite,
     this.elitePack,
@@ -549,8 +551,12 @@ class TowerDoorOption {
   final TowerEventKind? event;
   final TowerEventKind? store;
 
-  /// A Rest: the health it heals as the hero stands now (up to the max).
+  /// A Rest or a Shrine: the health it heals as the hero stands now (up to
+  /// the max: 0 at full health).
   final int? heal;
+
+  /// A Shrine: whether a Hex waits on the next fight for it to lift (#1946).
+  final bool liftsHex;
 
   /// An Elite, and a shortcut behind an Event: the foes fought
   /// (towerShortcutFloor), a lone Elite ([elite]) or an Elite pack
@@ -706,7 +712,8 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
         return TowerDoorOption(
             id: id,
             kind: kind,
-            heal: min(built.maxHealth - run.health, towerShrineHealOf(built)));
+            heal: min(built.maxHealth - run.health, towerShrineHealOf(built)),
+            liftsHex: towerHexedOf(run));
       case 'cache':
         return TowerDoorOption(
             id: id, kind: kind, coins: towerCacheCoinsOf(floor));

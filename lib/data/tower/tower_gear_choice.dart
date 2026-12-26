@@ -60,10 +60,26 @@ TowerRun _chosen(TowerRun run, TowerData data, bool equip) {
           gearKept: {...run.gearKept, pending.floor: equip},
         );
   if (towerTwinGearWaiting(next) case final twin?) {
-    return next.copyWith(pendingGear: twin);
+    return towerAskGear(next, data, twin);
   }
   return towerAfterTable(
       run, next, data, towerHeroOf(next, data), TowerTableKind.levelUp);
+}
+
+/// [run] with [gear] waiting for its answer; for an empty slot there is only
+/// one, so it is worn at once and nothing is asked (#1944).
+TowerRun towerAskGear(TowerRun run, TowerData data, TowerPendingGear gear) {
+  final asked = run.copyWith(pendingGear: gear);
+  return towerGearSlotEmpty(asked, data, gear.itemId)
+      ? towerEquip(asked, data)
+      : asked;
+}
+
+/// Whether [run]'s hero wears nothing in [itemId]'s slot (a piece waiting is
+/// not worn).
+bool towerGearSlotEmpty(TowerRun run, TowerData data, String itemId) {
+  final slot = (data.items[itemId] as Map?)?['equipSlot']?.toString() ?? '';
+  return slot.isNotEmpty && towerHeroOf(run, data).equippedBySlot[slot] == null;
 }
 
 /// The question of the second piece of gear a Twin gamble gave on [run]'s

@@ -154,6 +154,7 @@ class TowerRun {
     this.emptyFace = false,
     this.descentRetune = false,
     this.descentForetold = false,
+    this.descentUpdate = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -438,6 +439,7 @@ class TowerRun {
       emptyFace: json['emptyFace'] == true,
       descentRetune: json['descentRetune'] == true,
       descentForetold: json['descentForetold'] == true,
+      descentUpdate: json['descentUpdate'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -936,6 +938,12 @@ class TowerRun {
   /// climb (its rules say it).
   final bool descentForetold;
 
+  /// Rules 32's Descent update (towerDescentUpdateRules): a descent begun on
+  /// rules 32 or later pays at its own guardians (towerRewardKindOf), meets
+  /// its harder last guardians, its own sky and its Elites told on the map,
+  /// and towerEmptyFaceDescentScale32. False on a Tower climb.
+  final bool descentUpdate;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1229,7 +1237,9 @@ class TowerRun {
   /// (towerHeatMarksOf).
   int get marksEarned =>
       towerMarksOf(heightCleared, refusalCoins ? 0 : refused.length,
-          heat: heat, rules: rules);
+          heat: heat,
+          rules: rules,
+          kindOf: descentUpdate ? (f) => towerRewardKindOf(this, f) : null);
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -1425,6 +1435,7 @@ class TowerRun {
         emptyFace: emptyFace,
         descentRetune: descentRetune,
         descentForetold: descentForetold,
+        descentUpdate: descentUpdate,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1607,6 +1618,7 @@ class TowerRun {
         if (emptyFace) 'emptyFace': true,
         if (descentRetune) 'descentRetune': true,
         if (descentForetold) 'descentForetold': true,
+        if (descentUpdate) 'descentUpdate': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -1755,11 +1767,12 @@ int towerMarksOf(
   int refusals, {
   int heat = 0,
   int rules = 1,
+  TowerFloorKind Function(int floor)? kindOf,
 }) {
   var marks =
       floorsCleared * towerMarksPerFloor + refusals * towerMarksPerRefusal;
   for (var floor = 1; floor <= floorsCleared; floor++) {
-    final kind = towerBudgetOf(floor).kind;
+    final kind = kindOf?.call(floor) ?? towerBudgetOf(floor).kind;
     if (kind == TowerFloorKind.warden) marks += towerMarksPerWarden;
     if (kind == TowerFloorKind.boss) {
       marks += floor == towerTop ? towerMarksForTop : towerMarksPerBoss;
@@ -2527,3 +2540,18 @@ bool towerCoreSleepsOf(TowerRun run) =>
 /// sleeps ([towerCoreSleepsOf]).
 bool towerCoreAwakeOf(TowerRun run) =>
     towerCoresOf(run) && !towerCoreSleepsOf(run);
+
+/// The kind of [run]'s floor [floor] for its rewards (marks, mastery,
+/// favour, the end tally, Second wind, Early word): a descent on rules 32
+/// (TowerRun.descentUpdate) pays at its own guardians, the wardens of
+/// depths 6 and 18 and the bosses of 12 and 24 (#1810); every other run
+/// reads the Tower's floors (towerBudgetOf). A card's better rarity stays on
+/// the Tower's floors: in a descent, the depth before each guardian.
+TowerFloorKind towerRewardKindOf(TowerRun run, int floor) {
+  if (!run.descentUpdate) return towerBudgetOf(floor).kind;
+  return switch (floor) {
+    6 || 18 => TowerFloorKind.warden,
+    12 || 24 => TowerFloorKind.boss,
+    _ => TowerFloorKind.fight,
+  };
+}

@@ -91,7 +91,8 @@ void main() {
   /// Plays 14 rounds of [still] and says where a number told is not the
   /// number dealt; [exact] counts the blows that were told and landed so.
   Future<({List<String> wrong, int exact, int heavy, int raised, int ahead})>
-      play(WidgetTester tester, Still still, {bool allWindUp = false}) async {
+      play(WidgetTester tester, Still still,
+          {bool allWindUp = false, bool equal = false}) async {
     final scene = await openStill(tester, still, AppLanguage.en, '',
         size: const Size(384, 832), bars: (41, 48));
     Future<void> until(bool Function() done) async {
@@ -137,7 +138,7 @@ void main() {
         if (loss == landed) {
           if (blows.isNotEmpty) exact++;
           if (loss > 0) raised++;
-        } else if (!(still.calling == 'warrior' && landed < loss)) {
+        } else if (!(still.calling == 'warrior' && landed == loss ~/ 2)) {
           wrong.add('round $round: the hero\'s plate said $loss, it took '
               '$landed $said ${scene.now}');
         }
@@ -170,7 +171,7 @@ void main() {
           continue;
         }
         // The blow told is the raw one: what lands is never more.
-        if (hit.amount > f.n!) {
+        if (hit.amount > f.n! || (equal && !guarded && hit.amount != f.n!)) {
           wrong.add('round $round: told ${f.n}, it took ${hit.amount} '
               '$said ${scene.now}');
         }
@@ -227,6 +228,32 @@ void main() {
       }, timeout: const Timeout(Duration(minutes: 3)));
     }
   }
+
+  testWidgets('a hero with no armour: a plain blow told is the blow that lands',
+      (tester) async {
+    final r = await play(
+        tester,
+        Still('bare', (_) async {},
+            calling: 'mage',
+            floor: 12,
+            sky: WeatherKind.dust,
+            skyPairs: true,
+            read: 20,
+            faces: faces,
+            foes: [
+              (
+                'street_bandit',
+                foe('street_bandit', health: 4000, also: const {'damage': 9})
+              ),
+            ],
+            session: const {
+              'maxHealth': 3000,
+              'currentHealth': 3000
+            }),
+        equal: true);
+    expect(r.wrong, isEmpty, reason: r.wrong.join('\n'));
+    expect(r.exact, greaterThan(3), reason: 'blows told and landed');
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   testWidgets('two read foes, plain blows: their numbers add up to the loss',
       (tester) async {

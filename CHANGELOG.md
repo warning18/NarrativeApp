@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.519+1601]
+
+- **Every foe tells its next move, with its number.** In the Tower and the Descent you now read what each foe will do and how hard, from the first floor. Only three things hide it: an ambush's first round, a Dark floor and fog's hidden pair. Tap the "?" to see why. A keen eye sees through them: Perception 5 above the foe's guile sees through fog, 8 above sees in the dark. Perception's description gives both thresholds.
+- **A Mana face says the mana it really gives.** The word under the die counts Wisdom's bonus ("Mana +3", not "+1").
+
+## [2.10.518+1600]
+
+- **The Descent grows.** Its guardians pay at their own depths, the last two guardians are real fights, the jungle has its own weather, announced ahead, and every Elite shows on the map. For new descents only.
+
+## [2.10.517+1599]
+
+- **One window at a time when you reach a floor of the Tower.** The arrival window comes first; a sudden event or a merchant waits until you close it, instead of opening underneath. (#1942)
+- **The Gear tab counts the potions you will really have.** Its line adds the flask, refilled each fight, to the potions in your bag; tap the potion to see both. It could say 0 while every fight offered one. (#1943)
+- **A piece of gear for an empty slot is worn at once.** The Tower only asks "Equip?" when you already wear something there. (#1944)
+- **No more offers to heal 0 health.** At full health, the Shrine's door says there is nothing to heal, or that the Hex on the next fight is lifted when there is one. The Ember Sister and the Green Descent's rest, pool, diary and fig say it too. (#1946)
+
 ## [2.10.516+1598]
 
 - **The die's strip is shorter and shows the floor.** The black slab under the fight is a quarter lower: the scene gets the room, and the page's own ground runs on under the die, darker towards the foot, with no hard line. The die keeps its size. The "FULL" word of the ink pool is gone (the number turns gold when full), and so is "Your turn" (the lit button says it; "Foes' turn" stays). The spells list opens from the strip's top and tells the mana in its first line.

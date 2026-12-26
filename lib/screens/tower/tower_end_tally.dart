@@ -38,7 +38,7 @@ class TowerEndTally extends ConsumerWidget {
         ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper);
     var wardens = 0, bosses = 0;
     for (var f = 1; f <= run.floorsCleared; f++) {
-      switch (towerBudgetOf(f).kind) {
+      switch (towerRewardKindOf(run, f)) {
         case TowerFloorKind.warden:
           wardens++;
         case TowerFloorKind.boss:
