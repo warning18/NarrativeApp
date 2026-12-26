@@ -169,10 +169,21 @@ Widget _eventPicture(TowerEventKind kind) {
 }
 
 /// The events whose choice opens at once in one sheet, headed by their
-/// picture and title (less is more, round 2): no card before it.
+/// picture and title (less is more, round 2): no card before it. The rival
+/// asks nothing (a forced fight, told by the arrival window): not one of them.
 const Set<TowerEventKind> towerEventOneSheet = {
   TowerEventKind.shortcut,
   TowerEventKind.parley,
+  TowerEventKind.bargain,
+  TowerEventKind.test,
+};
+
+/// Of those, the ones whose sheet the event's own picture and title head; a
+/// Bargain's character heads its own card (its figure and its name).
+const Set<TowerEventKind> towerEventHeaded = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+  TowerEventKind.test,
 };
 
 /// The event's picture and title at the top of its one sheet.

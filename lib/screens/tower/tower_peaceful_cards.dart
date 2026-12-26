@@ -34,8 +34,7 @@ import 'tower_event_card.dart'
         TowerEventPin,
         TowerEventTag,
         TowerPinnedChoice,
-        towerEventColumn,
-        towerEventPad;
+        towerEventColumn;
 import 'ink/ink_sprites.dart';
 import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
 
@@ -197,7 +196,6 @@ class _Choice extends StatelessWidget implements TowerPinnedChoice {
     required this.onSecond,
     this.firstPre = const [],
     this.firstLines = const [],
-    this.secondLines = const [],
   });
 
   final Key firstKey;
@@ -206,7 +204,7 @@ class _Choice extends StatelessWidget implements TowerPinnedChoice {
   final Key secondKey;
   final String second;
   final VoidCallback? onSecond;
-  final List<Widget> firstPre, firstLines, secondLines;
+  final List<Widget> firstPre, firstLines;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +218,6 @@ class _Choice extends StatelessWidget implements TowerPinnedChoice {
       TowerChoiceBlock(
         button: OutlinedButton(
             key: secondKey, onPressed: onSecond, child: Text(second)),
-        lines: secondLines,
       ),
     ]);
   }
@@ -689,21 +686,21 @@ class TowerBargainCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return InkPanel(
+    // One frame less (round 2): the Bargain's character heads its card in
+    // the sheet; no panel of its own.
+    return Padding(
       key: const Key('tower_bargain'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
         if (lead != null) lead!,
         _Head(
           figure: TowerNpcFigure(towerBargainNpcOf(deal)),
           children: [
-            TowerEventTag(
-                PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
-            const SizedBox(height: 6),
             Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
+            // The deal in the character's own words (it says what is
+            // traded), one line under its name.
             Text(
                 _fresh
                     ? _freshBody(ref)
@@ -722,10 +719,7 @@ class TowerBargainCard extends ConsumerWidget {
             secondKey: const Key('tower_bargain_refuse'),
             second: tr(ref, _key('refuse')),
             onSecond: onRefuse,
-            secondLines: [
-              TowerEventOutcome(
-                  Icons.check, inkPaper, tr(ref, _key('refuse_text')), ''),
-            ],
+            // Refuse needs no line under it (round 2).
           )
         else
           ..._lines(ref),

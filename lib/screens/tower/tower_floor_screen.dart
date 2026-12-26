@@ -2508,11 +2508,20 @@ class _FloorIntro extends ConsumerWidget {
         onFace != null
             ? 'tower_event_modal_forced'
             : 'tower_event_modal_choose');
-    // The shortcut's and the parley's one sheet: their picture and title
-    // head it, the line "Choose your way" goes (round 2).
-    final Widget lead = oneSheet && onFace == null
-        ? TowerEventHead(shown!.kind!)
-        : Text(noteText, style: note);
+    // One sheet per floor event (round 2): its picture and title head it
+    // (a Bargain's character heads its own card), the line "Choose your way"
+    // goes; a forced setback keeps its one line under the head.
+    final headed = oneSheet && towerEventHeaded.contains(shown!.kind);
+    final Widget lead = !oneSheet
+        ? Text(noteText, style: note)
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+                if (headed) TowerEventHead(shown.kind!),
+                if (onFace != null)
+                  Text(noteText, textAlign: TextAlign.center, style: note),
+              ]);
     // On a short screen the answers stay at the sheet's foot with their odds
     // and outcomes, and the words above scroll under a fade (the user's rule
     // of pinned buttons); a tall one shows the card whole.

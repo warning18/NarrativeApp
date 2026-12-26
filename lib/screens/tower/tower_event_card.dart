@@ -16,7 +16,6 @@ import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/motion.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanLead;
@@ -539,31 +538,23 @@ class _TestCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final ability = tr(ref, '${view.ability}_label').toLowerCase();
     final chance = view.chance ?? 0;
-    final modifier = view.modifier ?? 0;
-    final dc = view.dc ?? 0;
     String sub(String key, Map<String, Object> values) {
       var text = tr(ref, key);
       values.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
       return text;
     }
 
-    final signed = modifier >= 0 ? '+$modifier' : '$modifier';
-    return InkPanel(
+    // One frame less (round 2): the sheet carries the picture and the title;
+    // the card names its test, then its odds, outcomes and button.
+    return Padding(
       key: const Key('tower_event_test'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
-        const TowerEventVignette('setback'),
-        TowerEventTag(
-            PixelGlyphs.towerSetback, tr(ref, 'tower_event_trial'), inkRed),
-        const SizedBox(height: 6),
         Text(sub('tower_event_test_title', {'ability': ability}),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
-        Text(tr(ref, 'tower_event_test_body_${view.ability}'),
-            style: theme.textTheme.bodyMedium
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (onFace != null) const TowerPinHere(),
         Row(children: [
           Text('${(chance * 100).round()}%',
@@ -574,10 +565,6 @@ class _TestCard extends ConsumerWidget {
             child: InkBar(value: chance, height: 8),
           ),
         ]),
-        Text(
-            '${tr(ref, '${view.ability}_label')} · '
-            '${sub('tower_event_chance', {'mod': signed, 'dc': dc})}',
-            style: theme.textTheme.bodySmall),
         if ((view.picksBeforeCheck ?? 0) > 0)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -751,17 +738,11 @@ class _RivalCard extends ConsumerWidget {
       return text;
     }
 
-    return InkPanel(
+    // One frame less (round 2): the sheet carries the picture and the title.
+    return Padding(
       key: const Key('tower_event_rival'),
-      lit: true,
+      padding: EdgeInsets.zero,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const TowerEventVignette('rival'),
-        TowerEventTag(
-            PixelGlyphs.towerRival, tr(ref, 'tower_event_rival'), inkPaper),
-        const SizedBox(height: 6),
-        Text(tr(ref, 'tower_event_rival_title'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
         Text(sub('tower_event_rival_body', {'n': view.floor + 1}),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
