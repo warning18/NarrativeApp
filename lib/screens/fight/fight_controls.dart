@@ -677,9 +677,9 @@ extension _FightControls on _FightScreenState {
                     (z, c) => Icon(Icons.sick, size: z, color: c),
                     ''
                   ),
-                // The game's own sign for cleansing: the antidote.
+                // The game's own sign for cleansing: the antidote's (the ring's).
                 SpellEffectKind.cleanse => (
-                    (z, c) => ItemPixelIcon('antidote', 'Potion', size: z),
+                    (z, c) => Icon(Icons.healing, size: z, color: c),
                     ''
                   ),
               },

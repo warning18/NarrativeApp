@@ -1269,6 +1269,7 @@ extension _FightSimple on _FightScreenState {
                                   _splashLoss(heroPreview, e), e.currentHealth),
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
+                      stopped: e.isAlive && _toldStopped(e),
                       previewMax:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
                               ? min(heroPreview!.shownOn(e), e.currentHealth)

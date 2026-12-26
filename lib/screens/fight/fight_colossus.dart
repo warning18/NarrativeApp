@@ -378,6 +378,7 @@ extension _FightColossus on _FightScreenState {
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => _nextBlowLine(foe),
                                   child: FightNextBlowTile(foeNext,
+                                      stopped: foe.isAlive && _toldStopped(foe),
                                       turns: foeNext.windUp
                                           ? (foe.chargedBlow != null ||
                                                   (foe.pendingMove?.release ??

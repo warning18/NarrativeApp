@@ -340,8 +340,11 @@ class _RollingTileState extends State<_RollingTile>
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
-  const _NextBlow(this.next, {this.turns});
+  const _NextBlow(this.next, {this.turns, this.stopped = false});
   final FightNextBlow next;
+
+  /// The armour stops this blow whole: a small shield in the box.
+  final bool stopped;
 
   /// A heavy blow's count: rounds before it lands (1: next round, 0: this
   /// round). One box: the fist and its number, then a small hourglass and the
@@ -373,6 +376,10 @@ class _NextBlow extends StatelessWidget {
         if (next.text != null) ...[
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
+        ],
+        if (stopped) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.shield, size: 9, color: c),
         ],
         if (next.windUp && turns != null && turns! > 0) ...[
           const SizedBox(width: 3),
@@ -415,6 +422,7 @@ class FightFoePlate extends StatelessWidget {
     this.ko = false,
     this.unsure = false,
     this.previewMax = 0,
+    this.stopped = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -472,6 +480,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// With [unsure]: the most the blow can take (the range's far end).
   final int previewMax;
+
+  /// The armour stops the coming blow whole (a shield beside its number).
+  final bool stopped;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -592,6 +603,7 @@ class FightFoePlate extends StatelessWidget {
                           child: rolling
                               ? const _RollingTile()
                               : _NextBlow(next!,
+                                  stopped: stopped,
                                   turns:
                                       heavy ? int.tryParse(heavyLabel) : null)),
                   ]),
@@ -898,12 +910,15 @@ class FightHpText extends StatelessWidget {
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
-  const FightNextBlowTile(this.next, {super.key, this.turns});
+  const FightNextBlowTile(this.next,
+      {super.key, this.turns, this.stopped = false});
   final FightNextBlow next;
   final int? turns;
+  final bool stopped;
 
   @override
-  Widget build(BuildContext context) => _NextBlow(next, turns: turns);
+  Widget build(BuildContext context) =>
+      _NextBlow(next, turns: turns, stopped: stopped);
 }
 
 /// A status: its icon and its count; a long press names it.
