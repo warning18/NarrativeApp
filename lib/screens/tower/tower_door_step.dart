@@ -33,19 +33,26 @@ import 'tower_pinned_actions.dart';
 /// The card is narrower than the strip on a small phone: the strip is cropped
 /// evenly on both sides (Art left 36 art pixels of calm paper at each end).
 class TowerDoorStrip extends StatelessWidget {
-  const TowerDoorStrip(this.kind, {super.key});
+  const TowerDoorStrip(this.kind,
+      {super.key, this.height = 64, this.alignment = Alignment.center});
 
   final TowerDoorKind kind;
+
+  /// Shown height; below 64 the picture is cut at [alignment] while the sign
+  /// keeps its corner.
+  final double height;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         key: Key('tower_door_strip_${kind.name}'),
-        height: 64,
+        height: height,
         width: double.infinity,
         child: Stack(children: [
           Positioned.fill(
             child: ClipRect(
               child: OverflowBox(
+                alignment: alignment,
                 minWidth: 336,
                 maxWidth: 336,
                 minHeight: 64,
@@ -424,10 +431,11 @@ class _DoorFrame extends StatelessWidget {
           image: AssetImage(lit && !gold
               ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
               : 'assets/visuals/tower_ink/door_frame_normal.png'),
-          // The corners hold the rivets (art pixels 5-6 and 41-42): cut at 7
-          // and 41 x 25, a rivet cut through was stretched into a grey dash
-          // along the card's foot (the manager's question, 26 Dec).
-          centerSlice: const Rect.fromLTRB(7, 7, 41, 25),
+          // The corners hold the rivets (art pixels 5-6 and 41-42): cut at
+          // art pixels 7 and 41 x 25, else a rivet cut through is stretched
+          // into a grey dash along the card's foot. With scale 0.5 the slice
+          // is read in the scaled picture's units, so each value is doubled.
+          centerSlice: const Rect.fromLTRB(14, 14, 82, 50),
           scale: 0.5,
           fit: BoxFit.fill,
           filterQuality: FilterQuality.none,
@@ -478,13 +486,13 @@ class _DoorCard extends ConsumerWidget {
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (lean)
-          SizedBox(
+          // The market's stall stands at the foot of its picture (the pots
+          // and the lantern's base); the middle cut showed only the sky.
+          TowerDoorStrip(door.kind,
               height: 46,
-              child: ClipRect(
-                  child: OverflowBox(
-                      maxHeight: 64,
-                      alignment: Alignment.center,
-                      child: TowerDoorStrip(door.kind))))
+              alignment: door.kind == TowerDoorKind.market
+                  ? Alignment.bottomCenter
+                  : Alignment.center)
         else
           TowerDoorStrip(door.kind),
         SizedBox(height: lean ? 6 : 10),
