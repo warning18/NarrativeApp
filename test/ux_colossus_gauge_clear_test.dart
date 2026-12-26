@@ -24,6 +24,7 @@ void main() {
     'fury_meter',
     'compact_gauge',
     'compact_mana',
+    'compact_fury',
     'simple_gauge_tap',
     'simple_old_core',
   ];

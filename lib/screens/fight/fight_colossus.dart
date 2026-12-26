@@ -836,22 +836,20 @@ extension _FightColossus on _FightScreenState {
                     message: tr(ref,
                         widget.modifiers.tower ? 'fury_tip_tower' : 'fury_tip'),
                     duration: const Duration(milliseconds: 4200)),
-                // The arrow is the page's own icon (the pixel font has none).
-                child: Text.rich(
-                    TextSpan(style: ts(12, c: fxWindUp), children: [
-                      TextSpan(text: '$label $fury'),
-                      if (spend > 0) ...[
-                        const WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: Icon(Icons.arrow_forward,
-                                size: 12, color: fxWindUp)),
-                        TextSpan(text: '${(fury - spend).clamp(0, furyMax)}'),
-                      ],
-                      const TextSpan(text: '/$furyMax'),
-                    ]),
+                // While a spend is previewed, what it would cost ("-2"): no
+                // arrow, the pixel font has none.
+                child: Row(
                     key: const Key('fury_meter'),
-                    maxLines: 1,
-                    softWrap: false));
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                          '$label $fury/$furyMax'
+                          '${spend > 0 ? ' \u2212$spend' : ''}',
+                          key: const Key('compact_fury'),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: ts(12, c: fxWindUp)),
+                    ]));
           });
 
   Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts,
