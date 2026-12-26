@@ -943,8 +943,7 @@ extension _FightSimple on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return const SizedBox.shrink();
     final run = ref.watch(towerProvider).value?.run;
-    final sky = towerSkyOf(run?.seed ?? 0, tower.floor,
-        rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0);
+    final sky = towerSkyOfRun(run, tower.floor);
     if (!sky.storm) return const SizedBox.shrink();
     return IgnorePointer(
         child: RepaintBoundary(
@@ -1442,15 +1441,23 @@ extension _FightSimple on _FightScreenState {
       text = tr(ref, 'intent_charged_label');
     } else if (pending == null ||
         e.pendingSpent ||
-        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) ==
+        _shownTierFor(e, read: widget.modifiers.foeDiceRead) ==
             TelegraphTier.none) {
-      text = tr(ref, 'simple_cannot_read');
+      // The Tower says why its "?" hides the move (fog, ambush, dark).
+      final why = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _hiddenWhyKey(e)
+          : null;
+      text = tr(ref, why ?? 'simple_cannot_read');
     } else {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
       final skill = skills?[pending.move.skillId];
       final name = skill is Map ? skill['name'] as String? : null;
       final kind = tr(ref, foeCategoryKey(categoryFor(pending.move)));
-      text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
+      final seen = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _seenThroughKey(e)
+          : null;
+      text = '${name == null || name.isEmpty ? kind : '$name \u2014 $kind'}'
+          '${seen == null ? '' : ' ${tr(ref, seen)}'}';
     }
     _fightNotice(context, icon: icon, message: text);
   }
@@ -2284,11 +2291,12 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && face.type == 'Mana' && face.value > 0)
-        (kind: 'mana', n: face.value)
-      // A mana skill (the Drawer's Dip the Nib): the ink it draws.
-      else if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained),
+      // The mana the face gives, Wisdom's bonus in it (QA's board B: "+1"
+      // for a face worth 3); a mana skill's (the Drawer's Dip the Nib) too.
+      if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained)
+      else if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
     ];
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib

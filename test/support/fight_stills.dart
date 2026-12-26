@@ -185,6 +185,7 @@ class Still {
       this.anomaly,
       this.runRules,
       this.ambush = false,
+      this.dark = false,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -216,6 +217,9 @@ class Still {
 
   /// The foes strike first, before the first roll.
   final bool ambush;
+
+  /// A Dark floor (BattlefieldCondition.dark).
+  final bool dark;
   final Map<String, dynamic> session;
 }
 
@@ -321,8 +325,11 @@ Future<void> pushStill(Scene scene, Still still,
                       armourMeter: still.armourMeter,
                       calmOpening: !still.elite && !still.ambush,
                       noAmbush: !still.ambush,
-                      forcedCondition:
-                          still.ambush ? BattlefieldCondition.ambush : null,
+                      forcedCondition: still.ambush
+                          ? BattlefieldCondition.ambush
+                          : still.dark
+                              ? BattlefieldCondition.dark
+                              : null,
                       forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,
                       forceElite: still.elite,

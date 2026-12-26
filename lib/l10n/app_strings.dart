@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/player_session_provider.dart' show playerSessionProvider;
+import '../data/tower/tower_tables.dart'
+    show towerSeeThroughDark, towerSeeThroughFog;
 import 'app_locale.dart';
 
 /// A small hand-maintained UI string table. Covers navigation chrome, the
@@ -532,6 +534,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
   },
+  // The Descent's forecast (rules 32): the same box, in depths, with its four
+  // stretches (one sky each, a guardian closing it).
+  'descent_forecast_until': {
+    AppLanguage.en: '{sky} until depth {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à la profondeur {n}, puis {next}',
+  },
+  'descent_forecast_last': {
+    AppLanguage.en: '{sky} to the last depth',
+    AppLanguage.fr: '{sky} jusqu’à la dernière profondeur',
+  },
+  'descent_forecast_storm': {
+    AppLanguage.en: '{name} at depth {n}, from round 2',
+    AppLanguage.fr: '{name} à la profondeur {n}, dès la 2e manche',
+  },
+  'descent_forecast_legend': {
+    AppLanguage.en: 'Outlined square: a guardian',
+    AppLanguage.fr: 'Case cerclée\u00a0: un gardien',
+  },
+  'descent_stretch_1': {AppLanguage.en: 'canopy', AppLanguage.fr: 'canopée'},
+  'descent_stretch_2': {AppLanguage.en: 'groves', AppLanguage.fr: 'bosquets'},
+  'descent_stretch_3': {AppLanguage.en: 'ruins', AppLanguage.fr: 'ruines'},
+  'descent_stretch_4': {AppLanguage.en: 'cistern', AppLanguage.fr: 'citerne'},
   'tower_forecast_last': {
     AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
@@ -7169,12 +7193,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Lets you read an enemy\'s next move before it happens — who '
             'they\'ll target, and (with enough Perception relative to '
             'their Guile) what kind of move it is or exactly what it '
-            'does.',
+            'does. In the Tower and the Descent every move is announced: '
+            'with {a} more Perception than a foe\'s Guile you read it '
+            'through fog, {b} more in the dark.',
     AppLanguage.fr:
         'Vous permet de lire le prochain coup d’un ennemi avant qu’il '
             'ne survienne — qui il va viser, et (avec assez de '
-            'Perspicacité face à sa Ruse) le type de coup ou exactement '
-            'ce qu’il fait.',
+            'Perception face à sa Ruse) le type de coup ou exactement '
+            'ce qu’il fait. Dans la Tour et la Descente, chaque coup est '
+            'annoncé\u00a0: avec {a} de Perception de plus que la Ruse '
+            'd’un ennemi, vous le lisez dans le brouillard, avec {b} dans '
+            'l’obscurité.',
   },
   'fight': {AppLanguage.en: 'Fight', AppLanguage.fr: 'Combattre'},
   'gold_label': {AppLanguage.en: 'gold', AppLanguage.fr: 'or'},
@@ -10813,6 +10842,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'simple_cannot_read': {
     AppLanguage.en: 'Perception too low to read its next blow.',
     AppLanguage.fr: 'Perception trop faible pour lire son prochain coup.',
+  },
+  // In the Tower and the Descent a foe's next move is always told, unless
+  // one of these hides it: what a tap on its "?" says.
+  'intent_hidden_fog': {
+    AppLanguage.en: 'The fog hides its next move.',
+    AppLanguage.fr: 'Le brouillard cache son prochain coup.',
+  },
+  'intent_hidden_ambush': {
+    AppLanguage.en: 'Ambush: its move is hidden this first round.',
+    AppLanguage.fr:
+        'Embuscade\u00a0: son coup est caché pendant la première manche.',
+  },
+  // A keen eye (Perception over the foe's guile) reads it all the same.
+  'intent_seen_fog': {
+    AppLanguage.en: '(Your keen eye reads it through the fog.)',
+    AppLanguage.fr: '(Votre œil perçant le lit à travers le brouillard.)',
+  },
+  'intent_seen_dark': {
+    AppLanguage.en: '(Your keen eye reads it in the dark.)',
+    AppLanguage.fr: '(Votre œil perçant le lit dans l’obscurité.)',
+  },
+  'intent_hidden_dark': {
+    AppLanguage.en: 'Too dark to read its next move.',
+    AppLanguage.fr: 'Trop sombre pour lire son prochain coup.',
   },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
@@ -21551,7 +21604,15 @@ String trFor(AppLanguage language, String key, {String? calling}) {
     final own = _strings['${key}_$calling'];
     if (own != null) return own[language] ?? own[AppLanguage.en] ?? key;
   }
-  return _strings[key]?[language] ?? _strings[key]?[AppLanguage.en] ?? key;
+  final text =
+      _strings[key]?[language] ?? _strings[key]?[AppLanguage.en] ?? key;
+  // Perception's line names the Tower's thresholds as they stand
+  // (towerSeeThroughFog, towerSeeThroughDark), not typed into the text.
+  return key == 'perception_desc'
+      ? text
+          .replaceAll('{a}', '$towerSeeThroughFog')
+          .replaceAll('{b}', '$towerSeeThroughDark')
+      : text;
 }
 
 /// [key] in the app's language; a key of [callingLabelKeys] in the words of

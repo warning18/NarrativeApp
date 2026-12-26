@@ -64,12 +64,17 @@ void main() {
     // storms; on 8,000 seeds every calling within +0.26 points): was warrior
     // (4, 349), mage (2, 362), rogue (5, 333), cleric (6, 365), ranger
     // (3, 337).
+    // Rules 32, the Descent's update (rewards at the guardians, the last
+    // guardians harder, its own sky, its Elites told, the counterweight by
+    // calling; on 8,000 seeds every calling within 1.5 points): was warrior
+    // (4, 347), mage (4, 376), rogue (5, 329), cleric (5, 355), ranger
+    // (4, 346).
     expect(play(), const {
-      'warrior': (4, 347),
-      'mage': (4, 376),
-      'rogue': (5, 329),
-      'cleric': (5, 355),
-      'ranger': (4, 346),
+      'warrior': (6, 372),
+      'mage': (7, 409),
+      'rogue': (5, 385),
+      'cleric': (2, 331),
+      'ranger': (7, 365),
     });
   });
 
@@ -93,12 +98,15 @@ void main() {
     // 2.10.506, rules 31 (this test lifts only the gate, so its descents
     // are begun on rules 31 and carry descentForetold): was warrior (4, 349),
     // mage (7, 391), rogue (4, 346), cleric (6, 339), ranger (6, 353).
+    // Rules 32 (this test lifts only the gate, so its descents are begun on
+    // rules 32 and carry descentUpdate): was warrior (6, 348), mage (6, 390),
+    // rogue (5, 340), cleric (7, 349), ranger (6, 352).
     expect(play(), const {
-      'warrior': (6, 348),
-      'mage': (6, 390),
-      'rogue': (5, 340),
-      'cleric': (7, 349),
-      'ranger': (6, 352),
+      'warrior': (10, 427),
+      'mage': (9, 425),
+      'rogue': (5, 378),
+      'cleric': (4, 341),
+      'ranger': (7, 378),
     });
   });
 }

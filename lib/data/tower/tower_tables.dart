@@ -231,7 +231,16 @@ const Map<String, double> towerProfessionPeakScale = {
 /// half a point of rules 30. A climb begun before keeps its surprises; a
 /// descent begun since has none (TowerRun.descentForetold). Live: a new
 /// climb plays rules 31 (30 is the switch back).
-const int towerRulesLive = 31;
+///
+/// 32, the Descent's update (towerDescentUpdateRules; the user's go,
+/// docs/simulation/descent-study-dec26.md): a descent begun on rules 32 or
+/// later (TowerRun.descentUpdate) pays its guardians' marks, mastery,
+/// favour, tally and perks at its own guardians (6, 12, 18, 24, #1810),
+/// meets harder last guardians and a softer depth 19 (#1859), plays its own
+/// jungle sky (#1831), tells every Elite on its map (#1860), and meets
+/// towerEmptyFaceDescentScale32. The Tower plays as on rules 31. Live: a
+/// new climb plays rules 32 (31 is the switch back).
+const int towerRulesLive = 32;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -275,6 +284,30 @@ const Map<String, double> towerEmptyFaceDescentScale = {
   'warrior': 0.97,
 };
 
+/// The user's rule of 26 December 2026 (the feedback "missing the white bar
+/// before the roll"): in the Tower and the Descent every foe's next move is
+/// told, an attack with its number, unless the screen says it is hidden: an
+/// Ambush's opening round, a Dark floor, or a sky whose pair hides the foes'
+/// moves (fog); a tap on its "?" says which (fight_queries.dart's
+/// _shownTierFor, _hiddenWhyKey). Neither guile nor Perception nor dust or
+/// snow keeps it unread any more.
+bool get towerMovesAlwaysTold => towerMovesAlwaysToldOverride ?? true;
+
+/// The user's go of 26 December 2026: a keen eye sees through what hides a
+/// foe's move. The party's best Perception less the foe's guile at
+/// [towerSeeThroughFog] or more reads it through fog; at
+/// [towerSeeThroughDark] or more on a Dark floor too. An Ambush's opening
+/// round stays blind (its rule).
+const int towerSeeThroughFog = 5;
+
+/// See [towerSeeThroughFog].
+const int towerSeeThroughDark = 8;
+
+/// Tests only: false reads by Perception as before (an attack read at the
+/// category tier told in full); null, the rule.
+@visibleForTesting
+bool? towerMovesAlwaysToldOverride;
+
 /// The first rules of the Descent's correction (TowerRun.descentRetune).
 const int towerDescentRetuneRules = 30;
 
@@ -283,6 +316,20 @@ const int towerDescentRetuneRules = 30;
 /// descent begun on these rules or later plays so too
 /// (TowerRun.descentForetold).
 const int towerForetoldSkyRules = 31;
+
+/// The first rules of the Descent's update (TowerRun.descentUpdate).
+const int towerDescentUpdateRules = 32;
+
+/// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
+/// 32 or later, the counterweight to its update (8,000 descents a calling,
+/// every unlock, Heat 0: warrior 33.2, mage 42.6, rogue 24.6, cleric 27.8,
+/// ranger 30.2 %, each within 1.5 points of rules 31).
+const Map<String, double> towerEmptyFaceDescentScale32 = {
+  'mage': 1.15,
+  'cleric': 1.08,
+  'warrior': 1.02,
+  'rogue': 1.02,
+};
 
 /// Rules 30: [towerEmptyFaceDescentScale] measured again with the bot
 /// rerolling an unset Empty Face as a player does (8,000 descents each,
@@ -365,7 +412,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 31;
+const int towerRulesMax = 32;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
