@@ -62,7 +62,9 @@ Future<void> showTowerSkillInfo(
   final power = run == null || data == null
       ? null
       : skillPowerAt(skill, rank,
-          baseDamage: towerHeroOf(run, data).baseDamage);
+          baseDamage: towerHeroOf(run, data).baseDamage,
+          wardRanks: run.wardRanks,
+          rankFloor: run.rankFloor);
   final splash = power?.kind == SkillPowerKind.damage
       ? (power!.value * extras.splashShare).round()
       : 0;

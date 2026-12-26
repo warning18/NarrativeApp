@@ -240,7 +240,19 @@ const Map<String, double> towerProfessionPeakScale = {
 /// jungle sky (#1831), tells every Elite on its map (#1860), and meets
 /// towerEmptyFaceDescentScale32. The Tower plays as on rules 31. Live: a
 /// new climb plays rules 32 (31 is the switch back).
-const int towerRulesLive = 32;
+///
+/// 33, the Tower's Elite told (QA's floor 2, seed 681102426; the manager's
+/// ask): a climb begun on rules 33 or later (TowerRun.eliteTold) settles
+/// each floor's Elite before the fight, on the same [eliteChance] drawn from
+/// the floor's own stream (towerEliteToldFloorOf), so the banner can say
+/// "Elite"; the fight draws none of its own, and the win pays as an Elite's
+/// its coins and loot, its XP an ordinary floor's (the user's (b); paid in
+/// full it cost half a point a calling). And every rank of a skill gains at
+/// least one on its main number (TowerRun.rankFloor, combat_engine.dart's
+/// applySkillTier): Channel and Prayer a mana a rank, no strike (r1).
+/// Balance-neutral (docs/simulation/elite-told.md). Live: a new climb plays
+/// rules 33 (32 is the switch back).
+const int towerRulesLive = 33;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -319,6 +331,12 @@ const int towerForetoldSkyRules = 31;
 
 /// The first rules of the Descent's update (TowerRun.descentUpdate).
 const int towerDescentUpdateRules = 32;
+
+/// The first rules on which a Tower floor's Elite is settled before its
+/// fight (TowerRun.eliteTold, towerEliteToldFloorOf): the same chance, drawn
+/// from the floor's own stream, so the banner tells it and the win pays
+/// it as an Elite.
+const int towerEliteToldRules = 33;
 
 /// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
 /// 32 or later, the counterweight to its update (8,000 descents a calling,
@@ -412,7 +430,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 32;
+const int towerRulesMax = 33;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

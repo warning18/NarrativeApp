@@ -53,6 +53,7 @@ class _SimFight {
     this.kindlerOverheal = false,
     this.towerRules = false,
     this.wardRanks = false,
+    this.rankFloor = false,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -140,6 +141,9 @@ class _SimFight {
 
   /// A ward's rank adds block, not a strike (TowerRun.wardRanks).
   final bool wardRanks;
+
+  /// A rank gains at least one on its main number (TowerRun.rankFloor).
+  final bool rankFloor;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).

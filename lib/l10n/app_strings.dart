@@ -4119,6 +4119,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Block {from} to {to}',
     AppLanguage.fr: 'Blocage {from} \u00e0 {to}',
   },
+  'tower_rank_die_mana': {
+    AppLanguage.en: 'Mana {from} to {to}',
+    AppLanguage.fr: 'Mana {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
@@ -5812,6 +5816,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Keep a couple of potions in the bag: they decide the hard fights.',
     AppLanguage.fr:
         'Gardez quelques potions dans le sac\u00a0: elles décident les combats durs.',
+  },
+  // Fell with a potion they had the time to drink (#1744).
+  'tower_recap_hint_potion_unused': {
+    AppLanguage.en: 'A potion kept is a potion lost: drink before the blow.',
+    AppLanguage.fr: 'Potion gardée, potion perdue\u00a0: buvez avant le coup.',
   },
   'tower_recap_hint_die': {
     AppLanguage.en:

@@ -160,7 +160,8 @@ class TowerKiller {
   /// the killing blow.
   final List<TowerKillerHit> hits;
 
-  /// The potions left in the bag.
+  /// The potions the fight left, as its potion button counted them (the
+  /// flask's and the bag's).
   final int potionsLeft;
 
   final TowerDeathCause cause;
@@ -185,6 +186,20 @@ class TowerKiller {
   final bool otherDie;
   final int gearScore;
   final bool spellLearned;
+
+  /// Whether the hero fell with a potion they had the time to drink: some
+  /// left, and wounded on a turn of their own before the end. Not when the
+  /// foes' first blows did it (an ambush's opening is round 0), nor from
+  /// full health in one round, where a potion would have been refused.
+  bool get potionUnused {
+    if (potionsLeft <= 0 || round <= 0) return false;
+    if (healthBefore < maxHealth) return true;
+    // A status ticks before the hero's turn: the last turn they had is the
+    // round before's, and the first one began at full health.
+    if (tick.isNotEmpty) return round > 2;
+    // Less lost in the last round than the full bar holds: it was not full.
+    return lastRoundDamage < maxHealth;
+  }
 
   /// The floor band (0: floors 1–5, ..., 5: floors 26–30).
   int get band => towerRecapBandOf(floor);
@@ -375,7 +390,7 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
             skill: h.skill,
             damage: h.damage),
     ],
-    potionsLeft: max(0, min(run.potions, potionsLeft ?? run.potions)),
+    potionsLeft: max(0, potionsLeft ?? run.potions),
     cause: cause,
     affix: cause == TowerDeathCause.affix ? affixes.first : null,
     healthBefore: run.health,
@@ -411,6 +426,10 @@ const int towerRecapPotionsHint = 2;
 String towerRecapHintIdOf(TowerRecapChoice choice) =>
     'tower_recap_hint_${choice.name}';
 
+/// The hint id of a potion left undrunk ([TowerKiller.potionUnused]), said
+/// before any other (#1744).
+const String towerRecapUnusedPotionHintId = 'tower_recap_hint_potion_unused';
+
 /// The hint id when no choice of the table fits: one per cause,
 /// 'tower_recap_hint_cause_boss' and so on.
 String towerRecapCauseHintIdOf(TowerDeathCause cause) =>
@@ -418,6 +437,7 @@ String towerRecapCauseHintIdOf(TowerDeathCause cause) =>
 
 /// Every hint id [towerRecapHintOf] may return (Narrative writes each).
 List<String> get towerRecapHintIds => [
+      towerRecapUnusedPotionHintId,
       for (final c in TowerRecapChoice.values) towerRecapHintIdOf(c),
       for (final c in TowerDeathCause.values) towerRecapCauseHintIdOf(c),
     ];
@@ -434,10 +454,11 @@ bool towerRecapHad(TowerKiller killer, TowerRecapChoice choice) =>
       TowerRecapChoice.spell => killer.spellLearned,
     };
 
-/// The hint for [killer] (of [run], the climb it ended): the first choice
-/// of its cause's and band's row of the table (towerRecapHints) the climb
+/// The hint for [killer] (of [run], the climb it ended): the potion left
+/// undrunk; else the first choice of its cause's and band's row of the table (towerRecapHints) the climb
 /// did not have; else its cause's own hint.
 String towerRecapHintOf(TowerKiller killer, TowerRun run) {
+  if (killer.potionUnused) return towerRecapUnusedPotionHintId;
   final row = towerRecapHints[killer.cause]?[killer.band] ?? const [];
   for (final choice in row) {
     if (!towerRecapHad(killer, choice)) return towerRecapHintIdOf(choice);

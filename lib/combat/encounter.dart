@@ -86,6 +86,7 @@ class EncounterModifiers {
     this.towerCoreSleeps = false,
     this.towerDecFixes = false,
     this.towerWardRanks = false,
+    this.towerRankFloor = false,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -272,6 +273,11 @@ class EncounterModifiers {
   /// combat_engine.dart's applySkillTier). False in the story.
   final bool towerWardRanks;
 
+  /// A rank gains at least one on its skill's main number (rules 33,
+  /// TowerRun.rankFloor; combat_engine.dart's applySkillTier). False in the
+  /// story and on an older climb.
+  final bool towerRankFloor;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -394,6 +400,7 @@ class EncounterModifiers {
         towerCoreSleeps: towerCoreSleeps,
         towerDecFixes: towerDecFixes,
         towerWardRanks: towerWardRanks,
+        towerRankFloor: towerRankFloor,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
