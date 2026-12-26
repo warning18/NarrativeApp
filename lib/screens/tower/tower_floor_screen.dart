@@ -44,7 +44,8 @@ import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_run.dart';
-import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
+import '../../data/tower/tower_gear_choice.dart'
+    show towerGearChoiceOn, towerGearSlotEmpty;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
 import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart';
@@ -602,6 +603,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         : run.copyWith(held: card));
   }
 
+  /// Card [i] taken: held for its Confirm or its question, but a piece of gear
+  /// for an empty slot is put on at once (#1944).
+  void _take(TowerRun run, TowerData data, int i) {
+    if (towerGearChoiceOn &&
+        run.table == TowerTableKind.loot &&
+        run.offer[i].kind == TowerRewardKind.gear &&
+        towerGearSlotEmpty(run, data, run.offer[i].id)) {
+      _pending = i;
+      _pickGear(run, data, true);
+      return;
+    }
+    _hold(run, i);
+  }
+
   /// The card [run] holds (TowerRun.held) where it stands on the table, or
   /// null: a table changed since finds it no more.
   int? _heldOn(TowerRun run) {
@@ -742,6 +757,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final shown = _stopShown;
     final view = descentStopOf(run);
     final stem = shown?.stem ?? descentStopStem(view!);
+    final healthFull = run.health >= towerHeroOf(run, data).maxHealth;
     Future<void> choose(int option) async {
       final language = ref.read(appLanguageProvider);
       final next = descentChooseStop(run, data, option);
@@ -757,7 +773,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       final outcome = descentOutcomeLine(language, stem, option,
           passed: done?.passed,
           hexed: hexed,
-          stat: towerHeroOf(run, data).preferredStat);
+          stat: towerHeroOf(run, data).preferredStat,
+          healthFull: healthFull);
       if (key != null && mounted) {
         setState(() => _stopShown = (
               stem: stem,
@@ -805,7 +822,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             resultKey: shown?.result,
             effects: [
               for (var i = 0; i < options; i++)
-                descentEffectLine(language, stem, i),
+                descentEffectLine(language, stem, i, healthFull: healthFull),
             ],
             outcome: shown?.outcome,
             onChoose: choose,
@@ -1371,7 +1388,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                                           byTheFire: bonfire,
                                                                                                           // A card picked waits for Confirm; leaving the
                                                                                                           // table (Not now) is final at once.
-                                                                                                          onPick: (i) => i == null ? _pick(run, data, null) : _hold(run, i),
+                                                                                                          onPick: (i) => i == null ? _pick(run, data, null) : _take(run, data, i),
                                                                                                         )
                                                                                                       : run.stallOffer.isNotEmpty
                                                                                                           ? TowerOfferView(
@@ -1401,6 +1418,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                                               // panel: the flag leaves the store for the fight.
                                                                                                               onLeaveStore: merchant ? () => setState(() => _storeUp = null) : () => _leaveStore(run),
                                                                                                               storeShown: !merchant || _storeUp == storeKey,
+                                                                                                              waits: !_arrivalLoaded || arrivalShown || _ambushUp == '${run.seed}:${run.floor}',
                                                                                                               onBargain: (take) => _bargain(run, data, take),
                                                                                                               onShortcut: (take) => ref.read(towerProvider.notifier).setRun(towerChooseShortcut(run, data, take)),
                                                                                                             ),
@@ -1736,6 +1754,7 @@ class _FloorIntro extends ConsumerWidget {
     this.onFace,
     this.event,
     this.storeShown = true,
+    this.waits = false,
     this.onSkyOpen,
   });
 
@@ -1746,6 +1765,10 @@ class _FloorIntro extends ConsumerWidget {
   /// landing by the fire it opens by a tap on the merchant and closes back
   /// to the scene.
   final bool storeShown;
+
+  /// The arrival's window is up (or not known yet): the floor's own windows
+  /// wait for it to close, one at a time (#1942).
+  final bool waits;
 
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
@@ -2199,6 +2222,9 @@ class _FloorIntro extends ConsumerWidget {
               ),
             ))
         : scrollView;
+    if (waits && (modalCard != null || storeAlone)) {
+      return IgnorePointer(child: page);
+    }
     // The merchant's room is not a sheet, but it too opens behind the card
     // (the user, 7 December 2026: card, then the room, every time).
     if (modalCard == null) {

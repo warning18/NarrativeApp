@@ -178,6 +178,7 @@ class TowerEventCard extends ConsumerWidget {
           deal: view.deal,
           dealCost: view.dealCost ?? 0,
           dealGain: view.dealGain ?? 0,
+          healthFull: view.healthFull,
           lead: towerClanLead(ref, ranks,
               towerBargainClans[view.deal?.name ?? 'tally'], 'bargain',
               // The Courtier's cost is his Hex, never lowered by the rank.
