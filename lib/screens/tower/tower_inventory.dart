@@ -58,7 +58,9 @@ class TowerInventoryView extends ConsumerStatefulWidget {
 
 class _InventoryState extends ConsumerState<TowerInventoryView> {
   /// A worn slot ('Weapon') or a piece set aside (its id) being read.
+  /// The potion box is read as a piece, by its key.
   String? _slot, _piece;
+  static const _potions = 'tower_bag_potions';
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +137,12 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
 
     // The bag's cells: the potions, the antidotes, then the pieces set aside.
     final cells = <Widget>[
-      _supply('tower_bag_potions', 'potion', flask + run.potions),
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () =>
+            setState(() => _piece = _piece == _potions ? null : _potions),
+        child: _supply(_potions, 'potion', flask + run.potions),
+      ),
       _supply('tower_bag_antidotes', 'antidote', run.antidotes),
       for (final id in aside)
         _bagPiece(id, row(id), on: _piece == id, onTap: () {
@@ -162,9 +169,6 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           child: Text(
               tr(ref, 'tower_bm_bag')
                   .replaceAll('{t}', '${flask + run.potions}')
-                  .replaceAll('{f}', '$flask')
-                  .replaceAll('{p}', '${run.potions}')
-                  .replaceAll('{cap}', '${towerBagCapOf(run)}')
                   .replaceAll('{a}', '${run.antidotes}'),
               key: const Key('tower_bag_line'),
               style: inkProse(12, inkPaper, weight: FontWeight.w700)),
@@ -222,6 +226,16 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
               i < cells.length ? cells[i] : _emptyCell(),
           ],
         ),
+        if (_piece == _potions) ...[
+          const SizedBox(height: 8),
+          Text(
+              tr(ref, 'tower_bm_potions')
+                  .replaceAll('{f}', '$flask')
+                  .replaceAll('{p}', '${run.potions}')
+                  .replaceAll('{cap}', '${towerBagCapOf(run)}'),
+              key: const Key('tower_bag_potions_detail'),
+              style: inkProse(12, inkPaper)),
+        ],
         if (read != null) ...[
           const SizedBox(height: 8),
           _compareBar(read, readId!, lang, aside: _piece != null, row: row),
