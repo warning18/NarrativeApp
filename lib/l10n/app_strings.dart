@@ -4264,9 +4264,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // At full health (#1946); with no Hex to lift, tower_door_figure_rest_full.
   'tower_door_figure_shrine_full_hex': {
-    AppLanguage.en: 'Health is full; a Hex on the next fight is lifted.',
+    AppLanguage.en: 'Health is full: a Hex on the next fight is lifted.',
     AppLanguage.fr:
-        'Santé au maximum\u00a0; un mauvais sort sur le prochain combat est levé.',
+        'Santé au maximum\u00a0: un mauvais sort sur le prochain combat est levé.',
   },
   'tower_door_figure_cache': {
     AppLanguage.en: '+{coins} coins.',
