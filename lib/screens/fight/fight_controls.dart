@@ -615,7 +615,9 @@ extension _FightControls on _FightScreenState {
     final down = manaRect != null && (_simple || _colossus != null);
     // Never over a fighter's feet (on the giants' page the hero stands on the
     // meter's row).
-    var downTop = down ? manaRect.bottom + 4 : 0.0;
+    // The list takes the strip from its top (the mana row's own place: the
+    // strip is short now): the mana reads in the list's first line instead.
+    var downTop = down ? manaRect.top + 2 : 0.0;
     if (down) {
       final room = overlaySizeOf(context).height;
       for (final key in [
@@ -700,6 +702,28 @@ extension _FightControls on _FightScreenState {
               builder: (_, __) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // The mana, where the strip's own meter lies under the list.
+                  if (down)
+                    Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+                        child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                                key: const Key('spells_mana'),
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(manaIcon,
+                                      size: IconSize.s16, color: manaColor),
+                                  const SizedBox(width: 3),
+                                  Text('$_mana/$_maxMana',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color:
+                                              _mana >= _maxMana && _maxMana > 0
+                                                  ? inkGold
+                                                  : manaColor)),
+                                ]))),
                   if (twoCols)
                     for (var i = 0; i < known.length; i += 2)
                       Row(children: [
@@ -1063,8 +1087,15 @@ extension _FightControls on _FightScreenState {
           ],
           Text(
             '$_mana/$_maxMana',
-            style: const TextStyle(
-                fontWeight: FontWeight.bold, fontSize: 12, color: manaColor),
+            style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                // A full pool says so in gold (no word) on the new pages.
+                color: (_simple || _colossus != null) &&
+                        _maxMana > 0 &&
+                        _mana >= _maxMana
+                    ? inkGold
+                    : manaColor),
           ),
           if (_drawer && _maxMana <= 10) ...[
             const SizedBox(width: 4),
@@ -1609,6 +1640,7 @@ extension _FightControls on _FightScreenState {
       overflow: _drawerOverflow,
       spend: spend,
       fullLabel: tr(ref, 'pool_full'),
+      showFull: !(_simple || _colossus != null),
       overLabel: tr(ref, 'pool_over'),
       spiltLabel: tr(ref, 'pool_spilt'),
       spendLine: line,

@@ -29,6 +29,7 @@ class PoolMeter extends StatefulWidget {
     this.overflow = 0,
     this.spend = 0,
     this.fullLabel = 'FULL',
+    this.showFull = true,
     this.overLabel = 'OVER',
     this.spiltLabel = 'blotted +{n} this round',
     this.spendLine,
@@ -42,6 +43,10 @@ class PoolMeter extends StatefulWidget {
   /// Mana a held spell chip would pay (0 = no preview).
   final int spend;
   final String fullLabel;
+
+  /// False on the new fight pages: no word for a full pool (the number is
+  /// gold instead).
+  final bool showFull;
   final String overLabel;
 
   /// What the round's spill reads once the pool is back under the top
@@ -112,7 +117,7 @@ class _PoolMeterState extends State<PoolMeter> {
     );
     final label = spendLine ??
         switch (state) {
-          DrawerPoolState.full => fullLabel,
+          DrawerPoolState.full => widget.showFull ? fullLabel : null,
           DrawerPoolState.over => '$overLabel +$overflow',
           _ => spilt ? widget.spiltLabel.replaceAll('{n}', '$overflow') : null,
         };
