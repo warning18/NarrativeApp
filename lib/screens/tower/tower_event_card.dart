@@ -32,6 +32,9 @@ import 'tower_peaceful_cards.dart'
 
 /// The card of [view]'s event, or nothing when its floor holds none (a floor
 /// met again, or one shown only for its last result).
+/// Less is more, round 2 (prototype, pictures only): one sheet per event.
+const bool towerEventLean = true;
+
 class TowerEventCard extends ConsumerWidget {
   const TowerEventCard(this.view,
       {super.key,
@@ -681,16 +684,18 @@ class _ShortcutCard extends ConsumerWidget {
       lit: true,
       padding: towerEventPad(context),
       child: towerEventColumn(context, [
-        const TowerEventVignette('shortcut'),
-        TowerEventTag(PixelGlyphs.towerShortcut,
-            tr(ref, 'tower_event_shortcut'), inkPaper),
-        const SizedBox(height: 6),
-        Text(tr(ref, 'tower_event_shortcut_title'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
-        Text(tr(ref, 'tower_event_shortcut_body'),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        if (!towerEventLean) ...[
+          const TowerEventVignette('shortcut'),
+          TowerEventTag(PixelGlyphs.towerShortcut,
+              tr(ref, 'tower_event_shortcut'), inkPaper),
+          const SizedBox(height: 6),
+          Text(tr(ref, 'tower_event_shortcut_title'),
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontFamily: InkFonts.display)),
+          Text(tr(ref, 'tower_event_shortcut_body'),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
         Text(
             tr(
                 ref,
@@ -701,7 +706,8 @@ class _ShortcutCard extends ConsumerWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         // The tougher fight, marked as on the foes' own panels (an Elite, or
         // a pack made an Elite pack).
-        if ((view.elite ?? false) || (view.elitePack ?? false)) ...[
+        if (!towerEventLean &&
+            ((view.elite ?? false) || (view.elitePack ?? false))) ...[
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerLeft,
@@ -728,8 +734,9 @@ class _ShortcutCard extends ConsumerWidget {
               child: Text(tr(ref, 'tower_event_shortcut_decline')),
             ),
             lines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_event_shortcut_door_text'), ''),
+              if (!towerEventLean)
+                TowerEventOutcome(Icons.check, inkPaper,
+                    tr(ref, 'tower_event_shortcut_door_text'), ''),
             ],
           ),
         ] else
