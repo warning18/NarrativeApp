@@ -619,6 +619,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       _pickGear(run, data, true);
       return;
     }
+    // A Level Up's card is taken at once, no second confirmation (the user,
+    // 26 Dec); a card that asks a choice (a stat to raise) still asks it.
+    if (run.table == TowerTableKind.levelUp &&
+        run.offer[i].kind != TowerRewardKind.statPick) {
+      towerShowStandingToast(context, ref, run, data, run.offer[i]);
+      _pick(run, data, i);
+      return;
+    }
     _hold(run, i);
   }
 
