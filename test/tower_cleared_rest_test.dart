@@ -123,6 +123,10 @@ void main() {
         // The check's sheet comes up over the fire, not the old floor page.
         expect(find.byKey(const Key('tower_bonfire')), findsOneWidget,
             reason: 'the check to roll shows over the fire');
+        expect(find.byKey(const Key('tower_foe_banner')).hitTestable(),
+            findsNothing,
+            reason: 'under the sheet the flag is away: it would give the '
+                'result away (QA, 523)');
       }
       await tester.pumpWidget(const SizedBox());
       container.dispose();

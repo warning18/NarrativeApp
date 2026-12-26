@@ -498,66 +498,74 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               enemyIds: floor.enemyIds)
           .ignore();
     }
-    // Vica's first line points at the flag; tapping it is the answer.
-    return TowerVicaTarget(
-        id: 'flag',
-        child: Listener(
-            onPointerDown: (_) =>
-                ref.read(towerDiscoveryProvider.notifier).told('flag'),
-            child: TowerFoeBanner(
-              // A new one on each visit: the plate never shows on arrival.
-              key: ValueKey(
-                  'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
-              // A boon bought by the fire waits for its pick: no fight yet.
-              // Nor while a choice of the floor (its sheet over the fire)
-              // waits: the fight comes after it.
-              enabled: !_busy &&
-                  run.stallOffer.isEmpty &&
-                  !run.checkPending &&
-                  (resting ||
-                      towerLandingStepOf(run, data) != TowerLandingStep.event),
-              climb: resting,
-              edgeRoom: edgeRoom,
-              // A cleared floor's flag says the next fight's too (QA's star
-              // guard): it leads on to it.
-              marks: marks,
-              roomFree: _fireBareNow,
-              guardian: floor.kind == TowerFloorKind.warden,
-              elite: floor.elite || floor.elitePack,
-              // What the fire no longer says over the scene: the traits, the
-              // ground's condition, a Hex.
-              traits: [
-                for (final a in floor.affixes) tr(ref, affixLabelKey(a)),
-                if (towerConditionOf(ahead, floor) case final c?
-                    when c != BattlefieldCondition.ambush)
-                  towerConditionTag(ref, c),
-                if (towerHexedOf(ahead)) tr(ref, 'tower_hex_tag'),
-              ].join(' · '),
-              after: setbackLine,
-              afterDetail: setbackDetail,
-              readable: !towerDiceUnreadable(ahead, data),
-              // A merchant's landing: the store is left as Back to the stair did,
-              // then the fight (v2.10.406).
-              onEnter: () => resting
-                  ? _climbOn(run, data)
-                  : _merchantNow(run, towerEventOf(run, data))
-                      ? _leaveMerchant(run, data)
-                      : _fight(run, data),
-              foes: [
-                for (var i = 0; i < floor.enemyIds.length; i++)
-                  TowerFoeInfo(
-                    floor.enemyIds[i],
-                    towerEnemyName(
-                        enemies[floor.enemyIds[i]], floor.enemyIds[i]),
-                    words:
-                        '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
-                    windUp: i < windUps.length && windUps[i] != null
-                        ? tr(ref, 'tower_windup_plate')
-                            .replaceAll('{n}', '${windUps[i]}')
-                        : null,
-                  ),
-              ],
-            )));
+    // Vica's first line points at the flag; tapping it is the answer. Under
+    // a setback's sheet, before its roll, the flag is away: the floor it
+    // names would give the result away (QA, 523).
+    return Visibility(
+        visible: !run.checkPending,
+        maintainState: true,
+        maintainSize: true,
+        maintainAnimation: true,
+        child: TowerVicaTarget(
+            id: 'flag',
+            child: Listener(
+                onPointerDown: (_) =>
+                    ref.read(towerDiscoveryProvider.notifier).told('flag'),
+                child: TowerFoeBanner(
+                  // A new one on each visit: the plate never shows on arrival.
+                  key: ValueKey(
+                      'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
+                  // A boon bought by the fire waits for its pick: no fight yet.
+                  // Nor while a choice of the floor (its sheet over the fire)
+                  // waits: the fight comes after it.
+                  enabled: !_busy &&
+                      run.stallOffer.isEmpty &&
+                      !run.checkPending &&
+                      (resting ||
+                          towerLandingStepOf(run, data) !=
+                              TowerLandingStep.event),
+                  climb: resting,
+                  edgeRoom: edgeRoom,
+                  // A cleared floor's flag says the next fight's too (QA's star
+                  // guard): it leads on to it.
+                  marks: marks,
+                  roomFree: _fireBareNow,
+                  guardian: floor.kind == TowerFloorKind.warden,
+                  elite: floor.elite || floor.elitePack,
+                  // What the fire no longer says over the scene: the traits, the
+                  // ground's condition, a Hex.
+                  traits: [
+                    for (final a in floor.affixes) tr(ref, affixLabelKey(a)),
+                    if (towerConditionOf(ahead, floor) case final c?
+                        when c != BattlefieldCondition.ambush)
+                      towerConditionTag(ref, c),
+                    if (towerHexedOf(ahead)) tr(ref, 'tower_hex_tag'),
+                  ].join(' · '),
+                  after: setbackLine,
+                  afterDetail: setbackDetail,
+                  readable: !towerDiceUnreadable(ahead, data),
+                  // A merchant's landing: the store is left as Back to the stair did,
+                  // then the fight (v2.10.406).
+                  onEnter: () => resting
+                      ? _climbOn(run, data)
+                      : _merchantNow(run, towerEventOf(run, data))
+                          ? _leaveMerchant(run, data)
+                          : _fight(run, data),
+                  foes: [
+                    for (var i = 0; i < floor.enemyIds.length; i++)
+                      TowerFoeInfo(
+                        floor.enemyIds[i],
+                        towerEnemyName(
+                            enemies[floor.enemyIds[i]], floor.enemyIds[i]),
+                        words:
+                            '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
+                        windUp: i < windUps.length && windUps[i] != null
+                            ? tr(ref, 'tower_windup_plate')
+                                .replaceAll('{n}', '${windUps[i]}')
+                            : null,
+                      ),
+                  ],
+                ))));
   }
 
   /// The merchant's panel up on a merchant's landing (`seed:floor`), and the
