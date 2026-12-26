@@ -212,6 +212,7 @@ class Still {
 
   /// The Tower's floor win: the packet and the coins shown where the foe stood.
   final ({List<String> packets, int coins})? winLoot;
+
   /// The calling's core asleep (the Green Descent's gated floors).
   final bool coreSleeps;
 
