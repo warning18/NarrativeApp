@@ -834,7 +834,7 @@ extension _FightRewards on _FightScreenState {
   /// dice speed dividing it, never under 0.6 s (2x and 4x: 0.6 s). A tap leaves at once.
   Duration _towerWinHold() {
     final factor = ref.read(diceSpeedProvider).factor;
-    return Duration(milliseconds: (800 * PaceNow.action / factor).round());
+    return towerWinHold(PaceNow.action, factor);
   }
 
   /// The battle, which a tap leaves once the fight is won and settled.
