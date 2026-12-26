@@ -336,10 +336,6 @@ void main() {
     await settle(tester, 6);
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    // The card taken is shown once more before it flies to its tab.
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-    }
     await settle(tester, 30);
     expect(find.byKey(const Key('tower_place_title')), findsOneWidget,
         reason: 'the skill card taken waits for its face');

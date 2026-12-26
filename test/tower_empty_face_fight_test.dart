@@ -26,8 +26,6 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
-import 'package:narrative_data_app/l10n/app_locale.dart';
-import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
@@ -161,13 +159,6 @@ void main() {
       await tapKey(tester, 'tower_continue');
       expect(await tapKey(tester, 'tower_fight'), isTrue,
           reason: 'the floor holds its fight');
-      final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(tester, 10);
-      }
     }
     final die = debugFightPlayerDie;
     expect(die, isNotNull, reason: 'the fight built no die');

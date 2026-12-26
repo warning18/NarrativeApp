@@ -64,14 +64,16 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
         (ref.watch(towerProvider).value ?? const TowerState()).progress;
     final counts = towerMarksCounts(progress);
 
+    // An unlock that needs another bought first says which, under its name.
+    bool waits(TowerUnlock u) =>
+        !progress.unlocked.contains(u.id) &&
+        u.needs != null &&
+        !progress.unlocked.contains(u.needs);
+
     Widget unlockRow(TowerUnlock u) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Opacity(
-            opacity: !progress.unlocked.contains(u.id) &&
-                    u.needs != null &&
-                    !progress.unlocked.contains(u.needs)
-                ? 0.55
-                : 1,
+            opacity: waits(u) ? 0.55 : 1,
             child: InkPaperPanel(
               key: Key('tower_unlock_${u.id}'),
               wear: false,
@@ -84,6 +86,16 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                       children: [
                         Text(tr(ref, 'tower_unlock_${u.id}'),
                             style: paper.bodyMedium),
+                        if (waits(u))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                                '${tr(ref, 'tower_unlock_first')}'
+                                '${tr(ref, 'tower_unlock_${u.needs}').replaceAll(RegExp(r'[.]$'), '')}',
+                                key: Key('tower_unlock_first_${u.id}'),
+                                style:
+                                    paper.bodySmall?.copyWith(color: inkGrey)),
+                          ),
                       ],
                     ),
                   ),

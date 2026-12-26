@@ -2670,6 +2670,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Buy',
     AppLanguage.fr: 'Acheter',
   },
+  'tower_unlock_first': {
+    AppLanguage.en: 'First: ',
+    AppLanguage.fr: 'D’abord\u00a0: ',
+  },
   'tower_owned': {
     AppLanguage.en: 'Owned',
     AppLanguage.fr: 'Acquis',
@@ -13314,6 +13318,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'the_enemy_label': {AppLanguage.en: 'The enemy', AppLanguage.fr: "L’ennemi"},
   'elite_prefix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  // A warden that is not a giant, on its plate.
+  'guardian_prefix': {AppLanguage.en: 'Guardian', AppLanguage.fr: 'Gardien'},
   // Elite after a French name (enemy_title.dart); English puts elite_prefix
   // before it.
   'elite_suffix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'd’élite'},

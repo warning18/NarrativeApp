@@ -372,14 +372,6 @@ Future<TowerPlay> playTower(
             'AFTER FIGHT TAP (floor $floorsPlayed): ${seen()} barriers=${find.byType(ModalBarrier).evaluate().length}');
       }
       // the fight
-      final enter = find.text(t('enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await shot('floor-$floorsPlayed-prebattle');
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(10);
-      }
       var shotRolled = false;
       var rounds = 0;
       final ended = FightEnd(tester);

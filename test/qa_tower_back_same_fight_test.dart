@@ -137,9 +137,6 @@ class _Play {
 
   /// The first round played: what is written at each step.
   Future<List<List<String>>> round() async {
-    if (rig.has('fight_enter_battle')) {
-      await rig.tapKey('fight_enter_battle');
-    }
     await ready();
     final out = [words()];
     expect(await page.roll(), isTrue);
