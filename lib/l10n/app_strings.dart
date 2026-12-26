@@ -2672,7 +2672,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_unlock_first': {
     AppLanguage.en: 'First: ',
-    AppLanguage.fr: 'D’abord : ',
+    AppLanguage.fr: 'D’abord\u00a0: ',
   },
   'tower_owned': {
     AppLanguage.en: 'Owned',
