@@ -1095,8 +1095,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // A new skill waits for its face (the trial, tower_skill_face.dart): the
     // step comes before anything else on the landing.
     if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
-      // No title bar (less is more, round 2): the fire's top strip, the
-      // notes in their corner.
+      // No title bar (less is more, round 2): the fire's top strip with no
+      // weather (back, the floor, the notes).
       final topPad = MediaQuery.paddingOf(context).top;
       return Scaffold(
         // A descent's jungle stays behind the step (#1842: a Tower room,
@@ -1125,16 +1125,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             Positioned(
               top: topPad,
               left: 0,
-              right: feedbackSlotWidth + 6,
+              right: 0,
               child: TowerFireTop(
-                  run: run,
-                  onBack: () => _leave(run),
-                  onSky: () => showTowerForecast(context, run)),
+                  run: run, onBack: () => _leave(run), onSky: null),
             ),
-            Positioned(
-                top: topPad + 4,
-                right: 4,
-                child: const FeedbackSlot(key: Key('tower_place_notes'))),
           ]),
         ),
       );

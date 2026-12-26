@@ -56,22 +56,8 @@ class TowerCallingTiles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final files = ref.watch(heroDollFilesProvider).value ?? const {};
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // Less is more (prototype): step 1 above already names the people.
-      if (false)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-              tr(ref, 'tower_callings_row')
-                  .replaceAll('{people}', peopleName)
-                  .toUpperCase(),
-              key: const Key('rp_callings_row'),
-              style: const TextStyle(
-                  fontFamily: InkFonts.prose,
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w700,
-                  color: inkGold)),
-        ),
+      // No heading: step 1 above already names the people (less is
+      // more, round 2).
       IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final id in _ordered) ...[

@@ -146,10 +146,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       } else if (held != null) {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
-        // The die's own glyph: its value and its kind (ATK, DEF...).
-        // Under 50 dp the kind (ATK, DEF) would touch the edge: the name
-        // under the plate says it.
-        glyph = towerDieGlyph(f, lang: lang, kind: t >= 50);
+        // The die's own glyph: its value and its kind (ATK, DEF...), at
+        // every size now that only the chosen face has a name under it.
+        glyph = towerDieGlyph(f, lang: lang, kind: true);
       }
       final String label;
       if (chosen) {
@@ -396,26 +395,19 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           ),
         ),
       ];
+      // Keep my die, with what it costs as its second line (the manager,
+      // 26 Dec: the random face goes, two ways only).
       final otherParts = <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          // Two ways only (the manager, 26 Dec): the random face goes.
+          padding: EdgeInsets.fromLTRB(16, 8, 16, short ? 8 : 14),
           child: InkButton(
             buttonKey: const Key('tower_place_keep'),
-            maxLines: 1,
             label: tr(ref, 'tower_place_keep'),
+            subLabel: tr(ref, 'tower_place_keep_note'),
+            height: short ? 44 : 52,
             minWidth: box.maxWidth - 32,
             onPressed: () => widget.onPlace(towerSkillKeptOff),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, short ? 4 : 6, 16, short ? 8 : 14),
-          child: Text(tr(ref, 'tower_place_keep_note'),
-              textAlign: TextAlign.center,
-              maxLines: short ? 1 : null,
-              overflow: short ? TextOverflow.ellipsis : null,
-              style: const TextStyle(
-                  fontFamily: InkFonts.prose, fontSize: 11, color: inkGrey)),
         ),
       ];
       Widget scroll(double room) => SingleChildScrollView(
@@ -432,25 +424,6 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (false)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                              // On one line, a size down if it must: the skill's
-                              // effect line under its name takes that room (D), and
-                              // the buttons stay clear of the phone's bar.
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(tr(ref, 'tower_place_title'),
-                                    key: const Key('tower_place_title'),
-                                    maxLines: 1,
-                                    style: const TextStyle(
-                                        fontFamily: InkFonts.display,
-                                        fontSize: 26,
-                                        height: 1.1,
-                                        color: inkPaper)),
-                              ),
-                            ),
                           InkSeasonBehind(
                               child: Container(
                                   margin: const EdgeInsets.symmetric(

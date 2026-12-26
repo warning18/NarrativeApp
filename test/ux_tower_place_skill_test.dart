@@ -91,9 +91,11 @@ void main() {
     final faces = towerSkillFacesOf(run, data);
     final open = faces.where((f) => !f.locked).toList();
     await boot(tester, run);
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+    // No heading and no title bar (less is more, round 2): the new skill's
+    // card heads the step.
+    expect(find.byKey(const Key('tower_place_title')), findsNothing);
     expect(find.byKey(const Key('tower_place_skill')), findsOneWidget);
-    expect(find.byKey(const Key('tower_place_strip')), findsOneWidget);
+    // Nothing lost on the face offered first: no line yet (round 2).
     await shot(tester, 'place_skill_360');
     // The bot's pick carries the thumb.
     final pick = faces.where((f) => f.recommended).toList();
@@ -135,21 +137,26 @@ void main() {
     await boot(tester, climb());
     await tester.tap(find.byKey(const Key('tower_place_confirm')));
     await settleRounds(tester, rounds: 20, realMs: 40);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
   });
 
   testWidgets('Keep my die as it is declines', (tester) async {
     await boot(tester, climb());
     await tester.tap(find.byKey(const Key('tower_place_keep')));
     await settleRounds(tester, rounds: 20, realMs: 40);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
   });
 
-  testWidgets('Let the die decide places', (tester) async {
+  testWidgets('two ways only: no random face; Keep says what it costs',
+      (tester) async {
     await boot(tester, climb());
-    await tester.tap(find.byKey(const Key('tower_place_decide')));
-    await settleRounds(tester, rounds: 20, realMs: 40);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_decide')), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('tower_place_keep')),
+            matching: find.text('The new skill is lost too.')),
+        findsOneWidget,
+        reason: 'what Keep costs is its second line');
   });
 
   testWidgets(
@@ -158,14 +165,10 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await boot(tester, climb(), size: const Size(320, 568), lang: 'fr');
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+    expect(find.byKey(const Key('tower_place_skill')), findsOneWidget);
     expect(find.byKey(const Key('tower_place_scroll')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    for (final k in [
-      'tower_place_confirm',
-      'tower_place_decide',
-      'tower_place_keep'
-    ]) {
+    for (final k in ['tower_place_confirm', 'tower_place_keep']) {
       final f = find.byKey(Key(k));
       expect(f, findsOneWidget, reason: k);
       await tester.ensureVisible(f);

@@ -346,8 +346,12 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           accent: _step == 1 &&
               masteryOn &&
               towerMasteryRankOf(masteryPoints(shown)) >= 4,
-          // Less is more (prototype): the lock's line on a tap on it.
-          accentLabel: null,
+          accentLabel: _step == 1 && masteryOn
+              ? towerMasteryAccentText(ref, masteryPoints(shown))
+              : null,
+          // The calling's look: its line on a tap on the lock (less is
+          // more, round 2).
+          accentFolded: true,
           dots: _step == 0,
         ),
         if (_step == 0 || waits || keeps)

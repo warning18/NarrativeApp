@@ -254,8 +254,8 @@ class ChoiceCard extends ConsumerWidget {
     this.branches = false,
   });
 
-  /// The calling's three branches in place of the stat chips (less is more,
-  /// prototype): name, role, one line, branches.
+  /// The calling's branches in place of the stat chips (less is more, round
+  /// 2): name, role, one line, branches, whole above the choose button.
   final bool branches;
 
   final ChoiceBook book;
@@ -368,6 +368,8 @@ class ChoiceCard extends ConsumerWidget {
                                     .map((b) => b.name)
                                     .join(' · '),
                                 key: Key('choice_branches_$id'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface,
                                     fontWeight: FontWeight.w700)),
