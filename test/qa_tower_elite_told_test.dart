@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show towerEliteToldRules, towerRulesLive;
 import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -60,7 +62,9 @@ void main() {
     final wrong = <String>[];
     var alone = 0, elites = 0;
     for (var seed = 1; seed <= 5; seed++) {
-      final start = climb152(seed);
+      // On the rules that settle it, live or not yet.
+      final start =
+          climb152(seed, rules: max(towerRulesLive, towerEliteToldRules));
       for (var n = 1; n <= 30; n++) {
         final run = start.copyWith(floor: n);
         final floor = towerFloorOf(run, data152);
