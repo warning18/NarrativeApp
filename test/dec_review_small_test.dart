@@ -139,6 +139,12 @@ void main() {
       always('brace'),
     ];
     expect(await sheetOf(held, read: 100), contains(line));
+    // In the Tower every move is told now (the user's rule of 26 December
+    // 2026, towerMovesAlwaysTold): its die read whatever the Perception.
+    expect(await sheetOf(held), contains(line));
+    // With the read by Perception, as before: only when the die is read.
+    towerMovesAlwaysToldOverride = false;
+    addTearDown(() => towerMovesAlwaysToldOverride = null);
     expect(await sheetOf(held), isNot(contains(startsWith('Big hit: '))));
     // No big hit on its die.
     expect(await sheetOf([always('brace')], read: 100),

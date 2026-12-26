@@ -310,14 +310,16 @@ void main() {
     for (final veteran in [false, true]) {
       final rig = Rig152(tester, '', _en);
       await rig.boot({
-        ...runPrefs152(climb152(1, events: 0).copyWith(floor: 1)),
+        // A climb whose first floor is in fog: there only is a move hidden
+        // (2.10.518: the Tower tells the others).
+        ...runPrefs152(climb152(9, events: 0).copyWith(floor: 1)),
         'tower_discovery_v1': veteran
             ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
                 '"kept","fast","odds","flag"]}'
             : '{"unlocked":["stats","gear","dice","gold","flag"]}',
         'tower_inventory_hint_seen': true,
         'fight_face_tip_seen': true,
-        // Nobody reads this floor's foes.
+        // Nobody's eye pierces the fog.
         'gamedb_enemies': _unread,
       }, size: const Size(384, 832), fightSeed: 3);
       await rig.openTower();

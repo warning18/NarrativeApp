@@ -275,6 +275,30 @@ const Map<String, double> towerEmptyFaceDescentScale = {
   'warrior': 0.97,
 };
 
+/// The user's rule of 26 December 2026 (the feedback "missing the white bar
+/// before the roll"): in the Tower and the Descent every foe's next move is
+/// told, an attack with its number, unless the screen says it is hidden: an
+/// Ambush's opening round, a Dark floor, or a sky whose pair hides the foes'
+/// moves (fog); a tap on its "?" says which (fight_queries.dart's
+/// _shownTierFor, _hiddenWhyKey). Neither guile nor Perception nor dust or
+/// snow keeps it unread any more.
+bool get towerMovesAlwaysTold => towerMovesAlwaysToldOverride ?? true;
+
+/// The user's go of 26 December 2026: a keen eye sees through what hides a
+/// foe's move. The party's best Perception less the foe's guile at
+/// [towerSeeThroughFog] or more reads it through fog; at
+/// [towerSeeThroughDark] or more on a Dark floor too. An Ambush's opening
+/// round stays blind (its rule).
+const int towerSeeThroughFog = 5;
+
+/// See [towerSeeThroughFog].
+const int towerSeeThroughDark = 8;
+
+/// Tests only: false reads by Perception as before (an attack read at the
+/// category tier told in full); null, the rule.
+@visibleForTesting
+bool? towerMovesAlwaysToldOverride;
+
 /// The first rules of the Descent's correction (TowerRun.descentRetune).
 const int towerDescentRetuneRules = 30;
 
