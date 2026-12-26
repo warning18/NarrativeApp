@@ -97,7 +97,13 @@ void main() {
       } else {
         expect(line, findsOneWidget, reason: '$name ${lang.name}');
         final text = tester.widget<Text>(line).data!;
-        expect(text, contains('${run.floor}'));
+        // What follows the doors, not a floor number (it read like the
+        // Elite door; round 2).
+        expect(
+            text.startsWith('Past the door') ||
+                text.startsWith('Après la porte'),
+            isTrue,
+            reason: text);
         expect(text.contains('pack') || text.contains('meute'), name == 'pack');
       }
       if (shots != null) {
