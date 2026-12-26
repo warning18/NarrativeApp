@@ -222,6 +222,27 @@ extension _FightCards on _FightScreenState {
     return (damage: capped - soaked, fire: fire - soaked);
   }
 
+  /// The blow a foe's plate tells: its own number, before any armour, block
+  /// or resistance of the hero's (it never moves while the hero's die
+  /// changes; what the blow does to the hero is told on the hero's own bar).
+  int? _toldBlowRaw(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (pending == null) return null;
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    if (pending.move.intent == EnemyIntent.charge && !pending.release) {
+      final plan = _plannedFaces(skills, items);
+      return _incomingDamage(foe, pending.move,
+          leaderStanding: _leaderStanding,
+          announced: true,
+          plan: plan,
+          round: _roundsStarted + 1);
+    }
+    final hit = _expectedHit(foe, skills, items);
+    return hit == null ? null : hit.net + hit.absorbed;
+  }
+
   /// What [foe]'s next blow takes from its target's health, for the plates:
   /// its share of the hero plate's loss when it lands this round; for a
   /// wind-up, the blow it releases in the next round, that round's Tide and

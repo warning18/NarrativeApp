@@ -147,8 +147,13 @@ class SpellRow extends StatefulWidget {
     required this.onInfo,
     this.infoKey,
     this.blood,
+    this.effect,
     this.compact = false,
   });
+
+  /// What the spell does, by its sign and its number (heal 6): shown beside
+  /// the price; the (i) keeps the rest.
+  final (IconData, String)? effect;
 
   final String name;
   final int cost;
@@ -226,6 +231,16 @@ class _SpellRowState extends State<SpellRow> {
                       const SizedBox(height: 2),
                       Row(children: [
                         ..._drops(),
+                        if (widget.effect case final e?) ...[
+                          const SizedBox(width: 4),
+                          Icon(e.$1, size: 13, color: c),
+                          Text(' ${e.$2}',
+                              key: const Key('spell_effect'),
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: c)),
+                        ],
                         if (widget.blood case final blood?)
                           Flexible(
                               child: Padding(
@@ -322,6 +337,16 @@ class _SpellRowState extends State<SpellRow> {
                                     ? manaColor
                                     : manaColor.withValues(alpha: 0.35)),
                       ),
+                    if (widget.effect case final e?) ...[
+                      const SizedBox(width: 6),
+                      Icon(e.$1, size: 15, color: c),
+                      Text(' ${e.$2}',
+                          key: const Key('spell_effect'),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
+                    ],
                     if (widget.blood case final blood?) ...[
                       const SizedBox(width: 6),
                       Text(blood,

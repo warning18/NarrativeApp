@@ -659,6 +659,23 @@ extension _FightControls on _FightScreenState {
                   : spellEffectColorOnIron(spell.effect),
               enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
               affordable: _canPaySpell(spell),
+              // What it does, by sign and number, beside its price.
+              effect: switch (spell.effect) {
+                SpellEffectKind.damage => (
+                    Icons.bolt,
+                    '${_spellAmountNow(spell, items)}'
+                  ),
+                SpellEffectKind.heal => (
+                    Icons.favorite,
+                    '+${_spellAmountNow(spell, items)}'
+                  ),
+                SpellEffectKind.block => (
+                    Icons.shield_outlined,
+                    '+${_spellAmountNow(spell, items)}'
+                  ),
+                SpellEffectKind.status => (Icons.sick, ''),
+                SpellEffectKind.cleanse => (Icons.clean_hands, ''),
+              },
               needsLabel:
                   '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
               // Ink one drop short: Open Nib pays it in health,

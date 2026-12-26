@@ -1248,8 +1248,12 @@ extension _FightSimple on _FightScreenState {
                       inlineElements: squeezed,
                       rolling: _foePhase,
                       heavy: _plateNext(e).windUp,
-                      heavyLabel: '${tr(ref, 'fury_heavy')} '
-                          '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
+                      // A sign with a count: the turns till the heavy blow
+                      // lands (1 next turn, 0 now), not a sentence.
+                      heavyLabel: e.chargedBlow != null ||
+                              (e.pendingMove?.release ?? false)
+                          ? '0'
+                          : '1',
                       hp: _shownHp('e:${e.key}', e.currentHealth),
                       maxHp: e.maxHealth,
                       // The aimed foe loses the blow (a resistance not yet met may
@@ -1265,6 +1269,10 @@ extension _FightSimple on _FightScreenState {
                                   _splashLoss(heroPreview, e), e.currentHealth),
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
+                      previewMax:
+                          heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
+                              ? min(heroPreview!.shownOn(e), e.currentHealth)
+                              : 0,
                       // A blow that surely fells it says KO after the arrow.
                       ko: heroBlow > 0 &&
                           e.isAlive &&
@@ -1538,6 +1546,31 @@ extension _FightSimple on _FightScreenState {
     }
     final word = _outcomeWord(acting.first, preview, heroBlow);
     if (word == null) return null;
+    // A face that does several things says each by its sign and its number
+    // ("mana +1 \u00b7 shield +4"), no words.
+    final bits = _outcomeBits(acting.first, preview, heroBlow);
+    if (bits.length > 1) {
+      IconData icon(String k) => switch (k) {
+            'heal' => Icons.favorite,
+            'guard' => Icons.shield_outlined,
+            'mana' => manaIcon,
+            _ => Icons.bolt,
+          };
+      return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+              key: const Key('simple_strike_word'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, b) in bits.indexed) ...[
+                  if (i > 0) Text(' \u00b7 ', style: ts(17)),
+                  Icon(icon(b.kind), size: 18, color: fxPaper),
+                  Text(
+                      ' ${b.kind == 'hit' || b.kind == 'heavy' ? '' : '+'}${b.n}',
+                      style: ts(17)),
+                ],
+              ]));
+    }
     // No sum for a face that deals nothing (its words say what it gives).
     final parts = (preview?.parts?.total ?? 0) > 0 ? preview?.parts : null;
     return GestureDetector(
@@ -1761,7 +1794,7 @@ extension _FightSimple on _FightScreenState {
     if (!m.orange && _tellsWindUpNext(e)) {
       return (
         icon: Icons.hourglass_top,
-        text: switch (_toldLoss(e)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(e)) { final n? => '$n', _ => null },
         windUp: true
       );
     }
@@ -2253,6 +2286,25 @@ extension _FightSimple on _FightScreenState {
 
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
+  List<({String kind, int n})> _outcomeBits(
+      _PartyMember a, _FacePreview? p, int heroBlow) {
+    final face = _currentFaces[a.id];
+    return [
+      if (heroBlow > 0 &&
+          (_carver || _tracker || _inker) &&
+          (p?.payoff ?? false))
+        (kind: 'heavy', n: heroBlow)
+      else if (heroBlow > 0)
+        (kind: 'hit', n: heroBlow),
+      if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
+      if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
+      if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value)
+      else if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained),
+    ];
+  }
+
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
     final face = _currentFaces[a.id];
     // The new dice's empty face (rules 28) says only that.

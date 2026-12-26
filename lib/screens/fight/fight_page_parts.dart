@@ -103,13 +103,24 @@ class _CutPainter extends CustomPainter {
 
 /// The thin health bar: red on dark blood, the blow on its way pale.
 class _Bar extends StatelessWidget {
-  const _Bar({required this.hp, required this.maxHp, this.preview = 0});
+  const _Bar(
+      {required this.hp,
+      required this.maxHp,
+      this.preview = 0,
+      this.previewMax = 0});
   final int hp, maxHp, preview;
+
+  /// The most the blow can take when a resistance is not known yet: the part
+  /// above [preview] is drawn paler (bright = sure, pale = possible).
+  final int previewMax;
 
   @override
   Widget build(BuildContext context) {
     final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);
     final after = maxHp <= 0 ? 0.0 : ((hp - preview) / maxHp).clamp(0.0, 1.0);
+    final least = maxHp <= 0
+        ? 0.0
+        : ((hp - math.max(preview, previewMax)) / maxHp).clamp(0.0, 1.0);
     return SizedBox(
       height: 6,
       child: DecoratedBox(
@@ -123,6 +134,14 @@ class _Bar extends StatelessWidget {
                 bottom: 0,
                 width: box.maxWidth * frac,
                 child: const ColoredBox(color: fxRed)),
+            if (previewMax > preview && after > least)
+              Positioned(
+                  key: const Key('fight_plate_preview_possible'),
+                  left: box.maxWidth * least,
+                  width: box.maxWidth * (after - least),
+                  top: 0,
+                  bottom: 0,
+                  child: ColoredBox(color: fxRedPale.withValues(alpha: .42))),
             if (preview > 0 && frac > after)
               Positioned(
                   key: const Key('fight_plate_preview'),
@@ -147,8 +166,13 @@ class _HpNumber extends StatelessWidget {
       this.showLoss = false,
       this.ko = false,
       this.unsure = false,
+      this.previewMax = 0,
       this.gain = 0});
   final int hp, maxHp, preview, gain;
+
+  /// The most the blow can take (a resistance not met yet): the health after
+  /// it is told as a range, "25 \u2192 9\u201317", in place of "17 ?".
+  final int previewMax;
 
   /// The loss told is the least it can be: "?" after the health left (#1918).
   final bool unsure;
@@ -190,7 +214,12 @@ class _HpNumber extends StatelessWidget {
           softWrap: false,
           style: style),
       Icon(Icons.arrow_forward, size: 12, color: style.color),
-      Text(ko ? 'KO' : '$after',
+      Text(
+          ko
+              ? 'KO'
+              : (previewMax > preview && unsure)
+                  ? '${(hp - previewMax + gain).clamp(0, maxHp)}\u2013$after'
+                  : '$after',
           key: ko ? const Key('fight_plate_ko') : null,
           maxLines: 1,
           softWrap: false,
@@ -198,7 +227,7 @@ class _HpNumber extends StatelessWidget {
               ? fightPlateText(11, color: fxRedPale, weight: FontWeight.w800)
               : style),
       // In the digits' font: the pixel font's "?" reads as a 9 beside them.
-      if (unsure && !ko && preview > 0)
+      if (unsure && !ko && preview > 0 && !(previewMax > preview))
         Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text('?',
@@ -367,6 +396,7 @@ class FightFoePlate extends StatelessWidget {
     this.preview = 0,
     this.ko = false,
     this.unsure = false,
+    this.previewMax = 0,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -421,6 +451,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// [preview] is the least it loses (a resistance not met yet): "?" after.
   final bool unsure;
+
+  /// With [unsure]: the most the blow can take (the range's far end).
+  final int previewMax;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -487,7 +520,12 @@ class FightFoePlate extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: fightPlateText(12));
     final hpText = _HpNumber(
-        hp: hp, maxHp: maxHp, preview: preview, ko: ko, unsure: unsure);
+        hp: hp,
+        maxHp: maxHp,
+        preview: preview,
+        ko: ko,
+        unsure: unsure,
+        previewMax: previewMax);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: dead ? null : onTap,
@@ -510,7 +548,11 @@ class FightFoePlate extends StatelessWidget {
                         color: fxPaper.withValues(alpha: 0.75),
                         weight: FontWeight.w400)),
               const SizedBox(height: 3),
-              _Bar(hp: hp, maxHp: maxHp, preview: preview),
+              _Bar(
+                  hp: hp,
+                  maxHp: maxHp,
+                  preview: preview,
+                  previewMax: unsure ? previewMax : 0),
               const SizedBox(height: 3),
               // The number and the next blow: side by side when
               // they fit, else one under the other, never cut.
@@ -532,12 +574,18 @@ class FightFoePlate extends StatelessWidget {
                     // "HEAVY" beside the damage; on the next line when the
                     // plate is narrow.
                     if (heavy && heavyLabel.isNotEmpty)
-                      Text(heavyLabel,
+                      Row(
                           key: const Key('fight_plate_heavy'),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: fightPlateText(11,
-                              color: fxRedPale, weight: FontWeight.w800)),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.hourglass_top,
+                                size: 12, color: fxRedPale),
+                            Text(heavyLabel,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: fightPlateText(11,
+                                    color: fxRedPale, weight: FontWeight.w800)),
+                          ]),
                   ]),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -820,8 +868,9 @@ class FightHpText extends StatelessWidget {
       this.preview = 0,
       this.ko = false,
       this.unsure = false,
+      this.previewMax = 0,
       this.showLoss = false});
-  final int hp, maxHp, preview;
+  final int hp, maxHp, preview, previewMax;
   final bool unsure;
   final bool showLoss;
 
@@ -835,6 +884,7 @@ class FightHpText extends StatelessWidget {
       preview: preview,
       showLoss: showLoss,
       ko: ko,
+      previewMax: previewMax,
       unsure: unsure);
 }
 
