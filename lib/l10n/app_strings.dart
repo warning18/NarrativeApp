@@ -4698,12 +4698,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'After this fight, a test of {stat}.',
     AppLanguage.fr: 'Après ce combat, un test de {stat}.',
   },
-  'discover_foedie': {
-    AppLanguage.en:
-        'That ? is the enemy’s next move. With more Perception, you can read it.',
-    AppLanguage.fr:
-        'Ce «\u00a0?\u00a0» est le prochain coup de l’ennemi. Avec plus de Perception, vous pourrez le lire.',
-  },
   'tower_door_goal': {
     AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
     AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
@@ -4713,89 +4707,62 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Entrer',
   },
   'discover_stats': {
-    AppLanguage.en:
-        'Woof! These are your Stats: health, armour and abilities. Peek in whenever you wonder how you are doing.',
+    AppLanguage.en: 'Woof! Your Stats: health, armour, abilities.',
     AppLanguage.fr:
-        'Wouf\u00a0! Voici vos Stats\u00a0: santé, armure et aptitudes. Jetez-y un œil quand vous vous demandez où vous en êtes.',
+        'Wouf\u00a0! Vos caractéristiques\u00a0: santé, armure, aptitudes.',
   },
   'discover_gear': {
-    AppLanguage.en:
-        'That is your Gear: what you wear. Look here when you find a better piece.',
-    AppLanguage.fr:
-        'Voilà votre Équipement\u00a0: ce que vous portez. Regardez ici quand vous trouvez mieux.',
+    AppLanguage.en: 'That is your Gear: what you wear.',
+    AppLanguage.fr: 'Voilà votre Équipement\u00a0: ce que vous portez.',
   },
   'discover_dice': {
-    AppLanguage.en:
-        'Those are your Dice, the ones you roll. Come here to see their faces and to set a skill on one.',
-    AppLanguage.fr:
-        'Voilà vos Dés, ceux que vous lancez. Venez ici voir leurs faces et poser une compétence sur l’un d’eux.',
+    AppLanguage.en: 'Your Dice: see their faces, set a skill on one.',
+    AppLanguage.fr: 'Vos dés\u00a0: voyez leurs faces, posez-y une compétence.',
   },
   'discover_spells': {
-    AppLanguage.en:
-        'You know a spell now! Find it under Spells and cast it during a round, before you confirm.',
+    AppLanguage.en: 'A new spell! Cast it from Spells, before you confirm.',
     AppLanguage.fr:
-        'Vous connaissez un sort\u00a0! Il est dans Sorts\u00a0: lancez-le pendant un tour, avant de confirmer.',
+        'Un sort\u00a0! Lancez-le depuis Sorts, avant de confirmer.',
   },
   // The Drawer's own word (callingLabelKeys).
   'discover_spells_mage': {
-    AppLanguage.en:
-        'You know a line now! Find it under Lines and draw it during a round, before you confirm.',
+    AppLanguage.en: 'A new line! Draw it from Lines, before you confirm.',
     AppLanguage.fr:
-        'Vous connaissez un trait\u00a0! Il est dans Traits\u00a0: tirez-le pendant un tour, avant de confirmer.',
+        'Un trait\u00a0! Tirez-le depuis Traits, avant de confirmer.',
   },
   'discover_gold': {
-    AppLanguage.en:
-        'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
-    AppLanguage.fr:
-        'Des pièces\u00a0! Dépensez-les aux étals et chez les marchands. J’espère qu’on y vend du pain.',
+    AppLanguage.en: 'Coins! Spend them at the stalls. I hope for bread.',
+    AppLanguage.fr: 'Des pièces\u00a0! À dépenser aux étals. J’espère du pain.',
   },
   'discover_weather': {
-    AppLanguage.en:
-        'There is weather now. Tap its tag and I will tell you what it does to the fight.',
+    AppLanguage.en: 'Weather! Tap its tag: I’ll tell you what it does.',
     AppLanguage.fr:
-        'Il y a de la météo, maintenant. Touchez son étiquette et je vous dis ce qu’elle change au combat.',
+        'Météo\u00a0! Touchez l’étiquette\u00a0: je vous dis ce qu’elle change.',
   },
   'discover_marks': {
-    AppLanguage.en:
-        'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
+    AppLanguage.en: 'Marks, earned from climbs: spend them on perks and clans.',
     AppLanguage.fr:
-        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en atouts, en apparences et en clans.',
+        'Les Marques gagnées\u00a0: à dépenser en atouts et en clans.',
   },
-  'discover_odds': {
-    AppLanguage.en:
-        'Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.',
+  'discover_cards': {
+    AppLanguage.en: 'Tap a card, or swipe it up to take it.',
     AppLanguage.fr:
-        'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
-  },
-  'discover_kept': {
-    AppLanguage.en:
-        'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',
-    AppLanguage.fr:
-        'Un dé gardé attend dans la rangée des Gardés pendant que les autres sont relancés. Touchez un dé pour le garder.',
+        'Touchez une carte, ou glissez-la vers le haut pour la prendre.',
   },
   'discover_oaths': {
-    AppLanguage.en:
-        'A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.',
+    AppLanguage.en: 'Swear to a clan: its die joins your bag from the start.',
     AppLanguage.fr:
-        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son dé est dans votre sac dès le premier étage.',
+        'Serment à un clan\u00a0: son dé dans votre sac dès le départ.',
   },
   'discover_descent': {
-    AppLanguage.en:
-        'You won! A second way down opens: the Green Descent, here. Choose it to go down.',
+    AppLanguage.en: 'You won! Choose the Green Descent for a second way down.',
     AppLanguage.fr:
-        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte, ici. Choisissez-la pour descendre.',
+        'Gagné\u00a0! Choisissez la Descente verte\u00a0: une seconde voie.',
   },
   'discover_heat': {
-    AppLanguage.en:
-        'The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.',
+    AppLanguage.en: 'The Heat: hotter climbs pay more Marks. Pick a level.',
     AppLanguage.fr:
-        'La Chaleur\u00a0: plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir.',
-  },
-  'discover_facetip': {
-    AppLanguage.en:
-        'That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.',
-    AppLanguage.fr:
-        'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
+        'La Chaleur\u00a0: plus c’est chaud, plus ça rapporte de Marques.',
   },
   'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
   'tower_vica_replay_title': {

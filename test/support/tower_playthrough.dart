@@ -288,7 +288,7 @@ Future<TowerPlay> playTower(
     if (has('tower_door_step') && floorsPlayed >= maxFloors) break;
     // What stands over the floor and takes its taps comes first.
     final over = const [
-      'tower_vica_ok',
+      'tower_vica_line_tap',
       'tower_event_intro',
       'tower_event_face',
       'tower_check_tap',

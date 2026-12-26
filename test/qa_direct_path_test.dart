@@ -97,7 +97,7 @@ void main() {
       String? last;
       for (var i = 0; i < 60 && !inFight(); i++) {
         final next = [
-          'tower_vica_ok',
+          'tower_vica_line_tap',
           'tower_event_intro',
           'tower_check_tap',
           'tower_event_face',

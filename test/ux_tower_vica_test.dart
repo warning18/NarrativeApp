@@ -49,10 +49,11 @@ void main() {
     d.reach('gear');
     await settleRounds(tester, rounds: 6, realMs: 20);
     // Reduced motion: she sits by the tab at once, one bubble only.
-    expect(key('practice_coach_dog'), findsOneWidget);
+    expect(key('tower_vica_line_portrait'), findsOneWidget);
     expect(key('tower_reveal_stats'), findsOneWidget);
     expect(key('tower_reveal_gear'), findsNothing, reason: 'one at a time');
-    // The Stats tab under her still opens, and that reads her line.
+    // A tap anywhere reads her line away and does nothing else: the Stats tab
+    // under it stays shut.
     await tester.tap(key('tower_bookmark_stats'));
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_reveal_stats'), findsNothing);
@@ -61,18 +62,16 @@ void main() {
     await settleRounds(tester, rounds: 6, realMs: 20);
     // One line a floor (#1863): the Gear's waits for the next floor.
     expect(key('tower_reveal_gear'), findsNothing, reason: 'one line a floor');
-    expect(key('practice_coach_dog'), findsNothing);
+    expect(key('tower_vica_line_portrait'), findsNothing);
     // On the next floor (a new visit here), the next line, and Got it sends
     // her away.
     towerVicaNewVisit();
     await tester.tap(key('tower_bookmark_stats'));
     await settleRounds(tester, rounds: 6, realMs: 20);
-    await tester.tap(key('tower_bookmark_stats'));
-    await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_reveal_gear'), findsOneWidget);
-    await tester.tap(key('tower_vica_ok'));
+    await tester.tap(key('tower_vica_line_tap'));
     await settleRounds(tester, rounds: 6, realMs: 20);
-    expect(key('practice_coach_dog'), findsNothing);
+    expect(key('tower_vica_line_portrait'), findsNothing);
     expect(container.read(towerDiscoveryProvider).pending, isEmpty);
   });
 }

@@ -73,7 +73,8 @@ void main() {
     await rig.settle(10);
     final flagLine = trFor(AppLanguage.en, 'discover_flag');
     expect(find.text(flagLine), findsOneWidget, reason: 'Vica shows the flag');
-    expect(rig.has('tower_vica_ok'), isFalse, reason: 'the tap is the answer');
+    expect(rig.has('tower_vica_line_ring'), isTrue,
+        reason: 'a thin ring on the flag; its tap is the answer');
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await rig.settle(10);
     expect(find.text(flagLine), findsNothing, reason: 'the flag was tapped');
