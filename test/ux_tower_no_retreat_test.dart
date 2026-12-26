@@ -116,9 +116,12 @@ void main() {
       await tester.tap(fb.first);
       await settle(24);
       final eb = find.text('Enter Battle');
-      await tester.ensureVisible(eb.first);
-      await tester.pump();
-      await tester.tap(eb.first);
+      // The page before the fight, while there is one (gone in v2.10.522).
+      if (eb.evaluate().isNotEmpty) {
+        await tester.ensureVisible(eb.first);
+        await tester.pump();
+        await tester.tap(eb.first);
+      }
       await settle(14);
       expect(
           await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);

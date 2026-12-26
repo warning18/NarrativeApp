@@ -33,7 +33,6 @@ void main() {
   });
   tearDown(() {
     simpleFightPage = was;
-    fightDirectStart = false;
   });
 
   final faces = [attack('None', 1), attack('None', 1), guard];

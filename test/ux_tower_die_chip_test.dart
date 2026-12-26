@@ -24,7 +24,9 @@ void main() {
     await rig.settle(30);
     await tester.tap(find.byKey(const Key('tower_fight')));
     await rig.settle(40);
-    await tester.tap(find.text('Enter Battle'));
+    // The page before the fight, while there is one (gone in v2.10.522).
+    final enter = find.text('Enter Battle');
+    if (enter.evaluate().isNotEmpty) await tester.tap(enter);
     await rig.settle(40);
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 1500)));
