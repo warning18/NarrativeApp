@@ -5062,6 +5062,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Hold a card first',
     AppLanguage.fr: 'Tenez d’abord une carte',
   },
+  // The direct path (2.10.522): the die's ⇄ mark on the fight page, and the
+  // sheet of the hero's dice it opens before the first roll.
+  // The fire's flag (2.10.522): a guardian's floor says so under "Fight".
+  'tower_banner_guardian': {
+    AppLanguage.en: 'Guardian',
+    AppLanguage.fr: 'Gardien',
+  },
+  'tower_die_swap': {
+    AppLanguage.en: 'Change die',
+    AppLanguage.fr: 'Changer de dé',
+  },
+  'tower_die_pick_title': {
+    AppLanguage.en: 'Fight with',
+    AppLanguage.fr: 'Combattre avec',
+  },
   'tower_fight_with': {
     AppLanguage.en: 'Fight with {die}',
     AppLanguage.fr: 'Combattre avec {die}',

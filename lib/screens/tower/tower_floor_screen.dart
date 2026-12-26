@@ -113,6 +113,7 @@ import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
 import 'tower_fuse_moment.dart';
 import 'tower_sky.dart' show towerSkyOf;
+import 'tower_die_pick.dart' show TowerRuleTag;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
@@ -428,6 +429,28 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
     final floor = towerFloorOf(ahead, data);
     final windUps = towerFoeWindUpOf(ahead, data);
+    final guardian = floor.kind == TowerFloorKind.warden ||
+        floor.kind == TowerFloorKind.boss;
+    final storm = ahead.weather &&
+        towerSkyOf(ahead.seed, ahead.floor,
+                rules: ahead.rules, clearUntil: ahead.skyClearUntil)
+            .storm;
+    final first = towerAmbushFloor(ahead) ||
+        towerConditionOf(ahead, floor) == BattlefieldCondition.ambush;
+    // The floor's fight on the cloth's foot (2.10.522).
+    final marks = [
+      if (floor.elite || floor.elitePack)
+        TowerBannerMark('elite', Icons.star, tr(ref, 'tower_floor_elite')),
+      if (first)
+        TowerBannerMark(
+            'first', Icons.flash_on, tr(ref, 'condition_ambush_tag')),
+      if (guardian)
+        TowerBannerMark(
+            'guardian', Icons.shield, tr(ref, 'tower_banner_guardian')),
+      if (storm)
+        TowerBannerMark(
+            'storm', Icons.thunderstorm, tr(ref, 'anomaly_thunderstorm')),
+    ];
     // Vica's first line points at the flag; tapping it is the answer.
     return TowerVicaTarget(
         id: 'flag',
@@ -442,6 +465,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               enabled: !_busy && run.stallOffer.isEmpty,
               climb: resting,
               edgeRoom: edgeRoom,
+              marks: resting ? const [] : marks,
+              guardian: !resting && floor.kind == TowerFloorKind.warden,
               readable: !towerDiceUnreadable(ahead, data),
               // A merchant's landing: the store is left as Back to the stair did,
               // then the fight (v2.10.406).
@@ -1665,14 +1690,19 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 /// by the fire under the top strip (fire B keeps them, 2.10.521).
 List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor) => [
       // Rules 5's early floors: the forced ambush, foes first.
+      // The foes striking first: the small dark tag with its icon, as the
+      // fight shows it (2.10.522).
       if (towerAmbushFloor(run))
-        towerTagBehind(InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+        towerTagBehind(TowerRuleTag(tr(ref, 'tower_ambush_tag'))),
       // Rules 29: the fight's condition, told before it (an
       // Ambush, the Dark, the High Ground, a Shrine, Cramped).
       if (towerConditionOf(run, floor) case final c?
           when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)))
-        towerTagBehind(InkTag(towerConditionTag(ref, c),
-            key: Key('tower_condition_${c.name}'), red: true)),
+        towerTagBehind(c == BattlefieldCondition.ambush
+            ? TowerRuleTag(towerConditionTag(ref, c),
+                key: Key('tower_condition_${c.name}'))
+            : InkTag(towerConditionTag(ref, c),
+                key: Key('tower_condition_${c.name}'), red: true)),
       // The Hex of a gamble card: this floor's foes 15% stronger.
       if (towerHexedOf(run))
         towerTagBehind(InkTag(tr(ref, 'tower_hex_tag'), red: true)),

@@ -25,6 +25,15 @@ const double towerFoeBannerWidth = 86;
 const double towerFoeBannerHeight = 130;
 const double _bannerK = 1.35;
 
+/// One icon at the foot of the banner's cloth: [id] names it for the tests,
+/// [label] for a screen reader.
+class TowerBannerMark {
+  const TowerBannerMark(this.id, this.icon, this.label);
+  final String id;
+  final IconData icon;
+  final String label;
+}
+
 /// What the long-press shows of one foe: its name, its words, and what it can
 /// do (null when it has nothing to say).
 class TowerFoeInfo {
@@ -44,7 +53,17 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     this.enabled = true,
     this.climb = false,
     this.edgeRoom = double.infinity,
+    this.marks = const [],
+    this.guardian = false,
   });
+
+  /// The floor's fight as small icons in a row at the cloth's foot (2.10.522:
+  /// an Elite, foes that strike first, a guardian, a storm); the pack's
+  /// count stays under the foe's shadow.
+  final List<TowerBannerMark> marks;
+
+  /// A guardian's floor: its word in gold under "Fight".
+  final bool guardian;
 
   /// The room between the banner's right side and the screen's edge: its
   /// words stay 10 dp inside the edge.
@@ -224,6 +243,30 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     ]),
                   ),
                 ),
+                if (widget.marks.isNotEmpty)
+                  Positioned(
+                    left: _flag(foes.first.id) ? 20 : 0,
+                    right: 0,
+                    bottom: 8,
+                    child: Center(
+                      child: Container(
+                        key: const Key('tower_foe_banner_marks'),
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                            color: inkBlack.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(3)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (final m in widget.marks)
+                            Semantics(
+                                label: m.label,
+                                child: Icon(m.icon,
+                                    key: Key('tower_banner_mark_${m.id}'),
+                                    size: 14,
+                                    color: inkGold)),
+                        ]),
+                      ),
+                    ),
+                  ),
               ]),
             ),
           ),
@@ -289,6 +332,11 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                             Text(word,
                                 key: const Key('tower_foe_banner_word'),
                                 style: wordStyle),
+                            if (widget.guardian && !widget.climb)
+                              Text(tr(ref, 'tower_banner_guardian'),
+                                  key: const Key('tower_foe_banner_guardian'),
+                                  style: wordStyle?.copyWith(
+                                      color: inkGold, fontSize: 11)),
                             if (showNames)
                               Text(names.join(', '),
                                   key: const Key('tower_foe_banner_names'),

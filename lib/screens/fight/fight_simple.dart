@@ -402,10 +402,11 @@ extension _FightSimple on _FightScreenState {
       // The sky and the anomaly: small chips in the top left corner.
       if (_sky.effectKey != null ||
           _anomalyChip() != null ||
-          _floorWord() != null)
+          _floorWord() != null ||
+          _firstTagShown)
         Positioned(
             left: 8,
-            top: pad.top + 4,
+            top: pad.top + 4 + _backRoom,
             right: 64,
             child: Material(
                 type: MaterialType.transparency,
@@ -415,6 +416,14 @@ extension _FightSimple on _FightScreenState {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // The foes strike first (an ambush): the one dark
+                          // tag, in the fire's words (2.10.522).
+                          if (_firstTagShown)
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: TowerRuleTag(
+                                    tr(ref, 'condition_ambush_tag'),
+                                    key: const Key('fight_first_tag'))),
                           // The floor on its own line, the weather and the
                           // anomaly under it: the plates never touch them.
                           if (_floorWord() case final f?)
@@ -773,7 +782,98 @@ extension _FightSimple on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ..._directMarks(box, pad),
         ]));
+  }
+
+  /// The room the direct path's back arrow takes above the corner marks.
+  double get _backRoom => _directBack ? 40 : 0;
+
+  /// Whether the direct path's back arrow shows: before the first roll,
+  /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
+  bool get _directBack => _direct && !_committed && !_over;
+
+  /// Whether the foes-strike-first tag shows: an ambush, its first round.
+  bool get _firstTagShown =>
+      widget.modifiers.tower &&
+      _condition == BattlefieldCondition.ambush &&
+      _roundsStarted <= 1 &&
+      !_over;
+
+  /// [die] with the ⇄ mark on its top right corner, before the first roll of
+  /// a fight that offers the hero's dice (FightScreen.dieSheet).
+  /// [die] stands centred in the die row's square of [dieSize] + 16 (its
+  /// slot in FightDieRow); the mark in its corner, inside it (a tap there is
+  /// the mark's, never the gauge's under it).
+  Widget _withSwapMark(Widget die, double dieSize) {
+    if (widget.dieSheet == null || !_direct || _committed || _rollCount > 0) {
+      return die;
+    }
+    return SizedBox.square(
+        dimension: dieSize + 16,
+        child: Stack(children: [
+          Positioned.fill(child: Center(child: die)),
+          Positioned(
+              top: 0,
+              right: 0,
+              child: TowerDieSwapMark(
+                  label: tr(ref, 'tower_die_swap'),
+                  onTap: () => _update(() => _dieSheetOpen = true))),
+        ]));
+  }
+
+  /// Quick resolve before the first roll: one gold line under Roll, when
+  /// the foes are ones the hero beat often (_quickOffered).
+  Widget? _directQuickLine(Map<String, dynamic> dice,
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    if (!_direct || _committed || _rollCount > 0 || _quick) return null;
+    if (!_quickOffered(ref.read(playerSessionProvider))) return null;
+    return GestureDetector(
+        key: const Key('quick_resolve_button'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _quickResolve(dice, skills, items),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text('${tr(ref, 'quick_resolve_button')}  ›',
+                style: _simpleText(13, fxWindUp))));
+  }
+
+  /// The direct path's own marks over the page: the back arrow alone in the
+  /// top left corner, and the hero's dice in a sheet that stops under the
+  /// hero's feet (he and his bar stay in sight).
+  List<Widget> _directMarks(Size box, EdgeInsets pad) {
+    final sheet = widget.dieSheet;
+    final open = _dieSheetOpen && sheet != null && !_committed;
+    final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
+    void close() => _update(() => _dieSheetOpen = false);
+    return [
+      if (_directBack)
+        Positioned(
+            left: 2,
+            top: pad.top + 2,
+            child: IconButton(
+                key: const Key('fight_direct_back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back,
+                    color: fxPaper,
+                    shadows: [Shadow(color: Colors.black, blurRadius: 4)]))),
+      if (open) ...[
+        // A tap above the sheet puts it away.
+        Positioned.fill(
+            child: GestureDetector(
+                key: const Key('tower_die_pick_away'),
+                behavior: HitTestBehavior.opaque,
+                onTap: close)),
+        Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Builder(
+                builder: (c) =>
+                    sheet(c, max(120.0, box.height - feet - 2), close))),
+      ],
+    ];
   }
 
   /// Version C: the hero seen from behind, big, in the foreground at the
@@ -1873,10 +1973,12 @@ extension _FightSimple on _FightScreenState {
                             hideName: true),
                         acting.length > 1 ? cube * .7 : cube)),
             ]))
-        : norm(
-            _buildDieTile(acting.first, dice, skills, items, false, preview,
-                cube: cube, hideName: true),
-            cube);
+        : _withSwapMark(
+            norm(
+                _buildDieTile(acting.first, dice, skills, items, false, preview,
+                    cube: cube, hideName: true),
+                cube),
+            dieSize);
     final dieZoneWidget = Semantics(
         // The swipe's twin for a screen reader or a hand that cannot swipe.
         customSemanticsActions: {
@@ -1906,6 +2008,7 @@ extension _FightSimple on _FightScreenState {
                       onGreyTap: _greyRowTap,
                       confirmLabel: tr(ref, 'confirm_roll_button'),
                       rollLabel: tr(ref, 'roll_dice_button'),
+                      underRoll: _directQuickLine(dice, skills, items),
                       onReroll:
                           (_rolling || foesTurn || rollsLeft <= 0 || allLocked)
                               ? null

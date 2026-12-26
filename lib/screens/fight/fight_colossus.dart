@@ -809,6 +809,7 @@ extension _FightColossus on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ..._directMarks(box, MediaQuery.paddingOf(context)),
         ]));
   }
 
@@ -1032,21 +1033,23 @@ extension _FightColossus on _FightScreenState {
                             child: SizedBox(
                                 height: dieBox + 16,
                                 child: FightDieRow(
-                                    die: GestureDetector(
-                                        key: const Key('colossus_roll_die'),
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: rollNow,
-                                        child: FittedBox(
-                                            fit: BoxFit.contain,
-                                            child: _buildDieTile(
-                                                players.first,
-                                                dice,
-                                                skills,
-                                                items,
-                                                false,
-                                                preview,
-                                                cube: cube,
-                                                hideName: true))),
+                                    die: _withSwapMark(
+                                        GestureDetector(
+                                            key: const Key('colossus_roll_die'),
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: rollNow,
+                                            child: FittedBox(
+                                                fit: BoxFit.contain,
+                                                child: _buildDieTile(
+                                                    players.first,
+                                                    dice,
+                                                    skills,
+                                                    items,
+                                                    false,
+                                                    preview,
+                                                    cube: cube,
+                                                    hideName: true))),
+                                        dieBox),
                                     dieSize: dieBox,
                                     deciding: false,
                                     rerollLabel: '',

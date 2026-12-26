@@ -29,7 +29,10 @@ import '../../widgets/fight_plates.dart' show FightPlateOverride;
 import 'tower_backdrop.dart'
     show descentPlate, towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import 'tower_look.dart' show TowerNight;
+import 'tower_die_pick.dart' show TowerDiePickSheet, towerDieChoicesOf;
 import 'tower_providers.dart';
+import '../../data/tower/tower_dice.dart' show towerRepickDie;
+import '../../l10n/app_strings.dart' show tr;
 import '../../data/tower/tower_gentle_start.dart';
 
 /// Whether [run]'s floor is a rival's (TowerEventKind.rival: won within
@@ -49,6 +52,8 @@ FightScreen towerFightScreen(
   void Function(int round)? onRound,
   VoidCallback? onFirstRoll,
   bool reopened = false,
+  Widget Function(BuildContext context, double maxHeight, VoidCallback close)?
+      dieSheet,
   void Function(bool won)? onFinished,
   TowerData? data,
   String? Function()? deathLine,
@@ -92,6 +97,7 @@ FightScreen towerFightScreen(
     onRound: onRound,
     onFirstRoll: onFirstRoll,
     reopened: reopened,
+    dieSheet: dieSheet,
     onFinished: onFinished,
     towerDeathLine: deathLine,
   );
@@ -118,7 +124,10 @@ Future<TowerFightResult?> towerFightFor(
   if (records.length != floor.enemyIds.toSet().length || !context.mounted) {
     return null;
   }
-  final fight = TowerFightSession(run, data);
+  var fight = TowerFightSession(run, data);
+  // The die picked again on the fight page before its first roll (2.10.522):
+  // the same fight opened again in place on the new die (towerRepickDie).
+  final opened = ValueNotifier<int>(0);
   // The pre-battle screen open: saved, so that leaving the app and coming
   // back opens it again (TowerRun.fightOpen). The run as it was comes back
   // on Back before the first roll; the fight's result replaces it after.
@@ -134,59 +143,85 @@ Future<TowerFightResult?> towerFightFor(
   ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
   // The death moment's line, known once the fight's loss is saved.
   String? deathKey;
+  Future<void> repick(String dieId) async {
+    final next = towerRepickDie(run, data, dieId);
+    if (identical(next, run)) return;
+    await ref
+        .read(towerProvider.notifier)
+        .setRun(next.copyWith(fightOpen: true));
+    run = next;
+    fight = TowerFightSession(run, data);
+    opened.value++;
+  }
+
   final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (_) {
-      final screen = fight.wrap(towerFightScreen(
-        run,
-        floor,
-        records,
-        data: data,
-        onRound: fight.onRound,
-        // Begun at the first roll (or an ambush's first blow): from here the
-        // fight is won or lost, even if the app closes. Before it, Back
-        // leaves the page and nothing is spent (towerLeaveFight).
-        onFirstRoll: () => ref.read(towerProvider.notifier).beginFight(),
-        // Over: the run as the fight left it, saved before its last screen
-        // closes (an app closed there keeps the win, or the killer). The
-        // floor screen sets the same run when the fight pops.
-        onFinished: (won) {
-          final over = fight.after(run,
-              won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
-          if (!won && over.killer != null) {
-            deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
-                descent: run.isDescent);
-          }
-          ref.read(towerProvider.notifier).fightOver(over);
-        },
-        deathLine: () => deathKey,
-      ));
-      // The Tower's fights wear the Tower: a warden's or a boss's floor its
-      // own picture, the others their band's, the hall's stone under the dice
-      // and the floor named in the ground line (looks only).
-      // In the Tower's ink look (v1.1006): its dark theme and square buttons.
-      return TowerNight(
-        floor: run.floor,
-        frames: false,
-        // The simple pages draw their own weather, stopped at the die strip.
-        sky: true,
-        snow: !simpleFightPage,
-        // The new pages draw the storm between their scene and their words.
-        skyOverlay: !simpleFightPage,
-        skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
-        drift: false,
-        child: FightPlateOverride(
-            asset: run.isDescent
-                ? simpleFightPlate(floor: run.floor, descent: true) ??
-                    descentPlate(run.floor)
-                : simpleFightPlate(floor: run.floor, descent: false) ??
-                    towerFloorPlate(run.floor) ??
-                    towerBackdropAsset(towerPlateBandOf(run.floor)),
-            boardStage: FightStage.hall,
+    builder: (_) => ValueListenableBuilder<int>(
+        valueListenable: opened,
+        builder: (context, times, _) {
+          final screen = fight.wrap(towerFightScreen(
+            run,
+            floor,
+            records,
+            data: data,
+            reopened: times > 0,
+            dieSheet: (context, maxHeight, close) => Consumer(
+                builder: (context, ref, _) => TowerDiePickSheet(
+                    title: tr(ref, 'tower_die_pick_title'),
+                    dice: towerDieChoicesOf(ref, run, data),
+                    current: towerHeroOf(run, data).diceId,
+                    maxHeight: maxHeight,
+                    onPick: (id) {
+                      close();
+                      repick(id);
+                    })),
+            onRound: fight.onRound,
+            // Begun at the first roll (or an ambush's first blow): from here the
+            // fight is won or lost, even if the app closes. Before it, Back
+            // leaves the page and nothing is spent (towerLeaveFight).
+            onFirstRoll: () => ref.read(towerProvider.notifier).beginFight(),
+            // Over: the run as the fight left it, saved before its last screen
+            // closes (an app closed there keeps the win, or the killer). The
+            // floor screen sets the same run when the fight pops.
+            onFinished: (won) {
+              final over = fight.after(run,
+                  won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
+              if (!won && over.killer != null) {
+                deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
+                    descent: run.isDescent);
+              }
+              ref.read(towerProvider.notifier).fightOver(over);
+            },
+            deathLine: () => deathKey,
+          ));
+          // The Tower's fights wear the Tower: a warden's or a boss's floor its
+          // own picture, the others their band's, the hall's stone under the dice
+          // and the floor named in the ground line (looks only).
+          // In the Tower's ink look (v1.1006): its dark theme and square buttons.
+          return TowerNight(
+            key: ValueKey('tower_fight_open_$times'),
             floor: run.floor,
-            child: screen),
-      );
-    },
+            frames: false,
+            // The simple pages draw their own weather, stopped at the die strip.
+            sky: true,
+            snow: !simpleFightPage,
+            // The new pages draw the storm between their scene and their words.
+            skyOverlay: !simpleFightPage,
+            skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
+            drift: false,
+            child: FightPlateOverride(
+                asset: run.isDescent
+                    ? simpleFightPlate(floor: run.floor, descent: true) ??
+                        descentPlate(run.floor)
+                    : simpleFightPlate(floor: run.floor, descent: false) ??
+                        towerFloorPlate(run.floor) ??
+                        towerBackdropAsset(towerPlateBandOf(run.floor)),
+                boardStage: FightStage.hall,
+                floor: run.floor,
+                child: screen),
+          );
+        }),
   ));
+  opened.dispose();
   ref.read(combatActiveProvider.notifier).state = false;
   ref.read(fightSeedProvider.notifier).state = null;
   // Back before the first roll pops null: the floor was not fought (a

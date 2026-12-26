@@ -661,9 +661,14 @@ class FightDieRow extends StatelessWidget {
     this.onConfirm,
     this.onRoll,
     this.onGreyTap,
+    this.underRoll,
   });
 
   final Widget die;
+
+  /// One line under Roll, before the first roll (quick resolve, 2.10.522);
+  /// the row keeps its height.
+  final Widget? underRoll;
   final double dieSize;
   final bool deciding;
 
@@ -712,7 +717,25 @@ class FightDieRow extends StatelessWidget {
       child: Row(children: [
         Expanded(child: Align(alignment: Alignment.centerLeft, child: left)),
         SizedBox(width: dieSize + 16, height: dieSize + 16, child: die),
-        Expanded(child: Align(alignment: Alignment.centerRight, child: right)),
+        Expanded(
+            child: Align(
+                alignment: Alignment.centerRight,
+                child: underRoll == null || deciding
+                    ? right
+                    // Roll in the middle of the row's height, the line
+                    // 10 dp under the button (44 dp tall).
+                    : SizedBox(
+                        height: dieSize + 16,
+                        child: Stack(
+                            alignment: Alignment.centerRight,
+                            clipBehavior: Clip.none,
+                            children: [
+                              right,
+                              Positioned(
+                                  right: 0,
+                                  top: (dieSize + 16) / 2 + 22 + 6,
+                                  child: underRoll!),
+                            ])))),
       ]),
     );
   }
