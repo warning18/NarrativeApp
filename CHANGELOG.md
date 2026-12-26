@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.517+1599]
+
+- **One window at a time when you reach a floor of the Tower.** The arrival window comes first; a sudden event or a merchant waits until you close it, instead of opening underneath. (#1942)
+- **The Gear tab counts the potions you will really have.** Its line adds the flask, refilled each fight, to the potions in your bag; tap the potion to see both. It could say 0 while every fight offered one. (#1943)
+- **A piece of gear for an empty slot is worn at once.** The Tower only asks "Equip?" when you already wear something there. (#1944)
+- **No more offers to heal 0 health.** At full health, the Shrine's door says there is nothing to heal, or that the Hex on the next fight is lifted when there is one. The Ember Sister and the Green Descent's rest, pool, diary and fig say it too. (#1946)
+
+## [2.10.516+1598]
+
+- **The die's strip is shorter and shows the floor.** The black slab under the fight is a quarter lower: the scene gets the room, and the page's own ground runs on under the die, darker towards the foot, with no hard line. The die keeps its size. The "FULL" word of the ink pool is gone (the number turns gold when full), and so is "Your turn" (the lit button says it; "Foes' turn" stays). The spells list opens from the strip's top and tells the mana in its first line.
+- **The gauges on a short giant's page can be read.** On a short phone the calling's gauge and the mana were shrunk to a sliver beside the potions. They are now two short lines of real letters: the gauge ("Aim 2/5", "Edge 2/5", the Carver's "Fury 3/5") and the mana with its drop before the number, gold when full. They no longer lie across the hero or a potion's ring. On a taller phone the Edge and Aim gauges start beside the hero, not on him.
+- **The round's line no longer hangs.** After the foes' turn, each foe that struck has its own line in the little space left of the die; a long name wraps instead of leaving a dot.
+- **French:** the Tower's storm line says "dès la 2e manche".
+
 ## [2.10.515+1597]
 
 - **Whirlwind and Reaping Whirl hit every foe.** The target takes the full blow and each other foe takes half, as the skill's page now says. Before, only the target was hit. (#1879)

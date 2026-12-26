@@ -176,7 +176,8 @@ void main() {
         isNot(contains(weaponAbove())));
   });
 
-  testWidgets('an empty slot: Equip / Leave them', (tester) async {
+  testWidgets('an empty slot: put on at once, nothing asked (#1944)',
+      (tester) async {
     String? foot;
     for (final MapEntry(:key, :value) in data.items.entries) {
       if ((value as Map)['equipSlot'] == 'Foot' &&
@@ -187,15 +188,18 @@ void main() {
       }
     }
     expect(foot, isNotNull);
-    await boot(tester, table(foot!), 412, 'en');
+    final c = await boot(tester, table(foot!), 412, 'en');
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settle(tester, 4);
     await tester.ensureVisible(find.byKey(const Key('tower_take')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    expect(find.textContaining('Equip the'), findsOneWidget);
-    expect(find.text('Leave them'), findsOneWidget);
+    expect(find.byKey(const Key('tower_gear_replace')), findsNothing);
+    final after = c.read(towerProvider).value!.run!;
+    expect(after.pendingGear, isNull);
+    expect(after.held, isNull);
+    expect(towerHeroOf(after, data).equippedBySlot['Foot'], foot);
     await shot(tester, 'gear-equip-empty-412');
   });
 }

@@ -433,6 +433,7 @@ class TowerEventView {
     this.deal,
     this.dealCost,
     this.dealGain,
+    this.healthFull = false,
     this.stat,
     this.points,
     this.storeOpen = false,
@@ -547,6 +548,10 @@ class TowerEventView {
   final TowerBargainDeal? deal;
   final int? dealCost;
   final int? dealGain;
+
+  /// A Bargain: the hero's health is full, so one that heals gives nothing
+  /// (#1946).
+  final bool healthFull;
 
   /// A store is open on this landing (floor events PR 4: [kind] merchant
   /// or bargain, TowerRun.store): the screen shows its panel before the
@@ -2004,6 +2009,7 @@ TowerEventView _storeView(
       deal: deal,
       dealCost: numbers.cost,
       dealGain: numbers.gain,
+      healthFull: run.health >= built.maxHealth,
       stat: built.preferredStat,
       points: towerBargainPoints,
       accepted: chosen == null

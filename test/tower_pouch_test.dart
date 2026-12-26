@@ -25,6 +25,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   // The rules as v2.10.161 played them (support/tower_defaults.dart).
@@ -141,7 +142,7 @@ void main() {
         for (final c in gear.offer) (data.items[c.id] as Map)['equipSlot'],
       };
       expect(slots, hasLength(2), reason: 'different slots where possible');
-      final taken = towerPick(gear, data, 0);
+      final taken = towerPick(towerAllWorn(gear, data), data, 0);
       expect(taken.pendingGear?.itemId, gear.offer[0].id);
       final equipped = towerEquip(taken, data);
       expect(equipped.pendingGear, isNull);
@@ -228,7 +229,7 @@ void main() {
           purse.health - (hero.maxHealth * towerPurseCatchShare).round());
       // A piece taken from the Purse waits to be equipped, as the Gear
       // pouch's.
-      final piece = towerPick(purse, data, 0);
+      final piece = towerPick(towerAllWorn(purse, data), data, 0);
       expect(piece.pendingGear?.itemId, purse.offer[0].id);
     });
 
