@@ -7,7 +7,8 @@
 
 import 'dart:math';
 
-import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../combat/combat_engine.dart'
+    show applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/loot_box.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../sim_policy.dart' show simSkillAssignments;
@@ -94,7 +95,17 @@ class TowerHeroView {
     this.skillFace = false,
     this.basicSkills = false,
     this.castsSpells = true,
+    this.baseDamage = 0,
+    this.wardRanks = false,
   });
+
+  /// The climb's ward ranks (TowerRun.wardRanks): a ward's rank raises its
+  /// block (applySkillTier), read by towerRankGains.
+  final bool wardRanks;
+
+  /// The hero's base damage: what a rank-up's main number is read with
+  /// (skillPowerAt; the rank-up measure's r2).
+  final int baseDamage;
 
   /// The hero can cast a spell in a real fight ([towerCastsSpells]): no
   /// spell card is dealt to a hero who cannot (#1854: the Carver's Fury row
@@ -162,6 +173,29 @@ String? towerRankUpFor(
 /// [skillId], best first ([towerRankUpFor]'s order); null when [skillId]
 /// would sit on a face of the die (the card stays a skill card), empty
 /// when no skill on the die has a tier left (so does it).
+/// The rank-up measure's (r2) switch: a rank that gains nothing on its
+/// skill's main number for this hero is not offered. Off (null) in play.
+bool? towerSkipEmptyRanksOverride;
+
+/// The measure's count of the rank-up cards dealt, and of those that gain
+/// nothing on the skill's main number for the hero (towerRankGains).
+int debugRanksDealt = 0, debugEmptyRanksDealt = 0;
+
+/// Whether ranking [id] up once more raises its main number for [hero]
+/// (skillPowerAt, at the hero's base damage).
+bool towerRankGains(
+    String id, TowerHeroView hero, Map<String, dynamic> skills) {
+  final skill = skills[id];
+  if (skill is! Map<String, dynamic>) return true;
+  final t = hero.skillTiers[id] ?? 0;
+  final now = skillPowerAt(skill, t,
+      baseDamage: hero.baseDamage, wardRanks: hero.wardRanks);
+  final next = skillPowerAt(skill, t + 1,
+      baseDamage: hero.baseDamage, wardRanks: hero.wardRanks);
+  if (now == null || next == null) return false;
+  return next.value > now.value;
+}
+
 List<String>? towerRankUpsFor(
     String skillId, TowerHeroView hero, Map<String, dynamic> skills) {
   if (hero.diceFaces.isEmpty) return null;
@@ -191,7 +225,10 @@ List<String>? towerRankUpsFor(
     // The basic faces as skills: their skills after the die's own.
     ..addAll(hero.basicSkills
         ? towerBasicRankUps(hero.diceFaces, skills, hero.skillTiers)
-        : const []);
+        : const [])
+    ..removeWhere((id) =>
+        (towerSkipEmptyRanksOverride ?? false) &&
+        !towerRankGains(id, hero, skills));
 }
 
 /// How many skills one card of a table tries before it is left off: each
@@ -830,6 +867,8 @@ TowerReward? towerCardOf(TowerHeroView hero, Map<String, dynamic> skills,
   }
   for (final up in ups) {
     if (!onTable(up)) {
+      debugRanksDealt++;
+      if (!towerRankGains(up, hero, skills)) debugEmptyRanksDealt++;
       return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
     }
   }
