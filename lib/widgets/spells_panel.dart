@@ -213,7 +213,8 @@ class _SpellRowState extends State<SpellRow> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 3, 0, 3),
+                padding: EdgeInsets.fromLTRB(8, widget.effect == null ? 4 : 3,
+                    0, widget.effect == null ? 4 : 3),
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +229,7 @@ class _SpellRowState extends State<SpellRow> {
                               height: 1.15,
                               fontWeight: FontWeight.bold,
                               color: c)),
-                      const SizedBox(height: 1),
+                      SizedBox(height: widget.effect == null ? 2 : 1),
                       Row(children: [
                         ..._drops(),
                         if (widget.effect case final e?) ...[
