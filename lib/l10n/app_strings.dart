@@ -10795,13 +10795,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Le brouillard cache son prochain coup.',
   },
   'intent_hidden_ambush': {
-    AppLanguage.en: 'Ambush: you only see its move once it strikes.',
+    AppLanguage.en: 'Ambush: its move is hidden this first round.',
     AppLanguage.fr:
-        'Embuscade : vous ne voyez son coup qu’au moment où il frappe.',
+        'Embuscade\u00a0: son coup est caché pendant la première manche.',
   },
   'intent_hidden_dark': {
-    AppLanguage.en: 'Too dark to see its next move.',
-    AppLanguage.fr: 'Il fait trop sombre pour voir son prochain coup.',
+    AppLanguage.en: 'Too dark to read its next move.',
+    AppLanguage.fr: 'Trop sombre pour lire son prochain coup.',
   },
   'simple_struck_crit': {
     AppLanguage.en: 'critical',
