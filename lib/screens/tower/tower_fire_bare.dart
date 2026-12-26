@@ -199,8 +199,10 @@ class TowerFireHealth extends StatelessWidget {
         Container(
           width: 36,
           height: 6,
+          // The empty part shows, its end too (the manager: the fill read
+          // as less than its share on a black track).
           decoration: BoxDecoration(
-              color: inkDeep, border: Border.all(color: inkBlack, width: 1)),
+              color: inkIron, border: Border.all(color: inkGrey, width: 1)),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
               widthFactor: share,
