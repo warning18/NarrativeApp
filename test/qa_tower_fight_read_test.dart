@@ -36,11 +36,13 @@
 //    the picked die's line: the same finder sees it there.
 // 2. The hero's bar follows the foes' dice: it says "-N" exactly when a die
 //    shows the number of a blow that falls on the hero this round, never
-//    more than the dice show. The die's read is the party's Perception over
-//    the foe's guile plus the floor's dice read (+5 to floor 10, +3 to floor
-//    20, none above): on floor 4 a hero whose eye reads the kind of move
-//    only has the number on the die and on the bar; on floor 22 the same
-//    hero has neither. N is the sum of the dice's numbers and the health the
+//    more than the dice show. Since 2.10.518 (the user, 26 December 2026:
+//    "when the page says a foe will attack, it says how much") every die is
+//    told in full whatever the party's Perception, on every floor, unless
+//    the screen says why it is hidden: fog, an ambush's opening round, a
+//    Dark floor (towerMovesAlwaysTold). There the dice and the bar say
+//    nothing, however sharp the hero. Before, the read was the Perception
+//    over the foe's guile plus the floor's dice read. N is the sum of the dice's numbers and the health the
 //    blows take. A wind-up being charged, a guard, a stunned foe's blow and
 //    a blow that has landed are not on the bar. The Tower's party is the
 //    hero alone: no foe aims elsewhere.
@@ -89,6 +91,7 @@ import 'package:narrative_data_app/combat/combat_engine.dart'
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart'
     show towerFoeDiceReadOf;
 import 'package:narrative_data_app/combat/encounter.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart' show TowerRun;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
@@ -118,6 +121,9 @@ const _foeB = 'enemy_1';
 
 /// A plain floor of two foes above floor 20 (the same run): no dice read.
 const _lateFloor = 22;
+
+/// A floor of two foes the run fights in the Dark, from rules 29.
+const _darkFloor = 14;
 
 /// The loss beside a bar: "-N" (either minus sign: the glyph is not the
 /// rule).
@@ -453,6 +459,7 @@ Map<String, Object> _prefs({
 Future<_Watch> _open(WidgetTester tester, String name,
     {int floor = foesPlainFloor,
     bool ambush = false,
+    int rules = 17,
     String profession = 'warrior',
     Map<String, Object>? prefs}) async {
   addTearDown(() => closeFoesApp(tester));
@@ -460,6 +467,9 @@ Future<_Watch> _open(WidgetTester tester, String name,
       floor: floor,
       ambush: ambush,
       professionId: profession,
+      prepare: rules == 17
+          ? null
+          : (run) => TowerRun.fromJson({...run.toJson(), 'rules': rules}),
       fightSeed: foesRealDice ? _realSeeds[name] ?? foesRealSeed : null,
       extraPrefs: prefs ?? _prefs());
   return _Watch(tester, fight, name);
@@ -474,13 +484,16 @@ Future<_Watch> _open(WidgetTester tester, String name,
 /// The seeds of the fights with the foes' own dice (v2.10.393), where a case
 /// needs a throw the default seed ([foesRealSeed]) does not give: case 2's
 /// guard needs one foe to throw a guard and the other a blow, case 3 a round
-/// with a die aimed at the other foe, case 5 two blows the meter soaks, case 4 a poisoned hero a foe stuns.
+/// with a die aimed at the other foe, case 5 two blows the meter soaks, case 4 a
+/// poisoned hero a foe stuns, the hidden dice two blows.
 const _realSeeds = <String, int>{
   'Full read, a guard': 3,
   'The picked die': 9,
   'Meter on, blows of 6': 4,
   'Meter on, the hand': 4,
   'Poison and stun together': 2,
+  'floor 4 in fog, the sharpest eye': 2,
+  'floor 14 in the dark, the sharpest eye': 2,
 };
 
 /// The cases of this file run with the foes of the move lists (the climbs
@@ -585,6 +598,22 @@ void runCases({required bool real}) {
           reason: '$name: the foe was not seen acting in the two rounds. '
               '${foesPicture(w.fight.trace)}');
       expect(after.where((l) => l.decision).length, greaterThan(4));
+      // The opening round hides the foe's die, the next one tells it, and
+      // the hero's bar says a loss only then.
+      final tiers = [
+        for (final r in w.log)
+          for (final c in r.chips.values) c.view.tier
+      ];
+      final told = tiers.indexOf(TelegraphTier.full);
+      expect(tiers.first, TelegraphTier.none,
+          reason: '$name: the ambush\'s opening round tells the foe\'s move');
+      expect(told, greaterThan(first),
+          reason: '$name: the foe\'s move is never told after the opening '
+              'round, or already in it');
+      expect(tiers.sublist(told), isNot(contains(TelegraphTier.none)),
+          reason: '$name: a foe\'s move is hidden again after the opening');
+      expect(w.log.take(told).any((r) => r.hero!.figure != null), isFalse,
+          reason: '$name: the hero\'s bar says a loss the die hides');
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
 
@@ -692,59 +721,55 @@ void runCases({required bool real}) {
   });
 
   group('2. the hero\'s bar says the blow the foe\'s die shows', () {
-    // The bar follows the die's read (v2.10.225): the party's Perception
-    // over the foe's guile, plus the Tower's dice read on the early floors
-    // (+5 to floor 10, +3 to floor 20, none above). The ranger's Perception
-    // is 1; each case sets the bonus over it, the foes' guile and the floor.
+    // Every foe's die is told in full (2.10.518), whatever the hero's eye
+    // reads: the ranger's Perception is 1; each case sets the bonus over it,
+    // the foes' guile, and the rules the climb was begun on (from rules 29
+    // the sky and the ground are drawn and told: this run's floor 4 is in
+    // fog, its floor 14 in the dark; either takes a tier from the sharpest eye).
     const cases = <({
       String name,
       int floor,
+      int rules,
       int bonus,
       int guile,
       TelegraphTier eye,
       TelegraphTier die
     })>[
       (
-        name: 'floor 4, guile far over the eye: the die face down',
+        name: 'floor 4, guile far over the eye',
         floor: foesPlainFloor,
+        rules: 17,
         bonus: 0,
         guile: 20,
         eye: TelegraphTier.none,
-        die: TelegraphTier.none
-      ),
-      (
-        name: 'floor 4: the die says who, no more',
-        floor: foesPlainFloor,
-        bonus: 0,
-        guile: 4,
-        eye: TelegraphTier.none,
-        die: TelegraphTier.target
-      ),
-      (
-        name: 'floor 4: the die says the kind of move',
-        floor: foesPlainFloor,
-        bonus: 0,
-        guile: 0,
-        eye: TelegraphTier.target,
-        die: TelegraphTier.category
-      ),
-      (
-        name: 'floor 4: the early floors\' dice read makes the die, and the '
-            'bar, say the number',
-        floor: foesPlainFloor,
-        bonus: 4,
-        guile: 0,
-        eye: TelegraphTier.category,
         die: TelegraphTier.full
       ),
       (
-        name: 'floor 22, the same hero: no dice read, the die says the kind '
-            'and the bar no number',
+        name: 'floor 22, guile far over the eye, no dice read',
         floor: _lateFloor,
-        bonus: 4,
+        rules: 17,
+        bonus: 0,
+        guile: 20,
+        eye: TelegraphTier.none,
+        die: TelegraphTier.full
+      ),
+      (
+        name: 'floor 4 in fog, the sharpest eye',
+        floor: foesPlainFloor,
+        rules: 31,
+        bonus: 12,
         guile: 0,
         eye: TelegraphTier.category,
-        die: TelegraphTier.category
+        die: TelegraphTier.none
+      ),
+      (
+        name: 'floor 14 in the dark, the sharpest eye',
+        floor: _darkFloor,
+        rules: 31,
+        bonus: 12,
+        guile: 0,
+        eye: TelegraphTier.category,
+        die: TelegraphTier.none
       ),
     ];
 
@@ -758,6 +783,7 @@ void runCases({required bool real}) {
         // Plain strikers: no wind-up, no guard (the cases after).
         final w = await _open(tester, name,
             floor: c.floor,
+            rules: c.rules,
             profession: 'ranger',
             prefs: _prefs(
                 perception: c.bonus,
@@ -775,7 +801,7 @@ void runCases({required bool real}) {
           w.log.first.eyes,
           _dieTiers(w)
         ], [
-          c.floor == _lateFloor ? 0 : 5,
+          switch (c.floor) { _lateFloor => 0, _darkFloor => 3, _ => 5 },
           {_foeA: c.eye, _foeB: c.eye},
           {_foeA: c.die, _foeB: c.die}
         ],
