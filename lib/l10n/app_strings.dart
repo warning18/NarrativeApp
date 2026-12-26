@@ -17567,8 +17567,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La santé remonte à {n} / {max}',
   },
   'tower_bm_bag': {
-    AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
-    AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
+    AppLanguage.en:
+        'Next fight: potions ×{t} (flask {f}, refilled each fight + bag {p}/{cap}) · antidotes ×{a}',
+    AppLanguage.fr:
+        'Prochain combat\u00a0: potions ×{t} (fiole {f}, remplie à chaque combat + sac {p}/{cap}) · antidotes ×{a}',
   },
   'tower_inv_bag': {AppLanguage.en: 'Bag', AppLanguage.fr: 'Sac'},
   'tower_inv_bag_aside': {

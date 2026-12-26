@@ -152,7 +152,7 @@ void main() {
       await settle(8);
       final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
       expect(bag.data, contains('potions ×'));
-      expect(bag.data, isNot(contains('potions ×0 · antidotes ×0')),
+      expect(bag.data, isNot(matches('bag 0/.*antidotes ×0')),
           reason: 'the supplies taken are in the bag');
     });
   });

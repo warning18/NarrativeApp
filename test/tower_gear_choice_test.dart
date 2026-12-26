@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -72,11 +73,12 @@ void main() {
   }
 
   /// A loot table of rules [rules] with card 0 a gear card ([id], or as
-  /// dealt).
+  /// dealt), every slot worn: the question is asked.
   TowerRun lootTable({int rules = 2, String? id}) {
     final run = won(start(3, rules: rules));
     expect(run.table, TowerTableKind.loot);
-    return withGear(run, id ?? weapons[weapons.length ~/ 2]);
+    return withGear(
+        towerAllWorn(run, data), id ?? weapons[weapons.length ~/ 2]);
   }
 
   test('a gear card taken waits: the table stays, nothing else moves', () {
@@ -96,6 +98,19 @@ void main() {
     expect(identical(towerPick(pending, data, null), pending), isTrue);
     expect(towerCanReroll(pending.copyWith(coins: 99)), isFalse);
     expect(towerCanBanish(pending.copyWith(coins: 99), 1), isFalse);
+  });
+
+  test('a piece for an empty slot is worn at once, nothing asked (#1944)', () {
+    final id = weapons[weapons.length ~/ 2];
+    final table = withGear(won(start(3)), id);
+    expect(towerHeroOf(table, data).equippedBySlot['Weapon'], isNull);
+    final asked = towerPick(towerAllWorn(table, data), data, 0);
+    expect(asked.pendingGear, isNotNull, reason: 'a slot worn: asked');
+    final after = towerPick(table, data, 0);
+    expect(after.pendingGear, isNull);
+    expect(after.gearKept, {table.floor: true});
+    expect(after.table == TowerTableKind.loot, isFalse, reason: 'gone on');
+    expect(towerHeroOf(reload(after), data).equippedBySlot['Weapon'], id);
   });
 
   test('a run waiting is saved and reloaded as it was', () {
@@ -187,7 +202,7 @@ void main() {
         TowerGambleOutcome.gilded,
         TowerGambleOutcome.twin
       ]) {
-        final run = table.copyWith(
+        final run = towerAllWorn(table, data).copyWith(
             offer: [...table.offer]..[0] =
                 const TowerReward(TowerRewardKind.gamble),
             gambleOutcome: outcome);
@@ -195,6 +210,12 @@ void main() {
         final got = after.loot[run.floor]!;
         if (got.kind != TowerRewardKind.gear) {
           expect(after.pendingGear, isNull);
+          continue;
+        }
+        // As weak as the piece the fixture wears: the replay's tie, not ours.
+        final slot = (data.items[got.id] as Map)['equipSlot'];
+        if (score(got.id) ==
+            score(towerHeroOf(after, data).equippedBySlot[slot]!)) {
           continue;
         }
         expect(after.pendingGear,
