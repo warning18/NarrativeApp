@@ -272,6 +272,14 @@ class PracticeSignals {
     changes.value++;
   }
 
+  /// The dummy has fallen: the coach goes to its last word.
+  bool won = false;
+
+  void fightWon() {
+    won = true;
+    changes.value++;
+  }
+
   int countOf(PracticeUntil cue) => counts[cue] ?? 0;
 }
 

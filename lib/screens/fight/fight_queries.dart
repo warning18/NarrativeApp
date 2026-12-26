@@ -69,6 +69,11 @@ extension _FightQueries on _FightScreenState {
   /// see fight_length.dart), or null.
   int? get _tideCap => fightTideCap([for (final e in _enemies) e.data]);
 
+  /// Whether the Tide rises in this fight (not in the practice), and how far
+  /// it has this round.
+  bool get _tideOn => _length.rule != ContextRule.still;
+  int get _tideNow => _tideOn ? tideLevel(_roundsStarted) : 0;
+
   /// What the Tide adds to the enemies' blows in [round], in percent.
   int _tideEnemyPercent(int round) => ((tideEnemyMultiplier(round,
                   bossFight:

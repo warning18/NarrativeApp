@@ -37,6 +37,8 @@ extension _FightGround on _FightScreenState {
   void _setTheGround({required bool lesson}) {
     final modifiers = widget.modifiers;
     _stage = _stageHere();
+    // A practice fight lasts as long as the player likes: no Tide.
+    if (modifiers.practice) _length.rule = ContextRule.still;
     if (lesson) return;
     // The fight's context rule (context_rules.dart): a test fight keeps
     // the Tide alone.

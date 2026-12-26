@@ -1325,7 +1325,7 @@ extension _FightRounds on _FightScreenState {
     // The ground's anomaly: its omen, its break, its tick, its end.
     _groundRoundStart(newEntries, lang);
     // The Tide, risen this round (fight_length.dart).
-    final tide = tideLevel(_roundsStarted);
+    final tide = _tideNow;
     if (tide > 0) {
       newEntries.add(_LogEntry(
           trFor(lang, tide == 1 ? 'tide_turns_log' : 'tide_rises_log')

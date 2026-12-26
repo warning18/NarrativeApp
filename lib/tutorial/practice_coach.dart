@@ -89,18 +89,18 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     final on = _fightOn ||
         tutorialTargetRect('fight.actions') != null ||
         strip != null;
-    if (on && !_last && _done(_step)) {
-      _next();
-      return;
-    }
-    // The hero down (the fight goes on with no button): straight to the
-    // last step, whose End practice is the way out.
-    if (on && !_last && _newPage && _heroDown()) {
+    // The fight over, won or lost (it goes on with no button): straight to
+    // the last step, whose End practice is the way out.
+    if (on && !_last && (widget.signals.won || (_newPage && _heroDown()))) {
       setState(() {
         _index = _steps.length - 1;
         _baseline = Map.of(widget.signals.counts);
         _target = null;
       });
+      return;
+    }
+    if (on && !_last && _done(_step)) {
+      _next();
       return;
     }
     final target = _step.target == null ? null : _targetRect(_step.target!);

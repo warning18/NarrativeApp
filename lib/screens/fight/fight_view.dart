@@ -1015,7 +1015,7 @@ extension _FightView on _FightScreenState {
   /// "Tide ×N" with what it adds to each side's blows; a few rounds before,
   /// when it will.
   Widget _buildTideMark() {
-    final level = tideLevel(_roundsStarted);
+    final level = _tideNow;
     final bossFight = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     final enemyStep = bossFight ? tideBossEnemyStep : tideEnemyStep;
@@ -1028,7 +1028,9 @@ extension _FightView on _FightScreenState {
           tip: tr(ref, 'tide_mark_tip')
               .replaceAll('{party}', pct(tidePartyStep, level))
               .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'));
-    } else if (tideStartRound - _roundsStarted <= 3 && _roundsStarted > 0) {
+    } else if (_tideOn &&
+        tideStartRound - _roundsStarted <= 3 &&
+        _roundsStarted > 0) {
       chip = _telegraphChip(
           Icons.waves,
           tr(ref, 'tide_soon_mark')
