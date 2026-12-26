@@ -452,17 +452,52 @@ class ClanHandFan extends StatelessWidget {
                   (i >= roomy && roomy > 0 ? wide : 0);
           final total = restW + at(n - 1);
           final left0 = (width - total) / 2;
+          // A card in hand: the others lean half as much and step aside, each
+          // keeping a strip of its own beside it (48 dp at the least) to be
+          // seen and tapped, with no names under the fan to reach a hidden
+          // one (2.10.519). The card in hand is drawn a little smaller only
+          // when the hand is too narrow for both.
+          final held = lit >= 0 && lit < n && n > 1;
+          // 50 laid out, so the lean leaves 48 as drawn.
+          const strip = 50.0;
+          final before = held ? lit : 0, after = held ? n - 1 - lit : 0;
+          final heldLean = lean / 2;
+          final heldW = !held
+              ? upW
+              : math.min(
+                  upW,
+                  width -
+                      (before > 0 ? heldLean + strip * before : 0) -
+                      (after > 0 ? heldLean + strip * after : 0));
+          final heldK = heldW / _clanCardWidth;
+          final heldMin = before > 0 ? heldLean + strip * before : 0.0;
+          final heldMax = math.max(heldMin,
+              width - heldW - (after > 0 ? heldLean + strip * after : 0.0));
+          final heldLeft = !held
+              ? 0.0
+              : math.min(heldMax,
+                  math.max(heldMin, left0 + at(lit) - (heldW - restW) / 2));
+          double heldSide(int i) {
+            if (i < lit) {
+              final s = (heldLeft - heldLean) / before;
+              return heldLean + s * i;
+            }
+            final s = (width - heldLean - heldLeft - heldW) / after;
+            return heldLeft + heldW + s * (i - lit) - restW;
+          }
+
           Widget one(int i) {
             final isUp = lit == i;
-            final k = isUp ? up : rest;
+            final k = isUp ? (held ? heldK : up) : rest;
             final centre = (n - 1) / 2;
-            final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
+            final angle =
+                (i - centre) * 0.11 * (isUp ? 0.25 : (held ? 0.5 : 1));
             final dim = dimOthers && lit >= 0 && !isUp;
-            // Inside the hand: a resting card by its own width and lean
-            // (clamped by the lifted one's, the right card slid under the
-            // front one, 26 dp of it left to tap at 360).
-            final left = (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0))
-                .clamp(isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean));
+            // Inside the hand: a resting card by its own width and lean.
+            final left = held
+                ? (isUp ? heldLeft : heldSide(i))
+                : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                    isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean));
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
               duration: Motion.fast,
@@ -501,11 +536,19 @@ class ClanHandFan extends StatelessWidget {
           }
 
           final top = lit >= 0 ? lit : front;
-          final order = [
-            for (var i = 0; i < n; i++)
-              if (i != top) i,
-            if (top >= 0 && top < n) top,
-          ];
+          // With a card in hand, the cards on its right lie the nearer on
+          // top, so each one's strip shows beside the next.
+          final order = held
+              ? [
+                  for (var i = 0; i < lit; i++) i,
+                  for (var i = n - 1; i > lit; i--) i,
+                  lit,
+                ]
+              : [
+                  for (var i = 0; i < n; i++)
+                    if (i != top) i,
+                  if (top >= 0 && top < n) top,
+                ];
           final hand = AnimatedContainer(
             duration: Motion.fast,
             curve: Curves.easeOut,

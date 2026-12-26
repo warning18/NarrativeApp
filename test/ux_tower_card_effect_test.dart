@@ -60,7 +60,10 @@ void main() {
           ]),
           size);
       for (final i in [0, 1, 2]) {
-        await tester.tap(find.byKey(Key('tower_card_$i')), warnIfMissed: false);
+        // On its own strip beside the card in hand (its outer edge).
+        final r = tester.getRect(find.byKey(Key('tower_card_$i')));
+        await tester
+            .tapAt(Offset(i == 0 ? r.left + 20 : r.right - 20, r.center.dy));
         await rig.settle(10);
         final card = tester.getRect(find.byKey(Key('tower_card_$i')));
         final take = tester.getRect(find.byKey(const Key('tower_take')));

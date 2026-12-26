@@ -79,6 +79,7 @@ import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
+import 'tower_discovery.dart' show towerDiscoveryProvider;
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
 import 'tower_face_disc.dart';
@@ -477,6 +478,31 @@ String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
           max: p.max
         );
 }
+
+/// The discovery id set once the player has taken a first card: the swipe
+/// hint under the fan is told until then, never after.
+const String towerCardTakenId = 'card_taken';
+
+/// Whether a card's effect line [power] may be cut on its face, so it is said
+/// under the fan too: a long one (the card gives it three small lines at
+/// most), or a rare rule card's, which its face does not show.
+bool towerPowerCut(TowerRewardKind kind, String power) =>
+    kind == TowerRewardKind.rare || power.length > 26;
+
+/// Whether [reward]'s words [text] are not on its face whole, so they are
+/// said under the fan: a gamble's (its face is its back), or words longer
+/// than the face holds. A piece of gear shows its numbers and says its
+/// effect below (its lore is left to the inventory), a purse its coins, a
+/// die its faces.
+bool towerWordsCut(TowerReward reward, String text) => switch (reward.kind) {
+      TowerRewardKind.gamble => true,
+      TowerRewardKind.gear ||
+      TowerRewardKind.purse ||
+      TowerRewardKind.die =>
+        false,
+      TowerRewardKind.spell => text.length > 140,
+      _ => text.length > 110,
+    };
 
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
@@ -1156,17 +1182,19 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// The line under the cards while none is in hand.
-  Widget _hint(BuildContext context) => Padding(
-        key: const Key('tower_card_hint'),
-        padding: const EdgeInsets.only(top: 12),
-        child: InkSeasonBehind(
-          minWidth: 0,
-          child: Text(tr(ref, 'tower_swipe_hint'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontStyle: FontStyle.italic)),
-        ),
-      );
+  Widget _hint(BuildContext context) => !_hintOn
+      ? const SizedBox.shrink()
+      : Padding(
+          key: const Key('tower_card_hint'),
+          padding: const EdgeInsets.only(top: 12),
+          child: InkSeasonBehind(
+            minWidth: 0,
+            child: Text(tr(ref, 'tower_swipe_hint'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontStyle: FontStyle.italic)),
+          ),
+        );
 
   /// The card in hand, in full under the tarot row: its name and all its words
   /// at a readable size.
@@ -1314,6 +1342,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   void _pick(int? index) {
     if (_done) return;
     setState(() => _done = true);
+    if (index != null) {
+      ref
+          .read(towerDiscoveryProvider.notifier)
+          .reach(towerCardTakenId, tell: false);
+    }
     widget.onPick(index);
   }
 
@@ -1393,16 +1426,25 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           reward.kind == TowerRewardKind.fuse) &&
       towerCardPowerLine(ref, widget.run, widget.data, reward) != null;
 
-  /// The held card's words under the fan (a gift adds what it moves).
+  /// Whether the swipe hint is still told: only until the first card taken.
+  bool get _hintOn => !ref.watch(towerDiscoveryProvider
+      .select((d) => d.unlocked.contains(towerCardTakenId)));
+
+  /// What the card in hand cannot say whole, under the fan: the name, the
+  /// effect and the words are on the held card itself, so only a long
+  /// effect or a rare rule's (its face has none), a gamble's words or words
+  /// too long for the face, a piece's effect and set, a rank-up's die and
+  /// what a clan's gift moves are said here (less is more, v2.10.519).
   List<Widget> _styledWords(BuildContext context) {
     final theme = Theme.of(context);
     if (!_has) {
       return [
-        Text(tr(ref, 'tower_swipe_hint'),
-            key: const Key('tower_card_hint'),
-            style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontStyle: FontStyle.italic)),
+        if (_hintOn)
+          Text(tr(ref, 'tower_swipe_hint'),
+              key: const Key('tower_card_hint'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontStyle: FontStyle.italic)),
       ];
     }
     final reward = widget.run.offer[_held];
@@ -1411,25 +1453,22 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     // A clan's stat card says what it gives here too.
     final t =
         words == null ? t0 : TowerCardText(t0.kind, words.name, words.text);
-    final nudge = _nudgeOf(reward);
     final text = reward.kind == TowerRewardKind.gamble
         ? _towerGambleHintLine(ref, widget.run, widget.data)
         : reward.kind == TowerRewardKind.die && t.text.isNotEmpty
             ? 'd${t.text}'
             : t.text;
-    return [
-      Text(t.name,
-          key: const Key('tower_card_detail'),
-          style: theme.textTheme.titleSmall),
-      if (towerCardPowerLine(ref, widget.run, widget.data, reward)
-          case final power?)
+    final power = towerCardPowerLine(ref, widget.run, widget.data, reward);
+    final lines = [
+      if (power != null && towerPowerCut(reward.kind, power))
         Text(power,
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
-      // A skill's own words are on its card, under its effect: here the
-      // name and the effect alone, so nothing is cut by Take below (D).
-      if (text.isNotEmpty && !_poetryUnderEffect(reward))
+      // A skill's own words are on its card, under its effect.
+      if (text.isNotEmpty &&
+          !_poetryUnderEffect(reward) &&
+          towerWordsCut(reward, text))
         Text(text, style: theme.textTheme.bodyMedium),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
@@ -1439,19 +1478,20 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               key: const Key('tower_card_gear_effect'),
               style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
-      // The +1 is on the card's own badge: under a skill's effect line it
-      // is not said twice, so the words end whole above Take (D).
-      if (nudge != null && !_poetryUnderEffect(reward))
-        Text(
-            tr(ref, 'tower_nudge_line')
-                .replaceAll('{stat}', tr(ref, '${nudge}_label')),
-            style: theme.textTheme.bodyMedium),
       if (reward.clan.isNotEmpty) ...[
         Text(_towerRippleLine(ref, reward.clan, widget.run, widget.data),
             style: theme.textTheme.bodySmall),
         Text(towerClanLine(ref, widget.run, widget.data, reward.clan),
             style: theme.textTheme.bodySmall),
       ],
+    ];
+    // The guards find the held card's words by this key, even when the card
+    // says them all.
+    return [
+      Column(
+          key: const Key('tower_card_detail'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: lines),
     ];
   }
 
