@@ -72,6 +72,8 @@ void main() {
             .onPressed,
         isNull);
     expect(find.byKey(const Key('tower_refuse')), findsNothing);
+    // At rest the card's badge says the gain plainly.
+    expect(find.text('+1 INT'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_card_1')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(

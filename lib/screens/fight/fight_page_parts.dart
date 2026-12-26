@@ -8,6 +8,7 @@ import '../../widgets/fight_block.dart' show FightMark;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../theme/icon_sizes.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
@@ -103,13 +104,24 @@ class _CutPainter extends CustomPainter {
 
 /// The thin health bar: red on dark blood, the blow on its way pale.
 class _Bar extends StatelessWidget {
-  const _Bar({required this.hp, required this.maxHp, this.preview = 0});
+  const _Bar(
+      {required this.hp,
+      required this.maxHp,
+      this.preview = 0,
+      this.previewMax = 0});
   final int hp, maxHp, preview;
+
+  /// The most the blow can take when a resistance is not known yet: the part
+  /// above [preview] is drawn paler (bright = sure, pale = possible).
+  final int previewMax;
 
   @override
   Widget build(BuildContext context) {
     final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);
     final after = maxHp <= 0 ? 0.0 : ((hp - preview) / maxHp).clamp(0.0, 1.0);
+    final least = maxHp <= 0
+        ? 0.0
+        : ((hp - math.max(preview, previewMax)) / maxHp).clamp(0.0, 1.0);
     return SizedBox(
       height: 6,
       child: DecoratedBox(
@@ -123,6 +135,14 @@ class _Bar extends StatelessWidget {
                 bottom: 0,
                 width: box.maxWidth * frac,
                 child: const ColoredBox(color: fxRed)),
+            if (previewMax > preview && after > least)
+              Positioned(
+                  key: const Key('fight_plate_preview_possible'),
+                  left: box.maxWidth * least,
+                  width: box.maxWidth * (after - least),
+                  top: 0,
+                  bottom: 0,
+                  child: ColoredBox(color: fxRedPale.withValues(alpha: .42))),
             if (preview > 0 && frac > after)
               Positioned(
                   key: const Key('fight_plate_preview'),
@@ -147,8 +167,13 @@ class _HpNumber extends StatelessWidget {
       this.showLoss = false,
       this.ko = false,
       this.unsure = false,
+      this.previewMax = 0,
       this.gain = 0});
   final int hp, maxHp, preview, gain;
+
+  /// The most the blow can take (a resistance not met yet): the health after
+  /// it is told as a range, "25 \u2192 9\u201317", in place of "17 ?".
+  final int previewMax;
 
   /// The loss told is the least it can be: "?" after the health left (#1918).
   final bool unsure;
@@ -183,22 +208,32 @@ class _HpNumber extends StatelessWidget {
           style: style);
     }
     // The pixel font has no arrow: an icon between the two numbers.
-    return Row(mainAxisSize: MainAxisSize.min, children: [
+    final row = Row(mainAxisSize: MainAxisSize.min, children: [
       Text('$hp',
           key: const Key('fight_plate_hp'),
           maxLines: 1,
           softWrap: false,
           style: style),
       Icon(Icons.arrow_forward, size: 12, color: style.color),
-      Text(ko ? 'KO' : '$after',
-          key: ko ? const Key('fight_plate_ko') : null,
+      Text(
+          ko
+              ? 'KO'
+              : (previewMax > preview && unsure)
+                  ? '${(hp - previewMax + gain).clamp(0, maxHp)}\u2013$after'
+                  : '$after',
+          // The range stands where the "?" stood: the sign of a loss not sure.
+          key: ko
+              ? const Key('fight_plate_ko')
+              : (previewMax > preview && unsure && preview > 0)
+                  ? const Key('fight_plate_unsure')
+                  : null,
           maxLines: 1,
           softWrap: false,
           style: ko
               ? fightPlateText(11, color: fxRedPale, weight: FontWeight.w800)
               : style),
       // In the digits' font: the pixel font's "?" reads as a 9 beside them.
-      if (unsure && !ko && preview > 0)
+      if (unsure && !ko && preview > 0 && !(previewMax > preview))
         Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text('?',
@@ -217,6 +252,11 @@ class _HpNumber extends StatelessWidget {
                     color: fxRedPale, weight: FontWeight.w800))),
       if (gain > 0) plus(),
     ]);
+    // A range is wider than a number: it scales down whole, never cut.
+    return previewMax > preview && unsure
+        ? FittedBox(
+            fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: row)
+        : row;
   }
 }
 
@@ -311,26 +351,56 @@ class _RollingTileState extends State<_RollingTile>
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
-  const _NextBlow(this.next);
+  const _NextBlow(this.next, {this.turns, this.stopped = false});
   final FightNextBlow next;
+
+  /// The armour stops this blow whole: a small shield in the box.
+  final bool stopped;
+
+  /// A heavy blow's count: rounds before it lands (1: next round, 0: this
+  /// round). One box: the fist and its number, then a small hourglass and the
+  /// count; at 0 the hourglass goes and the box turns red.
+  final int? turns;
 
   @override
   Widget build(BuildContext context) {
-    final c = next.windUp ? fxWindUp : fxPaper;
+    final now = next.windUp && turns == 0;
+    final c = now
+        ? fxRedPale
+        : next.windUp
+            ? fxWindUp
+            : fxPaper;
     return Container(
       key: const Key('fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
-          color: next.windUp
-              ? fxWindUp.withValues(alpha: 0.18)
-              : inkBlack.withValues(alpha: 0.5),
+          color: now
+              ? fxRed.withValues(alpha: 0.45)
+              : next.windUp
+                  ? fxWindUp.withValues(alpha: 0.18)
+                  : inkBlack.withValues(alpha: 0.5),
           border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
           borderRadius: BorderRadius.circular(3)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(next.icon, size: 12, color: c),
+        // The heavy-blow hammer for a wind-up, the move's own icon else.
+        Icon(next.windUp ? Icons.hardware : next.icon, size: 12, color: c),
         if (next.text != null) ...[
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
+        ],
+        // Markers the tests read: the blow lands this round / in how many.
+        if (next.windUp && turns == 0)
+          const SizedBox.shrink(key: Key('fight_plate_heavy_now')),
+        if (stopped) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.shield, size: IconSize.inline, color: c),
+        ],
+        if (next.windUp && turns != null && turns! > 0) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.hourglass_top, size: IconSize.inline, color: c),
+          Text('$turns',
+              key: const Key('fight_plate_heavy_turns'),
+              style: fightPlateText(10, color: c)),
         ],
       ]),
     );
@@ -367,6 +437,8 @@ class FightFoePlate extends StatelessWidget {
     this.preview = 0,
     this.ko = false,
     this.unsure = false,
+    this.previewMax = 0,
+    this.stopped = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -421,6 +493,12 @@ class FightFoePlate extends StatelessWidget {
 
   /// [preview] is the least it loses (a resistance not met yet): "?" after.
   final bool unsure;
+
+  /// With [unsure]: the most the blow can take (the range's far end).
+  final int previewMax;
+
+  /// The armour stops the coming blow whole (a shield beside its number).
+  final bool stopped;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -487,7 +565,12 @@ class FightFoePlate extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: fightPlateText(12));
     final hpText = _HpNumber(
-        hp: hp, maxHp: maxHp, preview: preview, ko: ko, unsure: unsure);
+        hp: hp,
+        maxHp: maxHp,
+        preview: preview,
+        ko: ko,
+        unsure: unsure,
+        previewMax: previewMax);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: dead ? null : onTap,
@@ -496,6 +579,9 @@ class FightFoePlate extends StatelessWidget {
         opacity: dead ? 0.4 : 1,
         child: _plate(
           rim: aimed ? inkGold : null,
+          // Every foe's plate stands as tall as the one with its marks line:
+          // the tops sit on one line.
+          minHeight: 76,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -510,7 +596,11 @@ class FightFoePlate extends StatelessWidget {
                         color: fxPaper.withValues(alpha: 0.75),
                         weight: FontWeight.w400)),
               const SizedBox(height: 3),
-              _Bar(hp: hp, maxHp: maxHp, preview: preview),
+              _Bar(
+                  hp: hp,
+                  maxHp: maxHp,
+                  preview: preview,
+                  previewMax: unsure ? previewMax : 0),
               const SizedBox(height: 3),
               // The number and the next blow: side by side when
               // they fit, else one under the other, never cut.
@@ -528,16 +618,10 @@ class FightFoePlate extends StatelessWidget {
                           onTap: onNextTap ?? onTap,
                           child: rolling
                               ? const _RollingTile()
-                              : _NextBlow(next!)),
-                    // "HEAVY" beside the damage; on the next line when the
-                    // plate is narrow.
-                    if (heavy && heavyLabel.isNotEmpty)
-                      Text(heavyLabel,
-                          key: const Key('fight_plate_heavy'),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: fightPlateText(11,
-                              color: fxRedPale, weight: FontWeight.w800)),
+                              : _NextBlow(next!,
+                                  stopped: stopped,
+                                  turns:
+                                      heavy ? int.tryParse(heavyLabel) : null)),
                   ]),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -843,8 +927,9 @@ class FightHpText extends StatelessWidget {
       this.preview = 0,
       this.ko = false,
       this.unsure = false,
+      this.previewMax = 0,
       this.showLoss = false});
-  final int hp, maxHp, preview;
+  final int hp, maxHp, preview, previewMax;
   final bool unsure;
   final bool showLoss;
 
@@ -858,16 +943,21 @@ class FightHpText extends StatelessWidget {
       preview: preview,
       showLoss: showLoss,
       ko: ko,
+      previewMax: previewMax,
       unsure: unsure);
 }
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
-  const FightNextBlowTile(this.next, {super.key});
+  const FightNextBlowTile(this.next,
+      {super.key, this.turns, this.stopped = false});
   final FightNextBlow next;
+  final int? turns;
+  final bool stopped;
 
   @override
-  Widget build(BuildContext context) => _NextBlow(next);
+  Widget build(BuildContext context) =>
+      _NextBlow(next, turns: turns, stopped: stopped);
 }
 
 /// A status: its icon and its count; a long press names it.
