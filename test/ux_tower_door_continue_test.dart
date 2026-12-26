@@ -86,6 +86,14 @@ void main() {
         if (card) {
           final c = tester.getRect(find.byKey(const Key('tower_descent_card')));
           expect(tester.getRect(enter).overlaps(c), isFalse);
+          // The card is one line: its sentence is said on a tap of its name.
+          expect(find.textContaining('24 profondeurs'), findsNothing);
+          await tester.tap(find.byKey(const Key('tower_descent_about')));
+          await settleRounds(tester, rounds: 6, realMs: 20);
+          expect(find.textContaining('24 profondeurs'), findsOneWidget);
+          // The notice leaves by itself.
+          await tester.pump(const Duration(seconds: 8));
+          await tester.pump(const Duration(seconds: 1));
         }
         await tester.pumpWidget(const SizedBox());
       });

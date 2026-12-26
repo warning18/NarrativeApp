@@ -18,6 +18,21 @@ OUT = 'assets/visuals/tower_lights/'
 ART = 'docs/maps/tower-lights/art/'
 
 
+def save(a, path):
+    """A PNG with a palette (the repository stores no RGBA picture that fits
+    256 colours); see-through colours keep their own alpha."""
+    a = np.asarray(a).astype('uint8')
+    if a.shape[-1] == 3:
+        a = np.concatenate([a, np.full(a.shape[:2] + (1,), 255, 'uint8')], -1)
+    colours, index = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True)
+    assert len(colours) <= 256, (path, len(colours))
+    im = Image.fromarray(index.reshape(a.shape[:2]).astype('uint8'), 'P')
+    im.putpalette(colours[:, :3].reshape(-1).tolist())
+    if (colours[:, 3] < 255).any():
+        im.info['transparency'] = bytes(colours[:, 3].tolist())
+    im.save(path, optimize=True)
+
+
 def tower():
     """Art's plate C: its dark front as it is, and the 30 windows' fires."""
     dark = np.array(Image.open(ART + 'tower_C_dark.png').convert('RGB')).astype(int)
@@ -34,11 +49,11 @@ def tower():
     lum = dark[..., 0] * .5 + dark[..., 1] * .4 + dark[..., 2] * .1
     cold = np.stack([0.16 * lum + 22, 0.20 * lum + 30, 0.26 * lum + 44], -1)
     dark = np.where(side[..., None], cold, dark).astype(int)
-    Image.fromarray(dark.astype('uint8')).save(OUT + 'tower_dark.png')
+    save(dark, OUT + 'tower_dark.png')
     fire = np.zeros((320, 180, 4), 'uint8')
     fire[..., :3] = np.where(d[..., None], lit, 0)
     fire[..., 3] = d * 255
-    Image.fromarray(fire).save(OUT + 'tower_fire.png')
+    save(fire, OUT + 'tower_fire.png')
     boxes = []
     for w in json.load(open(ART + 'tables.json'))['windows']:
         u = w['uniform_box']
@@ -74,7 +89,7 @@ def stair():
     (every third depth in each) so that each lamp's box holds only its own."""
     dark = np.array(Image.open(ART + 'stair_code_dark.png').convert('RGB')).astype(int)
     lit = np.array(Image.open(ART + 'stair_code_lit.png').convert('RGB')).astype(int)
-    Image.fromarray(dark.astype('uint8')).save(OUT + 'stair_dark.png')
+    save(dark, OUT + 'stair_dark.png')
     layers = [np.zeros((320, 180, 4), 'uint8') for _ in range(LAYERS)]
     boxes = []
     for i, (x, y) in enumerate(PTS):
@@ -100,7 +115,7 @@ def stair():
             for b in range(a + 1, len(own)):
                 A, B = own[a], own[b]
                 assert not (max(A[0], B[0]) < min(A[2], B[2]) and max(A[1], B[1]) < min(A[3], B[3])), (A, B)
-        Image.fromarray(layers[k]).save(OUT + 'stair_fire_%d.png' % k)
+        save(layers[k], OUT + 'stair_fire_%d.png' % k)
     print('lamp boxes:', boxes)
     print('lamp flames:', [(x - 1, y + 2, x + 1, y + 4) for x, y in PTS])
 
