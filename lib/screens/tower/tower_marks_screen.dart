@@ -74,6 +74,7 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                 : 1,
             child: InkPaperPanel(
               key: Key('tower_unlock_${u.id}'),
+              wear: false,
               padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
               child: Row(
                 children: [

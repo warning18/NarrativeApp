@@ -186,11 +186,11 @@ void main() {
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(container.read(armourTryProvider), isFalse);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(container.read(armourTryProvider), isTrue);
     expect(armourMeterOverride, isTrue);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(armourMeterOverride, isNull,
         reason: 'off puts the game\'s switch back');

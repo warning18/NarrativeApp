@@ -79,7 +79,7 @@ void main() {
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(container.read(towerAutoFirstRollProvider), isFalse);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(container.read(towerAutoFirstRollProvider), isTrue);
   });

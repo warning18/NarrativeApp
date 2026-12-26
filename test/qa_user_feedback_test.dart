@@ -194,19 +194,12 @@ void main() {
       final setting = find.byKey(const Key('fight_speed_setting'));
       await tester.scrollUntilVisible(setting, 300,
           scrollable: find.byType(Scrollable).first);
-      for (final label in [
-        'Slow',
-        'Normal',
-        'Fast',
-        'Faster 2×',
-        'Fastest 4×'
-      ]) {
+      for (final label in ['Slow', 'Normal', 'Fast', '×2', '×4']) {
         expect(find.descendant(of: setting, matching: find.text(label)),
             findsOneWidget,
             reason: label);
       }
-      await tester
-          .tap(find.descendant(of: setting, matching: find.text('Fastest 4×')));
+      await tester.tap(find.descendant(of: setting, matching: find.text('×4')));
       await tester.pump();
       expect(container.read(diceSpeedProvider), DiceSpeed.quad);
       await tester.runAsync(

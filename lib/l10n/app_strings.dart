@@ -17605,20 +17605,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'fight_speed_desc': {
     AppLanguage.en:
-        'How long the dice, the turns and the effects take. Faster and Fastest throw the dice in half and a quarter of the time.',
+        'How long the dice, the turns and the effects take. ×2 and ×4 throw the dice in half and a quarter of the time.',
     AppLanguage.fr:
-        'Le temps que prennent les dés, les tours et les effets. Plus vite et Très vite lancent les dés en deux fois et quatre fois moins de temps.',
+        'Le temps que prennent les dés, les tours et les effets. ×2 et ×4 lancent les dés en deux fois et quatre fois moins de temps.',
   },
   'fight_speed_slow': {AppLanguage.en: 'Slow', AppLanguage.fr: 'Lent'},
   'fight_speed_normal': {AppLanguage.en: 'Normal', AppLanguage.fr: 'Normal'},
   'fight_speed_fast': {AppLanguage.en: 'Fast', AppLanguage.fr: 'Rapide'},
   'fight_speed_faster': {
-    AppLanguage.en: 'Faster 2×',
-    AppLanguage.fr: 'Plus vite 2×',
+    AppLanguage.en: '×2',
+    AppLanguage.fr: '×2',
   },
   'fight_speed_fastest': {
-    AppLanguage.en: 'Fastest 4×',
-    AppLanguage.fr: 'Très vite 4×',
+    AppLanguage.en: '×4',
+    AppLanguage.fr: '×4',
   },
   'aimed_shots_setting_title': {
     AppLanguage.en: 'Aimed shots in ship battles',

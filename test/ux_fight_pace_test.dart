@@ -73,8 +73,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('fight_action_pace'), 'slow');
     expect(prefs.getString('fight_anim_pace'), 'slow');
-    await tester
-        .tap(find.descendant(of: speed, matching: find.text('Faster 2×')));
+    await tester.tap(find.descendant(of: speed, matching: find.text('×2')));
     await tester.pump();
     expect(c.read(diceSpeedProvider), DiceSpeed.double);
     expect(c.read(fightSpeedProvider), FightSpeed.faster);

@@ -114,13 +114,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 key: const Key('fight_speed_setting'),
                 segments: [
                   for (final value in FightSpeed.values)
-                    // Five on one line: each label shrinks to its segment.
                     ButtonSegment(
                         value: value,
-                        label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'fight_speed_${value.name}'),
-                                maxLines: 1, textAlign: TextAlign.center))),
+                        label: Text(tr(ref, 'fight_speed_${value.name}'),
+                            maxLines: 1, softWrap: false)),
                 ],
                 style: const ButtonStyle(
                     padding: WidgetStatePropertyAll(
@@ -768,7 +765,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// A setting's description: its first two lines, and a visible sign
   /// (the (i)) that opens the whole text when there is more.
   Widget _desc(String text) {
-    if (text.length <= 90) return Text(text);
+    final short = _shortOf(text);
+    final more = short != text;
+    final line = Text(short);
+    if (!more) return line;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => showDialog<void>(
@@ -782,12 +782,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
               )),
       child: Row(children: [
-        Expanded(
-            child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis)),
+        Expanded(child: line),
         const SizedBox(width: 6),
         const Icon(Icons.info_outline, size: IconSize.s16),
       ]),
     );
+  }
+
+  /// One short whole sentence of [text] (its first; cut at its first comma or
+  /// colon when that one is long), never ended by "...": the rest is under
+  /// the (i).
+  static String _shortOf(String text) {
+    final first = text.split(RegExp(r'(?<=[.!?])\s')).first;
+    if (first.length <= 80) return first;
+    final cut = RegExp(r'[,:;]| \(').firstMatch(first.substring(20));
+    if (cut == null) return first;
+    return '${first.substring(0, 20 + cut.start)}.';
   }
 
   Future<void> _pushEditsToGithub() async {
