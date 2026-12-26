@@ -2142,11 +2142,15 @@ extension _FightSimple on _FightScreenState {
                       style: ts(12,
                           c: _legibleOn(Color.lerp(color, Colors.white, .4)!,
                               const Color(0xFF0E0E14)))),
-                Text('$_mana/$_maxMana',
-                    key: const Key('compact_mana'),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: ts(12, c: full ? inkGold : manaColor)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(manaIcon, size: IconSize.s16, color: manaColor),
+                  const SizedBox(width: 2),
+                  Text('$_mana/$_maxMana',
+                      key: const Key('compact_mana'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(12, c: full ? inkGold : manaColor)),
+                ]),
               ]);
           return Row(
               key: _manaRowKey,
