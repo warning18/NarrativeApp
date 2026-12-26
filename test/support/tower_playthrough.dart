@@ -33,6 +33,7 @@ import '../support/mocks.dart';
 import '../support/pump.dart';
 import '../support/overflow.dart';
 import 'tower_data.dart';
+import 'tower_worn.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -101,13 +102,18 @@ Future<TowerPlay> playTower(
     // (the live rules and floor events, the rules of v2.10.200 on): a climb
     // on rules 1 is closed as it loads (towerRetireOldRules).
     if (seed != null)
-      towerRunPrefsKey: jsonEncode(towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: calling,
-        rules: rules,
-        data: towerDataFromAssets(),
-      ).toJson()),
+      // Every slot worn: a piece for an empty one is put on without the
+      // question (#1944), and these screens show the question.
+      towerRunPrefsKey: jsonEncode(towerAllWorn(
+              towerStart(
+                seed: seed,
+                raceId: race,
+                professionId: calling,
+                rules: rules,
+                data: towerDataFromAssets(),
+              ),
+              towerDataFromAssets())
+          .toJson()),
   };
   SharedPreferences.setMockInitialValues(initial);
   // A second run in the same test finds the first one's saves: wipe them and
@@ -438,9 +444,20 @@ Future<TowerPlay> playTower(
           await tester.tap(confirm.first);
           rounds++;
         } else if (roll.evaluate().isNotEmpty) {
-          // a potion when the health shows under half
+          // A potion when the hero's health shows under half: read on the
+          // hero's plate, where the armour ("4/10") is not the health.
           final hp = RegExp(r'^(\d+) ?/ ?(\d{2,})$');
-          for (final e in find.byType(Text).evaluate()) {
+          final health = find.descendant(
+              of: find.descendant(
+                  of: find.byWidgetPredicate((w) =>
+                      w.key is ValueKey<String> &&
+                      (w.key! as ValueKey<String>)
+                          .value
+                          .startsWith('party_slot_')),
+                  matching: find.byKey(const Key('fight_plate_hp'))),
+              matching: find.byType(Text),
+              matchRoot: true);
+          for (final e in health.evaluate()) {
             final m = hp.firstMatch((e.widget as Text).data ?? '');
             if (m != null &&
                 int.parse(m.group(1)!) * 2 < int.parse(m.group(2)!)) {
