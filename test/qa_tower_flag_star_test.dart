@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_doors.dart'
+    show towerDoorPending;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -34,7 +36,10 @@ void main() {
         final start = climb152(seed);
         for (var n = 2; n <= 14 && run == null; n++) {
           final up = start.copyWith(floor: n);
-          if (!towerFloorOf(up, data152).elite || towerAmbushFloor(up)) {
+          // (A fork's doors still to choose keep their page: no flag yet.)
+          if (!towerFloorOf(up, data152).elite ||
+              towerAmbushFloor(up) ||
+              towerDoorPending(up)) {
             continue;
           }
           final under = towerAfterFight(start.copyWith(floor: n - 1), data152,
