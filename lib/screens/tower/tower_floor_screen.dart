@@ -1614,6 +1614,12 @@ bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
       run.stallOffer.isEmpty;
 }
 
+/// The floor page's lean layout (the less-is-more review, pictures only):
+/// the floor's name above its number, the oaths as emblems by the chips, no
+/// section labels, a lower hero band, and the die picked in one row with one
+/// Fight button.
+bool towerFloorLean = true;
+
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
     super.key,
@@ -1767,7 +1773,9 @@ class _FloorIntro extends ConsumerWidget {
                 // A descent has no band of the Tower: its depth stands alone.
                 if (!run.isDescent)
                   (
-                    tr(ref, 'tower_band_$band').toUpperCase(),
+                    towerFloorLean
+                        ? tr(ref, 'tower_floor_${run.floor}')
+                        : tr(ref, 'tower_band_$band').toUpperCase(),
                     theme.textTheme.labelMedium
                         ?.copyWith(letterSpacing: 1.2, color: inkGrey)
                   ),
@@ -1792,10 +1800,16 @@ class _FloorIntro extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (!run.isDescent)
-                        fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                        fit(Text(
+                            towerFloorLean
+                                ? tr(ref, 'tower_floor_${run.floor}')
+                                : tr(ref, 'tower_band_$band').toUpperCase(),
                             maxLines: shrink ? 1 : null,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                                letterSpacing: 1.2, color: inkGrey))),
+                            style: towerFloorLean
+                                ? theme.textTheme.bodyMedium?.copyWith(
+                                    fontStyle: FontStyle.italic, color: inkGrey)
+                                : theme.textTheme.labelMedium?.copyWith(
+                                    letterSpacing: 1.2, color: inkGrey))),
                       // The floor's number, large and paper white (v1.1005).
                       fit(Text(_floorTitleOf(ref, run),
                           key: const Key('tower_floor_label'),
@@ -1814,11 +1828,14 @@ class _FloorIntro extends ConsumerWidget {
                   TowerVicaTarget(
                       id: 'gold', child: TowerCoinChip(coins: run.coins)),
                 TowerNextLootChip(run: run),
+                if (towerFloorLean &&
+                    (!towerDiscoveryOn || core.towerOathsOpenIn(run)))
+                  _SwornEmblems(run: run),
                 if (run.heat > 0)
                   TowerHeatChip(heat: run.heat, fever: run.isDescent),
               ]),
             ),
-            if (!run.isDescent)
+            if (!run.isDescent && !towerFloorLean)
               Text(tr(ref, 'tower_floor_${run.floor}'),
                   style: theme.textTheme.bodyLarge
                       ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
@@ -1909,12 +1926,16 @@ class _FloorIntro extends ConsumerWidget {
               ],
               // The oaths open with the climb's floor 10 (the discovery, Core's
               // rule: towerOathsOpenIn).
-              if (!towerDiscoveryOn || core.towerOathsOpenIn(run)) ...[
+              if (!towerFloorLean &&
+                  (!towerDiscoveryOn || core.towerOathsOpenIn(run))) ...[
                 InkLabel(tr(ref, 'tower_oaths_label')),
                 _SwornRow(run: run),
               ],
               if (!bonfire) ...[
-                InkLabel(tr(ref, 'tower_foes')),
+                if (towerFloorLean)
+                  const SizedBox(height: 10)
+                else
+                  InkLabel(tr(ref, 'tower_foes')),
                 InkFoeBand(
                   plate: run.isDescent
                       ? descentPlate(run.floor)
@@ -2006,6 +2027,7 @@ class _FloorIntro extends ConsumerWidget {
                   healthText: '${run.health} / ${hero.maxHealth}',
                   healthKey: const Key('tower_health'),
                   title: tr(ref, 'tower_your_health'),
+                  compact: towerFloorLean,
                 ),
               ],
             ],
@@ -2019,7 +2041,34 @@ class _FloorIntro extends ConsumerWidget {
                     event?.accepted != null) &&
                 !((event?.storeOpen ?? false) &&
                     event?.kind == TowerEventKind.merchant))
-              if (dice.length >= 2)
+              if (dice.length >= 2 && towerFloorLean)
+                _LeanDiePick(
+                  dice: [for (final d in dice) (d.id, d.inPlay)],
+                  name: (id) => towerDieName(ref, id),
+                  fightLabel: (id) => tr(ref, 'tower_fight_with')
+                      .replaceAll('{die}', towerDieName(ref, id)),
+                  faces: (id) {
+                    final d = dice.firstWhere((d) => d.id == id);
+                    final assigned = d.inPlay
+                        ? hero.diceSkillAssignments
+                        : towerDieAssignmentsOf(run, data, d.id);
+                    return TowerFaceRow(
+                        key: Key('tower_fight_faces_${d.id}'),
+                        faces: towerFacesAsRolled(
+                            d.faces, assigned, towerBastionKitOf(run, hero)),
+                        side: 24,
+                        assigned: assigned);
+                  },
+                  note: (id) => switch (towerNoInkLine(ref, run, data, id)) {
+                    final noInk? =>
+                      TowerNoInkChip(noInk, key: Key('tower_fight_no_ink_$id')),
+                    _ => null,
+                  },
+                  onFight: busy || onFightWith == null
+                      ? null
+                      : (id) => onFightWith!(id),
+                )
+              else if (dice.length >= 2)
                 // Two dice or more: the Fight button is the die choice, one
                 // tap fights with that die.
                 for (final d in dice)
@@ -2179,6 +2228,116 @@ class _FloorIntro extends ConsumerWidget {
           child: pin ? modal : SingleChildScrollView(child: modal),
         ),
       ),
+    );
+  }
+}
+
+/// The lean floor page's oaths: each sworn clan's emblem by the chips, its
+/// name a tap away (nothing before the first oath).
+class _SwornEmblems extends ConsumerWidget {
+  const _SwornEmblems({required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final factions = ref.watch(factionsProvider);
+    return Row(
+      key: const Key('tower_sworn'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final id in run.clanIds)
+          if (factions[id] case final faction?)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Tooltip(
+                message: faction.nameFor(ref.watch(appLanguageProvider)),
+                triggerMode: TooltipTriggerMode.tap,
+                child: ClanDisc(faction, size: 26),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// The lean floor page's die choice: the dice in one row (the one in play
+/// first lit), the picked die's faces under them, and one Fight button.
+class _LeanDiePick extends StatefulWidget {
+  const _LeanDiePick({
+    required this.dice,
+    required this.name,
+    required this.fightLabel,
+    required this.faces,
+    required this.note,
+    required this.onFight,
+  });
+
+  final List<(String, bool)> dice;
+  final String Function(String id) name, fightLabel;
+  final Widget Function(String id) faces;
+  final Widget? Function(String id) note;
+  final void Function(String id)? onFight;
+
+  @override
+  State<_LeanDiePick> createState() => _LeanDiePickState();
+}
+
+class _LeanDiePickState extends State<_LeanDiePick> {
+  late String _picked =
+      widget.dice.firstWhere((d) => d.$2, orElse: () => widget.dice.first).$1;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final note = widget.note(_picked);
+    return Column(
+      key: const Key('tower_lean_dice'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (id, _) in widget.dice)
+            GestureDetector(
+              key: Key('tower_pick_$id'),
+              onTap: () => setState(() => _picked = id),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 40),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: id == _picked
+                      ? inkBlack
+                      : inkBlack.withValues(alpha: .55),
+                  border: Border.all(
+                      color: id == _picked ? inkGold : inkGrey,
+                      width: id == _picked ? 2 : 1),
+                ),
+                child: Text(widget.name(id),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                        color: id == _picked ? inkPaper : inkGrey,
+                        fontWeight:
+                            id == _picked ? FontWeight.w800 : FontWeight.w500)),
+              ),
+            ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+          child: widget.faces(_picked),
+        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+            child: Align(alignment: Alignment.centerLeft, child: note),
+          ),
+        const SizedBox(height: 8),
+        InkButton(
+          buttonKey: Key('tower_fight_$_picked'),
+          label: widget.fightLabel(_picked),
+          onPressed:
+              widget.onFight == null ? null : () => widget.onFight!(_picked),
+          primary: true,
+        ),
+      ],
     );
   }
 }

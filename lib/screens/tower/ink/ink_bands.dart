@@ -205,7 +205,12 @@ class InkHeroBand extends StatelessWidget {
     required this.title,
     this.raceId = '',
     this.professionId = '',
+    this.compact = false,
   });
+
+  /// A lower band (the floor page's lean layout): the hero smaller, the same
+  /// plate and health.
+  final bool compact;
 
   /// With the hero's people and calling, the figure walks in once and then
   /// breathes (widgets/hero_anim.dart); without, today's still.
@@ -222,15 +227,15 @@ class InkHeroBand extends StatelessWidget {
   Widget build(BuildContext context) => _Band(
         key: const Key('tower_hero_figure'),
         plate: plate,
-        height: 118,
+        height: compact ? 86 : 118,
         slantTop: 0,
-        slantBottom: 12,
+        slantBottom: compact ? 8 : 12,
         builder: (w) => Stack(children: [
           Positioned(
               left: 14,
               bottom: 8,
               child: raceId.isEmpty
-                  ? InkFigure(sprite, size: 84)
+                  ? InkFigure(sprite, size: compact ? 62 : 84)
                   : HeroAnim(
                       key: const Key('tower_hero_anim'),
                       raceId: raceId,
@@ -238,11 +243,12 @@ class InkHeroBand extends StatelessWidget {
                       ink: true,
                       walkIn: true,
                       delayMs: 400,
-                      still: InkFigure(sprite, size: 84))),
+                      size: compact ? 62 : 84,
+                      still: InkFigure(sprite, size: compact ? 62 : 84))),
           Positioned(
-            left: 108,
+            left: compact ? 86 : 108,
             right: 18,
-            top: 30,
+            top: compact ? 16 : 30,
             child: InkNamePlate(
               lit: true,
               child: Column(
