@@ -4634,6 +4634,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Oath',
     AppLanguage.fr: 'Serment',
   },
+  // Under a clan's card in hand: the other clans taking it moves (its own
+  // is on the card's pips), 2.10.520.
+  'tower_ripple_also': {
+    AppLanguage.en: 'Also: {list}',
+    AppLanguage.fr: 'Aussi\u00a0: {list}',
+  },
   'tower_standing_line': {
     AppLanguage.en: 'Standing {n}/{max}',
     AppLanguage.fr: 'Estime {n}/{max}',

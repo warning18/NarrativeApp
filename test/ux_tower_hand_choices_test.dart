@@ -1,8 +1,9 @@
-// The hand's three names whole under the fan (#1882): each card's name in a
-// tappable label before any tap. Take, Change the hand and Not now stay
-// fixed at the foot, whole on screen, with no card held and with one held,
-// measured once the hand has settled: 320 wide in French at 1.3x, 360x640
-// and 360x800, English and French.
+// The hand with no row of names under the fan (the user's less-is-more
+// review, 2.10.519: the card in hand says its name): Take, Change the hand
+// and Not now stay fixed at the foot, whole on screen, with no card held and
+// with one held (a tap on the card); the swipe hint only until a first
+// card is taken; measured once the hand has settled: 320
+// wide in French at 1.3x, 360x640 and 360x800, English and French.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
-import 'package:narrative_data_app/widgets/fit_words_text.dart';
+import 'package:narrative_data_app/screens/tower/tower_ladder.dart'
+    show TowerLadder;
+import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
+    show towerCardTakenId;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -21,8 +25,7 @@ void main() {
   setUp(() => towerDiscoveryOn = false);
   // One test for every case (a second test in a file leaks the first's
   // state, as in ux_tower_discovery_test).
-  testWidgets('three names under the fan, the choices on screen',
-      (tester) async {
+  testWidgets('no names under the fan, the choices on screen', (tester) async {
     await tester.runAsync(loadAppFonts);
     for (final (w, h, scale) in [
       (360.0, 640.0, 1.0),
@@ -81,23 +84,70 @@ void main() {
           }
         }
 
+        // No row of names under the fan any more.
+        expect(find.byKey(const ValueKey('hand_name_0')), findsNothing,
+            reason: where);
+        // No rail on a card table: the hand takes the whole width, the
+        // floor's number sits small before the health (as by the fire).
+        expect(find.byType(TowerLadder), findsNothing, reason: where);
+        expect(find.byKey(const Key('tower_health_band_floor')), findsOneWidget,
+            reason: where);
+        await settled();
+        // The side cards show enough to be told apart and tapped: 48 dp of
+        // their own width beside the front one; each is named for a screen
+        // reader.
+        final cards = [
+          for (var i = 0; i < 3; i++) find.byKey(Key('tower_card_$i')).first
+        ];
+        final r = [for (final c in cards) tester.getRect(c)];
+        expect(r[1].left - r[0].left, greaterThanOrEqualTo(48),
+            reason: '$where: the left card ${r[0]} under ${r[1]}');
+        expect(r[2].right - r[1].right, greaterThanOrEqualTo(48),
+            reason: '$where: the right card ${r[2]} under ${r[1]}');
+        final handle = tester.ensureSemantics();
         for (var i = 0; i < 3; i++) {
-          final name = find.byKey(ValueKey('hand_name_$i'));
-          expect(name, findsOneWidget, reason: '$where name $i');
-          final text = tester.widget<FitWordsText>(
-              find.descendant(of: name, matching: find.byType(FitWordsText)));
-          expect(text.text, isNotEmpty, reason: '$where name $i');
+          expect(tester.getSemantics(cards[i]).label, isNotEmpty,
+              reason: '$where: card $i named for a screen reader');
         }
+        handle.dispose();
         await settled();
         whole('none held');
-        // A tap on a name takes that card in hand: Take lights up.
-        await tester.tap(find.byKey(const ValueKey('hand_name_2')),
+        // The swipe hint is told until the first card taken, never after.
+        expect(find.byKey(const Key('tower_card_hint')), findsOneWidget,
+            reason: '$where: the hint before any card taken');
+        c
+            .read(towerDiscoveryProvider.notifier)
+            .reach(towerCardTakenId, tell: false);
+        await settled();
+        expect(find.byKey(const Key('tower_card_hint')), findsNothing,
+            reason: '$where: no hint once a card was taken');
+        // A tap on a card takes it in hand: Take lights up.
+        await tester.tap(find.byKey(const Key('tower_card_2')).first,
             warnIfMissed: false);
         await settled();
         final take = find.byKey(const Key('tower_take'));
         expect(tester.widget<FilledButton>(take).onPressed, isNotNull,
             reason: where);
         whole('a card held');
+        // With a card in hand, each other card keeps its own strip beside it,
+        // to be seen and tapped (no name under the fan reaches a hidden one).
+        for (final h in [0, 1, 2]) {
+          await tester.tap(find.byKey(Key('tower_card_$h')).first,
+              warnIfMissed: false);
+          await settled();
+          final q = [
+            for (var i = 0; i < 3; i++)
+              tester.getRect(find.byKey(Key('tower_card_$i')).first)
+          ];
+          for (var i = 0; i < h; i++) {
+            expect(q[i + 1].left - q[i].left, greaterThanOrEqualTo(48),
+                reason: '$where held $h: card $i ${q[i]} under ${q[i + 1]}');
+          }
+          for (var i = h + 1; i < 3; i++) {
+            expect(q[i].right - q[i - 1].right, greaterThanOrEqualTo(48),
+                reason: '$where held $h: card $i ${q[i]} under ${q[i - 1]}');
+          }
+        }
         expect(tester.takeException(), isNull);
         tester.platformDispatcher.clearTextScaleFactorTestValue();
         await tester.pumpWidget(const SizedBox());

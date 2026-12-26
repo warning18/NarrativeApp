@@ -230,18 +230,8 @@ class TowerTarotCard extends StatelessWidget {
                         filterQuality: FilterQuality.none,
                         errorBuilder: (_, __, ___) =>
                             const ColoredBox(color: inkDark)),
-                    Positioned(
-                      left: 5,
-                      top: 5,
-                      child: Container(
-                          padding: const EdgeInsets.all(3),
-                          color: lightBadge
-                              ? inkPaper
-                              : inkBlack.withValues(alpha: 0.85),
-                          child: lightBadge
-                              ? TowerOutlinedIcon(child: icon)
-                              : icon),
-                    ),
+                    // No corner badge (the user, 2.10.520): the picture
+                    // takes the corner.
                     // A die or a spell has no rarity: no blank seal on the art.
                     if (rarity != null)
                       Positioned(
