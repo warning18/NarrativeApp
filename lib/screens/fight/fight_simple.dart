@@ -625,16 +625,18 @@ extension _FightSimple on _FightScreenState {
           !_awaitingDecision &&
           !_foesBusy)
         Positioned(
-            // Never over a foe: in the die strip's top row, left of the
-            // mana row (whose gauge stands right), two small lines.
+            // Between rounds, left of the die (where Reroll stands later;
+            // nothing is there before the roll), under the gauge row: clear
+            // of every gauge and of the foes. Words wrap to the cell.
             left: 8,
-            right: box.width * .42 + 4,
-            top: box.height - pad.bottom - dieZone + 1,
-            height: 42,
+            width: max(90.0, box.width / 2 - 52),
+            top: box.height - pad.bottom - dieZone + 46,
+            height: max(40.0, dieZone - 46 - 58),
             child: IgnorePointer(
                 child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _struckBlock(ts, onStrip: true)))),
+                    child: _struckBlock(ts,
+                        onStrip: true, width: max(90.0, box.width / 2 - 52))))),
       // Potions and the like: rings, 44 dp to tap.
       Positioned(
           right: 6,
@@ -1405,7 +1407,7 @@ extension _FightSimple on _FightScreenState {
   /// at most two lines, the ground's line first; null when there is nothing
   /// to say. Shared with the giants' page (which places it itself).
   Widget? _struckBlock(TextStyle Function(double, {Color c}) ts,
-      {bool onStrip = false}) {
+      {bool onStrip = false, double width = 120}) {
     final notes = [..._notesNow(), ..._foeNotesNow()];
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
@@ -1420,8 +1422,8 @@ extension _FightSimple on _FightScreenState {
           for (final (i, l) in lines.indexed)
             Text(l,
                 key: Key('simple_struck_line_$i'),
-                maxLines: 1,
-                softWrap: false,
+                maxLines: onStrip ? 2 : 1,
+                softWrap: onStrip,
                 textAlign: onStrip ? TextAlign.left : TextAlign.center,
                 style: ts(onStrip ? 11 : 12)),
         ]);
@@ -1434,7 +1436,7 @@ extension _FightSimple on _FightScreenState {
                 ? FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: block)
+                    child: SizedBox(width: width - 12, child: block))
                 : block));
   }
 
