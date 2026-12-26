@@ -11,11 +11,13 @@ import '../../utils/pixel_icons/skill_icons.dart';
 import '../../widgets/painted_fx.dart' show paintedElementColor, skillFxMap;
 import 'ink/ink_palette.dart';
 
-/// The picture of [reward]'s card when it gives a skill with a drawing of its
-/// own, [element] its element; null, the card keeps its vignette (the book for
-/// a skill without a drawing, the book with an arrow for a rank-up).
+/// The picture of [reward]'s card when it gives or ranks up a skill with a
+/// drawing of its own, [element] its element; null, the card keeps its
+/// vignette (the book, with an arrow for a rank-up).
 Widget? towerSkillPictureOf(TowerReward reward, String? element) =>
-    reward.kind == TowerRewardKind.skill && SkillIcons.hasOwn(reward.id)
+    (reward.kind == TowerRewardKind.skill ||
+                reward.kind == TowerRewardKind.rankUp) &&
+            SkillIcons.hasOwn(reward.id)
         ? TowerSkillPicture(reward.id, element: element ?? '')
         : null;
 

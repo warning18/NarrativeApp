@@ -1,5 +1,5 @@
 // A Tower skill card shows the skill's own picture on dark ink (2.10.524, the
-// user's pick); one without a drawing, and a rank-up, keep the book. Tower and
+// user's pick), a rank-up's too; one without a drawing keeps the book. Tower and
 // Descent only: the story's screens never build the picture.
 import 'dart:io';
 
@@ -14,6 +14,7 @@ import 'package:narrative_data_app/screens/tower/tower_skill_picture.dart';
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:narrative_data_app/utils/pixel_icons/skill_icons.dart';
 
+import 'support/fonts.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -43,7 +44,9 @@ void main() {
     }
     // A Tower copy shows its original's drawing.
     expect(pictureOf('tower_wrath_of_dawn'), isNotNull);
-    expect(pictureOf('fireball', TowerRewardKind.rankUp), isNull);
+    // A rank-up is the same skill; without a drawing, the book and its arrow.
+    expect(pictureOf('fireball', TowerRewardKind.rankUp), isNotNull);
+    expect(pictureOf('rotting_mark', TowerRewardKind.rankUp), isNull);
     expect(pictureOf('fireball', TowerRewardKind.spell), isNull);
   });
 
@@ -99,6 +102,32 @@ void main() {
     expect(asset(towerCardEmblem('skill')!), findsOneWidget);
     expect(find.byType(TowerSkillPicture), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a rank-up\'s stamp stands clear of the drawing', (tester) async {
+    await tester.runAsync(loadAppFonts);
+    await tester.pumpWidget(MaterialApp(
+        home: Center(
+            child: SizedBox(
+                width: 122,
+                height: 201,
+                child: TowerStyledCard(
+                    style: TowerCardStyle.rankUp,
+                    kind: '',
+                    name: 'Fireball',
+                    text: '',
+                    vignette: towerCardEmblem('upgrade')!,
+                    art: pictureOf('fireball', TowerRewardKind.rankUp),
+                    stamp: '+1',
+                    badge: const SizedBox())))));
+    final icon = tester.getRect(find.byType(Image).first);
+    final stamp = tester.getRect(find
+        .ancestor(of: find.text('+1'), matching: find.byType(Container))
+        .first);
+    // At most the empty corner of the icon's square.
+    final over = icon.intersect(stamp);
+    expect(over.width <= 8 || over.height <= 0, isTrue, reason: '$over');
+    expect(find.byType(TowerSkillPicture), findsOneWidget);
   });
 
   test('only the Tower\'s own screens draw it', () {
