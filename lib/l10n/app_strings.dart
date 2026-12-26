@@ -547,7 +547,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // present stretch and the next alike, as it names the floor.
   'tower_forecast_storm': {
     AppLanguage.en: '{name} on floor {n}, from round 2',
-    AppLanguage.fr: '{name} à l\u2019étage {n}, dès le 2e tour',
+    AppLanguage.fr: '{name} à l\u2019étage {n}, dès la 2e manche',
   },
   // The long press: what each storm does (n: the share of health).
   'tower_storm_thunderstorm': {
