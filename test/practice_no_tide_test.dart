@@ -34,7 +34,7 @@ void main() {
       final before = hp();
       await practicePress(tester, rerolls: true);
       expect(practiceIsOpen(), isTrue, reason: 'press $i');
-      if (practiceStepOnScreen() == 'practice_close') break;
+      if (practiceStepOnScreen() == 'practice_close_page') break;
       if (hp() < before) losses.add(before - hp());
       expect(find.textContaining('Tide'), findsNothing, reason: 'press $i');
     }
