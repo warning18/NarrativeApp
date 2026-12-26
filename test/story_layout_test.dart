@@ -3,7 +3,6 @@
 // choices scroll within their share of the screen instead of overflowing.
 // A hub keeps a finished activity on its list, ticked and greyed.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/player_stats_bar.dart';
+import 'support/mocks.dart';
 
 /// Lets the story and game data load (their assets are decoded off the
 /// fake test clock) and the screen settle.
@@ -43,9 +43,7 @@ void main() {
   testWidgets('story scenes fit small phone screens in both languages',
       (tester) async {
     // The device voice the test host doesn't have answers nothing.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.devicePixelRatio = 1;

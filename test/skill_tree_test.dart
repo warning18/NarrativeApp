@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +17,7 @@ import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 
 import 'player_session_provider_test.dart' show baseSession, notifierWith;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -135,23 +135,30 @@ void main() {
     final branches =
         skillBranchesFor(trees, raceId: 'human', professionId: 'warrior');
 
+    // As the skills screen prices a skill: its place on its branch, or one
+    // for a skill off the tree.
+    int skillPointCostOf(String skillId) {
+      final place = branchPlaceOf(skillId, branches);
+      return place == null ? 1 : branchSkillPointCost(place.index);
+    }
+
     test('the deeper on a branch, the dearer', () {
       expect(branchSkillPointCosts, [1, 1, 2, 3]);
-      expect(skillPointCostOf('power_strike', branches), 1);
-      expect(skillPointCostOf('guard_break', branches), 1);
-      expect(skillPointCostOf('warrior_whirlwind', branches), 2);
-      expect(skillPointCostOf('warrior_execute', branches), 3);
+      expect(skillPointCostOf('power_strike'), 1);
+      expect(skillPointCostOf('guard_break'), 1);
+      expect(skillPointCostOf('warrior_whirlwind'), 2);
+      expect(skillPointCostOf('warrior_execute'), 3);
       // A reputation skill, off the tree, is one point.
-      expect(skillPointCostOf('zealous_conviction', branches), 1);
+      expect(skillPointCostOf('zealous_conviction'), 1);
     });
 
     test('a whole tree costs more than a run earns', () {
-      // Two full class branches, the heritage and a mastery fit in about
-      // twenty points; the third branch is a choice.
+      // Two full class branches and the heritage fit in about twenty
+      // points; the third branch is a choice (mastery costs essence).
       final classBranch = branchSkillPointCosts.fold<int>(0, (a, b) => a + b);
       final heritage =
           branchSkillPointCosts.take(3).fold<int>(0, (a, b) => a + b);
-      expect(3 * classBranch + heritage + branchMasteryCost, greaterThan(24));
+      expect(3 * classBranch + heritage, greaterThan(24));
     });
   });
 
@@ -219,9 +226,7 @@ void main() {
 
   testWidgets('the tree names who offers each skill; My skills filters',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
 
@@ -249,16 +254,17 @@ void main() {
     expect(find.byKey(const Key('purse_points')), findsNothing);
     expect(find.byKey(const Key('purse_offers')), findsOneWidget);
     expect(find.byKey(const Key('branch_warrior_vanguard')), findsOneWidget);
-    // Vanguard is the Dominion's: its constellation says so, with the
-    // standing the character has with it (the sky, v1.619).
+    // Vanguard is the Dominion's: its skills say so on the tree.
     expect(
         tester
-            .widget<Text>(find.byKey(const Key('star_clan_warrior_vanguard')))
+            .widget<Text>(find.byKey(const Key('tree_sponsor_power_strike')))
             .data,
-        startsWith('Dominion'));
-    // The card under the sky reads the first constellation whose clan can
-    // offer its next skill now.
-    expect(find.byKey(const Key('star_card')), findsOneWidget);
+        'Dominion');
+    // ... and the Dominion's banner hangs from the ring, small; a skill
+    // already known has none.
+    expect(find.byKey(const Key('tree_flag_power_strike')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tree_flag_warrior_shield_bash')), findsNothing);
     await tester.tap(find.byKey(const Key('tree_node_power_strike')));
     await settleApp(tester);
     expect(find.byKey(const Key('tree_learn')), findsNothing);

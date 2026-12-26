@@ -30,6 +30,8 @@ import 'ship_battle_panel.dart';
 import 'city_chart_screen.dart';
 import 'vfx_gallery_screen.dart';
 import 'voyage_screen.dart';
+import '../widgets/ink_sheet.dart';
+import '../theme/icon_sizes.dart';
 
 /// Zone-tier style multipliers offered for a test fight's enemies.
 const List<double> _difficulties = [0.75, 1.0, 1.25, 1.5, 2.0];
@@ -92,10 +94,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
       id;
 
   Future<void> _pickEnemy(Map<String, dynamic> enemies) async {
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showInkSheet<String>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.85,
         child: _EnemyPicker(enemies: enemies),
@@ -106,9 +106,9 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
 
   Future<void> _pickCompanion(Map<String, dynamic> companions) async {
     final taken = {..._companionIds};
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showInkSheet<String>(
       context: context,
-      showDragHandle: true,
+      scrollControlled: false,
       builder: (_) => _CompanionPicker(
         companions: {
           for (final e in companions.entries)
@@ -493,7 +493,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
                   onDeleted: () => setState(() => _enemyIds.removeAt(i)),
                 ),
               ActionChip(
-                avatar: const Icon(Icons.add, size: 18),
+                avatar: const Icon(Icons.add, size: IconSize.s16),
                 label: Text(tr(ref, 'fight_lab_add_enemy')),
                 onPressed: _enemyIds.length >= 3 || enemies.isEmpty
                     ? null
@@ -615,7 +615,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
                 ),
               ActionChip(
                 key: const Key('fight_lab_add_companion'),
-                avatar: const Icon(Icons.group_add, size: 18),
+                avatar: const Icon(Icons.group_add, size: IconSize.s16),
                 label: Text(tr(ref, 'fight_lab_add_companion')),
                 onPressed: _companionIds.length >= companions.length ||
                         _companionIds.length >= _mostAllies(houses) ||

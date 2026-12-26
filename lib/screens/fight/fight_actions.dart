@@ -4,24 +4,37 @@ part of '../fight_screen.dart';
 extension _FightActions on _FightScreenState {
   void _usePotion() {
     final session = ref.read(playerSessionProvider);
-    if (session.potionCount <= 0 || _over) return;
+    if (session.potionCount <= 0 || _over || _foesBusy) return;
     final player = _party.firstWhere((m) => m.isPlayer);
-    ref.read(playerSessionProvider.notifier).consumePotion();
     final lang = ref.read(appLanguageProvider);
-    final heal = _length.rule.heal(
-        _condition == BattlefieldCondition.shrine
-            ? ((_potionHealAmount + _potionBonus) * shrineHealMultiplier)
-                .round()
-            : _potionHealAmount + _potionBonus,
-        _roundsStarted);
+    // At full health it would be lost (#1842): kept, and said. A Kindler's
+    // fire and a Stitch-Thrust still make use of it.
+    if (widget.modifiers.tower &&
+        player.currentHealth >= player.maxHealth &&
+        !_core.has(Spec.brimmingDraught) &&
+        !_core.has(Spec.stitchThrust)) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+            SnackBar(content: Text(trFor(lang, 'potion_full_health'))));
+      return;
+    }
+    ref.read(playerSessionProvider.notifier).consumePotion();
+    // The heal rule (heal_rules.dart): the shrine and the ground's rule; a
+    // potion never tires.
+    final heal =
+        _healOf(player, HealSource.potion, _potionHealAmount + _potionBonus);
     _potionUsed = true;
-    _fx(VfxStyle.heal, _memberCardKey(player.id),
+    _fx(VfxStyle.heal, _memberAimKey(player.id),
         text: '+$heal', textKind: VfxTextKind.heal);
     _update(() {
       final spilled = <_LogEntry>[];
       // The weak links (step 3c): the Brimming Draught's spill feeds the
       // fire, the Stitch-Thrust's strikes the foe.
-      if (_core.has(Spec.brimmingDraught)) {
+      if (healFeedsFire(
+          source: HealSource.potion,
+          watchfire: _core.core == ProfessionCore.watchfire,
+          brimmingDraught: _core.has(Spec.brimmingDraught))) {
         _core.fire = fireAfterHeal(
             fire: _core.fire,
             healing: heal,
@@ -50,12 +63,15 @@ extension _FightActions on _FightScreenState {
   void _useAntidote() {
     final session = ref.read(playerSessionProvider);
     final player = _party.firstWhere((m) => m.isPlayer);
-    if (session.antidoteCount <= 0 || _over || player.statusEffects.isEmpty) {
+    if (session.antidoteCount <= 0 ||
+        _over ||
+        _foesBusy ||
+        player.statusEffects.isEmpty) {
       return;
     }
     ref.read(playerSessionProvider.notifier).consumeAntidote();
     final lang = ref.read(appLanguageProvider);
-    _fx(VfxStyle.splash, _memberCardKey(player.id), element: 'Water');
+    _fx(VfxStyle.splash, _memberAimKey(player.id), element: 'Water');
     _update(() {
       player.statusEffects = [];
       _log.add(
@@ -89,17 +105,20 @@ extension _FightActions on _FightScreenState {
         _elementalDamageBonus(spell.element, player.equippedItemIds, items);
     // The day's sky and the ground's anomaly dampen or feed the spell's
     // element (v1.208, v1.241).
-    final amount = _groundDamage(
-        spellAmountFor(
-          spell,
-          intelligence: player.intelligence,
-          wisdom: player.wisdom,
-          strength: player.strength,
-          level: _playerLevel,
-          casterDamage: casterDamage,
-        ),
-        spell.element,
-        byParty: true);
+    final raw = spellAmountFor(
+      spell,
+      intelligence: player.intelligence,
+      wisdom: player.wisdom,
+      strength: player.strength,
+      level: _playerLevel,
+      casterDamage: casterDamage,
+    );
+    // Damage only on a climb with the December fixes (#1828), as their text
+    // says and as the simulator plays it; a heal or a block stands.
+    final amount =
+        widget.modifiers.towerDecFixes && spell.effect != SpellEffectKind.damage
+            ? raw
+            : _groundDamage(raw, spell.element, byParty: true);
     // A spell sign lifts what spells deal and heal (not their block).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
@@ -109,9 +128,33 @@ extension _FightActions on _FightScreenState {
 
   /// What [spell] costs the player now: its mana, less a spell sign's
   /// saving (never under 1).
-  int _spellCost(SpellSpec spell) => max(
+  int _spellCost(SpellSpec spell) {
+    final cost = _baseSpellCost(spell);
+    // Two Hands: once a round, a spell of another element than the last
+    // costs 1 less.
+    return _drawerStarters
+        ? drawerTwoHandsCost(cost, spell.element,
+            lastElement: _drawerLastElement, used: _drawerHandsUsed)
+        : cost;
+  }
+
+  /// Whether the player can pay for [spell] now: the pool, or Open Vein's
+  /// health for the one mana it is short of.
+  bool _canPaySpell(SpellSpec spell) =>
+      _mana >= _spellCost(spell) || _veinPays(spell);
+
+  /// Whether Open Vein pays the last mana of [spell] (drawer_core.dart).
+  bool _veinPays(SpellSpec spell) =>
+      _drawerStarters &&
+      drawerVeinCovers(_mana, _spellCost(spell),
+          _party.firstWhere((m) => m.isPlayer).currentHealth,
+          used: _drawerVeinUsed);
+
+  /// [spell]'s cost before the Drawer's starters.
+  int _baseSpellCost(SpellSpec spell) => max(
       1,
-      (_core.core == ProfessionCore.ashWell
+      (_core.core == ProfessionCore.ashWell &&
+                  (!_drawer || drawerAshWellDiscount)
               ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
               : _signs.spellCost(spell.manaCost)) -
           (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0));
@@ -129,7 +172,9 @@ extension _FightActions on _FightScreenState {
     Map<String, dynamic> items, {
     String? scrollItemId,
   }) async {
-    if (_over || _rolling || !_started || _mana < _spellCost(spell)) return;
+    if (_over || _rolling || _foesBusy || !_started || !_canPaySpell(spell)) {
+      return;
+    }
     if (scrollItemId != null &&
         !ref
             .read(playerSessionProvider)
@@ -144,9 +189,13 @@ extension _FightActions on _FightScreenState {
     final fullWell = spell.effect == SpellEffectKind.damage &&
         _core.has(Spec.burdenBearer) &&
         _mana >= _maxMana;
-    final amount = fullWell
-        ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier).round()
-        : _spellAmountNow(spell, items);
+    // Rime's Glacier: block equal to the pool, before it is paid.
+    final amount = spell.id == rimeGlacierId
+        ? _mana
+        : fullWell
+            ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier)
+                .round()
+            : _spellAmountNow(spell, items);
     // The Lingering Hex: the spell's status lasts longer (step 3c).
     final rawStatus = spellStatusFor(spell, level: _playerLevel);
     final status = rawStatus != null && _core.has(Spec.lingeringHex)
@@ -178,7 +227,13 @@ extension _FightActions on _FightScreenState {
       case SpellTarget.self:
         memberTargets.add(player);
     }
-    if (!mounted || _over || _rolling) return;
+    if (!mounted || _over || _rolling || _foesBusy) return;
+    // The target sheet was open while the round turned (the Tower, #1812): a
+    // foe fallen meanwhile takes no spell, nor is one cast without its mana.
+    if (widget.modifiers.tower &&
+        (enemyTargets.any((e) => !e.isAlive) || !_canPaySpell(spell))) {
+      return;
+    }
 
     final entries = <_LogEntry>[
       _LogEntry(
@@ -197,21 +252,22 @@ extension _FightActions on _FightScreenState {
     // A dearer spell plays bigger, and more so the more it does.
     double spellPower({int amount = 0, int maxHealth = 0}) => vfxPowerFor(
         manaCost: spell.manaCost, amount: amount, targetMaxHealth: maxHealth);
-    final casterKey = _memberCardKey(player.id);
+    final casterKey = _memberAimKey(player.id);
     var spellFx = 0;
     for (final enemy in enemyTargets) {
       final fxDelay = spellFx++ * 120;
       if (spell.effect != SpellEffectKind.damage) {
-        _fx(spellStyle, _enemyCardKey(enemy.key),
+        _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
             delayMs: fxDelay,
             power: spellPower());
       }
       if (spell.effect == SpellEffectKind.damage) {
-        final damage =
-            _landHitOnEnemy(enemy, amount, spell.element, entries, lang);
-        _fx(spellStyle, _enemyCardKey(enemy.key),
+        final damage = _landHitOnEnemy(
+            enemy, amount, spell.element, entries, lang,
+            spell: true);
+        _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
             delayMs: fxDelay,
@@ -220,6 +276,18 @@ extension _FightActions on _FightScreenState {
             power: spellPower(amount: damage, maxHealth: enemy.maxHealth));
         final wasAlive = enemy.isAlive;
         enemy.currentHealth = max(0, enemy.currentHealth - damage);
+        _events.hit(FightHitEvent(
+          kind: FightHitKind.spell,
+          target: _foeTarget(enemy),
+          source: _memberTarget(player),
+          amount: damage,
+          power: spellPower(amount: damage, maxHealth: enemy.maxHealth),
+          crit: false,
+          skillId: spell.id,
+          element: spell.element,
+          round: _roundsStarted,
+          weatherMod: _sky.modFor(spell.element),
+        ));
         // The Tempest Toll: the spell takes back a share as health.
         // (and the Spire-Fallen's full-Well spell; the Whisper Ledger
         // steals a few coins).
@@ -255,6 +323,17 @@ extension _FightActions on _FightScreenState {
                     ? 2
                     : 1);
           }
+          _setBurn(
+              enemy,
+              burnForStrike(
+                  faceType: 'Spell',
+                  element: spell.element,
+                  baseDamage: player.baseDamage,
+                  dealt: damage),
+              entries,
+              lang);
+          _stacksOnHit(enemy, spell.element, damage, entries, lang,
+              strikerBase: player.baseDamage);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(
@@ -263,8 +342,13 @@ extension _FightActions on _FightScreenState {
           _LogKind.playerDamage,
         ));
       }
-      if (status != null && enemy.isAlive) {
-        _fx(styleForStatus(status.type), _enemyCardKey(enemy.key),
+      // Rime's Cold Snap and Still Air lay the Drawer's Chill as stacks.
+      if (status != null && enemy.isAlive && rimeChillSpell(spell.id)) {
+        _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
+            delayMs: fxDelay + 350);
+        _rimeChillFoe(enemy, status.magnitude);
+      } else if (status != null && enemy.isAlive) {
+        _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
             delayMs: fxDelay + 350);
         enemy.statusEffects = applyStatusEffect(
             enemy.statusEffects, _signs.playerInflicted(status));
@@ -278,27 +362,31 @@ extension _FightActions on _FightScreenState {
     }
     for (final member in memberTargets) {
       final fxDelay = spellFx++ * 120;
-      final memberKey = _memberCardKey(member.id);
+      final memberKey = _memberAimKey(member.id);
       switch (spell.effect) {
         case SpellEffectKind.heal:
-          var healing = amount;
-          if (_condition == BattlefieldCondition.shrine) {
-            healing = (healing * shrineHealMultiplier).round();
-          }
-          // Healing fatigue counts the caster's spells as its heals (not
-          // the cleric's: the Watchfire doesn't tire).
-          if (_core.core != ProfessionCore.watchfire) {
-            healing =
-                _length.fatigued(player.id, healing, round: _roundsStarted);
-          } else {
-            healing = _length.rule.heal(healing, _roundsStarted);
-          }
+          // The heal rule (heal_rules.dart): the shrine, the ground's
+          // rule, and the fatigue, which counts the caster's spells as its
+          // heals (not the cleric's: the Watchfire doesn't tire).
+          final healing = _healOf(player, HealSource.spell, amount);
           _fx(spellStyle, memberKey,
               element: spell.element,
               delayMs: fxDelay,
               text: '+$healing',
               textKind: VfxTextKind.heal,
               power: spellPower(amount: healing, maxHealth: member.maxHealth));
+          // The cleric's Watchfire: a spell's heal past full feeds the
+          // fire, as a die's does (profession_cores.dart).
+          if (healFeedsFire(
+              source: HealSource.spell,
+              watchfire: _core.core == ProfessionCore.watchfire)) {
+            _core.fire = fireAfterHeal(
+                fire: _core.fire,
+                healing: healing,
+                currentHealth: member.currentHealth,
+                maxHealth: member.maxHealth,
+                beacon: _core.has(Spec.beacon));
+          }
           member.currentHealth =
               min(member.maxHealth, member.currentHealth + healing);
           entries.add(_LogEntry(
@@ -345,6 +433,10 @@ extension _FightActions on _FightScreenState {
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         entries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
+        final hero = _party.where((m) => m.isPlayer).firstOrNull;
+        if (hero != null) {
+          _word(EffectWordKind.momentum, _memberAimKey(hero.id));
+        }
       }
     }
     _noteGoalProgress(entries, lang);
@@ -356,12 +448,34 @@ extension _FightActions on _FightScreenState {
           ref.read(playerSessionProvider.notifier).consumeItem(scrollItemId));
     } else {
       // The session takes it when the fight ends (v1.713).
-      _mana -= _spellCost(spell);
+      final cost = _spellCost(spell);
+      if (_mana < cost) {
+        // Open Vein: the mana the pool is short of, paid in health.
+        _drawerVeinUsed = true;
+        player.currentHealth -= drawerVeinHealth;
+        _mana = 0;
+      } else {
+        _mana -= cost;
+      }
+      _drawerChanged();
+      if (_drawerStarters) {
+        if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
+        _drawerLastElement = spell.element;
+      }
+      // The Kindler (kindler_core.dart): a spell cast feeds the Watchfire.
+      if (_kindler &&
+          widget.modifiers.towerKindlerSpells &&
+          kindlerSpellKindle > 0) {
+        _core.fire =
+            kindlerFireAfter(_core.fire, kindlerSpellKindle, player.maxHealth);
+        _kindlerTick.value++;
+      }
     }
     _update(() {
       _log.addAll(entries);
       _autoAssignTargets();
     });
+    practiceNote(PracticeUntil.spellCast);
 
     if (_enemies.every((e) => !e.isAlive)) {
       await Future.delayed(const Duration(milliseconds: 400));
@@ -373,9 +487,53 @@ extension _FightActions on _FightScreenState {
   Future<_EnemyMember?> _pickEnemy(
       List<_EnemyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
-    return showModalBottomSheet<_EnemyMember>(
+    if (_simple || _colossus != null) {
+      // The new pages: the list opens over the die strip (the foes and the
+      // hero stay in sight), and a tap on a foe in the scene chooses it.
+      return _openStripSheet<_EnemyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        pickAt: (point) {
+          for (final enemy in candidates) {
+            final b = FigureAnchors.boxOf(_figureKey(enemy.key));
+            if (b != null &&
+                rectToOverlay(context, b).inflate(6).contains(point)) {
+              return enemy;
+            }
+          }
+          return null;
+        },
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final enemy in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: EnemyPixelIcon(enemy.enemyId, size: IconSize.s32),
+                title: Text(enemy.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${enemy.currentHealth} / ${enemy.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(enemy),
+              ),
+          ],
+        ),
+      );
+    }
+    return showInkSheet<_EnemyMember>(
       context: context,
-      showDragHandle: true,
+      scrollControlled: false,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -386,7 +544,7 @@ extension _FightActions on _FightScreenState {
             ),
             for (final enemy in candidates)
               ListTile(
-                leading: EnemyPixelIcon(enemy.enemyId, size: 28),
+                leading: EnemyPixelIcon(enemy.enemyId, size: IconSize.s32),
                 title: Text(enemy.displayName),
                 subtitle: Text(
                     '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'),
@@ -401,9 +559,46 @@ extension _FightActions on _FightScreenState {
   Future<_PartyMember?> _pickMember(
       List<_PartyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
-    return showModalBottomSheet<_PartyMember>(
+    if (_simple || _colossus != null) {
+      return _openStripSheet<_PartyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final member in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: HeadAvatar(
+                  id: member.isPlayer ? 'hero' : member.id,
+                  name: member.displayName,
+                  accent: _accentFor(member),
+                  size: 32,
+                ),
+                title: Text(member.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${member.currentHealth} / ${member.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(member),
+              ),
+          ],
+        ),
+      );
+    }
+    return showInkSheet<_PartyMember>(
       context: context,
-      showDragHandle: true,
+      scrollControlled: false,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

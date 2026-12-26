@@ -48,7 +48,7 @@ extension _FightClash on _FightScreenState {
       child: ActionChip(
         key: Key('parry_${member.id}'),
         visualDensity: VisualDensity.compact,
-        avatar: const Icon(Icons.shield_moon_outlined, size: 14),
+        avatar: const Icon(Icons.shield_moon_outlined, size: IconSize.s16),
         label: Text(
           enemy == null
               ? tr(ref, 'parry_off')
@@ -65,9 +65,10 @@ extension _FightClash on _FightScreenState {
   void _resolveParry(_EnemyMember enemy, int blow, int parry, bool dodged,
       AppLanguage lang, Map<String, dynamic> skills) {
     if (parry <= 0 || dodged) return;
+    _word(EffectWordKind.parry, _enemyAimKey(enemy.key));
     if (parryStopsBlow(blow, parry)) {
       final counter = parryCounter(parry);
-      _fx(VfxStyle.impact, _enemyCardKey(enemy.key),
+      _fx(VfxStyle.impact, _enemyAimKey(enemy.key),
           text: '-$counter', textKind: VfxTextKind.damage);
       _update(() {
         enemy.currentHealth = max(0, enemy.currentHealth - counter);
@@ -90,6 +91,132 @@ extension _FightClash on _FightScreenState {
     }
   }
 
+  // --- Burn -----------------------------------------------------------------
+
+  /// A landed hit of [element] for [landed] on [target] while Burn is on
+  /// (status_effect.dart): Fire sets or feeds a Burn, Water and Ice put it
+  /// out.
+  void _burnOnHit(_EnemyMember target, String element, int landed,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final before = target.statusEffects;
+    final after = burnAfterHit(before, element, landed);
+    if (identical(after, before)) return;
+    target.statusEffects = after;
+    final was = burnDamageFor(before) > 0;
+    final now = burnDamageFor(after) > 0;
+    if (!was && now) {
+      entries.add(_LogEntry(
+          _statusInflictedMessage(
+              after.firstWhere((e) => e.type == StatusEffectType.burn),
+              target.displayName,
+              lang),
+          _LogKind.info));
+    } else if (was && !now) {
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(target), cause: element, round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', target.displayName),
+          _LogKind.info));
+    }
+  }
+
+  /// [burn] (burnForStrike) set on [target], announced the first time it
+  /// catches.
+  void _setBurn(_EnemyMember target, StatusEffect? burn,
+      List<_LogEntry> entries, AppLanguage lang) {
+    if (burn == null || !target.isAlive) return;
+    final was = burnDamageFor(target.statusEffects) > 0;
+    target.statusEffects = burnAfterStrike(target.statusEffects, burn);
+    _events.status(FightStatusEvent(
+        target: _foeTarget(target),
+        kind: FightStatusKind.burned,
+        power: burnDamageFor(target.statusEffects),
+        turns: burnTurnsLeft(target.statusEffects),
+        round: _roundsStarted));
+    if (!was) {
+      entries.add(_LogEntry(
+          _statusInflictedMessage(burn, target.displayName, lang),
+          _LogKind.info));
+    }
+  }
+
+  /// A hero's hit of [element] that dealt [landed] on [target]: a Chill or a
+  /// Charge stacks, a freeze, a shock, a shatter, a melt (element_stacks
+  /// .dart); its bonus dealt, its events published after the hit's.
+  /// [power]: the skill's stacks; [strikerBase]: the striker's base damage
+  /// (a boss's discharge); [chained]: a chain's jump (its "Chain!" first).
+  void _stacksOnHit(_EnemyMember target, String element, int landed,
+      List<_LogEntry> entries, AppLanguage lang,
+      {int power = 1, int strikerBase = 0, bool chained = false}) {
+    if (!target.isAlive || (!chillOn && !shockOn)) return;
+    final outcome = stackAfterHit(target.statusEffects, element,
+        landed: landed,
+        power: power,
+        sky: _sky,
+        resists: isBossEnemy(target.enemyId, target.data) ||
+            target.phases.isNotEmpty,
+        strikerBase: strikerBase,
+        roll: _random.nextDouble);
+    if (outcome.events.isEmpty) return;
+    target.statusEffects = outcome.effects;
+    // Rime: the Drawer's ice holds against its own Shatter; Glass Shards.
+    if (outcome.events.any((e) => e.kind == StackEventKind.shattered)) {
+      _rimeAfterShatter(target, landed + outcome.bonus);
+    }
+    if (outcome.bonus > 0) {
+      target.currentHealth = max(0, target.currentHealth - outcome.bonus);
+      entries.add(_LogEntry(
+          '${target.displayName} ${trFor(lang, 'takes_damage_word')} '
+          '${outcome.bonus} ${trFor(lang, 'damage_word')}.',
+          _LogKind.playerDamage));
+    }
+    if (chained) {
+      _events.status(FightStatusEvent(
+          target: _foeTarget(target),
+          kind: FightStatusKind.chained,
+          power: landed,
+          turns: 0,
+          round: _roundsStarted));
+    }
+    for (final e
+        in statusEventsOf(_foeTarget(target), outcome.events, _roundsStarted)) {
+      _events.status(e);
+    }
+    if (isFrozen(outcome.effects)) {
+      entries.add(_LogEntry(
+          '${target.displayName} ${trFor(lang, 'frozen_suffix')}',
+          _LogKind.info));
+    }
+  }
+
+  /// A rain storm puts every Burn out as the round turns (stormDouse).
+  void _stormDouseBurns(List<_LogEntry> entries, AppLanguage lang) {
+    for (final enemy in _enemies) {
+      if (!enemy.isAlive) continue;
+      final after = stormDouse(enemy.statusEffects, _sky);
+      if (identical(after, enemy.statusEffects)) continue;
+      enemy.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(enemy), cause: 'storm', round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', enemy.displayName),
+          _LogKind.info));
+    }
+    for (final member in _party) {
+      if (member.isKnockedOut) continue;
+      final after = stormDouse(member.statusEffects, _sky);
+      if (identical(after, member.statusEffects)) continue;
+      member.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _memberTarget(member),
+          cause: 'storm',
+          round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', member.displayName),
+          _LogKind.info));
+    }
+  }
+
   // --- Element reactions ---------------------------------------------------
 
   /// An element hit of [landed] on [target]: it springs a reaction when a
@@ -99,6 +226,7 @@ extension _FightClash on _FightScreenState {
       List<_LogEntry> entries, AppLanguage lang,
       {int times = 1}) {
     if (element == 'None' || landed <= 0 || !target.isAlive) return;
+    _burnOnHit(target, element, landed, entries, lang);
     final sprung = reactionOn(target.elementMarks, element, _roundsStarted);
     if (sprung == null) {
       target.elementMarks[element] = _roundsStarted;
@@ -114,7 +242,7 @@ extension _FightClash on _FightScreenState {
       _lastDamagedEnemyKey = target.key;
       _lastEnemyDamageTaken = bonus;
     }
-    _fx(VfxStyle.impact, _enemyCardKey(target.key),
+    _fx(VfxStyle.impact, _enemyAimKey(target.key),
         text: bonus > 0 ? '$name -$bonus' : name, textKind: VfxTextKind.damage);
     entries.add(_LogEntry(
         bonus > 0
@@ -186,7 +314,7 @@ extension _FightClash on _FightScreenState {
         _stateChip(
           Icons.bubble_chart,
           elementLabel(element, lang),
-          Colors.indigo,
+          Palette.dusk,
           tooltip: tr(ref, 'reaction_primed_tip')
               .replaceAll('{e}', elementLabel(element, lang))
               .replaceAll(

@@ -15,15 +15,14 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/models/story_node.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets(
       'the hub of the wharf opens on the city; a way goes back as its '
       'choice; walking moves the party', (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {
@@ -90,15 +89,12 @@ void main() {
         tester.widget<CityChartView>(find.byType(CityChartView)).chart;
     final wharfWays = chart.waysIn(wharf);
     expect(wharfWays, isNotEmpty, reason: 'the hub has ways on the wharf');
-    final box = chart.districtById(wharf)!.box;
-    final zoom = size.width / box.width < size.height / box.height
-        ? size.width / box.width
-        : size.height / box.height;
-    final building = chart.buildingOf(wharfWays.first)!;
+    // The pin is where the view draws it once the zoom has ended (the
+    // district is framed with room for its banners, v1.853).
+    await tester.pump(const Duration(seconds: 1));
     final pin = topLeft +
-        Offset(size.width / 2, size.height * 0.42) +
-        (building.at - box.center) * zoom +
-        const Offset(0, -16);
+        ((tester.state(find.byType(CityChartView)) as dynamic)
+            .debugPinCentre(wharfWays.first.id) as Offset);
     await tester.tapAt(pin);
     await settle();
     expect(find.byKey(const Key('city_chart_way_card')), findsOneWidget);
@@ -113,9 +109,7 @@ void main() {
   testWidgets('a district found can be walked to for free; one in fog cannot',
       (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

@@ -29,6 +29,9 @@ import '../../widgets/pixel_banner.dart';
 import '../../widgets/sheet_kit.dart';
 import '../dice_loadout_screen.dart';
 import 'skills_view_model.dart';
+import '../../widgets/ink_sheet.dart';
+import '../../theme/icon_sizes.dart';
+import '../../widgets/pixel_glyph.dart';
 
 /// The skills of the player ([allyId] null) or a companion, from the live
 /// session and tables; null while the skills table loads.
@@ -102,10 +105,8 @@ Future<void> learnSkill(BuildContext context, WidgetRef ref, String id,
 /// Opens the sheet for [skillId].
 Future<void> showSkillSheet(BuildContext context, String skillId,
     {String? allyId}) {
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (_) =>
         _SkillSheet(skillId: skillId, allyId: allyId, host: context),
   );
@@ -151,7 +152,7 @@ class _SkillSheet extends ConsumerWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[
-              Icon(icon, size: 13, color: colour),
+              Icon(icon, size: IconSize.s16, color: colour),
               const SizedBox(width: 4),
             ],
             Flexible(
@@ -173,7 +174,7 @@ class _SkillSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SheetHeader(
-              leading: SkillPixelIcon(skillId, size: 36),
+              leading: SkillPixelIcon(skillId, size: IconSize.s32),
               title: skillDisplayName(skillId, language: lang),
               titleStyle: theme.textTheme.titleLarge
                   ?.copyWith(fontFamily: InkFonts.display),
@@ -190,7 +191,9 @@ class _SkillSheet extends ConsumerWidget {
                   rarity.color),
             ]),
             const SizedBox(height: 10),
-            Text(skill['description']?.toString() ?? '',
+            Text(
+                skillDescriptionOf(skill,
+                    language: ref.watch(appLanguageProvider)),
                 style: theme.textTheme.bodyLarge),
             if (table.isNotEmpty) ...[
               const SizedBox(height: 14),
@@ -260,7 +263,7 @@ class _SkillSheet extends ConsumerWidget {
               key: Key('compare_pick_$id'),
               onPressed: () => Navigator.of(dialogContext).pop(id),
               child: Row(children: [
-                SkillPixelIcon(id, size: 22),
+                SkillPixelIcon(id, size: IconSize.s32),
                 const SizedBox(width: 10),
                 Expanded(child: Text(skillDisplayName(id, language: lang))),
               ]),
@@ -409,7 +412,7 @@ class _DiceLine extends ConsumerWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(children: [
-          Icon(Icons.casino_outlined, size: 18, color: ink.tide),
+          Icon(Icons.casino_outlined, size: IconSize.s16, color: ink.tide),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
           Text('${tr(ref, 'skill_dice_link')} ›',
@@ -549,9 +552,9 @@ class _Action extends ConsumerWidget {
 /// The sheet for a branch's mastery.
 Future<void> showMasterySheet(
     BuildContext context, WidgetRef ref, SkillBranch branch) {
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
+    scrollControlled: false,
     builder: (sheetContext) => Consumer(builder: (inner, ref, _) {
       final model = watchSkillsModel(ref, null);
       if (model == null) return const SizedBox(height: 120);
@@ -577,7 +580,8 @@ Future<void> showMasterySheet(
             children: [
               Row(
                 children: [
-                  Icon(Icons.star, color: ink.gold, size: 28),
+                  PixelGlyph(PixelGlyphs.star,
+                      color: ink.gold, size: IconSize.s32),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -618,7 +622,7 @@ Future<void> showMasterySheet(
                           );
                         }
                       : null,
-                  icon: const Icon(Icons.star),
+                  icon: const PixelGlyph(PixelGlyphs.star),
                   label: Text(tr(ref, 'mastery_button')
                       .replaceAll('{cost}', '$branchMasteryEssenceCost')),
                 ),

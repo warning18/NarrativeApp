@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:math' as math show max, min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,8 +10,10 @@ import '../combat/encounter.dart' show EncounterModifiers;
 import '../combat/field_anomaly.dart' show landRouteStage;
 import '../data/ability_check.dart';
 import '../data/fate_coin.dart';
+import '../data/geography.dart' show Geography;
 import '../data/journey_rules.dart' show watchesPerDay;
 import '../data/land_crossing.dart';
+import '../data/region_strip.dart' show RegionStrips;
 import '../gamedata/db_schema.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
@@ -22,8 +25,10 @@ import '../providers/clans_provider.dart'
 import '../providers/day_phase_provider.dart';
 import '../providers/combat_active_provider.dart';
 import '../providers/game_db_providers.dart';
-import '../providers/geography_provider.dart' show loadGeography;
+import '../providers/geography_provider.dart'
+    show geographyProvider, loadGeography;
 import '../providers/player_session_provider.dart';
+import '../providers/region_strips_provider.dart';
 import '../providers/walking_party_provider.dart';
 import '../tutorial/guide_tour.dart';
 import '../tutorial/tutorial_topics.dart';
@@ -32,6 +37,7 @@ import '../providers/climate_provider.dart' show skyHereProvider;
 import '../widgets/companion_remark_bubble.dart' show SpokenLine, spokenRemarks;
 import '../widgets/fight_sprites.dart';
 import '../widgets/side_view/desert_kit.dart';
+import '../widgets/side_view/desert_pictures.dart';
 import '../widgets/side_view/encounter_figure.dart';
 import '../widgets/side_view/cliffs_kit.dart';
 import '../widgets/side_view/fen_kit.dart';
@@ -39,11 +45,18 @@ import '../widgets/side_view/frost_kit.dart';
 import '../widgets/side_view/kit_hour.dart';
 import '../widgets/side_view/ruins_kit.dart';
 import '../widgets/d20_roll.dart';
-import '../widgets/side_view/scene_versions.dart';
+import '../widgets/journey_fx.dart'
+    show FightJolt, fightJoltDuration, playFightJolt;
+import '../theme/stitched_ink.dart' show InkColors;
+import '../widgets/side_view/scene_windows.dart';
+import '../widgets/side_view/world_camera.dart';
 import '../widgets/side_view/side_view.dart';
 import '../widgets/pixel_banner.dart' show ClanFlag;
 import '../widgets/walk_bubble.dart';
+import 'crossing_rise_route.dart';
 import 'fight_screen.dart';
+import '../theme/motion.dart';
+import '../theme/icon_sizes.dart';
 
 /// The story choice (`'<node>#<choice index>'`) whose crossing was just
 /// lost or turned back from, after its check and fight went the party's
@@ -69,16 +82,69 @@ Future<bool> runLandCrossing(
   if (route == null) return true;
   final known = landEventsFrom(events);
   final ruler = await crossingRulerOf(ref, route);
+  final stripPath = await _crossingStripPath(ref, route);
+  final camera = await _crossingCamera(ref, stripPath);
   if (!context.mounted) return false;
-  final arrived = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (_) => LandCrossingScreen(
-        route: ruler.route,
-        events: known,
-        ruler: ruler.clanId,
-        rulers: rulerPool(known, ruler.clanId, ruler.band),
-        random: ref.read(landCrossingRandomProvider)),
-  ));
+  // After the Journey map's flight set out for it, the crossing rises over
+  // the chart (crossing_rise_route.dart); anywhere else it is a plain page.
+  final rise = ref.read(crossingRiseProvider);
+  ref.read(crossingRiseProvider.notifier).state = false;
+  Widget screen(BuildContext _) => LandCrossingScreen(
+      route: ruler.route,
+      events: known,
+      ruler: ruler.clanId,
+      rulers: rulerPool(known, ruler.clanId, ruler.band),
+      random: ref.read(landCrossingRandomProvider),
+      stripPath: stripPath,
+      camera: camera);
+  final arrived = await Navigator.of(context).push<bool>(rise
+      ? CrossingRiseRoute<bool>(
+          builder: screen, still: MediaQuery.of(context).disableAnimations)
+      : MaterialPageRoute(builder: screen));
   return arrived ?? false;
+}
+
+/// The x on the world's strip of [route]'s road, from its start to its end
+/// (RegionStrips.pathOn): what the crossing's windows follow. Empty when the
+/// strips cannot say (a road from the land to the sea, a place with no x).
+Future<List<double>> _crossingStripPath(WidgetRef ref, LandRoute route) async {
+  try {
+    final geo = await loadGeography(ref);
+    final strips = await ref.read(regionStripsProvider.future);
+    return stripPathOf(strips, geo, route);
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// The longest road the camera paints a crossing along (chart units): a
+/// crossing of a few days is a short walk on the strip; a road that the
+/// strip stretches over whole regions (the sea cliffs' road reaches from
+/// the first cliffs to the last, 535 units) keeps its own terrain's land.
+const double crossingCameraReach = 100;
+
+/// The camera for a crossing along [path], null when the road is too long
+/// for it or the strips cannot say ([crossingCameraReach]).
+Future<WorldCamera?> _crossingCamera(WidgetRef ref, List<double> path) async {
+  if (path.length < 2) return null;
+  if (path.reduce(math.max) - path.reduce(math.min) > crossingCameraReach) {
+    return null;
+  }
+  try {
+    final strips = await ref.read(regionStripsProvider.future);
+    return WorldCamera(strips.zones);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// [_crossingStripPath] with the strips and the geography in hand: the
+/// route's `from` and `to` are landmark ids (world_map.dart), which
+/// [Geography.placeOfLandmark] puts on the strip.
+List<double> stripPathOf(RegionStrips strips, Geography geo, LandRoute route) {
+  final a = geo.placeOfLandmark(route.from), b = geo.placeOfLandmark(route.to);
+  if (a == null || b == null) return const [];
+  return strips.pathOn(a.id, b.id);
 }
 
 /// Who holds the land [route] crosses now (landRouteRuler: '' for no one),
@@ -113,7 +179,7 @@ const crossingSceneTerrains = {
 /// The layers of the scene for [terrain]; the goal comes forward with
 /// [progress] 0 to 1.
 ///
-/// [version] (0 to 3, sceneVersionAt) is the stretch of that land shown: its
+/// [version] (0 to 3, sceneWindowAt) is the stretch of that land shown: its
 /// own window of the world and its own landmark.
 List<SideLayer> crossingLayers(String terrain, double progress,
     {int version = 0}) {
@@ -122,14 +188,14 @@ List<SideLayer> crossingLayers(String terrain, double progress,
     'frost' => frostLayers(progress: progress),
     'fen' => fenLayers(progress: progress),
     'sea_cliffs' => cliffsLayers(progress: progress),
-    _ => desertLayers(progress: progress),
+    _ => desertLayers(progress: progress, painted: true),
   };
   final kit = switch (terrain) {
     'ruins' || 'frost' || 'fen' => terrain,
     'sea_cliffs' => 'cliffs',
     _ => 'desert',
   };
-  return withSceneVersion(layers, kit, version);
+  return withSceneWindow(layers, kit, version);
 }
 
 /// The particles over a crossing's scene: a storm's own, else the sky's, else
@@ -163,6 +229,8 @@ class LandCrossingScreen extends ConsumerStatefulWidget {
     this.ruler = '',
     this.rulers = const [],
     this.random,
+    this.stripPath = const [],
+    this.camera,
   });
 
   final LandRoute route;
@@ -178,6 +246,16 @@ class LandCrossingScreen extends ConsumerStatefulWidget {
   /// Injectable for tests; a fresh stream otherwise.
   final Random? random;
 
+  /// The x on the world's strip of the road's stops, first to last
+  /// (RegionStrips.pathOn): the day's x, and with it the window of the land
+  /// on show. Empty: the window follows the route's own id.
+  final List<double> stripPath;
+
+  /// The world camera, when the road is short enough for it: the land of
+  /// each day is then the camera's at the day's x (the region's kit, or the
+  /// seam where two meet), else the route's own terrain.
+  final WorldCamera? camera;
+
   @override
   ConsumerState<LandCrossingScreen> createState() => _LandCrossingScreenState();
 }
@@ -187,7 +265,12 @@ const double _crossingSceneHeight = 190;
 
 enum _Phase { event, result, arrived, failed, turnedBack }
 
-class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
+class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
+    with TickerProviderStateMixin {
+  /// The jolt going into a fight on the road, the same as the map's.
+  late final AnimationController _jolt =
+      AnimationController(vsync: this, duration: fightJoltDuration);
+
   late final Random _random = widget.random ?? Random();
   late final List<String> _drawn = drawCrossing(
       widget.route, widget.events.keys,
@@ -199,6 +282,47 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
   int? _shownVersion;
   SideLayer? _dissolve;
   DateTime _dissolveUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The window of the land on show today: the day's x on the road's way
+  /// along the strip, else the route's own window moving on a day at a time.
+  int _windowOfDay() {
+    final x = pathXAt(
+        widget.stripPath, (_day + 0.5) / math.max(1, widget.route.days));
+    return x == null
+        ? (sceneWindowOfId(widget.route.id) + _day) % sceneWindowCount
+        : sceneWindowAt(x);
+  }
+
+  /// The camera's x on [day], null without a camera.
+  double? _cameraX(int day) => widget.camera == null
+      ? null
+      : pathXAt(widget.stripPath, (day + 0.5) / math.max(1, widget.route.days));
+
+  /// The camera's travel from one day's place to the next's: the land pans
+  /// along the road while the day changes, where a crossing without the
+  /// camera dissolves between windows.
+  late final AnimationController _travel = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1100), value: 1);
+  double _travelFrom = 0;
+
+  /// For tests: the camera is on its way to the next day's place, and the
+  /// day is left.
+  @visibleForTesting
+  bool get debugTravelling => _travel.isAnimating;
+
+  @visibleForTesting
+  void debugLeaveDay() => _next();
+
+  /// The scene's layers with the camera on its way to [_day]'s place.
+  List<SideLayer> _cameraLayers(double progress) {
+    final to = _cameraX(_day)!;
+    final moving = _travel.isAnimating;
+    final t = Curves.easeInOut.transform(_travel.value);
+    final x = moving ? _travelFrom + (to - _travelFrom) * t : to;
+    final landmark = moving ? ((2 * t - 1).abs()) : 1.0;
+    return widget.camera!.layersAt(x, progress: progress, landmark: landmark) ??
+        const [];
+  }
 
   List<SideLayer> _sceneLayers(
       int version, List<SideLayer> Function(int version) layersFor,
@@ -255,6 +379,8 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
     super.initState();
     _departureHealth = ref.read(playerSessionProvider).currentHealth;
     if (_drawn.isEmpty) _phase = _Phase.arrived;
+    // The desert road's painted layers (until they are in, the code draws).
+    DesertPictures.preload();
     // A walking companion may say a word as the walk starts.
     WidgetsBinding.instance.addPostFrameCallback((_) => _speakUp());
   }
@@ -279,6 +405,8 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
   @override
   void dispose() {
     _spokenTimer?.cancel();
+    _jolt.dispose();
+    _travel.dispose();
     super.dispose();
   }
 
@@ -372,6 +500,17 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
     return checkLine;
   }
 
+  /// The land the road's fight is met on: the camera's at today's place, else
+  /// the route's own terrain kit in today's window; null for a terrain with
+  /// no scene.
+  List<SideLayer>? _landForFight() {
+    final cam = widget.camera;
+    if (cam != null) return cam.layersAt(_cameraX(_day)!);
+    final terrain = widget.route.terrain;
+    if (!crossingSceneTerrains.contains(terrain)) return null;
+    return crossingLayers(terrain, 0.5, version: _windowOfDay());
+  }
+
   /// A fight on the road (the scavengers, v1.305.0): played on the battle
   /// screen, with the party's own health, rewards and loot. Won, the
   /// choice's success follows; broken off, its fail; lost, the crossing
@@ -382,6 +521,8 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
     final enemy = enemies[choice.fightEnemyId] as Map<String, dynamic>?;
     if (!mounted) return;
     if (enemy == null) return _settle(choice.fail, '');
+    await playFightJolt(context, _jolt);
+    if (!mounted) return;
     ref.read(combatActiveProvider.notifier).state = true;
     // The road's own ground (field_anomaly.dart's landRouteStage): a desert
     // road a caravan road, a mountain road a pass.
@@ -391,7 +532,14 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
         builder: (_) => FightScreen(
             enemyId: choice.fightEnemyId!,
             enemy: enemy,
-            modifiers: EncounterModifiers(forcedStage: stage))));
+            landLayers: _landForFight(),
+            // Where the road leads (v1.921), for the fight's background.
+            modifiers: EncounterModifiers(
+                forcedStage: stage,
+                placeId: ref
+                    .read(geographyProvider)
+                    .placeOfLandmark(widget.route.to)
+                    ?.id))));
     ref.read(combatActiveProvider.notifier).state = false;
     final retreated = ref.read(lastFightRetreatedProvider);
     ref.read(lastFightRetreatedProvider.notifier).state = false;
@@ -446,6 +594,13 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
   }
 
   void _next() {
+    // The camera leaves the day's place for the next (a cut with reduced
+    // motion).
+    final from = widget.camera == null ? null : _cameraX(_day);
+    if (from != null && !MediaQuery.of(context).disableAnimations) {
+      _travelFrom = from;
+      _travel.forward(from: 0);
+    }
     setState(() {
       _day++;
       _note = '';
@@ -479,7 +634,7 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
           ),
           const SizedBox(height: 8),
           AnimatedOpacity(
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.base,
             opacity: rolling && !_landed ? 0 : 1,
             child: Text(
               _checkLine,
@@ -701,7 +856,7 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
                             horizontal: 8, vertical: 4),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.favorite,
-                              size: 16, color: Colors.white),
+                              size: IconSize.s16, color: Colors.white),
                           const SizedBox(width: 6),
                           // Shrinks with the screen and the text, so large text on
                           // a narrow phone keeps the numbers whole.
@@ -758,58 +913,71 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen> {
       canPop: done,
       child: TutorialTrigger(
         topic: TutorialTopic.landCrossing,
-        child: Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: Text(widget.route.nameFor(fr)),
-            bottom: rulerColour == null
-                ? null
-                : PreferredSize(
-                    preferredSize: const Size.fromHeight(3),
-                    child: ColoredBox(
-                      key: const Key('crossing_ruler_band'),
-                      color: rulerColour,
-                      child: const SizedBox(height: 3, width: double.infinity),
+        child: FightJolt(
+          controller: _jolt,
+          colour: InkColors.dark.blood,
+          child: Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              title: Text(widget.route.nameFor(fr)),
+              bottom: rulerColour == null
+                  ? null
+                  : PreferredSize(
+                      preferredSize: const Size.fromHeight(3),
+                      child: ColoredBox(
+                        key: const Key('crossing_ruler_band'),
+                        color: rulerColour,
+                        child:
+                            const SizedBox(height: 3, width: double.infinity),
+                      ),
                     ),
-                  ),
-          ),
-          body: Column(
-            children: [
-              if (scene)
-                Stack(
-                  children: [
-                    SideViewScene(
-                      key: const Key('crossing_scene'),
-                      height: _crossingSceneHeight,
-                      layers: _sceneLayers(
-                          sceneVersionAt(widget.route.id, _day),
-                          (v) => withHourStars(
-                              crossingLayers(terrain, progress, version: v),
-                              phase),
-                          reduceMotion:
-                              MediaQuery.of(context).disableAnimations),
-                      overlay: hourWash(phase),
-                      actors: desertActors(
-                          party: ref.watch(walkingPartyProvider),
+            ),
+            body: Column(
+              children: [
+                if (scene)
+                  Stack(
+                    children: [
+                      // With the camera the scene is rebuilt as it travels
+                      // from one day's place to the next.
+                      AnimatedBuilder(
+                        animation: _travel,
+                        builder: (context, _) => SideViewScene(
+                          key: const Key('crossing_scene'),
+                          height: _crossingSceneHeight,
+                          layers: widget.camera != null
+                              ? withHourStars(_cameraLayers(progress), phase)
+                              : _sceneLayers(
+                                  _windowOfDay(),
+                                  (v) => withHourStars(
+                                      crossingLayers(terrain, progress,
+                                          version: v),
+                                      phase),
+                                  reduceMotion:
+                                      MediaQuery.of(context).disableAnimations),
+                          overlay: hourWash(phase),
+                          actors: desertActors(
+                              party: ref.watch(walkingPartyProvider),
+                              moving: _phase == _Phase.result,
+                              encounter: _encounterWalk(event)),
+                          particles: particles,
+                          intensity: storm ? 1 : 0.6,
                           moving: _phase == _Phase.result,
-                          encounter: _encounterWalk(event)),
-                      particles: particles,
-                      intensity: storm ? 1 : 0.6,
-                      moving: _phase == _Phase.result,
-                    ),
-                    Positioned(left: 0, right: 0, top: 0, child: hud),
-                    if (_spoken != null) _walkBubble(_spoken!),
-                  ],
-                )
-              else
-                hud,
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [body],
+                        ),
+                      ),
+                      Positioned(left: 0, right: 0, top: 0, child: hud),
+                      if (_spoken != null) _walkBubble(_spoken!),
+                    ],
+                  )
+                else
+                  hud,
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [body],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

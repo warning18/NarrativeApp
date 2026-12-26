@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,7 +17,9 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -29,7 +30,7 @@ Future<void> settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 100)));
+        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -42,7 +43,10 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
   }
 }
 
+/// Whether [text] is on the screen; a button of the fight's page, by its words
+/// or by what stands for it on a page without them.
 bool shows(String text) =>
+    fightPageOffers(text, now: false) ??
     find.textContaining(text, findRichText: true).evaluate().isNotEmpty;
 
 Finder inLog(String text) => find.descendant(
@@ -50,6 +54,7 @@ Finder inLog(String text) => find.descendant(
 
 Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
+    if (fightPageOffers(label) case final offered?) return offered;
     final button = find.ancestor(
         of: find.text(label),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
@@ -59,6 +64,10 @@ Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
 
   await pumpUntil(tester, enabled);
   expect(enabled(), isTrue, reason: '"$label" never became enabled');
+  if (fightPageOffers(label) != null) {
+    await FightPageDriver.of(tester).say(label);
+    return;
+  }
   await tester.tap(find.text(label));
 }
 
@@ -71,9 +80,7 @@ Map<String, dynamic> gamedata(String name) =>
 /// one a strike is aimed at.
 Future<void> playSkillRound(WidgetTester tester, String skillId,
     {int enemies = 1}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   final dice = gamedata('dice.json');
   SharedPreferences.setMockInitialValues({
     // The dice thrown at 4x: the tests wait a quarter of the throw (the

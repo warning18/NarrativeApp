@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/save_game_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -108,9 +109,7 @@ void main() {
 
   testWidgets('New Game+ from the menu starts the next cycle of the last run',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(420, 1400));
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
@@ -153,9 +152,7 @@ void main() {
       Map<String, Object> stored,
     ) async {
       SharedPreferences.setMockInitialValues(stored);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       usePhone(tester, const Size(420, 1400));
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
       await _settle(tester);

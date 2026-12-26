@@ -18,14 +18,51 @@ const List<Offset> _seats = [
   Offset(0.8, 0.58),
 ];
 
-const double _dieCube = 60;
+const double _dieCube = 80;
+
+/// The smallest square when three dice share the board (the old size).
+const double _dieCrowded = 60;
+
+/// The Tower's dice, against [_dieCube] and the sizes by shape.
+const double _towerDieScale = 0.75;
 const double _tileW = 84;
-const double _tileH = 118;
+const double _tileH = 138;
+
+/// The square a die of [faces] faces is given on the board: the cube and the
+/// coin keep [_dieCube]; the solids (die_poly3d.dart) are drawn bigger than
+/// their square, and their square grows too, so a d20 stands about 160 px
+/// across and its facets can carry their glyphs (v1.903).
+///
+/// In the Tower ([tower]) the dice are three quarters of that (the user's
+/// 19 December feedback: the bigger die of v2.10.381 was too big there).
+double _dieSquareFor(int faces,
+    {int count = 1, double boardWidth = 0, bool tower = false}) {
+  final scale = tower ? _towerDieScale : 1.0;
+  final double base = scale *
+      switch (dieShapeOf(faces)) {
+        DieShape.d4 => _dieCube,
+        DieShape.d8 => 90,
+        DieShape.d10 => 94,
+        DieShape.d12 => 100,
+        DieShape.d20 => 107,
+        _ => _dieCube,
+      };
+  // Three on a board (a party with companions): each solid may take only so
+  // much of the width, so they stand apart at 320 px too.
+  if (count < 3 || boardWidth <= 0) return base;
+  final fit = boardWidth * 0.38 / dieSolidScale(dieShapeOf(faces));
+  return min(base, max(_dieCrowded * scale, fit));
+}
 
 /// The fight's cards as fixed slots, the dice board and the row of kept dice
 /// (combat redesign A'/A''): a head and some icons for each fighter, the dice
 /// thrown onto a board that looks like the place, a tap on a die to see its
 /// target and a second tap to keep it.
+/// The effects of the fighter whose icons are being built (a build runs
+/// start to end, one fighter at a time): each `_effectIcon` adds its own, and
+/// a tap on any of them opens them all.
+List<FightEffectEntry> _fxGroup = [];
+
 extension _FightBoardView on _FightScreenState {
   // --- Slots ---------------------------------------------------------------
 
@@ -126,7 +163,9 @@ extension _FightBoardView on _FightScreenState {
 
   // --- Effect icons --------------------------------------------------------
 
-  /// One effect icon, whose tap opens its pop-in.
+  /// One effect icon. A fighter with one effect gets that effect's pop-in; a
+  /// fighter with several gets one pop-in listing all of them, whichever icon
+  /// was tapped.
   Widget _effectIcon(
     FightEffect effect,
     String title, {
@@ -135,6 +174,9 @@ extension _FightBoardView on _FightScreenState {
     required String who,
     int? turns,
   }) {
+    final group = _fxGroup;
+    group.add(FightEffectEntry(
+        effect: effect, title: title, body: body, badge: badge));
     return Builder(
       builder: (iconContext) => FightEffectChip(
         key: Key('fight_effect_${effect.name}_$who'),
@@ -145,6 +187,18 @@ extension _FightBoardView on _FightScreenState {
           final box = iconContext.findRenderObject();
           if (box is! RenderBox || !box.hasSize) return;
           final rect = box.localToGlobal(Offset.zero) & box.size;
+          if (group.length > 1) {
+            showFightEffectsPopin(
+              context,
+              anchor: rect,
+              title: tr(ref, 'effects_popin_title')
+                  .replaceAll('{name}', who)
+                  .replaceAll('{n}', '${group.length}'),
+              entries: List.of(group),
+              closeHint: tr(ref, 'effect_popin_close'),
+            );
+            return;
+          }
           showFightEffectPopin(
             context,
             anchor: rect,
@@ -163,41 +217,96 @@ extension _FightBoardView on _FightScreenState {
     );
   }
 
-  /// The icons of the status effects (poison, stun, weaken) on [effects].
-  List<Widget> _statusIcons(List<StatusEffect> effects, String who) => [
-        for (final effect in effects)
-          switch (effect.type) {
-            StatusEffectType.poison => _effectIcon(
-                FightEffect.poison, tr(ref, 'status_poison_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'poison_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.stun => _effectIcon(
-                FightEffect.stun, tr(ref, 'status_stun_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'stun_tip')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.weaken => _effectIcon(
-                FightEffect.weaken, tr(ref, 'status_weaken_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'weaken_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-          },
-      ];
+  /// The icons of the status effects (poison, stun, weaken) on [effects]: each
+  /// opens the pop-in with what it does to this fighter now ([damage]: its own
+  /// blow, so a weaken says how much it cuts) and the general rule under it
+  /// (fight_effect_info.dart). [atBlow]: a foe's effects as its next blow
+  /// will find them, its Chill then one lower.
+  List<Widget> _statusIcons(List<StatusEffect> effects, String who,
+      {int damage = 0, List<StatusEffect>? atBlow}) {
+    final lang = ref.read(appLanguageProvider);
+    String body(FightEffect fx, StatusEffect e) => fightEffectBody(lang, fx,
+        n: e.magnitude, turns: e.remainingTurns, damage: damage);
+    return [
+      for (final effect in effects)
+        switch (effect.type) {
+          StatusEffectType.poison => _effectIcon(
+              FightEffect.poison, tr(ref, 'status_poison_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.poison, effect)),
+          // A stun that Shock set wears its own electric chip (v2.10.334).
+          StatusEffectType.stun => _effectIcon(
+              stunChipOf(effect),
+              tr(
+                  ref,
+                  stunChipOf(effect) == FightEffect.shocked
+                      ? 'status_shocked_label'
+                      : 'status_stun_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(stunChipOf(effect), effect)),
+          StatusEffectType.weaken => _effectIcon(
+              FightEffect.weaken, tr(ref, 'status_weaken_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.weaken, effect)),
+          StatusEffectType.burn => _effectIcon(
+              FightEffect.burn, tr(ref, 'status_burn_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              // The next tick as the sky will make it (rain: −2 → −1).
+              body: fightEffectBody(lang, FightEffect.burn,
+                  tick:
+                      nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
+          StatusEffectType.chill => _stackIcon(
+              effects, effect.type, FightEffect.chill, 'status_chill_label',
+              who: who, tip: 'chill_tip', atBlow: atBlow),
+          StatusEffectType.shock => _stackIcon(
+              effects, effect.type, FightEffect.shock, 'status_shock_label',
+              who: who, tip: 'shock_tip'),
+          StatusEffectType.frozen => _effectIcon(
+              FightEffect.frozen, tr(ref, 'status_frozen_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body:
+                  '${fightEffectBody(lang, FightEffect.frozen, turns: effect.remainingTurns)}'
+                  '\n\n${tr(ref, 'frozen_tip')}'),
+        },
+    ];
+  }
+
+  /// The icon of a Chill or Charge: its stacks out of the stacks that trigger
+  /// it ("2/3": 2 under snow for Chill, under rain for Charge), and a pop-in
+  /// that says so with the rule under it. No count of turns: stacks are kept
+  /// "with no end", and the badge already says how many there are.
+  Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
+      FightEffect icon, String labelKey,
+      {required String who, required String tip, List<StatusEffect>? atBlow}) {
+    final lang = ref.read(appLanguageProvider);
+    final stacks = stacksOf(effects, type);
+    final max = stacksToTrigger(type, sky: _sky);
+    final impact = fightEffectImpact(lang, icon,
+        n: stacks,
+        max: max,
+        cutting: atBlow == null ? null : stacksOf(atBlow, type));
+    return _effectIcon(icon, tr(ref, labelKey),
+        badge: '$stacks/$max',
+        who: who,
+        body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}');
+  }
 
   /// What acts on a party member, as icons: Fury or Watchfire (the hero's
   /// profession core), block, a blow aimed at them, then poison, stun and
   /// weaken.
   List<Widget> _partyEffectIcons(_PartyMember member) {
     final who = member.displayName;
+    _fxGroup = [];
     return [
       if (member.isPlayer && _core.core == ProfessionCore.fury)
         _effectIcon(FightEffect.fury, tr(ref, 'fury_label'),
@@ -209,7 +318,9 @@ extension _FightBoardView on _FightScreenState {
         _effectIcon(FightEffect.block, tr(ref, 'effect_block_label'),
             badge: '${member.block}',
             who: who,
-            body: tr(ref, 'block_tip').replaceAll('{n}', '${member.block}')),
+            body: fightEffectBody(
+                ref.read(appLanguageProvider), FightEffect.block,
+                n: member.block)),
       if (!member.isKnockedOut && _isTelegraphedTarget(member))
         _effectIcon(FightEffect.target, tr(ref, 'effect_target_label'),
             who: who, body: tr(ref, 'effect_target_tip')),
@@ -219,7 +330,8 @@ extension _FightBoardView on _FightScreenState {
 
   // --- A party slot --------------------------------------------------------
 
-  Widget _buildPartySlot(_PartyMember member, Map<String, dynamic> items) {
+  Widget _buildPartySlot(_PartyMember member, Map<String, dynamic> items,
+      [Map<String, _FacePreview> previews = const {}]) {
     final colorScheme = Theme.of(context).colorScheme;
     final accent = _accentFor(member);
     final canSelect = _enemies.length > 1 &&
@@ -251,123 +363,67 @@ extension _FightBoardView on _FightScreenState {
     final icons = _partyEffectIcons(member);
     final card = GestureDetector(
       key: Key('party_slot_${member.id}'),
-      onTap: () => _update(() {
-        // With a heal die picked, a tap on a member aims the heal at them.
-        final aimed = _dieLocks.selected;
-        if (aimed != null && _healAimable(aimed)) {
-          _setHealTarget(aimed, member.id);
-          return;
+      onTap: () {
+        // The Tower's lighter nameplates: a tap on the hero opens its sheet
+        // (the numbers, the marks), unless a heal die is waiting to be aimed.
+        final healAim = _dieLocks.selected;
+        final aimingHeal = healAim != null && _healAimable(healAim);
+        if (TowerPanelStyle.of(context) && !aimingHeal) {
+          _showTowerHeroSheet(member, armor, damage, icons);
         }
-        if (_awaitingDecision &&
-            !_rolling &&
-            _currentFaces[member.id] != null) {
-          _dieLocks.selected = member.id;
-        }
-        if (canSelect) _selectedActorId = member.id;
-      }),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
-        decoration: BoxDecoration(
-          color: member.isKnockedOut
-              ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
-              : colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: picked
-                ? const Color(0xFFF2C14E)
-                : healed
-                    ? const Color(0xFFD9457A)
-                    : colorScheme.outlineVariant,
-            width: picked || healed ? 2.5 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _headTile(_headIdFor(member), member.displayName, accent,
-                    size: 34, dim: member.isKnockedOut),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (_orderOf(member) case final order?)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 4),
-                              child: Container(
-                                key: Key('turn_order_${member.id}'),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 0),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  border:
-                                      Border.all(color: colorScheme.outline),
-                                ),
-                                child: Text('$order',
-                                    style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold)),
-                              ),
-                            ),
-                          Expanded(
-                            child: Text(
-                              member.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: accent),
-                            ),
-                          ),
-                          if (member.isPlayer) ...[
-                            const Icon(Icons.bolt,
-                                size: 11, color: Colors.deepOrange),
-                            Text('$damage',
-                                style: const TextStyle(
-                                    fontSize: 10, fontWeight: FontWeight.w600)),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.shield_outlined,
-                                size: 11, color: Colors.blueGrey),
-                            Text('$armor',
-                                style: const TextStyle(
-                                    fontSize: 10, fontWeight: FontWeight.w600)),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      _buildPartyHp(member, items),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 3),
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ...icons,
-                    if (_canParry(member)) _buildParryChip(member),
-                    if (member.isKnockedOut)
-                      Text(tr(ref, 'knocked_out_label'),
-                          style: TextStyle(
-                              fontSize: 10,
-                              color: colorScheme.error,
-                              fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+        _update(() {
+          // With a heal die picked, a tap on a member aims the heal at them.
+          final aimed = _dieLocks.selected;
+          if (aimed != null && _healAimable(aimed)) {
+            _setHealTarget(aimed, member.id);
+            return;
+          }
+          if (_awaitingDecision &&
+              !_rolling &&
+              _currentFaces[member.id] != null) {
+            _dieLocks.selected = member.id;
+          }
+          if (canSelect) _selectedActorId = member.id;
+        });
+      },
+      // The Tower's lighter nameplates: the numbers and marks are one tap
+      // away, in the hero's sheet (a long press everywhere, a tap too when
+      // no die is waiting to be aimed).
+      onLongPress: TowerPanelStyle.of(context)
+          ? () => _showTowerHeroSheet(member, armor, damage, icons)
+          : null,
+      child: FightBlock(
+        name: member.displayName,
+        order: _orderOf(member),
+        plateColor: accent,
+        fill: member.isKnockedOut
+            ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
+            : colorScheme.surface,
+        borderColor: picked
+            ? Palette.goldDark
+            : healed
+                ? const Color(0xFFD9457A)
+                : null,
+        borderWidth: picked || healed ? 3 : null,
+        head: _headTile(_headIdFor(member), member.displayName, accent,
+            size: 32, dim: member.isKnockedOut),
+        armor: armor,
+        damage: damage,
+        bar: _buildPartyHp(member, items),
+        // The party's die chip under the bar is gone (v2.10.309, the user:
+        // "for the player only, I don't need the die info below armour"):
+        // the die's sheet opens from the die itself (a long press).
+        dieIcon: null,
+        chips: [
+          ...icons,
+          if (_canParry(member)) _buildParryChip(member),
+          if (member.isKnockedOut)
+            Text(tr(ref, 'knocked_out_label'),
+                style: TextStyle(
+                    fontSize: 10,
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.bold)),
+        ],
       ),
     );
     return _withDamagePopup(
@@ -384,18 +440,53 @@ extension _FightBoardView on _FightScreenState {
   /// goals, reactions, squad, affixes, phase): they live in its sheet; the
   /// slot shows how many there are.
   int _enemyExtraCount(_EnemyMember enemy) =>
-      _elementChips(enemy).length +
       _goalMarks(enemy).length +
       _reactionChips(enemy).length +
       enemy.affixes.length +
       (enemy.currentPhase == null ? 0 : 1);
+
+  /// The Tower's foe bar says the blow your die will land in a number at its
+  /// end (the bar's pale part is the same blow).
+  Widget _foeBarWithBlow(Widget bar, int blow, {int guard = 0}) {
+    if (!TowerPanelStyle.of(context)) return bar;
+    final row = blow <= 0
+        ? bar
+        : Row(key: const Key('foe_blow_preview'), children: [
+            Expanded(child: bar),
+            const SizedBox(width: 4),
+            Text('-$blow',
+                style: const TextStyle(
+                    fontFamily: InkFonts.display,
+                    fontSize: 12,
+                    color: inkPaper,
+                    shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
+          ]);
+    // The guard it has up, under the bar (nothing at 0).
+    if (guard <= 0) return row;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                  key: const Key('foe_guard_chip'),
+                  value: guard,
+                  tip: tr(ref, 'armour_guard_tip')),
+            ),
+          ),
+        ]);
+  }
 
   Widget _buildEnemySlot(
       _EnemyMember enemy, Map<String, _FacePreview> previews) {
     final colorScheme = Theme.of(context).colorScheme;
     var pending = 0;
     for (final preview in previews.values) {
-      if (preview.target?.key == enemy.key) pending += preview.damage;
+      pending += preview.shownOn(enemy);
     }
     final boss = isBossEnemy(enemy.enemyId, enemy.data);
     final pickedId = _dieLocks.selected;
@@ -412,17 +503,50 @@ extension _FightBoardView on _FightScreenState {
         _selectedTargets.containsKey(pickedActor.id);
     final aimedByPicked =
         canRetarget && _selectedTargets[pickedActor.id] == enemy.key;
-    final borderColor = aimedByPicked
-        ? const Color(0xFFF2C14E)
-        : boss || (_isElite && enemy.isAlive)
-            ? Colors.amber.shade700
-            : const Color(0xFFFF9A2E).withValues(alpha: 0.75);
+    final group = groupLookOf(enemy.data);
     final who = enemy.displayName;
     final extras = _enemyExtraCount(enemy);
+    _fxGroup = [];
+    final dieView = widget.modifiers.foeDice && enemy.isAlive
+        ? _foeDiceViews
+            .where((v) => v.enemyKey == enemy.key)
+            .cast<FoeDieView?>()
+            .firstOrNull
+        : null;
+    // Three foes in the Tower: plates a third of the panel wide. The plate
+    // shows the plain name (the title with its affixes is in the "i" sheet)
+    // and the role as an icon, so name, bar and chips each fit one row.
+    final threeFoes = TowerPanelStyle.of(context) && _enemies.length >= 3;
+    // A big hit on its way, shown in the Tower whatever the party reads
+    // (2.10.441): it winds up this round, or holds the blow for this turn.
+    // The foe's die shows nothing the party reads (a face-down "?").
+    final unreadDie = dieView != null &&
+        foeLandedFaceOf(dieView) == null &&
+        !(_foesWindingUp[enemy.key] ?? false);
+    final windUp = !(_foesWindingUp[enemy.key] ?? false)
+        ? FoeWindUp.none
+        : enemy.chargedBlow != null || (enemy.pendingMove?.release ?? false)
+            ? FoeWindUp.now
+            : FoeWindUp.next;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
-      for (final mark in _squadMarks(enemy))
+      if (threeFoes && enemy.isAlive && enemy.role != null)
+        Tooltip(
+          message: '${tr(ref, squadRoleLabelKey(enemy.role!))}: '
+              '${tr(ref, squadRoleDescriptionKey(enemy.role!))}',
+          child: Icon(
+            switch (enemy.role!) {
+              SquadRole.healer => Icons.healing,
+              SquadRole.guard => Icons.shield,
+              SquadRole.striker => Icons.flash_on,
+            },
+            size: IconSize.inline,
+            color: Palette.lagoon,
+          ),
+        ),
+      for (final mark
+          in _squadMarks(enemy).skip(threeFoes && enemy.role != null ? 1 : 0))
         Padding(
           padding: const EdgeInsets.only(right: 4, bottom: 3),
           child: ConstrainedBox(
@@ -430,7 +554,8 @@ extension _FightBoardView on _FightScreenState {
             child: FittedBox(fit: BoxFit.scaleDown, child: mark),
           ),
         ),
-      ..._statusIcons(enemy.statusEffects, who),
+      ..._statusIcons(enemy.statusEffects, who,
+          damage: enemy.damage, atBlow: _effectsAtBlow(enemy)),
       if (enemy.isAlive && enemy.guard > 0)
         _effectIcon(FightEffect.guard, tr(ref, 'effect_guard_label'),
             badge: '${enemy.guard}',
@@ -445,7 +570,10 @@ extension _FightBoardView on _FightScreenState {
       if (enemy.isAlive &&
           !enemy.yielded &&
           !_enemies.any((e) => isBossEnemy(e.enemyId, e.data)) &&
-          wavers(health: enemy.currentHealth, maxHealth: enemy.maxHealth))
+          wavers(
+              health: enemy.currentHealth,
+              maxHealth: enemy.maxHealth,
+              presence: widget.modifiers.towerPresence))
         _effectIcon(FightEffect.flee, tr(ref, 'effect_flee_label'),
             who: who, body: tr(ref, 'wavering_tip')),
       if (enemy.isAlive && enemy.rallyStacks > 0)
@@ -479,84 +607,123 @@ extension _FightBoardView on _FightScreenState {
       child: AnimatedOpacity(
         duration: Duration.zero,
         opacity: enemy.isAlive ? 1 : 0.45,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
-          decoration: BoxDecoration(
-            color: colorScheme.errorContainer.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: borderColor, width: aimedByPicked ? 2.5 : 1.2),
+        child: FightBlock(
+          plainName: enemy.plateName,
+          name: threeFoes && enemy.plateName.isNotEmpty
+              ? enemy.plateName
+              : enemy.displayName,
+          plateColor: group.color,
+          group: group,
+          groupName: _groupNameFor(group),
+          rank: boss
+              ? FightRank.boss
+              : (_isElite && enemy.isAlive)
+                  ? FightRank.elite
+                  : FightRank.normal,
+          fill: colorScheme.errorContainer.withValues(alpha: 0.18),
+          borderColor: aimedByPicked ? Palette.goldDark : null,
+          borderWidth: aimedByPicked ? 3 : null,
+          marks: enemy.isAlive ? _elementMarks(enemy) : const [],
+          head: _headTile(enemy.enemyId, enemy.displayName, Palette.hot,
+              size: 32, dim: !enemy.isAlive),
+          armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
+          bar: Tooltip(
+            message: boss ? '' : tr(ref, 'execute_tick_tip'),
+            child: _foeBarWithBlow(
+                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0,
+                    statuses: enemy.statusEffects,
+                    executeLine: enemy.isAlive && !boss,
+                    foe: true),
+                enemy.isAlive ? pending : 0,
+                guard: enemy.isAlive ? enemy.guard : 0),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  _headTile(enemy.enemyId, enemy.displayName, Colors.deepOrange,
-                      size: 34, dim: !enemy.isAlive),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          enemy.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
-                              ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: boss || _isElite
-                                      ? Colors.amber.shade800
-                                      : const Color(0xFFFF9A2E)),
-                        ),
-                        const SizedBox(height: 3),
-                        Tooltip(
-                          message: boss ? '' : tr(ref, 'execute_tick_tip'),
-                          child: _buildHpBar(
-                              enemy.currentHealth, enemy.maxHealth,
-                              pending: enemy.isAlive ? pending : 0,
-                              executeLine: enemy.isAlive && !boss),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ClipRect(
-                        child: Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: icons,
-                        ),
-                      ),
-                    ),
-                    if (enemy.isAlive)
-                      Flexible(
-                        flex: 0,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 92),
-                          child: _buildIntentBox(enemy, compact: true),
-                        ),
-                      ),
-                  ],
+          chips: [
+            // A Rime Drawer's fight: the foe's Frost leads its chip row.
+            if (_rime && enemy.isAlive)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: FrostPips(
+                  stacks: stacksOf(enemy.statusEffects, StatusEffectType.chill),
+                  cap: rimeFreezeStacks,
+                  label: tr(ref, 'frost_label'),
+                  meltedLabel: tr(ref, 'frost_melted'),
+                  frozen: enemy.statusEffects
+                      .any((e) => e.type == StatusEffectType.frozen),
+                  frozenLabel: tr(ref, 'frost_frozen'),
                 ),
               ),
-            ],
-          ),
+            ...icons,
+          ],
+          // The foe's die, a small icon under the bar for the round (version
+          // B): a tap opens what the party reads of its move.
+          dieIcon: dieView == null
+              ? null
+              : Opacity(
+                  opacity: _foePhase || _foeFlying ? 0 : 1,
+                  child: KeyedSubtree(
+                    key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
+                    // A first climb's floors 1 and 2 (2.10.445): an unread
+                    // die ("?") is not shown yet; a big hit always is. From
+                    // floor 3, Vica says what the first "?" is.
+                    child: unreadDie && _towerNewcomer
+                        ? const SizedBox.shrink()
+                        : TowerVicaTarget(
+                            id: unreadDie ? 'foedie' : 'foedie_read',
+                            child: FoeDieChip(
+                              view: dieView,
+                              acting: _foeActing == enemy.key,
+                              done: _foeActed.contains(enemy.key),
+                              windUp: windUp,
+                              compact: threeFoes,
+                              onTap: () => showFoeDieDetail(context, ref,
+                                  view: dieView,
+                                  foeName: enemy.displayName,
+                                  windUp: windUp,
+                                  targetName: (id) =>
+                                      _memberById(id)?.displayName),
+                            ),
+                          ),
+                  ),
+                ),
+          intent: enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null,
         ),
       ),
     );
-    return _withDamagePopup(
-      card,
-      show: _lastDamagedEnemyKey == enemy.key && _lastEnemyDamageTaken > 0,
+    final popup = _withDamagePopup(
+      // In the Tower a foe that flees says so: a word, a short run-off and
+      // a tag, so it never reads as one struck down (#1849).
+      FoeFlight(
+        fled: widget.modifiers.tower && enemy.fled,
+        word: tr(ref, 'foe_flees_word'),
+        tag: tr(ref, 'foe_fled_tag'),
+        child: card,
+      ),
+      show: _lastDamagedEnemyKey == enemy.key &&
+          _lastEnemyDamageTaken > 0 &&
+          _payoffWord == null,
       amount: _lastEnemyDamageTaken,
+    );
+    // A beaten boss leaves one small ribbon at its plate (the Tower).
+    if (!_felledBosses.contains(enemy.key) ||
+        !TowerPanelStyle.of(context) ||
+        _bossSceneOn) {
+      return popup;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        popup,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: BossRibbon(
+                  word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -572,10 +739,56 @@ extension _FightBoardView on _FightScreenState {
             : _seats;
     final rng = Random(_rollCount * 131 + _roundsStarted * 17 + index * 7);
     final base = seats[index % seats.length];
+    // The die stands at the top of its tile, so a seat higher than half a
+    // tile puts it above the board: on a short board (105 dp at 320 x 568,
+    // French, 1.3x text) it was cut by 12 dp (#1141).
+    final y = (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height;
     return Offset(
       (base.dx + (rng.nextDouble() - 0.5) * 0.08) * board.width,
-      (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height,
+      max(y, min(_dieCube - 4, board.height * 0.6)),
     );
+  }
+
+  /// How tall the hint under the dice is, laid out as it is drawn (at most
+  /// two lines, the board's width less its margins, the text setting's size).
+  double _hintHeight(String text, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: Theme.of(context).textTheme.labelSmall),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 2,
+    )..layout(maxWidth: width);
+    final h = painter.height;
+    painter.dispose();
+    return h;
+  }
+
+  /// The plan of the throw under way, made once per roll from the seats the
+  /// board gives the dice and kept until the next.
+  DiceThrowPlan _throwPlanFor(
+      List<_PartyMember> acting, List<_PartyMember> onBoard, Size size) {
+    final reduced = MediaQuery.of(context).disableAnimations;
+    final key = '$reduced|$_rollCount|$_roundsStarted|${size.width.round()}x'
+        '${size.height.round()}|${[for (final a in onBoard) a.id].join(',')}';
+    if (_throwPlan != null && _throwKey == key) return _throwPlan!;
+    final seats = [
+      for (final a in onBoard)
+        DiceThrowSeat(
+            _seatFor(acting.indexOf(a), acting.length, size),
+            _dieSquareFor(a.dieFaces.length,
+                    count: onBoard.length,
+                    boardWidth: size.width,
+                    tower: widget.modifiers.tower) *
+                0.5 *
+                dieSolidScale(dieShapeOf(a.dieFaces.length)) *
+                0.95),
+    ];
+    _throwKey = key;
+    return _throwPlan = DiceThrowPlan.build(
+        seats: seats,
+        board: size,
+        seed: _rollCount * 131 + _roundsStarted,
+        reduced: reduced);
   }
 
   Widget _buildDiceBoard(
@@ -595,17 +808,29 @@ extension _FightBoardView on _FightScreenState {
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
         : _currentFaces.isEmpty
-            ? 'roll_hint'
+            // The Tower's automatic first roll: the dice roll themselves.
+            ? (widget.modifiers.autoFirstRoll
+                ? 'fight_auto_roll_hint'
+                : 'roll_hint')
             : _dieLocks.selected != null && canLock
-                ? 'dice_picked_hint'
+                ? (_weakFoeForPickedDie() != null
+                    ? 'dice_weak_hint'
+                    : 'dice_picked_hint')
                 : canLock
                     ? 'dice_pick_hint'
                     : 'confirm_hint';
+    // The Tower says how to aim and keep a die on the first round of a fight
+    // only; the kept strip and the long press say the rest.
+    final hushed = TowerPanelStyle.of(context) &&
+        _roundsStarted > 1 &&
+        (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
+    final hintText = hushed ? '' : tr(ref, hintKey);
     return Column(
       children: [
         Expanded(
           child: FightBoardSurface(
-            stage: _stage,
+            stage: _boardStage(),
+            plate: _plateHere(),
             event: _buildBoardEvent(),
             child: LayoutBuilder(
               builder: (context, box) {
@@ -618,6 +843,23 @@ extension _FightBoardView on _FightScreenState {
                         : 1.0;
                     final arc = sin(pi * t) * 46;
                     final launch = Offset(size.width / 2, size.height + 40);
+                    // The throw (v2.2): bounces, a slide, a turn, the dice
+                    // pushing each other aside; on the cheap profile and
+                    // with reduced motion, the plain flight above.
+                    final throwPlan =
+                        _rolling && !dieCheapSolids && onBoard.isNotEmpty
+                            ? _throwPlanFor(acting, onBoard, size)
+                            : null;
+                    final u = _rollController.value;
+                    // At rest, the next throw is planned after the frame, so
+                    // the roll's first frame does not pay for it.
+                    if (!_rolling && !dieCheapSolids && onBoard.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && !_rolling) {
+                          _throwPlanFor(acting, onBoard, size);
+                        }
+                      });
+                    }
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -625,26 +867,101 @@ extension _FightBoardView on _FightScreenState {
                         Positioned.fill(
                           child: GestureDetector(
                             behavior: HitTestBehavior.translucent,
-                            onTap: _dieLocks.selected == null
-                                ? null
-                                : () =>
-                                    _update(() => _dieLocks.selected = null),
+                            // While the dice tumble a tap lands them at once.
+                            onTap: _rolling
+                                ? _landDiceNow
+                                : _dieLocks.selected == null
+                                    ? null
+                                    : () => _update(
+                                        () => _dieLocks.selected = null),
                           ),
                         ),
+                        // The fighters stand along the top edge of the
+                        // stage, under the dice (v1.911).
+                        // (Under the Tower's ink they stand in the panels above.)
+                        if (!TowerPanelStyle.of(context))
+                          Positioned(
+                            left: 6,
+                            right: 6,
+                            top: 4,
+                            child: IgnorePointer(
+                              child: FightFigures(
+                                allies: [
+                                  for (final m in _party) _headIdFor(m),
+                                ],
+                                foes: [for (final e in _enemies) e.enemyId],
+                                height: fightFigureHeight(size.width),
+                                // The effects land on the figures (the Story
+                                // board's too), the cards their fallback.
+                                allyKeys: [
+                                  for (final m in _party) _figureKey(m.id),
+                                ],
+                                foeKeys: [
+                                  for (final e in _enemies) _figureKey(e.key),
+                                ],
+                              ),
+                            ),
+                          ),
+                        // The floor under the throw: each die's shadow and the
+                        // dust of its contacts.
+                        if (throwPlan != null)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                  painter: DiceGroundPainter(throwPlan, u)),
+                            ),
+                          ),
                         for (final actor in onBoard)
                           () {
                             final i = acting.indexOf(actor);
+                            final k = onBoard.indexOf(actor);
                             final seat = _seatFor(i, acting.length, size);
-                            final pos =
-                                Offset.lerp(launch, seat, t)! - Offset(0, arc);
+                            final lift = throwPlan?.lift(k, u) ?? 0.0;
+                            final pos = throwPlan != null
+                                ? throwPlan.position(k, u) - Offset(0, lift)
+                                : Offset.lerp(launch, seat, t)! -
+                                    Offset(0, arc);
+                            final square = _dieSquareFor(actor.dieFaces.length,
+                                count: onBoard.length,
+                                boardWidth: size.width,
+                                tower: widget.modifiers.tower);
+                            final tileW = max(_tileW, square + 24);
+                            final tileH = _tileH +
+                                (square - _dieCube) +
+                                (widget.modifiers.tower && square < 70
+                                    ? 13
+                                    : 0);
                             return Positioned(
-                              left: pos.dx - _tileW / 2,
-                              top: pos.dy - _tileH / 2,
-                              width: _tileW,
-                              height: _tileH,
+                              left: pos.dx - tileW / 2,
+                              top: pos.dy - tileH / 2,
+                              width: tileW,
+                              height: tileH,
                               child: _buildDieTile(actor, dice, skills, items,
                                   canLock, plan.previews[actor.id],
-                                  cube: _dieCube),
+                                  cube: square,
+                                  hideName: TowerPanelStyle.of(context) &&
+                                      size.height <
+                                          tileH +
+                                              _hintHeight(
+                                                  hintText, size.width - 16) +
+                                              16,
+                                  // A thrown die turns by the plan's own
+                                  // angles (the throw's time is the roll);
+                                  // a reduced one keeps its short settle.
+                                  roll: throwPlan == null
+                                      ? null
+                                      : throwPlan.reduced
+                                          ? _rollController.drive(CurveTween(
+                                              curve: throwPlan.turnCurve(k)))
+                                          : _rollController,
+                                  tumbleAt:
+                                      throwPlan == null || throwPlan.reduced
+                                          ? null
+                                          : (u) => throwPlan.angles(k, u),
+                                  squashAt:
+                                      throwPlan == null || throwPlan.reduced
+                                          ? null
+                                          : (u) => throwPlan.squash(k, u)),
                             );
                           }(),
                         Positioned(
@@ -652,23 +969,41 @@ extension _FightBoardView on _FightScreenState {
                           right: 8,
                           bottom: 6,
                           child: IgnorePointer(
-                            child: Text(
-                              tr(ref, hintKey),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.9),
-                                      shadows: const [
-                                    Shadow(blurRadius: 4, color: Colors.black)
-                                  ]),
-                            ),
+                            child: (TowerPanelStyle.of(context) &&
+                                        !_towerTipInStrip
+                                    ? _faceTipBox()
+                                    : null) ??
+                                Text(
+                                  _towerHintInStrip(acting) ? '' : hintText,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.9),
+                                          shadows: const [
+                                        Shadow(
+                                            blurRadius: 4, color: Colors.black)
+                                      ]),
+                                ),
                           ),
                         ),
+                        // The Tower: one line when a pack breaks (#1849), at the
+                        // board's foot, over the hint, clear of the dice.
+                        if (widget.modifiers.tower)
+                          Positioned(
+                            bottom: 4,
+                            left: 10,
+                            right: 10,
+                            child: PackBreakLine(
+                              broken: _length.packBroken &&
+                                  _enemies.any((e) => e.fled),
+                              text: tr(ref, 'pack_breaks_log'),
+                            ),
+                          ),
                       ],
                     );
                   },
@@ -677,12 +1012,21 @@ extension _FightBoardView on _FightScreenState {
             ),
           ),
         ),
+        if (TowerPanelStyle.of(context) && acting.isNotEmpty)
+          KeyedSubtree(
+              key: _faceStripKey,
+              // A short board: the hint is said in the strip, under the die.
+              child: _buildTowerKeptStrip(acting,
+                  hint: _towerHintInStrip(acting) ? hintText : null)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
           _buildComboChips(plan),
         const SizedBox(height: 6),
-        _buildKeptRow(acting, canLock, colorScheme),
+        // The Tower's ink has its own kept strip (above), in place of the
+        // old row of faces.
+        if (!TowerPanelStyle.of(context))
+          _buildKeptRow(acting, canLock, colorScheme),
       ],
     );
   }
@@ -791,7 +1135,8 @@ extension _FightBoardView on _FightScreenState {
               const Positioned(
                 right: -4,
                 top: -6,
-                child: Icon(Icons.lock, size: 13, color: Color(0xFFC9A070)),
+                child: PixelGlyph(PixelGlyphs.lock,
+                    size: IconSize.s16, color: Palette.orange61),
               ),
           ],
         ),
@@ -814,7 +1159,107 @@ extension _FightBoardView on _FightScreenState {
       _showFaceSheet(actor, face, dice, skills, items);
       return;
     }
+    // The first tap that picks a die, once ever: one line about its face. The
+    // new pages say it in the word under the die, so their first tap must not
+    // use the tip up for today's page.
+    if (!_simple &&
+        _colossus == null &&
+        _dieLocks.selected != actor.id &&
+        !ref.read(faceTipSeenProvider)) {
+      _showFaceTip(actor, face);
+    }
     _update(() => _tapDie(actor.id));
+  }
+
+  /// One short line about [face] (what it does, as the sheet says it), shown
+  /// while its die stays picked, the first time only.
+  void _showFaceTip(_PartyMember actor, DiceFaceResult face) {
+    final lang = ref.read(appLanguageProvider);
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final preview = _previewShown(skills, items, lang)[actor.id];
+    String fill(String key, Map<String, String> args) {
+      var text = trFor(lang, key);
+      for (final e in args.entries) {
+        text = text.replaceAll('{${e.key}}', e.value);
+      }
+      return text;
+    }
+
+    // What it does, from its numbers: damage, healing, a block, a status.
+    final skill = face.type == 'Skill'
+        ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
+        : null;
+    final status = skill?['inflictsStatus']?.toString().toLowerCase() ?? '';
+    final turns = (skill?['statusDuration'] as num?)?.toInt() ?? 0;
+    final parts = <String>[
+      if ((preview?.damage ?? 0) > 0)
+        fill('face_tip_deals', {'n': '${preview!.damage}'}),
+      if ((preview?.healing ?? 0) > 0)
+        fill('face_tip_heals', {'n': '${preview!.healing}'}),
+      if ((preview?.block ?? 0) > 0)
+        fill('face_tip_blocks', {'n': '${preview!.block}'}),
+      if (const {'weaken', 'stun', 'poison'}.contains(status) && turns > 0)
+        fill('face_tip_status',
+            {'status': trFor(lang, 'face_kind_$status'), 'n': '$turns'}),
+    ];
+    var line = parts.isEmpty
+        ? preview?.result.message ?? ''
+        : '${skill?['name'] ?? face.faceName}: ${parts.join(', ')}.';
+    if (line.isEmpty) return;
+    // The first sentence, kept short.
+    final end = line.indexOf(RegExp(r'[.!]\s'));
+    if (end > 0) line = line.substring(0, end + 1);
+    if (line.length > 90) line = '${line.substring(0, 87)}…';
+    ref.read(faceTipSeenProvider.notifier).setEnabled(true);
+    _faceTip = line;
+    _faceTipDie = actor.id;
+  }
+
+  /// The face tip over the board, while its die is picked.
+  Widget _buildFaceTip() {
+    // The Tower shows it in the board's hint line (2.10.417: it sat on the
+    // Kept strip at 360), the story over its board.
+    if (TowerPanelStyle.of(context)) return const SizedBox.shrink();
+    final box = _faceTipBox();
+    if (box == null) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: Align(alignment: const Alignment(0, 0.4), child: box),
+    );
+  }
+
+  /// On a phone under 700 px tall the board is short: the face tip's words
+  /// go in the Kept strip (in place of "No die kept"), never over the die.
+  bool get _towerTipInStrip =>
+      MediaQuery.sizeOf(context).height < towerTagsUnderH;
+
+  /// The face tip's box while its die stays picked; null otherwise.
+  Widget? _faceTipBox() {
+    final tip = _faceTip;
+    if (tip == null ||
+        _dieLocks.selected != _faceTipDie ||
+        _rolling ||
+        !_awaitingDecision) {
+      return null;
+    }
+    return TowerVicaTarget(
+        id: 'facetip',
+        child: Container(
+          key: const Key('fight_face_tip'),
+          margin: const EdgeInsets.symmetric(horizontal: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+              color: Palette.black.withValues(alpha: 0.92),
+              border: Border.all(color: inkGold, width: 1.5),
+              borderRadius: BorderRadius.circular(6)),
+          child: Text(tip,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkPaper)),
+        ));
   }
 
   /// The aim line of the picked die: to the enemy it strikes, or (a heal, a
@@ -837,26 +1282,38 @@ extension _FightBoardView on _FightScreenState {
     String label;
     if (target != null) {
       to = _enemyCardKey(target.key);
-      color = const Color(0xFFE0752B);
-      label = '−${preview?.damage ?? 0}';
+      color = Palette.orange52;
+      label = '−${preview?.shown ?? 0}';
     } else {
       final healing = preview?.healing ?? 0;
       // A heal goes to the member it is aimed at (Core's heal targets).
       to = _memberCardKey(healing > 0 ? _healTargetFor(actor).id : id);
       final block = preview?.block ?? 0;
-      color = healing > 0 ? const Color(0xFFD9457A) : const Color(0xFF4C8FC7);
+      color = healing > 0 ? const Color(0xFFD9457A) : Palette.blue54;
       label = healing > 0
           ? '+$healing'
           : block > 0
               ? '⛨$block'
               : '';
     }
+    // The Tower's ink aims at the figure (its brackets), not the nameplate.
+    final figure = TowerPanelStyle.of(context) && !_shortPhone
+        ? _towerAimedFigure()
+        : null;
     return FightAimLine(
       from: _dieKey(id),
-      to: to,
+      to: figure == null
+          ? to
+          : _figureKey(figure.foe
+              ? _enemies[figure.index].key
+              : _party[figure.index].id),
       space: _battleSpaceKey,
-      color: color,
-      label: label,
+      // The Tower's ink: red for a blow, paper for the rest.
+      color: TowerPanelStyle.of(context)
+          ? (target != null ? inkRed : inkPaper)
+          : color,
+      // The Tower's ink says the blow's size on the foe's bar (its ghost).
+      label: TowerPanelStyle.of(context) && target != null ? '' : label,
     );
   }
 

@@ -5,9 +5,18 @@
 // [SimPolicy.naive] is the simulator as it always played (every CI band is
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
-// someone who plays it well".
-import '../combat/combat_engine.dart' show elementFieldPrefixes;
-import '../combat/dice_faces.dart' show isOpenSkillFace;
+// someone who plays it well"; [SimPolicy.typical] sits between them.
+import 'dart:math' show max;
+
+import '../combat/combat_engine.dart'
+    show
+        applySkillTier,
+        channeledPower,
+        elementFieldPrefixes,
+        elementMultiplierFor;
+import '../combat/dice_faces.dart' show isOpenSkillFace, isTowerEmptyFace;
+import '../combat/face_element.dart' show faceHitElement;
+import '../combat/face_keywords.dart';
 import '../combat/gear_effects.dart';
 import '../models/ally_state.dart' show equipmentBonusFor;
 import 'sim_growth.dart' show simSkillScore;
@@ -25,8 +34,29 @@ import 'sim_growth.dart' show simSkillScore;
 ///   competent one does, takes the naive banners, buys spellbooks and
 ///   potions, but keeps its starting die and its starting gear for the
 ///   whole run (no piece worn, no die bought). The gap between it and
-///   [competent] is what the gear and the dice are worth.
-enum SimPolicy { naive, competent, stubborn }
+///   [competent] is what the gear and the dice are worth;
+/// - [typical]: a real player who takes what is plainly better and
+///   nothing more (docs/simulation/typical-player.md). It plays the naive
+///   banners and shops (potions, gear by flat damage plus armor) and
+///   recruits and seats companions as [stubborn] does; it wears a piece
+///   it finds (loot, a scene's or a quest's item) when its flat attack
+///   plus armor beats the worn one's ([simFlatGearScore]); and it rolls a
+///   die it owns or buys when its average roll ([simDieValue]) beats the
+///   one in play by [simTypicalDieMargin], with no trial fights. No sets
+///   weighed, no merges.
+enum SimPolicy { naive, competent, stubborn, typical }
+
+/// A piece's worth to the typical (and the naive) player: its flat attack
+/// plus armor, -1 for no piece.
+int simFlatGearScore(Map<String, dynamic>? item) => item == null
+    ? -1
+    : ((item['attackDamage'] as num?)?.toInt() ?? 0) +
+        ((item['armor'] as num?)?.toInt() ?? 0);
+
+/// How much more a die's average roll ([simDieValue]) must be worth than
+/// the one in play's for the typical player to roll it, or buy it: a
+/// plainly better die, not a rounding.
+const double simTypicalDieMargin = 0.25;
 
 /// One clan offer as the run took it: when ([chapter], [source]: level,
 /// boss, chapter, tome...), the banners offered (`clan:kind:gift`), the one
@@ -159,15 +189,32 @@ bool _isManaSkill(Map<String, dynamic> skills, String skillId) {
 /// on them: a mana skill on a face ([current]) keeps it, the rest go by
 /// [simSkillScore] (ties by id). The simulator's assignment
 /// (SimGrowth.assignSkills).
+///
+/// [tiers] (the Tower's rank-ups, v2.4.0; the story's simulator has none):
+/// a skill ranked up (tier above 0, a mana skill too) is placed before any
+/// skill with no tier, the ranked by their score at their tier, so a tier
+/// once given keeps its face while the die has one (#1147: a later skill,
+/// or the die rolled afresh, no longer pushes it off).
+///
+/// [taken]: faces already spoken for (a skill the player set there): left
+/// out, no skill dealt to them (#1795).
 Map<String, String> simSkillAssignments({
   required List<Map<String, dynamic>> faces,
   required Map<String, String> current,
   required Iterable<String> unlocked,
   required Map<String, dynamic> skills,
+  Map<String, int> tiers = const {},
+  Set<int> taken = const {},
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) &&
+          !isTowerEmptyFace(faces[i]) &&
+          !taken.contains(i))
+        i,
+    // Rules 28's Empty Face last: the technique's face keeps its skill.
+    for (var i = 0; i < faces.length; i++)
+      if (isTowerEmptyFace(faces[i]) && !taken.contains(i)) i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};
@@ -178,15 +225,19 @@ Map<String, String> simSkillAssignments({
       placed.add(id);
     }
   }
+  int tier(String id) => tiers[id] ?? 0;
+  double score(String id) => simSkillScore(
+      applySkillTier(skills[id] as Map<String, dynamic>, tier(id)));
   final ranked = [
     for (final id in unlocked)
       if (!placed.contains(id) &&
-          !_isManaSkill(skills, id) &&
+          (tier(id) > 0 || !_isManaSkill(skills, id)) &&
           skills[id] is Map<String, dynamic>)
         id,
   ]..sort((a, b) {
-      final byScore = simSkillScore(skills[b] as Map<String, dynamic>)
-          .compareTo(simSkillScore(skills[a] as Map<String, dynamic>));
+      final byRank = (tier(b) > 0 ? 1 : 0).compareTo(tier(a) > 0 ? 1 : 0);
+      if (byRank != 0) return byRank;
+      final byScore = score(b).compareTo(score(a));
       return byScore != 0 ? byScore : a.compareTo(b);
     });
   var next = 0;
@@ -214,27 +265,203 @@ double simDieValue(
   Map<String, dynamic> skills, {
   required int damage,
   bool caster = false,
+  int maxHealth = 0,
 }) {
   var total = 0.0, weights = 0.0;
   for (var i = 0; i < faces.length; i++) {
-    final face = faces[i];
-    final w = (face['weight'] as num?)?.toDouble() ?? 1.0;
-    final v = (face['value'] as num?)?.toDouble() ?? 0;
-    final worth = switch (face['type']?.toString()) {
-      'Attack' => damage + v,
+    final w = (faces[i]['weight'] as num?)?.toDouble() ?? 1.0;
+    total += w *
+        simFaceValue(faces, i, assignments, skills,
+            damage: damage, caster: caster, maxHealth: maxHealth);
+    weights += w;
+  }
+  return weights <= 0 ? 0 : total / weights;
+}
+
+// What the face keywords are worth in the simulator's fights (v1.1010,
+// measured on 100 typical + 100 competent runs, seed 1; see
+// docs/simulation/sim-truth.md).
+
+/// Other foes standing when the hero strikes, on average: what a Cleave
+/// splash reaches.
+const double simCleaveOthers = 0.17;
+
+/// The share of a strike a raised guard, a guard's cover and an Armored
+/// hide take off, on average: what a Pierce keeps.
+const double simPierceKept = 0.02;
+
+/// Rounds in a fight, on average: how often a Growth face is played.
+const double simFightRounds = 6.8;
+
+/// The hero's max health per point of damage, on average across the
+/// chapters (6.0 to 7.5): what a Pain strike's health costs.
+const double simHealthPerDamage = 6.5;
+
+/// What a point of health is worth in [simDieValue]'s units (a Heal face's).
+const double _simHealthWorth = 0.7;
+
+/// What face [i] of [faces] is worth when it lands, in [simDieValue]'s
+/// units ([simDieValue] is their weighted mean), its keywords counted as
+/// the fights play them: a Pain strike twice the blow less the health it
+/// costs ([maxHealth], else [simHealthPerDamage] times [damage]); a
+/// Cleave strike its splash on the foes standing beside the target
+/// ([simCleaveOthers]); a Pierce strike what a guard would have taken
+/// ([simPierceKept]); Steady its +[steadyBonus]; Growth the mean of what
+/// it gains over a fight ([simFightRounds]). Echo counts as the face.
+double simFaceValue(
+  List<Map<String, dynamic>> faces,
+  int i,
+  Map<String, String> assignments,
+  Map<String, dynamic> skills, {
+  required int damage,
+  bool caster = false,
+  int maxHealth = 0,
+}) {
+  final face = faces[i];
+  final keywords = faceKeywordsOf(face);
+  var v = (face['value'] as num?)?.toDouble() ?? 0;
+  final type = face['type']?.toString();
+  // Steady and Growth on the face's own number (an Attack, Defend or Heal
+  // face, as the fights apply them).
+  if (type == 'Attack' || type == 'Defend' || type == 'Heal') {
+    if (keywords.contains(FaceKeyword.steady)) v += steadyBonus;
+    if (keywords.contains(FaceKeyword.growth)) {
+      v += _simGrowthMean(faces, i);
+    }
+  }
+  double strike(double blow) {
+    var worth = blow;
+    if (keywords.contains(FaceKeyword.pain)) {
+      final health =
+          maxHealth > 0 ? maxHealth.toDouble() : damage * simHealthPerDamage;
+      worth = blow * painDamageMultiplier -
+          painHealthShare * health * _simHealthWorth;
+    }
+    if (keywords.contains(FaceKeyword.cleave)) {
+      worth += blow * cleaveSplashShare * simCleaveOthers;
+    }
+    if (keywords.contains(FaceKeyword.pierce)) worth += blow * simPierceKept;
+    return worth;
+  }
+
+  // A skill set on a basic face, as the fight plays it (resolvePlayerFace):
+  // the skill at channeled power, an Attack face still striking at least
+  // its own blow and a Heal face still healing at least its own amount.
+  // Until v2.10.440 this rated the face alone, so the preselected face
+  // (towerBestSkillFace) never chose a plain face and overwrote a skill
+  // instead (QA's play of 2.10.411).
+  final held = assignments['$i'] ?? '';
+  if (held.isNotEmpty &&
+      (type == 'Attack' ||
+          type == 'Defend' ||
+          type == 'Heal' ||
+          type == 'Mana')) {
+    final own = switch (type) {
+      'Attack' => strike(damage + v),
       'Defend' => v * 0.8,
       'Heal' => v * 0.7,
-      'Mana' => caster ? v * 1.5 : 0.0,
-      'Skill' => () {
-          final linked = face['linkedSkillID']?.toString() ?? '';
-          final id =
-              assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
-          if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
-          return damage + simSkillScore(skills[id] as Map<String, dynamic>?);
-        }(),
-      _ => 0.0,
+      _ => caster ? v * 1.5 : 0.0,
     };
-    total += w * worth;
+    final skill = _isManaSkill(skills, held)
+        ? (caster ? 2.0 : 0.0)
+        : strike(damage + simSkillScore(skills[held] as Map<String, dynamic>?));
+    final cast = skill * channeledPower;
+    return type == 'Attack' || type == 'Heal' ? max(cast, own) : cast;
+  }
+  return switch (type) {
+    'Attack' => strike(damage + v),
+    'Defend' => v * 0.8,
+    'Heal' => v * 0.7,
+    'Mana' => caster ? v * 1.5 : 0.0,
+    'Skill' => () {
+        final linked = face['linkedSkillID']?.toString() ?? '';
+        final id =
+            assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        // Rules 28's Empty Face with nothing set: it casts nothing.
+        if (id == 'tower_blank') return 0.0;
+        if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
+        return strike(
+            damage + simSkillScore(skills[id] as Map<String, dynamic>?));
+      }(),
+    _ => 0.0,
+  };
+}
+
+/// What a Growth face [i] of [faces] adds on average when it lands: it is
+/// played [simFightRounds] times its share of the die's weight in a fight,
+/// and each play after the first is [growthStep] stronger than the last.
+double _simGrowthMean(List<Map<String, dynamic>> faces, int i) {
+  var total = 0.0;
+  for (final f in faces) {
+    total += (f['weight'] as num?)?.toDouble() ?? 1.0;
+  }
+  if (total <= 0) return 0;
+  final uses = simFightRounds *
+      ((faces[i]['weight'] as num?)?.toDouble() ?? 1.0) /
+      total;
+  return uses <= 1 ? 0 : growthStep * (uses - 1) / 2;
+}
+
+/// The element face [i] of [faces] strikes with, its skill's own first
+/// (faceHitElement); null for a face that strikes nothing.
+String? _simFaceElement(List<Map<String, dynamic>> faces, int i,
+    Map<String, String> assignments, Map<String, dynamic> skills) {
+  final face = faces[i];
+  final type = face['type']?.toString() ?? '';
+  if (type != 'Attack' && type != 'Skill') return null;
+  final linked = face['linkedSkillID']?.toString() ?? '';
+  final id = assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+  return faceHitElement(type, face['element']?.toString() ?? '', skills[id]);
+}
+
+/// The mean element multiplier (weakness, resistance) of [element] over
+/// [foes].
+double _simElementFactor(String element, List<Map<String, dynamic>> foes) {
+  var sum = 0.0;
+  for (final f in foes) {
+    sum += elementMultiplierFor(f, element);
+  }
+  return sum / foes.length;
+}
+
+/// Whether a striking face of [faces] carries an element one of [foes] is
+/// weak to (the die the fight setup screen stars).
+bool simDieHitsWeakness(
+    List<Map<String, dynamic>> faces,
+    Map<String, String> assignments,
+    Map<String, dynamic> skills,
+    List<Map<String, dynamic>> foes) {
+  for (var i = 0; i < faces.length; i++) {
+    final element = _simFaceElement(faces, i, assignments, skills);
+    if (element == null) continue;
+    if (foes.any((f) => elementMultiplierFor(f, element) > 1.0)) return true;
+  }
+  return false;
+}
+
+/// [simDieValue] against [foes]: each striking face's worth times its
+/// element's mean multiplier over them (x3 a weakness, x0.5 a
+/// resistance); the other faces as they are.
+double simDieValueAgainst(
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments,
+  Map<String, dynamic> skills,
+  List<Map<String, dynamic>> foes, {
+  required int damage,
+  bool caster = false,
+  int maxHealth = 0,
+}) {
+  var total = 0.0, weights = 0.0;
+  for (var i = 0; i < faces.length; i++) {
+    final w = (faces[i]['weight'] as num?)?.toDouble() ?? 1.0;
+    final element = _simFaceElement(faces, i, assignments, skills);
+    final factor = element == null || foes.isEmpty
+        ? 1.0
+        : _simElementFactor(element, foes);
+    total += w *
+        factor *
+        simFaceValue(faces, i, assignments, skills,
+            damage: damage, caster: caster, maxHealth: maxHealth);
     weights += w;
   }
   return weights <= 0 ? 0 : total / weights;

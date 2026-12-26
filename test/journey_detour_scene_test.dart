@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +19,7 @@ import 'package:narrative_data_app/widgets/detour_scene_band.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
@@ -85,9 +85,7 @@ const _ash = DetourScene(
 void main() {
   testWidgets('a written detour plays over a scene, and leaving brings the map',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
     usePhone(tester, const Size(400, 860));

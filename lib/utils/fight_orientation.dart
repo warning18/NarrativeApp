@@ -6,14 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// The shortest side, in dp, from which a screen is a tablet.
-const double tabletShortestSide = 600;
+const double _tabletShortestSide = 600;
 
 /// How many fights hold the screen upright right now (two can overlap for a
 /// moment while one route replaces another).
 int _holders = 0;
 
 /// Whether the fight on a screen of [size] is held upright: a phone is.
-bool holdsFightUpright(Size size) => size.shortestSide < tabletShortestSide;
+bool holdsFightUpright(Size size) => size.shortestSide < _tabletShortestSide;
 
 /// Holds the screen upright for a fight on a phone; returns whether it did, so
 /// the caller can [releaseFightUpright] on the way out. Call it once.

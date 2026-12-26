@@ -33,13 +33,8 @@ Future<void> _shot(WidgetTester tester, String name) async {
   });
 }
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 3, realMs: 50);
 
 void main() {
   testWidgets('the popin: the number, what a point does, where it comes from',

@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +21,8 @@ import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/story_text.dart';
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final dir = Platform.environment['UX_ANIM'];
@@ -32,17 +33,13 @@ void main() {
 
   testWidgets('the intro, animated', (tester) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     // The lines write themselves, as they do in play.
     storyTypewriterOn = true;
     addTearDown(() => storyTypewriterOn = false);
     const width = 412.0, height = 732.0;
-    tester.view.physicalSize = const Size(width, height);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(width, height));
     Directory(dir).createSync(recursive: true);
     final theme =
         buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.light));

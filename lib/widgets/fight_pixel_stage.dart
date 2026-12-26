@@ -11,6 +11,7 @@ import '../combat/field_anomaly.dart' show FightStage;
 import 'fight_backdrop.dart' show FightScenery;
 import 'side_view/kit_common.dart';
 import 'side_view/side_view.dart';
+import '../theme/palette.dart';
 
 /// The grid is 120 scene pixels across at any width (3 logical pixels on a
 /// 360-wide phone, close to the scenes' own 2.6), as tall as the box needs.
@@ -543,7 +544,7 @@ class _P {
     r(mix(l.light, l.dark, 0.4), 38, 52, 5, 1);
     for (var y = 12; y < 50; y++) {
       for (var x = 36; x < 46; x++) {
-        if ((x + y) % 2 == 0 && rnd(x * 7 + y, 9) < 0.7 - (50 - y) * 0.012) {
+        if ((x + y).isEven && rnd(x * 7 + y, 9) < 0.7 - (50 - y) * 0.012) {
           r(mix(l.skyLow, Colors.white, 0.2), x + math.sin(y * 0.2) * 2,
               y.toDouble(), 1, 1);
         }
@@ -688,7 +689,7 @@ class _P {
       for (var y = 10; y < hz; y++) {
         final sway = math.sin(y * 0.09 + k) * 3;
         for (var x = 0; x < 6; x++) {
-          if ((x + y) % 2 == 0) {
+          if ((x + y).isEven) {
             r(l.dark.withValues(alpha: 0.5), x0 + x + sway, y.toDouble(), 1, 1);
           }
         }
@@ -750,7 +751,7 @@ class _P {
 
   /// What shines through the dark: lamps, torches, the lava.
   void lights(FightStage stage, {required bool lit}) {
-    const warm = Color(0xFFFFC66B);
+    const warm = Palette.orange71a;
     switch (stage) {
       case FightStage.quay:
         for (final x in const [12.0, 104.0]) {
@@ -762,7 +763,7 @@ class _P {
             for (var dy = -7; dy <= 7; dy++) {
               for (var dx = -7; dx <= 7; dx++) {
                 final d = dx * dx + dy * dy;
-                if (d < 49 && (dx + dy) % 2 == 0) {
+                if (d < 49 && (dx + dy).isEven) {
                   r(warm.withValues(alpha: 0.5 * (1 - d / 49)), x + dx,
                       y - 13 + dy, 1, 1);
                 }
@@ -778,7 +779,7 @@ class _P {
             for (var dy = -6; dy <= 6; dy++) {
               for (var dx = -6; dx <= 6; dx++) {
                 final d = dx * dx + dy * dy;
-                if (d < 36 && (dx + dy) % 2 == 0) {
+                if (d < 36 && (dx + dy).isEven) {
                   r(warm.withValues(alpha: 0.4 * (1 - d / 36)), x + 5 + dx,
                       63 + dy, 1, 1);
                 }
@@ -787,7 +788,7 @@ class _P {
           }
         }
       case FightStage.ash:
-        r(const Color(0xFFFF8A3C), 37, 50, 7, 1);
+        r(Palette.orange62a, 37, 50, 7, 1);
       default:
         break;
     }

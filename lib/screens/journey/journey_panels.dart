@@ -60,10 +60,12 @@ class _ScenePanel extends ConsumerWidget {
     final aftermath = ref.watch(pendingAftermathProvider);
     final outcome = ref.watch(pendingCheckOutcomeProvider);
     final roadNote = ref.watch(pendingRoadNoteProvider);
+    final taken = ref.watch(pendingTakenProvider);
     // Plain scenes read on the way here open this one (see
     // scene_flow.dart); lines an earlier choice earned close it.
     final speaker = speakerLabelFor(node.speaker, french: french);
-    final parts = composeNarrationParts(node, session, story, french: french);
+    final parts = composeNarrationParts(node, session, story,
+        french: french, revisit: isRevisit(ref.watch(storyPlayProvider)));
     // A scene in pages shows the page being read (v1.750): what led here
     // opens its first page, the echoes close its last.
     final page = scenePageOf(
@@ -94,6 +96,36 @@ class _ScenePanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // The place's picture over the scene's words (a detour has none).
+        if (firstPage &&
+            detour == null &&
+            storySceneBandAsset(node.location) != null)
+          StorySceneBand(location: node.location!),
+        // A step taken inside this place: what was taken, and that nothing
+        // moved (the scene-or-map rule, v1.809).
+        if (firstPage && taken != null) ...[
+          Text(
+            '\u203a ${taken.choice.textFor(french)}',
+            key: const ValueKey('journey_taken_line'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFamily: InkFonts.prose,
+              fontStyle: FontStyle.italic,
+              color: ink.gold,
+            ),
+          ),
+          Text(
+            tr(ref, 'journey_still_in').replaceAll(
+                '{place}',
+                ref
+                        .watch(geographyProvider)
+                        .places[taken.placeId]
+                        ?.nameFor(french) ??
+                    ''),
+            key: const ValueKey('journey_still_line'),
+            style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (firstPage && detour != null && detour!.isNotEmpty) ...[
           Text(detour!, style: prose),
           const SizedBox(height: 12),
@@ -244,7 +276,7 @@ class _ScenePanel extends ConsumerWidget {
                 if (reading && (toMap || locked))
                   IconButton(
                     key: const ValueKey('journey_reading_exit'),
-                    icon: const Icon(Icons.map_outlined, size: 20),
+                    icon: const Icon(Icons.map_outlined, size: IconSize.s16),
                     // A locked page's map waits (v1.553): greyed.
                     tooltip: tr(
                         ref,
@@ -258,7 +290,7 @@ class _ScenePanel extends ConsumerWidget {
                   if (folded)
                     IconButton(
                       key: const ValueKey('journey_scene_unfold'),
-                      icon: const Icon(Icons.expand_more, size: 20),
+                      icon: const Icon(Icons.expand_more, size: IconSize.s16),
                       tooltip: tr(ref, 'hub_story_unfold'),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => onFold(false),
@@ -273,7 +305,7 @@ class _ScenePanel extends ConsumerWidget {
               right: 2,
               child: IconButton(
                 key: const ValueKey('journey_scene_fold'),
-                icon: const Icon(Icons.expand_less, size: 20),
+                icon: const Icon(Icons.expand_less, size: IconSize.s16),
                 tooltip: tr(ref, 'hub_story_fold'),
                 visualDensity: VisualDensity.compact,
                 onPressed: () => onFold(true),
@@ -316,7 +348,7 @@ class _MapButton extends StatelessWidget {
           child: SizedBox(
             width: 34,
             height: 34,
-            child: Icon(icon, size: 20, color: palette.place),
+            child: Icon(icon, size: IconSize.s16, color: palette.place),
           ),
         ),
       ),

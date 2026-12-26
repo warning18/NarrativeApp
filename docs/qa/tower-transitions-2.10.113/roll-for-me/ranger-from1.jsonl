@@ -1,0 +1,77 @@
+{"n":1,"at":0,"floor":0,"tap":"menu_tower","kind":"move","from":"other","to":"start","labels":"","firstChangeMs":100,"settleMs":250,"screens":["other","start"],"otherTexts":"🇬🇧 | The Grey Shroud | A tale of dice, debts and a shroud that should not exist | New Game | Load | No saved game yet | Settings | Edit Mode"}
+{"n":2,"at":500,"floor":1,"tap":"tower_continue","kind":"move","from":"start","to":"floor","labels":"","firstChangeMs":100,"settleMs":500,"screens":["start","floor"],"note":"Continue climb"}
+{"n":3,"at":1250,"floor":1,"tap":"(resume check)","kind":"resume","from":"floor","to":"floor","settleMs":0,"note":"back path start; back at floor, floor 1, health 54 / 54","same":true}
+{"n":4,"at":1250,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":5,"at":1750,"floor":1,"tap":"(resume check)","kind":"resume","from":"prebattle","to":"floor","settleMs":0,"note":"back path floor > start; back at floor, floor 1, health 54 / 54","same":false,"flags":["resumed on floor (floor 1, health 54 / 54), left on prebattle (floor null, health )"]}
+{"n":6,"at":1750,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":7,"at":2250,"floor":1,"tap":"enter_battle","kind":"move","fight":[0,1],"from":"prebattle","to":"fight:autoroll","labels":"","firstChangeMs":50,"settleMs":450,"screens":["prebattle","fight:autoroll"]}
+{"n":8,"at":4700,"floor":1,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":1750,"note":"the dice roll themselves (Roll for me)"}
+{"n":9,"at":4700,"floor":1,"tap":"confirm_roll","kind":"move","fight":[1,1],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":10,"at":7500,"floor":1,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":11,"at":7500,"floor":1,"tap":"confirm_roll","kind":"move","fight":[1,2],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":12,"at":8050,"floor":1,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"victory","settleMs":250,"note":"the dice roll themselves (Roll for me)"}
+{"n":13,"at":8050,"floor":1,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","labels":"","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":14,"at":9300,"floor":1,"tap":"(resume check)","kind":"resume","from":"pouch","to":"pouch","settleMs":0,"note":"back path start; back at pouch, floor null, health ","same":true}
+{"n":15,"at":9300,"floor":1,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","labels":"","firstChangeMs":50,"settleMs":300,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":16,"at":9850,"floor":1,"tap":"(resume check)","kind":"resume","from":"offer:pouch","to":"offer:pouch","settleMs":0,"note":"back path start; back at offer:pouch, floor null, health ","same":true}
+{"n":17,"at":9850,"floor":1,"tap":"tower_card_1","kind":"choice","from":"offer:pouch","to":"offer:pouch","labels":"Reroll · 3","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":18,"at":10350,"floor":1,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","labels":"Reroll · 3","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","gear"]}
+{"n":19,"at":10650,"floor":1,"tap":"(resume check)","kind":"resume","from":"gear","to":"gear","settleMs":0,"note":"back path start; back at gear, floor null, health ","same":true}
+{"n":20,"at":10650,"floor":1,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","labels":"","firstChangeMs":50,"settleMs":450,"screens":["gear","floor"],"note":"put the piece on?"}
+{"n":21,"at":11350,"floor":2,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":22,"at":11850,"floor":2,"tap":"enter_battle","kind":"move","fight":[0,1],"from":"prebattle","to":"fight:autoroll","labels":"","firstChangeMs":50,"settleMs":300,"screens":["prebattle","fight:autoroll"]}
+{"n":23,"at":14400,"floor":2,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2000,"note":"the dice roll themselves (Roll for me)"}
+{"n":24,"at":14400,"floor":2,"tap":"confirm_roll","kind":"move","fight":[1,1],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":25,"at":17200,"floor":2,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":26,"at":17200,"floor":2,"tap":"confirm_roll","kind":"move","fight":[1,2],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":27,"at":20000,"floor":2,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":28,"at":20000,"floor":2,"tap":"confirm_roll","kind":"move","fight":[0,3],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":29,"at":22800,"floor":2,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":30,"at":22800,"floor":2,"tap":"confirm_roll","kind":"move","fight":[1,4],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":31,"at":23350,"floor":2,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"victory","settleMs":250,"note":"the dice roll themselves (Roll for me)"}
+{"n":32,"at":23350,"floor":2,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","labels":"","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":33,"at":24600,"floor":2,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","labels":"","firstChangeMs":50,"settleMs":300,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":34,"at":25150,"floor":2,"tap":"tower_card_1","kind":"choice","from":"offer:pouch","to":"offer:pouch","labels":"Reroll · 3","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":35,"at":25650,"floor":2,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","labels":"Reroll · 3","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","gear"]}
+{"n":36,"at":25950,"floor":2,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","labels":"","firstChangeMs":50,"settleMs":450,"screens":["gear","floor"],"note":"put the piece on?"}
+{"n":37,"at":26650,"floor":3,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":38,"at":27150,"floor":3,"tap":"enter_battle","kind":"move","fight":[0,1],"from":"prebattle","to":"fight:autoroll","labels":"","firstChangeMs":50,"settleMs":450,"screens":["prebattle","fight:autoroll"]}
+{"n":39,"at":29600,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":1750,"note":"the dice roll themselves (Roll for me)"}
+{"n":40,"at":29600,"floor":3,"tap":"confirm_roll","kind":"move","fight":[1,1],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":41,"at":32400,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":42,"at":32400,"floor":3,"tap":"confirm_roll","kind":"move","fight":[1,2],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":43,"at":35200,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":44,"at":35200,"floor":3,"tap":"confirm_roll","kind":"move","fight":[0,3],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":45,"at":38000,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":46,"at":38000,"floor":3,"tap":"confirm_roll","kind":"move","fight":[0,4],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":47,"at":40800,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":48,"at":40800,"floor":3,"tap":"confirm_roll","kind":"move","fight":[1,3],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":49,"at":41350,"floor":3,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"victory","settleMs":250,"note":"the dice roll themselves (Roll for me)"}
+{"n":50,"at":41350,"floor":3,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","labels":"","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":51,"at":42600,"floor":3,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","labels":"","firstChangeMs":50,"settleMs":300,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":52,"at":43150,"floor":3,"tap":"tower_card_1","kind":"choice","from":"offer:pouch","to":"offer:pouch","labels":"Reroll · 3","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":53,"at":43650,"floor":3,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","labels":"Reroll · 3","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","gear"]}
+{"n":54,"at":43950,"floor":3,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"pouch","labels":"","firstChangeMs":50,"settleMs":450,"screens":["gear","pouch"],"note":"put the piece on?"}
+{"n":55,"at":44650,"floor":3,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","labels":"","firstChangeMs":50,"settleMs":300,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":56,"at":45200,"floor":3,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","labels":"Reroll · 3","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":57,"at":45700,"floor":3,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"fight:rolled","labels":"Reroll · 3","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","fight:rolled"]}
+{"n":58,"at":46000,"floor":3,"tap":"tower_confirm","kind":"move","from":"fight:rolled","to":"door","labels":"Confirm","firstChangeMs":50,"settleMs":450,"screens":["fight:rolled","door"]}
+{"n":59,"at":46700,"floor":3,"tap":"(resume check)","kind":"resume","from":"door","to":"door","settleMs":0,"note":"back path start; back at door, floor 4, health ","same":true}
+{"n":60,"at":46700,"floor":4,"tap":"tower_door_0","kind":"choice","from":"door","to":"door","labels":"","firstChangeMs":300,"settleMs":450,"screens":["door"],"note":"which door"}
+{"n":61,"at":47400,"floor":4,"tap":"tower_door_take","kind":"move","from":"door","to":"floor","labels":"","firstChangeMs":50,"settleMs":300,"screens":["door","floor"]}
+{"n":62,"at":47950,"floor":4,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":63,"at":48450,"floor":4,"tap":"enter_battle","kind":"move","fight":[0,1],"from":"prebattle","to":"fight:autoroll","labels":"","firstChangeMs":50,"settleMs":300,"screens":["prebattle","fight:autoroll"]}
+{"n":64,"at":51000,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2000,"note":"the dice roll themselves (Roll for me)"}
+{"n":65,"at":51000,"floor":4,"tap":"confirm_roll","kind":"move","fight":[1,1],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":66,"at":53800,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":67,"at":53800,"floor":4,"tap":"confirm_roll","kind":"move","fight":[1,2],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":68,"at":56600,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":69,"at":56600,"floor":4,"tap":"confirm_roll","kind":"move","fight":[1,3],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":70,"at":59400,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":71,"at":59400,"floor":4,"tap":"confirm_roll","kind":"move","fight":[2,4],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":72,"at":62200,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":73,"at":62200,"floor":4,"tap":"confirm_roll","kind":"move","fight":[1,3],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":74,"at":65000,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"fight:rolled","settleMs":2500,"note":"the dice roll themselves (Roll for me)"}
+{"n":75,"at":65000,"floor":4,"tap":"confirm_roll","kind":"move","fight":[0,2],"from":"fight:rolled","to":"fight:autoroll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:autoroll"]}
+{"n":76,"at":65550,"floor":4,"tap":"(wait)","kind":"wait","from":"fight:autoroll","to":"defeat","settleMs":250,"note":"the dice roll themselves (Roll for me)"}
+{"n":77,"at":65550,"floor":4,"tap":"defeat_continue","kind":"move","from":"defeat","to":"end","labels":"","firstChangeMs":50,"settleMs":250,"screens":["defeat","end"]}

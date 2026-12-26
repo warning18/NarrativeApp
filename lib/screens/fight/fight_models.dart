@@ -57,7 +57,73 @@ class _FacePreview {
     required this.healing,
     required this.block,
     required this.surge,
+    this.payoffDamage,
+    this.payoff = false,
+    this.pierces = false,
+    this.landed = const {},
+    this.sureDamage,
+    this.sureLanded = const {},
+    this.parts,
   });
+
+  /// The same preview with a full meter's payoff counted in, for what is
+  /// shown only (#1745): [damage] stays what the rules around the preview
+  /// (the Hex, a mirror) read.
+  /// [landed]: what each foe reached loses to it (#1848).
+  _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
+          Map<String, int> landed, Map<String, int> sure,
+          {StrikeParts? parts}) =>
+      _FacePreview(
+        result: result,
+        target: target,
+        damage: damage,
+        healing: healing,
+        block: block,
+        surge: surge,
+        payoffDamage: landed[target?.key] ?? p.damage,
+        payoff: p.payoff,
+        pierces: p.pierces,
+        landed: landed,
+        sureDamage: sure[target?.key],
+        sureLanded: sure,
+        parts: parts,
+      );
+
+  /// Where [shown] comes from (strike_parts.dart); its total is [shown]. The
+  /// hero's strike alone: null for a companion or a face that strikes no foe.
+  final StrikeParts? parts;
+
+  /// The damage as Confirm will play it, with the Fury, Edge or Aim payoff
+  /// when the bar is full: null when it is [damage] (no payoff, no hero).
+  final int? payoffDamage;
+
+  /// True when a full bar changed the number shown (the meter's colour).
+  final bool payoff;
+
+  /// The blow ignores armour (a Called Shot, a Carver's True Edge).
+  final bool pierces;
+
+  /// What each foe this blow reaches would lose, by foe key, its splash
+  /// included.
+  final Map<String, int> landed;
+
+  /// What [target] loses at the least: [shown], or less when it may resist an
+  /// element the party has not tried on it. A KO is promised on it alone.
+  /// Null in the plain plan, which is not shown.
+  final int? sureDamage;
+
+  /// What each foe this blow reaches surely loses (an element not tried on
+  /// it yet counted as resisted): a KO on a splashed foe is promised on it.
+  final Map<String, int> sureLanded;
+
+  /// What [enemy] would lose to this blow, as its bar shows it.
+  int shownOn(_EnemyMember enemy) =>
+      landed[enemy.key] ?? (target?.key == enemy.key ? shown : 0);
+
+  /// Whether [enemy] may lose more than what is told: an element not tried on
+  /// it yet counts as resisted (#1918), so its plate says the sure loss, "?".
+  bool unsureOn(_EnemyMember enemy) =>
+      (sureLanded[enemy.key] ?? shownOn(enemy)) < shownOn(enemy);
 
   /// The face resolved with no random critical.
   final PlayerActionResult result;
@@ -81,8 +147,29 @@ class _FacePreview {
   /// critical (only the round's first strike does).
   final bool surge;
 
-  /// True when [damage] would drop [target].
-  bool get lethal => target != null && damage >= target!.currentHealth;
+  /// The damage to show: [damage] with the payoff counted in.
+  int get shown => payoffDamage ?? damage;
+
+  /// True when the blow drops [target] for certain ([sureDamage]).
+  bool get lethal => _fells(sureDamage ?? shown);
+
+  /// Whether losing [damage] ends [target]: no health left or
+  /// so little that a struck foe falls (fight_length.dart's [executes]).
+  bool _fells(int damage) {
+    final foe = target;
+    if (foe == null) return false;
+    return damage >= foe.currentHealth ||
+        (sureDamage != null &&
+            damage > 0 &&
+            executes(
+                health: foe.currentHealth - damage,
+                maxHealth: foe.maxHealth,
+                boss: isBossEnemy(foe.enemyId, foe.data)));
+  }
+
+  /// True when what is shown would drop [target], but a resistance the party
+  /// has not met yet could save it: no KO is promised, nor any health left.
+  bool get mayFell => !lethal && _fells(shown);
 }
 
 /// The skill a rolled 'Skill' face actually resolves to — mirrors
@@ -131,6 +218,10 @@ String _statusInflictedMessage(
     StatusEffectType.poison => 'poisoned_suffix',
     StatusEffectType.stun => 'stunned_suffix',
     StatusEffectType.weaken => 'weakened_suffix',
+    StatusEffectType.burn => 'burning_suffix',
+    StatusEffectType.chill => 'chilled_suffix',
+    StatusEffectType.shock => 'charged_suffix',
+    StatusEffectType.frozen => 'frozen_suffix',
   };
   return '$targetName ${trFor(lang, suffixKey)}';
 }
@@ -244,6 +335,15 @@ class _PartyMember {
   int currentHealth;
   int block = 0;
 
+  /// Armour as a fight meter (combat/armour_meter.dart), when the fight
+  /// plays it (_armourMeterOn): filled as the fight opens, raised by the
+  /// block of each turn, drained by the foes' blows, gone at its end.
+  int armourMeter = 0;
+
+  /// What [armourMeter] was filled with as the fight opened (the chip's
+  /// full mark).
+  int armourOpening = 0;
+
   /// The status this member's shield lays on the enemy that strikes it
   /// (Glacial Ward, Thornwall), for the round the shield stands.
   StatusEffect? reflect;
@@ -264,9 +364,17 @@ class _PartyMember {
 /// knocked out in the meantime.
 class _PendingEnemyMove {
   const _PendingEnemyMove(
-      {required this.move, required this.targetId, this.release = false});
+      {required this.move,
+      required this.targetId,
+      this.release = false,
+      this.roll});
 
   final EnemyMoveResult move;
+
+  /// The foe's own die's throw that chose [move] (foe_real_dice.dart, the
+  /// trial on): its die, the face it landed on and that face's type, for
+  /// the screen's throw. Null when the trial is off.
+  final FoeDieRoll? roll;
 
   /// True when this is the blow a wind-up (see [_EnemyMember.chargedBlow])
   /// releases: executing it spends the charge.
@@ -285,6 +393,7 @@ class _EnemyMember {
     required this.key,
     required this.enemyId,
     required this.displayName,
+    this.plateName = '',
     required this.data,
     required this.maxHealth,
     required this.damage,
@@ -294,6 +403,10 @@ class _EnemyMember {
     this.affixes = const [],
     this.faction = '',
   });
+
+  /// The name without its affix title ("Unmade Knight" for "Frenzied Skittish
+  /// Unmade Knight"), for a plate too narrow for the title; '' when unset.
+  final String plateName;
 
   /// The faction whose doctrine this enemy fights under ('' for none).
   final String faction;
@@ -414,6 +527,10 @@ class _EnemyMember {
   /// pre-roll has run.
   _PendingEnemyMove? pendingMove;
 
+  /// The blow of [pendingMove] has landed this round (the party's bar stops
+  /// announcing it); cleared with the next pre-roll.
+  bool pendingSpent = false;
+
   /// The move after [pendingMove], pre-rolled too while the party sees an
   /// intent one round further (Open Eyes, see signs.dart's
   /// intentLookahead); it becomes [pendingMove] next round.
@@ -457,6 +574,10 @@ class _EnemyMember {
   /// weakness or a resistance: shown on its card from then on.
   final Set<String> revealedElements = {};
 
+  /// The elements the party has struck it with, whatever they did: what it
+  /// makes of them is no secret any more (the forecast's KO, #1848).
+  final Set<String> triedElements = {};
+
   /// The enemy's unscaled max health in enemies.json -- what its heals
   /// scale from (see scaledEnemyHeal).
   int get baseMaxHealth => (data['maxHealth'] as num?)?.toInt() ?? maxHealth;
@@ -481,21 +602,14 @@ class _FightLength {
   /// fatigue mark; nothing is counted).
   int healsBy(String memberId) => _heals[memberId] ?? 0;
 
-  /// [amount] as [memberId]'s next heal in [round] heals it, counted:
-  /// the place's rule on it first.
-  int fatigued(String memberId, int amount, {int round = 0}) {
-    amount = rule.heal(amount, round);
+  /// [amount] tired as [memberId]'s next heal (fatiguedHeal, the heals it
+  /// gave this fight); [count] false: the round's preview, nothing counted.
+  /// The heal rule (heal_rules.dart) calls it after the place's rule.
+  int tire(String memberId, int amount, {bool count = true}) {
     if (amount <= 0) return amount;
     final before = _heals[memberId] ?? 0;
-    _heals[memberId] = before + 1;
+    if (count) _heals[memberId] = before + 1;
     return fatiguedHeal(amount, before);
-  }
-
-  /// What [fatigued] would heal, nothing counted: the round's preview.
-  int previewed(String memberId, int amount, {int round = 0}) {
-    amount = rule.heal(amount, round);
-    if (amount <= 0) return amount;
-    return fatiguedHeal(amount, _heals[memberId] ?? 0);
   }
 }
 

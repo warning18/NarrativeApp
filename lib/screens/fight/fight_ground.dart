@@ -5,31 +5,22 @@ part of '../fight_screen.dart';
 /// rules and fight_backdrop.dart for the picture.
 extension _FightGround on _FightScreenState {
   /// The place the story stands at (null with no place: a detour, a test).
+  /// A Tower fight has none: the Tower never depends on where the story
+  /// stands (its ground, light, holder and anomalies are the Tower's own, as
+  /// the bot plays them).
   String? _placeIdHere() {
+    if (!readsStoryPlace(widget.modifiers)) return null;
     final geography = ref.read(geographyProvider);
     final story = ref.read(storyDataProvider).value;
     final play = ref.read(storyPlayProvider);
     return geography.placeOfNode(story?.nodeFor(play.currentNodeId))?.id;
   }
 
-  /// Where this fight is drawn: the scene's own stage when the choice names
-  /// one, else the stage the place the story stands at names (a hall for a
-  /// prison or a crypt), else a town's streets, else the pattern of the
-  /// land's biome, else open country.
-  FightStage _stageHere() {
-    final forced = widget.modifiers.forcedStage;
-    if (forced != null) return forced;
-    final geography = ref.read(geographyProvider);
-    final placeId = _placeIdHere();
-    final named = fightStageFromName(geography.placeStageNameOf(placeId));
-    if (named != null) return named;
-    // Open country has a few faces: the place picks one and keeps it.
-    return poolStageOf(
-        fightStageOf(geography.biomeOf(placeId)?.pattern,
-            town: guardedPlaceKinds
-                .contains(geography.locationOf(placeId)?.kind)),
-        placeId);
-  }
+  /// Where this fight is drawn (fight_ground_rule.dart): the scene's own
+  /// stage, the place's, a town's streets, the biome's, open country.
+  FightStage _stageHere() =>
+      fightStageAt(ref.read(geographyProvider), _placeIdHere(),
+          forcedStage: widget.modifiers.forcedStage);
 
   /// The light this fight is fought in (see place_traits.dart): the place's,
   /// else the day's.
@@ -39,29 +30,35 @@ extension _FightGround on _FightScreenState {
   }
 
   /// Sets the stage and rolls (or takes the forced) anomaly, once, in
-  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight and a fight
+  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight, a fight
   /// whose circumstances the story set itself (a forced condition: the
-  /// ambush of a sneak gone wrong) meet one only when it is forced.
+  /// ambush of a sneak gone wrong) and a Tower floor meet one only when it
+  /// is forced (rollsStoryAnomaly, fight_ground_rule.dart).
   void _setTheGround({required bool lesson}) {
     final modifiers = widget.modifiers;
     _stage = _stageHere();
+    // A practice fight lasts as long as the player likes: no Tide.
+    if (modifiers.practice) _length.rule = ContextRule.still;
     if (lesson) return;
     // The fight's context rule (context_rules.dart): a test fight keeps
     // the Tide alone.
     // On the feature ladder a place's rule waits for its fight; the Tide,
     // unmarked, plays meanwhile (feature_unlocks.dart).
+    // A Tower fight plays the Tide, as the bot does (towerBotFight: no
+    // place, no context).
     if (!modifiers.isTest) {
-      _length.rule =
-          ref.read(playerSessionProvider).featureOpen(GameFeature.placeRules)
-              ? _contextRuleHere()
-              : ContextRule.tide;
+      _length.rule = fightContextRuleFor(modifiers,
+          placeRulesOpen: ref
+              .read(playerSessionProvider)
+              .featureOpen(GameFeature.placeRules),
+          placeRule: _contextRuleHere);
     }
     final forced = modifiers.forcedAnomaly;
     if (forced != null) {
       _anomaly = forced;
       return;
     }
-    if (modifiers.isTest || modifiers.forcedCondition != null) return;
+    if (!rollsStoryAnomaly(modifiers)) return;
     final geography = ref.read(geographyProvider);
     final placeId = _placeIdHere();
     _anomaly = rollFieldAnomaly(
@@ -75,21 +72,15 @@ extension _FightGround on _FightScreenState {
     );
   }
 
-  /// The rule this fight plays by its place and foe: the watch in a city,
-  /// a holy place's ground, the stage's own, the Tide where none applies or
-  /// a boss is fought.
-  ContextRule _contextRuleHere() {
-    final geography = ref.read(geographyProvider);
-    final placeId = _placeIdHere();
-    return contextRuleFor(
-      stage: _stage,
-      bossFight: widget.modifiers.isZoneBoss ||
-          widget._allEnemyEntries.any((e) =>
-              isBossEnemy(e.key, e.value) || zoneBossEnemyIds.contains(e.key)),
-      city: guardedPlaceKinds.contains(geography.place(placeId)?.kind),
-      holy: geography.tagsOf(placeId).contains('holy'),
-    );
-  }
+  /// The rule this fight plays by its place and foe (fight_ground_rule.dart):
+  /// the watch in a city, a holy place's ground, the stage's own, the Tide
+  /// where none applies or a boss is fought.
+  ContextRule _contextRuleHere() =>
+      fightGroundAt(ref.read(geographyProvider), _placeIdHere(),
+              forcedStage: _stage,
+              bossFight: isBossFight(widget._allEnemyEntries,
+                  zoneBoss: widget.modifiers.isZoneBoss))
+          .rule;
 
   /// The context rule as a round starts (context_rules.dart): its omen the
   /// round before it rises, its level as it rises, the ground's toll on
@@ -228,11 +219,14 @@ extension _FightGround on _FightScreenState {
 
   /// [amount] of [element] after the day's sky and the anomaly (when it is
   /// upon the fight), struck by the party or by an enemy.
-  int _groundDamage(int amount, String element, {required bool byParty}) {
+  /// [round]: the round it lands in, this one when not said.
+  int _groundDamage(int amount, String element,
+      {required bool byParty, int? round}) {
     final skied = _sky.damage(amount, element);
     final plan = _anomaly;
     if (plan == null) return skied;
-    return plan.damage(skied, element, byParty: byParty, round: _roundsStarted);
+    return plan.damage(skied, element,
+        byParty: byParty, round: round ?? _roundsStarted);
   }
 
   /// What is taken off the party's Perception by the sky and the anomaly.
@@ -258,14 +252,25 @@ extension _FightGround on _FightScreenState {
       case AnomalyPhase.omen:
         final omen = trFor(lang, 'anomaly_omen_${plan.anomaly.family.name}')
             .replaceAll('{name}', name);
-        entries.add(_LogEntry(
-            '$omen ${trFor(lang, _readsTheOmen ? _favourKey(plan) : 'anomaly_for_unknown')}',
-            _LogKind.info));
+        final favour = trFor(
+            lang, _readsTheOmen ? _favourKey(plan) : 'anomaly_for_unknown');
+        entries.add(_LogEntry('$omen $favour', _LogKind.info));
+        _showAnomalyToast(_AnomalyToast(
+            family: plan.anomaly.family,
+            omen: true,
+            title: omen,
+            line: favour));
       case AnomalyPhase.active:
         if (round == plan.onset) {
-          entries.add(_LogEntry(
-              '$name: ${anomalyEffectText(plan, lang).join(' · ')}',
-              _LogKind.phase));
+          final effect = anomalyEffectText(plan, lang).join(' · ');
+          entries.add(_LogEntry('$name: $effect', _LogKind.phase));
+          _showAnomalyToast(_AnomalyToast(
+              family: plan.anomaly.family,
+              omen: false,
+              // French sets a narrow no-break space before "!".
+              title: lang == AppLanguage.fr ? '$name\u202F!' : '$name!',
+              line: effect,
+              rounds: plan.rounds));
         }
         _applyTicks(plan, name, entries, lang);
       case AnomalyPhase.over:
@@ -301,7 +306,16 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
-          _fx(hit.mend ? VfxStyle.heal : style, _memberCardKey(member.id),
+          _notes.add((
+            name: name,
+            who: member.displayName,
+            foe: false,
+            you: member.isPlayer,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
+          _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.hurt);
@@ -321,8 +335,19 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
-          _fx(hit.mend ? VfxStyle.heal : style, _enemyCardKey(enemy.key),
-              delayMs: delay += 140,
+          _notes.add((
+            name: name,
+            who: enemy.displayName,
+            foe: true,
+            you: false,
+            change: change,
+            mend: hit.mend,
+            round: _roundsStarted
+          ));
+          _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
+              // Never over a wind-up's ring: a foe holding a blow takes its
+              // heal a beat later.
+              delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
           entries.add(_tickEntry(lang, hit.mend, name, enemy.displayName,
@@ -352,20 +377,45 @@ extension _FightGround on _FightScreenState {
 
   // --- On screen ----------------------------------------------------------------
 
+  /// The picture behind the fight: the Tower's when it dresses the fight,
+  /// else the stage's at the fight's place (fightPlaceOf).
+  String _plateHere() {
+    final override = FightPlateOverride.maybeOf(context)?.asset;
+    if (override != null) return override;
+    final place = fightPlaceOf(widget.modifiers, _placeIdHere());
+    return fightPlateAsset(
+        _stage, ref.read(geographyProvider).locationOf(place)?.id,
+        placeId: place);
+  }
+
+  /// The stage whose ground skin the dice board wears: the stage's own, the
+  /// Tower's stone when it dresses the fight. A look only.
+  FightStage _boardStage() =>
+      FightPlateOverride.maybeOf(context)?.boardStage ?? _stage;
+
   /// The ground behind the battle, under a veil that keeps the cards and
   /// the log readable in either theme.
   Widget _buildBackdrop({double veil = 0.4}) {
     final scheme = Theme.of(context).colorScheme;
+    // The pictures are brighter and busier than the painted stages were: the
+    // light theme's cream veil is stronger over them so names and cards read.
+    if (scheme.brightness == Brightness.light) veil += 0.22;
+    // The Tower's ink: the plate sits further back, so the text reads on it.
+    if (TowerPanelStyle.of(context)) veil += 0.3;
+    final plate = _plateHere();
+    final floorVeil = FightPlateImages.floorVeilOf(plate);
     return Stack(
       fit: StackFit.expand,
       children: [
         FightBackdrop(
           key: const Key('fight_backdrop'),
           stage: _stage,
+          plate: plate,
           light: lightLevel(_light),
           weather: false,
           events: false,
         ),
+        if (widget.landLayers != null) _buildLand(widget.landLayers!),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -380,22 +430,259 @@ extension _FightGround on _FightScreenState {
             ),
           ),
         ),
+        if (floorVeil > 0)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  scheme.surface.withValues(alpha: 0),
+                  scheme.surface.withValues(alpha: 0),
+                  scheme.surface.withValues(alpha: floorVeil),
+                  scheme.surface.withValues(alpha: floorVeil),
+                ],
+                stops: const [0.0, 0.64, 0.74, 1.0],
+              ),
+            ),
+          ),
       ],
     );
   }
 
+  /// The land of the road the fight is met on (the side-view kit at the
+  /// camera's x), across the upper part of the screen and faded into the
+  /// stage's ground below, standing still.
+  Widget _buildLand(List<SideLayer> layers) {
+    return LayoutBuilder(builder: (context, box) {
+      final height = (box.maxHeight * 0.5).clamp(160.0, 340.0);
+      return Align(
+        alignment: Alignment.topCenter,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            // Softer than the scene is on its own, so the names and bars
+            // over it keep their contrast.
+            colors: [
+              Color(0xB3FFFFFF),
+              Color(0xB3FFFFFF),
+              Palette.alpha00Paper100
+            ],
+            stops: [0, 0.6, 1],
+          ).createShader(rect),
+          child: SideViewScene(
+            key: const Key('fight_land'),
+            layers: layers,
+            moving: false,
+            height: height,
+          ),
+        ),
+      );
+    });
+  }
+
+  /// The sky the fight draws: the day's, or in the Tower the floor's own
+  /// (tower_sky.dart; a look only before rules 13, the rules read [_sky],
+  /// clear there; on rules 13 [_sky] is that same sky).
+  WeatherKind get _visualSky {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null) return _sky.kind;
+    final run = ref.read(towerProvider).value?.run;
+    return towerSkyOf(run?.seed ?? 0, tower.floor,
+            rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0)
+        .kind;
+  }
+
   /// The day's weather over the whole screen, cards and board included: it
-  /// takes no touch and is read through.
+  /// takes no touch and is read through, except over the dice: they are solid
+  /// (v2.2.2), nothing falls across them, in flight or at rest.
   Widget _buildWeatherOverlay() {
-    if (_sky.kind == WeatherKind.clear) return const SizedBox.shrink();
+    final kind = _visualSky;
+    if (kind == WeatherKind.clear) return const SizedBox.shrink();
     return IgnorePointer(
-      child: FightBackdrop(
-        key: const Key('fight_weather'),
-        stage: _stage,
-        sky: _sky.kind,
-        ground: false,
-        events: false,
+      child: ClipPath(
+        key: _weatherKey,
+        clipper: DiceHoles(_diceHoles, _rollController),
+        child: FightBackdrop(
+          key: const Key('fight_weather'),
+          // The hall's own particles are skipped (its plate has its snow
+          // painted in); the Tower's sky is drawn over it all the same, the
+          // layer being the weather alone (ground and events off).
+          stage: FightPlateOverride.maybeOf(context) != null
+              ? FightStage.fields
+              : _stage,
+          sky: kind,
+          heavy: FightPlateOverride.maybeOf(context) != null,
+          ground: false,
+          events: false,
+        ),
       ),
+    );
+  }
+
+  /// Where the dice are now, in the weather layer's own space (empty until
+  /// both are laid out).
+  List<Rect> _diceHoles() {
+    // An element on its way out has no render object to ask (a die leaving
+    // the board in the middle of a frame): no hole for it.
+    RenderBox? boxOf(BuildContext? c) {
+      try {
+        final r = c?.findRenderObject();
+        return r is RenderBox && r.attached && r.hasSize ? r : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final layer = boxOf(_weatherKey.currentContext);
+    if (layer == null) return const [];
+    final holes = <Rect>[];
+    for (final entry in _cardKeys.entries) {
+      if (!entry.key.startsWith('die:')) continue;
+      final box = boxOf(entry.value.currentContext);
+      if (box == null) continue;
+      final from = layer.globalToLocal(box.localToGlobal(Offset.zero));
+      holes.add((from & box.size).inflate(14));
+    }
+    return holes;
+  }
+
+  /// Shows [toast] for about two seconds (the omen, then the break).
+  void _showAnomalyToast(_AnomalyToast toast) {
+    _anomalyToastTimer?.cancel();
+    _anomalyToast.value = toast;
+    _anomalyToastTimer = Timer(const Duration(milliseconds: 2400), () {
+      if (mounted) _anomalyToast.value = null;
+    });
+  }
+
+  /// The anomaly's atmosphere over the whole fight, above the panels and the
+  /// board and under the face row and the action bar (they stay at full
+  /// brightness): 30 % on the omen, full while it is active.
+  Widget _buildAnomalyAtmosphere() {
+    final plan = _anomaly;
+    final phase = _anomalyPhase;
+    if (plan == null ||
+        (phase != AnomalyPhase.omen && phase != AnomalyPhase.active)) {
+      return const SizedBox.shrink();
+    }
+    return IgnorePointer(
+      child: ClipRect(
+        clipper: _AboveControls(_atmosphereKey, _faceStripKey, _actionsKey),
+        child: SizedBox.expand(
+          key: _atmosphereKey,
+          child: AnomalyAtmosphere(
+              family: plan.anomaly.family,
+              level: phase == AnomalyPhase.omen ? 0.3 : 1.0),
+        ),
+      ),
+    );
+  }
+
+  /// The warning toast: the anomaly's icon, a title and one line, at the top
+  /// of the fight; it shows for about two seconds and fades.
+  Widget _buildAnomalyToast() {
+    if (!_toastPortal.isShowing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_toastPortal.isShowing) _toastPortal.show();
+      });
+    }
+    // The toast lives in the route's overlay, above the Tower's snow, which
+    // is painted over the whole screen; a follower keeps it at the top of
+    // the fight.
+    return Positioned(
+      top: 6,
+      left: 12,
+      right: 12,
+      child: OverlayPortal(
+        controller: _toastPortal,
+        overlayChildBuilder: (_) => Positioned(
+          left: 0,
+          top: 0,
+          child: CompositedTransformFollower(
+            link: _toastLink,
+            showWhenUnlinked: false,
+            child: IgnorePointer(
+              child: SizedBox(
+                width: _toastWidth,
+                child: ValueListenableBuilder<_AnomalyToast?>(
+                  valueListenable: _anomalyToast,
+                  builder: (context, toast, _) => AnimatedOpacity(
+                    opacity: toast == null ? 0 : 1,
+                    duration: Motion.base,
+                    child: toast == null
+                        ? const SizedBox(height: 0)
+                        : _anomalyToastBody(context, toast),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        child: CompositedTransformTarget(
+          link: _toastLink,
+          child: LayoutBuilder(builder: (_, c) {
+            _toastWidth = c.maxWidth;
+            return const SizedBox(width: double.infinity, height: 0);
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _anomalyToastBody(BuildContext context, _AnomalyToast toast) {
+    final inked = TowerPanelStyle.of(context);
+    final theme = Theme.of(context);
+    return Container(
+      key: Key(toast.omen ? 'anomaly_toast_omen' : 'anomaly_toast_active'),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.92),
+          border: Border.all(color: toast.omen ? inkGold : inkRed, width: 2),
+          borderRadius: BorderRadius.circular(6)),
+      child: Row(children: [
+        Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              border: Border.all(color: inkPaper, width: 1.5),
+              borderRadius: BorderRadius.circular(4)),
+          child: Icon(anomalyIcon(toast.family),
+              size: IconSize.s32 - 8, color: inkPaper),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(toast.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: (theme.textTheme.titleSmall ?? const TextStyle())
+                        .copyWith(
+                            fontFamily: inked ? InkFonts.display : null,
+                            color: inkPaper)),
+                Text(toast.line,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: (theme.textTheme.bodySmall ?? const TextStyle())
+                        .copyWith(color: inkGrey)),
+              ]),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          color: toast.omen ? inkGold : inkRed,
+          child: Text(toast.omen ? '!' : '${toast.rounds}',
+              style: TextStyle(
+                  fontFamily: inked ? InkFonts.display : null,
+                  fontWeight: FontWeight.w800,
+                  color: toast.omen ? inkBlack : inkPaper)),
+        ),
+      ]),
     );
   }
 
@@ -431,7 +718,7 @@ extension _FightGround on _FightScreenState {
     final favour = reads ? plan.helpsParty : null;
     final scheme = Theme.of(context).colorScheme;
     final colour = switch (favour) {
-      true => Colors.green,
+      true => Palette.good,
       false => scheme.error,
       null => scheme.tertiary,
     };
@@ -446,12 +733,29 @@ extension _FightGround on _FightScreenState {
       color: colour,
       badge: phase == AnomalyPhase.omen ? '!' : '$left',
       subtitle: soon,
-      tip: anomalyEffectText(plan, lang).join('\n'),
+      // The Tower and the Descent: the side stays unsaid here too while the
+      // omen cannot be read (#1842).
+      tip: anomalyEffectText(plan, lang,
+              knowsSide: reads || !widget.modifiers.tower,
+              strikeNote: widget.modifiers.tower)
+          .join('\n'),
     );
   }
 
   /// The fight's title with the ground under it (its stage and the day's
   /// sky), for the app bar: it adds no height to the setup screen.
+  String _groundName(AppLanguage lang) {
+    final tower = FightPlateOverride.maybeOf(context);
+    return tower == null
+        ? trFor(lang, 'stage_${_stage.name}')
+        : (ref.read(towerProvider).value?.run?.isDescent ?? false)
+            // The Green Descent says its own name and depth (QA #1728).
+            ? trFor(lang, 'descent_fight_ground')
+                .replaceAll('{n}', '${tower.floor}')
+            : trFor(lang, 'tower_fight_ground')
+                .replaceAll('{n}', '${tower.floor}');
+  }
+
   Widget _buildTitle() {
     final lang = ref.watch(appLanguageProvider);
     final sky = _sky.kind == WeatherKind.clear
@@ -461,20 +765,42 @@ extension _FightGround on _FightScreenState {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('${tr(ref, 'fight_prefix')}: ${_battleTitle()}'),
-        Text(
-          '${trFor(lang, 'stage_${_stage.name}')}$sky',
-          key: const Key('fight_ground_strip'),
-          style: Theme.of(context).textTheme.labelSmall,
-        ),
+        FitTitle('${tr(ref, 'fight_prefix')}: ${_battleTitle()}'),
+        LayoutBuilder(builder: (context, box) {
+          final style = Theme.of(context).textTheme.labelSmall;
+          var line = '${_groundName(lang)}$sky';
+          // The Descent's line, shortened only when the full one does not
+          // fit (French at 360, 2.10.438).
+          final descent =
+              ref.read(towerProvider).value?.run?.isDescent ?? false;
+          final tower = FightPlateOverride.maybeOf(context);
+          if (descent && tower != null) {
+            final painter = TextPainter(
+              text: TextSpan(text: line, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            if (painter.width > box.maxWidth) {
+              line =
+                  '${trFor(lang, 'descent_fight_ground_short').replaceAll('{n}', '${tower.floor}')}$sky';
+            }
+            painter.dispose();
+          }
+          return Text(line, key: const Key('fight_ground_strip'), style: style);
+        }),
       ],
     );
   }
 }
 
 /// The effect of the anomaly shown for each side, one clause per line, in
-/// [lang]: elements, what a side deals, Perception, and the tick.
-List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
+/// [lang]: elements, what a side deals, Perception, and the tick. Without
+/// [knowsSide] the lines of the side it picks give way to
+/// 'anomaly_for_unknown'. [strikeNote] adds what a percentage counts on for
+/// the party's strikes, when one reaches them (#1842).
+List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang,
+    {bool knowsSide = true, bool strikeNote = false}) {
   final anomaly = plan.anomaly;
   String pct(num factor) {
     final n = ((factor - 1) * 100).round();
@@ -495,7 +821,7 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
       for (final e in elements.entries) '${element(e.key)} ${pct(e.value)}',
     ].join(', '));
   }
-  if (anomaly.picksSide) {
+  if (anomaly.picksSide && knowsSide) {
     final side = plan.side;
     final sideLine = <String>[
       for (final e in anomaly.sideElements.entries)
@@ -507,16 +833,25 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang) {
       lines.add('${who(side)}$colon ${sideLine.join(', ')}');
     }
   }
+  final onParty = elements.isNotEmpty ||
+      (anomaly.picksSide &&
+          knowsSide &&
+          plan.side != AnomalySide.enemies &&
+          (anomaly.sideElements.isNotEmpty || anomaly.sideDamage != 1));
+  if (strikeNote && onParty) lines.add(trFor(lang, 'ground_strike_note'));
   if (anomaly.perception > 0) {
     lines.add('${trFor(lang, 'perception_label')} −${anomaly.perception}');
   }
   final tick = anomaly.tick;
-  if (tick != null) {
+  if (tick != null && (knowsSide || !anomaly.picksSide)) {
     final n = '${tick.mend ? '+' : '−'}${tick.percent}'
         '${lang == AppLanguage.fr ? ' ' : ''}%';
     final one = tick.one ? trFor(lang, 'anomaly_one_suffix') : '';
     lines.add('${who(plan.side)}${lang == AppLanguage.fr ? ' ' : ''}: '
         '$n ${trFor(lang, 'anomaly_health_round')}$one');
+  }
+  if (!knowsSide && anomaly.picksSide) {
+    lines.add(trFor(lang, 'anomaly_for_unknown'));
   }
   return lines;
 }
@@ -558,3 +893,61 @@ IconData anomalyIcon(AnomalyFamily family) => switch (family) {
       AnomalyFamily.water => Icons.water,
       AnomalyFamily.light => Icons.wb_sunny_outlined,
     };
+
+/// What the anomaly's warning toast says.
+class _AnomalyToast {
+  const _AnomalyToast({
+    required this.family,
+    required this.omen,
+    required this.title,
+    required this.line,
+    this.rounds = 0,
+  });
+
+  final AnomalyFamily family;
+  final bool omen;
+  final String title, line;
+
+  /// How many rounds it lasts (the break's badge).
+  final int rounds;
+}
+
+/// Clips the atmosphere at the top of the face row (the Tower) or of the
+/// action bar, so those controls are never under a veil.
+class _AboveControls extends CustomClipper<Rect> {
+  const _AboveControls(this.layer, this.faceStrip, this.actions);
+
+  final GlobalKey layer, faceStrip, actions;
+
+  @override
+  Rect getClip(Size size) {
+    // A key's context can be inactive as the fight screen closes (still
+    // mounted, so `mounted` does not tell): asking it for its render object
+    // then asserts in a debug build (#1648). The default clip below covers
+    // that last frame.
+    RenderObject? renderOf(BuildContext? c) {
+      if (c == null || !c.mounted) return null;
+      try {
+        return c.findRenderObject();
+      } on AssertionError {
+        return null;
+      }
+    }
+
+    final box = renderOf(layer.currentContext);
+    final target =
+        renderOf(faceStrip.currentContext) ?? renderOf(actions.currentContext);
+    if (box is RenderBox &&
+        box.attached &&
+        target is RenderBox &&
+        target.attached &&
+        target.hasSize) {
+      final y = box.globalToLocal(target.localToGlobal(Offset.zero)).dy;
+      return Rect.fromLTWH(0, 0, size.width, y.clamp(0.0, size.height));
+    }
+    return Rect.fromLTWH(0, 0, size.width, max(0.0, size.height - 150));
+  }
+
+  @override
+  bool shouldReclip(_AboveControls old) => true;
+}

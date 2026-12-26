@@ -1,7 +1,7 @@
 // A clan's details on a long press (Wave 8): hold a clan's banner (in the
 // offer's banner row, on the ring's crests, on the Throne room's standards)
 // and its card opens over the screen: where it leans, what it stands for,
-// its sub-clans, a short recap of its story. It stays open when the finger
+// its sub-clans, a short recap of its story, how it is ruled. It stays open when the finger
 // lifts (v1.555); a tap outside it, its close button or the back gesture
 // closes it.
 import 'package:flutter/material.dart';
@@ -17,6 +17,8 @@ import 'clan_power_block.dart';
 import 'clan_radar_chart.dart';
 import 'clan_glance.dart' show ClanMarks;
 import 'pixel_banner.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 /// Wraps [child] so a long press opens the details of [factionId] (see
 /// [showClanDetails]); they stay open until closed. With no clan (the
@@ -73,13 +75,14 @@ class ClanDetailsCard extends ConsumerWidget {
             ? 'offer_align_evil'
             : 'offer_align_none';
     final leanColor = lean > 0
-        ? const Color(0xFF3E9B57)
+        ? Palette.green43
         : lean < 0
             ? theme.colorScheme.error
             : theme.colorScheme.onSurfaceVariant;
     final motto = faction.mottoFor(lang);
     final stands = faction.standsForIn(lang);
     final intro = faction.introFor(lang);
+    final ruling = faction.rulingFor(lang);
     final subs = [
       for (final s in data.subclansOf(factionId)) s.nameFor(lang),
     ];
@@ -225,6 +228,13 @@ class ClanDetailsCard extends ConsumerWidget {
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ],
+              if (ruling.isNotEmpty) ...[
+                heading('clan_peek_ruling'),
+                Text(ruling,
+                    key: Key('clan_peek_ruling_$factionId'),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
               if (greeting.isNotEmpty) ...[
                 heading('clan_peek_says'),
                 Container(
@@ -248,7 +258,7 @@ class ClanDetailsCard extends ConsumerWidget {
             right: 2,
             child: IconButton(
               key: const Key('clan_details_close'),
-              icon: const Icon(Icons.close, size: 20),
+              icon: const Icon(Icons.close, size: IconSize.s16),
               tooltip: tr(ref, 'close_button'),
               visualDensity: VisualDensity.compact,
               onPressed: onClose,

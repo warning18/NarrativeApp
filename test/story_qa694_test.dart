@@ -2,7 +2,6 @@
 // table (broken or edited data) is no free win: the error is reported and
 // the choice isn't taken.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,13 +17,12 @@ import 'package:narrative_data_app/screens/story_player_screen.dart';
 import 'fight_qa694_harness.dart';
 import 'skill_fight_harness.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets('a story fight against a missing enemy is no free win',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));

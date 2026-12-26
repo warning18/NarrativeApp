@@ -9,7 +9,7 @@ class _Fx {
   _Fx(this.canvas, this.layer, this.burst, this.rect, this.sourceRect, this.t,
       this.frame)
       : c = rect.center,
-        s = min(rect.width, rect.height).clamp(40.0, 110.0),
+        s = min(rect.width, rect.height).clamp(40.0, 110.0) * burst.scale,
         primary = Color(burst.palette.primary),
         secondary = Color(burst.palette.secondary);
 
@@ -62,6 +62,20 @@ class _Fx {
       sourceRect?.center ?? Offset(rect.left - s * 1.2, c.dy - s * 0.8);
 
   void paint() {
+    // The skill's painted effect, over the motion of the blow (v2.10.264).
+    final painted = burst.painted;
+    if (painted != null &&
+        paintPainted(canvas,
+            fx: painted,
+            palette: burst.palette,
+            layer: layer,
+            rect: rect,
+            sourceRect: sourceRect,
+            t: t,
+            s: s)) {
+      _accent();
+      return;
+    }
     // In pixel art (see pixel_vfx.dart) once the strips are in; the vector
     // effect below plays until then.
     if (paintPixelBurst(
@@ -84,11 +98,17 @@ class _Fx {
           _screenFlash(0.05, 0.25, opacity: 0.1);
         }
       }
+      _moves();
       _accent();
       return;
     }
-    _style();
-    _tierDetails();
+    // The vector effect (drawn by code) plays only when asked: a hit shows
+    // Art's pixel strips or nothing but its number (v2.10.192).
+    if (vfxVectorFallback) {
+      _style();
+      _tierDetails();
+    }
+    _moves();
     _accent();
   }
 

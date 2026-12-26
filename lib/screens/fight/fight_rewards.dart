@@ -27,9 +27,23 @@ extension _FightRewards on _FightScreenState {
     _update(() {
       _over = true;
       _won = won;
+      if (won && widget.modifiers.tower) {
+        _felledBosses.addAll([
+          for (final e in _enemies)
+            if (isBossEnemy(e.enemyId, e.data)) e.key,
+        ]);
+      }
     });
+    // The foes as the fight ended (the "so close" line, fight_recap.dart).
+    _events.fightEnded(FightEndedEvent(
+        won: won,
+        foeHealth: [for (final e in _enemies) max(0, e.currentHealth)],
+        foeMaxHealth: [for (final e in _enemies) e.maxHealth]));
     try {
       await _settleFight(won: won);
+      widget.onFinished?.call(won);
+      // The Tower's death moment reads what onFinished just learned.
+      if (mounted && !won && widget.towerDeathLine != null) _update(() {});
     } catch (error, stack) {
       // A reward that failed to pay (a save that threw) never strands the
       // party on a fight already over: the error is reported and the way
@@ -101,8 +115,12 @@ extension _FightRewards on _FightScreenState {
     _feedSignKills(signLog, ref.read(appLanguageProvider));
     // A boss beaten brings an offer from the clans (see offers.dart); a
     // hunt's quarry leaves a drop of Titan's Blood (see signs.dart), an
-    // Elite sometimes.
+    // Elite sometimes. Not in the Tower (v1.910, QA's run): its wardens
+    // and bosses are bosses, but the Tower has its own oath cards, and the
+    // story's offer dialog, queued on the Tower's detached session, waited
+    // for ever over the won fight.
     final bossBeaten = !widget.modifiers.isTest &&
+        !widget.modifiers.tower &&
         (widget.modifiers.isZoneBoss ||
             defeated.any((e) =>
                 !e.fled &&
@@ -152,6 +170,7 @@ extension _FightRewards on _FightScreenState {
     // On the feature ladder the lesson (105) brings no chest: the next
     // fight won does (feature_unlocks.dart).
     final noChest = spared ||
+        widget.modifiers.tower ||
         (widget.modifiers.tutorial && !session.featureOpen(GameFeature.chest));
     final chest = noChest
         ? const LootBoxResult(
@@ -188,6 +207,11 @@ extension _FightRewards on _FightScreenState {
           _LogKind.enemyDamage));
     }
     xpGain = _signs.scaleXp(_perks.scaleXp(xpGain));
+    // A Tower floor pays in its own rewards, never in gold or XP.
+    if (widget.modifiers.tower) {
+      goldGain = 0;
+      xpGain = 0;
+    }
 
     final lang = ref.read(appLanguageProvider);
     final chestBanter =
@@ -219,6 +243,15 @@ extension _FightRewards on _FightScreenState {
             currentHealth: player.currentHealth,
             maxHealth: player.maxHealth,
             potionBonus: _potionBonus,
+            // The spoils sheet counts what the whole loot changes.
+            sheet: SpoilsSheetData(
+              session: session,
+              gold: goldGain,
+              itemIds: List.of(loot),
+              keepWounds: widget.modifiers.keepWounds,
+              spells:
+                  ref.read(localizedDbProvider(spellsSchema)).value ?? const {},
+            ),
           );
     if (!mounted) return;
 
@@ -228,8 +261,11 @@ extension _FightRewards on _FightScreenState {
     // mends between its fights: the potion is kept, no sign heals.
     final keepWounds = widget.modifiers.keepWounds;
     final drinks = keepWounds ? 0 : spoils.drinkItemIds.length;
-    final hpAfterSpoils = min(player.maxHealth,
-        player.currentHealth + drinks * (potionHealAmount + _potionBonus));
+    final hpAfterSpoils = healthAfterDrinks(
+        health: player.currentHealth,
+        maxHealth: player.maxHealth,
+        drinks: drinks,
+        potionBonus: _potionBonus);
     // A sign that mends the party after a won fight.
     final signHeal = keepWounds ? 0 : _signs.afterFightHeal(player.maxHealth);
     final leveledUp = await notifier.applyCombatResult(
@@ -257,6 +293,49 @@ extension _FightRewards on _FightScreenState {
             defeated.where((e) => _isElite || e.affixes.isNotEmpty).length,
       ),
     );
+    // The chapter's goals (chapter_goals.dart, v2.5.0): a fight won may
+    // meet some; each makes the chapter's chest a tier better.
+    if (!widget.modifiers.isTest && !widget.modifiers.tower) {
+      final goals = chapterGoalTable[_chapter] ?? const <ChapterGoal>[];
+      if (goals.isNotEmpty) {
+        final freshGoals = await notifier.noteChapterGoals(
+            _chapter,
+            goals,
+            ChapterFightFacts(
+              won: true,
+              rounds: max(1, _roundsStarted),
+              healthLeft: player.currentHealth,
+              maxHealth: player.maxHealth,
+              enemyIds: [for (final e in defeated) e.enemyId],
+              firstTry: defeated.every(
+                  (e) => (session.bossDefeatCounts[e.enemyId] ?? 0) == 0),
+              weaknessHits: _weaknessHits,
+              potionUsed: _potionUsed,
+            ));
+        // A goal met: a toast over the way out (the tick, the goal, how many).
+        if (freshGoals.isNotEmpty && mounted) {
+          final n = notifier.chapterGoalsMetIn(_chapter).length;
+          final lang0 = ref.read(appLanguageProvider);
+          for (final id in freshGoals) {
+            final goal = goals.firstWhere((g) => g.id == id);
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+              key: Key('chapter_goal_toast_$id'),
+              duration: const Duration(seconds: 4),
+              content: Row(children: [
+                const GoalTick(met: true, fresh: true),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(trFor(lang0, 'chapter_goal_toast')
+                      .replaceAll(
+                          '{goal}', chapterGoalLine(lang0, _chapter, goal))
+                      .replaceAll('{n}', '$n')),
+                ),
+              ]),
+            ));
+          }
+        }
+      }
+    }
     final anyAllyRevived = await _settleAllies(notifier, leveledUp);
     final newlyUnlockedAchievement =
         anyAllyRevived && await notifier.unlockAchievement('ally_revival');
@@ -305,7 +384,7 @@ extension _FightRewards on _FightScreenState {
         '${lootNames.isNotEmpty ? ", ${trFor(lang, 'loot_label')}: ${lootNames.join(", ")}" : ""}.';
     // Kept for the next scene: the fight closes itself.
     final outcome = ref.read(lastFightOutcomeProvider);
-    if (outcome != null) {
+    if (outcome != null && !widget.modifiers.tower) {
       ref.read(lastFightOutcomeProvider.notifier).state =
           outcome.withSpoils(victoryLine);
     }
@@ -368,7 +447,13 @@ extension _FightRewards on _FightScreenState {
       unawaited(showOfferIfWaiting(context, ref));
     }
     _update(() => _settled = true);
-    unawaited(_leaveAfterVictory());
+    // The practice stays open for its coach's last word, whose End practice
+    // leaves (practice_coach.dart).
+    if (widget.modifiers.practice) {
+      practiceSignals?.fightWon();
+    } else {
+      unawaited(_leaveAfterVictory());
+    }
   }
 
   /// What the foes beaten leave, each by its own numbers: gold and XP
@@ -577,8 +662,10 @@ extension _FightRewards on _FightScreenState {
 
   /// Whether the party may still get away: the fight has begun and isn't
   /// over, and no boss stands in it -- a boss (a story duel, a zone's
-  /// master) has to be faced.
+  /// master) has to be faced. A Tower floor is won or lost: no one walks
+  /// out of it mid-fight (leaving the run is the floor screen's).
   bool get _canRetreat =>
+      !widget.modifiers.tower &&
       _started &&
       !_over &&
       !_enemies.any((e) =>
@@ -671,7 +758,9 @@ extension _FightRewards on _FightScreenState {
   /// a test fight). Settles its clan's standing and, spared, the betrayal.
   /// Returns whether it was spared.
   Future<bool> _settleHunter(List<_EnemyMember> defeated) async {
-    if (widget.modifiers.isTest) return false;
+    // The Tower has no bounty, no alignment and no road for a spared hunter
+    // to come back on (v1.910, QA #956): its hunters fall like any foe.
+    if (widget.modifiers.isTest || widget.modifiers.tower) return false;
     final hunter = defeated
         .where((e) =>
             !e.fled && (e.data['hunterClan']?.toString() ?? '').isNotEmpty)
@@ -742,7 +831,9 @@ extension _FightRewards on _FightScreenState {
   /// The battle, which a tap leaves once the fight is won and settled.
   Widget _victoryTapArea(Widget child) => GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: _over && _won && _settled ? _leaveFight : null,
+        onTap: _over && _won && _settled && !widget.modifiers.practice
+            ? _leaveFight
+            : null,
         child: child,
       );
 
@@ -806,7 +897,13 @@ extension _FightRewards on _FightScreenState {
             skillsLost: result.skillsLost,
             signsLost: result.signsLost,
             nodesVisited: nodesVisited,
-            killerName: _enemies.isEmpty ? '' : _enemies.first.displayName,
+            // The foe that struck the hero last (#1402), the first foe when
+            // none did (a death from a status alone).
+            killerName: _lastStruckBy.isNotEmpty
+                ? _lastStruckBy
+                : _enemies.isEmpty
+                    ? ''
+                    : _enemies.first.displayName,
             narrationSeed: _random.nextInt(1 << 20),
           ),
         ),

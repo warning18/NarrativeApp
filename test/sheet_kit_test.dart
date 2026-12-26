@@ -6,12 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/sheet_kit.dart';
+import 'support/pump.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(const ColorScheme.dark()),
       home: Scaffold(body: SingleChildScrollView(child: child)),

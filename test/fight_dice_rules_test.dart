@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,14 +19,10 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 30);
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -70,9 +65,7 @@ void main() {
 
   testWidgets('a Luck nudge flips a die; a Silence blanks the next round',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(390, 844));
 
     await tester.pumpWidget(ProviderScope(
@@ -127,9 +120,9 @@ void main() {
     expect(_shows('Nudge:'), isTrue);
 
     await _tapWhenEnabled(tester, 'Confirm');
-    await _pumpUntil(tester, () => _shows('land blank this round'));
+    await _pumpUntil(tester, () => _shows('do nothing this round'));
     expect(_shows('"Silence!"'), isTrue);
-    expect(_shows('land blank this round'), isTrue);
+    expect(_shows('do nothing this round'), isTrue);
     // The Silence shows over the round, next to the nudges left.
     expect(_tile('Silence'), findsWidgets);
     await tester.pump(const Duration(seconds: 3));

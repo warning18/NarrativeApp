@@ -92,7 +92,7 @@ List<RollBan> withWard(List<RollBan> bans, String clanId, int roads) =>
 /// `ward_mark`, `ward_length`...) in [language] for [clanId], and [roads],
 /// [cost], [n] its numbers. `{clan}` is the clan's name inside a sentence
 /// in English ("the Lantern Dominion"; "{clan}’s" a plural's "the Salt
-/// Crows’") and its `nameOf_fr` in French ("du Dominion de la Lanterne",
+/// Crows’") and its `nameOf_fr` in French ("du Domaine de la Lanterne",
 /// Narrative's `{clanOf}`).
 String wardLine(
   String key,

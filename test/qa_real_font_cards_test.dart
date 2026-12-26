@@ -20,18 +20,11 @@ import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
+import 'support/overflow.dart';
 
 List<String> _collectOverflows(WidgetTester tester) {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 
@@ -66,15 +59,11 @@ void main() {
       testWidgets('dice loadout: the face tiles are one size, $label',
           (tester) async {
         final overflows = _collectOverflows(tester);
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-                const MethodChannel('flutter_tts'), (call) async => 1);
+        mockTts();
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
         // Tall, so the whole list is built: the width is what is measured.
-        tester.view.physicalSize = Size(size.width, 1800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(size.width, 1800));
 
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -145,9 +134,7 @@ void main() {
         final overflows = _collectOverflows(tester);
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, size);
         final houses =
             json.decode(File('assets/gamedata/houses.json').readAsStringSync())
                 as Map<String, dynamic>;
@@ -216,14 +203,10 @@ void main() {
           'dice loadout: the picked face\'s card keeps its height, '
           '$label', (tester) async {
         final overflows = _collectOverflows(tester);
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-                const MethodChannel('flutter_tts'), (call) async => 1);
+        mockTts();
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = Size(size.width, 1800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(size.width, 1800));
         final container = ProviderContainer();
         addTearDown(container.dispose);
         await tester.pumpWidget(UncontrolledProviderScope(
@@ -284,9 +267,7 @@ void main() {
             (tester) async {
           SharedPreferences.setMockInitialValues(
               {if (french) 'app_language': 'fr'});
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
+          usePhone(tester, size);
           final houses = json.decode(
                   File('assets/gamedata/houses.json').readAsStringSync())
               as Map<String, dynamic>;

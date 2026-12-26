@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +25,8 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/side_view/deck_crew.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -111,13 +112,9 @@ void main() {
 
   testWidgets('a companion speaks up as the voyage casts off, once',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1200));
 
     final ports = _table('ports');
     final book = RemarkBook({
@@ -188,9 +185,7 @@ void main() {
   testWidgets('pictures of the deck (UX_SHOTS=<folder>)', (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(720, 1500);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(720, 1500), pixelRatio: 2);
     final key = GlobalKey();
     final forms = [
       for (final id in ['rusty_eel', 'galleon', 'ironclad', 'twin_hull'])

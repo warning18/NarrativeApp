@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../data/city_districts.dart';
 import '../data/city_plan_record.dart';
-import '../data/geography.dart' show GeoPlace;
+import '../data/geography.dart' show GeoLevel, GeoPlace;
 import '../data/way_places.dart';
 import 'choice_flow_provider.dart';
 import 'geography_provider.dart';
@@ -65,7 +65,16 @@ final partyDistrictProvider = Provider<String?>((ref) {
       geo.locationOf(walked.districtId)?.id == city) {
     return walked.districtId;
   }
-  return districtOfNode(geo, story?.nodeFor(nodeId))?.id;
+  final own = districtOfNode(geo, story?.nodeFor(nodeId))?.id;
+  if (own != null) return own;
+  // A village hub told at the village itself (the White Wells' 1200)
+  // stands at its hub district's lot (choice_flow.dart's stops, v1.851):
+  // the chart opens on that district, its ways on it.
+  final stop = ref.watch(storyStopsProvider)?.stopOf(nodeId) ?? '';
+  return geo.place(stop)?.level == GeoLevel.district &&
+          geo.locationOf(stop)?.id == city
+      ? stop
+      : null;
 });
 
 /// The districts of the party's city it has found (see foundDistricts);
@@ -248,28 +257,3 @@ final districtPlacesProvider = Provider<List<WayPlaceEntry>>((ref) {
     lockedWays: lockedWays(geo, story, node, flags, completed).toSet(),
   );
 });
-
-/// A party arriving in a district (v1.580): the district, and how many
-/// arrivals came before it ([count] tells two arrivals in the same district
-/// apart). The district view's camera eases in on one (see city_camera.dart).
-typedef DistrictArrival = ({String districtId, int count});
-
-/// The party's last arrival in a district: a new value each time
-/// [partyDistrictProvider] changes to a district (a walk, the story moving
-/// the party, a city entered), the first district the party stands in
-/// counting as one. Walking between the places of a district is no arrival.
-final districtArrivalProvider =
-    NotifierProvider<_DistrictArrivalNotifier, DistrictArrival?>(
-        _DistrictArrivalNotifier.new);
-
-class _DistrictArrivalNotifier extends Notifier<DistrictArrival?> {
-  @override
-  DistrictArrival? build() {
-    ref.listen<String?>(partyDistrictProvider, (previous, next) {
-      if (next == null || next == previous) return;
-      state = (districtId: next, count: (state?.count ?? 0) + 1);
-    });
-    final here = ref.read(partyDistrictProvider);
-    return here == null ? null : (districtId: here, count: 1);
-  }
-}

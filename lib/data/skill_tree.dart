@@ -14,10 +14,6 @@
 
 import 'dart:math';
 
-/// Skill points it cost to master a completed branch, before v1.194 (the
-/// simulator's old rules).
-const int branchMasteryCost = 2;
-
 /// Skill essence it costs to master a completed branch (v1.194): about
 /// the essence of the two levels its two points took before.
 const int branchMasteryEssenceCost = 2000;
@@ -32,13 +28,6 @@ const List<int> branchSkillPointCosts = [1, 1, 2, 3];
 /// Skill points the skill at [index] on a branch costs.
 int branchSkillPointCost(int index) =>
     branchSkillPointCosts[index.clamp(0, branchSkillPointCosts.length - 1)];
-
-/// Skill points it costs to learn [skillId] with points: its place on its
-/// branch, or one for a skill off the tree (a reputation skill).
-int skillPointCostOf(String skillId, List<SkillBranch> branches) {
-  final place = branchPlaceOf(skillId, branches);
-  return place == null ? 1 : branchSkillPointCost(place.index);
-}
 
 class SkillBranch {
   const SkillBranch({

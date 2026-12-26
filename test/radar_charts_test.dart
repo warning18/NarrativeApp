@@ -12,6 +12,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/widgets/ability_radar.dart';
 import 'package:narrative_data_app/widgets/radar_chart.dart';
+import 'support/pump.dart';
 
 String t(String key) => trFor(AppLanguage.en, key);
 
@@ -76,9 +77,7 @@ void main() {
   });
 
   testWidgets('a chart narrower than its size shrinks to fit', (tester) async {
-    tester.view.physicalSize = const Size(300, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(300, 900));
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: Padding(
@@ -163,9 +162,7 @@ void main() {
     ], items);
 
     testWidgets('four views of the same points', (tester) async {
-      tester.view.physicalSize = const Size(420, 3000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(420, 3000));
       await tester.pumpWidget(host(ElementsCard(points: kit, t: t)));
       expect(find.byKey(const Key('elements_view_0')), findsOneWidget);
       expect(find.text('4/4'), findsOneWidget);

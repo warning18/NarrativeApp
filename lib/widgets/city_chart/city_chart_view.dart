@@ -4,8 +4,10 @@
 // and its ways their pins. Districts the party has not found lie under fog.
 // No separate hub: the whole city is the zoomed-out view, and "Whole city"
 // is the way back to it.
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -17,6 +19,10 @@ import '../../data/world_map.dart' show MapLook;
 import '../journey_banner_pin.dart' show PinBanner;
 import 'city_chart.dart';
 import 'city_chart_painter.dart';
+import '../motion.dart';
+import '../../theme/motion.dart';
+import '../../theme/icon_sizes.dart';
+import '../../theme/pixel_chip.dart';
 
 /// The words the view says, in the player's language (the host passes them).
 class CityChartText {
@@ -80,6 +86,7 @@ class CityChartView extends StatefulWidget {
     this.locked = const {},
     this.holds = const {},
     this.controls = true,
+    this.controlsAtFoot = false,
     this.cards = true,
     this.numbers = const {},
     this.banners = const {},
@@ -137,6 +144,10 @@ class CityChartView extends StatefulWidget {
   /// The "Whole city" chip and the zoom buttons, and the card at the foot:
   /// off when a host has its own.
   final bool controls;
+
+  /// The zoom buttons at the foot on the right, where the Journey's map
+  /// has them, in place of the top (the city plan page).
+  final bool controlsAtFoot;
   final bool cards;
 
   final CityChart chart;
@@ -170,8 +181,32 @@ class _CityChartViewState extends State<CityChartView>
     with TickerProviderStateMixin {
   late final AnimationController _move = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 420));
-  late final AnimationController _breath =
-      AnimationController(vsync: this, duration: const Duration(seconds: 2));
+
+  /// The party's ring breathing: 0 to 1 over two seconds, again and again,
+  /// in [breathSteps] steps. A clock of its own, 20 beats a second, not a
+  /// ticker: a ticker asks for a frame at every refresh of the screen for
+  /// as long as it runs, and the ring is the only thing moving on a town
+  /// left alone. The eye does not tell the two apart on so slow a move.
+  final ValueNotifier<double> _breath = ValueNotifier<double>(0);
+  Timer? _breathClock;
+  int _breathStep = 0;
+
+  /// How many times a second the ring is redrawn, and its steps in a breath.
+  static const int breathsPerSecond = 20;
+  static const int breathSteps = 2 * breathsPerSecond;
+
+  void _breathe(bool on) {
+    if (!on) {
+      _breathClock?.cancel();
+      _breathClock = null;
+      return;
+    }
+    _breathClock ??= Timer.periodic(
+        const Duration(milliseconds: 1000 ~/ breathsPerSecond), (_) {
+      _breathStep = (_breathStep + 1) % breathSteps;
+      _breath.value = _breathStep / breathSteps;
+    });
+  }
 
   // The view: canvas = _offset + plan point * _scale.
   double _scale = 1;
@@ -223,20 +258,42 @@ class _CityChartViewState extends State<CityChartView>
     super.initState();
     widget.camera?.addListener(_onCamera);
     _move.addListener(_tick);
-    if (widget.animate) _breath.repeat();
+  }
+
+  /// Moves and breathes, unless the caller or the platform says no.
+  bool get _animate => widget.animate && !stillMotion(context);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Not under another page either (a ticker is muted there by itself;
+    // this clock has to be told).
+    _breathe(_animate && TickerMode.valuesOf(context).enabled);
   }
 
   @override
   void dispose() {
     widget.camera?.removeListener(_onCamera);
     _move.dispose();
+    _breathe(false);
     _breath.dispose();
+    _redrawn.dispose();
     super.dispose();
+  }
+
+  /// Says the view changed (its camera, what is picked): see [build].
+  final ValueNotifier<int> _redrawn = ValueNotifier<int>(0);
+
+  /// This view's setState: [fn], then the view's content is rebuilt.
+  void _redraw(VoidCallback fn) {
+    if (!mounted) return;
+    fn();
+    _redrawn.value++;
   }
 
   void _tick() {
     final t = Curves.easeInOutCubic.transform(_move.value);
-    setState(() {
+    _redraw(() {
       _scale = _fromScale + (_toScale - _fromScale) * t;
       _offset = Offset.lerp(_fromOffset, _toOffset, t)!;
     });
@@ -262,13 +319,19 @@ class _CityChartViewState extends State<CityChartView>
         ? null
         : widget.chart.districtById(shot.districtId!);
     final box = d?.box ?? widget.chart.bounds;
-    final frame = math.min(_size.width / box.width, _size.height / box.height);
+    // A district is framed with room for its banners and names.
+    final framed = d == null ? null : _framed(box, _size);
+    final frame = framed?.$1 ??
+        math.min(_size.width / box.width, _size.height / box.height);
     final scale = shot.full ? _maxScale : frame * shot.zoom;
     final centre = shot.centre ?? box.center;
-    final offset = Offset(_size.width / 2, _size.height / 2) - centre * scale;
-    if (shot.jump || !widget.animate) {
+    final offset =
+        framed != null && shot.centre == null && shot.zoom == 1 && !shot.full
+            ? framed.$2
+            : Offset(_size.width / 2, _size.height / 2) - centre * scale;
+    if (shot.jump || !_animate) {
       final s = scale.clamp(_minScale, _maxScale);
-      setState(() {
+      _redraw(() {
         _scale = s;
         _offset = _clamped(offset, s);
       });
@@ -279,7 +342,7 @@ class _CityChartViewState extends State<CityChartView>
         ..removeStatusListener(_restoreMove)
         ..addStatusListener(_restoreMove);
     }
-    if (d != null) setState(() => _focus = d.id);
+    if (d != null) _redraw(() => _focus = d.id);
   }
 
   void _restoreMove(AnimationStatus status) {
@@ -305,6 +368,24 @@ class _CityChartViewState extends State<CityChartView>
   double get _minScale => _fitted * 0.85;
   double get _maxScale => _fitted * 9;
 
+  /// The scale and offset that frame [box] in [size] with room for what
+  /// hangs over it: the banners above their buildings (38 px) and the
+  /// names under them.
+  (double, Offset) _framed(Rect box, Size size,
+      {double top = 48,
+      double bottom = 30,
+      double side = 16,
+      double usable = 1}) {
+    // [usable]: the share of the height above whatever covers the foot (a
+    // district's card sits below the frame, from 0.42 of the height down
+    // to the middle).
+    final height = size.height * usable;
+    final s = math.min((size.width - 2 * side) / box.width,
+        (height - top - bottom) / box.height);
+    final centre = Offset(size.width / 2, top + (height - top - bottom) / 2);
+    return (s, centre - box.center * s);
+  }
+
   void _fit(Size size) {
     _size = size;
     final b = widget.chart.bounds;
@@ -322,13 +403,9 @@ class _CityChartViewState extends State<CityChartView>
           ? null
           : widget.chart.districtById(widget.focus!);
       if (d != null) {
-        final box = d.box;
-        final scale =
-            math.min(size.width / box.width, size.height / box.height);
+        final (scale, offset) = _framed(d.box, size);
         _scale = scale.clamp(_minScale, _maxScale);
-        _offset = _clamped(
-            Offset(size.width / 2, size.height * 0.5) - box.center * _scale,
-            _scale);
+        _offset = _clamped(offset, _scale);
         _focus = d.id;
       }
     }
@@ -349,8 +426,8 @@ class _CityChartViewState extends State<CityChartView>
   void _animateTo(double scale, Offset offset) {
     scale = scale.clamp(_minScale, _maxScale);
     offset = _clamped(offset, scale);
-    if (!widget.animate) {
-      setState(() {
+    if (!_animate) {
+      _redraw(() {
         _scale = scale;
         _offset = offset;
       });
@@ -363,12 +440,27 @@ class _CityChartViewState extends State<CityChartView>
     _move.forward(from: 0);
   }
 
+  /// The + button: closer, on the party when it is on the plan (its place
+  /// comes to the middle), else about the middle of the view.
+  void _zoomInOnParty() {
+    final party = _painter().partyPoint;
+    final centre = _size.center(Offset.zero);
+    if (party == null) {
+      _zoomAbout(centre, 1.6);
+      return;
+    }
+    final scale = (_scale * 1.6).clamp(_minScale, _maxScale);
+    _animateTo(scale, _clamped(centre - party * scale, scale));
+    _redraw(
+        () => _focus = scale / _fitted >= cityChartDetailZoom ? _focus : null);
+  }
+
   /// Zooms about the screen point [focal] by [factor].
   void _zoomAbout(Offset focal, double factor) {
     final scale = (_scale * factor).clamp(_minScale, _maxScale);
     final plan = (focal - _offset) / _scale;
     _animateTo(scale, focal - plan * scale);
-    setState(
+    _redraw(
         () => _focus = scale / _fitted >= cityChartDetailZoom ? _focus : null);
   }
 
@@ -378,7 +470,7 @@ class _CityChartViewState extends State<CityChartView>
         _fitted,
         Offset((_size.width - b.width * _fitted) / 2,
             (_size.height - b.height * _fitted) / 2));
-    setState(() {
+    _redraw(() {
       _focus = null;
       _pickedWay = null;
       _pickedFog = null;
@@ -386,12 +478,10 @@ class _CityChartViewState extends State<CityChartView>
   }
 
   void _showDistrict(CityChartDistrict d) {
-    final box = d.box;
-    final scale = math.min(_size.width / box.width, _size.height / box.height);
-    final c = box.center;
-    // Framed a little above the middle: the district's card sits below.
-    _animateTo(scale, Offset(_size.width / 2, _size.height * 0.42) - c * scale);
-    setState(() {
+    // Framed with room for its banners and names.
+    final (scale, offset) = _framed(d.box, _size, usable: 0.84);
+    _animateTo(scale, offset);
+    _redraw(() {
       _focus = d.id;
       _pickedWay = null;
       _pickedFog = null;
@@ -401,7 +491,12 @@ class _CityChartViewState extends State<CityChartView>
   bool _known(String id) =>
       widget.explored == null || widget.explored!.contains(id);
 
-  CityChartPainter _painter({double pulse = 0}) => CityChartPainter(
+  CityChartPainter _painter(
+          {double pulse = 0,
+          ValueListenable<double>? beat,
+          CityChartLayer layer = CityChartLayer.all}) =>
+      CityChartPainter(
+        layer: layer,
         chart: widget.chart,
         palette: ChartPalette.of(widget.look),
         scale: _scale,
@@ -423,9 +518,56 @@ class _CityChartViewState extends State<CityChartView>
         banners: widget.banners,
         bannersDark: widget.bannersDark,
         pulse: pulse,
+        beat: beat,
         phase: widget.phase,
         buildingNames: widget.buildingNames,
       );
+
+  /// Where the pin of way [wayId] is, in this widget's own coordinates, and
+  /// whether a tap there reaches it (the district shown, the pins drawn):
+  /// The building names on the screen: the box of each (in pixels, in the
+  /// view's own space) and its text. For tests that look for names over
+  /// each other.
+  @visibleForTesting
+  List<(Rect, String)> debugNames() {
+    final painter = _painter();
+    return [
+      for (final n in painter.nameSpots(size: _size))
+        (
+          Rect.fromLTWH(
+              _offset.dx + n.box.left * _scale,
+              _offset.dy + n.box.top * _scale,
+              n.box.width * _scale,
+              n.box.height * _scale),
+          n.building.name,
+        ),
+    ];
+  }
+
+  /// The banner of way [wayId] on the screen (pixels, the view's space), or
+  /// null when it is not showing.
+  @visibleForTesting
+  Rect? debugBanner(String wayId) {
+    final c = debugPinCentre(wayId);
+    // A banner's cloth: 26 x 38 px, its hem on the building, 16 px above.
+    return c == null ? null : Rect.fromLTWH(c.dx - 13, c.dy - 19, 26, 38);
+  }
+
+  /// null when it is not showing. For tests that tap a pin's centre.
+  @visibleForTesting
+  Offset? debugPinCentre(String wayId) {
+    final chart = widget.chart;
+    final painter = _painter();
+    if (!painter.detailed) return null;
+    for (final w in chart.ways) {
+      if (w.id != wayId) continue;
+      final d = chart.districts[w.district];
+      if (_focus != null && d.id != _focus) return null;
+      if (!_known(d.id)) return null;
+      return _offset + painter.pinAt(w) * _scale + const Offset(0, -16);
+    }
+    return null;
+  }
 
   void _tap(Offset at) {
     final chart = widget.chart;
@@ -436,7 +578,7 @@ class _CityChartViewState extends State<CityChartView>
       if (!painter.serviceShown(s)) continue;
       final pin = _offset + s.at * _scale;
       if ((pin - at).distance <= CityChartPainter.serviceRadius + 8) {
-        setState(() {
+        _redraw(() {
           _pickedService = s;
           _pickedWay = null;
           _pickedFog = null;
@@ -448,19 +590,29 @@ class _CityChartViewState extends State<CityChartView>
     _pickedService = null;
     // Pins first, when they are showing.
     if (painter.detailed) {
+      // The pin nearest the tap, within reach: two pins can be closer than
+      // the reach (the busy wharf's), and the first in the list would take
+      // a tap meant for the next.
+      CityChartWay? nearest;
+      var nearestAt = CityChartPainter.pinRadius + 10;
       for (final w in chart.ways) {
         final d = chart.districts[w.district];
         if (_focus != null && d.id != _focus) continue;
         if (!_known(d.id)) continue;
         final pin = _offset + painter.pinAt(w) * _scale + const Offset(0, -16);
-        if ((pin - at).distance <= CityChartPainter.pinRadius + 10) {
-          setState(() {
-            _pickedWay = w;
-            _pickedFog = null;
-          });
-          widget.onPick?.call(w);
-          return;
+        final away = (pin - at).distance;
+        if (away <= nearestAt) {
+          nearest = w;
+          nearestAt = away;
         }
+      }
+      if (nearest != null) {
+        _redraw(() {
+          _pickedWay = nearest;
+          _pickedFog = null;
+        });
+        widget.onPick?.call(nearest);
+        return;
       }
     }
     // A district: the one whose blocks the tap is in, else the nearest.
@@ -479,14 +631,14 @@ class _CityChartViewState extends State<CityChartView>
       }
     }
     if (hit == null) {
-      setState(() {
+      _redraw(() {
         _pickedWay = null;
         _pickedFog = null;
       });
       return;
     }
     if (!_known(hit.id)) {
-      setState(() {
+      _redraw(() {
         _pickedFog = hit;
         _pickedWay = null;
       });
@@ -494,7 +646,7 @@ class _CityChartViewState extends State<CityChartView>
       return;
     }
     if (_focus == hit.id) {
-      setState(() => _pickedWay = null);
+      _redraw(() => _pickedWay = null);
       return;
     }
     _showDistrict(hit);
@@ -504,7 +656,22 @@ class _CityChartViewState extends State<CityChartView>
   Widget build(BuildContext context) {
     final palette = ChartPalette.of(widget.look);
     final text = widget.text;
-    return LayoutBuilder(builder: (context, box) {
+    // On its own layer, and redrawn from inside it. A widget rebuilt under
+    // a LayoutBuilder makes that LayoutBuilder lay out again and repaint
+    // its layer. So what a pan, a zoom or a pick rebuilds is the builder
+    // below ([_redraw]), inside this view's own LayoutBuilder and paint
+    // boundary: the plan's layer is repainted, not the screen round it
+    // (a setState here would count under the page's LayoutBuilder).
+    return RepaintBoundary(child: LayoutBuilder(builder: (context, box) {
+      return ListenableBuilder(
+          listenable: _redrawn,
+          builder: (context, _) => _content(context, box, palette, text));
+    }));
+  }
+
+  Widget _content(BuildContext context, BoxConstraints box,
+      ChartPalette palette, CityChartText text) {
+    {
       _fit(Size(box.maxWidth, box.maxHeight));
       _reportZoom();
       final focus = _focus == null ? null : widget.chart.districtById(_focus!);
@@ -537,7 +704,7 @@ class _CityChartViewState extends State<CityChartView>
                 final scale =
                     (_startScale * d.scale).clamp(_minScale, _maxScale);
                 final plan = (_startFocal - _startOffset) / _startScale;
-                setState(() {
+                _redraw(() {
                   _scale = scale;
                   _offset = _clamped(d.localFocalPoint - plan * scale, scale);
                   if (scale / _fitted < cityChartDetailZoom) _focus = null;
@@ -557,13 +724,27 @@ class _CityChartViewState extends State<CityChartView>
                 _lastTap = (now, d.localPosition);
                 _tap(d.localPosition);
               },
-              child: AnimatedBuilder(
-                animation: _breath,
-                builder: (context, _) => CustomPaint(
-                  painter: _painter(pulse: _breath.value),
-                  size: Size.infinite,
+              // The plan is drawn once and kept; only the party's ring is
+              // redrawn as it breathes.
+              child: Stack(fit: StackFit.expand, children: [
+                RepaintBoundary(
+                  child: CustomPaint(
+                    key: const Key('city_chart_plan'),
+                    painter: _painter(layer: CityChartLayer.base),
+                    size: Size.infinite,
+                  ),
                 ),
-              ),
+                RepaintBoundary(
+                  // The painter follows the breath itself: no widget
+                  // is rebuilt on a beat.
+                  child: CustomPaint(
+                    key: const Key('city_chart_party'),
+                    painter:
+                        _painter(beat: _breath, layer: CityChartLayer.party),
+                    size: Size.infinite,
+                  ),
+                ),
+              ]),
             ),
           ),
         ),
@@ -573,7 +754,7 @@ class _CityChartViewState extends State<CityChartView>
             left: 12,
             top: 12,
             child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.base,
               opacity: zoomed ? 1 : 0,
               child: IgnorePointer(
                 ignoring: !zoomed,
@@ -590,14 +771,15 @@ class _CityChartViewState extends State<CityChartView>
         if (widget.controls)
           Positioned(
             right: 12,
-            top: 12,
+            top: widget.controlsAtFoot ? null : 12,
+            bottom: widget.controlsAtFoot ? 12 : null,
             child: Column(children: [
               _round(
                 key: const Key('city_chart_zoom_in'),
                 palette: palette,
                 icon: Icons.add,
                 tooltip: text.zoomIn,
-                onTap: () => _zoomAbout(_size.center(Offset.zero), 1.6),
+                onTap: _zoomInOnParty,
               ),
               const SizedBox(height: 8),
               _round(
@@ -613,12 +795,13 @@ class _CityChartViewState extends State<CityChartView>
             (_pickedWay != null || _pickedFog != null || focus != null))
           Positioned(
             left: 12,
-            right: 12,
+            // Clear of the buttons when they sit at the foot.
+            right: widget.controls && widget.controlsAtFoot ? 68 : 12,
             bottom: 12,
             child: _card(palette, text, focus),
           ),
       ]);
-    });
+    }
   }
 
   Widget _card(
@@ -697,15 +880,16 @@ class _CityChartViewState extends State<CityChartView>
   }) =>
       Material(
         color: palette.fog.withValues(alpha: 0.92),
-        shape: StadiumBorder(side: BorderSide(color: palette.coast)),
+        shape: PixelChipBorder(side: BorderSide(color: palette.coast)),
         child: InkWell(
           key: key,
-          customBorder: const StadiumBorder(),
+          customBorder: const PixelChipBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            // 44 px high: a thumb's size.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 16, color: palette.place),
+              Icon(icon, size: IconSize.s16, color: palette.place),
               const SizedBox(width: 6),
               Text(label,
                   style: TextStyle(color: palette.place, fontSize: 12.5)),
@@ -724,16 +908,17 @@ class _CityChartViewState extends State<CityChartView>
       Tooltip(
         message: tooltip,
         child: Material(
-          color: palette.fog.withValues(alpha: 0.92),
-          shape: CircleBorder(side: BorderSide(color: palette.coast)),
+          // The same button as on the Journey's maps: square, a thumb wide.
+          color: palette.land.withValues(alpha: 0.9),
+          shape: RoundedRectangleBorder(
+              side: BorderSide(color: palette.coast, width: 2)),
           child: InkWell(
             key: key,
-            customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(icon, size: 20, color: palette.place)),
+                width: 44,
+                height: 44,
+                child: Icon(icon, size: IconSize.s16, color: palette.place)),
           ),
         ),
       );

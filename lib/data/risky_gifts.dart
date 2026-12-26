@@ -282,7 +282,7 @@ String _inSentence(String name) {
 /// risky gift: `offer_risky_gift`, `_health`, `_gold` or `_curse`, with
 /// `{clan}` the clan's name (its article lowered inside a sentence, not
 /// at its start),
-/// `{clanOf}` its "of" form (« du Dominion de la Lanterne »), `{n}` the
+/// `{clanOf}` its "of" form (« du Domaine de la Lanterne »), `{n}` the
 /// amount and `{stat}` the stat's own name.
 String riskyResultText(RiskyResult result, Faction? faction, AppLanguage lang) {
   final key = switch (result.outcome) {

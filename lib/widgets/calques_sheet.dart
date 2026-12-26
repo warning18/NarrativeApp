@@ -7,15 +7,14 @@ import '../providers/map_look_provider.dart';
 import '../theme/stitched_ink.dart';
 import 'chart_map_painter.dart' show ChartCalque;
 import 'handover_list.dart';
+import 'ink_sheet.dart';
 
 /// The calques sheet: the sphere and the weather, then one calque over the
 /// chart at a time, or none. Shared by the Journey and the full map.
 Future<void> showCalquesSheet(BuildContext context, WidgetRef ref) {
   final lang = ref.read(appLanguageProvider);
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (sheetContext) => Consumer(builder: (context, ref, _) {
       final current = ref.watch(chartCalqueProvider);
       final theme = Theme.of(context);
@@ -31,18 +30,6 @@ Future<void> showCalquesSheet(BuildContext context, WidgetRef ref) {
                 child: Text(trFor(lang, 'journey_calques').toUpperCase(),
                     style: theme.textTheme.labelMedium
                         ?.copyWith(letterSpacing: 1.4, color: ink.gold)),
-              ),
-              SwitchListTile(
-                key: const Key('journey_globe'),
-                dense: true,
-                value: ref.watch(chartGlobeProvider),
-                secondary: const Icon(Icons.public),
-                title: Text(trFor(lang, 'journey_globe')),
-                subtitle: Text(trFor(lang, 'journey_globe_sub'),
-                    style:
-                        theme.textTheme.labelSmall?.copyWith(color: ink.ash)),
-                onChanged: (on) =>
-                    ref.read(chartGlobeProvider.notifier).choose(on),
               ),
               SwitchListTile(
                 key: const Key('journey_weather'),

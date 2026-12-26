@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +15,8 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'package:narrative_data_app/tutorial/tutorial_topics.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -36,13 +37,9 @@ Future<void> _wait(WidgetTester tester) async {
 void main() {
   testWidgets('the tour plays on the first day and points at the choices',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'app_mode': 'inGame'});
-    tester.view.physicalSize = const Size(420, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1200));
 
     final ports =
         jsonDecode(File('assets/gamedata/ports.json').readAsStringSync())

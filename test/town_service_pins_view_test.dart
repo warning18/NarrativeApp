@@ -15,6 +15,7 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/widgets/town_service_sheet.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +27,7 @@ void main() {
 
   testWidgets('a service shows in the district looked at and a tap opens it',
       (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final wharf = chart.districtById('wharf')!;
     final gate = chart.districtById('gate')!;
     final services = [
@@ -77,9 +76,7 @@ void main() {
   testWidgets(
       'the notice board\u2019s pin is a board with a count, red when '
       'something can be claimed', (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final wharf = chart.districtById('wharf')!;
     final services = [
       CityChartService(
@@ -124,9 +121,7 @@ void main() {
 
   testWidgets('the whole city shows no signs, only the districts',
       (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: CityChartView(

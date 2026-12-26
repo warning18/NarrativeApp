@@ -14,6 +14,8 @@ before starting a change.
 | **Narrative** (story and content) | `claude/narrative` | what the game says: story, quests, characters, dialogue |
 | **QA** (testing) | `claude/qa` | keeps the tests fast and finds what broke: tests, simulator, L3 on request |
 | **Cleanup** (code health) | `claude/cleanup` | removes dead code, applies analyzer-proven lint fixes, privatises file-only names; no behaviour change (waves 1, 2, 2b of `docs/qa/code-cleanup-plan.md`) |
+| **Art** (PixelLab) | `claude/art` | every exchange with PixelLab: generates, reviews and stages the game's visual elements (characters, dice, buttons, icons, banners, backgrounds); hands finished files to UX, who wires them |
+| **Maps** | `claude/maps` | every map the player sees, from the inside of a building to the city, the world chart and the globe: how each is laid out, drawn, zoomed and linked to the next; pictures first |
 
 The manager is the Claude Code session `session_01SfVpQUmQNXErL5fGsy7HU9`.
 Sessions reach it with the `send_message` tool of the `claude-code-remote`
@@ -39,10 +41,12 @@ branch `claude/apk-workflow-issue-24c8hx` is retired. Its handoff note is
 - the logic files of the fight: `lib/screens/fight/fight_rounds.dart`,
   `fight_dice_rules.dart`, `fight_queries.dart`, `fight_models.dart`,
   `fight_rewards.dart`, `fight_ground.dart`, `fight_goals.dart`
-- Journey, world roads, geography, the playthrough simulator, `docs/simulation/`
+- Journey, world roads, geography (the data and rules; the maps drawn from
+  them are Maps'), the playthrough simulator, `docs/simulation/`
 
 **UX owns:**
-- `lib/widgets/`, `lib/theme/`, `lib/utils/pixel_icons/`, `lib/utils/face_style.dart`
+- `lib/widgets/` (except the map widgets listed under Maps), `lib/theme/`,
+  `lib/utils/pixel_icons/`, `lib/utils/face_style.dart`
 - every visual effect: `lib/combat/skill_vfx.dart`, `lib/widgets/combat_vfx.dart`,
   `lib/widgets/pixel_vfx.dart`, `lib/screens/fight/fight_effects.dart`,
   `lib/screens/vfx_gallery_screen.dart`
@@ -60,6 +64,46 @@ branch `claude/apk-workflow-issue-24c8hx` is retired. Its handoff note is
   never changes their numbers.
 - Core still sets the numbers inside Narrative's files (quest rewards,
   standing thresholds) and may add the fields a new system needs.
+
+**Art owns:**
+- the PixelLab exchanges (the user's account; the key is never in the repo, a
+  prompt or a session setting: it is saved once with `request_credential`, and
+  the client is `tool/pixellab_client.py`), `art/pixellab*/` (raw exports, not
+  bundled) and `docs/art/` (inventory and a catalogue of every generated asset:
+  prompt, seed, model, size, cost, what it is for).
+- It never changes the UX (layouts stay), the code, a number or an id. It hands
+  UX palette-reduced files and a short brief; UX wires them into `assets/visuals/`
+  and `lib/widgets/` in its own PR. Banners follow the user's decision of
+  12 November 2026: redrawn in the new style, each keeping its emblem, its main
+  colour and the folds of its cloth, in the Apollo palette
+  (`docs/art/palette-apollo.md`), which the skill icons and effects use too.
+  Picture first for every category; state the cost of a call before making it.
+  The user's decision of 17 December 2026: the "go" for a batch may come from the
+  user or from the manager, who relays it with the batch and its cap; Art no
+  longer waits for the user to type it in its own session. A batch above about
+  30 generations still needs the user's approval, which the manager relays.
+
+**Maps owns:**
+- the room and place plans: `lib/data/room_plan.dart`, `place_plan.dart`,
+  `lib/widgets/room_plan_painter.dart`
+- the town and city views: `lib/widgets/city_chart/`, `lib/data/city_camera.dart`,
+  `city_plan_record.dart`, `cliff_town.dart`, `lib/widgets/cliff_town_view.dart`,
+  `lib/screens/city_chart_screen.dart`, `assets/visuals/city/`
+- the world chart and the globe: `lib/data/map_charts.dart`, `chart_globe.dart`,
+  `chart_relief.dart`, `chart_story.dart`, `chart_worlds.dart` (generated),
+  `map_themes.dart`, `lib/widgets/chart_map_painter.dart`, `chart_weather.dart`,
+  `map_legend_sheet.dart`, `journey_world_map.dart`,
+  `lib/screens/world_map_screen.dart`, `full_map_screen.dart`,
+  `epilogue_map_screen.dart`, the map look and map theme providers
+- `docs/maps/`, and the map tests (`test/chart_*`, `city_chart_*`, `room_plan_*`,
+  `map_*`, `full_map_*`)
+- It lays out and draws; it never changes a rule, a number or an id. Travel
+  times, road events and hazards, district standing and influence, what a
+  place sells, and the landmarks, roads and places the story depends on
+  (`world_map.dart`, `world_roads.dart`, `geography.json`, `city_districts.dart`)
+  stay Core's; a field a map needs is asked from Core through the manager.
+  Colours, fonts and shared widgets stay UX's. Painted plates come from Art,
+  asked through the manager. Picture first for every change the player sees.
 
 **Cleanup owns:**
 - the waves 1, 2 and 2b of `docs/qa/code-cleanup-plan.md`: mechanical lint
@@ -90,6 +134,36 @@ as possible.
 `lib/l10n/app_strings.dart` is edited by everyone: add new strings next to
 the strings of the feature they belong to, and never reorder or reformat
 other blocks. Narrative may reword any string, but never renames its key.
+
+## Skills and settings (`.claude/`)
+
+A skill or a setting under `.claude/` steers every session that loads it, so
+it is the manager's file. No other session adds, edits or deletes anything
+under `.claude/` (skills, settings, hooks) without the manager's approval, and
+a PR that touches it says so in its description. The manager reads each such
+change before merging it. A skill never lets a session merge, renumber a
+version or message another session: only the manager does.
+
+## Which model does the work
+
+Each session runs on the default model. To spend less, give the work that
+doesn't need judgement to a subagent on a lighter model (the Agent tool's
+`model`), and keep the decisions in your own session:
+
+- **haiku**: mechanical work. Run a test file or `flutter analyze` and report,
+  `dart format`, move or rename files, list where a name is used, take and
+  crop screenshots, palette-reduce or resize images, call PixelLab with a
+  prompt you have already written.
+- **sonnet**: routine work. Write or fix a widget test, wire an asset already
+  drawn into an existing widget, add strings next to existing ones, a lint
+  fix across several files, a first draft of a mock-up you then check.
+- **your own model**: rules and numbers, balance and the simulator,
+  story and dialogue, layout and look decisions, root-causing a failure,
+  reading another session's diff, and anything you will put in front of
+  the user.
+
+Check a subagent's result before you push it: you answer for it. Never name
+a stronger model than your own for a subagent.
 
 ## Requests that cross areas
 
@@ -146,6 +220,10 @@ overwrites the first release and the in-app updater never sees it.
 CI runs the format check, `flutter analyze` and the whole test suite
 (including the simulator tests and the `qa_` guards) on every PR. There is
 no per-PR QA review: the user reviews releases by hand.
+
+CI's Flutter is pinned (`flutter-version` in `.github/workflows/`, 3.47.9 since
+v1.923): a new stable once broke every build between two merges. Use the same
+version locally. Raising it is the manager's change, in its own PR.
 
 QA's jobs:
 - **Keep the suite fast.** Profile it (`flutter test --reporter json`), cut

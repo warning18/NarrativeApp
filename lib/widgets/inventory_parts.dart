@@ -12,8 +12,16 @@ import '../l10n/app_strings.dart';
 import '../theme/stitched_ink.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
 import 'die_skins.dart';
+import 'die_tile.dart';
 import 'item_lore.dart';
 import 'item_stats.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
+import 'clan_offer_gifts.dart' show CardTier;
+import 'whole_word_text.dart';
+import 'pixel_glyph.dart';
+import 'story_panel.dart' show StoryFrame;
+import '../theme/pixel_chip.dart';
 
 /// The inventory's tabs, in the order they are drawn.
 enum InventoryTab { all, gear, charms, potions, materials, books, quest, dice }
@@ -37,6 +45,17 @@ String inventoryTabLabelKey(InventoryTab tab) => 'inv_tab_${tab.name}';
 
 /// How the rows are ordered.
 enum InventorySort { newest, rarity, name }
+
+/// The deep frame an item's rarity wears (null when it has none).
+CardTier? itemTierOf(Map<String, dynamic>? item) =>
+    switch (item?['rarity']?.toString().trim()) {
+      'Common' => CardTier.common,
+      'Uncommon' => CardTier.uncommon,
+      'Rare' => CardTier.rare,
+      'Epic' => CardTier.epic,
+      'Relic' => CardTier.legendary,
+      _ => null,
+    };
 
 int _rarityRank(String? rarity) => switch (rarity?.trim()) {
       'Relic' => 0,
@@ -75,14 +94,22 @@ List<String> sortInventoryIds(List<String> ids, Map<String, dynamic> items,
   return out;
 }
 
-/// The icon of an equipment slot, for its tile and for a row's line.
-IconData inventorySlotIcon(String slot) => switch (slot) {
-      'Head' => Icons.sports_motorsports_outlined,
-      'Top' => Icons.checkroom_outlined,
-      'Weapon' => Icons.gavel,
-      'Bottom' => Icons.airline_seat_legroom_normal,
-      'Foot' => Icons.hiking,
-      _ => Icons.inventory_2_outlined,
+/// The Void Banner's slot and its one item (v2.5.0): the slot is shown, wide,
+/// once the banner is owned.
+const String bannerSlot = 'Banner';
+const String bannerItemId = 'void_banner';
+
+/// The pixel glyph of an equipment slot (its silhouette when the slot is
+/// empty, and the mark on a row's line); the Material one shows until Art's
+/// file is in the bundle (see pixel_glyph.dart).
+PixelGlyphs inventorySlotGlyph(String slot) => switch (slot) {
+      'Head' => PixelGlyphs.slotHead,
+      'Top' => PixelGlyphs.slotBody,
+      'Weapon' => PixelGlyphs.slotWeapon,
+      'Bottom' => PixelGlyphs.slotLegs,
+      'Foot' => PixelGlyphs.slotFeet,
+      'Banner' => PixelGlyphs.slotBanner,
+      _ => PixelGlyphs.slotBag,
     };
 
 /// The slot's name for the player ("Body" for Top).
@@ -180,20 +207,20 @@ class InventoryTabBar extends StatelessWidget {
                 selected: tab == selected,
                 child: InkWell(
                   key: Key('inv_tab_${tab.name}'),
-                  borderRadius: BorderRadius.circular(16),
+                  customBorder: const PixelChipBorder(),
                   onTap: () => onSelect(tab),
                   child: Container(
                     padding: EdgeInsets.symmetric(
                         horizontal: narrow ? 8 : 12, vertical: 6),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: tab == selected
                           ? theme.colorScheme.primary.withValues(alpha: 0.2)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                          color: tab == selected
-                              ? theme.colorScheme.primary
-                              : ink.seam),
+                      shape: PixelChipBorder(
+                          side: BorderSide(
+                              color: tab == selected
+                                  ? theme.colorScheme.primary
+                                  : ink.seam)),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(trFor(language, inventoryTabLabelKey(tab)),
@@ -245,7 +272,7 @@ class InventorySortButton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.sort, size: 16, color: ink.ash),
+          Icon(Icons.sort, size: IconSize.s16, color: ink.ash),
           const SizedBox(width: 3),
           Text(trFor(language, 'inv_sort_${sort.name}'),
               style: Theme.of(context)
@@ -261,6 +288,9 @@ class InventorySortButton extends StatelessWidget {
 /// A slot as a small tile: its own icon (faded when empty), under it the
 /// name of what is worn there or the slot's name. [lit] marks the slot the
 /// piece in view would go to.
+/// The most a slot tile's name grows with the text-size setting.
+const double slotTileMaxTextScale = wholeWordMaxTextScale;
+
 class InventorySlotTile extends StatelessWidget {
   const InventorySlotTile({
     super.key,
@@ -272,7 +302,11 @@ class InventorySlotTile extends StatelessWidget {
     this.onClear,
     this.clearTip = '',
     this.tip = '',
+    this.tier,
   });
+
+  /// The rarity frame the piece worn here wears.
+  final CardTier? tier;
 
   final String slotLabel;
   final Widget icon;
@@ -290,6 +324,57 @@ class InventorySlotTile extends StatelessWidget {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
     final filled = worn != null;
+    // The rarity frame takes its own band of space out of the tile.
+    final framed = filled && tier != null;
+    final content = Tooltip(
+      message: tip,
+      child: Stack(children: [
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(4, framed ? 1 : 6, 4, framed ? 1 : 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Opacity(opacity: filled ? 1 : 0.5, child: icon),
+                const SizedBox(height: 4),
+                WholeWordText(
+                    text: worn ?? slotLabel,
+                    maxLines: filled ? 3 : 1,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        height: 1.15,
+                        color: filled ? null : ink.ash,
+                        fontStyle: filled ? null : FontStyle.italic)),
+              ],
+            ),
+          ),
+        ),
+        if (onClear != null)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              icon: const Icon(Icons.close, size: IconSize.s16),
+              tooltip: clearTip,
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              padding: EdgeInsets.zero,
+              onPressed: onClear,
+            ),
+          ),
+      ]),
+    );
+    if (framed) {
+      return StoryFrame(
+        tier: tier!,
+        band: 0.5,
+        padding: EdgeInsets.zero,
+        fill: theme.colorScheme.surfaceContainer,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(onTap: onTap, child: content),
+        ),
+      );
+    }
     return Material(
       color: theme.colorScheme.surfaceContainer,
       shape: RoundedRectangleBorder(
@@ -305,44 +390,7 @@ class InventorySlotTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
-        child: Tooltip(
-          message: tip,
-          child: Stack(children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Opacity(opacity: filled ? 1 : 0.5, child: icon),
-                    const SizedBox(height: 4),
-                    Text(worn ?? slotLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: filled ? null : ink.ash,
-                            fontStyle: filled ? null : FontStyle.italic)),
-                  ],
-                ),
-              ),
-            ),
-            if (onClear != null)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: IconButton(
-                  icon: const Icon(Icons.close, size: 14),
-                  tooltip: clearTip,
-                  visualDensity: VisualDensity.compact,
-                  constraints:
-                      const BoxConstraints(minWidth: 28, minHeight: 28),
-                  padding: EdgeInsets.zero,
-                  onPressed: onClear,
-                ),
-              ),
-          ]),
-        ),
+        child: content,
       ),
     );
   }
@@ -404,6 +452,121 @@ class InventoryRow extends StatelessWidget {
     final name = item?['itemName']?.toString() ?? itemId;
     final type = item?['itemType']?.toString();
     final gear = isGear(item);
+    final body = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Row(children: [
+        ItemPixelIcon(itemId, type, size: IconSize.s32),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Flexible(
+                  child: Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(fontFamily: InkFonts.display)),
+                ),
+                if (count != null && count! > 1) ...[
+                  const SizedBox(width: 6),
+                  Text('×$count',
+                      style: theme.textTheme.labelMedium
+                          ?.copyWith(color: ink.ash)),
+                ],
+                if (fresh) ...[
+                  const SizedBox(width: 6),
+                  Tooltip(
+                    message: trFor(language, 'inv_new'),
+                    child: Container(
+                      key: Key('inv_new_$itemId'),
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle, color: ink.gold),
+                    ),
+                  ),
+                ],
+              ]),
+              const SizedBox(height: 2),
+              Row(children: [
+                if (slot != null && slot!.isNotEmpty) ...[
+                  PixelGlyph(inventorySlotGlyph(slot!),
+                      size: IconSize.s16, color: ink.ash),
+                  const SizedBox(width: 3),
+                ],
+                Flexible(
+                  child: Text(line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+                ),
+              ]),
+              if (gear)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: ItemStatChips(
+                      item: item,
+                      equipped: isWorn ? null : worn,
+                      language: language,
+                      compact: true,
+                      maxChips: 3,
+                      deltaVsEmpty: false),
+                ),
+            ],
+          ),
+        ),
+        if (locked)
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: PixelGlyph(PixelGlyphs.lock, color: ink.ash),
+          )
+        else if (actionLabel != null && onAction != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: isWorn
+                ? OutlinedButton(
+                    key: Key('inv_action_$itemId'),
+                    style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10)),
+                    onPressed: onAction,
+                    child: Text(actionLabel!))
+                : FilledButton(
+                    key: Key('inv_action_$itemId'),
+                    style: FilledButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 12)),
+                    onPressed: onAction,
+                    child: Text(actionLabel!)),
+          ),
+      ]),
+    );
+    final tier = itemTierOf(item);
+    if (isWorn && tier != null && !selected) {
+      return Opacity(
+        opacity: locked ? 0.6 : 1,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: StoryFrame(
+            tier: tier,
+            band: 0.5,
+            padding: EdgeInsets.zero,
+            fill: theme.colorScheme.surfaceContainer,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                onLongPress: onLongPress,
+                child: body,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: locked ? 0.6 : 1,
       child: Card(
@@ -424,100 +587,7 @@ class InventoryRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           onLongPress: onLongPress,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-            child: Row(children: [
-              ItemPixelIcon(itemId, type, size: 30),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyLarge
-                                ?.copyWith(fontFamily: InkFonts.display)),
-                      ),
-                      if (count != null && count! > 1) ...[
-                        const SizedBox(width: 6),
-                        Text('×$count',
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: ink.ash)),
-                      ],
-                      if (fresh) ...[
-                        const SizedBox(width: 6),
-                        Tooltip(
-                          message: trFor(language, 'inv_new'),
-                          child: Container(
-                            key: Key('inv_new_$itemId'),
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle, color: ink.gold),
-                          ),
-                        ),
-                      ],
-                    ]),
-                    const SizedBox(height: 2),
-                    Row(children: [
-                      if (slot != null && slot!.isNotEmpty) ...[
-                        Icon(inventorySlotIcon(slot!),
-                            size: 13, color: ink.ash),
-                        const SizedBox(width: 3),
-                      ],
-                      Flexible(
-                        child: Text(line,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: ink.ash)),
-                      ),
-                    ]),
-                    if (gear)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: ItemStatChips(
-                            item: item,
-                            equipped: isWorn ? null : worn,
-                            language: language,
-                            compact: true,
-                            maxChips: 3,
-                            deltaVsEmpty: false),
-                      ),
-                  ],
-                ),
-              ),
-              if (locked)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Icon(Icons.lock_outline, color: ink.ash),
-                )
-              else if (actionLabel != null && onAction != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: isWorn
-                      ? OutlinedButton(
-                          key: Key('inv_action_$itemId'),
-                          style: OutlinedButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10)),
-                          onPressed: onAction,
-                          child: Text(actionLabel!))
-                      : FilledButton(
-                          key: Key('inv_action_$itemId'),
-                          style: FilledButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12)),
-                          onPressed: onAction,
-                          child: Text(actionLabel!)),
-                ),
-            ]),
-          ),
+          child: body,
         ),
       ),
     );
@@ -531,8 +601,21 @@ String inventoryRarityWord(AppLanguage lang, Map<String, dynamic>? item) {
   return itemRarityLabelFor(lang, rarity);
 }
 
-/// A die as a tile in its own skin: the stone, the mark cut in it, its edge
-/// and its glow; the shape's name on it.
+/// The shapes that have a bone body (assets/visuals/dice, the Art pack): the
+/// d4, d6, d8, d10, d12 and d20 (the d10 joined in v2.5.4, #1144).
+const Map<int, String> _boneShapes = {
+  4: 'd4',
+  6: 'd6',
+  8: 'd8',
+  10: 'd10',
+  12: 'd12',
+  20: 'd20',
+};
+
+/// A die as a tile in its own skin: the stone, its edge and its glow, with the
+/// die's bone body on it (v1.902, Art's pre-rendered 3D body); a tile too
+/// small for it (under 28 px) keeps the stone with the mark cut in it and the
+/// shape's name.
 class InventoryDieTile extends StatelessWidget {
   const InventoryDieTile(
       {super.key,
@@ -546,10 +629,41 @@ class InventoryDieTile extends StatelessWidget {
   final double size;
   final bool lit;
 
+  /// The bone body of a die of [faces] at [size]: the 40 px cut for a tile of
+  /// 40 or less, else the 44 px; null for a shape with none.
+  static Widget? boneBody(int faces, double size) {
+    final shape = _boneShapes[faces];
+    if (shape == null) return null;
+    Widget image(int px) => Image.asset(
+          'assets/visuals/dice/die_${shape}_bone_$px.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.none,
+          isAntiAlias: false,
+          gaplessPlayback: true,
+        );
+    // The 40 px cut, when the pack has it; the 44 px otherwise.
+    if (size <= 40) {
+      return Image.asset(
+        'assets/visuals/dice/die_${shape}_bone_40.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        isAntiAlias: false,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => image(44),
+      );
+    }
+    return image(44);
+  }
+
   @override
   Widget build(BuildContext context) {
     final skin = dieSkinOf(dieId);
     final dark = skin.base.computeLuminance() > 0.45;
+    final body = size >= 28 ? boneBody(faces, size) : null;
     return Container(
       width: size,
       height: size,
@@ -566,17 +680,35 @@ class InventoryDieTile extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(alignment: Alignment.center, children: [
-        Positioned.fill(
-            child: CustomPaint(
-                painter: DiePatternPainter(skin.pattern, skin.edge))),
-        Text('d$faces',
-            style: TextStyle(
-                fontFamily: InkFonts.system,
-                fontSize: size * 0.34,
-                color: dark ? const Color(0xFF1B1710) : skin.edge,
-                fontWeight: FontWeight.w600)),
-      ]),
+      // The body is drawn at the tile's full size (not shrunk by the border), so
+      // its pixels keep their scale.
+      child: (body == null
+              // A shape with no bone body is the live solid at rest.
+              ? (size >= 28
+                  ? Center(
+                      child: DieTile(
+                          dieId: dieId,
+                          faces: faces,
+                          size: size * 0.86,
+                          glowing: false))
+                  : null)
+              : OverflowBox(
+                  minWidth: size,
+                  maxWidth: size,
+                  minHeight: size,
+                  maxHeight: size,
+                  child: body)) ??
+          Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+                child: CustomPaint(
+                    painter: DiePatternPainter(skin.pattern, skin.edge))),
+            Text('d$faces',
+                style: TextStyle(
+                    fontFamily: InkFonts.system,
+                    fontSize: size * 0.34,
+                    color: dark ? Palette.night8b : skin.edge,
+                    fontWeight: FontWeight.w600)),
+          ]),
     );
   }
 }
@@ -675,7 +807,7 @@ class InventoryDieRow extends StatelessWidget {
               if (inHand)
                 Icon(Icons.chevron_right, color: ink.ash)
               else if (locked)
-                Icon(Icons.lock_outline, color: ink.ash)
+                PixelGlyph(PixelGlyphs.lock, color: ink.ash)
               else if (onEquip != null)
                 FilledButton(
                   key: Key('inv_equip_die_$dieId'),

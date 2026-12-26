@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/clan_widgets.dart' show LostClanCard;
 import 'package:narrative_data_app/widgets/throne_widgets.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 /// A climb under way: the Quarrymen and the Stitchers friends, the
 /// Compact's quest at its second step, the Vigil Trusted.
@@ -97,9 +98,7 @@ class _ClimbAndLost extends ConsumerWidget {
 void main() {
   testWidgets('the Character tab\'s climb and the Host, in English',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2000));
     final container = await _container(tester, language: 'en');
     final data = container.read(clanDataProvider);
     final notifier = container.read(playerSessionProvider.notifier);
@@ -197,9 +196,7 @@ void main() {
   });
 
   testWidgets('Edit Mode\'s Throne tab, in French', (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     final container = await _container(tester, language: 'fr');
     PoliticsState politics() => container.read(playerSessionProvider).politics;
     List<String> flags() => container.read(playerSessionProvider).flags;

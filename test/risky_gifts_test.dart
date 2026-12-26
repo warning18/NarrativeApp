@@ -442,7 +442,8 @@ void main() {
 
     test('the odds line', () {
       expect(riskyOddsText(5, AppLanguage.en), 'Gift 80% · Price 20%');
-      expect(riskyOddsText(0, AppLanguage.fr), 'Don 75 % · Prix 25 %');
+      expect(
+          riskyOddsText(0, AppLanguage.fr), 'Don 75\u00a0% · Prix 25\u00a0%');
     });
 
     test('the result lines', () {
@@ -462,7 +463,7 @@ void main() {
           'The curse of the Lantern Dominion: −2 Charisma for two levels.');
       expect(
           riskyResultText(curse, dominion, AppLanguage.fr),
-          'Malédiction du Dominion de la Lanterne : −2 Charisme pendant '
+          'Malédiction du Domaine de la Lanterne : −2 Charisme pendant '
           'deux niveaux.');
       expect(
           riskyResultText(const RiskyResult(RiskyOutcome.gold, amount: 40),

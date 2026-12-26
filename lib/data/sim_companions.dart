@@ -117,6 +117,9 @@ class SimAlly {
 
   List<StatusEffect> statusEffects = [];
   int block = 0;
+
+  /// Their armour meter in a fight playing it (armour_meter.dart).
+  int meter = 0;
   bool stunned = false;
 
   /// Heals given this fight (each tires: fight_length.dart).

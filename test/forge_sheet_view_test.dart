@@ -17,6 +17,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/forge_sheet.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// A random whose first `nextInt(20)` is [face] - 1, so the d20 lands on it.
 class _Face implements Random {
@@ -39,13 +40,8 @@ class _Faces extends _Face {
   int nextInt(int max) => faces[_next++ % faces.length] - 1;
 }
 
-Future<void> _settle(WidgetTester tester, {int n = 4}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 4}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 /// Takes the piece; the dialog's own exit needs a frame to start and one to run.
 Future<void> _takeIt(WidgetTester tester) async {
@@ -64,9 +60,7 @@ Future<ProviderContainer> _open(
   AppLanguage language = AppLanguage.en,
   Map<String, dynamic> extra = const {},
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(400, 800));
   await tester.pumpWidget(ProviderScope(

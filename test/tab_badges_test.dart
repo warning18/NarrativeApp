@@ -2,7 +2,6 @@
 // Character, a house the purse covers on Camp (while the party is at the
 // camp), a quest ready to turn in on Other.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,14 +11,10 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/providers/tab_badges_provider.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 6; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 150));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 6, realMs: 30, frameMs: 150);
 
 PlayerSession _session([Map<String, dynamic> fields = const {}]) =>
     PlayerSession.fromJson({
@@ -121,9 +116,7 @@ void main() {
 
   testWidgets('the tab bar shows the dots and the Quests section the count',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(420, 1400));
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));

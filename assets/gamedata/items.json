@@ -62,10 +62,10 @@
     "id": "void_banner",
     "itemName": "Void Banner (Grey Shroud)",
     "itemType": "Artifact",
-    "damage": 25,
+    "damage": 0,
     "cost": 250,
     "isEquippable": true,
-    "equipSlot": "Top",
+    "equipSlot": "Banner",
     "attackDamage": 2,
     "armor": 2,
     "fireDmgBonus": 1,
@@ -1827,7 +1827,7 @@
     "alignedArmorBonus": 0,
     "itemName_fr": "Parchemin de boule de feu",
     "description": "Imra of the Smoke sells these by the bundle: a fireball written out in a Cantor’s hand and good for one casting. The void cults’ acolytes carry them too, which says something about what the Cantors charge.",
-    "description_fr": "Imra de la Fumée les vend par liasses : une boule de feu copiée de la main d’un Chantre, bonne pour un seul lancer. Les acolytes des cultes du vide en portent aussi, ce qui en dit long sur les tarifs des Chantres."
+    "description_fr": "Imra de la Fumée les vend par liasses : une boule de feu copiée de la main d’un Chantre, bonne pour un seul lancer. Les acolytes des cultes du Néant en portent aussi, ce qui en dit long sur les tarifs des Chantres."
   },
   "material_iron_ore": {
     "id": "material_iron_ore",
@@ -1985,7 +1985,7 @@
     "alignedArmorBonus": 0,
     "itemName_fr": "Cape pare-givre",
     "description": "Oiled wool lined with Highhearth fleece, cut for the quarry crews who read the tally-stone in the tear’s frost. Overseer Renn invented a toll on it at Tern Row and collected it himself.",
-    "description_fr": "Laine huilée doublée de toison de Haut-Âtre, taillée pour les équipes de la carrière qui lisent la pierre de compte dans le givre de la déchirure. Le contremaître Renn a inventé un péage dessus à Tern Row, et l’a perçu lui-même."
+    "description_fr": "Laine huilée doublée de toison de Haut-Âtre, taillée pour les équipes de la carrière qui lisent la pierre de compte dans le givre de la déchirure. Le contremaître Renn a inventé un péage dessus à la Rangée des sternes, et l’a perçu lui-même."
   },
   "circlet_radiance": {
     "id": "circlet_radiance",
@@ -2020,7 +2020,7 @@
     "alignedArmorBonus": 0,
     "itemName_fr": "Diadème radieux",
     "description": "Hesta Brann keeps this on the back wall of the Shieldwright’s Hall, under the aegises: a band of polished quarry-silver that throws the Lantern’s light back at whatever stands in it. The Wickwardens wore the pattern on the cliff lights, before the Dominion made them priests.",
-    "description_fr": "Hesta Brann le garde au fond de la Halle des Boucliers, sous les égides : un bandeau d’argent de carrière poli qui renvoie la lumière de la Lanterne à ce qui s’y tient. Les Garde-Mèches portaient ce modèle sur les feux de falaise, avant que le Dominion n’en fasse des prêtres."
+    "description_fr": "Hesta Brann le garde au fond de la Halle des Boucliers, sous les égides : un bandeau d’argent de carrière poli qui renvoie la lumière de la Lanterne à ce qui s’y tient. Les Garde-Mèches portaient ce modèle sur les feux de falaise, avant que le Domaine n’en fasse des prêtres."
   },
   "elite_trophy": {
     "id": "elite_trophy",
@@ -2521,7 +2521,7 @@
     "alignedArmorBonus": 1,
     "itemName_fr": "Capuche de cultiste",
     "description": "Grey sackcloth cut with eyeholes, the void cults’ only vestment, soaked in enough ash-ink that the Spire’s confiscations never found the power under it. The Tide Cellar sells them to people who want to pray at the tear, or to be mistaken for someone who does.",
-    "description_fr": "Toile de sac grise percée pour les yeux, l’unique habit des cultes du vide, imbibée d’assez d’encre de cendre pour que les confiscations de la Flèche ne trouvent jamais le pouvoir dessous. La Cave aux Marées en vend à qui veut prier la déchirure, ou passer pour quelqu’un qui le fait."
+    "description_fr": "Toile de sac grise percée pour les yeux, l’unique habit des cultes du Néant, imbibée d’assez d’encre de cendre pour que les confiscations de la Flèche ne trouvent jamais le pouvoir dessous. La Cave aux Marées en vend à qui veut prier la déchirure, ou passer pour quelqu’un qui le fait."
   },
   "blackened_fang": {
     "id": "blackened_fang",
@@ -2791,7 +2791,7 @@
   },
   "spellbook_frost_bind": {
     "id": "spellbook_frost_bind",
-    "itemName": "Spellbook: Frost Bind",
+    "itemName": "Folio: Frozen Hatch",
     "itemType": "Spellbook",
     "damage": 0,
     "cost": 90,
@@ -2815,11 +2815,11 @@
     "alignedAttackBonus": 0,
     "alignedArmorBonus": 0,
     "teachesSpellId": "spell_frost_bind",
-    "itemName_fr": "Grimoire : Entrave de givre"
+    "itemName_fr": "Folio : Hachure gelée"
   },
   "spellbook_ember_wave": {
     "id": "spellbook_ember_wave",
-    "itemName": "Spellbook: Ember Wave",
+    "itemName": "Folio: Cinder Sweep",
     "itemType": "Spellbook",
     "damage": 0,
     "cost": 160,
@@ -2843,7 +2843,7 @@
     "alignedAttackBonus": 0,
     "alignedArmorBonus": 0,
     "teachesSpellId": "spell_ember_wave",
-    "itemName_fr": "Grimoire : Vague de braises"
+    "itemName_fr": "Folio : Balayage de cendre"
   },
   "spellbook_sanctified_ground": {
     "id": "spellbook_sanctified_ground",
@@ -2987,7 +2987,7 @@
   },
   "harborwatch_cutlass": {
     "id": "harborwatch_cutlass",
-    "itemName": "Harborwatch Cutlass",
+    "itemName": "Harbourwatch Cutlass",
     "itemType": "Weapon",
     "damage": 0,
     "cost": 85,
@@ -3022,7 +3022,7 @@
   },
   "harborwatch_coat": {
     "id": "harborwatch_coat",
-    "itemName": "Harborwatch Coat",
+    "itemName": "Harbourwatch Coat",
     "itemType": "Armor",
     "damage": 0,
     "cost": 95,
@@ -3056,7 +3056,7 @@
   },
   "harborwatch_lantern": {
     "id": "harborwatch_lantern",
-    "itemName": "Harborwatch Lantern",
+    "itemName": "Harbourwatch Lantern",
     "itemType": "Artifact",
     "damage": 0,
     "cost": 90,
@@ -3087,8 +3087,8 @@
     "alignedArmorBonus": 0,
     "setId": "harborwatch",
     "itemName_fr": "Lanterne de la Garde du port",
-    "description": "Signal lantern of the Saltmouth harbor watch, its glass salvaged by the wreck-wrights of the White Anchorage from a fleet boat the sea gave back. The Admiralty counts every one sold; with the coat and the cutlass it is the full watch, and the watch learned to keep its feet on wet stone.",
-    "description_fr": "Lanterne de signal de la garde du port de Bouche-de-Sel, dont le verre fut récupéré par les charpentiers d’épaves du Mouillage Blanc sur une chaloupe de la flotte que la mer a rendue. L’Amirauté en compte chaque vente ; avec le manteau et le sabre, c’est la garde au complet, et la garde a appris à tenir debout sur la pierre mouillée."
+    "description": "Signal lantern of the Saltmouth harbour watch, lifted from a watch post and passed through smugglers’ hands before it reached the docks. The Admiralty counts every one issued, and this one slipped off the count; with the coat and the cutlass it is the full watch, and the watch learned to keep its feet on wet stone.",
+    "description_fr": "Lanterne de signal de la garde du port de Bouche-de-Sel, prise à un poste de garde et passée entre les mains de contrebandiers avant d’atteindre les quais. L’Amirauté compte chaque lanterne distribuée, et celle-ci a glissé hors du compte ; avec le manteau et le sabre, c’est la garde au complet, et la garde a appris à tenir debout sur la pierre mouillée."
   },
   "hollow_court_blade": {
     "id": "hollow_court_blade",

@@ -5,8 +5,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 
+import '../screens/tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
+import '../screens/tower/tower_backdrop.dart' show towerFightDicePlate;
+import 'fight_plates.dart' show FightPlateOverride;
+import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../combat/field_anomaly.dart' show FightStage;
+import '../theme/palette.dart';
+import 'fight_plates.dart' show FightPlateImages;
 
 /// The board's base colour for [stage] (also the colour of its edge glow).
 Color _fightBoardBase(FightStage stage) => switch (stage) {
@@ -26,7 +33,7 @@ Color _fightBoardBase(FightStage stage) => switch (stage) {
       FightStage.ruins => const Color(0xFF5A5854),
       FightStage.woods => const Color(0xFF2E3B28),
       FightStage.ford => const Color(0xFF3A6A7C),
-      FightStage.burntFields => const Color(0xFF2B2420),
+      FightStage.burntFields => Palette.night15,
       FightStage.oasis => const Color(0xFFD2B676),
       FightStage.caravanRoad => const Color(0xFF9A7C52),
       FightStage.quay => const Color(0xFF55606A),
@@ -36,9 +43,16 @@ Color _fightBoardBase(FightStage stage) => switch (stage) {
 /// Paints the board's surface for [stage]: the same picture every time (a
 /// fixed seed), never animated.
 class _FightBoardPainter extends CustomPainter {
-  const _FightBoardPainter(this.stage);
+  const _FightBoardPainter(this.stage, [this.tint, this.lean = 0.38]);
 
   final FightStage stage;
+
+  /// The ground colour of the picture behind the board: the surface leans
+  /// towards it, so the board and the picture are one place.
+  final Color? tint;
+
+  /// How far the surface leans to [tint].
+  final double lean;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -115,7 +129,7 @@ class _FightBoardPainter extends CustomPainter {
         }
         for (var i = 0; i < 160; i++) {
           final c = [
-            const Color(0xFFE0752B),
+            Palette.orange52,
             const Color(0xFFF2A24A),
             const Color(0xFF5B5860)
           ][r.nextInt(3)];
@@ -210,7 +224,7 @@ class _FightBoardPainter extends CustomPainter {
                   const Color(0xFF4F453A),
                   const Color(0xFF625648)
                 ][r.nextInt(3)]));
-            canvas.drawRect(rect, stroke(const Color(0xFF2A241D), 2));
+            canvas.drawRect(rect, stroke(Palette.night14, 2));
           }
         }
       case FightStage.cityRoad:
@@ -276,7 +290,7 @@ class _FightBoardPainter extends CustomPainter {
                   const Color(0xFF55534F),
                   const Color(0xFF6E6C66)
                 ][r.nextInt(3)]));
-            canvas.drawRect(rect, stroke(const Color(0xFF2B2A28), 2));
+            canvas.drawRect(rect, stroke(Palette.night16, 2));
           }
         }
         for (var i = 0; i < 18; i++) {
@@ -308,7 +322,7 @@ class _FightBoardPainter extends CustomPainter {
             ..moveTo(rx(0, w), rx(0, h))
             ..relativeQuadraticBezierTo(
                 rx(-30, 30), rx(10, 40), rx(-50, 50), rx(20, 60));
-          canvas.drawPath(p, stroke(const Color(0xFF1B1710), 4));
+          canvas.drawPath(p, stroke(Palette.night8b, 4));
         }
       case FightStage.ford:
         // Shallow water over a stony bed, stepping stones across.
@@ -345,7 +359,7 @@ class _FightBoardPainter extends CustomPainter {
         }
         for (var i = 0; i < 40; i++) {
           canvas.drawCircle(Offset(rx(0, w), rx(0, h)), rx(1, 2),
-              fill(const Color(0xFFE0752B), 0.8));
+              fill(Palette.orange52, 0.8));
         }
       case FightStage.oasis:
         // Sand ripples around a pool, a few palms' shade.
@@ -379,7 +393,7 @@ class _FightBoardPainter extends CustomPainter {
           final p = Path()
             ..moveTo(0, y)
             ..quadraticBezierTo(w * 0.5, y + (side == 0 ? 10 : -10), w, y);
-          canvas.drawPath(p, stroke(const Color(0xFF5E4630), 9, 0.6));
+          canvas.drawPath(p, stroke(Palette.orange28, 9, 0.6));
           canvas.drawPath(p, stroke(const Color(0xFFB59A70), 2, 0.7));
         }
         for (var i = 0; i < 50; i++) {
@@ -423,6 +437,11 @@ class _FightBoardPainter extends CustomPainter {
               fill(Colors.white, 0.75));
         }
     }
+    final toward = tint;
+    if (toward != null) {
+      canvas.drawRect(Rect.fromLTWH(0, 0, w, h),
+          Paint()..color = toward.withValues(alpha: lean));
+    }
     // The edge falls into shadow, so the dice stand out in the middle.
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, h),
@@ -430,14 +449,15 @@ class _FightBoardPainter extends CustomPainter {
         ..shader = const RadialGradient(
           center: Alignment(0, -0.1),
           radius: 0.95,
-          colors: [Color(0x00000000), Color(0xAA000000)],
+          colors: [Palette.clear, Color(0xAA000000)],
           stops: [0.45, 1],
         ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
   }
 
   @override
-  bool shouldRepaint(_FightBoardPainter old) => old.stage != stage;
+  bool shouldRepaint(_FightBoardPainter old) =>
+      old.stage != stage || old.tint != tint || old.lean != lean;
 }
 
 /// The board surface for [stage], with [child] (the dice) on it. Rounded and
@@ -445,9 +465,17 @@ class _FightBoardPainter extends CustomPainter {
 /// outside it.
 class FightBoardSurface extends StatelessWidget {
   const FightBoardSurface(
-      {super.key, required this.stage, required this.child, this.event});
+      {super.key,
+      required this.stage,
+      required this.child,
+      this.event,
+      this.plate});
 
   final FightStage stage;
+
+  /// The picture behind the fight (fight_plates.dart): the surface leans
+  /// towards its ground colour.
+  final String? plate;
   final Widget child;
 
   /// What breaks over the board (an anomaly), drawn on the skin and under
@@ -456,22 +484,71 @@ class FightBoardSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The Tower's ink (v1.1006): a square frame, the floor in dark greys.
+    final inked = TowerPanelStyle.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF4D5B4A), width: 2),
+        borderRadius: BorderRadius.circular(inked ? 0 : 18),
+        border: Border.all(
+            color: inked ? inkPaper : const Color(0xFF4D5B4A), width: 2),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(inked ? 0 : 16),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            RepaintBoundary(
-              child: CustomPaint(
-                key: const Key('fight_board_skin'),
-                painter: _FightBoardPainter(stage),
+            if (inked)
+              // Art's dice plate of the band (the ground from above), under a
+              // veil that keeps the dice and the hint readable (v1.1008).
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: Stack(fit: StackFit.expand, children: [
+                    // The plate's top is a dark archway between two pillars:
+                    // behind a die it read as a black ball. The picture is
+                    // drawn a third larger from its foot, so the archway is cut
+                    // off and only the stone floor is left.
+                    Transform.scale(
+                      scale: 1.4,
+                      alignment: Alignment.bottomCenter,
+                      child: Image.asset(
+                        key: const Key('fight_board_skin'),
+                        towerFightDicePlate(
+                            FightPlateOverride.maybeOf(context)?.floor ?? 1),
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (c, e, s) =>
+                            const ColoredBox(color: inkDeep),
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            inkBlack.withValues(alpha: 0.1),
+                            inkBlack.withValues(alpha: 0.55),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+              )
+            else
+              RepaintBoundary(
+                child: ValueListenableBuilder<int>(
+                  valueListenable: FightPlateImages.loaded,
+                  builder: (context, _, __) => CustomPaint(
+                    key: const Key('fight_board_skin'),
+                    painter: _FightBoardPainter(
+                        stage,
+                        plate == null ? null : FightPlateImages.tintOf(plate!),
+                        plate == null ? 0.38 : FightPlateImages.leanOf(plate!)),
+                  ),
+                ),
               ),
-            ),
             if (event != null) Positioned.fill(child: event!),
             child,
           ],
@@ -492,7 +569,14 @@ class FightAimLine extends StatefulWidget {
     required this.space,
     required this.color,
     this.label = '',
+    this.threat = false,
+    this.dashed = false,
   });
+
+  /// A blow on its way (a foe's intent, the Tower's ink): an arrow head at the
+  /// target, [dashed] when only who it falls on is read.
+  final bool threat;
+  final bool dashed;
 
   final GlobalKey from;
   final GlobalKey to;
@@ -504,12 +588,25 @@ class FightAimLine extends StatefulWidget {
   State<FightAimLine> createState() => _FightAimLineState();
 }
 
-class _FightAimLineState extends State<FightAimLine> {
+class _FightAimLineState extends State<FightAimLine>
+    with SingleTickerProviderStateMixin {
   Offset? _a;
   Offset? _b;
 
+  // The ends are measured every frame: the cards and figures it joins move
+  // (a sprite loads, the hint under the dice changes its height) after the
+  // line is first drawn.
+  late final Ticker _ticker = createTicker((_) => _measure())..start();
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
   void _measure() {
-    Offset? local(GlobalKey key, GlobalKey space, {required bool top}) {
+    // The box of [key] in the space's own coordinates.
+    Rect? local(GlobalKey key, GlobalKey space) {
       final box = key.currentContext?.findRenderObject();
       final root = space.currentContext?.findRenderObject();
       if (box is! RenderBox ||
@@ -518,13 +615,22 @@ class _FightAimLineState extends State<FightAimLine> {
           !root.hasSize) {
         return null;
       }
-      final center = box.localToGlobal(box.size.center(Offset.zero));
-      final at = root.globalToLocal(center);
-      return at;
+      // Through the whole transform, so a box drawn scaled down (a figure in
+      // a FittedBox) gives the rectangle it covers on screen.
+      final onScreen = MatrixUtils.transformRect(
+          box.getTransformTo(null), Offset.zero & box.size);
+      return Rect.fromPoints(root.globalToLocal(onScreen.topLeft),
+          root.globalToLocal(onScreen.bottomRight));
     }
 
-    final a = local(widget.from, widget.space, top: true);
-    final b = local(widget.to, widget.space, top: false);
+    final from = local(widget.from, widget.space);
+    final to = local(widget.to, widget.space);
+    final a = from?.center;
+    // The line ends on the edge of the target card that faces the die, not
+    // on its middle, which would hide the card's health and name.
+    final b = to == null || a == null
+        ? null
+        : Offset(to.center.dx, a.dy > to.center.dy ? to.bottom : to.top);
     if (a != _a || b != _b) {
       if (!mounted) return;
       setState(() {
@@ -544,9 +650,14 @@ class _FightAimLineState extends State<FightAimLine> {
     return IgnorePointer(
       child: Stack(
         key: const Key('fight_aim_line'),
+        // The line runs up over the cards to its target, outside the board's
+        // own box: a Stack clips to its bounds unless told not to.
+        clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: _AimPainter(a, b, widget.color)),
+            child: CustomPaint(
+                painter: _AimPainter(a, b, widget.color,
+                    threat: widget.threat, dashed: widget.dashed)),
           ),
           if (widget.label.isNotEmpty)
             Positioned(
@@ -563,13 +674,7 @@ class _FightAimLineState extends State<FightAimLine> {
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    child: Text(widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600)),
+                    child: _label(widget.label),
                   ),
                 ),
               ),
@@ -580,12 +685,33 @@ class _FightAimLineState extends State<FightAimLine> {
   }
 }
 
+/// The text of the aim bubble. A block reads as a shield drawn as an icon
+/// ("⛨3" in the label): the glyph is not in every font and showed as an empty
+/// box.
+Widget _label(String label) {
+  const style =
+      TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600);
+  if (label.startsWith('⛨')) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.shield, size: 12, color: Colors.white),
+      const SizedBox(width: 3),
+      Text(label.substring(1),
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+    ]);
+  }
+  return Text(label,
+      maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+}
+
 class _AimPainter extends CustomPainter {
-  const _AimPainter(this.a, this.b, this.color);
+  const _AimPainter(this.a, this.b, this.color,
+      {this.threat = false, this.dashed = false});
 
   final Offset a;
   final Offset b;
   final Color color;
+  final bool threat;
+  final bool dashed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -594,18 +720,49 @@ class _AimPainter extends CustomPainter {
     final path = Path()
       ..moveTo(a.dx, a.dy)
       ..quadraticBezierTo(mid.dx + bend.dx, mid.dy, b.dx, b.dy);
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.5
-          ..strokeCap = StrokeCap.round);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = threat ? 3 : 3.5
+      ..strokeCap = StrokeCap.round;
+    if (dashed) {
+      // Only who the blow falls on is read: a broken line.
+      for (final m in path.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 14) {
+          canvas.drawPath(m.extractPath(d, math.min(d + 8, m.length)), stroke);
+        }
+      }
+    } else {
+      canvas.drawPath(path, stroke);
+    }
+    if (threat) {
+      // An arrow head at the target, along the line's last stretch.
+      final m = path.computeMetrics().first;
+      final end = m.getTangentForOffset(m.length)!;
+      final back = m.getTangentForOffset(math.max(0, m.length - 10))!;
+      final dir = end.position - back.position;
+      final n = dir / dir.distance;
+      final side = Offset(-n.dy, n.dx);
+      canvas.drawPath(
+          Path()
+            ..moveTo(end.position.dx, end.position.dy)
+            ..lineTo((end.position - n * 12 + side * 7).dx,
+                (end.position - n * 12 + side * 7).dy)
+            ..lineTo((end.position - n * 12 - side * 7).dx,
+                (end.position - n * 12 - side * 7).dy)
+            ..close(),
+          Paint()..color = color);
+      return;
+    }
     canvas.drawCircle(a, 4, Paint()..color = color);
     canvas.drawCircle(b, 6, Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_AimPainter old) =>
-      old.a != a || old.b != b || old.color != color;
+      old.a != a ||
+      old.b != b ||
+      old.color != color ||
+      old.threat != threat ||
+      old.dashed != dashed;
 }

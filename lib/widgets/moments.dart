@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'overlay_place.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -7,8 +8,12 @@ import 'package:flutter/scheduler.dart';
 
 import '../combat/skill_vfx.dart' show VfxPalette;
 import '../theme/stitched_ink.dart';
+import 'clan_offer_gifts.dart' show CardTier;
 import 'journey_fx.dart';
 import 'pixel_vfx.dart';
+import 'story_panel.dart' show StoryFrame;
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 /// The small moments that make an action land, across the game: bursts,
 /// a healing wave, an achievement's toast, a chapter's title card, the
@@ -98,6 +103,8 @@ Offset centreOf(BuildContext context) {
 /// face snapped onto a die.
 void showBurst(BuildContext context,
     {required Offset at, required Color colour, int count = 14}) {
+  // [at] is a place on the screen; the sparks are drawn on the overlay.
+  at = toOverlay(context, at);
   final rng = math.Random(at.dx.toInt() * 31 + at.dy.toInt());
   final sparks = [
     for (var i = 0; i < count; i++)
@@ -135,7 +142,10 @@ void showBurst(BuildContext context,
 /// Coins flying from [from] to [to] (a purchase, gold earned).
 void showCoinFlight(BuildContext context,
     {required Offset from, required Offset to, int count = 6}) {
-  const gold = Color(0xFFF2C14E);
+  // [from] and [to] are places on the screen; the coins fly on the overlay.
+  from = toOverlay(context, from);
+  to = toOverlay(context, to);
+  const gold = Palette.goldDark;
   _overlayFor(
     context,
     duration: const Duration(milliseconds: 900),
@@ -155,7 +165,7 @@ void showCoinFlight(BuildContext context,
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1
-              ..color = const Color(0xFF8A5A00));
+              ..color = Palette.goldLight);
       }
     },
   );
@@ -163,7 +173,7 @@ void showCoinFlight(BuildContext context,
 
 /// A soft green wave through the whole screen: the party rested.
 void showHealWave(BuildContext context) {
-  const heal = Color(0xFF7DBE6A);
+  const heal = Palette.healDark;
   _overlayFor(
     context,
     duration: const Duration(milliseconds: 1400),
@@ -307,7 +317,8 @@ class _AchievementToastState extends State<_AchievementToast>
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: ink.gold.withValues(alpha: 0.18),
-                  child: Icon(Icons.emoji_events, color: ink.gold, size: 20),
+                  child: Icon(Icons.emoji_events,
+                      color: ink.gold, size: IconSize.s16),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -379,6 +390,10 @@ Duration chapterCardDuration(int newsCount) {
 
 const Duration _chapterCardLongest = Duration(milliseconds: 10400);
 
+/// The digits of a chapter's number ("Chapter 3" gives "3"), or null.
+String? _chapterNumeral(String number) =>
+    RegExp(r'\d+').firstMatch(number)?.group(0);
+
 /// The chapter's title card (see [showChapterCard]).
 class ChapterCard extends StatefulWidget {
   const ChapterCard({
@@ -438,14 +453,17 @@ class _ChapterCardState extends State<ChapterCard>
               child: ClipRect(
                 child: Align(
                   heightFactor: open.clamp(0.01, 1.0),
-                  child: Container(
+                  child: StoryFrame(
                     key: const ValueKey('chapter_card'),
-                    width: double.infinity,
+                    tier: CardTier.common,
+                    band: 0.5,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 36, horizontal: 24),
-                    color: Color.alphaBlend(
+                        vertical: 28, horizontal: 14),
+                    // The page, opaque, under a wash of the chapter's colour: the story's text
+                    // does not show through the news.
+                    fill: Color.alphaBlend(
                         widget.colour.withValues(alpha: 0.22),
-                        theme.colorScheme.surface.withValues(alpha: 0.95)),
+                        theme.colorScheme.surface),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -480,6 +498,18 @@ class _ChapterCardState extends State<ChapterCard>
                         Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // The chapter's number, large, when it has one.
+                            if (_chapterNumeral(widget.number) case final n?)
+                              Opacity(
+                                opacity: ink,
+                                child: Text(n,
+                                    key: const ValueKey('chapter_card_numeral'),
+                                    style: theme.textTheme.displayMedium
+                                        ?.copyWith(
+                                            fontFamily: InkFonts.display,
+                                            color: widget.colour,
+                                            height: 1)),
+                              ),
                             Text(widget.number.toUpperCase(),
                                 style: theme.textTheme.labelLarge?.copyWith(
                                     color: widget.colour, letterSpacing: 3)),
@@ -620,9 +650,9 @@ class WeatherLayer extends StatelessWidget {
     if (weather == JourneyWeather.none) return const SizedBox.shrink();
     final ink = InkColors.of(context);
     final colour = switch (weather) {
-      JourneyWeather.rain => const Color(0xFF8FC3CF),
-      JourneyWeather.snow => const Color(0xFFEFF3F6),
-      JourneyWeather.dust => const Color(0xFFC9A46A),
+      JourneyWeather.rain => Palette.cyan69,
+      JourneyWeather.snow => Palette.paper95,
+      JourneyWeather.dust => Palette.orange60,
       _ => ink.ash,
     }
         .withValues(alpha: strength);
@@ -654,47 +684,7 @@ class StormLayer extends StatelessWidget {
           : 0.0;
       if (flash > 0) {
         canvas.drawRect(Offset.zero & size,
-            Paint()..color = const Color(0xFFEAF4FF).withValues(alpha: flash));
-      }
-    });
-  }
-}
-
-/// The Shroud drifting behind the main menu: grey veils and violet motes.
-class ShroudDrift extends StatelessWidget {
-  const ShroudDrift({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = InkColors.of(context);
-    return _Looping(paint: (canvas, size, t) {
-      for (var j = 0; j < 4; j++) {
-        final period = 14.0 + j * 4;
-        final p = ((t + j * 5) % period) / period;
-        final cx = -0.4 * size.width + p * 1.8 * size.width;
-        final cy = size.height * (0.2 + j * 0.2);
-        final rect = Rect.fromCenter(
-            center: Offset(cx, cy), width: size.width * 0.9, height: 120);
-        canvas.drawOval(
-          rect,
-          Paint()
-            ..shader = RadialGradient(colors: [
-              ink.ash.withValues(alpha: 0.14 * math.sin(math.pi * p)),
-              ink.ash.withValues(alpha: 0),
-            ]).createShader(rect),
-        );
-      }
-      for (var k = 0; k < 10; k++) {
-        final p = ((t / 7) + k / 10) % 1.0;
-        final x = size.width * ((k * 0.37) % 1.0) + math.sin(t + k) * 12;
-        final y = size.height * (1 - p);
-        canvas.drawCircle(
-          Offset(x, y),
-          2,
-          Paint()
-            ..color =
-                ink.voidColor.withValues(alpha: math.sin(math.pi * p) * 0.6),
-        );
+            Paint()..color = Palette.blue96.withValues(alpha: flash));
       }
     });
   }
@@ -858,7 +848,7 @@ class ApprovalHeart extends StatelessWidget {
 
 /// Slow golden rays turning behind a medal (a level gained).
 class RayBurst extends StatelessWidget {
-  const RayBurst({super.key, this.colour = const Color(0xFFD4A017)});
+  const RayBurst({super.key, this.colour = Palette.amber46});
 
   final Color colour;
 

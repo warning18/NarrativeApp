@@ -16,6 +16,7 @@ import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/ship_cutaway.dart';
+import 'support/pump.dart';
 
 ShipState _eel({int level = 1}) => ShipState(
       hull: 100,
@@ -96,9 +97,7 @@ void main() {
   testWidgets('the panel draws both ships and puts each room on its room',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(
         home: Scaffold(

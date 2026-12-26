@@ -19,9 +19,16 @@ import '../providers/tutorial_provider.dart';
 import '../providers/update_checker.dart';
 import '../providers/voice_settings_provider.dart';
 import '../widgets/elevenlabs_voice_settings.dart';
+import '../feedback/feedback_notes.dart' show feedbackEnabledProvider;
 import '../widgets/slow_frames_settings.dart';
 import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
+import '../theme/fight_pace.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/whole_word_text.dart';
+import 'tower/tower_armour_try.dart';
+import 'tower/tower_discovery.dart';
+import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -187,14 +194,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // dropdown (e.g. a reset elsewhere).
               // ignore: deprecated_member_use
               value: mapTheme,
+              // Expanded, with long labels cut short: a French label at a
+              // big text size no longer pushes the field past the screen.
+              isExpanded: true,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: [
                 DropdownMenuItem(
-                    value: null, child: Text(tr(ref, 'map_theme_auto_label'))),
+                    value: null,
+                    child: Text(tr(ref, 'map_theme_auto_label'),
+                        overflow: TextOverflow.ellipsis)),
                 ...MapTheme.values.map(
                   (theme) => DropdownMenuItem(
                     value: theme,
-                    child: Text(tr(ref, mapThemeLabelKey(theme))),
+                    child: Text(tr(ref, mapThemeLabelKey(theme)),
+                        overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -255,16 +268,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               .toList(),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          label,
-                          textAlign: TextAlign.center,
+                        // Whole words at a big text size (v1.999): "crépusculaire"
+                        // does not break inside itself.
+                        WholeWordText(
+                          text: label,
+                          maxLines: 3,
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                         if (selected) ...[
                           const SizedBox(height: 2),
                           Icon(
                             Icons.check_circle,
-                            size: 16,
+                            size: IconSize.s16,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                         ],
@@ -284,17 +299,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
-                  label: Text(tr(ref, 'theme_mode_system')),
+                  label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(tr(ref, 'theme_mode_system'), maxLines: 1)),
                   icon: const Icon(Icons.brightness_auto),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
-                  label: Text(tr(ref, 'theme_mode_light')),
+                  label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(tr(ref, 'theme_mode_light'), maxLines: 1)),
                   icon: const Icon(Icons.light_mode),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  label: Text(tr(ref, 'theme_mode_dark')),
+                  label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(tr(ref, 'theme_mode_dark'), maxLines: 1)),
                   icon: const Icon(Icons.dark_mode),
                 ),
               ],
@@ -327,6 +348,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => ref
                   .read(combatEffectsEnabledProvider.notifier)
                   .setEnabled(value),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_motion_setting_title')),
+              subtitle: Text(tr(ref, 'tower_motion_setting_desc')),
+            ),
+            SegmentedButton<TowerMotionMode>(
+              key: const Key('tower_motion_setting'),
+              segments: [
+                for (final value in TowerMotionMode.values)
+                  ButtonSegment(
+                      value: value,
+                      label: Text(tr(ref, 'tower_motion_${value.name}'))),
+              ],
+              selected: {ref.watch(towerMotionProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(towerMotionProvider.notifier).set(picked.first),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('tower_show_all_switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_show_all_title')),
+              subtitle: Text(tr(ref, 'tower_show_all_desc')),
+              value: ref.watch(towerDiscoveryProvider.select((s) => s.showAll)),
+              onChanged: (value) =>
+                  ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
+            ),
+            // Vica's Tower lines again (2.10.416): a save from before her.
+            ListTile(
+              key: const Key('tower_vica_replay'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_vica_replay_title')),
+              subtitle: Text(tr(ref, 'tower_vica_replay_desc')),
+              trailing: const Icon(Icons.replay),
+              onTap: () {
+                ref.read(towerDiscoveryProvider.notifier).replayLines();
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(tr(ref, 'tower_vica_replay_done'))));
+              },
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -397,6 +459,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               showSelectedIcon: false,
               onSelectionChanged: (picked) =>
                   ref.read(diceSpeedProvider.notifier).set(picked.first),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'pace_action_title')),
+              subtitle: Text(tr(ref, 'pace_action_desc')),
+            ),
+            SegmentedButton<FightPace>(
+              key: const Key('action_pace_setting'),
+              segments: [
+                for (final value in FightPace.values)
+                  ButtonSegment(
+                      value: value, label: Text(tr(ref, 'pace_${value.name}'))),
+              ],
+              selected: {ref.watch(actionPaceProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(actionPaceProvider.notifier).set(picked.first),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'pace_anim_title')),
+              subtitle: Text(tr(ref, 'pace_anim_desc')),
+            ),
+            SegmentedButton<FightPace>(
+              key: const Key('anim_pace_setting'),
+              segments: [
+                for (final value in FightPace.values)
+                  ButtonSegment(
+                      value: value, label: Text(tr(ref, 'pace_${value.name}'))),
+              ],
+              selected: {ref.watch(animPaceProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(animPaceProvider.notifier).set(picked.first),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('tower_auto_roll_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_auto_roll_setting_title')),
+              subtitle: Text(tr(ref, 'tower_auto_roll_setting_desc')),
+              value: ref.watch(towerAutoFirstRollProvider),
+              onChanged: (value) => ref
+                  .read(towerAutoFirstRollProvider.notifier)
+                  .setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_foe_real_dice_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
+              subtitle: Text(tr(ref, 'tower_foe_real_dice_setting_desc')),
+              value: ref.watch(towerFoeRealDiceProvider),
+              onChanged: (value) =>
+                  ref.read(towerFoeRealDiceProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('armour_meter_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'armour_meter_setting_title')),
+              subtitle: Text(tr(ref, 'armour_meter_setting_desc')),
+              value: ref.watch(armourTryProvider),
+              onChanged: (value) =>
+                  ref.read(armourTryProvider.notifier).setEnabled(value),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
@@ -500,6 +625,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             const SizedBox(height: 24),
+            SwitchListTile(
+              key: const Key('feedback_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'feedback_setting_title')),
+              subtitle: Text(tr(ref, 'feedback_setting_desc')),
+              value: ref.watch(feedbackEnabledProvider),
+              onChanged: (value) =>
+                  ref.read(feedbackEnabledProvider.notifier).setEnabled(value),
+            ),
             const SlowFramesSettings(),
             if (isEditMode) ...[
               const SizedBox(height: 24),

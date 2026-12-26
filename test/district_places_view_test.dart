@@ -3,7 +3,6 @@
 // alone with its handle, the arrival's ease, a pin's card, the list rising at
 // full zoom, a place's ways, the way back.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +15,7 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'district_places_steps.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 final _list = find.byKey(const ValueKey('journey_city_list'));
 final _ways = find.byWidgetPredicate((w) =>
@@ -25,9 +25,7 @@ final _ways = find.byWidgetPredicate((w) =>
 void main() {
   testWidgets('the map first, the places one tap away, a place\'s ways',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
 

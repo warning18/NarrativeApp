@@ -18,9 +18,12 @@ import '../utils/pixel_icons/game_pixel_icons.dart';
 import 'clan_glance.dart' show ClanMarks;
 import 'pixel_banner.dart';
 import 'sign_widgets.dart';
+import 'story_panel.dart' show StoryPlate;
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 /// The colour of a foe's square, and of the Hunted end of a meter.
-const Color clanFoeColor = Color(0xFFD9544D);
+const Color clanFoeColor = Palette.bloodDark;
 
 /// [tier]'s colour (see tierColor), the same on every screen.
 Color standingTierColor(StandingTier tier) => Color(tierColor(tier));
@@ -146,10 +149,10 @@ class _StandingMeterPainter extends CustomPainter {
       bar,
       Paint()
         ..shader = const LinearGradient(colors: [
-          Color(0xFF8A1A1A),
+          Palette.red32,
           Color(0xFF4A4740),
-          Color(0xFF7DBE6A),
-          Color(0xFFF2C14E),
+          Palette.healDark,
+          Palette.goldDark,
         ], stops: [
           0,
           0.5,
@@ -161,8 +164,7 @@ class _StandingMeterPainter extends CustomPainter {
     if (from != null && glow > 0) {
       final a = _x(math.min(from, glowTo), size.width);
       final b = _x(math.max(from, glowTo), size.width);
-      final colour =
-          glowTo >= from ? const Color(0xFFF2C14E) : const Color(0xFFD9544D);
+      final colour = glowTo >= from ? Palette.goldDark : Palette.bloodDark;
       final span =
           Rect.fromLTRB(a, top - 2, math.max(b, a + 3), top + barHeight + 2);
       canvas.drawRRect(
@@ -314,36 +316,22 @@ class FactionStandingCard extends ConsumerWidget {
     final notifier = ref.read(playerSessionProvider.notifier);
     int chapter() => ref.read(reachedChapterProvider);
 
-    return Card(
-      key: Key('faction_card_${faction.id}'),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      shape: sworn
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                  color: standingTierColor(StandingTier.sworn), width: 1.5))
-          : null,
-      child: Padding(
+    final clanColor = Color(faction.color);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: StoryPlate(
+        key: Key('faction_card_${faction.id}'),
+        title: faction.nameFor(lang),
+        color: clanColor,
+        frame: sworn ? standingTierColor(StandingTier.sworn) : null,
+        lead: PatronEmblem(patron: faction.patron, size: 18),
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         child: _WithBanner(
           factionId: faction.id,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  PatronEmblem(patron: faction.patron, size: 30),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(faction.nameFor(lang),
-                        style: theme.textTheme.titleSmall),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: StandingTierLabel(value: value, language: lang),
-                  ),
-                ],
-              ),
+              StandingTierLabel(value: value, language: lang),
               const SizedBox(height: 4),
               StandingMeter(value: value),
               if (subclans.isNotEmpty || sworn) ...[
@@ -372,7 +360,7 @@ class FactionStandingCard extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.military_tech,
-                                  size: 18,
+                                  size: IconSize.s16,
                                   color: standingTierColor(StandingTier.sworn)),
                               Flexible(
                                 child: Text(
@@ -480,7 +468,7 @@ class _FactionShops extends ConsumerWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ShopPixelIcon(e.key, size: 18),
+                ShopPixelIcon(e.key, size: IconSize.s16),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -519,7 +507,7 @@ class LostClanEmblem extends StatelessWidget {
     if (stage >= _ownHandNameStage) return emblem;
     return ColorFiltered(
       key: Key('lost_clan_silhouette_${faction.id}'),
-      colorFilter: const ColorFilter.mode(Color(0xFF2B2A28), BlendMode.srcIn),
+      colorFilter: const ColorFilter.mode(Palette.night16, BlendMode.srcIn),
       child: emblem,
     );
   }

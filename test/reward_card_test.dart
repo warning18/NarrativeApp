@@ -14,6 +14,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/reward_card.dart';
 import 'package:narrative_data_app/widgets/reward_cards.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 final _shotKey = GlobalKey();
 
@@ -86,9 +87,7 @@ void main() {
 
   testWidgets('quest complete: header, a row each, the note, the button',
       (tester) async {
-    tester.view.physicalSize = const Size(400, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(400, 760));
     var done = 0;
     await tester.pumpWidget(_host((context) => Center(
           child: RewardCard(data: _quest(context), onDone: () => done++),
@@ -119,9 +118,7 @@ void main() {
   });
 
   testWidgets('a level reached fills the bar and says so', (tester) async {
-    tester.view.physicalSize = const Size(360, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 700));
     await tester.pumpWidget(_host((context) => Center(
           child: RewardCard(
               data: questRewardCard(context,
@@ -155,9 +152,7 @@ void main() {
   });
 
   testWidgets('with reduced motion the rows are simply there', (tester) async {
-    tester.view.physicalSize = const Size(400, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(400, 760));
     await tester.pumpWidget(MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
       child: _host((context) => Center(
@@ -178,9 +173,7 @@ void main() {
   });
 
   testWidgets('showRewardCard waits for its button', (tester) async {
-    tester.view.physicalSize = const Size(400, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(400, 760));
     late BuildContext host;
     await tester.pumpWidget(_host((context) {
       host = context;
@@ -200,9 +193,7 @@ void main() {
   testWidgets(
       'quest complete, banner-led: the chapter\u2019s art and two counters',
       (tester) async {
-    tester.view.physicalSize = const Size(400, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(400, 760));
     await tester.pumpWidget(_host((context) => Center(
           child: RewardCard(data: _quest(context, banner: true), onDone: () {}),
         )));

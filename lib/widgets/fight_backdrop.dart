@@ -6,6 +6,7 @@
 // stage is a few shapes, so it costs nothing to ship and looks the same each
 // time.
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -13,7 +14,9 @@ import 'package:flutter/scheduler.dart';
 import '../combat/field_anomaly.dart';
 import '../data/climate.dart';
 import 'fight_pixel_stage.dart';
+import 'fight_plates.dart';
 import 'side_view/side_view.dart' show SideParticles, paintSideParticles;
+import '../theme/palette.dart';
 
 /// The colours of one stage, sky to ground.
 class FightScenery {
@@ -54,36 +57,36 @@ class FightScenery {
             light: Color(0xFFFFF1CC)),
         FightStage.saltFlats => const FightScenery(
             skyTop: Color(0xFF9FC1CF),
-            skyLow: Color(0xFFF1EBDD),
+            skyLow: Palette.amber91,
             far: Color(0xFFC9BEA0),
             mid: Color(0xFFDAD0B6),
             ground: Color(0xFFD8CAA6),
-            dark: Color(0xFFA3865A),
-            light: Color(0xFFFFFFFF)),
+            dark: Palette.stone50,
+            light: Palette.white),
         FightStage.waves => const FightScenery(
             skyTop: Color(0xFF38607E),
             skyLow: Color(0xFF9CC3D6),
-            far: Color(0xFF2F5D7C),
+            far: Palette.cyan34,
             mid: Color(0xFF28506C),
-            ground: Color(0xFF1E3F57),
+            ground: Palette.blue23,
             dark: Color(0xFF14293A),
-            light: Color(0xFFCFE3EE)),
+            light: Palette.cyan87),
         FightStage.ash => const FightScenery(
             skyTop: Color(0xFF6D6963),
             skyLow: Color(0xFFA79F94),
             far: Color(0xFF4D4A45),
-            mid: Color(0xFF5F5B55),
+            mid: Palette.stone35a,
             ground: Color(0xFF4A4743),
             dark: Color(0xFF2E2C29),
             light: Color(0xFFE9A35B)),
         FightStage.terraces => const FightScenery(
             skyTop: Color(0xFF8E4B3A),
             skyLow: Color(0xFFE0A27A),
-            far: Color(0xFF6E3527),
+            far: Palette.red29,
             mid: Color(0xFF8A4632),
             ground: Color(0xFF723A2B),
             dark: Color(0xFF4A241B),
-            light: Color(0xFFE9B48A)),
+            light: Palette.orange73a),
         FightStage.cliffs => const FightScenery(
             skyTop: Color(0xFF7FA3B5),
             skyLow: Color(0xFFD7E1DC),
@@ -91,7 +94,7 @@ class FightScenery {
             mid: Color(0xFF52625A),
             ground: Color(0xFF45544D),
             dark: Color(0xFF2F3A35),
-            light: Color(0xFFD9DDD2)),
+            light: Palette.paper85),
         FightStage.reeds => const FightScenery(
             skyTop: Color(0xFF7A8C80),
             skyLow: Color(0xFFB9C4A8),
@@ -99,26 +102,26 @@ class FightScenery {
             mid: Color(0xFF3E4A3A),
             ground: Color(0xFF2E3A36),
             dark: Color(0xFF1E2724),
-            light: Color(0xFFA9B59A)),
+            light: Palette.stone66),
         FightStage.snow => const FightScenery(
             skyTop: Color(0xFFA9BCCC),
             skyLow: Color(0xFFF0F4F8),
-            far: Color(0xFF9AA7B4),
+            far: Palette.stone65a,
             mid: Color(0xFFC9D3DD),
             ground: Color(0xFFE3EAF0),
             dark: Color(0xFFA7B6C4),
-            light: Color(0xFFFFFFFF)),
+            light: Palette.white),
         FightStage.glass => const FightScenery(
             skyTop: Color(0xFF8D86A0),
             skyLow: Color(0xFFD9D4DC),
-            far: Color(0xFF6E6A73),
+            far: Palette.stone43,
             mid: Color(0xFF857F8E),
-            ground: Color(0xFFA7A39C),
+            ground: Palette.stone63,
             dark: Color(0xFF5A5470),
-            light: Color(0xFFE9E6DF)),
+            light: Palette.paper89a),
         FightStage.hall => const FightScenery(
             skyTop: Color(0xFF2C2A33),
-            skyLow: Color(0xFF4A4552),
+            skyLow: Palette.night30,
             far: Color(0xFF1F1D25),
             mid: Color(0xFF34313D),
             ground: Color(0xFF3A3642),
@@ -177,9 +180,9 @@ class FightScenery {
             skyLow: Color(0xFFC59A78),
             far: Color(0xFF27425C),
             mid: Color(0xFF1F364B),
-            ground: Color(0xFF5A4636),
+            ground: Palette.night28,
             dark: Color(0xFF2C2118),
-            light: Color(0xFFFFC66B)),
+            light: Palette.orange71a),
         FightStage.pass => const FightScenery(
             skyTop: Color(0xFF8AA0AE),
             skyLow: Color(0xFFDCD3BC),
@@ -230,7 +233,17 @@ class FightBackdrop extends StatefulWidget {
     this.ground = true,
     this.weather = true,
     this.events = true,
+    this.plate,
+    this.heavy = false,
   });
+
+  /// A heavier fall of the day's rain and ash (the Tower's fights, whose
+  /// plates carry no weather of their own).
+  final bool heavy;
+
+  /// The asset of this stage's picture at this place (fightPlateAsset), if
+  /// it has one: drawn full-bleed in place of the code painter.
+  final String? plate;
 
   /// Which layers this one draws: the ground with its night and lamps, the
   /// day's weather, the anomaly. The fight stacks three of them: the ground
@@ -279,11 +292,27 @@ class _FightBackdropState extends State<FightBackdrop>
   bool _still(BuildContext context) =>
       MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
+  /// The picture, once decoded (null while it loads or when there is none).
+  ui.Image? _plate;
+
+  void _readPlate() {
+    final asset = widget.plate;
+    _plate = asset == null ? null : FightPlateImages.of(asset);
+  }
+
+  void _plateArrived() {
+    if (!mounted || _plate != null || widget.plate == null) return;
+    _readPlate();
+    if (_plate != null) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     _level = _target;
     _frame.tick(0, _level);
+    _readPlate();
+    FightPlateImages.loaded.addListener(_plateArrived);
   }
 
   /// Whether motion is allowed here (not reduced, and the page is live).
@@ -323,6 +352,7 @@ class _FightBackdropState extends State<FightBackdrop>
   @override
   void didUpdateWidget(FightBackdrop old) {
     super.didUpdateWidget(old);
+    if (old.plate != widget.plate) _readPlate();
     _sync();
   }
 
@@ -344,6 +374,7 @@ class _FightBackdropState extends State<FightBackdrop>
 
   @override
   void dispose() {
+    FightPlateImages.loaded.removeListener(_plateArrived);
     _ticker?.dispose();
     _frame.dispose();
     super.dispose();
@@ -362,6 +393,8 @@ class _FightBackdropState extends State<FightBackdrop>
           light: widget.light,
           ground: widget.ground,
           weather: widget.weather,
+          plate: _plate,
+          heavy: widget.heavy,
         ),
       ),
     );
@@ -377,6 +410,8 @@ class _FightBackdropPainter extends CustomPainter {
     required this.light,
     this.ground = true,
     this.weather = true,
+    this.heavy = false,
+    this.plate,
   })  : _frame = frame,
         super(repaint: frame);
 
@@ -387,6 +422,8 @@ class _FightBackdropPainter extends CustomPainter {
   final double light;
   final bool ground;
   final bool weather;
+  final bool heavy;
+  final ui.Image? plate;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -401,17 +438,21 @@ class _FightBackdropPainter extends CustomPainter {
       light: light,
       ground: ground,
       weather: weather,
+      heavy: heavy,
+      plate: plate,
     );
   }
 
   @override
   bool shouldRepaint(_FightBackdropPainter old) =>
+      old.plate != plate ||
       old.stage != stage ||
       old.sky != sky ||
       old.anomalyId != anomalyId ||
       old.light != light ||
       old.ground != ground ||
-      old.weather != weather;
+      old.weather != weather ||
+      old.heavy != heavy;
 }
 
 /// One frame of the backdrop, from time and level alone (so a test can draw
@@ -427,12 +468,16 @@ void paintFightBackdrop(
   double light = 1,
   bool ground = true,
   bool weather = true,
+  bool heavy = false,
+  ui.Image? plate,
 }) {
   if (size.isEmpty) return;
   final scenery = FightScenery.of(stage);
   canvas.save();
   canvas.clipRect(Offset.zero & size);
-  if (ground) {
+  if (ground && plate != null) {
+    _paintPlate(canvas, size, plate);
+  } else if (ground) {
     paintPixelStage(canvas, size, stage,
         stars: light <= 0.5 ? 34 : (light < 1 ? 8 : 0));
   }
@@ -445,9 +490,33 @@ void paintFightBackdrop(
     WeatherKind.fog => SideParticles.fog,
     _ => SideParticles.none,
   };
-  if (weather && particles != SideParticles.none && stage != FightStage.hall) {
+  // The Tower's fog and ash have their own pixel weather (the user's note of
+  // 25 December: the fog read as a faint darkening, the ash as too little):
+  // fog as slow low banks over the ground and the far wall, ash as grey
+  // flakes with a few embers. Behind the foes, their bars and the die.
+  final towerSky = heavy &&
+      stage != FightStage.hall &&
+      (sky == WeatherKind.fog || sky == WeatherKind.ash);
+  if (weather && towerSky) {
+    final cell = size.width / pixelStageColumns;
+    if (sky == WeatherKind.fog) {
+      paintTowerFog(canvas, size, t, cell);
+    } else {
+      paintTowerAsh(canvas, size, t, cell);
+    }
+  } else if (weather &&
+      particles != SideParticles.none &&
+      stage != FightStage.hall) {
+    // The Tower's fights (heavy) fill the whole screen: rain and ash fall
+    // heavier, the rest at their usual strength, and none as a wash or slab.
+    final strength = !heavy
+        ? 0.6
+        : (particles == SideParticles.rain || particles == SideParticles.ash)
+            ? 1.8
+            : 1.0;
     paintSideParticles(
-        canvas, size, particles, 0.6, t, size.width / pixelStageColumns);
+        canvas, size, particles, strength, t, size.width / pixelStageColumns,
+        soft: heavy);
   }
   if (anomalyId != null && level > 0) {
     _paintAnomaly(canvas, size, anomalyId, scenery, t, level);
@@ -461,8 +530,29 @@ void paintFightBackdrop(
     );
   }
   // The lamps and torches shine through the dark.
-  if (ground) paintPixelLights(canvas, size, stage, lit: light < 1);
+  // (A picture has its lamps painted in it.)
+  if (ground && plate == null) {
+    paintPixelLights(canvas, size, stage, lit: light < 1);
+  }
   canvas.restore();
+}
+
+/// [plate] cover-fit, centred, pixels kept hard.
+void _paintPlate(Canvas canvas, Size size, ui.Image plate) {
+  final w = plate.width.toDouble();
+  final h = plate.height.toDouble();
+  final k = math.max(size.width / w, size.height / h);
+  final src = Rect.fromCenter(
+      center: Offset(w / 2, h / 2),
+      width: size.width / k,
+      height: size.height / k);
+  canvas.drawImageRect(
+      plate,
+      src,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false);
 }
 
 double _h(num n) {
@@ -517,7 +607,7 @@ void _flash(Canvas canvas, Size size, double t, double level) {
   final f = phase > 3.2 && phase < 3.5
       ? (phase < 3.3 ? 0.5 : (phase < 3.4 ? 0.12 : 0.3))
       : 0.0;
-  if (f > 0) _veil(canvas, size, const Color(0xFFEAF4FF), f * level);
+  if (f > 0) _veil(canvas, size, Palette.blue96, f * level);
 }
 
 void _motes(Canvas canvas, Size size, double t, Color colour, double level,
@@ -550,6 +640,91 @@ void _fogBanks(Canvas canvas, Size size, double t, Color colour, double level) {
         paint);
   }
 }
+
+/// The Tower's fog in a fight, in pixels: slow banks drifting over the far
+/// wall and, thicker, over the ground; a few cells of each bank thinned so it
+/// reads as fog, not as slabs. [t] in seconds; still when motion is reduced.
+void paintTowerFog(Canvas canvas, Size size, double t, double cell) {
+  final px = math.max(3.0, cell * 3).floorToDouble();
+  final paint = Paint()..isAntiAlias = false;
+  // (top of the band, its height, banks, alpha, drift in cells a second)
+  const bands = [
+    (0.30, 0.12, 4, 0.16, 0.6), // the far wall
+    (0.62, 0.30, 6, 0.26, 1.0), // the ground
+  ];
+  for (var b = 0; b < bands.length; b++) {
+    final (top, height, banks, alpha, drift) = bands[b];
+    for (var k = 0; k < banks; k++) {
+      final seed = b * 31 + k;
+      final w = size.width * (0.45 + _h(seed + 1) * 0.35);
+      final h = size.height * height * (0.45 + _h(seed + 2) * 0.4);
+      final span = size.width + w;
+      final x = ((_h(seed + 3) * span + t * drift * px * (0.6 + _h(seed + 4))) %
+              span) -
+          w;
+      final y = size.height * (top + _h(seed + 5) * height * 0.7);
+      // A bank in stepped rows (one rect a row: the frame costs like the
+      // rain's), widest in its middle, each row's ends snapped to the grid.
+      final cx = x + w / 2;
+      for (var ry = 0.0; ry < h; ry += px) {
+        final row = ry / h; // 0 top, 1 bottom
+        // The far wall's thin banks taper to points; the ground's are full.
+        final shape = b == 0
+            ? math.sin(math.pi * row)
+            : math.sqrt(math.sin(math.pi * row));
+        final half =
+            w / 2 * shape * (0.85 + 0.15 * _h(seed * 7 + (ry / px).floor()));
+        final left = ((cx - half) / px).floorToDouble() * px;
+        final right = ((cx + half) / px).ceilToDouble() * px;
+        // Every other row thinner: a mist's lines, not a slab.
+        final thin = (ry / px).floor().isOdd ? 0.8 : 1.0;
+        paint.color = _towerFog.withValues(
+            alpha: alpha * thin * (0.5 + 0.5 * math.sin(math.pi * row)));
+        canvas.drawRect(Rect.fromLTRB(left, y + ry, right, y + ry + px), paint);
+      }
+    }
+  }
+}
+
+/// The Tower's ash in a fight, in pixels: grey flakes, some light some dark,
+/// falling slowly with a sway (snow falls white and round), and a few embers
+/// rising and flickering.
+void paintTowerAsh(Canvas canvas, Size size, double t, double cell) {
+  final px = math.max(3.0, cell * 2).floorToDouble();
+  final paint = Paint()..isAntiAlias = false;
+  for (var i = 0; i < 90; i++) {
+    final p = ((t * (0.05 + _h(i) * 0.05)) + _h(i + 40)) % 1.0;
+    final x =
+        (size.width * _h(i + 7) + math.sin(t * 0.9 + i) * px * 3) % size.width;
+    final y = p * (size.height + px * 4) - px * 2;
+    // Mid and steel greys (ash, never white snow), a rare pale fleck,
+    // smaller.
+    final pale = i % 9 == 0;
+    final tone = pale
+        ? Color(ApolloTones.smoke[0])
+        : (i.isEven ? Color(ApolloTones.smoke[1]) : Palette.apolloSteel);
+    paint.color = tone.withValues(alpha: pale ? 0.7 : 0.9);
+    // A flake: one cell, or two side by side tumbling (never a pale one).
+    final wide = !pale && (t * 2 + i).floor() % 3 == 0;
+    canvas.drawRect(Rect.fromLTWH(x, y, wide ? px * 2 : px, px), paint);
+  }
+  for (var i = 0; i < 7; i++) {
+    final p = ((t * (0.06 + _h(i + 80) * 0.05)) + _h(i + 90)) % 1.0;
+    final x = size.width * _h(i + 85) + math.sin(t * 1.6 + i * 2) * px * 2;
+    final y = size.height * (1 - p);
+    final flicker = 0.5 + 0.5 * math.sin(t * 9 + i * 3);
+    final life = math.sin(math.pi * p);
+    final ember = Color(ApolloTones.fire[i.isEven ? 0 : 1]);
+    // A spark: a small core with a fading cell under it as it rises.
+    final spark = px;
+    paint.color = ember.withValues(alpha: 0.3 * life);
+    canvas.drawRect(Rect.fromLTWH(x, y + spark, spark, spark), paint);
+    paint.color = ember.withValues(alpha: (0.6 + 0.4 * flicker) * life);
+    canvas.drawRect(Rect.fromLTWH(x, y, spark, spark), paint);
+  }
+}
+
+const Color _towerFog = Color(0xFFE3E9E8);
 
 void _cracksGlow(
     Canvas canvas, Size size, double t, Color colour, double level) {
@@ -616,23 +791,9 @@ void _rays(Canvas canvas, Size size, double t, Color colour, double level) {
 }
 
 void _eclipse(Canvas canvas, Size size, double t, double level) {
-  _veil(canvas, size, const Color(0xFF05060F), 0.4 * level);
-  final at = Offset(size.width * 0.5, size.height * 0.2);
-  canvas.drawCircle(
-    at,
-    52,
-    Paint()
-      ..shader = RadialGradient(colors: [
-        const Color(0x00000000),
-        const Color(0xFFBFB6FF).withValues(alpha: 0.55 * level),
-        const Color(0x00000000),
-      ], stops: const [
-        0.55,
-        0.62,
-        1.0
-      ]).createShader(Rect.fromCircle(center: at, radius: 52)),
-  );
-  canvas.drawCircle(at, 30, Paint()..color = const Color(0xFF05060F));
+  // Only the dim here: the corona and the dark sun are the fight's whole-screen
+  // atmosphere now (anomaly_atmosphere.dart), so no solid disc sits on the board.
+  _veil(canvas, size, Palette.veilNight, 0.4 * level);
 }
 
 void _tide(Canvas canvas, Size size, double t, Color colour, double level) {
@@ -708,8 +869,8 @@ void _paintAnomaly(Canvas canvas, Size size, String id, FightScenery s,
     case 'heatstroke':
       _heat(canvas, size, t, level);
     case 'salt_glare':
-      _veil(canvas, size, const Color(0xFFFFFFFF), 0.32 * level);
-      _anomalyGlint(canvas, size, t, const Color(0xFFFFFFFF), level);
+      _veil(canvas, size, Palette.white, 0.32 * level);
+      _anomalyGlint(canvas, size, t, Palette.white, level);
     case 'brine_crust':
       _sheen(canvas, size, t, level);
     case 'sea_storm':
@@ -733,16 +894,16 @@ void _paintAnomaly(Canvas canvas, Size size, String id, FightScenery s,
       _motes(canvas, size, t * 6, const Color(0xFFF4F8FB), level,
           count: 40, up: false, radius: 2.6);
     case 'fog_bank':
-      _fogBanks(canvas, size, t, const Color(0xFFE3E9E8), level);
+      _fogBanks(canvas, size, t, _towerFog, level);
     case 'whiteout':
       _veil(canvas, size, const Color(0xFFF4F8FB), 0.4 * level);
-      _streaks(canvas, size, t, const Color(0xFFFFFFFF), level,
+      _streaks(canvas, size, t, Palette.white, level,
           count: 54, speed: 0.8, length: 26, slope: 0.22);
     case 'black_ice':
       _sheen(canvas, size, t, level);
       _anomalyGlint(canvas, size, t, const Color(0xFFDDF1FF), level);
     case 'earth_break':
-      _cracksGlow(canvas, size, t, const Color(0xFFE08A3C), level);
+      _cracksGlow(canvas, size, t, Palette.crackEmber, level);
     case 'rockslide':
     case 'cliff_fall':
     case 'collapse':
@@ -765,12 +926,12 @@ void _paintAnomaly(Canvas canvas, Size size, String id, FightScenery s,
       _motes(canvas, size, t, const Color(0xFFFFC46B), level,
           count: 32, radius: 2.6);
     case 'glass_field':
-      _anomalyGlint(canvas, size, t, const Color(0xFFFFFFFF), level);
+      _anomalyGlint(canvas, size, t, Palette.white, level);
       _veil(canvas, size, const Color(0xFFCFC6F2), 0.12 * level);
     case 'eclipse':
       _eclipse(canvas, size, t, level);
     case 'sunburst':
-      _rays(canvas, size, t, const Color(0xFFFFE9A8), level);
+      _rays(canvas, size, t, Palette.amber83, level);
     case 'wellspring':
       _motes(canvas, size, t, const Color(0xFF9CF0D2), level, count: 30);
     case 'tailwind':

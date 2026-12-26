@@ -26,6 +26,8 @@ void main() {
     expect(headAssetOf('brother_clement'), endsWith('/masked_penitent.png'));
     expect(headAssetOf('aurel_vane'), endsWith('/aurel_vane.png'));
     expect(headAssetOf('vica'), endsWith('/vica.png'));
+    // His icon is his own now; his head is still the smuggler captain's.
+    expect(headAssetOf('brine_jack'), endsWith('/smuggler_captain.png'));
   });
 
   testWidgets('no head: the initial; a voice icon when given', (tester) async {

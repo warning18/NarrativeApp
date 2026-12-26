@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import '../data/element_points.dart';
 import '../combat/skill_vfx.dart';
 import 'radar_chart.dart';
+import '../screens/tower/ink/ink_palette.dart';
+import '../screens/tower/tower_look.dart' show TowerPanelStyle;
+import '../theme/palette.dart';
 
 /// The abilities in the order the radar draws them, clockwise from the top.
 const List<String> abilityRadarOrder = [
@@ -33,10 +36,11 @@ String abilityAbbrevKey(String ability) => switch (ability) {
 
 /// A shape's colour for the abilities, the change colours, and a quiet one
 /// for what a shape is compared with.
-const Color radarGold = Color(0xFFF2C14E);
-const Color radarMore = Color(0xFF6FD08C);
+const Color radarGold = Palette.goldDark;
+const Color _more = Palette.green63;
+const Color radarMore = _more;
 const Color _radarLess = Color(0xFFEF5350);
-const Color _radarCompare = Color(0xFF9FB0C2);
+const Color _radarCompare = Palette.stone69;
 
 class AbilityRadar extends StatelessWidget {
   const AbilityRadar({
@@ -83,6 +87,12 @@ class AbilityRadar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    // The Tower's ink: the polygon in paper, a gain in paper, a loss in red.
+    final inked = TowerPanelStyle.of(context);
+    final radarMore = inked ? inkPaper : _more;
+    final radarLess = inked ? inkRed : _radarLess;
+    final shown = inked && color == radarGold ? inkPaper : color;
+
     final now = [
       for (final k in abilityRadarOrder) (values[k] ?? 0).toDouble()
     ];
@@ -116,7 +126,7 @@ class AbilityRadar extends StatelessWidget {
                     ? '${now[i] > was[i] ? '+' : '-'}${(now[i] - was[i]).abs().round()}'
                     : null,
             subColor: !picked && was != null && now[i] < was[i]
-                ? _radarLess
+                ? radarLess
                 : radarMore,
             onTap: onAxisTap == null ? null : () => onAxisTap!(k),
           );
@@ -170,7 +180,7 @@ class AbilityRadar extends StatelessWidget {
                 width: 5,
                 dots: false,
               ),
-            RadarLayer(values: now, color: color),
+            RadarLayer(values: now, color: shown),
           ],
           semanticsLabel: [
             for (final (i, k) in abilityRadarOrder.indexed)
@@ -198,7 +208,7 @@ class AbilityRadar extends StatelessWidget {
             spacing: 18,
             children: [
               legend(_radarCompare, beforeLabel!, dashed: true),
-              legend(color, nowLabel!),
+              legend(shown, nowLabel!),
             ],
           ),
         ],
@@ -224,7 +234,7 @@ class _ElementsCardState extends State<ElementsCard> {
   int _view = 0;
 
   static const Color _damage = Color(0xFFFF8A5C);
-  static const Color _resist = Color(0xFF9FC2D6);
+  static const Color _resist = Palette.cyan73;
 
   /// An element's name for a chart's corner: the long one (Lightning) as
   /// its short form.

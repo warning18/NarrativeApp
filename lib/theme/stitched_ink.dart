@@ -1,4 +1,7 @@
+import 'frame_style.dart';
 import 'package:flutter/material.dart';
+import 'palette.dart';
+import 'pixel_chip.dart';
 
 /// "Stitched Ink", the app's look: a dark book you read, stitched to a
 /// game you play.
@@ -26,6 +29,26 @@ class InkFonts {
   /// Chapters, places, screen titles.
   static const String display = 'IMFellEnglishSC';
 }
+
+/// Body text in the ink look: [InkFonts.prose] at [size] in [color]; the line
+/// [height] and the [weight] as the screen needs (the Tower's pages, which each
+/// declared their own copy before v2.10.398).
+TextStyle inkProse(double size, Color color,
+        {double? height = 1.2, FontWeight? weight}) =>
+    TextStyle(
+        fontFamily: InkFonts.prose,
+        fontSize: size,
+        height: height,
+        color: color,
+        fontWeight: weight);
+
+/// A title in the ink look: [InkFonts.display] at [size] in [color].
+TextStyle inkDisplay(double size, Color color, {double? height = 1.1}) =>
+    TextStyle(
+        fontFamily: InkFonts.display,
+        fontSize: size,
+        height: height,
+        color: color);
 
 /// Colours with a meaning beyond the [ColorScheme]: HP, attacks, mana,
 /// the Void, healing, and the page's seams. Read with
@@ -68,25 +91,25 @@ class InkColors extends ThemeExtension<InkColors> {
   final Color ash;
 
   static const InkColors dark = InkColors(
-    gold: Color(0xFFF2C14E),
-    blood: Color(0xFFD9544D),
-    ember: Color(0xFFE0762B),
-    tide: Color(0xFF4FB0B0),
-    voidColor: Color(0xFFA987EA),
-    heal: Color(0xFF7DBE6A),
-    seam: Color(0xFF3B3743),
-    ash: Color(0xFFA8A194),
+    gold: Palette.goldDark,
+    blood: Palette.bloodDark,
+    ember: Palette.emberDark,
+    tide: Palette.tideDark,
+    voidColor: Palette.voidDark,
+    heal: Palette.healDark,
+    seam: Palette.seamDark,
+    ash: Palette.ashDark,
   );
 
   static const InkColors light = InkColors(
-    gold: Color(0xFF8A5A00),
-    blood: Color(0xFFA5302A),
-    ember: Color(0xFFA84E12),
-    tide: Color(0xFF226565),
-    voidColor: Color(0xFF6A4FB0),
-    heal: Color(0xFF3D7A2C),
-    seam: Color(0xFFCFC4AE),
-    ash: Color(0xFF6B6356),
+    gold: Palette.goldLight,
+    blood: Palette.bloodLight,
+    ember: Palette.emberLight,
+    tide: Palette.tideLight,
+    voidColor: Palette.voidLight,
+    heal: Palette.healLight,
+    seam: Palette.seamLight,
+    ash: Palette.ashLight,
   );
 
   /// The theme's own, or the dark or light default when a theme was built
@@ -141,56 +164,56 @@ ColorScheme stitchedInkScheme(Brightness brightness) {
   if (brightness == Brightness.dark) {
     return const ColorScheme(
       brightness: Brightness.dark,
-      primary: Color(0xFFF2C14E),
-      onPrimary: Color(0xFF1A1408),
+      primary: Palette.goldDark,
+      onPrimary: Palette.amber7,
       primaryContainer: Color(0xFF2E2A1A),
-      onPrimaryContainer: Color(0xFFF2C14E),
-      secondary: Color(0xFF4FB0B0),
+      onPrimaryContainer: Palette.goldDark,
+      secondary: Palette.tideDark,
       onSecondary: Color(0xFF0E1A1A),
       secondaryContainer: Color(0xFF14262A),
       onSecondaryContainer: Color(0xFF7FD0D0),
-      tertiary: Color(0xFFA987EA),
+      tertiary: Palette.voidDark,
       onTertiary: Color(0xFF1A1225),
-      tertiaryContainer: Color(0xFF2A2233),
+      tertiaryContainer: Palette.night17,
       onTertiaryContainer: Color(0xFFC4B2EE),
-      error: Color(0xFFD9544D),
+      error: Palette.bloodDark,
       onError: Color(0xFF1A0908),
       errorContainer: Color(0xFF2E1A1A),
       onErrorContainer: Color(0xFFE88A84),
-      surface: Color(0xFF141217),
-      onSurface: Color(0xFFECE7DC),
-      onSurfaceVariant: Color(0xFFA8A194),
+      surface: Palette.night8,
+      onSurface: Palette.paper89,
+      onSurfaceVariant: Palette.ashDark,
       surfaceContainerLowest: Color(0xFF0E0D10),
-      surfaceContainerLow: Color(0xFF1A181E),
+      surfaceContainerLow: Palette.night11,
       surfaceContainer: Color(0xFF1F1C23),
-      surfaceContainerHigh: Color(0xFF24212A),
+      surfaceContainerHigh: Palette.night15a,
       surfaceContainerHighest: Color(0xFF29252E),
       surfaceTint: Colors.transparent,
-      outline: Color(0xFF5A5463),
-      outlineVariant: Color(0xFF3B3743),
-      inverseSurface: Color(0xFFECE7DC),
-      onInverseSurface: Color(0xFF141217),
-      inversePrimary: Color(0xFF8A5A00),
+      outline: Palette.stone36,
+      outlineVariant: Palette.seamDark,
+      inverseSurface: Palette.paper89,
+      onInverseSurface: Palette.night8,
+      inversePrimary: Palette.goldLight,
       shadow: Colors.black,
       scrim: Colors.black,
     );
   }
   return const ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF8A5A00),
-    onPrimary: Color(0xFFFFFFFF),
+    primary: Palette.goldLight,
+    onPrimary: Palette.white,
     primaryContainer: Color(0xFFF2DFB0),
     onPrimaryContainer: Color(0xFF3A2600),
     secondary: Color(0xFF226565),
-    onSecondary: Color(0xFFFFFFFF),
+    onSecondary: Palette.white,
     secondaryContainer: Color(0xFFCFE6E3),
     onSecondaryContainer: Color(0xFF0E3333),
-    tertiary: Color(0xFF6A4FB0),
-    onTertiary: Color(0xFFFFFFFF),
+    tertiary: Palette.voidLight,
+    onTertiary: Palette.white,
     tertiaryContainer: Color(0xFFE4DAF6),
     onTertiaryContainer: Color(0xFF2A1A55),
     error: Color(0xFFA5302A),
-    onError: Color(0xFFFFFFFF),
+    onError: Palette.white,
     errorContainer: Color(0xFFF5D9D5),
     onErrorContainer: Color(0xFF4A0E0A),
     surface: Color(0xFFF3EBD8),
@@ -206,7 +229,7 @@ ColorScheme stitchedInkScheme(Brightness brightness) {
     outlineVariant: Color(0xFFCFC4AE),
     inverseSurface: Color(0xFF231F1A),
     onInverseSurface: Color(0xFFF3EBD8),
-    inversePrimary: Color(0xFFF2C14E),
+    inversePrimary: Palette.goldDark,
     shadow: Colors.black,
     scrim: Colors.black,
   );
@@ -219,7 +242,7 @@ final PageTransitionsTheme _inkTransitions = PageTransitionsTheme(builders: {
 
 /// The app's theme over [scheme]: Stitched Ink's type, shapes and
 /// components, in whatever colours the palette gives.
-ThemeData buildAppTheme(ColorScheme scheme) {
+ThemeData buildAppTheme(ColorScheme scheme, {FrameStyle? frames}) {
   final dark = scheme.brightness == Brightness.dark;
   final ink = dark ? InkColors.dark : InkColors.light;
   // Seams and quiet text follow the scheme, so other palettes keep their
@@ -261,11 +284,54 @@ ThemeData buildAppTheme(ColorScheme scheme) {
       TextStyle(fontFamily: InkFonts.system, fontSize: 15, height: 1.2);
   const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 10);
 
+  final framed = frames;
+  final parchment = scheme.brightness == Brightness.light;
+  ButtonStyle frameButton(bool primary) => ButtonStyle(
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        foregroundColor: WidgetStatePropertyAll(
+            primary ? const Color(0xFFF4E8CF) : const Color(0xFFE8DCC0)),
+        shape: WidgetStateProperty.resolveWith((states) {
+          final off = states.contains(WidgetState.disabled);
+          final down = states.contains(WidgetState.pressed);
+          // Only the wood tier keeps the honey primary face: the bronze,
+          // sapphire and gold ones read as one flat colour, so iron, silver
+          // and gilt wear the kit's steel face.
+          final honey = primary && framed!.material == FrameMaterial.wood;
+          return FrameBorder(
+              piece: honey
+                  ? (off
+                      ? FramePiece.buttonPrimaryDisabled
+                      : down
+                          ? FramePiece.buttonPrimaryPressed
+                          : FramePiece.buttonPrimary)
+                  : (off
+                      ? FramePiece.buttonSecondaryDisabled
+                      : down
+                          ? FramePiece.buttonSecondaryPressed
+                          : FramePiece.buttonSecondary),
+              material: framed!.material,
+              env: EnvDecor.none,
+              pixel: framed.compactScale,
+              fillCenter: true,
+              plate: switch (framed.material) {
+                FrameMaterial.wood =>
+                  off ? Palette.brown13 : const Color(0xFF3B2814),
+                // The silver face has an engraved line across its middle,
+                // which would run through the label.
+                FrameMaterial.silver =>
+                  off ? const Color(0xFF3A3F47) : const Color(0xFF3E4856),
+                _ => null,
+              });
+        }),
+        padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
+      );
   return base.copyWith(
     pageTransitionsTheme: _inkTransitions,
     textTheme: textTheme,
     scaffoldBackgroundColor: scheme.surface,
-    extensions: [colors],
+    extensions: [colors, if (framed != null) framed],
     dividerTheme: DividerThemeData(color: scheme.outlineVariant),
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
@@ -304,11 +370,14 @@ ThemeData buildAppTheme(ColorScheme scheme) {
           )),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        shape: shape,
-        padding: buttonPadding,
-        textStyle: buttonText.copyWith(fontWeight: FontWeight.w600),
-      ),
+      style: framed != null
+          ? frameButton(true).merge(FilledButton.styleFrom(
+              textStyle: buttonText.copyWith(fontWeight: FontWeight.w600)))
+          : FilledButton.styleFrom(
+              shape: shape,
+              padding: buttonPadding,
+              textStyle: buttonText.copyWith(fontWeight: FontWeight.w600),
+            ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -348,19 +417,34 @@ ThemeData buildAppTheme(ColorScheme scheme) {
       color: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: radius, side: seamSide),
+      shape: framed != null
+          ? FrameBorder(
+              piece:
+                  parchment ? FramePiece.panelParchment : FramePiece.panelDark,
+              material: framed.material,
+              env: framed.env,
+              pixel: framed.compactScale)
+          : RoundedRectangleBorder(borderRadius: radius, side: seamSide),
     ),
     chipTheme: ChipThemeData(
-      shape: RoundedRectangleBorder(borderRadius: radius, side: seamSide),
+      shape: PixelChipBorder(side: seamSide),
       side: seamSide,
-      // Font and size only: the chip keeps its own colours for selected
-      // and disabled.
-      labelStyle: const TextStyle(fontFamily: InkFonts.system, fontSize: 12),
+      // Font, size and the theme's ink (without it a chip's label is white on
+      // the parchment in the light theme); the chip keeps its own fill for
+      // selected and disabled.
+      labelStyle: TextStyle(
+          fontFamily: InkFonts.system, fontSize: 12, color: scheme.onSurface),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: radius, side: seamSide),
+      shape: framed != null
+          ? FrameBorder(
+              piece: FramePiece.dialog,
+              material: framed.material,
+              env: framed.env,
+              pixel: framed.largeScale)
+          : RoundedRectangleBorder(borderRadius: radius, side: seamSide),
       titleTextStyle: TextStyle(
         fontFamily: InkFonts.display,
         fontSize: 24,
@@ -471,35 +555,6 @@ class StitchedEdgePainter extends CustomPainter {
   @override
   bool shouldRepaint(StitchedEdgePainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.width != width;
-}
-
-/// A small tag in the system face: a choice's cost ("+20 G"), a rarity,
-/// a condition.
-class InkTag extends StatelessWidget {
-  const InkTag({super.key, required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: const BorderRadius.all(Radius.circular(3)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: InkFonts.system,
-          fontSize: 12,
-          height: 1.2,
-          color: color,
-        ),
-      ),
-    );
-  }
 }
 
 /// Every screen change in the app: the new page fades in over 180 ms while

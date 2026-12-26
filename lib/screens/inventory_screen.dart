@@ -23,6 +23,9 @@ import '../widgets/inventory_parts.dart';
 import '../widgets/item_lore.dart';
 import '../widgets/item_stats.dart';
 import 'dice_loadout_screen.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/pixel_glyph.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
   const InventoryScreen({super.key, this.allyId});
@@ -149,14 +152,12 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                           _onCompareTap(context, items, itemId),
                       onCompareStart: _startCompareFrom,
                     ),
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
+                    loading: () => const InkLoading(),
                     error: (error, stack) => Center(
                         child:
                             Text('${tr(ref, 'failed_to_load_dice')}: $error')),
                   ),
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                  loading: () => const InkLoading(),
                   error: (error, stack) => Center(
                       child:
                           Text('${tr(ref, 'failed_to_load_items')}: $error')),
@@ -495,6 +496,35 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
               hasFreeCopy(id);
         }).toList();
 
+    Widget slotTile(String slot) {
+      final equippedId = _equippedInSlot(equippedIds, slot);
+      final equippedItem = equippedId != null
+          ? items[equippedId] as Map<String, dynamic>?
+          : null;
+      final candidates = candidatesFor(slot);
+      return InventorySlotTile(
+        key: Key('slot_$slot'),
+        slotLabel: inventorySlotName(lang, slot),
+        icon: equippedId != null
+            ? ItemPixelIcon(equippedId, equippedItem?['itemType']?.toString(),
+                size: IconSize.s32)
+            : PixelGlyph(inventorySlotGlyph(slot),
+                size: IconSize.s32, color: ink.ash, opacity: 0.7),
+        worn: equippedItem?['itemName']?.toString(),
+        tier: itemTierOf(equippedItem),
+        lit: equippedId == null && candidates.isNotEmpty,
+        tip: tr(ref, 'choose_item'),
+        clearTip: tr(ref, 'unequip'),
+        onTap: candidates.isEmpty
+            ? null
+            : () => _pickForSlot(
+                context, ref, slot, candidates, equippedId, equipFn, canEquip),
+        onClear: equippedId == null ? null : () => unequipFn(equippedId),
+      );
+    }
+
+    final hasBanner = ownedIds.contains(bannerItemId) ||
+        equippedIds.any((id) => id == bannerItemId);
     final slotTiles = <Widget>[
       // An ally's signature die is fixed at recruitment and never
       // player-swappable, so no choosing in that case.
@@ -511,7 +541,7 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
                         (equippedDie['faces'] as List?)?.length ??
                         6,
                     size: 26))
-            : Icon(Icons.casino, size: 24, color: ink.gold),
+            : Icon(Icons.casino, size: IconSize.s32, color: ink.gold),
         worn: equippedDiceId != null && equippedDie != null
             ? dieDisplayName(equippedDiceId, language: lang)
             : null,
@@ -522,32 +552,10 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
                 ? () => _setTab(InventoryTab.dice)
                 : () => _openDice(context, equippedDiceId),
       ),
+      // The Void Banner's slot is its own wide tile under the grid, once a
+      // banner is owned (v2.5.0).
       for (final slot in equipSlotOptions)
-        () {
-          final equippedId = _equippedInSlot(equippedIds, slot);
-          final equippedItem = equippedId != null
-              ? items[equippedId] as Map<String, dynamic>?
-              : null;
-          final candidates = candidatesFor(slot);
-          return InventorySlotTile(
-            key: Key('slot_$slot'),
-            slotLabel: inventorySlotName(lang, slot),
-            icon: equippedId != null
-                ? ItemPixelIcon(
-                    equippedId, equippedItem?['itemType']?.toString(),
-                    size: 24)
-                : Icon(inventorySlotIcon(slot), size: 24, color: ink.ash),
-            worn: equippedItem?['itemName']?.toString(),
-            lit: equippedId == null && candidates.isNotEmpty,
-            tip: tr(ref, 'choose_item'),
-            clearTip: tr(ref, 'unequip'),
-            onTap: candidates.isEmpty
-                ? null
-                : () => _pickForSlot(context, ref, slot, candidates, equippedId,
-                    equipFn, canEquip),
-            onClear: equippedId == null ? null : () => unequipFn(equippedId),
-          );
-        }(),
+        if (slot != bannerSlot) slotTile(slot),
     ];
 
     final shown = tab == InventoryTab.dice
@@ -709,15 +717,30 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
       padding: const EdgeInsets.all(16),
       children: [
         caption(tr(ref, 'equipment_section')),
-        GridView.count(
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 1.25,
+        GridView(
+          // A fixed height: a worn piece's name takes up to three lines (v1.989).
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            // Grows with the name's text size, up to the tile's own cap.
+            mainAxisExtent: 98 +
+                60 *
+                    (MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: slotTileMaxTextScale)
+                            .scale(1) -
+                        1),
+          ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: slotTiles,
         ),
+        // Found, the Banner has its own row, wide (shown only once owned: most
+        // of the game never meets it).
+        if (hasBanner) ...[
+          const SizedBox(height: 8),
+          SizedBox(height: 76, child: slotTile(bannerSlot)),
+        ],
         const SizedBox(height: 16),
         if (ownedIds.isEmpty)
           Padding(

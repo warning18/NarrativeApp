@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,12 +19,12 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/home_tab_provider.dart'
     show isGameRoute;
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
-import 'package:narrative_data_app/providers/map_look_provider.dart'
-    show chartGlobeProvider;
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 
 import 'qa_smoke_harness.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The scene to stand in, and what rules its town.
 const _towns = [
@@ -69,13 +68,9 @@ void main() {
       }
     };
     addTearDown(() => FlutterError.onError = previous);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
@@ -89,8 +84,6 @@ void main() {
         .read(playerSessionProvider.notifier)
         .loadSession(PlayerSession.fromJson(
             {'raceId': 'human', 'professionId': 'warrior'})));
-    await tester.runAsync(
-        () => container.read(chartGlobeProvider.notifier).choose(false));
     await tester.runAsync(
         () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
     await _settle(tester);

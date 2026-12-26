@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
+import 'support/pump.dart';
 
 void main() {
   // The paths from the file: the asset bundle's cached load does not come
@@ -46,9 +47,7 @@ void main() {
   testWidgets('a level\'s points are picks: one offer picked, then taken',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1600));
 
     await tester.pumpWidget(ProviderScope(
       overrides: overrides,
@@ -106,14 +105,14 @@ void main() {
     expect(find.text('4 picks'), findsOneWidget);
     expect(find.byKey(const Key('stat_pick_picker')), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
+    // Picks still waiting: no button to leave yet (v1.910).
+    expect(find.byKey(const Key('level_up_done')), findsNothing);
   });
 
   testWidgets('with no pick waiting the plain radar is the only one',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1600));
     await tester.pumpWidget(ProviderScope(
       overrides: overrides,
       child: const MaterialApp(home: LevelUpScreen()),
@@ -131,14 +130,15 @@ void main() {
     expect(find.byKey(const Key('level_up_radar')), findsOneWidget);
     expect(find.byKey(const Key('stat_pick_radar')), findsNothing);
     expect(find.textContaining('picks'), findsNothing);
+    // Nothing left to pick: the story's Level Up ends on a clear button.
+    expect(find.byKey(const Key('level_up_done')), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
   });
 
   testWidgets('the level-up pop-up shows the points and the grouped stats',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 740));
 
     await tester.pumpWidget(ProviderScope(
       overrides: overrides,

@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/ability_check.dart' show checkPasses;
 
+import '../combat/armour_meter.dart' show armourMeterStoryOn;
 import '../combat/combat_engine.dart'
     show
         chapterRewardMultiplier,
@@ -19,8 +20,10 @@ import '../combat/combat_engine.dart'
         lostFightXpShare,
         scaledReward,
         zoneBossEnemyIds;
-import '../combat/clan_dice.dart' show Resonance, resonanceOf, resonantFaces;
+import '../combat/fight_opening.dart' show resonatingFaces;
 import '../combat/context_rules.dart' show ContextRule, Reinforcement;
+import '../combat/field_anomaly.dart' show fightStageFromName;
+import '../combat/fight_ground_rule.dart' show fightGroundAt, isBossFight;
 import '../combat/gear_effects.dart';
 import '../combat/spec_variants.dart' show SpecVariantInfo, specVariantsFrom;
 import '../combat/specialisations.dart' show SpecInfo, specInfosFrom;
@@ -67,6 +70,7 @@ import '../data/sim_growth.dart';
 import '../data/sim_policy.dart';
 import '../data/skill_craft.dart' show skillCraftOpen;
 import '../data/sim_quests.dart';
+import '../data/sim_snapshot.dart';
 import '../data/temple.dart';
 import '../data/town_rulers.dart' show townRulers;
 import '../data/story_graph_integrity.dart';
@@ -105,6 +109,8 @@ import '../providers/clans_provider.dart' show loadClanData;
 import '../providers/player_session_provider.dart' show playerSessionProvider;
 import 'autoplay_summary_dialog.dart';
 import '../utils/game_icons.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 part 'playthrough_simulator/sim_engine.dart';
 part 'playthrough_simulator/sim_stats.dart';
@@ -651,7 +657,7 @@ class _PlaythroughSimulatorScreenState
           child: Row(
             children: [
               Icon(Icons.tune,
-                  size: 18,
+                  size: IconSize.s16,
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(width: 8),
               Expanded(
@@ -668,7 +674,7 @@ class _PlaythroughSimulatorScreenState
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.replay, size: 20),
+                    : const Icon(Icons.replay, size: IconSize.s16),
                 tooltip: tr(ref, 'auto_playthrough_button'),
                 onPressed: _running ? null : _run,
               ),

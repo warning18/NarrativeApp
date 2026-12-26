@@ -22,6 +22,7 @@ import 'package:narrative_data_app/widgets/roll_power_row.dart';
 import 'package:narrative_data_app/widgets/ward_mark.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -45,9 +46,7 @@ void main() {
   Future<ProviderContainer> open(WidgetTester tester,
       {PoliticsState? politics, int charges = 3}) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 700));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

@@ -98,6 +98,7 @@ class LootContext {
     this.conditionBonus = 0,
     this.tierFloor,
     this.tierShift = 0,
+    this.tierCeiling,
     this.preferredScalingStat = '',
     this.alignmentLabel = 'Neutral',
     this.ownedItemIds = const [],
@@ -145,9 +146,12 @@ class LootContext {
   /// enemy fled with part of.
   final int tierShift;
 
+  /// A hard ceiling on the tier, applied last: with [tierFloor] the same,
+  /// the chest is exactly that tier (the chapter chest, chapter_goals.dart).
+  final ChestTier? tierCeiling;
+
   /// The player's profession's `preferredScalingStat`, for the loot
-  /// affinity reweight (see professionLootAffinityBonus in
-  /// combat_engine.dart).
+  /// affinity reweight: an item scaling with it weighs more.
   final String preferredScalingStat;
 
   /// 'Good' / 'Neutral' / 'Evil' -- gear of the opposite alignment never
@@ -270,7 +274,9 @@ ChestTier? _tierFloorFor(LootContext context) {
 ChestTier finalTierFor(LootContext context, ChestTier rolled) {
   final floor = _tierFloorFor(context);
   final floored = floor == null ? rolled : _maxTier(rolled, floor);
-  return _shiftTier(floored, context.tierShift);
+  final shifted = _shiftTier(floored, context.tierShift);
+  final ceiling = context.tierCeiling;
+  return ceiling != null && shifted.index > ceiling.index ? ceiling : shifted;
 }
 
 /// Slots a chest of [tier] holds (before the Perception extra slot).
@@ -447,12 +453,16 @@ Map<String, double> _consumableWeightsFor(
   };
 }
 
-/// Rolls the whole chest for a won fight. [items] is the items db.
+/// Rolls the whole chest for a won fight. [items] is the items db. With
+/// [gearAndPotionsOnly] (the Tower's, v1.865) a slot that would hold a gold
+/// pouch holds a consumable, and one that would hold a charm or a tome holds
+/// gear: every slot is something a Tower hero can use.
 LootBoxResult rollLootBox(
   LootContext context,
   Map<String, dynamic> items,
-  Random random,
-) {
+  Random random, {
+  bool gearAndPotionsOnly = false,
+}) {
   final modifiers = fortuneModifiersFor(context);
   final roll = fortuneRollFor(context, 1 + random.nextInt(100));
   final rolled = tierForRoll(roll);
@@ -470,6 +480,13 @@ LootBoxResult rollLootBox(
 
   for (var slot = 0; slot < slotCount; slot++) {
     var kind = _rollSlotKind(tier, slot, random);
+    if (gearAndPotionsOnly) {
+      kind = switch (kind) {
+        _SlotKind.goldPouch => _SlotKind.consumable,
+        _SlotKind.charm || _SlotKind.tome => _SlotKind.gear,
+        _ => kind,
+      };
+    }
     for (var attempt = 0; attempt < 3; attempt++) {
       switch (kind) {
         case _SlotKind.goldPouch:
@@ -501,7 +518,7 @@ LootBoxResult rollLootBox(
           // No eligible gear left (everything owned already, or the
           // rarity band is empty this chapter) -- fall back to a tome
           // for a big chest, a consumable otherwise, never to nothing.
-          kind = tier.index >= ChestTier.gold.index
+          kind = tier.index >= ChestTier.gold.index && !gearAndPotionsOnly
               ? _SlotKind.tome
               : _SlotKind.consumable;
           continue;

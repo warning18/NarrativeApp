@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,9 +48,7 @@ void main() {
 
   /// A phone-sized page.
   Widget host(WidgetTester tester, Widget child) {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     return MaterialApp(home: Scaffold(body: child));
   }
 
@@ -83,13 +82,10 @@ void main() {
         findsOneWidget);
     // Pins show in the district: tap the first way's pin.
     final way = chart.waysIn('wharf').first;
-    final b = chart.buildingOf(way)!;
-    final zoom = 390 / wharf.box.width < 760 / wharf.box.height
-        ? 390 / wharf.box.width
-        : 760 / wharf.box.height;
-    final pin = const Offset(390 / 2, 760 * 0.42) +
-        (b.at - wharf.box.center) * zoom +
-        const Offset(0, -16);
+    // The pin is where the view draws it (the district is framed with room
+    // for its banners, v1.853).
+    final pin = (tester.state(find.byType(CityChartView)) as dynamic)
+        .debugPinCentre(way.id) as Offset;
     await tester.tapAt(topLeft + pin);
     await tester.pump();
     expect(find.byKey(const Key('city_chart_way_card')), findsOneWidget);
@@ -194,9 +190,7 @@ void main() {
       'the screen opens on the whole city and fogs three districts '
       'on request', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(const ProviderScope(
         child: MaterialApp(home: CityChartScreen(preview: true))));
     await tester.runAsync(
@@ -231,9 +225,7 @@ void main() {
       }
       await loader.load();
     }
-    tester.view.physicalSize = const Size(780, 860);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 860));
 
     Future<void> shot(String name, MapLook look,
         {Set<String>? explored,

@@ -1,0 +1,55 @@
+diff --git a/lib/screens/tower/ink/ink_season_settle.dart b/lib/screens/tower/ink/ink_season_settle.dart
+index d503b27e0..05dcb159e 100644
+--- a/lib/screens/tower/ink/ink_season_settle.dart
++++ b/lib/screens/tower/ink/ink_season_settle.dart
+@@ -137,7 +137,7 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
+       behavior: HitTestBehavior.translucent,
+       onPointerDown: (_) => _knocked(),
+       child: Stack(clipBehavior: Clip.none, children: [
+-        widget.child,
++        // QA trial: what settles is painted behind the piece's body.
+         Positioned.fill(
+           child: IgnorePointer(
+             child: CustomPaint(
+@@ -154,6 +154,7 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
+             ),
+           ),
+         ),
++        widget.child,
+       ]),
+     );
+   }
+@@ -202,6 +203,10 @@ class _SettlePainter extends CustomPainter {
+       _frost(canvas, s);
+       return;
+     }
++    // QA trial: no leaf or petal rests on a piece (one resting on a button
++    // reaches over the control above it); the frost stays.
++    return;
++    // ignore: dead_code
+     final names = _restSprites[season];
+     if (names == null || images.length < names.length) return;
+     final times = season == TowerSeason.autumn ? _leafAt : _petalAt;
+diff --git a/lib/screens/tower/tower_look.dart b/lib/screens/tower/tower_look.dart
+index 6436a0989..7364c5c80 100644
+--- a/lib/screens/tower/tower_look.dart
++++ b/lib/screens/tower/tower_look.dart
+@@ -130,6 +130,9 @@ class TowerNight extends ConsumerWidget {
+                         ? 0.7
+                         : 1.0),
+             child: Stack(fit: StackFit.passthrough, children: [
++              // QA trial: the season's fall behind the screen, never over it.
++              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
++                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
+               TowerPanelStyle(child: child),
+               // The fog's wisp over the whole screen, edge to edge, panels
+               // and all: very light, soft, no blocks (ink_mist.dart).
+@@ -142,8 +145,6 @@ class TowerNight extends ConsumerWidget {
+                       seed: runSeed,
+                       floor: floorNow,
+                       drift: drift)),
+-              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
+-                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
+               if (embers > 0)
+                 Positioned.fill(child: InkEmberLayer(count: embers)),
+             ])),

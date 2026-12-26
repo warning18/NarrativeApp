@@ -7,7 +7,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -76,9 +76,7 @@ Finder _tile(String label, {String? badge}) => find.byWidgetPredicate(
 void main() {
   testWidgets('the sellsword opens the fight; a Hex leaves a Steady die be',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // A one-face die, a Steady guard: its only face is its own opposite.
     SharedPreferences.setMockInitialValues({
       // The dice thrown at 4x: the tests wait a quarter of the throw (the

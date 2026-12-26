@@ -229,7 +229,7 @@ void main() {
     expect(fell('crows', 0), startsWith('Les Corneilles de Sel sont tombées'));
     expect(fell('penitents', 0), contains('sont tombés\u00a0'));
     expect(fell('compact', 0), contains('est tombé\u00a0'));
-    expect(fell('crows', 1), contains('Rimewell est au Dominion'));
+    expect(fell('crows', 1), contains('Rimewell est au Domaine'));
     expect(fell('crows', 1), contains('n’ont plus'));
     final war = territoryNews(AppLanguage.fr,
         place: 'le Quai Haut',

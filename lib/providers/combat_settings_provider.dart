@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/fight_pace.dart';
+
 /// An on/off setting saved in [SharedPreferences] under [prefsKey]. It
 /// starts at [defaultValue] and takes the saved value a moment later;
 /// anything that reads it once, at the start of something long (a ship
@@ -46,10 +48,38 @@ StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
 /// in combat, or a mighty blow lands. Defaults to on.
 final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 
+/// Whether the one-line description of a die's face has been shown (the first
+/// tap on a die of a fight, once: v2.10.269). Off until then.
+final faceTipSeenProvider = _flag('fight_face_tip_seen', false);
+
+/// Whether the new fight page's "Tap a foe to aim" hint has been shown (a
+/// first fight against two foes or more, once). Off until then.
+final aimHintSeenProvider = _flag('fight_aim_hint_seen', false);
+
+/// Whether the new fight page's "Tap to hurry" hint has been shown (the
+/// foes' turn of a first fight, once). Off until then.
+final hurryHintSeenProvider = _flag('fight_hurry_hint_seen', false);
+
+/// Whether the hero breathes (and walks in) where they stand, from Art's
+/// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
+final heroIdleAnimProvider = _flag('hero_idle_anim', true);
+
 /// Whether the post-fight spoils chest opens itself with every slot
 /// already revealed, instead of waiting for the player's tap. Defaults to
 /// off (the tap is the point).
 final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
+
+/// Whether a Tower fight's rounds open with the dice already rolled, so the
+/// first tap is Confirm or Reroll (the F8 note's A,
+/// docs/proposals/tower-fight-taps.md). Defaults to off. A climb takes it
+/// as it begins (TowerRun.autoFirstRoll): changing it mid-climb waits for
+/// the next one.
+final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
+
+/// The foes' own dice decide their turns (foe_real_dice.dart, the user's
+/// Option B): on by default since v2.10.393 (the user's "enemy die like the
+/// player's"); a climb takes it as it begins (TowerRun.foeRealDice).
+final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', true);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
@@ -123,9 +153,11 @@ enum DiceSpeed {
   final int factor;
 }
 
-/// The throw of the dice, before the faces read (it was 650 ms before
-/// v1.679).
-const Duration diceThrowBase = Duration(milliseconds: 1400);
+/// The throw of the dice, before the faces read: they are flung, bounce, roll
+/// over their edges at least a full turn and settle, at a pace the eye can
+/// follow (v2.10.19; 880 ms for the drop of v2.10.16, 650 ms before v1.679 and
+/// 1.4 s until v2.10.15).
+const Duration diceThrowBase = Duration(milliseconds: 1700);
 
 /// How long the dice rest on the board with their faces up before they can
 /// be tapped.
@@ -149,11 +181,13 @@ class _DiceSpeedNotifier extends StateNotifier<DiceSpeed> {
     final saved = prefs.getString(prefsKey);
     state = DiceSpeed.values
         .firstWhere((v) => v.name == saved, orElse: () => DiceSpeed.normal);
+    PaceNow.fastForward = state != DiceSpeed.normal;
   }
 
   Future<void> set(DiceSpeed value) async {
     _changed = true;
     state = value;
+    PaceNow.fastForward = value != DiceSpeed.normal;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(prefsKey, value.name);
   }
@@ -162,6 +196,50 @@ class _DiceSpeedNotifier extends StateNotifier<DiceSpeed> {
 /// How fast a fight's dice are thrown (see [DiceSpeed]).
 final diceSpeedProvider = StateNotifierProvider<_DiceSpeedNotifier, DiceSpeed>(
     (ref) => _DiceSpeedNotifier());
+
+class _PaceNotifier extends StateNotifier<FightPace> {
+  _PaceNotifier(this.prefsKey, {required this.isAction})
+      : super(FightPace.normal) {
+    _load();
+  }
+
+  final String prefsKey;
+  final bool isAction;
+  bool _changed = false;
+
+  void _publish(FightPace v) {
+    if (isAction) {
+      PaceNow.chosenAction = v.factor;
+    } else {
+      PaceNow.chosenAnim = v.factor;
+    }
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_changed || !mounted) return;
+    final saved = prefs.getString(prefsKey);
+    state = FightPace.values
+        .firstWhere((v) => v.name == saved, orElse: () => FightPace.normal);
+    _publish(state);
+  }
+
+  Future<void> set(FightPace value) async {
+    _changed = true;
+    state = value;
+    _publish(value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prefsKey, value.name);
+  }
+}
+
+/// The pace of a fight's turns (see [FightPace]).
+final actionPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
+    (ref) => _PaceNotifier('fight_action_pace', isAction: true));
+
+/// The speed of a fight's animations (see [FightPace]).
+final animPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
+    (ref) => _PaceNotifier('fight_anim_pace', isAction: false));
 
 /// Whether a story choice that moves the clans says so, in a muted line
 /// under it: "Vigil +5 · Dominion −5" (v1.195, see politicsHint). A

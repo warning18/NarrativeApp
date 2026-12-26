@@ -10,7 +10,12 @@ import 'text_placeholders.dart';
 const Map<String, List<String>> placeholderTextFields = {
   'spells': ['description', 'description_fr'],
   'item_sets': ['description', 'descriptionFr'],
-  'skills': ['description', 'description_fr'],
+  'skills': [
+    'description',
+    'description_fr',
+    'description_mage',
+    'description_mage_fr',
+  ],
   'spec_variants': ['text', 'text_fr', 'voice', 'voice_fr'],
 };
 

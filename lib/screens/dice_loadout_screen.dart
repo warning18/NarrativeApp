@@ -25,14 +25,17 @@ import '../utils/pixel_icons/game_pixel_icons.dart';
 import '../widgets/face_skill_sheet.dart';
 import '../widgets/detail_dialog.dart';
 import '../widgets/clan_die_gift.dart';
-import '../widgets/die_3d.dart';
 import '../widgets/die_skins.dart';
 import '../widgets/help_hint.dart';
 import '../widgets/poly_die.dart';
+import '../widgets/die_tile.dart';
 import '../widgets/rolling_die.dart';
 import 'skills/die_slot_ring.dart';
 import '../widgets/moments.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/pixel_glyph.dart';
 
 class DiceLoadoutScreen extends ConsumerStatefulWidget {
   const DiceLoadoutScreen({super.key, this.allyId, this.initialDieId});
@@ -101,11 +104,11 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
           data: (dice) => skillsAsync.when(
             data: (skills) =>
                 _buildBody(context, dice, skills, session, companion, ally),
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const InkLoading(),
             error: (error, stack) => InkErrorState(
                 message: tr(ref, 'failed_to_load_skills'), detail: error),
           ),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const InkLoading(),
           error: (error, stack) => InkErrorState(
               message: tr(ref, 'failed_to_load_dice'), detail: error),
         ),
@@ -504,7 +507,8 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
     showDetailDialog(
       context,
       title: skillDisplayName(skillId, language: ref.read(appLanguageProvider)),
-      description: skill?['description']?.toString() ?? '',
+      description:
+          skillDescriptionOf(skill, language: ref.read(appLanguageProvider)),
       icon: elementIcon(element),
       closeLabel: t('close_button'),
       rows: [
@@ -636,7 +640,7 @@ class _SkillChip extends StatelessWidget {
     final chip = GestureDetector(
       onTap: onTap,
       child: Chip(
-        avatar: Icon(kind.icon, size: 18, color: kind.color),
+        avatar: Icon(kind.icon, size: IconSize.s16, color: kind.color),
         label: Text(label),
         backgroundColor: kind.color.withValues(alpha: 0.12),
         side: BorderSide(color: rarity.color, width: 1.5),
@@ -833,7 +837,7 @@ class _FaceSlot extends StatelessWidget {
                 alignment:
                     compact ? Alignment.center : const Alignment(0, -0.35),
                 child: skillId != null
-                    ? SkillPixelIcon(skillId, size: compact ? 24 : 34)
+                    ? SkillPixelIcon(skillId, size: IconSize.s32)
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -869,8 +873,9 @@ class _FaceSlot extends StatelessWidget {
               Align(
                 alignment: Alignment.topRight,
                 child: locked
-                    ? Icon(Icons.lock_outline,
-                        size: compact ? 11 : 15, color: colorScheme.outline)
+                    ? PixelGlyph(PixelGlyphs.lock,
+                        size: compact ? IconSize.inline : IconSize.s16,
+                        color: colorScheme.outline)
                     : compact
                         ? const SizedBox.shrink()
                         : onClear != null
@@ -880,14 +885,16 @@ class _FaceSlot extends StatelessWidget {
                                 child: Tooltip(
                                   message: trFor(
                                       language, 'clear_assigned_skill_tooltip'),
-                                  child: const Icon(Icons.close, size: 16),
+                                  child: const Icon(Icons.close,
+                                      size: IconSize.s16),
                                 ),
                               )
                             : InkResponse(
                                 onTap: onPick,
                                 radius: 16,
                                 child: Icon(Icons.edit_outlined,
-                                    size: 16, color: colorScheme.primary),
+                                    size: IconSize.s16,
+                                    color: colorScheme.primary),
                               ),
               ),
               Align(
@@ -898,7 +905,8 @@ class _FaceSlot extends StatelessWidget {
                             '${skillDisplayName(overLimitSkillId!, language: language)}: '
                             '${trFor(language, 'face_over_limit_label')}',
                         child: Icon(Icons.warning_amber_rounded,
-                            size: compact ? 11 : 16, color: colorScheme.error),
+                            size: compact ? IconSize.inline : IconSize.s16,
+                            color: colorScheme.error),
                       )
                     : showOdds && !compact
                         ? Text('${(chance * 100).round()}%',
@@ -932,68 +940,6 @@ class _FaceSlot extends StatelessWidget {
       },
     );
   }
-}
-
-/// A face of a die as a side of its cube: a skill on it as its own pixel icon
-/// on a pale plaque ringed in what the skill does (the way the fight draws a
-/// skill face), any other face its type's icon over its value.
-DieCubeFace _cubeSide(Map<String, dynamic> face, String? assigned,
-    Map<String, dynamic> skills, double size) {
-  final skillId = faceSkillId(face, assigned);
-  final skill =
-      skillId == null ? null : skills[skillId] as Map<String, dynamic>?;
-  final kind = skillId == null
-      ? faceKind(face['type']?.toString() ?? '')
-      : skillKind(skill);
-  if (skillId != null) {
-    return DieCubeFace(
-      color: kind.color,
-      glyph: Container(
-        width: size * 0.72,
-        height: size * 0.72,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFFEFE6D2).withValues(alpha: 0.92),
-          border: Border.all(color: kind.color, width: size * 0.04 + 0.6),
-        ),
-        child: SkillPixelIcon(skillId, size: size * 0.55),
-      ),
-    );
-  }
-  final value = (face['value'] as num?)?.toInt() ?? 0;
-  return DieCubeFace(
-    color: kind.color,
-    glyph: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(kind.icon,
-            size: value > 0 ? size * 0.4 : size * 0.52, color: kind.color),
-        if (value > 0)
-          Text('$value',
-              style: TextStyle(
-                  fontSize: size * 0.28,
-                  fontWeight: FontWeight.bold,
-                  height: 1,
-                  color: kind.color)),
-      ],
-    ),
-  );
-}
-
-/// The six sides of a die: its faces from [first], repeated when it has fewer
-/// than six.
-List<DieCubeFace> _cubeSides(List<Map<String, dynamic>> faces,
-    Map<String, String> assignments, Map<String, dynamic> skills, double size,
-    {int first = 0}) {
-  return [
-    for (var slot = 0; slot < 6; slot++)
-      () {
-        final index = faces.length >= 6 ? first + slot : slot % faces.length;
-        return _cubeSide(
-            faces[index], assignments[index.toString()], skills, size);
-      }(),
-  ];
 }
 
 /// The dice a player owns, as small cubes to pick from.
@@ -1050,21 +996,10 @@ class _DieRail extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: Die3D(
-                          faces: _cubeSides(
-                              smithedFaces(
-                                  (dice[id]['faces'] as List)
-                                      .cast<Map<String, dynamic>>(),
-                                  session.upgradesOfDie(id)),
-                              session.diceSkillAssignments[id] ??
-                                  const <String, String>{},
-                              skills,
-                              26),
-                          accent: dieSkinOf(id).edge,
-                          size: 26,
-                          still: true,
-                          skin: dieSkinOf(id),
-                          shape: dieShapeOf((dice[id]['faces'] as List).length),
+                        child: DieTile(
+                          dieId: id,
+                          faces: (dice[id]['faces'] as List).length,
+                          size: 34,
                         ),
                       ),
                       Text(
@@ -1252,7 +1187,8 @@ class _DieStage extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             alignment: Alignment.centerLeft),
                         onPressed: () => onActivate(selected),
-                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        icon:
+                            const Icon(Icons.edit_outlined, size: IconSize.s16),
                         label: Text(t('pick_face_skill_title')),
                       ),
                   ],

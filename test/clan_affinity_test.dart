@@ -26,6 +26,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/clans_politics_screen.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -246,7 +247,7 @@ void main() {
   });
 
   group('fusions and ascensions', () {
-    test('a fusion needs both parents and Trusted with both clans', () {
+    test('a fusion needs both parents and Friend with both clans', () {
       expect(
           accordsFor('red', _ctx())
               .where((a) => a.skillId == 'fuse')
@@ -263,10 +264,12 @@ void main() {
       // A parent missing.
       expect(
           fusions('red', _at({'red': 30, 'blue': 30}), known: {'a1'}), isEmpty);
-      // Unknown with one of the clans, or only Friend with it.
+      // Unknown with one of the clans, or only Friendly with it.
       expect(fusions('red', _at({'red': 30})), isEmpty);
       expect(fusions('blue', _at({'red': 30})), isEmpty);
-      expect(fusions('red', _at({'red': 30, 'blue': 22})), isEmpty);
+      expect(fusions('red', _at({'red': 30, 'blue': 15})), isEmpty);
+      // Friend with both is enough (v1.979; was Trusted).
+      expect(fusions('red', _at({'red': 22, 'blue': 22})), ['fuse']);
       // Already known.
       expect(
           fusions('red', _at({'red': 30, 'blue': 30}),
@@ -284,7 +287,7 @@ void main() {
       expect(accordsFor('blue', friend), isEmpty);
       // Friendly is not enough.
       expect(accordsFor('red', _ctx(politics: _at({'red': 15}))), isEmpty);
-      // Both Trusted: the fusion joins it.
+      // Friend with both: the fusion joins it.
       expect(accordsFor('red', _ctx()).map((a) => a.skillId),
           containsAll(['fuse', 'rise']));
     });
@@ -449,9 +452,7 @@ void main() {
 
   testWidgets('the Affinities tab shows the matrix and the cards at 360 px',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     SharedPreferences.setMockInitialValues(
         {'app_language': 'en', 'tutorial_enabled': false});
     final container = ProviderContainer();

@@ -14,18 +14,24 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/encounter_figure.dart';
 import 'package:narrative_data_app/widgets/side_view/side_sprite.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 void main() {
   test('the events that put a figure on the road, and the art it wears', () {
     // The patrol is Inquisition soldiers: their art.
     expect(roadEncounterFigure('inquisition_patrol')!.sprite?.id,
         'inquisition_soldier_02');
-    // The scavengers' fight is with an enemy that has no art yet: a
-    // placeholder (sprite null), not nothing.
-    final scavengers =
-        roadEncounterFigure('scavengers', fightEnemyId: 'wreck_scavenger');
-    expect(scavengers, isNotNull);
-    expect(scavengers!.sprite, isNull);
+    // The scavengers' fight is with the Wreck Scavenger: its art.
+    expect(
+        roadEncounterFigure('scavengers', fightEnemyId: 'wreck_scavenger')!
+            .sprite
+            ?.id,
+        'wreck_scavenger');
+    // A fight with an enemy that has no art yet: a placeholder (sprite
+    // null), not nothing.
+    final thug = roadEncounterFigure('x', fightEnemyId: 'sore_loser');
+    expect(thug, isNotNull);
+    expect(thug!.sprite, isNull);
     // A fight with an enemy that has art wears it.
     expect(roadEncounterFigure('x', fightEnemyId: 'white_soldier')!.sprite?.id,
         'white_soldier');
@@ -68,9 +74,7 @@ void main() {
       await FightSpriteImages.load(set, bundle: rootBundle);
     });
     final out = Platform.environment['UX_SHOTS'];
-    tester.view.physicalSize = const Size(780, 420);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 420));
     final key = GlobalKey();
     final walk = EncounterWalk(sprite: set);
     await tester.pumpWidget(MaterialApp(

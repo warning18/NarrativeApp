@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +18,7 @@ import 'package:narrative_data_app/screens/story_graph_screen.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/screens/world_map_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -199,9 +199,7 @@ void main() {
   });
 
   testWidgets('play mode opens the world map from the header', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'player_session': json.encode({
         'raceId': 'human',
@@ -270,7 +268,7 @@ void main() {
     // stair and Vane's gate (v1.578).
     expect(find.text('Scenes read: 5 / 70'), findsOneWidget);
     // The rat was beaten; the rest are still unknown.
-    expect(find.text('Harbor Rat'), findsOneWidget);
+    expect(find.text('Harbour Rat'), findsOneWidget);
     expect(find.text('???'), findsNWidgets(5));
     // Next on the road, the ship-breaker's yard is not reached yet.
     expect(find.text('Next: ???'), findsOneWidget);
@@ -309,7 +307,7 @@ void main() {
     await tester.pump();
     expect(find.descendant(of: panel, matching: find.text('Alster')),
         findsOneWidget);
-    expect(find.text('Chapitre 1'), findsOneWidget);
+    expect(find.text('Chapitre 1\u00a0: La Ville en flammes'), findsOneWidget);
     await tester.runAsync(() => container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en));
@@ -330,9 +328,7 @@ void main() {
 
   testWidgets('the map zooms, changes look, and remembers what it showed',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'player_session': json.encode({
         'raceId': 'human',

@@ -15,6 +15,7 @@ import '../providers/tutorial_provider.dart';
 import '../theme/stitched_ink.dart';
 import '../widgets/speech_bubble.dart';
 import 'tutorial_topics.dart';
+import '../theme/icon_sizes.dart';
 
 // --- Targets --------------------------------------------------------------
 
@@ -73,6 +74,15 @@ BuildContext? _shownTarget(String id) {
     return state.context;
   }
   return null;
+}
+
+/// Where the [id] target on screen now sits, in global coordinates; null
+/// when it isn't shown (the Tower's practice coach lights it up).
+Rect? tutorialTargetRect(String id) {
+  final context = _shownTarget(id);
+  final box = context?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
 }
 
 /// Where [context] sits on the screen, cut to [screen]; null when none of
@@ -273,6 +283,15 @@ const String _angelSit =
     '$companionAssetsRoot/Make_it_with_angel_w/rotations/south.png';
 const String _demonSit =
     '$companionAssetsRoot/Make_it_with_demon_w/rotations/south.png';
+
+/// The guide's sitting picture for a hero of [alignment] ('Good', 'Evil' or
+/// another: the neutral one): the portrait a coach's bubble may wear (the
+/// practice fight's, v2.10.393; UX-2 draws it).
+String guidePortraitAsset(String alignment) => switch (alignment) {
+      'Good' => _angelSit,
+      'Evil' => _demonSit,
+      _ => _neutralSit,
+    };
 
 /// The tour itself, full screen over the app: the rest of the screen
 /// dimmed around the lit part, the guide dog, and what it says in a
@@ -681,7 +700,7 @@ class _GuideTourState extends ConsumerState<GuideTour>
                             theme.colorScheme.surface.withValues(alpha: 0.92),
                         minimumSize: const Size(0, 40),
                       ),
-                      icon: const Icon(Icons.close, size: 18),
+                      icon: const Icon(Icons.close, size: IconSize.s16),
                       label: Text(tr(ref, 'tut_skip')),
                     ),
                   ),

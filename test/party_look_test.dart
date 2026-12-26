@@ -17,6 +17,7 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/party_look.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _companions() =>
     jsonDecode(File('assets/gamedata/companions.json').readAsStringSync())
@@ -88,9 +89,7 @@ void main() {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
     final ids = _companions().keys.toList();
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     List<WalkingPartyMember> group(int from) => [
           const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),

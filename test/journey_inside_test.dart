@@ -4,7 +4,6 @@
 // the building with the ways kept inside, and the + button (or a pinch
 // out) goes back in; a way that leaves the building sits at its door.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,13 +14,12 @@ import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/room_plan_painter.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets('the Blind Beggar is drawn from inside, its ways at their spots',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
 
@@ -97,14 +95,20 @@ void main() {
     expect(find.byKey(const ValueKey('journey_city_chart')), findsNothing);
     expect(find.byKey(const ValueKey('journey_world_map')), findsOneWidget);
 
-    // Back in from the land: the streets round the building first.
+    // Back in from the world: the town first.
     await tester.tap(find.byKey(const Key('journey_recentre')));
     await tester.pump();
     await tester.tapAt(tester.getRect(find.byType(JourneyWorldMap)).center);
     await tester.pump(const Duration(milliseconds: 300));
     await settleApp(tester);
     await tester.pump(const Duration(seconds: 1));
+    // The dive lands on the whole town; + goes down a rung to the district
+    // round the building, and + again is the way back inside.
     expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
+    expect(find.byKey(const Key('journey_town_zoom_in')), findsOneWidget);
+    expect(find.byKey(const Key('journey_go_inside')), findsNothing);
+    await tester.tap(find.byKey(const Key('journey_town_zoom_in')));
+    await settleApp(tester);
     expect(find.byKey(const Key('journey_go_inside')), findsOneWidget);
 
     // After the fight, the way out the back sits at the back door, inside.

@@ -6,9 +6,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/armour_meter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -75,10 +76,12 @@ int _logged(RegExp pattern) {
 }
 
 void main() {
+  // Its numbers are the fight without the armour meter (live since
+  // v2.10.24x): the Mirror's blow, not the meter's soak.
+  setUp(() => armourMeterOverride = false);
+  tearDown(() => armourMeterOverride = null);
   testWidgets('a Mirror sends back a spell cast this round', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // A one-face die that neither hits nor guards: the spell is the
     // round's only blow.
     SharedPreferences.setMockInitialValues({
@@ -146,7 +149,10 @@ void main() {
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
 
-    await tester.tap(find.text('Arcane Bolt'));
+    // The spells sit behind one button: open the list, pick the spell.
+    await tester.tap(find.byKey(const Key('spells_button')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('spell_row_spell_arcane_bolt')));
     await _pumpUntil(tester, () => _shows('takes'));
     await _tapWhenEnabled(tester, 'Roll Dice');
     await _pumpUntil(tester, () => _shows('Confirm'));

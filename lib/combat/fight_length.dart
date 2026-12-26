@@ -141,9 +141,27 @@ bool executes(
 const double _moraleFleeShare = 0.25;
 const double moraleFleeChance = 0.5;
 
-/// Whether a foe at [health] of [maxHealth] wavers.
-bool wavers({required int health, required int maxHealth}) =>
-    health > 0 && health < maxHealth * _moraleFleeShare;
+/// Presence (the Tower's Charisma in a fight, the user's option A of 3
+/// December 2026): each point of the hero's Charisma modifier raises the
+/// waver line this share of health, up to [presenceMaxShare].
+const double presenceStep = 0.03;
+const double presenceMaxShare = 0.40;
+
+/// The health share under which a foe wavers, with [presence] points of
+/// Presence ([presenceStep] each, at most [presenceMaxShare]).
+double waverShareOf(int presence) => presence <= 0
+    ? _moraleFleeShare
+    : (_moraleFleeShare + presenceStep * presence).clamp(0, presenceMaxShare);
+
+/// Presence from a Charisma score: on the small scale (docs/proposals/
+/// stat-scale.md) a score is its own modifier, so the score itself, never
+/// under 0 (a Tower hero starts at 0 to 7).
+int presenceOf(int charisma) => charisma <= 0 ? 0 : charisma;
+
+/// Whether a foe at [health] of [maxHealth] wavers, under [waverShareOf]
+/// [presence] (0: the plain 25%).
+bool wavers({required int health, required int maxHealth, int presence = 0}) =>
+    health > 0 && health < maxHealth * waverShareOf(presence);
 
 /// When a pack's leader falls, each other foe flees at this chance.
 const double packBreakChance = 0.7;

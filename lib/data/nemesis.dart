@@ -163,7 +163,7 @@ PoliticsState updateNemesis(
                 'wants it. The Dominion has hunted you since the night your '
                 'house fell.',
             fr: 'Votre famille gardait un pan du Linceul, et la Lanterne le '
-                'veut. Le Dominion vous traque depuis la nuit où votre '
+                'veut. Le Domaine vous traque depuis la nuit où votre '
                 'maison s’est effondrée.',
           )
         : null;
@@ -203,16 +203,15 @@ PoliticsState breakNemesis(
   int day = 0,
 }) {
   final power = powerOf(state, clanId, data);
-  var next = addPower(state, clanId, -_min25(power), data).copyWith(
+  final next = addPower(state, clanId, -_min25(power), data).copyWith(
     nemesis: state.nemesis == clanId ? '' : state.nemesis,
     nemesisCooldown: {
       ...state.nemesisCooldown,
       clanId: chapter + nemesisBreakChapters,
     },
   );
-  next = _told(next, 'nemesis_broken:$clanId',
+  return _told(next, 'nemesis_broken:$clanId',
       nemesisBrokenNews(data.faction(clanId)), chapter, day);
-  return next;
 }
 
 /// A tier of [power]: 25, never more than there is.

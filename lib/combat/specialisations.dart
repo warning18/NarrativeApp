@@ -50,6 +50,8 @@
 // Pure rules; the fight screen and the playthrough simulator play them.
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../data/factions.dart';
 import 'combat_engine.dart';
 import 'profession_cores.dart';
@@ -100,6 +102,7 @@ const Set<Spec> weakLinkSpecs = {
 };
 
 /// Whether [spec] is one of the fifteen main specialisations.
+@visibleForTesting
 bool isMainSpec(Spec spec) => !weakLinkSpecs.contains(spec);
 
 /// A specialisation's id in specialisations.json and in a save.
@@ -309,8 +312,9 @@ const String beaconElement = 'Light';
 /// The Beacon's fire holds up to this share of max health.
 const double _beaconCapShare = 1.0;
 
-/// The fire after healing, under the Beacon or not (see
-/// watchfireAfterHeal).
+/// The fire after healing [healing] at [currentHealth] of [maxHealth] with
+/// [fire] already lit: the part past full feeds it, up to its cap (the
+/// Beacon's higher).
 int fireAfterHeal({
   required int fire,
   required int healing,
@@ -419,7 +423,9 @@ const int _lingeringHexTurns = 1;
 StatusEffect lingered(StatusEffect status) => StatusEffect(
     type: status.type,
     remainingTurns: status.remainingTurns + _lingeringHexTurns,
-    magnitude: status.magnitude);
+    magnitude: status.magnitude,
+    ignoresWeather: status.ignoresWeather,
+    source: status.source);
 
 /// The share of healing past full the Stitch-Thrust sends at the foe.
 const double _stitchThrustShare = 1.0;

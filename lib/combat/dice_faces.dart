@@ -1,21 +1,14 @@
 import 'dart:math' show max, min;
 
+import '../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/dice_names_fr.dart';
 import '../l10n/skill_names_fr.dart';
 import 'combat_engine.dart';
 
-/// How strongly a skill works when it is set on a basic face (Attack,
-/// Guard, Heal) instead of a skill face: its damage and healing are scaled
-/// by this, never below what the face itself would have done. A skill face
-/// casts at full power. Keeps every face open to skills without letting a
-/// die of six top skills outclass the dice built around them.
-const double channeledSkillPower = channeledPower;
-
 /// The basic actions a face can carry on its own: the plain numbered
-/// faces. A skill set on one of them is channeled (see
-/// [channeledSkillPower]).
+/// faces. A skill set on one of them is channeled (see [channeledPower]).
 const Set<String> _basicFaceTypes = {'Attack', 'Defend', 'Heal', 'Mana'};
 
 /// Race and profession prefixes on skill ids, dropped from the name shown
@@ -29,6 +22,7 @@ const List<String> _skillIdPrefixes = [
   'warrior_',
   'mage_',
   'rogue_',
+  'basic_',
   'cleric_',
   'ranger_',
 ];
@@ -38,14 +32,81 @@ const List<String> _skillIdPrefixes = [
 bool isEnemyOnlySkill(Map<String, dynamic>? skill) =>
     skill?['enemyOnly'] as bool? ?? false;
 
+/// skills.json's own names (an optional `name`, and `name_fr`), read
+/// before [skillNamesFr] and the id (v2.10.383, the Drawer's ink names:
+/// Narrative renames a skill in its data, the id stays). Filled as the
+/// skills table loads ([registerSkillNames]).
+final Map<String, String> _skillNames = {};
+final Map<String, String> _skillNamesFr = {};
+
+/// A Tower copy's original (skills.json `towerOf`): the copy reads as its
+/// original in every language (v2.10.452: "Tower Unbreakable Will" showed).
+final Map<String, String> _towerOf = {};
+
+/// The Tower's copies of a skill are named `tower_<original>` (the prefix
+/// read before the table loads).
+const String _towerCopyPrefix = 'tower_';
+
+/// A foe's name for the skill (`enemyName`, `enemyName_fr`: v2.10.387, the
+/// user's "foes keep their old spell names"): read by [foeSkillDisplayName].
+final Map<String, String> _foeSkillNames = {};
+final Map<String, String> _foeSkillNamesFr = {};
+
+/// Reads [skills]' `name` and `name_fr` fields for [skillDisplayName].
+void registerSkillNames(Map<String, dynamic> skills) {
+  for (final MapEntry(:key, :value) in skills.entries) {
+    if (value is! Map) continue;
+    final original = value['towerOf'];
+    if (original is String && original.isNotEmpty && original != key) {
+      _towerOf[key] = original;
+    } else {
+      _towerOf.remove(key);
+    }
+    final name = value['name'];
+    if (name is String && name.trim().isNotEmpty) {
+      _skillNames[key] = name.trim();
+    } else {
+      _skillNames.remove(key);
+    }
+    final french = value['name_fr'];
+    if (french is String && french.trim().isNotEmpty) {
+      _skillNamesFr[key] = french.trim();
+    } else {
+      _skillNamesFr.remove(key);
+    }
+    final foe = value['enemyName'];
+    if (foe is String && foe.trim().isNotEmpty) {
+      _foeSkillNames[key] = foe.trim();
+    } else {
+      _foeSkillNames.remove(key);
+    }
+    final foeFr = value['enemyName_fr'];
+    if (foeFr is String && foeFr.trim().isNotEmpty) {
+      _foeSkillNamesFr[key] = foeFr.trim();
+    } else {
+      _foeSkillNamesFr.remove(key);
+    }
+  }
+}
+
 /// A skill's name for the player: its French name in French (see
 /// [skillNamesFr]), otherwise built from its id.
 String skillDisplayName(String skillId,
     {AppLanguage language = AppLanguage.en}) {
+  // A Tower copy reads as its original (its numbers differ, not its name).
+  final original = _towerOf[skillId] ??
+      (skillId.startsWith(_towerCopyPrefix) && !_skillNames.containsKey(skillId)
+          ? skillId.substring(_towerCopyPrefix.length)
+          : null);
+  if (original != null && original.isNotEmpty) {
+    return skillDisplayName(original, language: language);
+  }
   if (language == AppLanguage.fr) {
-    final french = skillNamesFr[skillId];
+    final french = _skillNamesFr[skillId] ?? skillNamesFr[skillId];
     if (french != null) return french;
   }
+  final named = _skillNames[skillId];
+  if (named != null) return named;
   var id = skillId;
   for (final prefix in _skillIdPrefixes) {
     if (id.startsWith(prefix) && id.length > prefix.length) {
@@ -58,6 +119,44 @@ String skillDisplayName(String skillId,
       .where((w) => w.isNotEmpty)
       .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
       .join(' ');
+}
+
+/// [skill]'s description (a skills.json record, raw or as the localized
+/// table reads it) for a hero of [calling] ([labelCallingInView] when none is
+/// given): its `description_<calling>` (and `_fr`) when Narrative wrote one,
+/// a skill the callings share worded for one of them (v2.10.388: the
+/// Drawer's basic_focus, in ink), else its own.
+String skillDescriptionOf(Map<dynamic, dynamic>? skill,
+    {AppLanguage language = AppLanguage.en, String? calling}) {
+  if (skill == null) return '';
+  calling ??= labelCallingInView;
+  String? text(String key) {
+    final v = skill[key];
+    return v is String && v.trim().isNotEmpty ? v : null;
+  }
+
+  final own =
+      calling == null || calling.isEmpty ? null : 'description_$calling';
+  if (language == AppLanguage.fr) {
+    final french =
+        (own == null ? null : text('${own}_fr')) ?? text('description_fr');
+    if (french != null) return french;
+  }
+  return (own == null ? null : text(own)) ?? text('description') ?? '';
+}
+
+/// The name of [skillId] when a foe uses it (its intent, its die, the
+/// Tower's recap of the blow that killed): the skill's `enemyName` /
+/// `enemyName_fr` in skills.json (the foes keep the spells' old names when the
+/// Drawer's are inked, v2.10.387), else [skillDisplayName].
+String foeSkillDisplayName(String skillId,
+    {AppLanguage language = AppLanguage.en}) {
+  if (language == AppLanguage.fr) {
+    final french = _foeSkillNamesFr[skillId];
+    if (french != null) return french;
+  }
+  return _foeSkillNames[skillId] ??
+      skillDisplayName(skillId, language: language);
 }
 
 /// Whether the player may set a skill on [face] (docs/proposals/
@@ -77,8 +176,29 @@ bool isAssignableFace(Map<String, dynamic> face) {
 bool isSignatureFace(Map<String, dynamic> face) {
   if (face['type'] != 'Skill') return false;
   final linked = face['linkedSkillID']?.toString() ?? '';
-  return linked.isNotEmpty && linked != 'heavy_attack';
+  return linked.isNotEmpty &&
+      linked != 'heavy_attack' &&
+      linked != 'tower_blank';
 }
+
+/// Whether [face] is the Tower's Empty Face (rules 28, tower_tables.dart's
+/// towerEmptyFace) with no skill set on it ([assigned], the die's skill
+/// assignments, its index [index]): it fizzles if rolled. Once a skill is
+/// set on it, it reads as that skill's face.
+bool isTowerEmptyFace(Map<String, dynamic> face,
+        {Map<String, String> assigned = const {}, int? index}) =>
+    face['linkedSkillID'] == 'tower_blank' &&
+    (index == null || (assigned['$index'] ?? '').isEmpty);
+
+/// The Tower's Empty Face (rules 28) in place of [face], its weight kept:
+/// a Skill face of no skill ('tower_blank'), number 0.
+Map<String, dynamic> emptyFaceOf(Map<String, dynamic> face) => {
+      'faceName': 'Empty Face',
+      'type': 'Skill',
+      'linkedSkillID': 'tower_blank',
+      'value': 0,
+      'weight': face['weight'] ?? 1.0,
+    };
 
 /// Whether [face] is an open Skill face: a Skill face with no skill of its
 /// own (or the generic Heavy Attack), not fixed. Where the simulator's
@@ -222,7 +342,7 @@ bool canSetSkillOnFace(
           faceCount: faces.length);
 }
 
-/// Whether a skill on [face] works at [channeledSkillPower].
+/// Whether a skill on [face] works at [channeledPower].
 bool isBasicFace(Map<String, dynamic> face) =>
     _basicFaceTypes.contains(face['type']?.toString() ?? '');
 
@@ -272,7 +392,7 @@ String rolledFaceName(DiceFaceResult face, AppLanguage language) {
 }
 
 /// Applies the player's skill pick to a rolled [face]: a skill face takes
-/// the picked skill, a basic face channels it (see [channeledSkillPower]),
+/// the picked skill, a basic face channels it (see [channeledPower]),
 /// and a fixed face ignores it. [rawFace] is the die's face record, which
 /// says whether the face is open. The result is named after what it does.
 DiceFaceResult applyFaceAssignment(
@@ -356,6 +476,12 @@ List<String> dieSignatureSkillIds(Map<String, dynamic>? die) {
 const Map<String, String> _diceNamesEn = {'starter_die': 'Lucky Die'};
 
 String dieDisplayName(String diceId, {AppLanguage language = AppLanguage.en}) {
+  // The Tower's calling mastery dice (not in dice.json): their own names.
+  for (final die in towerMasteryDice.values) {
+    if (die.id == diceId) {
+      return trFor(language, die.nameKey);
+    }
+  }
   if (language == AppLanguage.fr) {
     final french = diceNamesFr[diceId];
     if (french != null) return french;

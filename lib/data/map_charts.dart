@@ -7,6 +7,7 @@ import 'chart_globe.dart' show GlobeView;
 import 'chart_story.dart';
 import 'chart_worlds.dart';
 import 'world_map.dart';
+import '../theme/palette.dart';
 
 /// The world map drawn as a chart: the same places and road as
 /// world_map.dart, laid out on one of three geographies, in the map's
@@ -264,6 +265,7 @@ class ChartPalette {
     required this.river,
     required this.fog,
     required this.label,
+    required this.landName,
     required this.place,
     required this.road,
     required this.ahead,
@@ -279,8 +281,16 @@ class ChartPalette {
   final Color river;
   final Color fog;
 
-  /// Region names and uncharted notes.
+  /// Uncharted notes, the small print and the grey of the chart's lines.
   final Color label;
+
+  /// The lands' names: stronger than [label], so a land not yet reached,
+  /// drawn at [unreachedLandName] of this, still reads on the fog, the
+  /// land and the sea of its look (contrast 4.5 at the least).
+  final Color landName;
+
+  /// How strong the name of a land not yet reached is drawn.
+  static const double unreachedLandName = 0.85;
 
   /// Place names.
   final Color place;
@@ -304,16 +314,17 @@ class ChartPalette {
         MapLook.night => const ChartPalette(
             sea: Color(0xFF16323B),
             seaLine: Color(0xFF214552),
-            land: Color(0xFF38343F),
+            land: Palette.night23,
             coast: Color(0xFF8A8396),
             river: Color(0xFF3F7288),
-            fog: Color(0xFF141217),
+            fog: Palette.night8,
             label: Color(0xFFA9A3B6),
+            landName: Color(0xFFC9C3D6),
             place: Color(0xFFEDE7DA),
-            road: Color(0xFFF2C14E),
+            road: Palette.goldDark,
             ahead: Color(0xFFA9A3B6),
-            mark: Color(0xFFF2C14E),
-            voidColor: Color(0xFFA987EA),
+            mark: Palette.goldDark,
+            voidColor: Palette.voidDark,
             roofs: Color(0xFF34303C),
           ),
         MapLook.parchment => const ChartPalette(
@@ -324,11 +335,12 @@ class ChartPalette {
             river: Color(0xFF8AA196),
             fog: Color(0xFFE6DAB9),
             label: Color(0xFF6E5C3C),
+            landName: Color(0xFF4A3B22),
             place: Color(0xFF3A2E1F),
-            road: Color(0xFF9B2A2A),
+            road: Palette.red39,
             ahead: Color(0xFF8C7A57),
-            mark: Color(0xFF9B2A2A),
-            voidColor: Color(0xFF6A4FB0),
+            mark: Palette.red39,
+            voidColor: Palette.voidLight,
             roofs: Color(0xFFD9C9A4),
           ),
         MapLook.shroud => const ChartPalette(
@@ -339,6 +351,7 @@ class ChartPalette {
             river: Color(0xFF50505A),
             fog: Color(0xFF151518),
             label: Color(0xFFA0A0AA),
+            landName: Color(0xFFC4C4CE),
             place: Color(0xFFE6E6EA),
             road: Color(0xFFE2E2E6),
             ahead: Color(0xFF6E6E76),

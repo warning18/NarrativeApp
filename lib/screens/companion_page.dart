@@ -25,6 +25,9 @@ import '../widgets/party_actions.dart';
 import 'dice_loadout_screen.dart';
 import 'inventory_screen.dart';
 import 'skills/skills_screen.dart';
+import '../theme/palette.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
 
 class CompanionPage extends ConsumerWidget {
   const CompanionPage({super.key, required this.companionId});
@@ -37,9 +40,7 @@ class CompanionPage extends ConsumerWidget {
     final view = views?.where((v) => v.id == companionId).firstOrNull;
     return Scaffold(
       appBar: AppBar(title: Text(view?.name ?? '')),
-      body: view == null
-          ? const Center(child: CircularProgressIndicator())
-          : _CompanionBody(view: view),
+      body: view == null ? const InkLoading() : _CompanionBody(view: view),
     );
   }
 }
@@ -101,7 +102,7 @@ class _CompanionBody extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(icon, size: 13, color: c),
+                  Icon(icon, size: IconSize.s16, color: c),
                   const SizedBox(width: 4),
                   Text(s,
                       style: theme.textTheme.labelMedium?.copyWith(color: c)),
@@ -261,12 +262,12 @@ class _CompanionBody extends ConsumerWidget {
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-              child: chips(deeds(true), const Color(0xFF3F8F5A),
-                  Icons.thumb_up_outlined)),
+              child:
+                  chips(deeds(true), Palette.green40, Icons.thumb_up_outlined)),
           const SizedBox(width: 8),
           Expanded(
-              child: chips(deeds(false), const Color(0xFFC0392B),
-                  Icons.thumb_down_outlined)),
+              child: chips(
+                  deeds(false), Palette.red46, Icons.thumb_down_outlined)),
         ]),
         _DrinkButton(view: view),
         title(tr(ref, 'companion_their_die')),
@@ -357,7 +358,7 @@ class _DrinkButton extends ConsumerWidget {
                   }
                 }
               },
-        icon: const Icon(Icons.local_drink_outlined, size: 18),
+        icon: const Icon(Icons.local_drink_outlined, size: IconSize.s16),
         label: Text(shared
             ? tr(ref, 'share_drink_done')
             : tr(ref, 'share_drink_button').replaceAll('{cost}', '$cost')),

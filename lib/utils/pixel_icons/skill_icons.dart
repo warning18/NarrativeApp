@@ -11,11 +11,20 @@ class SkillIcons {
   /// Skills drawn with another's icon until they have their own (the
   /// v1.182 dice-tampering moves).
   static const Map<String, String> _borrowed = {
+    // The basic faces as skills (Core, v2.10.216) until Art draws them (the
+    // strike and the guard have theirs since v2.10.265).
+    'basic_focus': 'focus_mind',
+    'basic_mend': 'mending_touch',
     'edict_of_silence': 'disorienting_pulse',
     'glass_reflection': 'mage_mana_shield',
     'hex_of_ill_luck': 'voidkin_entropy_touch',
     'rotting_mark': 'plague_bite',
     'shroud_reflection': 'celestial_ward',
+    // The Tower's copies of three merged skills (Core, v2.10.449: the
+    // Tower's own numbers), drawn as their originals.
+    'tower_unbreakable_will': 'unbreakable_will',
+    'tower_venomous_ambush': 'venomous_ambush',
+    'tower_wrath_of_dawn': 'wrath_of_dawn',
   };
 
   /// Every skill id with a generated icon -- checked at the call site so a
@@ -25,6 +34,10 @@ class SkillIcons {
     'adrenaline_surge',
     'arcane_convergence',
     'archon_eclipse',
+    'basic_focus',
+    'basic_guard',
+    'basic_mend',
+    'basic_strike',
     'bastion_of_stone',
     'battle_trance',
     'bind_wounds',
@@ -155,6 +168,9 @@ class SkillIcons {
     'stalker_ambush',
     'steady_aim',
     'stone_resolve',
+    'tower_unbreakable_will',
+    'tower_venomous_ambush',
+    'tower_wrath_of_dawn',
     'unbreakable_will',
     'venomous_ambush',
     'void_blast',

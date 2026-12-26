@@ -15,6 +15,7 @@ import 'package:narrative_data_app/screens/origin_stories_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/origin_scene_backdrop.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   final ids = <String>{
@@ -44,9 +45,7 @@ void main() {
   for (final id in ids) {
     testWidgets('$id draws at 320 and 390 px', (tester) async {
       for (final width in [320.0, 390.0]) {
-        tester.view.physicalSize = Size(width, 400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(width, 400));
         await tester.pumpWidget(MaterialApp(
           home: Scaffold(body: OriginSceneBackdrop(memoryId: id)),
         ));
@@ -67,9 +66,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    tester.view.physicalSize = const Size(1200, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1200, 1000));
     final theme = buildAppTheme(const ColorScheme.dark());
     final sheet = GlobalKey();
     final order = ids.toList();

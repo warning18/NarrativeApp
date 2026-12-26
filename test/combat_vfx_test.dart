@@ -14,6 +14,7 @@ import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+import 'support/old_pace.dart';
 
 Map<String, dynamic> _load(String name) {
   for (final path in ['assets/gamedata/$name', '../assets/gamedata/$name']) {
@@ -26,6 +27,7 @@ Map<String, dynamic> _load(String name) {
 }
 
 void main() {
+  useOldPace();
   group('data', () {
     test('every skill names a known effect', () {
       final skills = _load('skills.json');
@@ -213,7 +215,8 @@ void main() {
         );
         i++;
       }
-      for (var frame = 0; frame < 40; frame++) {
+      // (the skills play at vfxPace, 22% slower than drawn)
+      for (var frame = 0; frame < 60; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.takeException(), isNull);
@@ -301,7 +304,7 @@ void main() {
           textKind: VfxTextKind.damage);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      for (var frame = 0; frame < 30; frame++) {
+      for (var frame = 0; frame < 45; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.binding.hasScheduledFrame, isFalse);

@@ -1,0 +1,213 @@
+# Hand sketch of "the Descent" route map. Pictures only; not the game.
+import math, random
+from PIL import Image, ImageDraw, ImageFont
+K=2
+BG=(0x12,0x13,0x14); INK=(0x0A,0x08,0x07); PAPER=(0xE8,0xE0,0xC8); GREY=(0x62,0x68,0x7C); DARK=(0x24,0x26,0x28)
+STONE=(0x3B,0x3F,0x40); STONE2=(0x2C,0x30,0x30); RED=(0xC8,0x1E,0x28); GOLD=(0xF2,0xC1,0x4E)
+MOSS=(0x4A,0x63,0x37); LEAF=(0x3D,0x7A,0x2C); DEEP=(0x2A,0x5A,0x2A); DIM=(0x8A,0x92,0xA0)
+def F(s,b=True): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf'%('-Bold' if b else ''), int(s*K))
+def SF(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', int(s*K))
+def glyph(d,cx,cy,kind,s,col,bg=DARK):
+    r=s*K/2; R=lambda a,b,c,e,f=col: d.rectangle([cx+a*r,cy+b*r,cx+c*r,cy+e*r],fill=f)
+    if kind=='fight':    # a sword, point down
+        R(-.15,-1,.15,.45); R(-.6,.3,.6,.55); R(-.15,.55,.15,1)
+    elif kind=='elite':  # a skull
+        d.ellipse([cx-r,cy-r,cx+r,cy+r*.5],fill=col); R(-.5,.3,.5,1); R(-.55,-.35,-.15,.05,bg); R(.15,-.35,.55,.05,bg)
+    elif kind=='event':
+        d.text((cx,cy),'?',fill=col,font=F(s*1.05),anchor='mm')
+    elif kind=='rest':   # a camp fire
+        d.polygon([(cx,cy-r),(cx+r*.75,cy+r*.45),(cx,cy+r*.8),(cx-r*.75,cy+r*.45)],fill=col); R(-1,.75,1,1)
+    elif kind=='shop':   # a coin
+        d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=col); R(-.15,-.5,.15,.5,bg)
+    elif kind=='treasure': # a chest
+        R(-1,-.1,1,.9); d.pieslice([cx-r,cy-r*.9,cx+r,cy+r*.7],180,360,fill=col); R(-1,-.15,1,.05,bg); R(-.18,-.3,.18,.3,bg)
+    elif kind=='boss':   # a horned skull
+        d.ellipse([cx-r*.8,cy-r*.6,cx+r*.8,cy+r*.6],fill=col); R(-.45,.4,.45,1)
+        d.polygon([(cx-r*.7,cy-r*.3),(cx-r*1.1,cy-r*1.1),(cx-r*.3,cy-r*.55)],fill=col); d.polygon([(cx+r*.7,cy-r*.3),(cx+r*1.1,cy-r*1.1),(cx+r*.3,cy-r*.55)],fill=col)
+        R(-.45,-.2,-.12,.12,bg); R(.12,-.2,.45,.12,bg)
+    elif kind=='start':  # an arch
+        d.pieslice([cx-r,cy-r,cx+r,cy+r],180,360,fill=col); R(-1,0,1,1); R(-.45,-.1,.45,1,bg)
+# the route: depth -> list of (column 0..2, kind); edges between depths
+ROUTE=[[(1,'start')],
+       [(0,'fight'),(2,'fight')],
+       [(0,'event'),(1,'fight'),(2,'rest')],
+       [(0,'fight'),(2,'elite')],
+       [(0,'shop'),(1,'fight'),(2,'treasure')],
+       [(1,'event'),(2,'fight')],
+       [(0,'rest'),(1,'elite'),(2,'fight')],
+       [(0,'fight'),(2,'shop')],
+       [(0,'treasure'),(1,'rest'),(2,'event')],
+       [(1,'boss')]]
+EDGES={(0,0):[0,1],(1,0):[0,1],(1,1):[1,2],(2,0):[0],(2,1):[0,1],(2,2):[1],(3,0):[0,1],(3,1):[1,2],
+       (4,0):[0],(4,1):[0,1],(4,2):[1],(5,0):[0,1],(5,1):[1,2],(6,0):[0],(6,1):[0,1],(6,2):[1],
+       (7,0):[0,1],(7,1):[1,2],(8,0):[0],(8,1):[0],(8,2):[0]}
+PATH=[(0,0),(1,0),(2,1),(3,1)]       # travelled: start, fight, fight, elite ; hero on depth 3
+HERE=(3,1); SEEN=5                  # depths up to SEEN are revealed
+def leaf_vine(d,pts,rnd,col=DEEP,w=2):
+    d.line(pts,fill=col,width=w*K)
+    for (x,y) in pts[1::2]:
+        s=rnd.choice([-1,1]); d.polygon([(x,y),(x+s*5*K,y-2*K),(x+s*3*K,y+3*K)],fill=LEAF if rnd.random()<.5 else MOSS)
+def stone_wall(d,x0,y0,x1,y1,rnd):
+    y=y0; row=0
+    while y<y1:
+        h=rnd.choice([14,16,18])*K; x=x0-(row%2)*14*K
+        while x<x1:
+            w=rnd.choice([26,32,40])*K
+            if rnd.random()<.82:
+                d.rectangle([x+K,y+K,x+w-K,y+h-K],fill=STONE2 if rnd.random()<.6 else (0x30,0x35,0x34),outline=INK,width=K)
+                if rnd.random()<.18: d.line([x+w*.3,y+K,x+w*.45,y+h*.6,x+w*.35,y+h-K],fill=INK,width=K)
+                if rnd.random()<.2: d.rectangle([x+K,y+K,x+w-K,y+4*K],fill=DEEP)
+            x+=w
+        y+=h; row+=1
+def node(d,cx,cy,kind,state,size):
+    r=size*K/2
+    if size<16:   # the mini-map: a small mark per node, no sign
+        q=size*K/2*.62
+        if state=='hidden': d.rectangle([cx-q*.5,cy-q*.5,cx+q*.5,cy+q*.5],fill=(0x33,0x38,0x38)); return
+        col={'done':GOLD,'here':PAPER,'next':PAPER,'known':GREY}[state]
+        if kind=='boss': d.rectangle([cx-q*1.5,cy-q,cx+q*1.5,cy+q],fill=RED); return
+        if state=='next': d.rectangle([cx-q,cy-q,cx+q,cy+q],fill=DARK,outline=PAPER,width=K)
+        else: d.rectangle([cx-q,cy-q,cx+q,cy+q],fill=col)
+        if state=='here': d.ellipse([cx-q*2,cy-q*2,cx+q*2,cy+q*2],outline=GOLD,width=K)
+        return
+    if state=='hidden':
+        d.ellipse([cx-r*.55,cy-r*.55,cx+r*.55,cy+r*.55],fill=(0x1c,0x1e,0x1f),outline=(0x33,0x38,0x38),width=K); return
+    fill={'done':(0x3a,0x33,0x1c),'here':DARK,'next':DARK,'known':DARK}[state]
+    edge={'done':GOLD,'here':PAPER,'next':PAPER,'known':GREY}[state]
+    col={'done':GOLD,'here':PAPER,'next':PAPER,'known':GREY}[state]
+    box=[cx-r,cy-r,cx+r,cy+r]
+    if kind=='boss': d.rectangle([cx-r*1.25,cy-r,cx+r*1.25,cy+r],fill=fill,outline=RED,width=2*K); 
+    else: d.rectangle(box,fill=fill,outline=edge,width=(2 if state in('next','here') else 1)*K)
+    if state=='next':
+        for dx,dy in((-1,-1),(1,-1),(-1,1),(1,1)): d.rectangle([cx+dx*r-2*K,cy+dy*r-2*K,cx+dx*r+2*K,cy+dy*r+2*K],fill=PAPER)
+    glyph(d,cx,cy,kind,size*.5,col,fill)
+    if state=='here':
+        hr=r*.62; hx,hy=cx+r*.95,cy-r*.95
+        d.ellipse([hx-hr,hy-hr,hx+hr,hy+hr],fill=DIM,outline=INK,width=K); d.pieslice([hx-hr*1.25,hy-hr*1.5,hx+hr*1.25,hy+hr*.2],180,360,fill=PAPER,outline=INK)
+def edge_line(d,a,b,state):
+    (x0,y0),(x1,y1)=a,b; my=(y0+y1)/2; pts=[(x0,y0),(x0,my),(x1,my),(x1,y1)]
+    if state=='done': d.line(pts,fill=GOLD,width=3*K)
+    elif state=='next':
+        d.line(pts,fill=PAPER,width=2*K)
+    elif state=='known':
+        # dashed stone path
+        for (p,q) in zip(pts,pts[1:]):
+            L=math.hypot(q[0]-p[0],q[1]-p[1]); n=max(1,int(L/(7*K)))
+            for i in range(n):
+                if i%2==0: t0,t1=i/n,min(1,(i+1)/n); d.line([p[0]+(q[0]-p[0])*t0,p[1]+(q[1]-p[1])*t0,p[0]+(q[0]-p[0])*t1,p[1]+(q[1]-p[1])*t1],fill=GREY,width=K)
+def states():
+    st={}; nxt=set(EDGES.get(HERE,[]))
+    for dpt,row in enumerate(ROUTE):
+        for i,_ in enumerate(row):
+            if (dpt,i)==HERE: s='here'
+            elif (dpt,i) in PATH: s='done'
+            elif dpt==HERE[0]+1 and i in nxt: s='next'
+            elif dpt<=SEEN or ROUTE[dpt][i][1]=='boss': s='known'
+            else: s='hidden'
+            st[(dpt,i)]=s
+    return st
+def draw_map(d,x0,y0,w,rowh,size,rnd,d0=0,d1=9,labels=True):
+    st=states(); pos={}
+    for dpt in range(d0,d1+1):
+        for i,(c,k) in enumerate(ROUTE[dpt]):
+            pos[(dpt,i)]=(x0+w*(0.18+0.32*c), y0+(dpt-d0)*rowh)
+    for (dpt,i),outs in EDGES.items():
+        if dpt<d0 or dpt+1>d1: continue
+        for j in outs:
+            a,b=pos[(dpt,i)],pos[(dpt+1,j)]
+            if (dpt,i) in PATH and (dpt+1,j) in PATH: s='done'
+            elif (dpt,i)==HERE: s='next'
+            elif dpt+1<=SEEN: s='known'
+            else: s=None
+            if s: edge_line(d,a,b,s)
+    for key,(cx,cy) in pos.items():
+        node(d,cx,cy,ROUTE[key[0]][key[1]][1],st[key],size)
+    if labels:
+        for dpt in range(d0,d1+1):
+            if dpt==0: continue
+            d.text((x0-2*K,y0+(dpt-d0)*rowh),str(dpt),fill=GOLD if dpt==HERE[0] else (GREY if dpt<=SEEN else (0x3a,0x40,0x40)),font=F(8),anchor='rm')
+    return pos
+def header(d,W,title,sub):
+    d.rectangle([0,0,W,50*K],fill=(0x0e,0x0f,0x10)); d.line([0,50*K,W,50*K],fill=STONE,width=K)
+    d.text((14*K,25*K),title,fill=PAPER,font=SF(15),anchor='lm'); d.text((W-14*K,25*K),sub,fill=DIM,font=F(8,False),anchor='rm')
+def card(d,x,y,w,h,kind,name,line,lit=False):
+    d.rectangle([x,y,x+w,y+h],fill=DARK,outline=PAPER if lit else GREY,width=(2 if lit else 1)*K)
+    glyph(d,x+18*K,y+h/2,kind,18,PAPER); d.text((x+38*K,y+h/2-7*K),name,fill=PAPER,font=F(10),anchor='lm'); d.text((x+38*K,y+h/2+8*K),line,fill=DIM,font=F(8,False),anchor='lm')
+def button(d,x,y,w,h,t):
+    d.polygon([(x+6*K,y),(x+w,y),(x+w-6*K,y+h),(x,y+h)],fill=RED); d.text((x+w/2,y+h/2),t,fill=PAPER,font=SF(11),anchor='mm')
+def screen_scroll(wp,hp):
+    W,H=wp*K,hp*K; im=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(im); rnd=random.Random(7)
+    stone_wall(d,0,50*K,W,H,rnd)
+    ov=Image.new('RGBA',(W,H),(0x12,0x13,0x14,150)); im.paste(ov,(0,0),ov); d=ImageDraw.Draw(im)
+    size=40 if wp>400 else 34; rowh=(74 if wp>400 else 58)*K
+    x0=26*K; w=W-40*K; y0=96*K
+    draw_map(d,x0,y0,w,rowh,size,rnd,0,9)
+    # unrevealed depths: mist
+    ymist=y0+(SEEN+0.5)*rowh
+    fog=Image.new('RGBA',(W,H),(0,0,0,0)); fd=ImageDraw.Draw(fog)
+    for i in range(12): fd.rectangle([0,ymist+i*10*K,W,H],fill=(0x12,0x13,0x14,int(18+i*6)))
+    im.paste(fog,(0,0),fog); d=ImageDraw.Draw(im)
+    d.text((W/2,ymist+18*K),'not yet seen',fill=GREY,font=F(8,False),anchor='mm')
+    # vines and roots at the edges
+    for side in (0,1):
+        x=(6 if side==0 else wp-6)*K; pts=[(x+rnd.randint(-3,3)*K, 50*K+i*22*K) for i in range(int(hp/22))]
+        leaf_vine(d,pts,rnd)
+    for rx in (0.12,0.5,0.86):
+        x=W*rx; pts=[(x,50*K)]; 
+        for i in range(4): pts.append((x+rnd.randint(-8,8)*K,50*K+(i+1)*7*K))
+        d.line(pts,fill=(0x4a,0x3a,0x2a),width=3*K)
+    header(d,W,'The Descent','Depth 3 of 9')
+    # the foot: the node picked, and Go
+    fh=(84 if wp>400 else 76)*K; d.rectangle([0,H-fh,W,H],fill=(0x0e,0x0f,0x10)); d.line([0,H-fh,W,H-fh],fill=STONE,width=K)
+    card(d,12*K,H-fh+10*K,W-24*K-(96*K),44*K,'treasure','Treasure','A sealed vault',lit=True)
+    button(d,W-100*K,H-fh+14*K,88*K,36*K,'Go down')
+    d.text((12*K,H-14*K),'Tap a lit node to see it. Drag to look further down.',fill=GREY,font=F(7.5,False),anchor='lm')
+    return im
+def screen_depth(wp,hp):
+    W,H=wp*K,hp*K; im=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(im); rnd=random.Random(11)
+    stone_wall(d,0,50*K,W,H,rnd)
+    ov=Image.new('RGBA',(W,H),(0x12,0x13,0x14,170)); im.paste(ov,(0,0),ov); d=ImageDraw.Draw(im)
+    header(d,W,'The Descent','Depth 3 of 9')
+    # mini-map: a narrow strip on the left, the whole route, small
+    mw=(64 if wp>400 else 56)*K; d.rectangle([0,50*K,mw,H],fill=(0x0e,0x0f,0x10)); d.line([mw,50*K,mw,H],fill=STONE,width=K)
+    rowh=(H-50*K-40*K)/9.3
+    draw_map(d,4*K,50*K+22*K,mw-8*K,rowh,13 if wp>400 else 12,rnd,0,9,labels=False)
+    # the band of the current depth on the mini-map
+    yb=50*K+22*K+HERE[0]*rowh; d.rectangle([2*K,yb-rowh*.4,mw-2*K,yb+rowh*1.4],outline=(0x8a,0x7a,0x4a),width=K)
+    leaf_vine(d,[(mw+5*K+rnd.randint(-2,2)*K,50*K+i*24*K) for i in range(int(hp/24))],rnd)
+    # main: where you stand, then the paths down
+    x=mw+16*K; w=W-x-12*K; y=66*K
+    d.text((x,y),'DEPTH 3 · THE ROOT GALLERY',fill=DIM,font=F(7.5),anchor='lm'); y+=14*K
+    d.rectangle([x,y,x+w,y+40*K],fill=(0x3a,0x33,0x1c),outline=GOLD,width=K); glyph(d,x+18*K,y+20*K,'elite',16,GOLD,(0x3a,0x33,0x1c))
+    d.text((x+38*K,y+20*K),'Elite · won',fill=GOLD,font=F(9),anchor='lm'); y+=54*K
+    d.text((x,y),'TWO WAYS DOWN',fill=DIM,font=F(7.5),anchor='lm'); y+=12*K
+    ch=(92 if hp>700 else 70)*K
+    for i,(kind,name,line,after) in enumerate([('fight','Fight','Two foes on the stair',['event','fight']),('treasure','Treasure','A sealed vault',['fight'])]):
+        lit=i==1
+        d.rectangle([x,y,x+w,y+ch],fill=DARK,outline=PAPER if lit else GREY,width=(2 if lit else 1)*K)
+        glyph(d,x+22*K,y+26*K,kind,22,PAPER); d.text((x+46*K,y+18*K),name,fill=PAPER,font=F(11),anchor='lm'); d.text((x+46*K,y+34*K),line,fill=DIM,font=F(8,False),anchor='lm')
+        d.text((x+12*K,y+ch-14*K),'then',fill=GREY,font=F(7.5,False),anchor='lm'); ax=x+40*K
+        for a in after:
+            d.rectangle([ax-9*K,y+ch-23*K,ax+9*K,y+ch-5*K],fill=DARK,outline=GREY,width=K); glyph(d,ax,y+ch-14*K,a,9,GREY); ax+=24*K
+        y+=ch+10*K
+    button(d,x+w-110*K,H-58*K,110*K,38*K,'Go down')
+    d.text((x,H-39*K),'Tap the map\nto open it whole.',fill=GREY,font=F(7.5,False),anchor='lm')
+    return im
+def legend(W):
+    im=Image.new('RGB',(W,120*K),(0x1c,0x1d,0x1f)); d=ImageDraw.Draw(im); x=14*K; y=20*K
+    for k,n in [('fight','fight'),('elite','elite'),('event','event'),('rest','rest'),('shop','shop'),('treasure','treasure'),('boss','boss')]:
+        glyph(d,x+8*K,y,k,14,PAPER,(0x1c,0x1d,0x1f)); d.text((x+20*K,y),n,fill=PAPER,font=F(9,False),anchor='lm'); x+=(len(n)*6+36)*K
+    x=14*K; y=58*K
+    for s,n in [('done','travelled (gold path)'),('here','where the hero stands'),('next','can be reached next'),('known','seen, not reachable yet'),('hidden','not yet seen')]:
+        node(d,x+12*K,y,'fight' if s!='hidden' else 'fight',s,22); d.text((x+30*K,y),n,fill=PAPER,font=F(8.5,False),anchor='lm'); x+=(len(n)*5+48)*K
+    d.text((14*K,98*K),'Hand sketch, not the game. Node counts, depths and names are placeholders until Core writes the rules. Icons are placeholders for Art.',fill=GREY,font=F(8,False),anchor='lm')
+    return im
+def sheet(fn,make,title):
+    a=make(412,860); b=make(320,640); g=24*K; top=44*K
+    W=a.width+b.width+g*3; lg=legend(W)
+    o=Image.new('RGB',(W,top+a.height+g+lg.height),(0x1c,0x1d,0x1f)); d=ImageDraw.Draw(o)
+    d.text((g,top/2),title,fill=PAPER,font=F(12),anchor='lm')
+    o.paste(a,(g,top)); o.paste(b,(g*2+a.width,top)); d.text((g*2+a.width,top+b.height+10*K),'320 x 640',fill=GREY,font=F(9,False)); d.text((g,top+a.height+2*K),'',fill=GREY)
+    o.paste(lg,(0,top+a.height+g)); o.save(fn); print(fn,o.size)
+sheet('A-scroll-map.png',screen_scroll,'A. The whole route as one map, scrolled down   (412 x 860 and 320 x 640)')
+sheet('B-one-depth-and-minimap.png',screen_depth,'B. One depth at a time, the route as a mini-map on the left   (412 x 860 and 320 x 640)')

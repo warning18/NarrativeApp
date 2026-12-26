@@ -28,6 +28,10 @@ import '../widgets/ship_dress.dart';
 import '../widgets/ship_widgets.dart';
 import '../widgets/ship_yard.dart';
 import 'voyage_screen.dart';
+import '../widgets/ink_confirm.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/pixel_glyph.dart';
 
 /// The camp's Harbor, once built: the Rusty Eel hauled up on its slipway,
 /// her hull made sound and the shipwright's parts fitted into her slots.
@@ -122,32 +126,21 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
     final toStore = partsBeyondSlots(
         ship: next, parts: parts, installedPartIds: session.shipPartIds);
     final hullName = _hullName(next, fr);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const Key('rebuild_confirm'),
-        title:
-            Text(tr(ref, 'hull_confirm_title').replaceAll('{hull}', hullName)),
-        content: Text(toStore.isEmpty
-            ? tr(ref, 'hull_confirm_all_fit')
-            : tr(ref, 'hull_confirm_body').replaceAll(
-                '{parts}',
-                toStore
-                    .map((id) =>
-                        shipPartName(parts[id] as Map<String, dynamic>, fr))
-                    .join(', '))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr(ref, 'cancel')),
-          ),
-          ElevatedButton(
-            key: const Key('rebuild_confirm_yes'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr(ref, 'hull_confirm_yes')),
-          ),
-        ],
-      ),
+    final ok = await showInkConfirm(
+      context,
+      dialogKey: const Key('rebuild_confirm'),
+      title: tr(ref, 'hull_confirm_title').replaceAll('{hull}', hullName),
+      body: toStore.isEmpty
+          ? tr(ref, 'hull_confirm_all_fit')
+          : tr(ref, 'hull_confirm_body').replaceAll(
+              '{parts}',
+              toStore
+                  .map((id) =>
+                      shipPartName(parts[id] as Map<String, dynamic>, fr))
+                  .join(', ')),
+      cancel: tr(ref, 'cancel'),
+      confirm: tr(ref, 'hull_confirm_yes'),
+      confirmKey: const Key('rebuild_confirm_yes'),
     );
     if (ok != true || !mounted) return;
     // She keeps the share of her hull she has, on the new one.
@@ -203,7 +196,7 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
 
     Widget body;
     if (ships == null || parts == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const InkLoading();
     } else if (ship == null) {
       body = Center(child: Text(tr(ref, 'no_zones_available')));
     } else {
@@ -323,7 +316,7 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
                       Row(
                         children: [
                           Icon(Icons.visibility_outlined,
-                              size: 18, color: ink.gold),
+                              size: IconSize.s16, color: ink.gold),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -346,7 +339,7 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
                       Row(
                         children: [
                           Icon(Icons.visibility_outlined,
-                              size: 18, color: ink.gold),
+                              size: IconSize.s16, color: ink.gold),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -613,8 +606,8 @@ class _HullCard extends ConsumerWidget {
                               ? Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.lock_outline,
-                                        size: 14, color: ink.ash),
+                                    PixelGlyph(PixelGlyphs.lock,
+                                        size: IconSize.s16, color: ink.ash),
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
@@ -673,7 +666,7 @@ class _HullCard extends ConsumerWidget {
                           trying
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
-                          size: 18),
+                          size: IconSize.s16),
                       label: Text(tr(
                           ref, trying ? 'part_try_clear' : 'part_try_button')),
                     ),
@@ -898,7 +891,8 @@ class _PartCard extends ConsumerWidget {
         ),
         child: ListTile(
           dense: true,
-          leading: Icon(Icons.lock_outline, size: 20, color: ink.ash),
+          leading:
+              PixelGlyph(PixelGlyphs.lock, size: IconSize.s16, color: ink.ash),
           title: Text(shipPartName(part, fr),
               style: theme.textTheme.titleSmall?.copyWith(color: ink.ash)),
           subtitle: Text(
@@ -918,7 +912,7 @@ class _PartCard extends ConsumerWidget {
                 trying
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
-                size: 20,
+                size: IconSize.s16,
                 color: trying ? ink.gold : ink.ash),
           ),
         ),
@@ -952,7 +946,7 @@ class _PartCard extends ConsumerWidget {
                                   : (slot == 'Sail'
                                       ? Icons.brush_outlined
                                       : Icons.handyman_outlined),
-                      size: 20,
+                      size: IconSize.s16,
                       color: isInstalled ? ink.heal : ink.ash),
                   const SizedBox(width: 10),
                   Expanded(
@@ -999,7 +993,7 @@ class _PartCard extends ConsumerWidget {
                             trying
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
-                            size: 18),
+                            size: IconSize.s16),
                         label: Text(tr(ref,
                             trying ? 'part_try_clear' : 'part_try_button')),
                       ),

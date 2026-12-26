@@ -23,19 +23,12 @@ import 'package:narrative_data_app/widgets/title_detail_view.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 /// Collects the overflow reports instead of failing on the first.
 List<String> _collectOverflows() {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 
@@ -45,9 +38,7 @@ Future<ProviderContainer> _open(
   required Size size,
   bool french = false,
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, size);
   SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
   final container = ProviderContainer();
   addTearDown(container.dispose);
@@ -230,6 +221,7 @@ void main() {
     await tester.tap(find.byKey(const Key('character_view_detail')));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.ensureVisible(find.byKey(const Key('character_skills_all')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('character_skills_all')));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));

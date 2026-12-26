@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../data/choice_flow.dart';
 import '../theme/stitched_ink.dart';
+import '../theme/icon_sizes.dart';
 
 /// How the Journey shows the scene a taken choice led to.
 enum ArrivalView {
@@ -21,14 +22,20 @@ enum ArrivalView {
 }
 
 /// Which view the scene a choice led to opens in (see choice_flow.dart):
-/// a one-tap return to a hub opens none, a main-story scene (or one met on a
-/// detour) the full page, every other scene the sheet.
+/// a one-tap return to a hub opens none; a step to the next scene at the
+/// same stop keeps the view it was taken from ([current], the page or the
+/// sheet: the scene keeps the party); otherwise a main-story scene (or one
+/// met on a detour) the full page, every other scene the sheet.
 ArrivalView arrivalViewOf(
   ChoiceFlow flow, {
   required bool mainStory,
   required bool inExcursion,
+  ArrivalView? current,
 }) {
   if (flow is FlowReturnToHub) return ArrivalView.none;
+  if (flow is FlowStay && current != null && current != ArrivalView.none) {
+    return current;
+  }
   return inExcursion || mainStory ? ArrivalView.page : ArrivalView.sheet;
 }
 
@@ -132,7 +139,8 @@ class _ArrivalSheetState extends State<ArrivalSheet>
                   padding: const EdgeInsets.fromLTRB(16, 0, 4, 6),
                   child: Row(
                     children: [
-                      Icon(Icons.place_outlined, size: 18, color: ink.gold),
+                      Icon(Icons.place_outlined,
+                          size: IconSize.s16, color: ink.gold),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -146,7 +154,7 @@ class _ArrivalSheetState extends State<ArrivalSheet>
                       ),
                       IconButton(
                         key: const Key('journey_arrival_close'),
-                        icon: const Icon(Icons.close, size: 20),
+                        icon: const Icon(Icons.close, size: IconSize.s16),
                         tooltip: widget.closeTip,
                         visualDensity: VisualDensity.compact,
                         onPressed: widget.onContinue,
@@ -167,7 +175,7 @@ class _ArrivalSheetState extends State<ArrivalSheet>
                   child: FilledButton.icon(
                     key: const ValueKey('journey_continue'),
                     onPressed: widget.onContinue,
-                    icon: const Icon(Icons.arrow_forward, size: 18),
+                    icon: const Icon(Icons.arrow_forward, size: IconSize.s16),
                     label: Text(widget.continueLabel),
                   ),
                 ),

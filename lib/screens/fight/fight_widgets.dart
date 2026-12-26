@@ -59,7 +59,11 @@ IconData _faceTypeIcon(String type) => faceKind(type).icon;
 // boss's new phase. Mid-tones, legible on the dark page and the parchment
 // one. Die faces take their colour from [FaceKind].
 const Color _attackColor = Color(0xFFD9692A);
-const Color _defendColor = Color(0xFF7F92A6);
+
+/// A face's type icon and value on a die plate: cream with a dark edge.
+const Color _platedGlyphColor = diePlateGlyphColor;
+const List<Shadow> _platedGlyphShadows = diePlateGlyphShadows;
+const Color _defendColor = Palette.stone57a;
 const Color _healColor = Color(0xFF5FA64C);
 const Color _skillColor = Color(0xFF9270DA);
 
@@ -68,16 +72,21 @@ const Color _skillColor = Color(0xFF9270DA);
 /// paired with the log lines [_FightScreenState] writes when one is
 /// inflicted or ticks.
 class _StatusEffectChip extends StatelessWidget {
-  const _StatusEffectChip({required this.effect});
+  const _StatusEffectChip({required this.effect, required this.sky});
 
   final StatusEffect effect;
+  final WeatherEffects sky;
 
   @override
   Widget build(BuildContext context) {
     final (icon, color) = switch (effect.type) {
-      StatusEffectType.poison => (Icons.coronavirus, Colors.green),
+      StatusEffectType.poison => (Icons.coronavirus, Palette.good),
       StatusEffectType.stun => (Icons.flash_on, Colors.amber),
-      StatusEffectType.weaken => (Icons.trending_down, Colors.purple),
+      StatusEffectType.weaken => (Icons.trending_down, Palette.violet),
+      StatusEffectType.burn => (Icons.local_fire_department, Palette.emberDark),
+      StatusEffectType.chill => (Icons.ac_unit, Palette.violet),
+      StatusEffectType.frozen => (Icons.ac_unit, Colors.lightBlue),
+      StatusEffectType.shock => (Icons.bolt, Colors.amber),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -89,10 +98,17 @@ class _StatusEffectChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(icon, size: IconSize.inline, color: color),
           const SizedBox(width: 3),
           Text(
-            '${effect.remainingTurns}',
+            // Chill and Shock are counted in stacks, as on the board: they
+            // have no turns of their own (#1874).
+            switch (effect.type) {
+              StatusEffectType.chill ||
+              StatusEffectType.shock =>
+                '${effect.magnitude}/${stacksToTrigger(effect.type, sky: sky)}',
+              _ => '${effect.remainingTurns}',
+            },
             style: TextStyle(
                 fontSize: 11, color: color, fontWeight: FontWeight.bold),
           ),

@@ -5,18 +5,25 @@
 // chart colours.
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show mapEquals, setEquals;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 
 import '../../data/map_charts.dart';
+import '../../data/world_map.dart' show MapLook;
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../journey_banner_pin.dart' show PinBanner, paintBannerPin;
 import '../../data/journey_rules.dart' show DayPhase;
 import 'city_chart.dart';
+import 'city_chart_flat.dart';
+import '../../theme/palette.dart';
 
 /// How far in (the view's scale over the fitted one) the lots grow roofs,
 /// the buildings their names and the ways their pins.
 const double cityChartDetailZoom = 2.0;
+
+/// The parts of the plan a painter draws (see [CityChartPainter.layer]).
+enum CityChartLayer { all, base, party }
 
 class CityChartPainter extends CustomPainter {
   CityChartPainter({
@@ -41,9 +48,11 @@ class CityChartPainter extends CustomPainter {
     this.banners = const {},
     this.bannersDark = true,
     this.pulse = 0,
+    this.beat,
+    this.layer = CityChartLayer.all,
     this.phase = DayPhase.day,
     this.buildingNames = true,
-  });
+  }) : super(repaint: beat);
 
   final CityChart chart;
   final ChartPalette palette;
@@ -94,6 +103,21 @@ class CityChartPainter extends CustomPainter {
   /// 0 to 1, repeating: the party's mark breathing.
   final double pulse;
 
+  /// The breath itself, when the painter follows it on its own: it is
+  /// redrawn on each beat without its widget being rebuilt (a rebuild under
+  /// the view's LayoutBuilder lays the view out again and repaints all that
+  /// shares its layer). Read in place of [pulse].
+  final ValueListenable<double>? beat;
+  double get _pulse => beat?.value ?? pulse;
+
+  /// What this painter draws: the whole plan, the plan without the party's
+  /// mark (drawn once and kept), or the mark alone (redrawn as it breathes).
+  final CityChartLayer layer;
+
+  /// How solid the fog over an unexplored district is: its streets and
+  /// blocks show through, its names and pins do not.
+  static const double fogAlpha = 0.55;
+
   /// The part of the day (the world clock): dawn and dusk wash the town in
   /// warm light, night in deep blue with its windows and lanterns lit.
   final DayPhase phase;
@@ -109,12 +133,41 @@ class CityChartPainter extends CustomPainter {
 
   static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
+  /// The view's size on the screen, as the last paint saw it.
+  Size _view = Size.zero;
+
   @override
   void paint(Canvas canvas, Size size) {
+    _view = size;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.translate(offset.dx, offset.dy);
     canvas.scale(scale);
+    if (layer == CityChartLayer.party) {
+      _partyMark(canvas);
+      canvas.restore();
+      return;
+    }
+    if (chart.flat) {
+      // The flat style: one ink line 1.3 px wide on screen; a house gets a
+      // finer one, a little stronger once zoomed in.
+      _paintFlat(canvas,
+          ink: 1.3 / scale, lotInk: (zoom >= 1.5 ? 1.0 : 0.6) / scale);
+      // The small things of the town and the hour's wash, as before.
+      _marks(
+          canvas,
+          Paint(),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round,
+          palette.land.computeLuminance() < 0.4);
+      _hour(canvas);
+      _labels(canvas);
+      _services(canvas);
+      _pins(canvas);
+      canvas.restore();
+      return;
+    }
     final p = palette;
     final dark = p.land.computeLuminance() < 0.4;
     final ground = _mix(p.land, p.coast, dark ? 0.16 : 0.10);
@@ -340,16 +393,18 @@ class CityChartPainter extends CustomPainter {
     // What the party has not found: fog, a dashed outline.
     for (final d in chart.districts) {
       if (_known(d.id)) continue;
-      canvas.drawPath(d.blocks, fill..color = p.fog.withValues(alpha: 0.88));
+      canvas.drawPath(
+          d.blocks, fill..color = p.fog.withValues(alpha: fogAlpha));
       // Its buildings stand a little beyond its blocks: fogged too.
       for (final b in chart.buildings) {
         if (chart.districts[b.district].id != d.id) continue;
-        canvas.drawPath(b.shape, fill..color = p.fog.withValues(alpha: 0.88));
+        canvas.drawPath(
+            b.shape, fill..color = p.fog.withValues(alpha: fogAlpha));
         canvas.drawPath(
             b.shape,
             stroke
               ..strokeWidth = 7
-              ..color = p.fog.withValues(alpha: 0.88));
+              ..color = p.fog.withValues(alpha: fogAlpha));
       }
       _dashed(
           canvas,
@@ -387,14 +442,14 @@ class CityChartPainter extends CustomPainter {
   void _hour(Canvas canvas) {
     if (phase == DayPhase.day) return;
     final wash = switch (phase) {
-      DayPhase.dawn => const Color(0xFFF2A36B).withValues(alpha: 0.10),
-      DayPhase.dusk => const Color(0xFF7A4A7C).withValues(alpha: 0.20),
-      _ => const Color(0xFF0B1230).withValues(alpha: 0.42),
+      DayPhase.dawn => Palette.orange68.withValues(alpha: 0.10),
+      DayPhase.dusk => Palette.stone39.withValues(alpha: 0.20),
+      _ => Palette.blue12.withValues(alpha: 0.42),
     };
     canvas.drawRect(chart.bounds.inflate(4000), Paint()..color = wash);
     if (phase == DayPhase.dawn) return;
     final night = phase == DayPhase.night;
-    const warm = Color(0xFFFFD27A);
+    const warm = Palette.orange74;
     final glow = Paint()..color = warm.withValues(alpha: night ? 0.28 : 0.16);
     final lit = Paint()..color = warm.withValues(alpha: 0.95);
     for (final l in chart.lanterns) {
@@ -431,7 +486,7 @@ class CityChartPainter extends CustomPainter {
     for (final l in chart.lanterns) {
       canvas.drawCircle(l, 1.5, fill);
     }
-    fill.color = _mix(p.roofs, const Color(0xFFE8B94E), 0.7);
+    fill.color = _mix(p.roofs, Palette.amber61, 0.7);
     for (final s in chart.stalls) {
       canvas.drawRect(Rect.fromLTWH(s.dx, s.dy, 6, 4), fill);
     }
@@ -459,8 +514,190 @@ class CityChartPainter extends CustomPainter {
     }
   }
 
+  // ---- The flat style (city_chart_flat.dart) ----
+  static const Color _ink = cityChartInk;
+
+  /// The town in flat colours of the shared palette, every shape closed by
+  /// one ink line of [ink] plan units ([lotInk] round a house).
+  void _paintFlat(Canvas canvas,
+      {required double ink, required double? lotInk}) {
+    const aa = true;
+    bool shown(String id) => _known(id) || locked.contains(id);
+    Paint f(Color c) => Paint()
+      ..color = c
+      ..isAntiAlias = aa;
+    Paint s(Color c, double w) => Paint()
+      ..color = c
+      ..isAntiAlias = aa
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeJoin = StrokeJoin.miter;
+    Paint l(Color c, double w) => s(c, w)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    // The look's flat tones, all from the shared palette.
+    final light = palette.land.computeLuminance() > 0.4;
+    final shroud = palette.mark == ChartPalette.of(MapLook.shroud).mark;
+    final Color land,
+        sea,
+        ground,
+        block,
+        roof,
+        street,
+        water,
+        wood,
+        stone,
+        pale;
+    if (light) {
+      land = Palette.shell;
+      sea = const Color(0xFFB79C6E);
+      ground = const Color(0xFFFAF2DA);
+      block = Palette.seamLight;
+      roof = const Color(0xFFD6B480);
+      street = const Color(0xFFFAF2DA);
+      water = const Color(0xFF6896C7);
+      wood = const Color(0xFF887051);
+      stone = const Color(0xFFA8A194);
+      pale = const Color(0xFF7B705A);
+    } else if (shroud) {
+      land = const Color(0xFF18121C);
+      sea = Palette.black;
+      ground = const Color(0xFF3B3743);
+      block = const Color(0xFF28282E);
+      roof = const Color(0xFF4E4B47);
+      street = const Color(0xFF62687C);
+      water = const Color(0xFF464C5A);
+      wood = const Color(0xFF7B705A);
+      stone = const Color(0xFF8A92A0);
+      pale = const Color(0xFF8A92A0);
+    } else {
+      land = const Color(0xFF28282E);
+      sea = cityChartNightSea;
+      ground = const Color(0xFF4E4B47);
+      block = const Color(0xFF3B3743);
+      roof = const Color(0xFF483634);
+      street = const Color(0xFF62687C);
+      water = const Color(0xFF2D528A);
+      wood = const Color(0xFF887051);
+      stone = const Color(0xFF7B705A);
+      pale = const Color(0xFF8A92A0);
+    }
+    canvas.drawRect(chart.bounds.inflate(4000), f(land));
+    canvas.drawRect(const Rect.fromLTWH(-4000, -4000, 4000, 9000), f(sea));
+    canvas.drawPath(chart.sea, f(sea));
+    canvas.save();
+    canvas.clipRect(chart.bounds.deflate(1.5 * ink), doAntiAlias: aa);
+    canvas.drawPath(chart.sea, s(_ink, ink));
+    canvas.restore();
+    canvas.drawPath(chart.ground, f(ground));
+    canvas.drawPath(chart.ground, s(_ink, ink));
+    for (final d in chart.districts) {
+      if (!shown(d.id)) continue;
+      final shut = locked.contains(d.id);
+      // A district's blocks take a little of its own colour, held or not:
+      // the holder shows as an outline, further down.
+      final tone = shut ? block : _mix(block, d.colour, 0.22);
+      canvas.drawPath(d.blocks, f(tone));
+    }
+    canvas.drawPath(chart.avenues, f(street));
+    canvas.drawPath(chart.squares, f(street));
+    for (final r in chart.roads) {
+      canvas.drawPath(r.path, l(street, r.width));
+    }
+    for (final r in chart.waterways) {
+      canvas.drawPath(r.path, l(_ink, r.width + 2 * ink));
+    }
+    for (final r in chart.waterways) {
+      canvas.drawPath(r.path, l(water, r.width));
+    }
+    final isles = chart.islands;
+    if (isles != null) {
+      canvas.drawPath(isles, f(ground));
+      canvas.drawPath(isles, s(_ink, ink));
+    }
+    canvas.drawPath(chart.water, f(water));
+    canvas.drawPath(chart.water, s(_ink, ink));
+    canvas.drawPath(chart.bridges, f(wood));
+    canvas.drawPath(chart.bridges, s(_ink, ink));
+    for (final d in chart.districts) {
+      if (!shown(d.id)) continue;
+      canvas.drawPath(d.lots, f(roof));
+      if (lotInk != null) canvas.drawPath(d.lots, s(_ink, lotInk));
+    }
+    canvas.drawPath(chart.arena, f(stone));
+    canvas.drawPath(chart.arena, s(_ink, ink));
+    canvas.drawPath(chart.arenaInner, f(ground));
+    canvas.drawPath(chart.arenaInner, s(_ink, ink));
+    for (final b in chart.buildings) {
+      if (b.quiet || !b.story) continue;
+      final d = chart.districts[b.district];
+      if (!shown(d.id)) continue;
+      canvas.drawPath(b.shape, f(CityChartFlat.snap(d.colour)));
+      canvas.drawPath(b.shape, s(_ink, ink));
+    }
+    for (final d in chart.districts) {
+      if (shown(d.id)) {
+        if (!locked.contains(d.id)) continue;
+        canvas.save();
+        canvas.clipPath(d.blocks, doAntiAlias: aa);
+        final b = d.blocks.getBounds();
+        for (var x = b.left - b.height; x < b.right; x += 9 * ink) {
+          canvas.drawLine(Offset(x, b.bottom), Offset(x + b.height, b.top),
+              s(pale.withValues(alpha: 0.45), ink * 0.7));
+        }
+        canvas.restore();
+        _dashed(canvas, d.blocks, s(pale, ink));
+        continue;
+      }
+      canvas.drawPath(d.blocks, f(land));
+      _dashed(canvas, d.blocks, s(pale, ink));
+    }
+    // Who holds a district: an outline in the holder's colour.
+    for (final d in chart.districts) {
+      if (!shown(d.id) || locked.contains(d.id)) continue;
+      final ruler = rulers[d.id];
+      if (ruler == null) continue;
+      canvas.drawPath(
+          d.blocks,
+          s(ruler.fill, cityChartHolderOutline / scale)
+            ..strokeJoin = StrokeJoin.round);
+    }
+    canvas.drawPath(chart.wall, s(_ink, 3 * ink));
+    canvas.drawPath(chart.wall, s(stone, ink));
+    for (final t in chart.towers) {
+      final r = Rect.fromCenter(center: t, width: 5 * ink, height: 5 * ink);
+      canvas.drawRect(r, f(stone));
+      canvas.drawRect(r, s(_ink, ink));
+    }
+  }
+
+  /// A 16 px pixel mark drawn at 24 px, centred on the canvas's origin.
+  void _pixelMark(Canvas canvas, List<String> rows, Map<String, Color> cols) {
+    const px = 1.5;
+    final paint = Paint()..isAntiAlias = false;
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < rows[y].length; x++) {
+        final c = cols[rows[y][x]];
+        if (c == null) continue;
+        canvas.drawRect(Rect.fromLTWH((x - 8) * px, (y - 8) * px, px, px),
+            paint..color = c);
+      }
+    }
+  }
+
   /// The padlock of a shut district, on a small round plate.
   void _lockGlyph(Canvas canvas, Offset c) {
+    if (chart.flat) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      _pixelMark(canvas, CityChartFlat.lock, const {
+        '1': _ink,
+        '2': Palette.seamLight,
+        '3': Color(0xFFC4A34A),
+      });
+      canvas.restore();
+      return;
+    }
     final p = palette;
     canvas.drawCircle(c, 11, Paint()..color = p.fog.withValues(alpha: 0.9));
     canvas.drawCircle(
@@ -563,7 +800,7 @@ class CityChartPainter extends CustomPainter {
         final q = st + Offset(math.cos(a) * r, math.sin(a) * r);
         i == 0 ? star.moveTo(q.dx, q.dy) : star.lineTo(q.dx, q.dy);
       }
-      canvas.drawPath(star..close(), Paint()..color = const Color(0xFFF2C14E));
+      canvas.drawPath(star..close(), Paint()..color = Palette.goldDark);
     }
   }
 
@@ -631,6 +868,12 @@ class CityChartPainter extends CustomPainter {
       canvas.save();
       canvas.translate(d.centre.dx, d.centre.dy + shift * inv);
       canvas.scale(inv);
+      if (!known && chart.flat) {
+        _pixelMark(canvas, CityChartFlat.unknown,
+            {'1': _ink, '2': CityChartFlat.snap(d.colour)});
+        canvas.restore();
+        continue;
+      }
       if (!known) {
         final q = _text('?', 26, d.colour,
             w: FontWeight.w800, family: InkFonts.display);
@@ -666,26 +909,116 @@ class CityChartPainter extends CustomPainter {
       canvas.restore();
     }
     if (!detailed) return;
-    // Building names, in the district being looked at.
-    for (final b in chart.buildings) {
+    // Building names, in the district being looked at, kept clear of each
+    // other and of the banners (see [nameSpots]).
+    for (final spot in nameSpots()) {
+      canvas.save();
+      canvas.translate(spot.building.at.dx, spot.building.at.dy);
+      canvas.scale(inv);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(spot.at.dx - 3, spot.at.dy - 1, spot.text.width + 6,
+                  spot.text.height + 2),
+              const Radius.circular(4)),
+          Paint()..color = p.fog.withValues(alpha: 0.7));
+      spot.text.paint(canvas, spot.at);
+      canvas.restore();
+    }
+  }
+
+  /// Where the building names go: each in the first spot clear of the
+  /// names placed before it, the banners, the service pins and the view's
+  /// edge (under its building, then right, left, a row lower); the way
+  /// picked is placed first and keeps its name even where nothing is clear.
+  /// A name with no clear spot is left off: the list under the chart names
+  /// every way. [size] is the view's size on the screen (the last paint's
+  /// when null).
+  List<ChartNameSpot> nameSpots({Size? size}) {
+    final p = palette;
+    final inv = 1 / scale;
+    final view = size ?? _view;
+    final out = <ChartNameSpot>[];
+    if (!detailed) return out;
+    final named = <Rect>[
+      for (final w in chart.ways)
+        if (focusDistrict == null ||
+            chart.districts[w.district].id == focusDistrict)
+          if (_known(chart.districts[w.district].id))
+            () {
+              final at = pinAt(w);
+              return Rect.fromLTWH(
+                  at.dx - 13 * inv, at.dy - 35 * inv, 26 * inv, 38 * inv);
+            }(),
+    ];
+    for (final sv in services) {
+      if (serviceShown(sv)) {
+        named.add(
+            Rect.fromCenter(center: sv.at, width: 24 * inv, height: 24 * inv));
+      }
+    }
+    // The picked way's building goes first.
+    String? pickedKey;
+    for (final w in chart.ways) {
+      if (w.id == selectedWayId) pickedKey = w.building;
+    }
+    final buildings = [
+      ...chart.buildings.where((b) => b.key == pickedKey),
+      ...chart.buildings.where((b) => b.key != pickedKey),
+    ];
+    // What the view shows, in the chart's own units.
+    final shown = Rect.fromLTWH(-offset.dx / scale, -offset.dy / scale,
+            view.width / scale, view.height / scale)
+        .deflate(4 * inv);
+    for (final b in buildings) {
       if (!buildingNames || b.quiet || !b.story || b.name.isEmpty) continue;
       final d = chart.districts[b.district];
       if (focusDistrict != null && d.id != focusDistrict) continue;
       if (!_known(d.id)) continue;
-      canvas.save();
-      canvas.translate(b.at.dx, b.at.dy);
-      canvas.scale(inv);
-      final tp = _text(b.name, 11, p.place, w: FontWeight.w500);
-      final below = Offset(-tp.width / 2, 12);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(
-                  below.dx - 3, below.dy - 1, tp.width + 6, tp.height + 2),
-              const Radius.circular(4)),
-          Paint()..color = p.fog.withValues(alpha: 0.7));
-      tp.paint(canvas, below);
-      canvas.restore();
+      final tp = TextPainter(
+        text: TextSpan(
+            text: b.name,
+            style: TextStyle(
+                fontFamily: InkFonts.prose,
+                fontSize: 11,
+                color: p.place,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.2)),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        maxLines: 2,
+        ellipsis: '…',
+      )..layout(maxWidth: 124);
+      final w = tp.width + 6, h = tp.height + 2;
+      Rect box(Offset c) => Rect.fromLTWH(b.at.dx + (c.dx - 3) * inv,
+          b.at.dy + (c.dy - 1) * inv, w * inv, h * inv);
+      final picked = b.key == pickedKey;
+      Offset? spot;
+      Offset? inView;
+      for (final c in [
+        Offset(-tp.width / 2, 12),
+        Offset(15, -h / 2),
+        Offset(-15 - tp.width, -h / 2),
+        Offset(-tp.width / 2, 12 + h + 2),
+        Offset(15, h / 2),
+        Offset(-15 - tp.width, h / 2),
+      ]) {
+        final r = box(c);
+        if (!shown.contains(r.topLeft) || !shown.contains(r.bottomRight)) {
+          continue;
+        }
+        inView ??= c;
+        if (named.any((o) => o.overlaps(r))) continue;
+        spot = c;
+        break;
+      }
+      // The way picked keeps its name: the first spot in view, over a
+      // banner if it must.
+      if (spot == null && picked) spot = inView;
+      if (spot == null) continue;
+      named.add(box(spot));
+      out.add(ChartNameSpot(b, tp, spot, box(spot)));
     }
+    return out;
   }
 
   /// The icon of a service pin.
@@ -732,7 +1065,7 @@ class CityChartPainter extends CustomPainter {
             Offset.zero,
             serviceRadius + 9,
             Paint()
-              ..color = const Color(0xFFFFD27A)
+              ..color = Palette.orange74
                   .withValues(alpha: phase == DayPhase.night ? 0.38 : 0.22));
       }
       canvas.drawRRect(
@@ -766,8 +1099,8 @@ class CityChartPainter extends CustomPainter {
         RRect.fromRectAndRadius(
             Rect.fromCenter(center: Offset.zero, width: 17, height: 14),
             const Radius.circular(1.5)),
-        Paint()..color = const Color(0xFF7A5B3A).withValues(alpha: a));
-    final note = Paint()..color = const Color(0xFFEADFC2).withValues(alpha: a);
+        Paint()..color = Palette.orange35a.withValues(alpha: a));
+    final note = Paint()..color = Palette.amber84a.withValues(alpha: a);
     canvas.drawRect(const Rect.fromLTWH(-7, -5.5, 6, 5), note);
     canvas.drawRect(const Rect.fromLTWH(0, -5, 6, 4), note);
     canvas.drawRect(const Rect.fromLTWH(-5.5, 0.5, 7, 5), note);
@@ -778,8 +1111,8 @@ class CityChartPainter extends CustomPainter {
   void _serviceBadge(Canvas canvas, CityChartService s, ChartPalette p) {
     const centre = Offset(serviceRadius - 1, -serviceRadius + 1);
     canvas.drawCircle(centre, 7.5, Paint()..color = Colors.black45);
-    canvas.drawCircle(centre, 6.5,
-        Paint()..color = s.urgent ? const Color(0xFFC0392B) : p.label);
+    canvas.drawCircle(
+        centre, 6.5, Paint()..color = s.urgent ? Palette.red46 : p.label);
     final tp = TextPainter(
       text: TextSpan(
           text: s.badge > 9 ? '9+' : '${s.badge}',
@@ -818,11 +1151,9 @@ class CityChartPainter extends CustomPainter {
   /// The pins' radius on the screen.
   static const double pinRadius = 12;
 
-  void _pins(Canvas canvas) {
-    final p = palette;
-    final inv = 1 / scale;
-    // The party's mark: a breathing ring on the building it stands at, or
-    // on its district when it is not at a way.
+  /// Where the party's mark stands on the plan: the building of the way it
+  /// is at, a building's doorstep, or its district; null when unknown.
+  Offset? get partyPoint {
     Offset? here;
     for (final w in chart.ways) {
       if (w.id == hereWayId) here = pinAt(w);
@@ -831,25 +1162,53 @@ class CityChartPainter extends CustomPainter {
     here ??= chart.here;
     if (here == null && hereDistrict != null) {
       final d = chart.districtById(hereDistrict!);
-      if (d != null && _known(d.id)) here = d.centre.translate(0, 22 * inv);
+      if (d != null && _known(d.id)) here = d.centre.translate(0, 22 / scale);
     }
     // Walking to a way (the host's walk), the mark is where the walk is.
-    here = partyAt ?? here;
-    if (here != null) {
-      canvas.save();
-      canvas.translate(here.dx, here.dy);
-      canvas.scale(inv);
-      final r = 14 + 4 * pulse;
-      canvas.drawCircle(
-          Offset.zero,
+    return partyAt ?? here;
+  }
+
+  /// The party's mark: a breathing ring.
+  void _partyMark(Canvas canvas) {
+    final here = partyPoint;
+    if (here == null) return;
+    canvas.save();
+    canvas.translate(here.dx, here.dy);
+    canvas.scale(1 / scale);
+    final pulse = _pulse;
+    if (chart.flat) {
+      final r = Rect.fromCircle(center: Offset.zero, radius: 15 + 3 * pulse);
+      canvas.drawRect(
           r,
           Paint()
+            ..isAntiAlias = false
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..color = p.mark.withValues(alpha: 1 - 0.5 * pulse));
-      canvas.drawCircle(Offset.zero, 4, Paint()..color = p.mark);
+            ..strokeWidth = 1.5
+            ..color = palette.mark);
+      _pixelMark(canvas, CityChartFlat.here, {
+        '1': _ink,
+        '4': palette.mark,
+        '5': const Color(0xFFFAF2DA),
+      });
       canvas.restore();
+      return;
     }
+    final r = 14 + 4 * pulse;
+    canvas.drawCircle(
+        Offset.zero,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = palette.mark.withValues(alpha: 1 - 0.5 * pulse));
+    canvas.drawCircle(Offset.zero, 4, Paint()..color = palette.mark);
+    canvas.restore();
+  }
+
+  void _pins(Canvas canvas) {
+    final p = palette;
+    final inv = 1 / scale;
+    if (layer == CityChartLayer.all) _partyMark(canvas);
     if (!detailed) return;
     for (final w in chart.ways) {
       final d = chart.districts[w.district];
@@ -993,6 +1352,19 @@ class CityChartPainter extends CustomPainter {
       !mapEquals(old.banners, banners) ||
       old.bannersDark != bannersDark ||
       old.pulse != pulse ||
+      old.layer != layer ||
       old.phase != phase ||
       old.buildingNames != buildingNames;
+}
+
+/// A building's name placed on the chart: its [building], the [text], its
+/// top left [at] from the building on the screen (in pixels), and its
+/// [box] in the chart's own units.
+class ChartNameSpot {
+  const ChartNameSpot(this.building, this.text, this.at, this.box);
+
+  final CityChartBuilding building;
+  final TextPainter text;
+  final Offset at;
+  final Rect box;
 }

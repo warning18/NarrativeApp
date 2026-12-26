@@ -9,7 +9,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +23,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -92,7 +92,6 @@ void main() {
       for (final id in value) {
         final node = story.nodeFor(id);
         expect(geo.doorstepOfNode(node)?.id, key, reason: id);
-        expect(geo.roomOfNode(node), isNull, reason: id);
       }
     }
     // Inside: the ruins' trapdoor, the Beggar's tables, the cells.
@@ -103,11 +102,12 @@ void main() {
       ('800', 'black_hold_cells'),
     ]) {
       final node = story.nodeFor(id);
-      expect(geo.roomOfNode(node)?.id, building, reason: id);
+      expect(geo.placeOfNode(node)?.id, building, reason: id);
+      expect(geo.placeOfNode(node)!.isBuilding, isTrue, reason: id);
       expect(geo.doorstepOfNode(node), isNull, reason: id);
     }
     // A district's scene has neither.
-    expect(geo.roomOfNode(story.nodeFor('250')), isNull);
+    expect(geo.placeOfNode(story.nodeFor('250'))?.isBuilding ?? false, isFalse);
     expect(geo.doorstepOfNode(story.nodeFor('250')), isNull);
   });
 
@@ -153,9 +153,7 @@ void main() {
 
   testWidgets('the Journey opens the family house scene on the street',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
 
@@ -198,6 +196,25 @@ void main() {
     expect({for (final w in chart.ways) w.at}, hasLength(3));
     expect(
         chart.buildings.firstWhere((b) => b.key == 'alster_b005').story, true);
+
+    // The list under the street names each way by its own words, as its
+    // pin is, not by the house all three stand before (v1.982: the market
+    // listed "The captain's moorings" twice).
+    await tester.tap(find.byKey(const Key('journey_tab_district')));
+    await tester.pump(const Duration(seconds: 1));
+    final rowTexts = <String>[
+      for (var i = 0; i < 3; i++)
+        for (final key in [
+          ValueKey('journey_city_pin_$i'),
+          ValueKey('journey_city_row_$i'),
+        ])
+          for (final t in tester.widgetList<Text>(find.descendant(
+              of: find.byKey(key), matching: find.byType(Text))))
+            if ((t.data ?? '').isNotEmpty) t.data!,
+    ];
+    expect(rowTexts, hasLength(3), reason: '$rowTexts');
+    expect(rowTexts.toSet(), hasLength(3), reason: '$rowTexts');
+    expect(rowTexts, isNot(contains('The family house')));
 
     // Inside the ruins (470), the room again.
     play.jumpTo('470');

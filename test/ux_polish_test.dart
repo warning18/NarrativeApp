@@ -17,6 +17,7 @@ import 'package:narrative_data_app/widgets/pixel_banner.dart';
 import 'package:narrative_data_app/widgets/pixel_vfx.dart';
 import 'package:narrative_data_app/widgets/sign_widgets.dart';
 import 'package:narrative_data_app/widgets/wind_banner.dart';
+import 'support/pump.dart';
 
 // One theme object, so a rebuilt app does not animate between two equal themes.
 final ThemeData _theme = buildAppTheme(
@@ -204,9 +205,7 @@ void main() {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
     Future<void> openEditMode(WidgetTester tester, Size size) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, size);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(

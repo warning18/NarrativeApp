@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
+import 'support/pump.dart';
 
 /// Waits for the tables the building list reads (houses, zones, shops,
 /// chapters: they load from the bundle).
@@ -36,9 +37,7 @@ void main() {
   testWidgets('building from the tray raises houses and additions',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 1000));
     final houses =
         json.decode(File('assets/gamedata/houses.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -134,9 +133,7 @@ void main() {
       'a house shows what it costs beside gold as chips, short in count',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 1000));
     final houses =
         json.decode(File('assets/gamedata/houses.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -224,9 +221,7 @@ void main() {
   testWidgets('a missing material says in plain text where to find it',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 1000));
     Map<String, dynamic> table(String name) =>
         json.decode(File('assets/gamedata/$name.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -277,9 +272,7 @@ void main() {
   testWidgets('the built Skillwright carries the way into the craft',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 1000));
     Map<String, dynamic> table(String name) =>
         json.decode(File('assets/gamedata/$name.json').readAsStringSync())
             as Map<String, dynamic>;

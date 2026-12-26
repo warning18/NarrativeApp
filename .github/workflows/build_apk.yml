@@ -52,6 +52,13 @@ jobs:
 
   # Format and analyze: fast, and independent of the tests, so they run
   # beside them instead of before them.
+  # Flutter is pinned (flutter-version below, in every job that sets it up and
+  # in format.yml). A bare `channel: stable` took whatever stable was that
+  # minute: on 11 November 2026 a new stable landed between two merges, its
+  # analyzer flagged every `package:flutter/material.dart` import and its
+  # Gradle step wanted a newer Android Gradle Plugin, so every pull request
+  # and the release build failed with no change of ours. Raise the version on
+  # purpose, in its own pull request, with whatever the new one asks for.
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -62,6 +69,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.47.9'
           cache: true
 
       - name: Get dependencies
@@ -79,6 +87,14 @@ jobs:
   # minutes for the whole suite. Whole files, not flutter test's own
   # --total-shards (which splits a file's tests across runners and breaks
   # the few tests that lean on a sibling run earlier in the same file).
+  #
+  # Two groups of files are gated (tool/sim_gate.txt): the four that play whole
+  # simulated runs (about 160 s together: the boss curve, the clash gap, the
+  # story coverage, the adapt gap) and the three big screen smoke tests (about
+  # 90 s). A pull request that changes none of a group's trigger paths cannot
+  # move what it measures, so its shards leave that group out and split the
+  # rest again; main, and any pull request that touches a trigger path, run
+  # the whole suite.
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -88,11 +104,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # A pull request is checked out as a merge commit: HEAD^1 is the
+          # base, so two commits are enough to list what the PR changes.
+          fetch-depth: 2
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.47.9'
           cache: true
 
       - name: Get dependencies
@@ -101,7 +122,13 @@ jobs:
       - name: Run tests (shard ${{ matrix.shard }} of 4)
         run: |
           python3 tool/shard_tests.py --check 4
-          files=$(python3 tool/shard_tests.py ${{ matrix.shard }} 4)
+          changed=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+            changed="--changed $RUNNER_TEMP/changed.txt"
+          fi
+          # Says on stderr which gated groups (tool/sim_gate.txt) it leaves out.
+          files=$(python3 tool/shard_tests.py ${{ matrix.shard }} 4 $changed)
           echo "$(echo "$files" | wc -l) test files in this shard"
           flutter test $files
 
@@ -115,10 +142,13 @@ jobs:
       # instead of requiring an uninstall. Without them, the build falls
       # back to Flutter's default debug signing (unsigned-for-updates, but
       # still installable) so CI keeps working before the secrets exist.
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # The keys reach only a push to main (the release build): a pull
+      # request's run builds its branch's code, so it gets none and builds
+      # with the debug key (issue #1400).
+      ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+      ANDROID_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.ANDROID_KEY_ALIAS || '' }}
+      ANDROID_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_KEY_PASSWORD || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -133,6 +163,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.47.9'
           cache: true
 
       - name: Cache Gradle
@@ -155,7 +186,19 @@ jobs:
       - name: Build APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/release.keystore', runner.temp) || '' }}
-        run: flutter build apk --release
+        # Gradle sometimes fails to download Flutter's engine artifacts
+        # (a corrupt NDK zip, an unresolved armeabi_v7a_release). A real
+        # build error fails all three tries; a download error passes on the
+        # next one, so the job no longer needs a manual re-run. Maven Central
+        # answers 429 (too many requests) for a while, so the waits grow:
+        # 90 s, then 180 s.
+        run: |
+          for try in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Build APK failed (try $try of 3)."
+            [ "$try" -lt 3 ] && sleep $((90 * try))
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7

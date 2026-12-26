@@ -91,7 +91,7 @@ const int maxRallyStacks = 2;
 /// ×2 until the element dice (v1.615): with an elemental die's element on
 /// all its hits, the die that matches the foe is worth swapping in.
 const double weaknessMultiplier = 3.0;
-const double _resistanceMultiplier = 0.5;
+const double resistanceMultiplier = 0.5;
 
 List<String> enemyWeaknesses(Map<String, dynamic> enemy) =>
     ((enemy['weakTo'] as List?) ?? const []).map((e) => e.toString()).toList();
@@ -100,12 +100,12 @@ List<String> enemyResistances(Map<String, dynamic> enemy) =>
     ((enemy['resists'] as List?) ?? const []).map((e) => e.toString()).toList();
 
 /// How [enemy] takes a hit of [element]: [weaknessMultiplier] when it's
-/// weak to it, [_resistanceMultiplier] when it resists it, 1 otherwise
+/// weak to it, [resistanceMultiplier] when it resists it, 1 otherwise
 /// ('None', a plain blow, is never either).
 double elementMultiplierFor(Map<String, dynamic> enemy, String element) {
   if (element == 'None' || element.isEmpty) return 1.0;
   if (enemyWeaknesses(enemy).contains(element)) return weaknessMultiplier;
-  if (enemyResistances(enemy).contains(element)) return _resistanceMultiplier;
+  if (enemyResistances(enemy).contains(element)) return resistanceMultiplier;
   return 1.0;
 }
 
@@ -174,3 +174,23 @@ String elementLabel(String element, AppLanguage language) {
   final label = trFor(language, key);
   return label == key ? element : label;
 }
+
+/// Whether a foe's wind-up shows on its tile (v2.10.441, QA's play of
+/// 2.10.411: a wind-up always seen the round before it lands): its next
+/// move is a wind-up ([pendingIntent] [EnemyIntent.charge]), or it holds
+/// one ([holdsCharge]) or is about to release it ([releasing]). In the
+/// Tower ([tower]) it shows whatever the party's read, a Dark ground
+/// included; an Ambush's opening round ([ambushOpening]) stays blind.
+/// Outside the Tower, false: the story reads wind-ups by Perception.
+bool foeWindupShown({
+  required bool tower,
+  required bool alive,
+  required bool ambushOpening,
+  required bool holdsCharge,
+  required bool releasing,
+  required EnemyIntent? pendingIntent,
+}) =>
+    tower &&
+    alive &&
+    !ambushOpening &&
+    (holdsCharge || releasing || pendingIntent == EnemyIntent.charge);

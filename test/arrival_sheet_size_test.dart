@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/widgets/arrival_sheet.dart';
+import 'support/pump.dart';
 
 /// The Journey's own composition of the sheet's child: the words take what
 /// the choices leave and scroll; the choices are whole, up to 70% of the
@@ -72,9 +73,7 @@ Rect _panel(WidgetTester tester) =>
 void main() {
   testWidgets('a long scene opens at 90% of the screen, choices whole',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(_sheet());
     await tester.pump(const Duration(milliseconds: 400));
     final panel = _panel(tester);
@@ -102,9 +101,7 @@ void main() {
 
   testWidgets('with large text the choices are still whole above Continue',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(_sheet(scale: 1.6, choices: 3));
     await tester.pump(const Duration(milliseconds: 400));
     final continueTop =
@@ -124,9 +121,7 @@ void main() {
   });
 
   testWidgets('a short scene keeps its own height', (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(_sheet(lines: 2, choices: 1));
     await tester.pump(const Duration(milliseconds: 400));
     expect(_panel(tester).height, lessThan(568 * 0.6));
@@ -134,9 +129,7 @@ void main() {
 
   testWidgets('the handle drags the sheet smaller, and back up',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(_sheet());
     await tester.pump(const Duration(milliseconds: 400));
     final before = _panel(tester).height;

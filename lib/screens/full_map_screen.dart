@@ -24,9 +24,12 @@ import '../widgets/help_hint.dart' show TourInfoButton;
 import '../widgets/camp_travel.dart' show travelToPlace;
 import '../widgets/chart_map_painter.dart' show ChartFog;
 import '../widgets/journey_world_map.dart';
+import '../widgets/level_ladder.dart';
 import '../widgets/map_legend_sheet.dart';
 import 'heard_of_travel.dart' show setOutToHeardOf;
 import 'journal_screen.dart' show JournalScreen;
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 /// Closes the full map's [route] wherever it is in the stack (not whatever
 /// is on top: a "walked to" notice can be over it). A route that is gone
@@ -62,9 +65,15 @@ enum _MapSheetChoice { travel, setOut, markGoal, clearGoal }
 /// offer to travel there. [focusId] opens it on that place with its sheet
 /// up (the camp's "On the map").
 class FullMapScreen extends ConsumerStatefulWidget {
-  const FullMapScreen({super.key, this.focusId});
+  const FullMapScreen({super.key, this.focusId, this.rungs});
 
   final String? focusId;
+
+  /// Opened from the Journey's World rung: the other rungs that can be
+  /// taken from there. The page then carries the Journey's strip, World
+  /// lit, and a rung picked is handed back as the page's result. Null
+  /// (opened from the top bar, the camp or the tour) shows no strip.
+  final Set<LadderRung>? rungs;
 
   @override
   ConsumerState<FullMapScreen> createState() => _FullMapScreenState();
@@ -307,7 +316,7 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
     Color chapterColor(int n) => switch (look) {
           MapLook.night => mapChapter(n).dark,
           MapLook.parchment => mapChapter(n).light,
-          MapLook.shroud => const Color(0xFFA3A3AA),
+          MapLook.shroud => Palette.stone65,
         };
     // The chapters reached, for the chips: each picks that chapter's places
     // and roads out, and turns the chart to its first place.
@@ -356,6 +365,19 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
                   ),
                 ),
               ),
+              if (widget.rungs case final rungs?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LevelLadder(
+                      lit: LadderRung.world,
+                      open: {LadderRung.world, ...rungs},
+                      palette: palette,
+                      onPick: (rung) => Navigator.of(context).pop(rung),
+                    ),
+                  ),
+                ),
               if (chaptersReached.length > 1)
                 TutorialTarget(
                   id: 'map.chapters',
@@ -476,7 +498,7 @@ class _MapToolbar extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 20),
+                  Icon(icon, size: IconSize.s16),
                   const SizedBox(height: 2),
                   Text(label,
                       maxLines: 1,

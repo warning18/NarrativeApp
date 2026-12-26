@@ -1,7 +1,9 @@
+import 'tower/descent_words.dart' show towerKeyFor;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../combat/dice_faces.dart' show skillDisplayName;
 import '../data/character_start.dart';
@@ -17,6 +19,7 @@ import '../utils/game_icons.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
 import '../utils/pixel_icons/pixel_icon.dart';
 import '../theme/stitched_ink.dart';
+import '../widgets/screen_pictures.dart';
 import '../widgets/ability_radar.dart';
 import '../widgets/ability_visuals.dart';
 import '../widgets/detail_dialog.dart';
@@ -24,9 +27,33 @@ import '../widgets/immersive_notice.dart';
 import 'origin_stories_screen.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/race_profession_cards.dart';
+import '../widgets/hero_doll.dart';
+import '../widgets/fight_sprites.dart' show heroSpriteFor, roninSprite;
+import '../widgets/ink_sheet.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
+import '../data/tower/tower_mastery.dart'
+    show towerMasteryOn, towerMasteryRankOf;
+import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_calling_tiles.dart';
+import 'tower/tower_mastery_view.dart';
+import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
-  const RaceProfessionScreen({super.key});
+  const RaceProfessionScreen(
+      {super.key, this.locks = const {}, this.onChosen, this.descent = false});
+
+  /// The hero is chosen for a Green Descent: its words (#1760).
+  final bool descent;
+
+  /// Choices shut for now, by id, with the line saying why (the Tower's
+  /// callings not yet bought); a tap on one does nothing.
+  final Map<String, String> locks;
+
+  /// The Tower's way in: the screen then only picks a people and a calling
+  /// (no clans told, no story save written, no name or memories) and hands
+  /// them to this; null is the story's own creation.
+  final Future<void> Function(String raceId, String professionId)? onChosen;
 
   @override
   ConsumerState<RaceProfessionScreen> createState() =>
@@ -36,11 +63,46 @@ class RaceProfessionScreen extends ConsumerStatefulWidget {
 class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   String? _selectedRaceId;
   String? _selectedProfessionId;
+  bool _starting = false;
+
+  bool get _tower => widget.onChosen != null;
+
+  static const _lastRaceKey = 'tower_last_race';
+  static const _lastCallingKey = 'tower_last_calling';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_tower) _loadLast();
+  }
+
+  /// A returning player's last people and calling are already picked (v2.10.145):
+  /// one tap on Climb, or the arrows to change either.
+  Future<void> _loadLast() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final race = prefs.getString(_lastRaceKey);
+      final calling = prefs.getString(_lastCallingKey);
+      if (!mounted) return;
+      setState(() {
+        if (race != null && !widget.locks.containsKey(race)) {
+          _selectedRaceId ??= race;
+        }
+        if (calling != null && !widget.locks.containsKey(calling)) {
+          _selectedProfessionId ??= calling;
+        }
+      });
+    } catch (_) {}
+  }
 
   /// The step shown (v1.599): 0 the peoples, 1 the callings; and whether the
   /// picked card is folded back into the list of all of them.
   int _step = 0;
   bool _listAll = false;
+
+  /// The Tower's doll: the figure shown in each step (an index of the step's
+  /// ids); absent, the one picked there, else the first.
+  final Map<int, int> _dollIdx = {};
 
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
@@ -55,17 +117,25 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     final skillsAsync = ref.watch(localizedDbProvider(skillsSchema));
     final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
     final session = ref.watch(playerSessionProvider);
-    _selectedRaceId ??= session.raceId.isNotEmpty ? session.raceId : null;
-    _selectedProfessionId ??=
-        session.professionId.isNotEmpty ? session.professionId : null;
+    if (!_tower) {
+      _selectedRaceId ??= session.raceId.isNotEmpty ? session.raceId : null;
+      _selectedProfessionId ??=
+          session.professionId.isNotEmpty ? session.professionId : null;
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr(ref, 'race_profession_title'))),
+      appBar: AppBar(
+          title: Text(tr(
+              ref,
+              _tower
+                  ? towerKeyFor('tower_name', descent: widget.descent)
+                  : 'race_profession_title'))),
       body: racesAsync.when(
         data: (races) => professionsAsync.when(
           data: (professions) => skillsAsync.when(
             data: (skills) {
-              if (session.raceId.isNotEmpty &&
+              if (!_tower &&
+                  session.raceId.isNotEmpty &&
                   session.professionId.isNotEmpty) {
                 return _CharacterSheet(
                   session: session,
@@ -80,15 +150,15 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               }
               return _buildPicker(context, races, professions, skills);
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const InkLoading(),
             error: (error, stack) => InkErrorState(
                 message: tr(ref, 'failed_to_load_skills'), detail: error),
           ),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const InkLoading(),
           error: (error, stack) => InkErrorState(
               message: tr(ref, 'failed_to_load_professions'), detail: error),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const InkLoading(),
         error: (error, stack) => InkErrorState(
             message: tr(ref, 'failed_to_load_races'), detail: error),
       ),
@@ -101,8 +171,20 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     Map<String, dynamic> professions,
     Map<String, dynamic> skills,
   ) {
-    final book = ref.watch(choiceBookProvider);
-    if (book == null) return const Center(child: CircularProgressIndicator());
+    final story = ref.watch(choiceBookProvider);
+    if (story == null) return const InkLoading();
+    // The Tower names its callings its own way (tower_calling_name.dart).
+    // In a Green Descent the Inker and the Tracker play the story's old cores
+    // (Flurry, the Trail), and their lines say so (#1756).
+    final book = _tower
+        ? story.forTower(
+            playstyles: widget.descent
+                ? {
+                    for (final id in const ['rogue', 'ranger'])
+                      id: tr(ref, 'descent_playstyle_$id'),
+                  }
+                : const {})
+        : story;
     final raceIds = races.keys.toList()..sort();
     final professionIds = professions.keys.toList()..sort();
     final theme = Theme.of(context);
@@ -131,46 +213,175 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           id: id,
           selected: id == pickedHere,
           compact: compact,
+          lockedNote: widget.locks[id],
+          showClans: !_tower,
           onTap: () => pick(id),
         );
 
     final hint = Row(children: [
       Expanded(
-        child: Text(tr(ref, _step == 0 ? 'rp_hint_people' : 'rp_hint_calling'),
+        child: Text(
+            tr(
+                ref,
+                _step == 0
+                    ? (_tower
+                        ? towerKeyFor('tower_hint_people',
+                            descent: widget.descent)
+                        : 'rp_hint_people')
+                    : 'rp_hint_calling'),
             style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
       ),
       const SizedBox(width: 6),
       ActionChip(
         key: const Key('rp_compare'),
-        avatar: Icon(Icons.compare_arrows, size: 16, color: ink.tide),
+        avatar: Icon(Icons.compare_arrows, size: IconSize.s16, color: ink.tide),
         label: Text(tr(ref, 'rp_compare'), style: TextStyle(color: ink.tide)),
         visualDensity: VisualDensity.compact,
         onPressed: () => showCompareSheet(context, ref, book,
             folder: folder,
             first: pickedHere ?? ids.first,
-            onPick: (id) => setState(() {
-                  if (_step == 0) {
-                    _selectedRaceId = id;
-                  } else {
-                    _selectedProfessionId = id;
-                  }
-                  _listAll = false;
-                })),
+            showClans: !_tower,
+            onPick: (id) => widget.locks.containsKey(id)
+                ? null
+                : setState(() {
+                    if (_step == 0) {
+                      _selectedRaceId = id;
+                    } else {
+                      _selectedProfessionId = id;
+                    }
+                    _listAll = false;
+                    _dollIdx.clear();
+                  })),
       ),
       IconButton(
         key: const Key('rp_randomize'),
         tooltip: tr(ref, 'randomize_character_button'),
         icon: const Icon(Icons.casino_outlined),
         onPressed: () => setState(() {
-          _selectedRaceId = raceIds[Random().nextInt(raceIds.length)];
+          final raceOpen =
+              raceIds.where((i) => !widget.locks.containsKey(i)).toList();
+          final professionOpen =
+              professionIds.where((i) => !widget.locks.containsKey(i)).toList();
+          _selectedRaceId = raceOpen[Random().nextInt(raceOpen.length)];
           _selectedProfessionId =
-              professionIds[Random().nextInt(professionIds.length)];
+              professionOpen[Random().nextInt(professionOpen.length)];
           _listAll = false;
+          _dollIdx.clear();
         }),
       ),
     ]);
 
-    return Column(
+    // The step's plate under the page, the page colour over it (the Tower's
+    // own climb keeps its plain page).
+    final plate = _tower ? null : characterPlateAsset(_step);
+    // The Tower chooses like a doll: one figure at a time (v2.10.145).
+    final shownAt = _tower
+        ? (_dollIdx[_step] ??
+                (pickedHere == null ? 0 : ids.indexOf(pickedHere)))
+            .clamp(0, ids.length - 1)
+        : 0;
+    final shown = _tower ? ids[shownAt] : '';
+    final chosenHere = _tower && pickedHere == shown;
+    void chooseShown() => setState(() {
+          if (widget.locks.containsKey(shown)) return;
+          if (_step == 0) {
+            _selectedRaceId = shown;
+            _step = 1;
+          } else {
+            _selectedProfessionId = shown;
+          }
+          _listAll = false;
+          _dollIdx.clear();
+        });
+    int masteryPoints(String calling) =>
+        ref.watch(towerProvider).value?.progress.masteryOf(calling) ?? 0;
+    // Calling mastery as the player set it in Settings (on by default).
+    final masteryOn = towerMasteryOn;
+    List<Widget> dollChildren() {
+      final people = _step == 0 ? shown : (_selectedRaceId ?? '');
+      final calling = _step == 0 ? _selectedProfessionId : shown;
+      // The figures exist for every people and calling (v2.10.149): before a
+      // calling is chosen the people stands in as a warrior.
+      final files = ref.watch(heroDollFilesProvider).value ?? const {};
+      final figure =
+          heroDollFigureOf(people, calling ?? heroDollStandIn, 0, files: files);
+      final ownFigure =
+          people.isNotEmpty && heroSpriteFor(people, '').id != roninSprite.id;
+      // Without the turntable a people with no figure of its own is still a
+      // silhouette that waits for the calling.
+      final stageCalling =
+          calling ?? (figure.turnable ? heroDollStandIn : null);
+      final waits = _step == 0 &&
+          calling == null &&
+          !figure.turnable &&
+          heroSpriteFor(people, '').id == roninSprite.id;
+      final keeps = _step == 1 && ownFigure && !figure.turnable;
+      final note = waits
+          ? tr(ref, 'tower_doll_waits')
+              .replaceAll('{people}', book.nameOfChoice(folder, shown))
+          : keeps
+              ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
+                  book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
+              : tr(ref, 'tower_doll_swipe_hint');
+      return [
+        HeroDollStage(
+          id: '$_step$shown',
+          people: people,
+          calling: stageCalling,
+          index: shownAt,
+          count: ids.length,
+          onStep: (d) => setState(
+              () => _dollIdx[_step] = (shownAt + d + ids.length) % ids.length),
+          emblem: PresetMark(
+              folder: ChoiceBook.folderRaces,
+              preset: book.recordOf(ChoiceBook.folderRaces, people),
+              size: 48),
+          // The badge only for a figure with no turntable of its own.
+          badge: keeps ? book.nameOfChoice(folder, shown) : null,
+          // Rank 4's look (calling mastery, the switch on): the weapon accent.
+          accent: _step == 1 &&
+              masteryOn &&
+              towerMasteryRankOf(masteryPoints(shown)) >= 4,
+          accentLabel: _step == 1 && masteryOn
+              ? towerMasteryAccentText(ref, masteryPoints(shown))
+              : null,
+        ),
+        Text(note,
+            key: const Key('rp_doll_note'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        const SizedBox(height: 8),
+        // The people's five callings together, each drawn as that people:
+        // a tap picks one and the figure above follows.
+        if (_step == 1 && _selectedRaceId != null) ...[
+          TowerCallingTiles(
+            people: _selectedRaceId!,
+            peopleName:
+                book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
+            callings: ids,
+            nameOf: (c) => book.nameOfChoice(ChoiceBook.folderProfessions, c),
+            shown: shown,
+            locks: widget.locks,
+            onTap: (c) => setState(() => _dollIdx[_step] = ids.indexOf(c)),
+          ),
+          const SizedBox(height: 8),
+        ],
+        card(shown),
+        if (_step == 1 && _selectedRaceId != null)
+          TowerHeroClans(people: _selectedRaceId!, calling: shown),
+        // The calling's mastery: its rank strip, and (the switch on) the
+        // sidegrade die it opens at rank 2.
+        if (_step == 1) ...[
+          TowerMasteryStrip(calling: shown, points: masteryPoints(shown)),
+          if (masteryOn)
+            TowerMasteryDieRow(calling: shown, points: masteryPoints(shown)),
+        ],
+        if (chosenHere)
+          OpenChoice(book: book, folder: folder, id: shown, showClans: false),
+      ];
+    }
+
+    final column = Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
@@ -182,6 +393,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             onStep: (i) => setState(() {
               _step = i;
               _listAll = false;
+              _dollIdx.remove(i);
             }),
           ),
         ),
@@ -191,9 +403,15 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             children: [
               hint,
               const SizedBox(height: 6),
-              if (open) ...[
+              if (_tower)
+                ...dollChildren()
+              else if (open) ...[
                 card(pickedHere),
-                OpenChoice(book: book, folder: folder, id: pickedHere),
+                OpenChoice(
+                    book: book,
+                    folder: folder,
+                    id: pickedHere,
+                    showClans: !_tower),
                 for (final id in ids)
                   if (id != pickedHere) card(id, compact: true),
               ] else
@@ -201,49 +419,112 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (both)
-                SummaryCard(
-                    book: book,
-                    raceId: _selectedRaceId!,
-                    professionId: _selectedProfessionId!),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: both || pickedHere == null
-                    ? FilledButton.icon(
-                        onPressed: !both
-                            ? null
-                            : () => _confirmStart(
-                                  context,
-                                  races[_selectedRaceId!]
-                                      as Map<String, dynamic>,
-                                  professions[_selectedProfessionId!]
-                                      as Map<String, dynamic>,
-                                ),
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(tr(ref, 'start_new_game_button')),
-                      )
-                    : FilledButton.tonalIcon(
-                        key: const Key('rp_next'),
-                        onPressed: () => setState(() {
-                          _step = _step == 0 ? 1 : 0;
-                          _listAll = false;
-                        }),
-                        icon: const Icon(Icons.arrow_forward),
-                        label: Text(tr(ref,
-                            _step == 0 ? 'rp_next_calling' : 'rp_next_people')),
-                      ),
-              ),
-            ]),
+        // A solid foot behind the start button when a plate is under the page.
+        ColoredBox(
+          color: plate == null
+              ? Colors.transparent
+              : Theme.of(context).scaffoldBackgroundColor,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                // The Tower's doll shows the pick only while it is the one on
+                // the stage: browsing another, the summary would be stale.
+                if (both && (!_tower || chosenHere))
+                  SummaryCard(
+                      book: book,
+                      raceId: _selectedRaceId!,
+                      professionId: _selectedProfessionId!,
+                      showClans: !_tower),
+                const SizedBox(height: 8),
+                if (!both && pickedHere == null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                        tr(
+                            ref,
+                            _selectedRaceId == null &&
+                                    _selectedProfessionId == null
+                                ? 'rp_missing_both'
+                                : _selectedRaceId == null
+                                    ? 'rp_missing_people'
+                                    : 'rp_missing_calling'),
+                        key: const Key('rp_missing'),
+                        style: Theme.of(context).textTheme.labelMedium),
+                  ),
+                SizedBox(
+                  width: double.infinity,
+                  child: _tower && !chosenHere
+                      ? FilledButton(
+                          key: const Key('rp_doll_choose'),
+                          onPressed: widget.locks.containsKey(shown)
+                              ? null
+                              : chooseShown,
+                          child: Text(tr(ref, 'tower_doll_choose').replaceAll(
+                              '{name}', book.nameOfChoice(folder, shown))))
+                      : both || pickedHere == null
+                          ? FilledButton.icon(
+                              key: const Key('rp_start'),
+                              onPressed: !both || _starting
+                                  ? null
+                                  : _tower
+                                      ? _climb
+                                      : () => _confirmStart(
+                                            context,
+                                            races[_selectedRaceId!]
+                                                as Map<String, dynamic>,
+                                            professions[_selectedProfessionId!]
+                                                as Map<String, dynamic>,
+                                          ),
+                              icon: const Icon(Icons.play_arrow),
+                              label: Text(tr(
+                                  ref,
+                                  _tower
+                                      ? towerKeyFor('tower_climb',
+                                          descent: widget.descent)
+                                      : 'start_new_game_button')),
+                            )
+                          : FilledButton.tonalIcon(
+                              key: const Key('rp_next'),
+                              onPressed: () => setState(() {
+                                _step = _step == 0 ? 1 : 0;
+                                _listAll = false;
+                              }),
+                              icon: const Icon(Icons.arrow_forward),
+                              label: Text(tr(
+                                  ref,
+                                  _step == 0
+                                      ? 'rp_next_calling'
+                                      : 'rp_next_people')),
+                            ),
+                ),
+              ]),
+            ),
           ),
         ),
       ],
     );
+    if (plate == null) return column;
+    return Stack(fit: StackFit.expand, children: [
+      Positioned.fill(child: ScreenPlate(asset: plate)),
+      column,
+    ]);
+  }
+
+  /// The Tower: the pick goes to the caller, nothing is asked or saved here.
+  Future<void> _climb() async {
+    setState(() => _starting = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_lastRaceKey, _selectedRaceId!);
+      await prefs.setString(_lastCallingKey, _selectedProfessionId!);
+    } catch (_) {}
+    try {
+      await widget.onChosen!(_selectedRaceId!, _selectedProfessionId!);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
   }
 
   Future<void> _confirmStart(
@@ -353,10 +634,22 @@ class PresetMark extends StatelessWidget {
     if (file.isEmpty) return generic;
     // A preset whose picture the build does not carry (one added in the
     // Data tab) shows the generic mark rather than breaking the screen.
-    return PixelIcon('assets/visuals/$folder/$file',
+    final mark = PixelIcon('assets/visuals/$folder/$file',
         size: size, fallback: generic);
+    // The Tower's ink: the emblem in the ink greys.
+    return TowerPanelStyle.of(context)
+        ? ColorFiltered(colorFilter: _inkEmblem, child: mark)
+        : mark;
   }
 }
+
+/// An emblem in the ink greys.
+const ColorFilter _inkEmblem = ColorFilter.matrix(<double>[
+  0.45, 0.45, 0.45, 0, 0, //
+  0.45, 0.45, 0.45, 0, 4,
+  0.47, 0.47, 0.47, 0, 8,
+  0, 0, 0, 1, 0,
+]);
 
 /// A bonus as a chip: green when it gives, red when it takes.
 class _BonusChip extends StatelessWidget {
@@ -531,10 +824,8 @@ class _ChoiceRow extends ConsumerWidget {
       skillDisplayName(_skillId, language: language);
 
   void _read(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet<void>(
+    showInkSheet<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -651,7 +942,7 @@ class _ChoiceRow extends ConsumerWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SkillPixelIcon(_skillId, size: 14),
+                                  SkillPixelIcon(_skillId, size: IconSize.s16),
                                   const SizedBox(width: 4),
                                   Text(
                                       _skillNameIn(
@@ -715,7 +1006,7 @@ class _SkillCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: scheme.primary.withValues(alpha: 0.5)),
             ),
-            child: SkillPixelIcon(skillId, size: 36),
+            child: SkillPixelIcon(skillId, size: IconSize.s32),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -864,7 +1155,7 @@ class _CharacterSheet extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 14, color: ink.gold),
+                Icon(icon, size: IconSize.s16, color: ink.gold),
                 const SizedBox(width: 5),
                 Text(text, style: theme.textTheme.labelMedium),
               ],
@@ -898,10 +1189,8 @@ class _CharacterSheet extends StatelessWidget {
       (t('unlocked_skills_label'), '${session.unlockedSkillIds.length}'),
     ];
 
-    void openBelongings() => showModalBottomSheet<void>(
+    void openBelongings() => showInkSheet<void>(
           context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
           builder: (sheetContext) => SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -939,10 +1228,8 @@ class _CharacterSheet extends StatelessWidget {
           ),
         );
 
-    void openElements() => showModalBottomSheet<void>(
+    void openElements() => showInkSheet<void>(
           context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
           builder: (sheetContext) => SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1127,7 +1414,8 @@ class _CharacterSheet extends StatelessWidget {
                           style: theme.textTheme.titleSmall),
                     ),
                     if (!elements.isEmpty)
-                      Icon(Icons.chevron_right, size: 18, color: ink.ash),
+                      Icon(Icons.chevron_right,
+                          size: IconSize.s16, color: ink.ash),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -1178,12 +1466,12 @@ class _CharacterSheet extends StatelessWidget {
                     (Icons.science_outlined, session.potionCount),
                     (Icons.backpack, session.inventoryItemIds.length),
                   ]) ...[
-                    Icon(icon, size: 15, color: ink.gold),
+                    Icon(icon, size: IconSize.s16, color: ink.gold),
                     const SizedBox(width: 3),
                     Text('$count', style: theme.textTheme.labelMedium),
                     const SizedBox(width: 10),
                   ],
-                  Icon(Icons.chevron_right, size: 18, color: ink.ash),
+                  Icon(Icons.chevron_right, size: IconSize.s16, color: ink.ash),
                 ],
               ),
             ),

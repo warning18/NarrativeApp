@@ -7,6 +7,9 @@ import '../theme/stitched_ink.dart';
 import '../utils/pixel_icons/game_pixel_icons.dart';
 import 'item_lore.dart';
 import 'item_stats.dart';
+import 'ink_sheet.dart';
+import 'ink_chip.dart';
+import '../theme/icon_sizes.dart';
 
 num _stat(Map<String, dynamic>? item, String key) => (item?[key] as num?) ?? 0;
 
@@ -114,7 +117,7 @@ class ItemDetailView extends StatelessWidget {
             : null,
       ),
       alignment: Alignment.center,
-      child: ItemPixelIcon(itemId, type, size: 52),
+      child: ItemPixelIcon(itemId, type, size: IconSize.s48),
     );
 
     return Column(
@@ -136,15 +139,14 @@ class ItemDetailView extends StatelessWidget {
                   const SizedBox(height: 6),
                   Wrap(spacing: 4, runSpacing: 4, children: [
                     if (rarityLabel.isNotEmpty)
-                      InkTag(
+                      InkChip(rarityLabel,
                           key: const Key('item_rarity_tag'),
-                          label: rarityLabel,
                           color: rarityColor),
-                    if (type.isNotEmpty) InkTag(label: type, color: ink.ash),
+                    if (type.isNotEmpty) InkChip(type, color: ink.ash),
                     if (slot.isNotEmpty && slot != type)
-                      InkTag(label: slot, color: ink.ash),
+                      InkChip(slot, color: ink.ash),
                     if (count != null && count! > 1)
-                      InkTag(label: 'x$count', color: ink.ash),
+                      InkChip('x$count', color: ink.ash),
                   ]),
                   if (priceLine != null) ...[
                     const SizedBox(height: 6),
@@ -188,7 +190,7 @@ class ItemDetailView extends StatelessWidget {
             children: [
               if (against != null) ...[
                 ItemPixelIcon(equippedId, against['itemType']?.toString(),
-                    size: 16),
+                    size: IconSize.s16),
                 const SizedBox(width: 4),
               ],
               Expanded(
@@ -220,7 +222,8 @@ class ItemDetailView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(trait.icon,
-                      size: 16, color: trait.warn ? scheme.error : ink.gold),
+                      size: IconSize.s16,
+                      color: trait.warn ? scheme.error : ink.gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
@@ -433,7 +436,7 @@ class _SetBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.layers_outlined, size: 16, color: ink.gold),
+            Icon(Icons.layers_outlined, size: IconSize.s16, color: ink.gold),
             const SizedBox(width: 6),
             Expanded(
               child: Text(set.nameFor(language),
@@ -452,7 +455,7 @@ class _SetBlock extends StatelessWidget {
                       tier.pieces <= worn
                           ? Icons.check_circle
                           : Icons.radio_button_unchecked,
-                      size: 14,
+                      size: IconSize.s16,
                       color: tier.pieces <= worn ? ink.heal : ink.ash),
                   const SizedBox(width: 6),
                   Expanded(
@@ -494,11 +497,9 @@ Future<void> showItemDetailsSheet(
   String? actionLabel,
   VoidCallback? onAction,
 }) {
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    constraints: const BoxConstraints(maxWidth: 560),
+    maxWidth: 560,
     builder: (sheetContext) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

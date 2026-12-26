@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +18,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 
 import 'player_session_provider_test.dart' show baseSession, notifierWith;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 const _bounty = <String, dynamic>{
   'questName': 'The Ossuary Bounty',
@@ -32,13 +32,8 @@ const _bounty = <String, dynamic>{
   ],
 };
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 3, realMs: 30);
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(
@@ -244,9 +239,7 @@ void main() {
   testWidgets(
       'the story shows the followed goal; reached, it completes and pays out',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
 

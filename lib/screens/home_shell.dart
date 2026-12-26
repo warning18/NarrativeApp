@@ -40,6 +40,8 @@ import 'story_graph_screen.dart';
 import 'story_player_screen.dart';
 import 'full_map_screen.dart';
 import 'world_map_screen.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/pixel_glyph.dart';
 
 /// The game under the main menu. In play: Story, Journey (the story on a
 /// map, its ways on as steps to pick), Character, Camp and Other (quests,
@@ -282,7 +284,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                     ? dotted(Icons.local_fire_department_outlined,
                         tr(ref, 'nav_camp'),
                         show: badges.camp,
-                        reason: tr(ref, 'badge_house_affordable'))
+                        reason: tr(
+                            ref,
+                            badges.campMerge
+                                ? 'badge_merge_ready'
+                                : 'badge_house_affordable'))
                     : NavigationDestination(
                         icon: const Icon(Icons.sailing_outlined),
                         label: tr(ref, 'nav_ship')),
@@ -329,11 +335,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
     );
 
+    // At 320 px the five bar buttons left the title one or two letters
+    // ("Pe..."): narrower buttons give it room (#892); at 360 "Character"
+    // was still cut to "Chara...", so up to 400.
+    final barButton = MediaQuery.sizeOf(context).width < 400
+        ? IconButton.styleFrom(
+            minimumSize: const Size(36, 40),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap)
+        : null;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        leadingWidth: barButton == null ? null : 40,
+        titleSpacing: barButton == null ? null : 4,
         leading: canLeave
             ? IconButton(
+                style: barButton,
                 icon: const Icon(Icons.home_outlined),
                 tooltip: tr(ref, 'menu_back_to_menu'),
                 onPressed: () =>
@@ -355,6 +373,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             TutorialTarget(
               id: 'home.map',
               child: IconButton(
+                style: barButton,
                 key: const Key('home_full_map'),
                 icon: Icon(isEditMode
                     ? Icons.account_tree_outlined
@@ -373,6 +392,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           // and every chapter's road (v1.209).
           if (isEditMode)
             IconButton(
+              style: barButton,
               key: const Key('home_world_map'),
               icon: const Icon(Icons.map_outlined),
               tooltip: tr(ref, 'world_map_title'),
@@ -386,6 +406,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           FeatureGate(
             feature: GameFeature.politics,
             child: IconButton(
+              style: barButton,
               key: const Key('home_clans_politics'),
               icon: Stack(
                 clipBehavior: Clip.none,
@@ -413,6 +434,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ),
           ),
           IconButton(
+            style: barButton,
             icon: Text(language == AppLanguage.fr ? '🇫🇷' : '🇬🇧'),
             tooltip: tr(ref, 'language'),
             onPressed: () {
@@ -424,6 +446,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             },
           ),
           IconButton(
+            style: barButton,
             icon: const Icon(Icons.settings),
             tooltip: tr(ref, 'settings'),
             onPressed: () {
@@ -459,12 +482,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 }
 
-/// From this window width and height the tabs sit in a rail at the side (a
+/// From this room's width and height the tabs sit in a rail at the side (a
 /// tablet in either direction, a desktop window); under either, the bar at
 /// the bottom. The height keeps a phone on its side (844 x 390) on the bar:
-/// a rail of five tabs needs about 480 px.
+/// a rail of five tabs needs about 470 px. The room is the page's own
+/// (main.dart: the screen less the phone's bars and the 12 dp at the foot),
+/// so a 480 px window without bars keeps its rail as before.
 const double _wideShellWidth = 840;
-const double _wideShellHeight = 480;
+const double _wideShellHeight = 468;
 
 /// The Camp tab's index among the play-mode tabs.
 const int _campTab = 2;
@@ -494,8 +519,8 @@ class _CampTab extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_outline,
-                size: 48, color: theme.colorScheme.onSurfaceVariant),
+            PixelGlyph(PixelGlyphs.lock,
+                size: IconSize.s48, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: 12),
             Text(tr(ref, 'camp_title'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),

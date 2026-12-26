@@ -11,14 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)));
-    await tester.pump(const Duration(milliseconds: 150));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 120, frameMs: 150);
 
 void main() {
   setUp(rootBundle.clear);
@@ -39,13 +36,9 @@ void main() {
   testWidgets(
       'the sheet is a dossier: the abilities beside the radar, chips for the elements',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1800));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: RaceProfessionScreen()),
     ));
@@ -126,13 +119,9 @@ void main() {
 
   testWidgets('choosing a race and a profession adds up in the summary',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2600));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: RaceProfessionScreen()),
     ));

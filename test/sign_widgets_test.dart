@@ -20,6 +20,7 @@ import 'package:narrative_data_app/widgets/clan_widgets.dart';
 import 'package:narrative_data_app/widgets/sign_widgets.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 /// The shipped factions: the names and words the dialog shows.
 final Map<String, Faction> _factions = parseFactions(
@@ -29,9 +30,7 @@ final Map<String, Faction> _factions = parseFactions(
 void main() {
   testWidgets('the Character tab\'s signs and the codex, in French',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1400));
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
     final container = ProviderContainer();
     addTearDown(container.dispose);

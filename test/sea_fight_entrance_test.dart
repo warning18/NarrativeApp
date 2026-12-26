@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +21,8 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/fight_entrance.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -88,12 +89,8 @@ void main() {
 
   testWidgets('a beast fight opens on its card, over the water',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
-    tester.view.physicalSize = const Size(420, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    mockTts();
+    usePhone(tester, const Size(420, 1400));
 
     final ports = _data('ports');
     final brinejaw = _data('enemy_ships')['brinejaw'] as Map<String, dynamic>;
@@ -143,9 +140,7 @@ void main() {
   testWidgets('pictures of the card (UX_SHOTS=<folder>)', (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(1080, 700);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1080, 700), pixelRatio: 2);
     final key = GlobalKey();
     Widget card(String id, String name, String line, bool beast) => Expanded(
           child: FightEntrance(

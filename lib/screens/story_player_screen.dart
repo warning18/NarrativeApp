@@ -89,8 +89,12 @@ import '../providers/story_text_provider.dart'
 import '../providers/tts_provider.dart';
 import '../theme/stitched_ink.dart';
 import 'epilogue_map_screen.dart';
+import '../widgets/chapter_chest_dialog.dart';
+import '../widgets/ink_chip.dart';
+import '../widgets/motion.dart';
 import '../widgets/creation_fade_route.dart';
 import '../widgets/prologue_opening.dart';
+import '../widgets/story_scene_band.dart';
 import '../widgets/story_text.dart';
 import '../providers/voice_settings_provider.dart';
 import '../tutorial/guide_tour.dart';
@@ -122,6 +126,11 @@ import 'shop_detail_screen.dart';
 import 'skill_challenge_screen.dart';
 import 'story_node_editor_screen.dart';
 import '../data/story_markup.dart' show stripStoryMarkup;
+import '../widgets/ink_sheet.dart';
+import '../theme/palette.dart';
+import '../theme/motion.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
 
 part 'story_player/story_choice_flow.dart';
 part 'story_player/story_hub.dart';
@@ -231,7 +240,7 @@ class StoryPlayerScreen extends ConsumerWidget {
 
     return storyAsync.when(
       data: (story) => _StoryView(story: story),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const InkLoading(),
       error: (error, stack) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -256,13 +265,17 @@ class _StoryView extends ConsumerWidget {
         playState.activeExcursionNode ?? story.nodeFor(playState.currentNodeId);
     final language = ref.watch(appLanguageProvider);
     final french = language == AppLanguage.fr;
-    final displayDescription =
-        node == null ? '' : composeNarration(node, session, french: french);
+    // A scene reached before reads its revisit text (v1.816).
+    final revisit = isRevisit(playState);
+    final displayDescription = node == null
+        ? ''
+        : composeNarration(node, session, french: french, revisit: revisit);
     // The same text less the lines an earlier choice earned: those come
     // after it as echoes, with the choice that earned them.
     final parts = node == null
         ? (text: '', pages: const [''], echoes: const <SceneEcho>[])
-        : composeNarrationParts(node, session, story, french: french);
+        : composeNarrationParts(node, session, story,
+            french: french, revisit: revisit);
     // Plain scenes read on the way here open this one.
     final preludes = ref.watch(pendingPreludeProvider);
     // The echoes shown (theirs too) are remembered for the journal's What
@@ -312,15 +325,24 @@ class _StoryView extends ConsumerWidget {
           .read(chapterLoopsProvider)
           .where((l) => l.chapter == next)
           .firstOrNull;
-      if (loop == null || loop.title.isEmpty) return;
-      final lang = ref.read(appLanguageProvider);
-      unawaited(showChapterCard(context,
-          number: loop.label.isEmpty ? '$next' : loop.label,
-          title: loop.title,
-          colour: InkColors.of(context).ember,
-          note: offered ? tr(ref, 'offer_chapter_note') : null,
-          newsTitle: trFor(lang, 'coast_news_title'),
-          news: chapterCardNews(news, lang)));
+      if (loop != null && loop.title.isNotEmpty) {
+        final lang = ref.read(appLanguageProvider);
+        final cardNews = chapterCardNews(news, lang);
+        // The chapter's chest comes right after its card closes (v2.5.0).
+        await showChapterCard(context,
+            number: loop.label.isEmpty ? '$next' : loop.label,
+            title: loop.title,
+            colour: InkColors.of(context).ember,
+            note: offered ? tr(ref, 'offer_chapter_note') : null,
+            newsTitle: trFor(lang, 'coast_news_title'),
+            news: cardNews);
+        if (!context.mounted) return;
+      }
+      // Edit Mode jumps through the story to test it: no chest is owed there.
+      final due = ref.read(appModeProvider) == AppMode.edit
+          ? null
+          : ref.read(playerSessionProvider.notifier).chapterChestDue(next);
+      if (due != null) await showChapterChest(context, ref, due);
     });
 
     // Kept loaded for the party's reactions to a choice (see approval.dart),
@@ -483,7 +505,7 @@ class _StoryView extends ConsumerWidget {
             await _speakNarration(
                 ref,
                 readAloudParagraphs(node, session,
-                    french: french, opening: opening),
+                    french: french, opening: opening, revisit: revisit),
                 language);
           } catch (e) {
             // Auto-read fires without the player asking for it, so a
@@ -578,7 +600,7 @@ class _StoryView extends ConsumerWidget {
                   ? ref.read(scenePageProvider.notifier).state =
                       (key: pageKey, page: page + 1)
                   : ref.read(storyTextSkipProvider.notifier).state++,
-              icon: const Icon(Icons.arrow_forward, size: 18),
+              icon: const Icon(Icons.arrow_forward, size: IconSize.s16),
               label: Text(tr(ref, 'journey_continue')),
             ),
           );
@@ -595,7 +617,7 @@ class _StoryView extends ConsumerWidget {
     final isEditMode = ref.watch(appModeProvider) == AppMode.edit;
     final storyTools = <Widget>[
       IconButton(
-        icon: const Icon(Icons.menu_book_outlined, size: 20),
+        icon: const Icon(Icons.menu_book_outlined, size: IconSize.s16),
         tooltip: tr(ref, 'journal_title'),
         visualDensity: VisualDensity.compact,
         onPressed: () => Navigator.of(context).push(
@@ -604,7 +626,7 @@ class _StoryView extends ConsumerWidget {
       ),
       _ReadAloudButton(
           paragraphs: readAloudParagraphs(node, session,
-              french: french, opening: opening),
+              french: french, opening: opening, revisit: revisit),
           language: language),
     ];
 
@@ -726,7 +748,9 @@ class _StoryView extends ConsumerWidget {
                         _RecordSceneButton(
                           paragraphs: {
                             ...readAloudParagraphs(node, session,
-                                french: french, opening: opening),
+                                french: french,
+                                opening: opening,
+                                revisit: revisit),
                             ...nodeNarrationScript(node,
                                 french: french,
                                 personalize: (text) => personalizeFor(
@@ -738,7 +762,8 @@ class _StoryView extends ConsumerWidget {
                       if (!playState.isInExcursion) ...[
                         const SizedBox(width: 4),
                         IconButton(
-                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          icon: const Icon(Icons.edit_outlined,
+                              size: IconSize.s16),
                           tooltip: tr(ref, 'edit_node'),
                           visualDensity: VisualDensity.compact,
                           onPressed: () {
@@ -855,8 +880,7 @@ class _StoryView extends ConsumerWidget {
                                               .notifier)
                                           .state = !fullscreenReading,
                                       child: AnimatedSwitcher(
-                                        duration:
-                                            const Duration(milliseconds: 320),
+                                        duration: Motion.base,
                                         switchInCurve: Curves.easeOut,
                                         switchOutCurve: Curves.easeIn,
                                         transitionBuilder: _nodeTransition,
@@ -900,6 +924,15 @@ class _StoryView extends ConsumerWidget {
                                                             node.contextNoteFor(
                                                                 french),
                                                       ),
+                                                    // The place's picture over the scene's words.
+                                                    if (!playState
+                                                            .isInExcursion &&
+                                                        storySceneBandAsset(node
+                                                                .location) !=
+                                                            null)
+                                                      StorySceneBand(
+                                                          location:
+                                                              node.location!),
                                                     storyText,
                                                   ],
                                                 ),
@@ -938,7 +971,7 @@ class _StoryView extends ConsumerWidget {
                                 constraints:
                                     BoxConstraints(maxHeight: choiceBudget),
                                 child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 320),
+                                  duration: Motion.base,
                                   switchInCurve: Curves.easeOut,
                                   switchOutCurve: Curves.easeIn,
                                   transitionBuilder: _nodeTransition,

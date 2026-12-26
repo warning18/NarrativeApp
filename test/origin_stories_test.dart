@@ -21,6 +21,8 @@ import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/widgets/origin_scene_backdrop.dart';
 import 'package:narrative_data_app/widgets/story_text.dart'
     show storyTypewriterOn;
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 String en(String key) => trFor(AppLanguage.en, key);
 
@@ -41,13 +43,8 @@ class _Opener<T> extends StatelessWidget {
       );
 }
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)));
-    await tester.pump(const Duration(milliseconds: 150));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 120, frameMs: 150);
 
 Future<void> _until(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
@@ -96,9 +93,7 @@ void main() {
   setUp(() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
   });
 
   group('the memories', () {

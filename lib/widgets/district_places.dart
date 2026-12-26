@@ -13,6 +13,9 @@ import '../l10n/app_strings.dart';
 import '../models/story_node.dart';
 import '../theme/stitched_ink.dart';
 import 'journey_banner_pin.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
+import '../theme/pixel_chip.dart';
 
 /// One place of the district's list, ready to draw: its [name] (empty when
 /// the plan has none yet), the [steps] taken there (indices of the Journey's
@@ -155,10 +158,10 @@ class PlaceRow extends StatelessWidget {
     final named = info.name.isNotEmpty;
     final cat = info.main ? JourneyPinCat.main : JourneyPinCat.side;
     final Widget lead = info.here
-        ? Icon(Icons.my_location, size: 20, color: ink.gold)
+        ? Icon(Icons.my_location, size: IconSize.s16, color: ink.gold)
         : info.wayOut
             ? Icon(info.locked ? Icons.lock_outline : Icons.logout,
-                size: 19, color: ink.ash)
+                size: IconSize.s16, color: ink.ash)
             : BannerPin(
                 cat: cat,
                 color: info.locked ? ink.ash : cat.colorOn(ink, dark: dark),
@@ -211,11 +214,11 @@ class PlaceRow extends StatelessWidget {
             if (info.main)
               Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Icon(Icons.flag, size: 17, color: ink.gold)),
+                  child: Icon(Icons.flag, size: IconSize.s16, color: ink.gold)),
             if (!info.locked) _count(context, info.count),
             const SizedBox(width: 4),
             Icon(info.locked ? Icons.lock_outline : Icons.chevron_right,
-                size: 18, color: ink.ash),
+                size: IconSize.s16, color: ink.ash),
           ]),
         ),
       ),
@@ -265,13 +268,12 @@ class PlaceCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFFEDE3C8),
+                    color: Palette.amber86,
                     fontWeight: FontWeight.w600,
                     fontStyle: named ? FontStyle.normal : FontStyle.italic)),
             Text(things,
                 style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF9A93A6),
-                    fontStyle: FontStyle.italic)),
+                    color: Palette.stone61, fontStyle: FontStyle.italic)),
           ]),
         ),
         const SizedBox(width: 8),
@@ -288,7 +290,7 @@ class PlaceCard extends StatelessWidget {
                   style: const TextStyle(
                       fontFamily: InkFonts.system,
                       fontSize: 12.5,
-                      color: Color(0xFF17151B))),
+                      color: Palette.night9)),
             ),
           ),
         ),
@@ -316,21 +318,21 @@ class PlacesHandle extends StatelessWidget {
     final ink = InkColors.of(context);
     return Material(
       color: const Color(0xEE17151B),
-      shape: StadiumBorder(side: BorderSide(color: ink.gold, width: 1.2)),
+      shape: PixelChipBorder(side: BorderSide(color: ink.gold, width: 1.2)),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: const PixelChipBorder(),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(open ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
-                size: 18, color: ink.gold),
+                size: IconSize.s16, color: ink.gold),
             const SizedBox(width: 4),
             Text(label,
                 style: const TextStyle(
                     fontFamily: InkFonts.system,
                     fontSize: 12.5,
-                    color: Color(0xFFEDE3C8))),
+                    color: Palette.amber86)),
           ]),
         ),
       ),
@@ -367,7 +369,7 @@ List<Widget> placesRows(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(children: [
-            Icon(Icons.arrow_back, size: 18, color: ink.gold),
+            Icon(Icons.arrow_back, size: IconSize.s16, color: ink.gold),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

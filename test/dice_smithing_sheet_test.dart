@@ -3,7 +3,6 @@
 // shows the number the face comes out with, and a companion's copy of a
 // die the player also owns is worked apart from the player's.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/dice_smithing_sheet.dart';
 import 'package:narrative_data_app/combat/face_smithing.dart' show honeStep;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -36,9 +36,7 @@ Finder _inSheet(String text) =>
 void main() {
   testWidgets('Temper, Recast, and Sable\'s Shadow Die apart from yours',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     // Tall enough for every piece of work a face offers at once.
     usePhone(tester, const Size(390, 1800));

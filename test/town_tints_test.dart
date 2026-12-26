@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 TownRuler _ruler(String place, String clan, int color) => TownRuler(
       placeId: place,
@@ -51,9 +52,7 @@ void main() {
   testWidgets(
       'the city plan paints with the rulers and repaints when they '
       'change hands', (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     Widget plan(Map<String, CityChartRuler> rulers) => MaterialApp(
           home: Scaffold(
             body: CityChartView(

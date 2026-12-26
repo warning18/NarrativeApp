@@ -1,6 +1,6 @@
 // The world map's pictures (UX_SHOTS=<folder> UX_SHOT_TAG=before|after): the
-// real full-map screen at 412 px in French, the sphere and the flat chart
-// close in on the Salt Coast, with the Clans layer on and the layers sheet.
+// real full-map screen at 412 px in French, the sphere and then close in on
+// the Salt Coast, with the Clans layer on and the layers sheet.
 // Drawn only with UX_SHOTS.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -26,6 +26,7 @@ import 'package:narrative_data_app/widgets/chart_map_painter.dart'
     show ChartCalque;
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
@@ -85,9 +86,7 @@ void main() {
   testWidgets('the world map, as the player sees it', (tester) async {
     await tester.runAsync(_loadFonts);
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 2;
-    tester.view.physicalSize = const Size(824, 1780);
+    usePhone(tester, const Size(824, 1780), pixelRatio: 2);
     final key = GlobalKey();
     final container = ProviderContainer(overrides: [
       travelHistoryProvider.overrideWithValue(travels),
@@ -122,13 +121,8 @@ void main() {
       ),
     ));
 
-    Future<void> settle() async {
-      for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 120)));
-        await tester.pump(const Duration(milliseconds: 150));
-      }
-    }
+    Future<void> settle() =>
+        settleRounds(tester, rounds: 6, realMs: 120, frameMs: 150);
 
     Future<void> shoot(String name) async {
       await settle();
@@ -196,7 +190,7 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await settle();
 
-    // Close in: the flat chart on the Salt Coast, with and without the layer.
+    // Close in: the sphere on the Salt Coast, with and without the layer.
     await container.read(chartCalqueProvider.notifier).choose(ChartCalque.none);
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byKey(const ValueKey('journey_zoom_in')));

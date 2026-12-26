@@ -15,6 +15,7 @@ import 'package:narrative_data_app/utils/pixel_icons/pixel_icon.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/pixel_sprite.dart';
 import 'package:narrative_data_app/widgets/spoils_chest_dialog.dart';
+import 'support/pump.dart';
 
 const _kinds = [
   'strike',
@@ -175,9 +176,7 @@ void main() {
   });
 
   testWidgets('a chest bursts open in its own light', (tester) async {
-    tester.view.physicalSize = const Size(600, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(600, 1400));
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: SpoilsChestDialog(

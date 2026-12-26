@@ -20,6 +20,7 @@ import 'package:narrative_data_app/providers/geography_provider.dart';
 import 'package:narrative_data_app/screens/land_crossing_screen.dart';
 import 'package:narrative_data_app/widgets/handover_list.dart';
 import 'package:narrative_data_app/widgets/town_handover.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -106,9 +107,7 @@ void main() {
   });
 
   Future<void> crossing(WidgetTester tester, String ruler) async {
-    tester.view.physicalSize = const Size(480, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(480, 700));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {
@@ -152,9 +151,7 @@ void main() {
       (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(960, 1400);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(960, 1400), pixelRatio: 2);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

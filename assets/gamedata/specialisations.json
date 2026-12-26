@@ -62,10 +62,10 @@
   "censer_mage": {
     "profession": "mage",
     "faction": "dominion",
-    "name": "Censer Mage",
-    "name_fr": "Mage à l’encensoir",
-    "gift": "Mana past full does not spill: it burns the enemy, in proportion to your strike.",
-    "gift_fr": "Le mana au-delà du plein ne se perd pas : il brûle l’ennemi, en proportion de votre frappe.",
+    "name": "Censer Drawer",
+    "name_fr": "Dessinateur à l’encensoir",
+    "gift": "Ink past full does not spill: it burns the enemy, in proportion to your strike.",
+    "gift_fr": "L’encre au-delà du plein ne se perd pas : elle brûle l’ennemi, en proportion de votre frappe.",
     "voice": "The censer swings. The smoke carries the verdict.",
     "voice_fr": "L’encensoir oscille. La fumée porte le verdict."
   },
@@ -74,8 +74,8 @@
     "faction": "penitents",
     "name": "Burden-Bearer",
     "name_fr": "Porte-Fardeau",
-    "gift": "A spell cast from a full Well hits harder.",
-    "gift_fr": "Un sort lancé d’un Puits plein frappe plus fort.",
+    "gift": "A line drawn from a full well hits harder.",
+    "gift_fr": "Un trait tiré d’un encrier plein frappe plus fort.",
     "voice": "We carry it all the way. The blow is only where we put it down.",
     "voice_fr": "Nous le portons jusqu’au bout. Le coup n’est que l’endroit où nous le posons."
   },
@@ -84,8 +84,8 @@
     "faction": "crows",
     "name": "Tempest Toll",
     "name_fr": "Péage d’orage",
-    "gift": "Your spells take a share of their damage back as health, and Teleport Strike joins your offers.",
-    "gift_fr": "Vos sorts reprennent une part de leurs dégâts en vie, et la Frappe téléportée rejoint vos offres.",
+    "gift": "Your lines take a share of their damage back as health, and Stroke Through joins your offers.",
+    "gift_fr": "Vos traits reprennent une part de leurs dégâts en vie, et le Trait traversé rejoint vos offres.",
     "voice": "Storms are not free. We only make sure we are the ones who collect.",
     "voice_fr": "Les orages ne sont pas gratuits. Nous veillons seulement à être ceux qui encaissent."
   },
@@ -104,8 +104,8 @@
     "faction": "crows",
     "name": "Ledger Knife",
     "name_fr": "Couteau du registre",
-    "gift": "Each hit that is not critical raises the chance of the next. A critical resets it and hits for double.",
-    "gift_fr": "Chaque coup non critique augmente la chance du suivant. Un critique la remet à zéro et frappe au double.",
+    "gift": "Each hit that is not critical raises the chance of the next. A critical resets it and hits for 75% more than a plain hit.",
+    "gift_fr": "Chaque coup non critique augmente la chance du suivant. Un critique la remet à zéro et frappe 75 % plus fort qu’un coup ordinaire.",
     "voice": "Every miss is a line in the ledger. One day the sum comes due.",
     "voice_fr": "Chaque raté est une ligne au registre. Un jour, la somme tombe due."
   },

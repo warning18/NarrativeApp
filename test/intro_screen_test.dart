@@ -3,7 +3,6 @@
 // and then the last line, it is remembered once played, and Settings replays
 // it.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/intro_screen.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 String _line(int n) => trFor(AppLanguage.en, 'intro_line_$n');
 
@@ -152,9 +152,7 @@ void main() {
   });
 
   testWidgets('Settings has a row that plays the intro again', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: SettingsScreen())));
     await tester.runAsync(
@@ -171,9 +169,7 @@ void main() {
 
   group('at the first New Game', () {
     Future<void> openMenuAndStart(WidgetTester tester) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       usePhone(tester, const Size(420, 1400));
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
       for (var i = 0; i < 6; i++) {

@@ -23,7 +23,7 @@
     "portName": "Smugglers’ Wharf",
     "portName_fr": "Le Quai des Contrebandiers",
     "chapter": 2,
-    "description": "Saltmouth’s harbor market, still trading under the Inquisition’s nose: three honest stalls, a great many dishonest ones, and the net-sheds, tanneries and lantern-lit docks that stretch along the tide line.",
+    "description": "Saltmouth’s harbour market, still trading under the Inquisition’s nose: three honest stalls, a great many dishonest ones, and the net-sheds, tanneries and lantern-lit docks that stretch along the tide line.",
     "description_fr": "Le marché du port de Bouche-de-Sel, qui commerce toujours sous le nez de l’Inquisition : trois étals honnêtes, un grand nombre qui ne le sont pas, et les hangars à filets, les tanneries et les docks éclairés à la lanterne qui s’étirent le long de la marée.",
     "zoneIds": [
       "z_fishermans_row",
@@ -46,7 +46,7 @@
   "port_drowned_stair": {
     "portID": "port_drowned_stair",
     "portName": "The Drowned Stair",
-    "portName_fr": "L'Escalier Noyé",
+    "portName_fr": "L’Escalier Noyé",
     "chapter": 4,
     "description": "A flooded landing below the Spire where the catacombs meet the water. The Drowned Cloister’s deserters keep a lantern lit for boats that know the channel, and the Court’s own stair goes down from here.",
     "description_fr": "Un débarcadère inondé sous la Flèche, là où les catacombes rejoignent l’eau. Les déserteurs du Cloître noyé gardent une lanterne allumée pour les bateaux qui connaissent le chenal, et l’escalier même de la Cour descend d’ici.",

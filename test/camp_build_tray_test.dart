@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/camp_works.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/camp_build_tray.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
+import 'support/pump.dart';
 
 CampWork _work(WorkState state,
         {List<WorkNeed> needs = const [],
@@ -73,9 +74,7 @@ void main() {
 
   testWidgets('tabs, filters, the empty state and the slot', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 1400));
     final houses =
         json.decode(File('assets/gamedata/houses.json').readAsStringSync())
             as Map<String, dynamic>;

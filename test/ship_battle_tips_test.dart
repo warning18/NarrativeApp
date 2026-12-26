@@ -12,6 +12,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+import 'support/pump.dart';
 
 ShipState _eel() => ShipState(
       hull: 100,
@@ -82,9 +83,7 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   testWidgets('each rule is explained once, one at a time', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
 
     await tester.pumpWidget(_panel(tips: true));
     await _settle(tester);
@@ -113,9 +112,7 @@ void main() {
   testWidgets('with aimed shots off, holding a room does not aim',
       (tester) async {
     SharedPreferences.setMockInitialValues({'ship_aimed_shots': 'off'});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
 
     await tester.pumpWidget(_panel(tips: false));
     await _settle(tester);

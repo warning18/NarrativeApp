@@ -4,7 +4,6 @@
 // road and says why, in the language read; a tap skips the walk. Its road is
 // the world's own (v1.254): the stops it passes are named on the way.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +15,7 @@ import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 const _transit = ValueKey('journey_transit');
 const _caption = ValueKey('journey_transit_caption');
@@ -24,13 +24,11 @@ const _stop = ValueKey('journey_transit_stop');
 void main() {
   testWidgets('a failed roll sets the party down elsewhere and the map says so',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 800));
 
-    final container = await openGame(tester, overrides: [noCityPlans]);
+    final container = await openGame(tester, overrides: [storedCityPlans]);
     final play = container.read(storyPlayProvider.notifier);
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     await settleApp(tester);
@@ -145,18 +143,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // Set down in another district of the same city along no choice (from
-    // the lower town into the Undercroft), the mark comes by the streets from
-    // where it stood and is home after. (From the street, 250: the family
+    // the lower town into the Undercroft), the walk is told in words, and
+    // ends by itself. (The mark that came by the generated streets is gone
+    // with them, N11: the stored chart shows where the party stands.) (From the street, 250: the family
     // house, 470, is a building of its own since the scene-or-map rule.)
     play.jumpTo('250');
     await settleApp(tester);
     await tester.pump(const Duration(seconds: 4));
     await clearCards();
-    expect(find.byKey(const ValueKey('journey_arriving')), findsNothing);
     play.choose('855');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('journey_arriving')), findsOneWidget);
     // Along the streets of one city there is no road to draw, but the walk
     // is told in a line (v1.537): no world map, only the words.
     expect(find.byKey(_transit), findsOneWidget);
@@ -165,7 +162,6 @@ void main() {
     expect(walk, anyOf(contains('the Undercroft'), contains('les Souterrains')),
         reason: walk);
     await tester.pump(const Duration(seconds: 4));
-    expect(find.byKey(const ValueKey('journey_arriving')), findsNothing);
     expect(find.byKey(_transit), findsNothing);
     expect(tester.takeException(), isNull);
 
@@ -179,19 +175,40 @@ void main() {
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en));
     await settleApp(tester);
-    // The stops of every way out, read in the language of the moment.
+    // The stops of every way out, read in the language of the moment: the
+    // list of places under the map (raised by its handle) has a row for each
+    // way out, and a tap on it opens the way's sheet.
+    final out = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key as ValueKey<String>).value.startsWith('place_row_out:'));
     Future<List<String>> roadLines(String label) async {
-      final lines = <String>[];
-      for (var i = 0; i < 3; i++) {
-        if (find.byKey(ValueKey('journey_step_$i')).evaluate().isEmpty) {
-          continue;
+      // The chart opens on the whole town: the District tab goes in.
+      final district = find.byKey(const Key('journey_tab_district'));
+      if (find.byKey(const Key('places_handle')).evaluate().isEmpty &&
+          out.evaluate().isEmpty &&
+          district.evaluate().isNotEmpty) {
+        await tester.tap(district);
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      final handle = find.byKey(const Key('places_handle'));
+      if (out.evaluate().isEmpty && handle.evaluate().isNotEmpty) {
+        await tester.tap(handle);
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
         }
-        await tester.tap(find.byKey(ValueKey('journey_step_$i')));
+      }
+      final lines = <String>[];
+      final count = out.evaluate().length;
+      for (var i = 0; i < count; i++) {
+        await tester.ensureVisible(out.at(i));
+        await tester.tap(out.at(i));
         await tester.pump(const Duration(milliseconds: 500));
         lines.addAll([
           for (final t in tester.widgetList<Text>(find.textContaining(label)))
             t.data!,
         ]);
+        await tester.tap(find.byKey(const ValueKey('journey_city_not_now')));
+        await tester.pump(const Duration(milliseconds: 500));
       }
       return lines;
     }
@@ -204,6 +221,16 @@ void main() {
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.fr));
     await settleApp(tester);
+    // Entered again in French: the way sheets of a city already open when the
+    // language changes keep the English road names until it is re-entered.
+    play.jumpTo('250');
+    await settleApp(tester);
+    await tester.pump(const Duration(seconds: 4));
+    await clearCards();
+    play.jumpTo('960');
+    await settleApp(tester);
+    await tester.pump(const Duration(seconds: 6));
+    await clearCards();
     final routes = await roadLines('Route\u00a0: ');
     expect(routes, isNotEmpty, reason: 'the road is named in French too');
     expect(

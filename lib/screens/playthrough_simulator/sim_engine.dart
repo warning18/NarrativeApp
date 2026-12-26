@@ -358,14 +358,32 @@ class _SimContext {
     this.policy = SimPolicy.naive,
     this.merges = const {},
     this.companions = const {},
+    this.onFight,
+    this.swapDiePerFight = false,
+    this.onFightDie,
   });
+
+  /// Called before each fight's first try with the build on arrival
+  /// (sim_snapshot.dart), to replay it; null, nothing is built.
+  final SimFightWatch? onFight;
+
+  /// Whether the hero holds, before each fight, the owned die that hits a
+  /// foe's weakness best (SimCharacter.holdDieAgainst), as the setup
+  /// screen lets a player; off (the default and every guard's), one die
+  /// per run as the policy rolls it.
+  final bool swapDiePerFight;
+
+  /// Called after each fight try with its die (sim_snapshot.dart), to
+  /// measure the swap; null, nothing is told.
+  final SimDieWatch? onFightDie;
 
   /// companions.json: whom the competent player recruits and seats
   /// (sim_companions.dart). None, or the naive player: a solo run.
   final Map<String, dynamic> companions;
 
   /// How the simulated player plays its choices (sim_policy.dart): naive,
-  /// the CI bands' measure, or competent, a real player's.
+  /// the CI bands' measure; competent, a real player's who plays well;
+  /// typical, between them; or stubborn.
   final SimPolicy policy;
 
   /// skill_merges.json: what the competent player crafts at the
@@ -391,7 +409,8 @@ class _SimContext {
   final List<String> startSpecs;
 
   /// A context rule every fight plays (context_rules.dart), to measure
-  /// each one; null: the Tide (no fight's place is known here).
+  /// each one; null: each fight's own ground, as the fight screen picks it
+  /// from its place (fight_ground_rule.dart), the Tide with no geography.
   final ContextRule? context;
 
   /// Reinforcements in every fight (context_rules.dart), to measure them;
@@ -573,6 +592,10 @@ _SimResult _simulate(
   // left.
   var trialFoes = <MapEntry<String, Map<String, dynamic>>>[];
   var trialChapter = 1;
+  ContextRule? trialGround;
+  // The fights won in chapter 1, for the feature ladder: a place's rule
+  // waits for the second (feature_unlocks.dart's ladderFlagsForWin).
+  var ladderWins = 0;
   if (character != null && sim != null && sim.policy == SimPolicy.competent) {
     final c = character;
     ({int wins, int health}) tryDie(List<Map<String, dynamic>> faces,
@@ -586,6 +609,8 @@ _SimResult _simulate(
             c.statusEffects = [];
             final o = simulateSimFight(
               character: c,
+              // Armour as a fight meter (armour_meter.dart): the switch.
+              armourMeter: armourMeterStoryOn,
               enemies: trialFoes,
               chapter: trialChapter,
               skills: sim.skills,
@@ -594,7 +619,7 @@ _SimResult _simulate(
               random: Random(7919 + i),
               clash: sim.clash,
               clashOff: sim.clashOff,
-              context: sim.context,
+              context: trialGround,
               reinforcement: sim.reinforcement,
             );
             if (o.won) wins++;
@@ -1329,6 +1354,7 @@ _SimResult _simulate(
   }) fightEnemies(List<String> enemyIds, int chapter,
       {bool once = false,
       bool host = false,
+      String? forcedStage,
       Map<String, Map<String, dynamic>> records = const {}}) {
     const none = (
       won: null,
@@ -1364,6 +1390,21 @@ _SimResult _simulate(
     // The die trial plays this fight's foes (see dieTrial above).
     trialFoes = entries;
     trialChapter = chapter;
+    // The ground this fight is on, as the fight screen picks it
+    // (fight_ground_rule.dart): the watch in a city, a holy place's ground,
+    // the stage's own, the Tide for a boss or with no place known; a rule
+    // the caller measures ([_SimContext.context]) in every fight. On the
+    // feature ladder the Tide plays until the place rules open.
+    final world = sim.geography;
+    final ground = sim.context ??
+        (world == null || (sim.featureLadder && chapter <= 1 && ladderWins < 2)
+            ? ContextRule.tide
+            : fightGroundAt(
+                    world, world.placeOfNode(story.nodeFor(currentId))?.id,
+                    forcedStage: fightStageFromName(forcedStage),
+                    bossFight: isBossFight(entries))
+                .rule);
+    trialGround = ground;
     // The competent player readies itself: its best gear (the pack's
     // loot and rewards counted), the merges worth crafting, its best die.
     growth?.prepareForFight(
@@ -1376,22 +1417,48 @@ _SimResult _simulate(
     party?.levelIs(c.level);
     // Aligned gear answers to the walk's alignment, as in the game.
     c.alignmentLabel = _alignmentLabelOf(alignment);
+    sim.onFight?.call(
+        currentId,
+        chapter,
+        [for (final e in entries) e.key],
+        () => simSessionSave(
+            character: c,
+            growth: growth,
+            party: party,
+            gold: gold,
+            flags: flags,
+            alignment: alignment));
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       final signs = signsNow(host: host);
       final perks = growth?.perks ?? PerkEffects.none;
       final allies =
           party?.fightAllies(signs: signs, perks: perks) ?? const <SimAlly>[];
+      // The die that hits a foe's weakness, held for this try only
+      // ([_SimContext.swapDiePerFight]); the die in play comes back after.
+      final keptDie =
+          (id: c.diceId, faces: c.diceFaces, placed: c.diceSkillAssignments);
+      final foes = [for (final e in entries) e.value];
+      final held = sim.swapDiePerFight
+          ? c.holdDieAgainst(foes, sim.skills)
+          : (sim.onFightDie == null
+              ? (matchOwned: false, swappedTo: null)
+              : (
+                  matchOwned: c.ownsDieHittingWeakness(foes, sim.skills),
+                  swappedTo: null
+                ));
       // A clan's die with its Resonance lit rolls its low faces one more
       // (clan_dice.dart), for this fight.
       final ownFaces = c.diceFaces;
-      if (growth != null &&
-          resonanceOf(sim.dice[c.diceId] as Map<String, dynamic>?,
-                  politics: growth.politics, data: growth.tables.clans) ==
-              Resonance.lit) {
-        c.diceFaces = resonantFaces(ownFaces);
+      if (growth != null) {
+        c.diceFaces = resonatingFaces(
+                ownFaces, sim.dice[c.diceId] as Map<String, dynamic>?,
+                politics: growth.politics, clans: growth.tables.clans)
+            .faces;
       }
       final outcome = simulateSimFight(
         character: c,
+        // Armour as a fight meter (armour_meter.dart): the switch.
+        armourMeter: armourMeterStoryOn,
         enemies: entries,
         chapter: chapter,
         skills: sim.skills,
@@ -1402,7 +1469,7 @@ _SimResult _simulate(
         perks: perks,
         clash: sim.clash,
         clashOff: sim.clashOff,
-        context: sim.context,
+        context: ground,
         reinforcement: sim.reinforcement,
         clanStanding: growth == null
             ? null
@@ -1410,6 +1477,20 @@ _SimResult _simulate(
         allies: allies,
       );
       c.diceFaces = ownFaces;
+      sim.onFightDie?.call(
+          chapter: chapter,
+          enemyIds: [for (final e in entries) e.key],
+          matchOwned: held.matchOwned,
+          swappedTo: held.swappedTo,
+          die: c.diceId,
+          rounds: outcome.rounds,
+          won: outcome.won);
+      if (held.swappedTo != null) {
+        c
+          ..diceId = keptDie.id
+          ..diceFaces = keptDie.faces
+          ..diceSkillAssignments = keptDie.placed;
+      }
       party?.afterFight(allies, won: outcome.won, signs: signs);
       // Every pact runs one fight on, won or lost; so does a blessing.
       c.heldSigns = countDownPacts(c.heldSigns);
@@ -1431,6 +1512,7 @@ _SimResult _simulate(
         party?.levelIs(c.level);
       }
       if (outcome.won) {
+        if (chapter <= 1) ladderWins++;
         questLog?.recordKills(entries.map((e) => e.key));
         // What the foes drop, by their loot tables' own odds: a quest's
         // item (the sealed letter) or a material is picked up.
@@ -1564,7 +1646,9 @@ _SimResult _simulate(
     int stolen,
   }) fight(StoryChoice choice, int chapter) => choice.triggersCombat
       ? fightEnemies(choice.allTriggerEnemyIds, chapter,
-          once: choice.hasLossBranch, host: choice.hostFight)
+          once: choice.hasLossBranch,
+          host: choice.hostFight,
+          forcedStage: choice.forcedStage)
       : fightEnemies(const [], chapter);
 
   /// The land route [routeId] crossed from [fromNodeId] (v1.285.0, see
@@ -2438,6 +2522,9 @@ _SimContext _simContextOf(
   bool championFights = false,
   bool featureLadder = false,
   SimPolicy policy = SimPolicy.naive,
+  SimFightWatch? onFight,
+  bool swapDiePerFight = false,
+  SimDieWatch? onFightDie,
 }) {
   Map<String, dynamic> table(String name) => tables[name] ?? const {};
   final written = writtenStepsFrom(table('expedition_steps'));
@@ -2485,6 +2572,9 @@ _SimContext _simContextOf(
     policy: policy,
     merges: table('skill_merges'),
     companions: table('companions'),
+    onFight: onFight,
+    swapDiePerFight: swapDiePerFight,
+    onFightDie: onFightDie,
   );
 }
 
@@ -2593,6 +2683,10 @@ List<SimRunSummary> simulatePlaythroughs(
   bool championFights = false,
   bool featureLadder = false,
   SimPolicy policy = SimPolicy.naive,
+  SimFightWatch? onFight,
+  bool swapDiePerFight = false,
+  SimDieWatch? onFightDie,
+  int firstRun = 0,
 }) {
   final sim = _simContextOf(tables, gameConfig,
       clashOff: clashOff,
@@ -2601,11 +2695,17 @@ List<SimRunSummary> simulatePlaythroughs(
       reinforcement: reinforcement,
       championFights: championFights,
       featureLadder: featureLadder,
-      policy: policy);
+      policy: policy,
+      onFight: onFight,
+      swapDiePerFight: swapDiePerFight,
+      onFightDie: onFightDie);
   final enemies = tables['enemies'] ?? const {};
   final out = <SimRunSummary>[];
   for (var i = 0; i < plan.length; i++) {
-    final random = Random(seed * 100003 + i);
+    // [firstRun] numbers this plan's runs from there, so a batch split in
+    // slices (tool/sim_batch.sh) plays exactly the runs it would in one.
+    final run = firstRun + i;
+    final random = Random(seed * 100003 + run);
     final result = _simulate(story, random,
         enemies: enemies,
         strategy: plan[i].strategy,
@@ -2614,7 +2714,7 @@ List<SimRunSummary> simulatePlaythroughs(
         forceRaceId: plan[i].raceId,
         forceProfessionId: plan[i].professionId,
         coverage: coverage,
-        detourSalt: seed * 100003 + i,
+        detourSalt: seed * 100003 + run,
         transcribe: transcripts);
     final byChapter =
         <String, ({int attempts, int won, int fights, int firstTry})>{};

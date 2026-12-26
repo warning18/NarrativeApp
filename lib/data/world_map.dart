@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Color;
 
 import '../l10n/app_locale.dart';
+import '../theme/palette.dart';
 
 /// The story's world, on a chart 256 × 176 units across: the landmarks
 /// every scene of the story happens at and the road between them
@@ -31,7 +32,11 @@ class MapChapter {
 
 const List<MapChapter> mapChapters = [
   MapChapter(
-      1, 'Chapter 1', 'Chapitre 1', Color(0xFFE0762B), Color(0xFFB5531A)),
+      1,
+      'Chapter 1: The Burning City',
+      'Chapitre 1\u00a0: La Ville en flammes',
+      Palette.emberDark,
+      Color(0xFFB5531A)),
   MapChapter(2, 'Chapter 2: Saltmouth', 'Chapitre 2\u00a0: Bouche-de-Sel',
       Color(0xFF3F9C9C), Color(0xFF1F6F6F)),
   MapChapter(
@@ -39,7 +44,7 @@ const List<MapChapter> mapChapters = [
       'Chapter 3: The Spire of Judgment',
       'Chapitre 3\u00a0: La Flèche du Jugement',
       Color(0xFF9A968C),
-      Color(0xFF5F5B55)),
+      Palette.stone35a),
   MapChapter(4, 'Chapter 4: The Hollow Court',
       'Chapitre 4\u00a0: La Cour Creuse', Color(0xFFD9CFB8), Color(0xFF7A6A48)),
   MapChapter(
@@ -49,19 +54,19 @@ const List<MapChapter> mapChapters = [
       Color(0xFF9B6FE0),
       Color(0xFF6D3FA0)),
   MapChapter(6, 'Chapter 6: The Hollow Shore',
-      'Chapitre 6\u00a0: La Rive Creuse', Color(0xFFE9E6DF), Color(0xFF3B3743)),
+      'Chapitre 6\u00a0: La Rive Creuse', Palette.paper89a, Palette.seamDark),
   MapChapter(
       7,
       'Chapter 7: The Lantern Throne',
       'Chapitre 7\u00a0: Le Trône de la Lanterne',
-      Color(0xFFF2C14E),
+      Palette.goldDark,
       Color(0xFF8F6B10)),
   MapChapter(
       8,
       'Chapter 8: Beyond the Tear',
       'Chapitre 8\u00a0: Au-delà de la déchirure',
-      Color(0xFFD9544D),
-      Color(0xFF8A1A1A)),
+      Palette.bloodDark,
+      Palette.red32),
 ];
 
 MapChapter mapChapter(int number) =>
@@ -123,7 +128,7 @@ final List<Landmark> worldMapLandmarks = [
     blurbEn:
         'The Dominion’s river city, where the story starts: the card tables of the Blind Beggar, Weaver’s Alley and the Stone Bridge, the family house where the Inquisitor-General waits, the Black Hold and the sewers under its Corpse Chute. The painted ships of the High Quay are the only way out.',
     blurbFr:
-        'La ville fluviale du Dominion, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
+        'La ville fluviale du Domaine, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
     scenes: [
       // The Lower Town: the Blind Beggar, Weaver's Alley, the family house.
       '0', '100_dice', '100', '105', '106', '110', '115', '120', '125',
@@ -191,7 +196,7 @@ final List<Landmark> worldMapLandmarks = [
     nameEn: 'Saltmouth',
     nameFr: 'Bouche-de-Sel',
     blurbEn:
-        'Where the Waste comes down to the sea: white walls on a headland, a stone giant to its knees in the harbor mouth, and the Inquisition searching every caravan at the landward gate. Inside lie Smugglers’ Wharf and its market, Tern Row and its paper boats, the Lantern Alleys, the card games of Card Row, and the ship-breaker’s yard, where the Rusty Eel waits for someone to patch her.',
+        'Where the Waste comes down to the sea: white walls on a headland, a stone giant to its knees in the harbour mouth, and the Inquisition searching every caravan at the landward gate. Inside lie Smugglers’ Wharf and its market, Tern Row and its paper boats, the Lantern Alleys, the card games of Card Row, and the ship-breaker’s yard, where the Rusty Eel waits for someone to patch her.',
     blurbFr:
         'Là où la Désolation descend jusqu’à la mer\u00a0: des murs blancs sur un promontoire, un géant de pierre dans l’eau jusqu’aux genoux à l’entrée du port, et l’Inquisition qui fouille chaque caravane à la porte de la terre. Dedans\u00a0: le Quai des Contrebandiers et son marché, Tern Row et ses bateaux de papier, les Ruelles aux lanternes, les parties de cartes de la Rangée des cartes, et le chantier des démolisseurs, où le Rusty Eel attend qu’on le colmate.',
     scenes: [
@@ -260,6 +265,7 @@ final List<Landmark> worldMapLandmarks = [
       '7400_chain', '7400_chain_later',
       '7800', '7800_council', '7800_lines', '7800_nkem_later', //
       'loyal_kelda',
+      'loyal_vica',
       'loyal_sable',
       'loyal_maren',
       'loyal_liora',
@@ -674,11 +680,14 @@ final List<Landmark> worldMapLandmarks = [
     blurbEn:
         'The Dominion’s capital across the sea, a city grown around one lamp on the First Lantern’s cliff. Raise a banner at its gate, find a way in under it, face whoever holds the Lantern Hall, and be crowned on the Lantern Throne.',
     blurbFr:
-        'La capitale du Dominion de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
+        'La capitale du Domaine de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
     scenes: [
       '7500', '7510_dominion', '7510_vigil', '7510_compact', '7510_mire', //
       '7510_crows', '7510_penitents', '7510_open_hand', '7510_seen',
-      '7515_rest',
+      '7515_rest', '7516_eve', '7517_stair', //
+      'beat2_kelda', 'beat2_sable', 'beat2_maren', 'beat2_liora', //
+      'beat2_vess', 'beat2_grosh', 'beat2_tobin', 'beat2_malrik', //
+      'beat2_vica',
       '7520_vane', '7520_morrow', '7520_tallis', '7590_dominion', //
       '7590_vigil', '7590_compact', '7590_mire', '7590_crows',
       '7590_penitents', '7590_open_hand',

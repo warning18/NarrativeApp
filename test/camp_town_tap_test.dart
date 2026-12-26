@@ -12,6 +12,7 @@ import 'package:narrative_data_app/data/cliff_town.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
+import 'support/pump.dart';
 
 void main() {
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
@@ -19,9 +20,7 @@ void main() {
   testWidgets('a tap on a built building shows its name and what it gives',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 740));
     final houses =
         json.decode(File('assets/gamedata/houses.json').readAsStringSync())
             as Map<String, dynamic>;

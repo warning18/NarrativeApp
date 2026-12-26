@@ -23,6 +23,7 @@ import 'package:narrative_data_app/widgets/sign_widgets.dart'
     show signRarityColor;
 import 'package:narrative_data_app/widgets/stat_pick_picker.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   final paths = trainingPathsFrom(
@@ -69,9 +70,7 @@ void main() {
       final points = statPickPointsOf(tier);
       SharedPreferences.setMockInitialValues({});
       if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
-      tester.view.physicalSize = Size(width, 820);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 820));
       await tester.pumpWidget(ProviderScope(
         overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
         child: MaterialApp(
@@ -172,6 +171,41 @@ void main() {
       expect(after.perception, 11 + points);
       expect(after.trainingTaken, {'hunter': 1});
       expect(tester.takeException(), isNull);
+    });
+  }
+  // #893: at 320 x 568 the radar was 220 px and "Take this pick" fell below
+  // the fold of the Level Up page; on a short screen the radar is smaller.
+  for (final (height, radar) in [(568.0, 150.0), (820.0, 220.0)]) {
+    testWidgets('the radar is $radar px on a ${height.toInt()} px screen',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      usePhone(tester, Size(320, height));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
+        child: MaterialApp(
+          theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+          home: const Scaffold(
+              body: SingleChildScrollView(child: StatPickPicker())),
+        ),
+      ));
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      container.read(playerSessionProvider);
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.runAsync(() => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(session(SignRarity.common, 1)));
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(
+          tester
+              .widget<AbilityRadar>(find.byKey(const Key('stat_pick_radar')))
+              .size,
+          radar);
     });
   }
 }

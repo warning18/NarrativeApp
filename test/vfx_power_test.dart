@@ -12,8 +12,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
+  // The vector effects are what these tests measure (the game plays Art's
+  // strips or nothing: vfxVectorFallback is off).
+  setUp(() => vfxVectorFallback = true);
+  tearDown(() => vfxVectorFallback = false);
+
   group('power', () {
     test('rarity sets the base, from common to legendary', () {
       final powers = [
@@ -210,7 +218,8 @@ void main() {
           i++;
         }
       }
-      for (var frame = 0; frame < 50; frame++) {
+      // The skills play at vfxPace (22% slower): a little longer to go quiet.
+      for (var frame = 0; frame < 70; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.takeException(), isNull);
@@ -221,9 +230,7 @@ void main() {
 
     testWidgets('a mighty blow covers more of the screen than a light one',
         (tester) async {
-      tester.view.physicalSize = const Size(400, 500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(400, 500));
 
       /// How many pixels [style] paints at [tier], halfway through.
       Future<int> coverage(VfxStyle style, VfxTier tier) async {
@@ -345,7 +352,8 @@ void main() {
         return Offset(moved.x, moved.y);
       }
 
-      // A light slash lands without a word.
+      // A light slash lands with the slash's own moves (v2.10.263): reported
+      // with its push and its shake, the way the caster is facing.
       controller.play(
           style: VfxStyle.slash,
           target: foe,
@@ -355,7 +363,12 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      expect(impacts, isEmpty);
+      expect(impacts, hasLength(1));
+      expect(impacts.single.tier, VfxTier.light);
+      expect(impacts.single.knock, 12);
+      expect(impacts.single.shake, 2);
+      expect(impacts.single.dir.dx, greaterThan(0));
+      impacts.clear();
 
       // A mighty one: reported as it lands, and the foe's card is shoved.
       controller.play(

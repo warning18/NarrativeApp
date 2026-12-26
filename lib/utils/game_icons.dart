@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../combat/spells.dart';
+import '../theme/palette.dart';
 
 IconData itemTypeIcon(String? itemType) {
   switch (itemType) {
@@ -59,6 +60,10 @@ IconData elementIcon(String? element) {
       return Icons.bolt;
     case 'Void':
       return Icons.blur_on;
+    case 'Light':
+      return Icons.wb_sunny;
+    case 'Ice':
+      return Icons.ac_unit;
     default:
       return Icons.circle_outlined;
   }
@@ -196,17 +201,28 @@ IconData spellEffectIcon(SpellEffectKind effect) {
 Color spellEffectColor(SpellEffectKind effect) {
   switch (effect) {
     case SpellEffectKind.damage:
-      return Colors.deepOrange;
+      return Palette.hot;
     case SpellEffectKind.heal:
-      return Colors.green;
+      return Palette.good;
     case SpellEffectKind.block:
-      return Colors.blueGrey;
+      return Palette.slate;
     case SpellEffectKind.status:
-      return Colors.purple;
+      return Palette.violet;
     case SpellEffectKind.cleanse:
-      return Colors.teal;
+      return Palette.lagoon;
   }
 }
+
+/// A spell school's colour on the iron frame's dark centre (consistency
+/// PR 6): the lighter Apollo tone of the same school, at least 4.5:1 against
+/// the centre for the name and its (i).
+Color spellEffectColorOnIron(SpellEffectKind effect) => switch (effect) {
+      SpellEffectKind.damage => Color(ApolloTones.fire[1]),
+      SpellEffectKind.heal => Palette.apolloLeaf,
+      SpellEffectKind.block => Color(ApolloTones.smoke[1]),
+      SpellEffectKind.status => Color(ApolloTones.voidTones[0]),
+      SpellEffectKind.cleanse => Palette.apolloSky,
+    };
 
 /// The l10n key naming a spell's effect ("Damage", "Heals", ...).
 String spellEffectLabelKey(SpellEffectKind effect) => switch (effect) {

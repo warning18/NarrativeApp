@@ -229,9 +229,21 @@ What the cleanup session did, by wave (all without a behaviour change; the versi
 
 Findings the cleanup turned up: the `<quest>_accepted` flag was never set by the game (fixed by Core, v1.639); a scanner blind spot for keys built inside an interpolated string (fixed); a scanner false positive on the opened-chest icons.
 
-What is left (the raw lists show it):
-- **2b in `lib/widgets`, `lib/screens`, `lib/utils`** (about 120 names): held while UX has open work in those folders.
-- **Test-only symbols still waiting for an owner**: UX's `SuitorCard`, `TitlesSection`, `ClansSection`; the rest of the list in `test-only-symbols.md` (61 rows) was not decided.
-- **Dead symbols**: `projectileStyles`, `scalingStatAbbrev`, `costLabel` (shared files), `SubClan.favourFor`, `EventVariant.newsFor`, `SimGrowthTables.offerTables`, and two new providers (`clanPowerRankingProvider`, `regionHoldersProvider`, waiting for UX's chips) are for their owners.
-- **`lib/data` still lists about 60 file-only names**: they are exposed by a public signature (the `library_private_types_in_public_api` lint) or kept for a test, so they stay public.
+What is left (found on main at v2.10.47 with `tool/qa_unused.py`; section 7 has the state of each wave):
+- **Dead symbols (6):** `leadingClanProvider` (`lib/providers/clans_provider.dart:123`, Core), `snowMiddles` (`lib/screens/tower/ink/ink_snowfall.dart:360`, UX), `uiSkyProvider` (`lib/screens/tower/ink/ink_weather.dart:49`, UX), `towerOnBand` (`lib/screens/tower/tower_clan_cards.dart:21`, UX), `TowerController.buyAtStall` (`lib/screens/tower/tower_providers.dart:254`, Core), `levelUpLabelKey` (`lib/widgets/level_up_art.dart:474`, UX). The older list (`projectileStyles`, `scalingStatAbbrev`, `costLabel`, `SubClan.favourFor`, `EventVariant.newsFor`, `SimGrowthTables.offerTables`, and the test-only `SuitorCard`, `TitlesSection`, `ClansSection`) no longer exists in `lib/` or `test/`.
+- **Test-only symbols**: the ones kept on purpose (a test checks live behaviour through them); see `test-only-symbols.md`.
+- **File-only names still public** (about 50 in widgets, screens and utils, about 60 in `lib/data`): exposed by a public signature (`library_private_types_in_public_api`), or an unused-parameter warning, or kept for a test, so they stay public.
 - Waves 3 to 5 (test boilerplate, UI duplicates, simulator constants, big files, performance) belong to their owners and are untouched.
+
+## 7. Status table (v2.10.48, after waves 1, 2 and 2b)
+
+| Wave | State | What it did | Version |
+|---|---|---|---|
+| 1 | **done** | analyzer-proven lints enabled in `analysis_options.yaml`. Left: `avoid_redundant_argument_values` (353) and `use_enums` (2), not worth a release | v1.646 and later |
+| 2 | **done** | dead symbols, test-only symbols (rewritten onto live code, or `@visibleForTesting` lenses; none weakened), unused strings and images. Last round: four intro painters and their helpers, `ShroudDrift`, `inventorySlotIcon`, `debugPickedWayId`, `BevelPanelPainter`, seven Tower strings | v2.1.3 |
+| 2b | **done** | file-only names made private everywhere the analyzer allows (36 in v2.1.4, 34 in v2.10.48) | v2.1.4, v2.10.48 |
+| 3a | **mostly done**, QA | test boilerplate (`test/support/`): `mockTts()` (234 files, -415), `usePhone(..., pixelRatio:)` (157 files, -264), `settleRounds()` (98 files, -485), `captureOverflows()` (14 files, -91): about -1,250 net in four test-only PRs (#1228, #1229, #1230, #1232), about 450 test files, no assertion touched, the CI suite time unchanged (8:40 to 9:32 a run before and after). The plan's -3,200 was too high: the three big patterns are the ones above, the rest is small. Left, each under -100: the 35 `settle` variants with a longer first round, 31 `pumpWidget(MyApp)` + settle pairs, the 14 copies of the font loader (they load different font lists: a rendering check first). The big remainder is not boilerplate but whole copied test bodies: the four `ux_skills_*_mock_test.dart` files repeat 1,500 lines of each other (the largest duplicated blocks in `docs/qa/code-cleanup/duplicates-test.txt`), and about 3,000 more lines are repeated in 100 other test files; that is UX's to share or drop (picture generators), and Core's for the fight tests | v2.10.49 (tests only, no version) |
+| 3b | open, UX | UI duplicates | |
+| 3c | open, Core | simulator constants | |
+| 4 | open, owners | big-file splits | |
+| 5 | open, owners | performance | |

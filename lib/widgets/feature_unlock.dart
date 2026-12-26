@@ -22,6 +22,9 @@ import '../providers/player_session_provider.dart';
 import '../theme/stitched_ink.dart';
 import '../tutorial/tutorial_launcher.dart';
 import '../tutorial/tutorial_topics.dart';
+import 'ink_sheet.dart';
+import '../theme/icon_sizes.dart';
+import 'pixel_glyph.dart';
 
 export '../data/feature_unlocks.dart' show GameFeature, GameFeatureInfo;
 export '../providers/feature_unlocks_provider.dart' show isFeatureUnlocked;
@@ -93,16 +96,16 @@ Future<void> _showFeatureLocked(
   final info = _featureUnlockInfo(feature);
   final name = tr(ref, 'feature_${feature.id}_name');
   final ink = InkColors.of(context);
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
+    scrollControlled: false,
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         child: Row(
           key: const Key('feature_locked_sheet'),
           children: [
-            Icon(Icons.lock_outline, color: ink.ash),
+            PixelGlyph(PixelGlyphs.lock, color: ink.ash),
             const SizedBox(width: 12),
             Icon(info.icon, color: ink.ash),
             const SizedBox(width: 12),
@@ -159,7 +162,8 @@ class FeatureLockedTile extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall),
                 ),
-                Icon(Icons.lock_outline, size: 18, color: ink.ash),
+                PixelGlyph(PixelGlyphs.lock,
+                    size: IconSize.s16, color: ink.ash),
               ],
             ),
           ),
@@ -402,7 +406,7 @@ class _UnlockCardState extends ConsumerState<_UnlockCard>
                     color: theme.colorScheme.surface,
                     border: Border.all(color: ink.gold, width: 2),
                   ),
-                  child: Icon(info.icon, color: ink.gold, size: 20),
+                  child: Icon(info.icon, color: ink.gold, size: IconSize.s16),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

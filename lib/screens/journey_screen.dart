@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -22,15 +23,18 @@ import '../data/city_districts.dart'
         sceneDoorstep,
         sceneStreetOf,
         townMoveView;
-import '../data/city_plan.dart';
 import '../data/place_plan.dart';
 import '../data/room_plan.dart';
 import '../data/journey_map.dart';
 import '../data/scene_flow.dart';
+import '../data/story_plates.dart'
+    show ChoiceWeight, choiceClanOf, choiceWeightOf;
 import '../data/scene_lock.dart' show isHubScene, pageExitHidden;
 import '../data/journey_relief.dart';
-import '../data/map_charts.dart' show ChartGeography, ChartPalette, chartOf;
+import '../data/map_charts.dart'
+    show ChartGeography, ChartPalette, MapShape, chartOf;
 import '../data/road_chart.dart';
+import '../widgets/clan_offer_gifts.dart' show CardTier;
 import '../data/world_leg_path.dart';
 import '../data/world_roads.dart' show isWorldRoadLeg;
 import '../data/narration_tokens.dart';
@@ -47,6 +51,7 @@ import '../l10n/app_strings.dart';
 import '../models/story_node.dart';
 import '../providers/aftermath_provider.dart';
 import '../providers/app_mode_provider.dart';
+import 'crossing_rise_route.dart';
 import '../data/camp_state.dart' show canReturnToCampFrom;
 import '../providers/chapter_loop_provider.dart';
 import '../providers/choice_flow_provider.dart';
@@ -66,6 +71,7 @@ import '../theme/stitched_ink.dart';
 import '../utils/slow_frames.dart' show slowFrameHint;
 import '../tutorial/guide_tour.dart';
 import '../tutorial/tutorial_topics.dart';
+import '../widgets/level_ladder.dart';
 import '../widgets/detour_scene_band.dart';
 import '../widgets/biome_backdrop.dart';
 import '../widgets/choice_card.dart';
@@ -85,6 +91,7 @@ import '../widgets/scene_stage.dart';
 import '../widgets/scene_vignette.dart';
 import '../widgets/journey_fx.dart';
 import '../widgets/prologue_opening.dart';
+import '../widgets/story_scene_band.dart';
 import '../widgets/story_text.dart';
 import '../providers/story_text_provider.dart'
     show storyTextDoneProvider, storyTextSkipProvider;
@@ -96,7 +103,6 @@ import '../widgets/return_notice.dart';
 import '../widgets/city_chart/city_chart.dart';
 import '../widgets/city_chart/city_chart_painter.dart';
 import '../widgets/city_chart/city_chart_view.dart';
-import '../widgets/city_plan_painter.dart';
 import '../widgets/journey_place.dart';
 import '../widgets/player_stats_bar.dart';
 import '../widgets/camp_travel.dart' show CampReturnButton, TravelOnList;
@@ -112,21 +118,35 @@ import 'city_chart_screen.dart';
 import 'full_map_screen.dart';
 import 'story_player_screen.dart'
     show
-        StoryPlayerScreen,
         EchoLine,
+        StoryPlayerScreen,
         composeNarrationParts,
         isStoryChoiceLocked,
-        storySceneLocked,
         noteShownEchoes,
         storyChoiceLockedText,
+        storySceneLocked,
         takeStoryChoice;
 import '../data/story_markup.dart' show stripStoryMarkup;
+import '../widgets/ink_sheet.dart';
+import '../widgets/ink_chip.dart';
+import '../theme/palette.dart';
+import '../theme/motion.dart';
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
+import '../widgets/pixel_glyph.dart';
 
 export '../providers/home_tab_provider.dart' show journeyTabIndex;
 
 part 'journey/journey_choices.dart';
 part 'journey/journey_transit.dart';
 part 'journey/journey_panels.dart';
+part 'journey/journey_step.dart';
+part 'journey/journey_views.dart';
+part 'journey/journey_taking.dart';
+part 'journey/journey_maps.dart';
+part 'journey/journey_maps_paint.dart';
+part 'journey/journey_detail.dart';
+part 'journey/journey_city.dart';
 
 /// The Journey tab: the story and the map in one. The scene the story is
 /// on reads at the top (double-tap it to read it full screen); under it a
@@ -142,7 +162,7 @@ class JourneyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ref.watch(storyDataProvider).when(
           data: (story) => _JourneyView(story: story),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const InkLoading(),
           error: (error, stack) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -151,186 +171,6 @@ class JourneyScreen extends ConsumerWidget {
           ),
         );
   }
-}
-
-/// One way on from the scene, as the map shows it.
-class _Step {
-  _Step({
-    required this.choice,
-    required this.kind,
-    required this.slot,
-    required this.label,
-    required this.locked,
-    required this.leadsTo,
-    required this.onwardKinds,
-    this.event,
-    this.hazard,
-    this.bearing,
-    this.chartTarget,
-    this.targetLandmark,
-    this.route,
-    this.questTie,
-  });
-
-  final StoryChoice choice;
-  final JourneyStepKind kind;
-
-  /// The glyph of its mark (see journey_glyph.dart): what the way is.
-  late final JourneyGlyph glyph = journeyGlyphOf(choice, kind);
-
-  /// Whether the way is tied to a quest, the main one or a side job.
-  final JourneyQuestTie? questTie;
-  JourneySlot slot;
-
-  /// The choice's text, or why it is shut while it is.
-  final String label;
-  final bool locked;
-
-  /// The place the step reaches, when it is not where the party stands.
-  final String? leadsTo;
-
-  /// What the step's own scene offers next, glimpsed through the fog: the
-  /// kinds of its first few ways on.
-  final List<JourneyStepKind> onwardKinds;
-
-  /// What waits on the road to the step (see road_events.dart).
-  final RoadEventKind? event;
-
-  /// Which of the land's hazards a hazard on this road would be (v1.197),
-  /// shown when [event] is one.
-  final BiomeHazard? hazard;
-
-  /// For a way to another place: its true direction from here on the
-  /// world chart (radians, 0 east, clockwise), and where it is there.
-  final double? bearing;
-  final Offset? chartTarget;
-
-  /// The landmark that way leads to, for a journey over the world chart.
-  final String? targetLandmark;
-
-  /// The roads and named stops along the way there (v1.254).
-  final ChartRoute? route;
-
-  /// Whether taking the step carries the party somewhere (v1.224): across a
-  /// bridge, into another district or building, through a door, out along a
-  /// road. A way that keeps the party where it stands (a word with the
-  /// innkeeper, a stall, a scuffle in the square) leaves it on its mark.
-  bool moves = false;
-
-  /// What kind of action the choice is and whether it is acted out where the
-  /// party stands (Core's choice_shape.dart).
-  late ChoiceShape shape;
-
-  /// What its card says beside the text, and its ring (Core's choiceTags).
-  late ChoiceTags tags;
-
-  /// Whether the way is a card under the map and not a pin on it (v1.407):
-  /// in a place, a choice acted out here (a fight, a payment, a check, a
-  /// decision) has no place of its own to point at.
-  bool onCard = false;
-
-  /// The district (or room spot) of the party's own place that taking this
-  /// step brings it to, when it stays inside the place (v1.246).
-  String? district;
-}
-
-/// The place the party stands in, as the map draws it up close (v1.181):
-/// what kind of place, its seed, and where it is on the world chart.
-class _PlaceView {
-  const _PlaceView({
-    required this.kind,
-    required this.seed,
-    required this.geography,
-    required this.chartHere,
-    required this.marks,
-    this.biome,
-    this.glyphs = const {},
-    this.water = '',
-    this.plan,
-    this.chart,
-    this.explored,
-    this.room,
-    this.hereDistrict = '',
-    this.districtOfStep = const {},
-    this.holderColor,
-  });
-
-  final PlaceKind kind;
-  final int seed;
-  final ChartGeography geography;
-  final Offset chartHere;
-
-  /// The city's plan (v1.203, see city_plan.dart), when the place is a
-  /// city, a town or a village of the geography: the party stands in
-  /// [hereDistrict] ('' for the square), and the steps into its other
-  /// districts ([districtOfStep], by step) sit where those districts are.
-  final PlacePlan? plan;
-
-  /// The city drawn as board 15's chart (v1.350), when Core has stored the
-  /// city's plan (city_plans.json): the district's streets, lots and named
-  /// buildings, the districts not yet found under fog ([explored]). The
-  /// plan is then that record.
-  final CityChart? chart;
-  final Set<String>? explored;
-
-  /// The inside of the building the scene is in (v1.207, see
-  /// room_plan.dart), drawn instead of the streets: then [hereDistrict]
-  /// is the party's spot in it and [districtOfStep] each way's spot.
-  final RoomPlan? room;
-  final String hereDistrict;
-  final Map<int, String> districtOfStep;
-
-  /// The districts' glyphs over the ways into them, by step (v1.199).
-  final Map<int, String> glyphs;
-
-  /// The place's water: 'river', 'shore' or ''.
-  final String water;
-
-  /// The places around on the chart, for the road between two of them.
-  final List<ChartMark> marks;
-
-  /// The land the place lies in (v1.197, see geography.dart): its ground
-  /// is painted under the place.
-  final Biome? biome;
-
-  /// The colour of the clan that holds the place now (v1.406), red when it
-  /// is the party's nemesis: the ground takes a faint wash of it.
-  final Color? holderColor;
-
-  /// The same place for a map that draws only the steps [keep] lists (by
-  /// their place in the list of steps): the glyphs and districts follow.
-  _PlaceView pinned(List<int> keep) => _PlaceView(
-        kind: kind,
-        seed: seed,
-        geography: geography,
-        chartHere: chartHere,
-        marks: marks,
-        biome: biome,
-        glyphs: {
-          for (var j = 0; j < keep.length; j++)
-            if (glyphs[keep[j]] case final glyph?) j: glyph,
-        },
-        water: water,
-        plan: plan,
-        chart: chart,
-        explored: explored,
-        room: room,
-        hereDistrict: hereDistrict,
-        districtOfStep: {
-          for (var j = 0; j < keep.length; j++)
-            if (districtOfStep[keep[j]] case final d?) j: d,
-        },
-        holderColor: holderColor,
-      );
-}
-
-/// A seed from [text] that is the same on every run.
-int _stableSeed(String text) {
-  var hash = 0x811c9dc5;
-  for (final unit in text.codeUnits) {
-    hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
-  }
-  return hash;
 }
 
 class _JourneyView extends ConsumerStatefulWidget {
@@ -409,6 +249,14 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
 
   /// A new scene's lone step is still to be picked for the player.
   bool _autoPickPending = false;
+
+  /// Whether the way picked now was picked by the game (a scene's one way),
+  /// not by the player: a tap on its mark on the map only confirms the pick,
+  /// it never takes the step (Go does, a second tap, or a card's tap,
+  /// v1.827). Before, the first tap on the map after "Back to the map" set
+  /// the party on the road at once, and a way to another place rolled its
+  /// detour.
+  bool _pickedForPlayer = false;
   GlobalKey<_JourneyChartState> _chartKey = GlobalKey();
 
   /// How far out the map is looked at (v1.199): the place, its land, or
@@ -427,6 +275,10 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
   /// Whether the place the map shows has a city plan to look at whole
   /// (set while building).
   bool _canTown = false;
+
+  /// The Town rung asked for from inside a room: the party steps out first,
+  /// and the whole town is shown once the build knows the town has a plan.
+  bool _wantTown = false;
 
   /// The place (district or building) the party last stood at, for the
   /// view an in-town move shows (see townMoveView).
@@ -458,124 +310,6 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
   String? _cityFocus;
   int _cityFocusToken = 0;
 
-  CityChartText _cityText() => CityChartText(
-        wholeCity: tr(ref, 'city_whole'),
-        unexplored: tr(ref, 'city_unexplored'),
-        go: tr(ref, 'city_go'),
-        walk: tr(ref, 'city_walk'),
-        here: tr(ref, 'city_here'),
-        zoomIn: tr(ref, 'city_zoom_in'),
-        zoomOut: tr(ref, 'city_zoom_out'),
-        waysOne: tr(ref, 'city_ways_one'),
-        waysMany: tr(ref, 'city_ways_many'),
-        kinds: {
-          CityWayKind.quest: tr(ref, 'city_kind_quest'),
-          CityWayKind.fight: tr(ref, 'city_kind_fight'),
-          CityWayKind.check: tr(ref, 'city_kind_check'),
-          CityWayKind.shop: tr(ref, 'city_kind_shop'),
-          CityWayKind.road: tr(ref, 'city_kind_road'),
-        },
-      );
-
-  /// The town in view or the district (the chart frames it again).
-  void _setTown(bool town, {bool resetFocus = false}) {
-    setState(() {
-      _townView = town;
-      _cityFocusToken++;
-      if (resetFocus) _cityFocus = null;
-    });
-  }
-
-  /// A way's sheet (board 15): what it is and Go; the pin and the row open
-  /// the same.
-  void _openWay(int i, List<_Step> steps, bool french) {
-    setState(() => _selected = i);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _StepDetail(
-                step: steps[i],
-                busy: _busy,
-                french: french,
-                isExcursion: false,
-                onGo: steps[i].locked
-                    ? null
-                    : () {
-                        Navigator.of(sheet).pop();
-                        _take(i, steps[i]);
-                      },
-              ),
-              TextButton(
-                key: const ValueKey('journey_city_not_now'),
-                onPressed: () => Navigator.of(sheet).pop(),
-                child: Text(tr(ref, 'journey_city_not_now')),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// A pin with several ways (v1.607): its sheet is named by the place and
-  /// lists the ways; a tap on one opens it like a pin with that way alone.
-  void _openPin(List<int> ways, String name, List<_Step> steps, bool french) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) {
-        final theme = Theme.of(sheet);
-        final ink = InkColors.of(sheet);
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(name,
-                    key: const ValueKey('journey_pin_sheet_title'),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontFamily: InkFonts.display)),
-                const SizedBox(height: 6),
-                for (final i in ways)
-                  InkWell(
-                    key: ValueKey('journey_pin_way_$i'),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      _openWay(i, steps, french);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                          border: Border(top: BorderSide(color: ink.seam))),
-                      child: Row(children: [
-                        Expanded(
-                          child: Text(steps[i].label,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: steps[i].locked ? ink.ash : null,
-                                  height: 1.2)),
-                        ),
-                        Icon(Icons.chevron_right, size: 20, color: ink.ash),
-                      ]),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   /// The scale of a pinch on the place's map (see _lookOut): the streets
   /// shrink under the fingers, and the chart opens where they were left.
   double _pinch = 1;
@@ -594,7 +328,22 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
   /// The streets growing back under the chart when they are looked at
   /// again (v1.201.1).
   late final AnimationController _arrive = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 360), value: 1);
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+      reverseDuration: const Duration(milliseconds: 200),
+      value: 1);
+
+  /// Whether the town's own map is what the place shows (set while
+  /// building): it shrinks into its mark before the world takes over.
+  bool _cityMapUp = false;
+
+  /// A picture of the town's map as it was when the streets were left: it
+  /// shrinks back into its mark over the world for 0.2 s, then is let go.
+  ui.Image? _townShot;
+
+  /// Where the plan sits in that picture, in the map box's own measure.
+  Rect _townShotAt = Rect.zero;
+  final GlobalKey _placeShotKey = GlobalKey();
 
   /// Looks out from the streets at the land (v1.201): a pinch in on the
   /// place's map or its − button; zooming back in on the place returns.
@@ -620,26 +369,36 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       });
       return;
     }
-    setState(() {
-      _townView = false;
+    // (The town stays the view under the world: switching it to the
+    // district here would have the plan re-frame unseen and report that
+    // district when the streets come back.)
+    _leaveForWorld(() {
       _enterZoom = (JourneyWorldMapZoom.max * from)
           .clamp(JourneyWorldMapZoom.land, JourneyWorldMapZoom.max);
-      _level = JourneyMapLevel.land;
+      _level = JourneyMapLevel.world;
       _lookedAt = null;
       _pinch = 1;
       _pinching = false;
     });
   }
 
-  /// A tab of the level strip (v1.350): the district, the whole town, or
-  /// the world, in one tap.
-  void _goLevel(_LevelTab tab) {
-    // A tab shows what it names: a move still playing over the map ends.
+  /// A rung of the level strip: the world, the whole town, the district or
+  /// the room, in one tap from any other.
+  void _goLevel(LadderRung tab) {
+    // A rung shows what it names: a move still playing over the map ends.
     if (_transit != null) setState(() => _transit = null);
+    final inRoom = _level == JourneyMapLevel.place && _sceneInside && !_outside;
     switch (tab) {
-      case _LevelTab.district:
+      case LadderRung.room:
+        if (!_sceneInside || inRoom) return;
+        if (_level != JourneyMapLevel.place) _arriveAtStreets(town: false);
+        setState(() => _townView = false);
+        _goInside();
+      case LadderRung.district:
         if (_level != JourneyMapLevel.place) {
           _arriveAtStreets(town: false);
+        } else if (inRoom) {
+          _stepOut();
         } else if (_townView) {
           _setTown(false, resetFocus: true);
         } else {
@@ -647,24 +406,24 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
           setState(() => _cityFocus = null);
           _setTown(false);
         }
-      case _LevelTab.town:
+      case LadderRung.town:
         if (_level != JourneyMapLevel.place) {
           _arriveAtStreets();
+        } else if (inRoom) {
+          _stepOut(town: true);
         } else if (_canTown && !_townView) {
           _setTown(true);
         }
-      case _LevelTab.world:
+      case LadderRung.world:
         if (_level == JourneyMapLevel.place) {
-          setState(() {
-            _townView = false;
-            _enterZoom = null;
+          _leaveForWorld(() {
+            // The ball opens close on the place and pulls back out.
+            _enterZoom = JourneyWorldMapZoom.max;
             _level = JourneyMapLevel.world;
             _lookedAt = null;
             _pinch = 1;
             _pinching = false;
           });
-        } else if (_level == JourneyMapLevel.land) {
-          setState(() => _level = JourneyMapLevel.world);
         }
     }
   }
@@ -676,30 +435,28 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // Down from the world the town is met first (the ladder runs both
       // ways); a tab asks for the district itself.
       _townView = town && _canTown;
+      // A scene inside a building had no town to show while its room was
+      // up: the build shows it once the streets are back.
+      _wantTown = town && !_canTown && _sceneInside;
       _cityFocusToken++;
       if (!town) _cityFocus = null;
       _level = JourneyMapLevel.place;
+      _dropTownShot();
       _lookedAt = null;
       _outside = _sceneInside;
+      // Coming down from the world is not a walk through the door: no
+      // veil, no words; the streets grow out of the place.
+      _showedRoom = null;
     });
+    // The chart's report of the district it framed last comes a frame
+    // late: it is not the player's pick, and must not undo the town.
+    if (town) {
+      _moveFraming = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => WidgetsBinding
+          .instance
+          .addPostFrameCallback((_) => _moveFraming = false));
+    }
     _arrive.forward(from: 0);
-  }
-
-  /// The doorway between a room and the streets: the map clears from a
-  /// veil and [text] is told over it (after this build, as it is asked
-  /// for while the map is built).
-  void _passDoor({required bool entering, required String text}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // A road the party is carried along keeps its words.
-      if (_transit?.flight ?? false) return;
-      setState(() {
-        _doorIcon = entering ? Icons.login : Icons.logout;
-        _transitSerial++;
-        _transit = _Transit.words(text, icon: _doorIcon);
-      });
-      _door.forward(from: 0);
-    });
   }
 
   /// In through the door: the room grows in from the streets (v1.207).
@@ -712,40 +469,9 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     _arrive.forward(from: 0);
   }
 
-  /// The other places known, each with its "Go".
-  void _showTravelOn(String fromNodeId) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(tr(ref, 'travel_on_title'),
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              TravelOnList(fromNodeId: fromNodeId),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Each landmark where a shop opens; read once per story.
   Set<String>? _shopPlaces;
   StoryData? _shopPlacesOf;
-
-  Set<String> _shopsFor(StoryData story) {
-    if (_shopPlaces != null && identical(_shopPlacesOf, story)) {
-      return _shopPlaces!;
-    }
-    _shopPlacesOf = story;
-    return _shopPlaces = shopPlacesOf(story);
-  }
 
   /// The calques sheet: one calque over the chart at a time, or none.
   Future<void> _showCalques() => showCalquesSheet(context, ref);
@@ -798,22 +524,15 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
   Map<String, String>? _placeKinds;
   StoryData? _placeKindsOf;
 
-  Map<String, String> _kindsFor(StoryData story) {
-    if (_placeKinds != null && identical(_placeKindsOf, story)) {
-      return _placeKinds!;
-    }
-    _placeKindsOf = story;
-    return _placeKinds = placeKindsOf(story);
-  }
-
   /// The jolt going into a fight: the map shakes and its edges run red.
-  late final AnimationController _jolt = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 380));
+  late final AnimationController _jolt =
+      AnimationController(vsync: this, duration: fightJoltDuration);
 
   @override
   void dispose() {
     slowFrameHint = null;
     _jolt.dispose();
+    _dropTownShot();
     _arrive.dispose();
     _door.dispose();
     _cityWalk.dispose();
@@ -821,226 +540,6 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     _places.dispose();
     super.dispose();
   }
-
-  String _sceneKeyOf(StoryPlayState play) =>
-      '${play.activeExcursionNode?.id ?? play.currentNodeId}'
-      '_${play.isInExcursion}_${play.history.length}';
-
-  Future<void> _take(int index, _Step step) async {
-    // The scene the step was drawn for.
-    final before = _sceneKey;
-    if (_busy || step.locked || before == null) return;
-    setState(() {
-      _takingFrom = before;
-      _pressed = index;
-    });
-    // Where the party stands before it sets out.
-    final home = _partyChart;
-    final homePlan = _partyPlan, homeDistrict = _partyDistrict;
-    final homeLandmark = _partyLandmark;
-    // The story moved on meanwhile (the walk cut short with its map): the
-    // step is no longer one to take.
-    bool moved() => _sceneKeyOf(ref.read(storyPlayProvider)) != before;
-    Offset? walked;
-    var taken = false;
-    ChoiceFlow flow = const FlowStay();
-    String? fromId;
-    try {
-      final chart = _chartKey.currentState;
-      // On a town's District view (v1.565): the party's mark walks to the
-      // way's pin first, then its scene opens; a tap skips the walk.
-      if (chart == null &&
-          _cityWalkable &&
-          !MediaQuery.of(context).disableAnimations) {
-        await _walkCity(index);
-        if (!mounted || moved()) return;
-      }
-      // A choice done here (a card) has a beat at the party's mark instead
-      // of a walk: a ring in its kind's colour and its icon rising.
-      if (chart != null &&
-          step.onCard &&
-          !MediaQuery.of(context).disableAnimations) {
-        await chart.playBeat(
-            _groupColor(step.tags.group, InkColors.of(context)), _iconOf(step));
-        if (!mounted || moved()) return;
-      }
-      // Only a way that carries the party somewhere walks it there; a word
-      // with the innkeeper or a scuffle in the square leaves it on its mark.
-      if (chart != null &&
-          step.moves &&
-          !MediaQuery.of(context).disableAnimations) {
-        walked = await chart.walkTo(_pinIdx.indexOf(index));
-      }
-      if (!mounted || moved()) return;
-      if (walked != null) _terrainShift += walked;
-      // The party has walked to where the step leads: it stands there from
-      // now on, whatever the scene after turns out to be.
-      final reached = step.chartTarget;
-      if (step.moves && reached != null) {
-        _partyChart = reached;
-        _partyLandmark = step.targetLandmark ?? _partyLandmark;
-        // Another place: its own plan, not this one's streets.
-        _partyPlan = null;
-      } else if (step.moves && step.district != null) {
-        _partyDistrict = step.district!;
-      }
-      if (step.kind == JourneyStepKind.fight ||
-          step.kind == JourneyStepKind.expedition) {
-        if (!MediaQuery.of(context).disableAnimations) {
-          await _jolt.forward(from: 0);
-        }
-        if (!mounted || moved()) return;
-      }
-      fromId = ref.read(storyPlayProvider).currentNodeId;
-      await takeStoryChoice(context, ref, step.choice);
-      taken = true;
-      flow = _flowAfter(fromId, step.choice);
-    } finally {
-      if (mounted) {
-        // A choice that keeps the story where it was (a shop, a fight
-        // fled) brings the party back to its mark.
-        final stayed = _sceneKeyOf(ref.read(storyPlayProvider)) == before;
-        if (stayed) {
-          // The party walks back along the road it took (v1.245), and
-          // stands where it set out from again.
-          final chart = _chartKey.currentState;
-          if (chart != null) await chart.walkBack();
-          if (mounted) {
-            if (walked != null) _terrainShift -= walked;
-            _partyChart = home;
-            _partyPlan = homePlan;
-            _partyDistrict = homeDistrict;
-            _partyLandmark = homeLandmark;
-            _roadWalk = false;
-          }
-        }
-        if (mounted) {
-          // A new game's first step out of a building (first_journey.dart):
-          // the map, not the page, since the party has to move on.
-          final firstOut = taken && !stayed && _firstStepOutside(fromId);
-          setState(() {
-            if (_takingFrom == before) _takingFrom = null;
-            _pressed = null;
-            _cityWalkAt.value = null;
-            _placeMark = null;
-            // The choice moved the story on. A main-story scene is read full
-            // screen (S1); any other scene opens in a sheet over the map (S2);
-            // Continue brings the map back (and plays a carry). A one-tap
-            // return lands on the hub's map, with its notice (return_notice).
-            // Either view also holds the scene's own choices (the ones acted
-            // out here); the map keeps only the ways that carry the party.
-            if (taken && !stayed) {
-              _carried = flow is FlowTripThenArrive || flow is FlowReturnToHub;
-              final play = ref.read(storyPlayProvider);
-              final view = arrivalViewOf(
-                flow,
-                mainStory: ref
-                        .read(storyStopsProvider)
-                        ?.isMainStoryScene(play.currentNodeId) ??
-                    true,
-                inExcursion: play.isInExcursion,
-              );
-              // The story begun again: its first scene, as a new game's.
-              final fresh = isFreshStoryStart(play);
-              _reading = fresh || view == ArrivalView.page;
-              _arrival = !fresh && view == ArrivalView.sheet;
-              if (firstOut && !fresh) {
-                _reading = false;
-                _arrival = false;
-              }
-              // The view is chosen here: the next build keeps it.
-              _openedFresh = fresh;
-              // The story brought the party here: its page holds it if a
-              // way is acted out here (see the build).
-              _lockedAt = ref.read(appModeProvider) == AppMode.edit
-                  ? null
-                  : _sceneKeyOf(play);
-            }
-          });
-        }
-      }
-    }
-  }
-
-  /// What the Journey does after [choice] took the story from [fromId] to
-  /// where it stands now (choice_flow.dart); a one-tap return is noted for
-  /// its notice.
-  ChoiceFlow _flowAfter(String fromId, StoryChoice choice) {
-    final stops = ref.read(storyStopsProvider);
-    final play = ref.read(storyPlayProvider);
-    final from = ref.read(storyDataProvider).value?.nodeFor(fromId);
-    if (stops == null || from == null || play.isInExcursion) {
-      return const FlowStay();
-    }
-    final flow = stops.flowOf(from, choice, nextId: play.currentNodeId);
-    if (flow case FlowReturnToHub(:final hubNodeId, :final hubStop)) {
-      ref.read(lastReturnProvider.notifier).state =
-          (hubNodeId: hubNodeId, hubStop: hubStop, fromNodeId: fromId);
-    }
-    return flow;
-  }
-
-  /// Whether the story just took the party from [fromId] out of a building
-  /// for the first time in a new game (see firstStepOutside); notes it in
-  /// the session when it did, so it happens once.
-  bool _firstStepOutside(String? fromId) {
-    final play = ref.read(storyPlayProvider);
-    if (fromId == null ||
-        play.isInExcursion ||
-        ref.read(appModeProvider) == AppMode.edit) {
-      return false;
-    }
-    final world = ref.read(geographyProvider);
-    final story = widget.story;
-    final out = firstStepOutside(
-      flags: ref.read(playerSessionProvider).flags,
-      from: world.placeOfNode(story.nodeFor(fromId)),
-      to: world.placeOfNode(story.nodeFor(play.currentNodeId)),
-      chapter: chapterOfNode(play.currentNodeId),
-    );
-    if (out) {
-      ref.read(playerSessionProvider.notifier).markJourneyFirstShown();
-    }
-    return out;
-  }
-
-  /// Walks the party's mark on the town's chart to the pin of way [index]
-  /// (v1.565): from its doorstep or its district, in a straight line, for
-  /// as long as cityWalkDuration says. A tap on the map skips to the end.
-  Future<void> _walkCity(int index) async {
-    final chart = _cityChart;
-    if (chart == null) return;
-    final way = chart.ways.where((w) => w.id == '$index').firstOrNull;
-    if (way == null) return;
-    final to = _wayPin(chart, way);
-    final district = ref.read(partyDistrictProvider);
-    final from = _markAtPlace ??
-        chart.here ??
-        (district == null ? null : chart.districtById(district)?.centre);
-    if (from == null) return;
-    final span = cityWalkDuration((to - from).distance);
-    if (span == Duration.zero) return;
-    void follow() => _cityWalkAt.value =
-        Offset.lerp(from, to, Curves.easeInOut.transform(_cityWalk.value));
-    _cityWalk
-      ..duration = span
-      ..value = 0
-      ..addListener(follow);
-    follow();
-    try {
-      await _cityWalk.forward(from: 0).orCancel;
-    } on TickerCanceled {
-      // The map went mid-walk: the scene is taken all the same.
-    } finally {
-      _cityWalk.removeListener(follow);
-    }
-  }
-
-  /// Where way [way]'s pin is on the plan.
-  Offset _wayPin(CityChart chart, CityChartWay way) =>
-      way.at ??
-      chart.buildingOf(way)?.at ??
-      chart.districts[way.district].centre;
 
   /// Where the party's mark stands at the place it went to, while it stays
   /// there (null: at its own mark).
@@ -1092,37 +591,6 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     });
   }
 
-  /// Tells the top bar whether the page leaves no way to the map (after
-  /// the frame: a provider can't change while the tab builds).
-  void _closeMap(bool closed) {
-    if (ref.read(journeyMapClosedProvider) == closed) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(journeyMapClosedProvider.notifier).state = closed;
-    });
-  }
-
-  /// A road card taken on a locked page (v1.553): the lock lifts, the map
-  /// comes back and the party walks the way as a step on it.
-  void _leaveByRoad(int index, _Step step) {
-    if (_busy || step.locked) return;
-    setState(() {
-      _lockedAt = null;
-      _reading = false;
-      _arrival = false;
-      _selected = index;
-      _walkOn = step.choice;
-    });
-  }
-
-  void _tap(int index, _Step step) {
-    if (_busy) return;
-    if (_selected == index && !step.locked) {
-      _take(index, step);
-      return;
-    }
-    setState(() => _selected = index);
-  }
-
   /// The height of the panel under the map: a way picked fills it as it
   /// did; with choices acted out here, the cards get more of the screen.
   /// Whether the scene being played is a written detour (see
@@ -1159,6 +627,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       _sceneKey = sceneKey;
       _openingTold = false;
       _selected = null;
+      _pickedForPlayer = false;
       _autoPickPending = true;
       _chartKey = GlobalKey();
       _outside = false;
@@ -1195,7 +664,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
 
     final tools = [
       IconButton(
-        icon: const Icon(Icons.menu_book_outlined, size: 20),
+        icon: const Icon(Icons.menu_book_outlined, size: IconSize.s16),
         tooltip: tr(ref, 'journal_title'),
         visualDensity: VisualDensity.compact,
         onPressed: () => Navigator.of(context).push(
@@ -1211,15 +680,27 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         !ref.read(storyPlayProvider).isInExcursion) {
       tools.add(IconButton(
         key: const ValueKey('journey_city_plan'),
-        icon: const Icon(Icons.map_outlined, size: 20),
+        icon: const Icon(Icons.map_outlined, size: IconSize.s16),
         tooltip: tr(ref, 'city_plan_tooltip'),
         visualDensity: VisualDensity.compact,
         onPressed: () async {
-          final picked = await Navigator.of(context).push<StoryChoice>(
-            MaterialPageRoute(builder: (_) => const CityChartScreen()),
+          // The page hands back a way picked on the plan, or a rung of
+          // its level strip.
+          final picked = await Navigator.of(context).push<Object>(
+            MaterialPageRoute(
+              builder: (_) => CityChartScreen(rungs: {
+                LadderRung.world,
+                LadderRung.district,
+                if (_sceneInside) LadderRung.room,
+              }),
+            ),
           );
           if (picked == null || !mounted) return;
-          setState(() => _cityPick = picked);
+          if (picked is LadderRung) {
+            _goLevel(picked);
+          } else if (picked is StoryChoice) {
+            setState(() => _cityPick = picked);
+          }
         },
       ));
     }
@@ -1281,7 +762,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
 
     // The place up close, when the party stands at one the world chart
     // knows (not on a detour): where it is and what the ways out point at.
-    final geography = chartOf(ref.watch(mapShapeProvider));
+    final geography = chartOf(MapShape.story);
     final placeLandmark = play.isInExcursion ? null : standing;
     final chartHere =
         placeLandmark == null ? null : geography.of(placeLandmark);
@@ -1319,10 +800,12 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     final stops = ref.watch(storyStopsProvider);
     final mainQuestIds = mainQuestIdsOf(
         ref.watch(localizedDbProvider(questsSchema)).value ?? const {});
+    // A way out told by a departure scene still here (`place: out`,
+    // v1.851) ends where the departure's road does.
     String endOf(StoryChoice c) => play.isInExcursion || c.isEnding || !reading
         ? c.nextId
         : readThroughEnd(
-            c.nextId,
+            wayOutEndOf(c, story),
             nodeFor: story.nodeFor,
             flags: session.flags,
             hidden: (x, held) => choiceHiddenFor(
@@ -1364,7 +847,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
           // is a journey over the world chart (v1.197).
           final elsewhere = target != null && target.id != standing?.id;
           final travels = elsewhere &&
-              world.travelsBetween(story, play.currentNodeId, choice.nextId);
+              world.travelsBetween(
+                  story, play.currentNodeId, wayOutEndOf(choice, story));
           // The roads and stops that way takes over the world chart.
           final route = travels && standing != null
               ? chartRoadsBetween(geography, standing.id, target.id, language)
@@ -1433,39 +917,15 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // the one plan and look from district to district, so only a journey
     // changes the map.
     final hereLocation = world.locationOf(herePlace?.id);
-    // The city's plan (v1.203): a city, a town or a village of the
-    // geography is drawn as one, its districts on it; the roads out to the
-    // nearest other places give it its gates.
-    CityPlan? plan;
+    // A city, a town or a village of the geography is drawn from its
+    // stored plan (city_plans.json, below), its districts on it; every
+    // one has a record (city_plan_record_test). The procedural plan
+    // (v1.203) is no longer built (N11, v1.794).
     final districtOfStep = <int, String>{};
-    final citySize = switch (hereLocation?.kind) {
-      'city' => CitySize.city,
-      'town' => CitySize.town,
-      'village' => CitySize.village,
-      _ => null,
-    };
-    if (hereLocation != null && citySize != null && chartHere != null) {
-      final others = [
-        for (final l in worldMapLandmarks)
-          if (world.locationOf(world.placeOfLandmark(l.id)?.id)?.id !=
-              hereLocation.id)
-            geography.of(l),
-      ]..sort((a, b) => (a - chartHere)
-          .distanceSquared
-          .compareTo((b - chartHere).distanceSquared));
-      plan = CityPlan.of(
-        seed: _stableSeed(hereLocation.id),
-        size: citySize,
-        water: hereLocation.water,
-        districts: [
-          for (final d in world.childrenOf(hereLocation.id))
-            if (d.level == GeoLevel.district) CityDistrict(d.id, d.glyph),
-        ],
-        exitBearings: [
-          for (final p in others.take(3)) (p - chartHere).direction,
-        ],
-        climate: skyHere == null ? null : CityClimate.of(skyHere.ground),
-      );
+    final isCity = hereLocation != null &&
+        chartHere != null &&
+        const {'city', 'town', 'village'}.contains(hereLocation.kind);
+    if (isCity) {
       for (var i = 0; i < choices.length; i++) {
         final place = world.placeOfNode(story.nodeFor(ends[choices[i]]!));
         if (place == null || place.id == herePlace?.id) continue;
@@ -1476,7 +936,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     }
     // The city's stored plan (Core's city_plans.json, board 15): the plan
     // the ways are laid on and the chart drawn under them.
-    PlacePlan? cityPlan = plan;
+    PlacePlan? cityPlan;
     final cityDistrictOf = <int, String>{};
     // The building whose street the scene plays in (v1.589, sceneStreetOf).
     GeoPlace? sceneStreet;
@@ -1485,7 +945,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     Set<String>? foundDistricts;
     // A scene inside a building (the Blind Beggar) keeps its room; looking
     // out of it shows the city's chart, with a button back in (v1.425).
-    if (plan != null && hereLocation != null) {
+    if (isCity) {
       final record = ref.watch(cityPlanRecordsProvider).value?[hereLocation.id];
       if (record != null) {
         cityPlan = record;
@@ -1635,13 +1095,30 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // A written detour has no map: all its ways are cards under its scene.
     _writtenDetour = play.isInExcursion &&
         ref.read(storyPlayProvider.notifier).scenePlay != null;
-    final cardsOn = _writtenDetour ||
-        (!play.isInExcursion &&
-            placeLandmark != null &&
-            chartHere != null &&
-            room == null);
+    final placed =
+        !play.isInExcursion && placeLandmark != null && chartHere != null;
+    // A scene with a choice to make keeps it on the map (v1.825, as before
+    // v1.809): the city chart's banners, the room plan's spots, the place
+    // view's pins and cards. Only a scene with nothing to choose, its one
+    // way leading to the next scene at the same stop (choice_flow.dart's
+    // FlowStay), has it as a card: the story goes on with no map.
+    final single =
+        choices.length == 1 && stops?.flowOf(node, choices.single) is FlowStay;
+    // In a place drawn with no plan, a move that pays, checks or fights on
+    // its way is still a move: a pin with its tag, not a card (v1.854, the
+    // user's call: every move is on the map). A decision that weighs on the
+    // conscience (choice_shape's `decide`) stays a card. On a town's chart a
+    // move into a district not yet found would stand in its fog, so there
+    // it stays a card (with its tag) as before.
+    bool moves(int i) =>
+        cityPlan == null &&
+        (shapes[i].move == ChoiceMove.walk ||
+            shapes[i].move == ChoiceMove.travel) &&
+        shapes[i].action != ChoiceAction.decide;
     final onCard = [
-      for (final s in shapes) cardsOn && (_writtenDetour || s.here),
+      for (var i = 0; i < shapes.length; i++)
+        _writtenDetour ||
+            placed && ((room == null && shapes[i].here && !moves(i)) || single),
     ];
     final pinSlots = journeySlots(onCard.where((c) => !c).length);
     var pinCount = 0;
@@ -1649,6 +1126,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       steps[i].shape = shapes[i];
       steps[i].tags = choiceTags(node, steps[i].choice,
           story: story, geography: world, shape: shapes[i]);
+      steps[i].tag = _stepTag(ref, steps[i], InkColors.of(context));
       steps[i].onCard = onCard[i];
       if (!onCard[i] && onCard.contains(true)) {
         steps[i].slot = pinSlots[pinCount++];
@@ -1666,7 +1144,10 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // A scene with one way on has its step picked already: one tap on Go.
     if (_autoPickPending) {
       _autoPickPending = false;
-      if (steps.length == 1 && !steps.single.locked) _selected = 0;
+      if (steps.length == 1 && !steps.single.locked) {
+        _selected = 0;
+        _pickedForPlayer = true;
+      }
     }
     if (_cityPick != null) {
       final i = steps.indexWhere((s) => identical(s.choice, _cityPick));
@@ -1684,7 +1165,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // on the last one. Each page writes itself out on its own.
     final pageCount = composeNarrationParts(
             node, ref.watch(playerSessionProvider), story,
-            french: french)
+            french: french, revisit: isRevisit(play))
         .pages
         .length;
     final pageKey = scenePageKey(play, node.id);
@@ -1716,7 +1197,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // plans have loaded, every way counts as drawn: nothing locks before
     // the map knows where its ways are.
     final cityLoading = world.isEmpty ||
-        plan != null && ref.watch(cityPlanRecordsProvider).value == null;
+        isCity && ref.watch(cityPlanRecordsProvider).value == null;
     final mapped = Map<StoryChoice, bool>.identity()
       ..addAll({
         for (var i = 0; i < steps.length; i++)
@@ -1805,15 +1286,16 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                 // in sight while the player chooses.
                 Row(
                   children: [
-                    _LevelTabs(
-                      selected: _LevelTab.district,
-                      townEnabled: false,
-                      busy: true,
-                      enabled: false,
-                      palette: palette,
-                      onPick: (_) {},
+                    Expanded(
+                      child: LevelLadder(
+                        lit: null,
+                        open: const {},
+                        busy: true,
+                        palette: palette,
+                        onPick: (_) {},
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     const QuestTrackerBar(compact: true),
                   ],
                 ),
@@ -1828,7 +1310,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                           key: ValueKey('journey_reading_$sceneKey'),
                           text: composeNarrationParts(
                                   node, ref.watch(playerSessionProvider), story,
-                                  french: french)
+                                  french: french, revisit: isRevisit(play))
                               .text,
                           told: _openingTold,
                           onTold: () {
@@ -1848,7 +1330,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                           right: 2,
                           child: IconButton(
                             key: const ValueKey('journey_reading_exit'),
-                            icon: const Icon(Icons.map_outlined, size: 20),
+                            icon: const Icon(Icons.map_outlined,
+                                size: IconSize.s16),
                             tooltip: tr(ref, 'journey_reading_exit'),
                             visualDensity: VisualDensity.compact,
                             onPressed: () => _read(false),
@@ -1912,7 +1395,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                 : continueFromScene,
                     icon: Icon(
                         toMapLabel ? Icons.map_outlined : Icons.arrow_forward,
-                        size: 18),
+                        size: IconSize.s16),
                     label: Text(tr(
                         ref,
                         toMapLabel
@@ -1950,6 +1433,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             water: herePlace?.water ?? '',
             plan: cityPlan,
             chart: cityChart,
+            loading: isCity && cityPlan == null,
             explored: foundDistricts,
             room: room,
             hereDistrict: hereDistrictId,
@@ -1973,6 +1457,13 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // A city plan to look at whole (not from inside a room).
     _canTown = placeView?.plan != null && placeView?.room == null;
     if (!_canTown) _townView = false;
+    if (_wantTown && placeView?.room == null) {
+      _wantTown = false;
+      if (_canTown) {
+        _townView = true;
+        _cityFocusToken++;
+      }
+    }
     // A move inside one town (v1.534) is a walk on its plan, and the view
     // follows it: the whole town for another district, the district for the
     // same one.
@@ -2115,15 +1606,28 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             chapterColor: (n) => switch (look) {
               MapLook.night => mapChapter(n).dark,
               MapLook.parchment => mapChapter(n).light,
-              MapLook.shroud => const Color(0xFFA3A3AA),
+              MapLook.shroud => Palette.stone65,
             },
             onLayers: _showCalques,
             onSelect: (landmark) => setState(() => _lookedAt = landmark),
             onZoomIn: _arriveAtStreets,
             enterZoom: _enterZoom,
-            onFullMap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FullMapScreen()),
-            ),
+            // The full map is the World rung enlarged: it carries the same
+            // strip, and a rung picked there is gone to here.
+            onFullMap: () async {
+              final rung = await Navigator.of(context).push<LadderRung>(
+                MaterialPageRoute(
+                  builder: (_) => FullMapScreen(rungs: {
+                    LadderRung.district,
+                    if (_sceneInside) LadderRung.room,
+                    if (cityChart != null) LadderRung.town,
+                  }),
+                ),
+              );
+              if (rung != null && rung != LadderRung.world && mounted) {
+                _goLevel(rung);
+              }
+            },
             fog: editing ? ChartFog.none : ChartFog.uncharted,
           ),
         );
@@ -2135,13 +1639,28 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     final travelsOn = travelsFromHere &&
         ref.watch(knownPlacesProvider).any((p) => p.id != node.id);
 
-    final levelTabs = _LevelTabs(
-      selected: _level != JourneyMapLevel.place || _roadWalk
-          ? _LevelTab.world
-          : townView
-              ? _LevelTab.town
-              : _LevelTab.district,
-      townEnabled: _canTown || _level != JourneyMapLevel.place,
+    final inRoomNow =
+        _level == JourneyMapLevel.place && _sceneInside && !_outside;
+    final levelTabs = LevelLadder(
+      lit: _level != JourneyMapLevel.place || _roadWalk
+          ? LadderRung.world
+          : inRoomNow
+              ? LadderRung.room
+              : townView
+                  ? LadderRung.town
+                  : LadderRung.district,
+      open: {
+        LadderRung.world,
+        LadderRung.district,
+        // From a room the party steps out first: the Town rung is open
+        // wherever the town has a plan to show.
+        // On the World too: no Town where the place has no plan.
+        if (_canTown ||
+            ((_level != JourneyMapLevel.place || inRoomNow) &&
+                cityChart != null))
+          LadderRung.town,
+        if (_sceneInside) LadderRung.room,
+      },
       busy: _busy,
       palette: palette,
       onPick: _goLevel,
@@ -2159,8 +1678,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         streetShown;
     if (_arrival && streetScene) _arrival = false;
     // An arrival in a district: the map eases in on the party (v1.586). Read
-    // from the party's district here, not from districtArrivalProvider,
-    // whose state is set by a listener (a provider changed while building).
+    // from the party's district here, compared with the last one seen.
     // (Not on the Town view a move to another district frames: that view is
     // the one asked for.)
     final hereDistrictNow = ref.watch(partyDistrictProvider);
@@ -2244,18 +1762,18 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                     icon: Icons.add,
                     tip: tr(ref, 'journey_tab_district'),
                     palette: palette,
-                    onTap: _busy ? null : () => _goLevel(_LevelTab.district),
+                    onTap: _busy ? null : () => _goLevel(LadderRung.district),
                   ),
                 ),
               // A scene inside a building keeps its room: looking out at the
               // city chart, the way back in is a button (v1.425).
-              if (_sceneInside && _outside)
+              if (_sceneInside && _outside && !townView)
                 Positioned(
                   right: 8,
-                  bottom: townView ? 88 : 48,
+                  bottom: 48,
                   child: _MapButton(
                     key: const Key('journey_go_inside'),
-                    icon: Icons.login,
+                    icon: Icons.add,
                     tip: tr(ref, 'journey_go_inside'),
                     palette: palette,
                     onTap: _busy ? null : _goInside,
@@ -2284,6 +1802,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         !townView &&
         cityChart?.here == null;
     // While it walks, a tap anywhere on the map lands it there at once.
+    _cityMapUp = cityView != null;
     final cityMap = cityView == null
         ? null
         : Stack(
@@ -2329,32 +1848,9 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                 id: 'journey.chart',
                 // Going into a fight the map jolts and its edges run red (see
                 // _take).
-                child: AnimatedBuilder(
-                  animation: _jolt,
-                  builder: (context, child) {
-                    final t = _jolt.value;
-                    if (t == 0 || t == 1) return child!;
-                    final shake = math.sin(t * math.pi * 7) * 6 * (1 - t);
-                    return Stack(
-                      fit: StackFit.passthrough,
-                      children: [
-                        Transform.translate(
-                          offset: Offset(shake, shake * 0.4),
-                          child: child,
-                        ),
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: CustomPaint(
-                              painter: JourneyJoltPainter(
-                                t: t,
-                                colour: InkColors.dark.blood,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                child: FightJolt(
+                  controller: _jolt,
+                  colour: InkColors.dark.blood,
                   child: cityMap ??
                       Stack(
                         fit: StackFit.passthrough,
@@ -2402,7 +1898,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                 );
                               },
                               child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 280),
+                                duration: Motion.base,
                                 child: _JourneyChart(
                                   key: _chartKey,
                                   // Looking out at the streets from inside, the
@@ -2415,7 +1911,12 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                       : !_pinIdx.contains(_selected)
                                           ? null
                                           : _pinIdx.indexOf(_selected!),
-                                  hereName: hereName,
+                                  // Inside a building the label names it,
+                                  // not its town.
+                                  hereName: _sceneInside && !_outside
+                                      ? hereBuilding?.nameFor(french) ??
+                                          hereName
+                                      : hereName,
                                   youAreHere: tr(ref, 'journey_you_are_here'),
                                   leadsTo: tr(ref, 'journey_leads_to'),
                                   palette: palette,
@@ -2426,11 +1927,15 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                   terrainShift: _terrainShift,
                                   terrainSeed: 7 +
                                       chapterOfNode(play.currentNodeId) * 13,
-                                  onTap: (j, step) => _tap(_pinIdx[j], step),
+                                  onTap: (j, step) =>
+                                      _tap(_pinIdx[j], step, fromMap: true),
                                   stamp: _stamp,
                                   burn: _burn,
                                   unroll: _unroll,
-                                  weather: journeyWeatherOf(sky?.kind, chapter),
+                                  // No rain, snow or ash under a roof.
+                                  weather: _sceneInside && !_outside
+                                      ? JourneyWeather.none
+                                      : journeyWeatherOf(sky?.kind, chapter),
                                   stepIds: _pinIdx,
                                   // The choices acted out here are in the
                                   // scene view, not on the map.
@@ -2506,7 +2011,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                 palette: palette,
                                 onTap: _busy
                                     ? null
-                                    : () => _goLevel(_LevelTab.district),
+                                    : () => _goLevel(LadderRung.district),
                               ),
                             ),
                           if (_hasBannerPins(steps)) _legendButton(palette),
@@ -2602,7 +2107,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                             '${steps.where((s) => s.onCard).length}'),
                                         child: const Icon(
                                             Icons.touch_app_outlined,
-                                            size: 20),
+                                            size: IconSize.s16),
                                       ),
                                     ),
                                   TutorialTarget(
@@ -2613,7 +2118,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                           _busy ? null : () => _read(true),
                                       icon: const Icon(
                                           Icons.chrome_reader_mode_outlined,
-                                          size: 18),
+                                          size: IconSize.s16),
                                       label: Text(tr(ref, 'journey_read')),
                                     ),
                                   ),
@@ -2629,7 +2134,16 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                             ended
                                         ? Stack(
                                             children: [
-                                              Positioned.fill(child: map),
+                                              Positioned.fill(
+                                                child: RepaintBoundary(
+                                                  key: _placeShotKey,
+                                                  child: cityMap == null
+                                                      ? map
+                                                      : _GrowIn(
+                                                          clock: _arrive,
+                                                          child: map),
+                                                ),
+                                              ),
                                               Positioned.fill(
                                                 child: TownDoorVeil(
                                                   clock: _door,
@@ -2668,7 +2182,33 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                                 ),
                                             ],
                                           )
-                                        : worldMap,
+                                        // The world, and over it for a
+                                        // moment the town shrinking into
+                                        // its mark. (One Stack either way,
+                                        // so the ball keeps its state when
+                                        // the picture is let go.)
+                                        : Stack(children: [
+                                            Positioned.fill(child: worldMap),
+                                            if (_townShot != null)
+                                              Positioned.fromRect(
+                                                rect: _townShotAt,
+                                                child: IgnorePointer(
+                                                  child: _GrowIn(
+                                                    clock: _arrive,
+                                                    child: CustomPaint(
+                                                      key: const ValueKey(
+                                                          'journey_town_leaving'),
+                                                      painter: _TownShotPainter(
+                                                          _townShot!,
+                                                          _townShotAt,
+                                                          MediaQuery
+                                                              .devicePixelRatioOf(
+                                                                  context)),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                          ]),
                                   ),
                                   // The level tabs under the map (v1.350), not
                                   // over it: a mark scrolled to the foot would
@@ -2703,7 +2243,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                           visualDensity: VisualDensity.compact),
                                       onPressed: () => _showTravelOn(node.id),
                                       icon: const Icon(Icons.signpost_outlined,
-                                          size: 18),
+                                          size: IconSize.s16),
                                       label: Text(tr(ref, 'travel_on_button')),
                                     ),
                                   ],
@@ -2846,3035 +2386,6 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                 ),
               ],
             ),
-    );
-  }
-}
-
-/// A scene with more cards than this is a hub: its choices go on rings and
-/// chips, a list for each, not a list of cards.
-const int _hubCards = 4;
-
-/// A hub's rings, in the order of the chips: a fight, a talk or a
-/// decision, a check or a payment.
-const _ringOrder = [
-  ChoiceGroup.fight,
-  ChoiceGroup.talkDecide,
-  ChoiceGroup.checksPay,
-];
-
-/// A road event's badge on its step (see road_events.dart): a hazard's
-/// is its own (see hazardIcon).
-IconData _eventIcon(RoadEventKind kind, {BiomeHazard? hazard}) =>
-    switch (kind) {
-      RoadEventKind.champion => Icons.military_tech,
-      RoadEventKind.shrine => Icons.spa_outlined,
-      RoadEventKind.caravan => Icons.storefront,
-      RoadEventKind.hazard =>
-        hazard == null ? Icons.warning_amber_rounded : hazardIcon(hazard),
-    };
-
-Color _eventColour(RoadEventKind kind, InkColors ink) => switch (kind) {
-      RoadEventKind.champion => ink.blood,
-      RoadEventKind.shrine => ink.heal,
-      RoadEventKind.caravan => ink.gold,
-      RoadEventKind.hazard => ink.ember,
-    };
-
-IconData _iconFor(JourneyStepKind kind) => switch (kind) {
-      JourneyStepKind.ending => Icons.auto_stories_outlined,
-      JourneyStepKind.mainQuest => Icons.flag_outlined,
-      JourneyStepKind.expedition => Icons.explore_outlined,
-      JourneyStepKind.fight => Icons.sports_martial_arts,
-      JourneyStepKind.challenge => Icons.casino,
-      JourneyStepKind.check => Icons.casino_outlined,
-      JourneyStepKind.shop => Icons.storefront_outlined,
-      JourneyStepKind.quest => Icons.chat_bubble_outline,
-      JourneyStepKind.travel => Icons.sailing_outlined,
-      JourneyStepKind.rest => Icons.bedtime_outlined,
-      JourneyStepKind.road => Icons.signpost_outlined,
-    };
-
-String _kindKey(JourneyStepKind kind) => 'journey_kind_${kind.name}';
-
-/// The colour a step of [kind] is drawn in: danger in blood and ember,
-/// rolls and voyages in tide, what a place offers in gold. The Shroud
-/// look keeps colour for the Void alone, and the main quest's mark.
-Color _colorFor(JourneyStepKind kind, InkColors ink, ChartPalette palette,
-    {required bool greyed}) {
-  if (greyed) {
-    return switch (kind) {
-      JourneyStepKind.ending => palette.voidColor,
-      JourneyStepKind.mainQuest => palette.mark,
-      _ => palette.place,
-    };
-  }
-  return switch (kind) {
-    JourneyStepKind.ending => ink.voidColor,
-    JourneyStepKind.mainQuest => palette.mark,
-    JourneyStepKind.expedition => ink.ember,
-    JourneyStepKind.fight => ink.blood,
-    JourneyStepKind.challenge || JourneyStepKind.check => ink.tide,
-    JourneyStepKind.shop || JourneyStepKind.quest => ink.gold,
-    JourneyStepKind.travel => ink.tide,
-    JourneyStepKind.rest => ink.heal,
-    JourneyStepKind.road => palette.place,
-  };
-}
-
-/// The chart: the road ahead fanning out from where the party stands, one
-/// step per way on, over a gentle relief. Many ways on (a town) stack in
-/// rows up the map; the chapter's earlier scenes run down it below the
-/// party. It opens on the party and scrolls both ways. Taking a step
-/// walks the party's mark along its road while the map follows.
-class _JourneyChart extends StatefulWidget {
-  const _JourneyChart({
-    super.key,
-    required this.steps,
-    required this.selected,
-    required this.hereName,
-    required this.youAreHere,
-    required this.leadsTo,
-    required this.palette,
-    required this.ink,
-    required this.greyed,
-    required this.terrainShift,
-    required this.terrainSeed,
-    required this.onTap,
-    this.stamp,
-    this.burn = false,
-    this.unroll = 0,
-    this.weather = JourneyWeather.none,
-    this.place,
-    this.arriveFrom,
-    this.townView = false,
-    this.stepIds,
-    this.roadLeg,
-    this.roadMap,
-    this.onRoadWalk,
-    this.rings = const [],
-    this.ringLit,
-    this.onRing,
-  });
-
-  /// A way out to another place (v1.548): its world road, walked on the
-  /// world chart [roadMap] builds, and the word that the walk has begun.
-  final WorldLegPath? Function(_Step step)? roadLeg;
-  final Widget Function(WorldLegPath path, Animation<double> clock)? roadMap;
-  final VoidCallback? onRoadWalk;
-
-  /// A hub's rings round the party's mark (v1.419, see choice_rings.dart),
-  /// the one whose list is open ([ringLit]), and a tap on one.
-  final List<ChoiceRing> rings;
-  final String? ringLit;
-  final ValueChanged<String>? onRing;
-
-  /// Where each of [steps] stands in the scene's list of ways, when the map
-  /// draws only some of them (the others are cards): the marks keep the
-  /// keys of their own way.
-  final List<int>? stepIds;
-
-  /// The whole town in view (v1.350: the step between a district and the
-  /// world) instead of the district's close-up; the frame glides between.
-  final bool townView;
-
-  /// The district (or room spot) the party comes from when the story set it
-  /// down here along no walk: its mark travels the plan from there.
-  final String? arriveFrom;
-
-  /// The place up close, when the party stands at one the world chart
-  /// knows: the ways ring the party and the ways out point where they
-  /// go. Null (a detour) keeps the road going up.
-  final _PlaceView? place;
-
-  /// A place reached that the map hadn't shown: its name is stamped.
-  final String? stamp;
-
-  /// A new chapter: the map burns open from the party's mark.
-  final bool burn;
-
-  /// Changes each time the tab is opened from another: the map unrolls.
-  final int unroll;
-
-  /// The chapter's weather (see journeyWeatherFor).
-  final JourneyWeather weather;
-
-  final List<_Step> steps;
-  final int? selected;
-  final String hereName;
-
-  /// "You are here", over [hereName].
-  final String youAreHere;
-
-  /// "To {place}", under a step that leads somewhere else.
-  final String leadsTo;
-
-  final ChartPalette palette;
-  final InkColors ink;
-  final bool greyed;
-
-  /// Where this scene's land lies (see _JourneyViewState._terrainShift).
-  final Offset terrainShift;
-  final int terrainSeed;
-  final void Function(int index, _Step step) onTap;
-
-  @override
-  State<_JourneyChart> createState() => _JourneyChartState();
-}
-
-/// How many Journey maps have their clock running (v1.209): one while
-/// something on the map moves (a map on its way out may still hold one),
-/// none once it has settled. For tests.
-@visibleForTesting
-final ValueNotifier<int> debugJourneyMapsTicking = ValueNotifier(0);
-
-/// How long the party takes to walk a road [length] logical pixels long
-/// (v1.219): in a place, at a steady stroll (about 130 px a second, from a
-/// second and a half to four and a quarter), so a long street no longer
-/// flashes by; on the road up the map, the short walk it always was.
-Duration journeyWalkDuration(double length, {required bool place}) => place
-    ? Duration(milliseconds: (length * 7.5).round().clamp(1500, 4200))
-    : const Duration(milliseconds: 950);
-
-/// The most the place's map zooms in on a walking party.
-const double journeyWalkZoom = 1.5;
-
-/// The place's map zoom [t] of the way through a walk (v1.219): in over the
-/// first fifth, held while the party strolls, out over the last fifth.
-double journeyWalkZoomAt(double t) {
-  final edge = math.min(t / 0.2, (1 - t) / 0.2).clamp(0.0, 1.0);
-  return 1 + (journeyWalkZoom - 1) * edge * edge * (3 - 2 * edge);
-}
-
-class _JourneyChartState extends State<_JourneyChart>
-    with TickerProviderStateMixin {
-  static const double _stepRadius = 22;
-  static const double _hereRadius = 26;
-  static const double _top = 40;
-  static const double _rowMin = 136;
-  static const double _rowMax = 190;
-
-  /// Room under the party's mark before the map's first screen ends: the
-  /// scene just left shows there, and the road runs on down to the rest.
-  static const double _hereBelow = 78;
-
-  late final AnimationController _walk = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 950),
-  );
-
-  /// The beat at the party's mark when a choice done here is taken (see
-  /// [playBeat]).
-  late final AnimationController _beat = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 520),
-  );
-  Color _beatColor = const Color(0xFFFFFFFF);
-  IconData _beatIcon = Icons.circle;
-
-  /// A ring spreads from the party's mark in [colour] and [icon] rises from
-  /// it, for half a second; completes at once when the map is not drawn or
-  /// motion is reduced.
-  Future<void> playBeat(Color colour, IconData icon) async {
-    if (!mounted) return;
-    _beatColor = colour;
-    _beatIcon = icon;
-    await _beat.forward(from: 0).orCancel.catchError((_) {});
-  }
-
-  /// The party's mark travelling the plan from [_JourneyChart.arriveFrom]
-  /// to where it stands (v1.246); done (1) when there is nothing to show.
-  late final AnimationController _arrival = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-    value: 1,
-  );
-  bool _arrivalStarted = false;
-
-  /// How much of the town is in view: 0 the district's close-up, 1 the
-  /// whole plan (see [_JourneyChart.townView]).
-  late final AnimationController _town = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 320),
-    value: widget.townView ? 1 : 0,
-  );
-
-  /// Out of a place and along the world chart to the next (v1.181).
-  /// The marks' glyphs breathing (see journey_glyph.dart): its own small
-  /// clock, so the map itself still rests when nothing moves.
-  late final AnimationController _idleGlyphs =
-      AnimationController(vsync: this, duration: const Duration(seconds: 12));
-  late final AnimationController _flight = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1900),
-  );
-  int? _flying;
-  WorldLegPath? _flyingLeg;
-
-  bool get _placeMode => widget.place != null;
-
-  /// The city's plan on the map (v1.203): canvas = origin + plan * scale.
-  double? _planScale;
-  double _planFitted = 1;
-  Offset? _planOrigin;
-  CityPlan? get _plan {
-    final plan = widget.place?.plan;
-    return plan is CityPlan ? plan : null;
-  }
-
-  RoomPlan? get _room => widget.place?.room;
-
-  /// The plan the ways are laid on: the room when inside, else the city.
-  PlacePlan? get _anchors => widget.place?.room ?? widget.place?.plan;
-
-  /// A way's road: through the city's streets on its plan, a street out
-  /// of the square in a place, the road up the map otherwise.
-  Path _road(Offset from, Offset to) {
-    final plan = _anchors;
-    final s = _planScale, o = _planOrigin;
-    if (plan != null && s != null && o != null) {
-      final pts = [
-        for (final p in plan.route((from - o) / s, (to - o) / s)) o + p * s,
-      ];
-      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
-      for (var i = 1; i < pts.length; i++) {
-        if (i + 1 < pts.length) {
-          final mid = (pts[i] + pts[i + 1]) / 2;
-          path.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
-        } else {
-          path.lineTo(pts[i].dx, pts[i].dy);
-        }
-      }
-      return path;
-    }
-    return _placeMode ? placeStreet(from, to) : _roadPath(from, to);
-  }
-
-  /// [path] less the party's mark at its start and the step's at its end.
-  static Path _trimmed(Path path, double start, double end) {
-    final metrics = path.computeMetrics().toList();
-    if (metrics.isEmpty) return path;
-    final metric = metrics.first;
-    if (metric.length <= start + end + 2) return path;
-    return metric.extractPath(start, metric.length - end);
-  }
-
-  /// Where a way's road leaves the party and reaches its mark.
-  (Offset, Offset) _roadEnds(Offset here, Offset centre, double width) {
-    if (!_placeMode) {
-      return (
-        _roadStart(here, centre, width),
-        centre.translate(0, _stepRadius)
-      );
-    }
-    final d = centre - here;
-    final unit = d.distance == 0 ? const Offset(0, -1) : d / d.distance;
-    return (here + unit * _hereRadius, centre - unit * _stepRadius);
-  }
-
-  ScrollController? _scroll;
-  double _openAt = 0;
-  double? _viewport;
-  int? _walking;
-
-  // The last layout, for the walk.
-  Offset _here = Offset.zero;
-  List<Offset> _centres = const [];
-
-  // --- Motion (see journey_fx.dart) ---------------------------------------
-
-  /// Seconds the map has been on screen: the effects are drawn from it.
-  final ValueNotifier<double> _clock = ValueNotifier(0);
-
-  /// Ticks while something on the map is still arriving (the ways inking
-  /// in, the stamp, the unroll, a burn, a rattle), for the widgets.
-  final ValueNotifier<double> _phase = ValueNotifier(0);
-  Ticker? _ticker;
-  double _clockBase = 0;
-  bool _animate = false;
-
-  /// When the last one-off moment began, on the clock.
-  double _lastEvent = 0;
-  double _unrollAt = -10;
-  (int, double)? _rattle;
-  final List<JourneyFootprint> _footprints = [];
-  (Offset, double)? _dust;
-  ui.PathMetric? _walkRoad;
-  double _nextPrint = 0;
-
-  /// The share of the road between two footprints.
-  double _printStep = 0.07;
-  int _printSide = 1;
-
-  @override
-  void initState() {
-    super.initState();
-    _town.addListener(() => setState(() {}));
-    _walk.addListener(_onWalk);
-    _walk.addStatusListener((status) {
-      if (status == AnimationStatus.completed && _walking != null) {
-        final i = _walking!;
-        if (i < _centres.length) _dust = (_centres[i], _clock.value);
-        _wake();
-      }
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Only on screen, and not with the system's reduced motion.
-    final animate = !MediaQuery.of(context).disableAnimations &&
-        Visibility.of(context) &&
-        TickerMode.valuesOf(context).enabled;
-    if (animate == _animate) return;
-    _animate = animate;
-    if (animate) {
-      _idleGlyphs.repeat();
-      final from = widget.arriveFrom;
-      if (!_arrivalStarted &&
-          from != null &&
-          _anchors != null &&
-          from != widget.place?.hereDistrict) {
-        _arrivalStarted = true;
-        _arrival.forward(from: 0);
-      }
-      _ticker ??= createTicker((elapsed) {
-        final now = _clockBase + elapsed.inMicroseconds / 1e6;
-        _clock.value = now;
-        if (now - _lastEvent < 3.8) _phase.value = now;
-        // Nothing left to move: the map holds this frame (v1.209).
-        if (!_movingAt(now)) _rest();
-      });
-      _wake();
-    } else {
-      _idleGlyphs.stop();
-      _rest();
-    }
-  }
-
-  /// Whether the map still has motion to draw at [now] (v1.209): a walk
-  /// or a flight under way, the ways still inking in, a new chapter
-  /// burning open, a place's name stamped, the unroll, a shut way's
-  /// rattle, footprints and dust still fading, or the moments after the
-  /// last event (the picked road flows a while, then holds). Idle, the
-  /// ticker stops: the Journey draws no frame until something moves.
-  bool _movingAt(double now) =>
-      _walk.isAnimating ||
-      _arrival.isAnimating ||
-      _flight.isAnimating ||
-      _reveal < 1 ||
-      (widget.burn && now < 1.4) ||
-      (widget.stamp != null && now < 4.2) ||
-      now - _unrollAt < 0.55 ||
-      now - _lastEvent < 3.8 ||
-      (_rattle != null && now - _rattle!.$2 < 0.5) ||
-      (_dust != null && now - _dust!.$2 < 0.8) ||
-      _footprints.any((f) => now - f.born < 1.4);
-
-  /// Starts the clock for the next motion, when the map animates at all.
-  void _wake() {
-    final ticker = _ticker;
-    if (!_animate || ticker == null || ticker.isActive) return;
-    ticker.start();
-    debugJourneyMapsTicking.value++;
-  }
-
-  /// Stops the clock where it stands; [_wake] takes it up from there.
-  void _rest() {
-    final ticker = _ticker;
-    if (ticker == null || !ticker.isActive) return;
-    _clockBase = _clock.value;
-    ticker.stop();
-    debugJourneyMapsTicking.value--;
-  }
-
-  @override
-  void didUpdateWidget(covariant _JourneyChart old) {
-    super.didUpdateWidget(old);
-    if (old.townView != widget.townView) {
-      final to = widget.townView ? 1.0 : 0.0;
-      if (MediaQuery.of(context).disableAnimations) {
-        _town.value = to;
-      } else {
-        _town.animateTo(to, curve: Curves.easeInOut);
-      }
-    }
-    if (old.unroll != widget.unroll) {
-      _unrollAt = _clock.value;
-      _lastEvent = _clock.value;
-    }
-    // A new moment to draw: the road picked flows, a chapter burns open,
-    // a name is stamped, the ways of a new scene ink in.
-    if (old.unroll != widget.unroll ||
-        old.burn != widget.burn ||
-        old.stamp != widget.stamp ||
-        old.selected != widget.selected ||
-        old.steps.length != widget.steps.length) {
-      _lastEvent = _clock.value;
-      _wake();
-    }
-  }
-
-  void _onWalk() {
-    final road = _walkRoad;
-    if (road == null || !_animate) return;
-    final t = Curves.easeInOut.transform(_walk.value);
-    // A footprint every little way, left and right.
-    while (_nextPrint <= t && _nextPrint < 0.97) {
-      final tangent = road.getTangentForOffset(road.length * _nextPrint);
-      if (tangent != null) {
-        final normal = Offset(-tangent.vector.dy, tangent.vector.dx);
-        _footprints.add(JourneyFootprint(
-          tangent.position + normal * 4.0 * _printSide.toDouble(),
-          _clock.value,
-          math.atan2(tangent.vector.dy, tangent.vector.dx) + math.pi / 2,
-        ));
-        _printSide = -_printSide;
-      }
-      _nextPrint += _printStep;
-    }
-  }
-
-  /// How far the ways have inked in (0 to 1): all of them at once with
-  /// the system's reduced motion, or on a new chapter (which burns open).
-  double get _reveal =>
-      !_animate || widget.burn ? 1 : (_clock.value / 1.0).clamp(0.0, 1.0);
-
-  /// Step [i]'s road drawn so far, and its mark's pop. The ways follow one
-  /// another closer the more there are, so a busy town's last way is in
-  /// with the rest.
-  double get _stagger =>
-      math.min(0.08, 0.25 / math.max(1, widget.steps.length));
-  double _roadReveal(int i) =>
-      ((_reveal - i * _stagger) / 0.55).clamp(0.0, 1.0);
-  double _markReveal(int i) =>
-      ((_reveal - 0.4 - i * _stagger) / 0.35).clamp(0.0, 1.0);
-
-  /// Walks the party's mark along the road to step [index], the map
-  /// following it and coming back to where it opened; returns how far the
-  /// party went (the step's place less its own), or null when the map is
-  /// taken down before the party gets there.
-  Future<Offset?> walkTo(int index) async {
-    if (index >= _centres.length || !widget.steps[index].moves) return null;
-    _walkRoad = _road(_here, _centres[index]).computeMetrics().first;
-    // Slow in a place, a stroll whatever the street's length, and the
-    // footprints a stride apart.
-    _walk.duration = _animate
-        ? journeyWalkDuration(_walkRoad!.length, place: _placeMode)
-        : const Duration(milliseconds: 950);
-    _printStep = (26 / math.max(1.0, _walkRoad!.length)).clamp(0.02, 0.07);
-    _nextPrint = _printStep;
-    _footprints.clear();
-    _dust = null;
-    _lastEvent = _clock.value;
-    _wake();
-    setState(() => _walking = index);
-    final scroll = _scroll;
-    if (scroll != null &&
-        scroll.hasClients &&
-        (scroll.offset - _openAt).abs() > 1) {
-      scroll.animateTo(_openAt,
-          duration: _walk.duration!, curve: Curves.easeInOut);
-    }
-    try {
-      await _walk.forward(from: 0).orCancel;
-      // A way out of the place: the map zooms out to the world chart and
-      // the party walks the road to where it leads.
-      final place = widget.place;
-      final target =
-          index < widget.steps.length ? widget.steps[index].chartTarget : null;
-      if (place != null && target != null && _animate && mounted) {
-        // A road with more to pass takes longer to walk.
-        final stops = widget.steps[index].route?.stops.length ?? 0;
-        _flight.duration =
-            Duration(milliseconds: math.min(4500, 1900 + 350 * stops));
-        _flyingLeg = widget.roadMap == null
-            ? null
-            : widget.roadLeg?.call(widget.steps[index]);
-        if (_flyingLeg != null) {
-          _flight.duration = worldMoveDuration(_flyingLeg!);
-          widget.onRoadWalk?.call();
-        }
-        setState(() => _flying = index);
-        _wake();
-        await _flight.forward(from: 0).orCancel;
-      }
-    } on TickerCanceled {
-      // The map went mid-walk (disposed with its scene): its walk never
-      // ends, and the caller must not wait on it.
-      return null;
-    }
-    return _centres[index] - _here;
-  }
-
-  /// The party walks back along the road it took, to its mark (the story
-  /// stayed where it was: a fight fled, a shop shut), instead of snapping
-  /// there (v1.245). With reduced motion it is there at once.
-  Future<void> walkBack() async {
-    if (!mounted) return;
-    if (_walking != null && _animate) {
-      try {
-        if (_flying != null) {
-          await _flight
-              .animateBack(0,
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeInOut)
-              .orCancel;
-        }
-        final span = _walk.duration ?? const Duration(milliseconds: 950);
-        await _walk
-            .animateBack(0, duration: span * 0.6, curve: Curves.easeInOut)
-            .orCancel;
-      } on TickerCanceled {
-        // The map went mid-walk: nothing left to bring back.
-      }
-    }
-    resetWalk();
-  }
-
-  /// Brings the party back to its mark (the story stayed where it was).
-  void resetWalk() {
-    if (!mounted) return;
-    _walk.value = 0;
-    _flight.value = 0;
-    setState(() {
-      _walking = null;
-      _flying = null;
-      _flyingLeg = null;
-    });
-  }
-
-  @override
-  void dispose() {
-    _rest();
-    _ticker?.dispose();
-    _clock.dispose();
-    _phase.dispose();
-    _walk.dispose();
-    _beat.dispose();
-    _arrival.dispose();
-    _town.dispose();
-    _flight.dispose();
-    _idleGlyphs.dispose();
-    _scroll?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final steps = widget.steps;
-    final palette = widget.palette;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: ColoredBox(
-        color: palette.land,
-        child: LayoutBuilder(builder: (context, box) {
-          final width = box.maxWidth;
-          final rowSizes = journeyRowSizes(steps.length);
-          final rows = rowSizes.length;
-          late final double present;
-          late final Offset here;
-          late final List<Offset> centres;
-          if (_placeMode) {
-            // In a place: the party in the middle, its ways round it and
-            // the ways out at the edge where they lead; the chapter
-            // behind below.
-            // A little short of the box, so the road behind peeks in at
-            // the foot and says there is more below.
-            // A crowded place (a busy hub's twenty ways) gets a taller
-            // map, so the outer ring has room for every mark.
-            present = math.max(
-                box.maxHeight,
-                steps.length > 16
-                    ? 560
-                    : steps.length > 7
-                        ? 400
-                        : steps.length > 3
-                            ? 300
-                            : 220);
-            final plan = _anchors;
-            if (plan != null) {
-              // On the city's plan (v1.203): the whole city in view, the
-              // party where its district is, the steps into the other
-              // districts where those are, the ways out at the edge and
-              // the ways within this district close round the party.
-              // Close up (v1.224): the map keeps in view the party and the
-              // places its ways lead to, not the whole city.
-              final districtOf = widget.place!.districtOfStep;
-              final focus = journeyFocusFrame(plan.frame, [
-                plan.anchorOf(widget.place!.hereDistrict),
-                for (var i = 0; i < steps.length; i++)
-                  if (steps[i].moves && districtOf[i] != null)
-                    plan.anchorOf(districtOf[i]!),
-              ]);
-              final frame = _town.value == 0
-                  ? focus
-                  : Rect.lerp(focus, plan.frame, _town.value) ?? focus;
-              const side = 22.0, top = 26.0, foot = 74.0;
-              final s = math.min((width - 2 * side) / frame.width,
-                  (present - top - foot) / frame.height);
-              final origin = Offset(width / 2 - frame.center.dx * s,
-                  top + (present - top - foot) / 2 - frame.center.dy * s);
-              _planScale = s;
-              _planOrigin = origin;
-              // The scale that fits the whole plan: the chart's detail
-              // (roofs, names) reads the zoom over it.
-              _planFitted = math.min((width - 2 * side) / plan.frame.width,
-                  (present - top - foot) / plan.frame.height);
-              Offset tf(Offset p) => origin + p * s;
-              here = tf(plan.anchorOf(widget.place!.hereDistrict));
-              final positions = List<Offset>.filled(steps.length, here);
-              // Where the party's badge and the map's button sit: no mark
-              // under them.
-              final obstacles = [
-                Rect.fromLTWH(0, 0, math.min(width * 0.5, 190) + 16, 84),
-                Rect.fromLTWH(width - 64, present - 64, 64, 64),
-              ];
-              final area = Rect.fromLTWH(0, 0, width, present).deflate(28);
-              final taken = <Offset>[];
-              const apart = _stepRadius * 2 + 6;
-              bool clear(Offset p) =>
-                  area.contains(p) &&
-                  (p - here).distance >= _hereRadius + _stepRadius + 4 &&
-                  !obstacles.any((o) => o.overlaps(
-                      Rect.fromCircle(center: p, radius: _stepRadius))) &&
-                  taken.every((t) => (t - p).distance >= apart);
-              // Spots round the party, ring on ring, the nearest first:
-              // a way with no ground of its own takes the first spot that
-              // is clear.
-              final candidates = <Offset>[
-                for (var k = 0; k < 7; k++)
-                  for (var n = 0; n < 18; n++)
-                    here +
-                        Offset(math.cos(n * math.pi / 9 + k * math.pi / 18),
-                                math.sin(n * math.pi / 9 + k * math.pi / 18)) *
-                            (74 + k * 46),
-              ];
-              Offset spotNear(Offset wanted) {
-                Offset? best;
-                var bestD = double.infinity;
-                for (final c in candidates) {
-                  if (!clear(c)) continue;
-                  final d = (c - wanted).distance;
-                  if (d < bestD) {
-                    bestD = d;
-                    best = c;
-                  }
-                }
-                return best ?? wanted;
-              }
-
-              // The districts' marks first, on their buildings; then the
-              // ways out at the edge; then the rest round the party.
-              final later = <int>[];
-              for (var i = 0; i < steps.length; i++) {
-                final district = districtOf[i];
-                if (district == null) {
-                  later.add(i);
-                  continue;
-                }
-                var p = tf(plan.anchorOf(district));
-                if (!clear(p)) p = spotNear(p);
-                positions[i] = p;
-                taken.add(p);
-              }
-              for (final i in later) {
-                // Only a journey out of the city goes to the edge; a way
-                // to another spot of this city stays by the party.
-                final bearing =
-                    steps[i].chartTarget != null ? steps[i].bearing : null;
-                final wanted = bearing != null
-                    ? journeyEdgeSpot(here, bearing, Size(width, present))
-                    : here;
-                final p = clear(wanted) && bearing != null
-                    ? wanted
-                    : spotNear(wanted);
-                positions[i] = p;
-                taken.add(p);
-              }
-              centres = positions;
-            } else {
-              _planScale = null;
-              _planOrigin = null;
-              here = Offset(width / 2, present / 2);
-              centres = journeyPlaceLayout(
-                area: Size(width, present),
-                here: here,
-                bearings: [for (final step in steps) step.bearing],
-              );
-            }
-            _openAt = 0;
-          } else {
-            final needed = _top + rows * _rowMin + _hereRadius * 2 + _hereBelow;
-            present = math.max(box.maxHeight, needed);
-            final hereY = present - _hereBelow - _hereRadius;
-            here = Offset(width / 2, hereY);
-            final rowGap = rows == 0
-                ? 0.0
-                : ((hereY - _top - _stepRadius) / rows).clamp(_rowMin, _rowMax);
-            Offset centreOf(_Step step) => Offset(
-                step.slot.x * width, hereY - rowGap * (step.slot.row + 1));
-            centres = [for (final step in steps) centreOf(step)];
-            _openAt = math.max(0, present - box.maxHeight);
-            _planScale = null;
-            _planOrigin = null;
-          }
-          _here = here;
-          _centres = centres;
-          // The ways' roads on the city's plan, through its streets.
-          final planRoads = _anchors == null
-              ? null
-              : [for (final c in centres) _road(here, c)];
-          final height = present;
-          _scroll ??= ScrollController(initialScrollOffset: _openAt);
-          // A map made taller or shorter (the scene folded or opened, a
-          // step picked and its details under the map) opens on the party
-          // again, the step picked kept in view.
-          if (_viewport != null && _viewport != box.maxHeight) {
-            var at = _openAt;
-            final picked = widget.selected;
-            if (picked != null && picked < centres.length) {
-              final y = centres[picked].dy;
-              final low = y + _stepRadius + 24 - box.maxHeight;
-              at = at.clamp(low, math.max(low, y - _stepRadius - 12));
-            }
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              final scroll = _scroll;
-              if (mounted && scroll != null && scroll.hasClients) {
-                scroll.jumpTo(at.clamp(0.0, scroll.position.maxScrollExtent));
-              }
-            });
-          }
-          _viewport = box.maxHeight;
-
-          double labelWidth(_Step step) {
-            if (_placeMode) return math.min(width * 0.34, 124);
-            final n = rowSizes[step.slot.row];
-            return n == 1
-                ? math.min(width * 0.7, 240)
-                : math.min(width / (n + 1) - 6, 180);
-          }
-
-          final placeStyle = TextStyle(
-            fontFamily: InkFonts.prose,
-            fontSize: 12.5,
-            height: 1.25,
-            color: palette.place,
-          );
-          final noteStyle = TextStyle(
-            fontFamily: InkFonts.system,
-            fontSize: 11,
-            height: 1.2,
-            color: palette.label,
-          );
-
-          // Where each way's name goes: under its mark on the road up; in
-          // a place, wherever it leaves the other marks clear (see
-          // journeyLabelSpots). A crowded place names only the way picked
-          // and the ways out; the rest by their marks.
-          final scaler = MediaQuery.textScalerOf(context);
-          final names = <Size?>[
-            for (var i = 0; i < steps.length; i++)
-              if (_placeMode &&
-                  steps.length > 5 &&
-                  widget.selected != i &&
-                  steps[i].leadsTo == null)
-                null
-              else if (_placeMode)
-                // In a place, as much as the words take.
-                _nameSize(steps[i], labelWidth(steps[i]), placeStyle, noteStyle,
-                    scaler,
-                    selected: widget.selected == i || _walking == i)
-              else
-                Size(labelWidth(steps[i]), 0),
-          ];
-          final nameSpots = _placeMode
-              ? journeyLabelSpots(
-                  area: Size(width, present),
-                  centres: centres,
-                  radius: _stepRadius,
-                  labels: names,
-                  avoid: [
-                    Rect.fromCircle(center: here, radius: _hereRadius),
-                    // The "You are here" badge in the corner.
-                    Rect.fromLTWH(8, 8, math.min(width * 0.5, 190), 56),
-                  ],
-                  keep: widget.selected,
-                  keepAll: _anchors != null,
-                )
-              : [
-                  for (var i = 0; i < steps.length; i++)
-                    if (names[i] case final name?)
-                      Rect.fromLTWH(
-                          (centres[i].dx - name.width / 2).clamp(
-                              4.0, math.max(4.0, width - name.width - 4)),
-                          centres[i].dy + _stepRadius + 4,
-                          name.width,
-                          name.height)
-                    else
-                      null,
-                ];
-
-          final map = SingleChildScrollView(
-            controller: _scroll,
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_walk, _arrival, _phase]),
-                builder: (context, _) {
-                  // The walk: the mark goes along its road, and the map
-                  // follows a little behind, so the step taken ends where
-                  // the mark stood.
-                  final walking = _walking;
-                  final t = Curves.easeInOut.transform(_walk.value);
-                  Offset? traveller;
-                  var camera = Offset.zero;
-                  if (walking != null && walking < centres.length) {
-                    final road = _road(here, centres[walking]).computeMetrics();
-                    final metric = road.first;
-                    Offset at(double f) =>
-                        metric.getTangentForOffset(metric.length * f)!.position;
-                    traveller = at(t);
-                    camera = here - at(t * t);
-                  }
-                  // Set down here along no walk: the mark comes by the
-                  // streets from where it stood.
-                  Offset? arriving;
-                  final cameFrom = widget.arriveFrom;
-                  final arrivalPlan = _anchors;
-                  final planScale = _planScale, planOrigin = _planOrigin;
-                  if (cameFrom != null &&
-                      _arrival.isAnimating &&
-                      traveller == null &&
-                      arrivalPlan != null &&
-                      planScale != null &&
-                      planOrigin != null) {
-                    final start =
-                        planOrigin + arrivalPlan.anchorOf(cameFrom) * planScale;
-                    final metric = _road(start, here).computeMetrics().first;
-                    arriving = metric
-                        .getTangentForOffset(metric.length *
-                            Curves.easeInOut.transform(_arrival.value))!
-                        .position;
-                  }
-                  final now = _clock.value;
-                  final walkingKind = walking != null && walking < steps.length
-                      ? steps[walking].kind
-                      : null;
-                  final selectedIndex = walking ?? widget.selected;
-                  Path? selectedRoad;
-                  if (widget.selected != null &&
-                      walking == null &&
-                      widget.selected! < centres.length &&
-                      steps[widget.selected!].moves &&
-                      !steps[widget.selected!].locked) {
-                    if (planRoads != null) {
-                      selectedRoad = _trimmed(planRoads[widget.selected!],
-                          _hereRadius, _stepRadius);
-                    } else {
-                      final (from, to) =
-                          _roadEnds(here, centres[widget.selected!], width);
-                      selectedRoad = _road(from, to);
-                    }
-                  }
-                  final burning = _animate && widget.burn && now < 1.4;
-                  final burnT = (now / 1.3).clamp(0.0, 1.0);
-                  final panned = Transform.translate(
-                    offset: camera,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // The land the place lies in (v1.197), faint,
-                        // under its plan.
-                        if (widget.place?.biome case final biome?)
-                          Positioned.fill(
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                key: const ValueKey('journey_biome'),
-                                painter: BiomeBackdropPainter(
-                                  biome: biome,
-                                  land: palette.land,
-                                  seed: widget.place!.seed,
-                                  greyed: widget.greyed,
-                                ),
-                              ),
-                            ),
-                          ),
-                        if (widget.place?.holderColor case final tint?)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                key: const ValueKey('journey_holder_tint'),
-                                decoration: BoxDecoration(
-                                  color: tint.withValues(alpha: 0.10),
-                                  border: Border.all(
-                                      color: tint.withValues(alpha: 0.45),
-                                      width: 3),
-                                ),
-                              ),
-                            ),
-                          ),
-                        Positioned.fill(
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              key: ValueKey(_room != null
-                                  ? 'journey_room'
-                                  : widget.place?.plan != null
-                                      ? 'journey_streets'
-                                      : 'journey_ground'),
-                              painter: widget.place == null
-                                  ? _ReliefPainter(
-                                      palette: palette,
-                                      here: here,
-                                      shift: widget.terrainShift,
-                                      seed: widget.terrainSeed,
-                                    )
-                                  : _room != null && _planScale != null
-                                      ? RoomPlanPainter(
-                                          plan: _room!,
-                                          scale: _planScale!,
-                                          origin: _planOrigin!,
-                                          palette: palette,
-                                          ember: widget.ink.ember,
-                                        )
-                                      : widget.place?.chart != null &&
-                                              _planScale != null
-                                          ? CityChartPainter(
-                                              chart: widget.place!.chart!,
-                                              palette: palette,
-                                              scale: _planScale!,
-                                              offset: _planOrigin!,
-                                              fitted: _planFitted,
-                                              explored: widget.place!.explored,
-                                              hereDistrict: widget.place!
-                                                      .hereDistrict.isEmpty
-                                                  ? null
-                                                  : widget.place!.hereDistrict,
-                                              focusDistrict: _planScale! /
-                                                          _planFitted >=
-                                                      cityChartDetailZoom
-                                                  ? widget.place!.hereDistrict
-                                                  : null,
-                                            )
-                                          : _plan != null && _planScale != null
-                                              ? CityPlanPainter(
-                                                  plan: _plan!,
-                                                  scale: _planScale!,
-                                                  origin: _planOrigin!,
-                                                  palette: palette,
-                                                  ember: widget.ink.ember,
-                                                )
-                                              : PlacePlanPainter(
-                                                  kind: widget.place!.kind,
-                                                  seed: widget.place!.seed,
-                                                  here: here,
-                                                  spots: centres,
-                                                  palette: palette,
-                                                  ember: widget.ink.ember,
-                                                  glyphs: widget.place!.glyphs,
-                                                  water: widget.place!.water,
-                                                ),
-                            ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _JourneyPainter(
-                              palette: palette,
-                              here: here,
-                              hereRadius: _hereRadius,
-                              stepRadius: _stepRadius,
-                              steps: [
-                                for (var i = 0; i < steps.length; i++)
-                                  (
-                                    centre: centres[i],
-                                    row: steps[i].slot.row,
-                                    locked: steps[i].locked,
-                                    selected:
-                                        widget.selected == i || walking == i,
-                                    moves: steps[i].moves,
-                                  ),
-                              ],
-                              radial: _placeMode,
-                              walking: walking,
-                              progress: t,
-                              roads: planRoads,
-                              reveals: [
-                                for (var i = 0; i < steps.length; i++)
-                                  _roadReveal(i),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // What each step holds, the weather, the picked
-                        // road flowing, footprints (see journey_fx.dart).
-                        // Its own layer (v1.209): the clock's ticks
-                        // redraw it alone, not the whole map.
-                        if (_animate)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: RepaintBoundary(
-                                child: CustomPaint(
-                                  painter: JourneyFxPainter(
-                                    time: _clock,
-                                    steps: [
-                                      for (var i = 0; i < steps.length; i++)
-                                        if (_markReveal(i) >= 1)
-                                          JourneyFxStep(
-                                            centre: centres[i],
-                                            kind: steps[i].kind,
-                                            colour: _colorFor(steps[i].kind,
-                                                widget.ink, palette,
-                                                greyed: widget.greyed),
-                                            locked: steps[i].locked,
-                                            row: steps[i].slot.row,
-                                          ),
-                                    ],
-                                    here: traveller ?? here,
-                                    hereRadius: _hereRadius,
-                                    stepRadius: _stepRadius,
-                                    mark: palette.mark,
-                                    fog: palette.fog,
-                                    weather: widget.greyed
-                                        ? JourneyWeather.none
-                                        : widget.weather,
-                                    weatherColour: switch (widget.weather) {
-                                      JourneyWeather.rain =>
-                                        const Color(0xFF8FC3CF),
-                                      JourneyWeather.snow =>
-                                        const Color(0xFFEFF3F6),
-                                      JourneyWeather.dust =>
-                                        const Color(0xFFC9A46A),
-                                      _ => palette.place,
-                                    },
-                                    selectedRoad: selectedRoad,
-                                    selected: walking == null &&
-                                            selectedIndex != null &&
-                                            selectedIndex < steps.length &&
-                                            !steps[selectedIndex].locked &&
-                                            _markReveal(selectedIndex) >= 1
-                                        ? selectedIndex
-                                        : null,
-                                    footprints: _footprints,
-                                    footprintColour: palette.place,
-                                    dust: _dust,
-                                    dice: traveller != null &&
-                                            (walkingKind ==
-                                                    JourneyStepKind.check ||
-                                                walkingKind ==
-                                                    JourneyStepKind.challenge)
-                                        ? traveller.translate(
-                                            _hereRadius * 0.9,
-                                            -_hereRadius -
-                                                10 +
-                                                math.sin(now * 14).abs() * -8)
-                                        : null,
-                                    diceColour: widget.ink.tide,
-                                    rattle: _rattle == null ||
-                                            _rattle!.$1 >= centres.length
-                                        ? null
-                                        : (centres[_rattle!.$1], _rattle!.$2),
-                                    rattleColour: widget.ink.blood,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        // Where the party stood, while it walks away.
-                        _hereMark(here,
-                            faded: traveller != null || arriving != null),
-                        // A hub's rings round it, and the beat when one of
-                        // its choices is taken.
-                        if (widget.rings.isNotEmpty &&
-                            traveller == null &&
-                            arriving == null)
-                          ChoiceRingsLayer(
-                            here: here,
-                            innerRadius: _hereRadius,
-                            rings: widget.rings,
-                            lit: widget.ringLit,
-                            plate: palette.land,
-                            onTap: (id) => widget.onRing?.call(id),
-                          ),
-                        // The rings' chips, over their icons but under the marks, which the
-                        // taps must reach first.
-                        if (widget.rings.isNotEmpty &&
-                            traveller == null &&
-                            arriving == null)
-                          ChoiceRingsLayer(
-                            chips: true,
-                            here: here,
-                            innerRadius: _hereRadius,
-                            rings: widget.rings,
-                            lit: widget.ringLit,
-                            plate: palette.land,
-                            onTap: (id) => widget.onRing?.call(id),
-                          ),
-                        ChoiceBeat(
-                          animation: _beat,
-                          here: here,
-                          innerRadius: _hereRadius,
-                          color: _beatColor,
-                          icon: _beatIcon,
-                        ),
-                        Positioned(
-                          left: _placeMode ? 8 : here.dx + _hereRadius + 10,
-                          width: _placeMode
-                              ? math.min(width * 0.5, 190)
-                              : math.max(0, width / 2 - _hereRadius - 16),
-                          top: _placeMode ? 8 : here.dy - 18,
-                          child: Opacity(
-                            opacity: traveller == null ? 1 : 1 - t,
-                            child: DecoratedBox(
-                              // In a place, a badge in the corner: the
-                              // ways ring the mark itself.
-                              decoration: BoxDecoration(
-                                color: _placeMode
-                                    ? palette.land.withValues(alpha: 0.85)
-                                    : const Color(0x00000000),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Padding(
-                                padding: _placeMode
-                                    ? const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4)
-                                    : EdgeInsets.zero,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      widget.youAreHere.toUpperCase(),
-                                      style: noteStyle.copyWith(
-                                          fontSize: 10, letterSpacing: 1.2),
-                                    ),
-                                    Text(
-                                      widget.hereName,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: InkFonts.display,
-                                        fontSize: 16,
-                                        height: 1.1,
-                                        color: palette.place,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // The ways on: their names, then every mark over
-                        // them. Only the marks take taps, so a tap on one
-                        // is its own step's, whatever name lies near it.
-                        for (var i = 0; i < steps.length; i++)
-                          if (nameSpots[i] case final spot?)
-                            _stepName(i, spot, placeStyle, noteStyle,
-                                fading:
-                                    walking != null && walking != i ? t : 0),
-                        for (var i = 0; i < steps.length; i++)
-                          _stepMark(i, centres[i],
-                              fading: walking != null && walking != i ? t : 0),
-                        // The party, on the road.
-                        if (traveller != null)
-                          Positioned(
-                            key: const ValueKey('journey_traveller'),
-                            left: traveller.dx - _hereRadius,
-                            top: traveller.dy - _hereRadius,
-                            child: _partyMark(palette),
-                          ),
-                        if (arriving != null)
-                          Positioned(
-                            key: const ValueKey('journey_arriving'),
-                            left: arriving.dx - _hereRadius,
-                            top: arriving.dy - _hereRadius,
-                            child: _partyMark(palette),
-                          ),
-                        // A place the map hadn't shown: its name stamped
-                        // over the mark, ink spreading under it.
-                        if (widget.stamp != null && _animate && now < 4.2)
-                          ..._stampMark(here, now, width),
-                      ],
-                    ),
-                  );
-                  // The city's camera (v1.219): the map zooms in on the
-                  // party while it walks, keeping it toward the middle,
-                  // and out again as it arrives.
-                  var chart = panned as Widget;
-                  if (walking != null &&
-                      walking < centres.length &&
-                      traveller != null &&
-                      _placeMode &&
-                      _animate) {
-                    final z = journeyWalkZoomAt(_walk.value);
-                    if (z > 1.001) {
-                      final focus = traveller + camera;
-                      final k = (z - 1) / (journeyWalkZoom - 1);
-                      final seen = (_scroll?.hasClients ?? false)
-                          ? _scroll!.offset
-                          : _openAt;
-                      final middle =
-                          Offset(width / 2, seen + box.maxHeight / 2);
-                      final target = Offset.lerp(focus, middle, k)!;
-                      var d = target - focus * z;
-                      // Never past the map's edges.
-                      d = Offset(
-                        d.dx.clamp(width * (1 - z), 0.0),
-                        d.dy.clamp(seen + box.maxHeight - z * height, seen),
-                      );
-                      chart = Transform(
-                        key: const ValueKey('journey_walk_camera'),
-                        transform: Matrix4.identity()
-                          ..setEntry(0, 0, z)
-                          ..setEntry(1, 1, z)
-                          ..setEntry(0, 3, d.dx)
-                          ..setEntry(1, 3, d.dy),
-                        child: panned,
-                      );
-                    }
-                  }
-                  if (!burning) return chart;
-                  // A new chapter: its map burns open from the mark.
-                  return Stack(
-                    children: [
-                      ClipPath(
-                        clipper: JourneyBurnClipper(t: burnT, centre: here),
-                        child: chart,
-                      ),
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: JourneyBurnPainter(
-                                t: burnT,
-                                centre: here,
-                                ember: widget.ink.ember),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          );
-          // Opened from another tab, the map unrolls down from the scene
-          // on a gold rod.
-          final unrolled = AnimatedBuilder(
-            animation: _phase,
-            child: map,
-            builder: (context, child) {
-              final f = _animate
-                  ? Curves.easeInOutCubic.transform(
-                      ((_clock.value - _unrollAt) / 0.55).clamp(0.0, 1.0))
-                  : 1.0;
-              if (f >= 1) return child!;
-              final h = box.maxHeight;
-              return Stack(
-                children: [
-                  ClipRect(
-                    clipper: _TopReveal(f),
-                    child: child,
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: (h * f - 3).clamp(0.0, h - 6),
-                    height: 6,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(3),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [palette.mark, widget.ink.gold],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          );
-          final flying = _flying;
-          final place = widget.place;
-          if (flying == null ||
-              place == null ||
-              flying >= steps.length ||
-              steps[flying].chartTarget == null) {
-            return unrolled;
-          }
-          // On a world road: the World view walks it (v1.548); a tap lands
-          // the party at once, as the transit's does.
-          if (_flyingLeg case final leg?) {
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                widget.roadMap!(leg, _flight),
-                Positioned.fill(
-                  child: GestureDetector(
-                    key: const ValueKey('journey_road_skip'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      _flight.stop(canceled: false);
-                      _flight.value = 1;
-                    },
-                  ),
-                ),
-              ],
-            );
-          }
-          // On the road: the world chart, from here to where it leads.
-          return Stack(
-            children: [
-              unrolled,
-              Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: _flight,
-                  builder: (context, _) => CustomPaint(
-                    key: const ValueKey('journey_flight'),
-                    painter: RegionFlightPainter(
-                      geography: place.geography,
-                      from: place.chartHere,
-                      to: steps[flying].chartTarget!,
-                      marks: place.marks,
-                      t: _flight.value,
-                      palette: palette,
-                      fromName: widget.hereName,
-                      toName: steps[flying].leadsTo ?? '',
-                      route: steps[flying].route,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        }),
-      ),
-    );
-  }
-
-  List<Widget> _stampMark(Offset here, double now, double width) {
-    final palette = widget.palette;
-    final spread = ((now - 0.95) / 1.1).clamp(0.0, 1.0);
-    // The seal that stamps it, in pixel art (v1.216): it comes down, the
-    // ink flies and it dissolves, under the name that follows.
-    PixelStrips.preload(const ['moment_seal']);
-    return [
-      if (now >= 0.9 && now < 3.2)
-        Positioned(
-          left: 0,
-          width: width,
-          top: here.dy + _hereRadius + 10 + 13 - 48,
-          height: 96,
-          child: IgnorePointer(
-            child: CustomPaint(
-              key: const ValueKey('journey_stamp_seal'),
-              painter: PixelStripPainter(
-                names: const ['moment_seal'],
-                progress: ((now - 0.9) / 2.3).clamp(0.0, 0.999),
-                scale: 2,
-              ),
-            ),
-          ),
-        ),
-      if (spread > 0 && spread < 1)
-        Positioned(
-          left: here.dx - 90,
-          top: here.dy - 90,
-          width: 180,
-          height: 180,
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: (1 - spread) * 0.7,
-              child: Transform.scale(
-                scale: 0.3 + spread * 1.2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [
-                      palette.mark.withValues(alpha: 0.5),
-                      palette.mark.withValues(alpha: 0),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ];
-  }
-
-  Widget _partyMark(ChartPalette palette) => Container(
-        width: _hereRadius * 2,
-        height: _hereRadius * 2,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: palette.mark,
-          border: Border.all(color: palette.land, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: palette.mark.withValues(alpha: 0.35),
-              blurRadius: 12,
-            ),
-          ],
-        ),
-        child: Icon(Icons.person_pin, color: palette.land, size: 26),
-      );
-
-  Widget _hereMark(Offset here, {required bool faded}) {
-    final palette = widget.palette;
-    return Positioned(
-      left: here.dx - _hereRadius,
-      top: here.dy - _hereRadius,
-      child: faded
-          ? Container(
-              width: _hereRadius * 2,
-              height: _hereRadius * 2,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: palette.mark.withValues(alpha: 0.5), width: 2),
-              ),
-            )
-          : _partyMark(palette),
-    );
-  }
-
-  /// One of a step's ways on, a small mark above it in the fog.
-  Widget _glimpse(
-      int f, int count, JourneyStepKind kind, ChartPalette palette) {
-    final angle = count == 1 ? 0.0 : (f / (count - 1) - 0.5) * (math.pi / 2.2);
-    const size = 12.0;
-    final centre = Offset(
-      _stepRadius + math.sin(angle) * (_stepRadius + 10),
-      _stepRadius - math.cos(angle) * (_stepRadius + 10),
-    );
-    return Positioned(
-      left: centre.dx - size / 2,
-      top: centre.dy - size / 2,
-      child: Icon(_iconFor(kind),
-          size: size, color: palette.label.withValues(alpha: 0.75)),
-    );
-  }
-
-  /// How much room step [step]'s name takes on the map, at most [w] wide:
-  /// its words (three lines at most) and where it leads, on their plaque.
-  Size _nameSize(_Step step, double w, TextStyle placeStyle,
-      TextStyle noteStyle, TextScaler scaler,
-      {required bool selected}) {
-    Size measure(String text, TextStyle style, int lines) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textAlign: TextAlign.center,
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: lines,
-        ellipsis: '…',
-      )..layout(maxWidth: math.max(0, w - 6));
-      final size = painter.size;
-      painter.dispose();
-      return size;
-    }
-
-    final words = measure(
-        step.label,
-        placeStyle.copyWith(
-            fontWeight: selected ? FontWeight.w500 : FontWeight.w400),
-        3);
-    final to = step.leadsTo == null
-        ? Size.zero
-        : measure(
-            widget.leadsTo.replaceAll('{place}', step.leadsTo!), noteStyle, 1);
-    return Size(
-        math.max(words.width, to.width) + 6, words.height + to.height + 2);
-  }
-
-  /// Step [i]'s name on its plaque, in [spot] (see journeyLabelSpots). It
-  /// takes no taps: its mark, drawn over every name, takes them.
-  Widget _stepName(int i, Rect spot, TextStyle placeStyle, TextStyle noteStyle,
-      {required double fading}) {
-    final step = widget.steps[i];
-    final palette = widget.palette;
-    final isSelected = widget.selected == i || _walking == i;
-    // The words fade up once the mark has popped in.
-    final pop = _markReveal(i);
-    return Positioned(
-      left: spot.left,
-      top: spot.top,
-      width: spot.width,
-      child: IgnorePointer(
-        // Said by the mark (see _stepMark).
-        child: ExcludeSemantics(
-          child: Opacity(
-            opacity: (1 - fading * 0.7) * pop.clamp(0.0, 1.0),
-            child: Column(
-              children: [
-                // A plaque under the words: the roads to the far steps
-                // pass beneath it.
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.land.withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                    child: Column(
-                      children: [
-                        Text(
-                          step.label,
-                          textAlign: TextAlign.center,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: placeStyle.copyWith(
-                            color: palette.place
-                                .withValues(alpha: step.locked ? 0.55 : 1),
-                            fontWeight:
-                                isSelected ? FontWeight.w500 : FontWeight.w400,
-                          ),
-                        ),
-                        if (step.leadsTo != null)
-                          Text(
-                            widget.leadsTo.replaceAll('{place}', step.leadsTo!),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: noteStyle,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Step [i]'s mark at [centre]: the step's own tap, no wider than it.
-  Widget _stepMark(int i, Offset centre, {required double fading}) {
-    final step = widget.steps[i];
-    final palette = widget.palette;
-    final colour = step.locked
-        ? palette.label
-        : _colorFor(step.kind, widget.ink, palette, greyed: widget.greyed);
-    final isSelected = widget.selected == i || _walking == i;
-    // Most ways hang as a banner in their category's colour (see
-    // journey_banner_pin.dart); fights and rolls keep their round marks.
-    final cat = journeyPinCatOf(step.kind, step.questTie);
-    final dark = journeyInkIsDark(widget.ink);
-    final bannerColour = cat == null
-        ? colour
-        : step.locked
-            ? palette.label
-            : widget.greyed && cat != JourneyPinCat.main
-                ? palette.place
-                : cat.colorOn(widget.ink, dark: dark);
-    // A new scene: the mark pops in once its road reaches it, and the
-    // words fade up after.
-    final pop = _markReveal(i);
-    final popScale = pop >= 1 ? 1.0 : Curves.easeOutBack.transform(pop);
-    // A shut way tapped shakes its padlock.
-    final rattle = _rattle;
-    final rattleAge =
-        rattle != null && rattle.$1 == i ? _clock.value - rattle.$2 : 1.0;
-    final shake = rattleAge < 0.45
-        ? math.sin(rattleAge * 42) * 0.35 * (1 - rattleAge / 0.45)
-        : 0.0;
-    return Positioned(
-      left: centre.dx - _stepRadius,
-      top: centre.dy - _stepRadius,
-      width: _stepRadius * 2,
-      height: _stepRadius * 2,
-      child: Opacity(
-        opacity: (1 - fading * 0.7) * pop.clamp(0.0, 1.0),
-        child: Semantics(
-          button: true,
-          selected: isSelected,
-          label: step.label,
-          child: GestureDetector(
-            key: ValueKey('journey_step_${widget.stepIds?[i] ?? i}'),
-            behavior: HitTestBehavior.opaque,
-            onTap: _walking == null
-                ? () {
-                    if (step.locked && _animate) {
-                      _rattle = (i, _clock.value);
-                      _lastEvent = _clock.value;
-                      _wake();
-                    }
-                    widget.onTap(i, step);
-                  }
-                : null,
-            child: AnimatedScale(
-              scale: (isSelected ? 1.15 : 1) * popScale,
-              duration:
-                  pop >= 1 ? const Duration(milliseconds: 160) : Duration.zero,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (cat != null)
-                    Center(
-                      child: Transform.rotate(
-                        angle: shake,
-                        child: BannerPin(
-                          cat: cat,
-                          color: bannerColour,
-                          dark: dark,
-                          icon: step.locked ? Icons.lock_outline : null,
-                          lit: isSelected,
-                        ),
-                      ),
-                    )
-                  else
-                    Container(
-                      width: _stepRadius * 2,
-                      height: _stepRadius * 2,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isSelected ? colour : palette.land,
-                        border: Border.all(
-                          color: colour,
-                          width: isSelected ? 3 : 2,
-                        ),
-                      ),
-                      child: Transform.rotate(
-                        angle: shake,
-                        child: step.locked
-                            ? Icon(Icons.lock_outline,
-                                size: 20,
-                                color: isSelected ? palette.land : colour)
-                            : AnimatedBuilder(
-                                animation: _idleGlyphs,
-                                builder: (context, _) => journeyIdleGlyph(
-                                  glyph: step.glyph,
-                                  colour: isSelected ? palette.land : colour,
-                                  t: _idleGlyphs.value * 12,
-                                  phase: i * 0.9,
-                                ),
-                              ),
-                      ),
-                    ),
-                  // Tied to a quest: a small bookmark on the mark, gold for
-                  // the main quest, the place's ink for a side job.
-                  if (step.questTie != null && !step.locked && cat == null)
-                    Positioned(
-                      key: ValueKey(
-                          'journey_quest_badge_${widget.stepIds?[i] ?? i}'),
-                      right: -5,
-                      top: -5,
-                      child: Container(
-                        width: 17,
-                        height: 17,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: step.questTie == JourneyQuestTie.main
-                              ? widget.ink.gold
-                              : palette.place,
-                          border: Border.all(color: palette.land, width: 1.5),
-                        ),
-                        child: Icon(
-                          step.questTie == JourneyQuestTie.main
-                              ? Icons.bookmark
-                              : Icons.bookmark_border,
-                          size: 11,
-                          color: palette.land,
-                        ),
-                      ),
-                    ),
-                  // What lies past the step, glimpsed through the fog: the
-                  // kinds of its own ways on.
-                  if (!step.locked && pop >= 1)
-                    for (var f = 0; f < step.onwardKinds.length; f++)
-                      _glimpse(f, step.onwardKinds.length, step.onwardKinds[f],
-                          palette),
-                  // What waits on the road there.
-                  if (step.event != null)
-                    Positioned(
-                      right: -6,
-                      bottom: -4,
-                      child: Container(
-                        key: ValueKey(
-                            'journey_event_${widget.stepIds?[i] ?? i}'),
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _eventColour(step.event!, widget.ink),
-                          border: Border.all(color: palette.land, width: 1.5),
-                        ),
-                        child: Icon(
-                            _eventIcon(step.event!, hazard: step.hazard),
-                            size: 11,
-                            color: palette.land),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The road from [from] up to [to]: leaving straight up, arriving from
-/// straight below.
-/// Where step [centre]'s road leaves the party's mark: on the side it
-/// heads for (as _JourneyPainter draws it).
-Offset _roadStart(Offset here, Offset centre, double width) {
-  final lean =
-      ((centre.dx - here.dx) / width * 1.6).clamp(-math.pi / 3, math.pi / 3);
-  return here +
-      Offset(math.sin(lean) * _JourneyChartState._hereRadius,
-          -math.cos(lean) * _JourneyChartState._hereRadius);
-}
-
-/// The top [fraction] of the map, as it unrolls.
-class _TopReveal extends CustomClipper<Rect> {
-  const _TopReveal(this.fraction);
-  final double fraction;
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTWH(0, 0, size.width, size.height * fraction);
-
-  @override
-  bool shouldReclip(_TopReveal old) => old.fraction != fraction;
-}
-
-Path _roadPath(Offset from, Offset to) {
-  final dy = (from.dy - to.dy).abs();
-  return Path()
-    ..moveTo(from.dx, from.dy)
-    ..cubicTo(
-        from.dx, from.dy - dy * 0.45, to.dx, to.dy + dy * 0.45, to.dx, to.dy);
-}
-
-/// The land: contour lines in the look's coast colour, the index line a
-/// little stronger, a soft shade on the far side of each hilltop and a
-/// small peak mark on the highest. Drawn a margin past the map's edges so
-/// the land is there when the map moves with the party.
-class _ReliefPainter extends CustomPainter {
-  _ReliefPainter({
-    required this.palette,
-    required this.here,
-    required this.shift,
-    required this.seed,
-  });
-
-  final ChartPalette palette;
-  final Offset here;
-  final Offset shift;
-  final int seed;
-
-  static const double _margin = 320;
-
-  double _height(double x, double y) =>
-      reliefHeight(x - here.dx + shift.dx, y - here.dy + shift.dy, seed: seed);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final area = Rect.fromLTWH(-_margin, -_margin, size.width + _margin * 2,
-        size.height + _margin * 2);
-    // Hills first: a shade to the south-east of each top.
-    final peaks = reliefPeaks(area: area, height: _height);
-    for (final peak in peaks) {
-      final centre = peak + const Offset(16, 18);
-      final shade = Rect.fromCircle(center: centre, radius: 70);
-      canvas.drawCircle(
-        centre,
-        70,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            palette.fog.withValues(alpha: 0.32),
-            palette.fog.withValues(alpha: 0),
-          ]).createShader(shade),
-      );
-    }
-    // The contour lines, a shade stronger on the dark looks, whose coast
-    // colour sits close to the land.
-    final dark = palette.land.computeLuminance() < 0.2;
-    final contour =
-        dark ? Color.lerp(palette.coast, palette.label, 0.55)! : palette.coast;
-    for (var l = 0; l < reliefLevels.length; l++) {
-      final index = l == 2;
-      final paint = Paint()
-        ..color = contour.withValues(
-            alpha: (index ? 0.6 : 0.34 + l * 0.05) * (dark ? 1.15 : 1))
-        ..strokeWidth = index ? 1.3 : 0.9
-        ..strokeCap = StrokeCap.round;
-      for (final (a, b) in reliefContour(
-          area: area, level: reliefLevels[l], height: _height, cell: 14)) {
-        canvas.drawLine(a, b, paint);
-      }
-    }
-    // A small peak on each hilltop, shaded on its eastern face.
-    final line = Paint()
-      ..color = palette.coast.withValues(alpha: 0.85)
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round;
-    final face = Paint()..color = palette.coast.withValues(alpha: 0.35);
-    for (final peak in peaks) {
-      final top = peak + const Offset(0, -6);
-      final left = peak + const Offset(-7, 5);
-      final right = peak + const Offset(7, 5);
-      canvas.drawPath(
-          Path()
-            ..moveTo(top.dx, top.dy)
-            ..lineTo(right.dx, right.dy)
-            ..lineTo(peak.dx + 1, right.dy)
-            ..close(),
-          face);
-      canvas.drawPath(
-          Path()
-            ..moveTo(left.dx, left.dy)
-            ..lineTo(top.dx, top.dy)
-            ..lineTo(right.dx, right.dy),
-          line);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ReliefPainter old) =>
-      old.palette != palette ||
-      old.here != here ||
-      old.shift != shift ||
-      old.seed != seed;
-}
-
-/// The roads over the land: the fog over what is not known yet and the ways
-/// on.
-class _JourneyPainter extends CustomPainter {
-  _JourneyPainter({
-    required this.palette,
-    required this.here,
-    required this.hereRadius,
-    required this.stepRadius,
-    required this.steps,
-    required this.walking,
-    required this.progress,
-    this.reveals = const [],
-    this.radial = false,
-    this.roads,
-  });
-
-  /// The ways' roads through a city's streets (v1.203), from the party to
-  /// each step, when the place has a plan; else each is a street or the
-  /// road up the map.
-  final List<Path>? roads;
-
-  /// In a place (v1.181): the ways run out of the square every way, as
-  /// streets, with no fog over the top.
-  final bool radial;
-
-  /// How much of each way's road has inked in (a new scene draws them out
-  /// from the mark, one after the other); missing means all of it.
-  final List<double> reveals;
-
-  final ChartPalette palette;
-  final Offset here;
-  final double hereRadius;
-  final double stepRadius;
-  final List<
-      ({
-        Offset centre,
-        int row,
-        bool locked,
-        bool selected,
-        bool moves,
-      })> steps;
-
-  /// The step the party is walking to, and how far along it is.
-  final int? walking;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Fog over the far side of the map.
-    final fogRect = Rect.fromLTWH(-400, -400, size.width + 800, 490);
-    if (!radial) {
-      canvas.drawRect(
-        fogRect,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              palette.fog,
-              palette.fog,
-              palette.fog.withValues(alpha: 0)
-            ],
-            stops: const [0, 0.82, 1],
-          ).createShader(fogRect),
-      );
-    }
-
-    // The ways on: dashed, the chosen one drawn in full. Each leaves the
-    // party's mark on the side it heads for, and the roads to the far
-    // rows fade, so a town's many ways read as a fan rather than a knot.
-    for (var s = 0; s < steps.length; s++) {
-      final step = steps[s];
-      // A way that keeps the party where it stands has no road to walk.
-      if (!step.moves) continue;
-      late final Offset start, end;
-      if (radial) {
-        final d = step.centre - here;
-        final unit = d.distance == 0 ? const Offset(0, -1) : d / d.distance;
-        start = here + unit * hereRadius;
-        end = step.centre - unit * stepRadius;
-      } else {
-        final lean = ((step.centre.dx - here.dx) / size.width * 1.6)
-            .clamp(-math.pi / 3, math.pi / 3);
-        start = here +
-            Offset(math.sin(lean) * hereRadius, -math.cos(lean) * hereRadius);
-        end = step.centre.translate(0, stepRadius);
-      }
-      var path = roads != null && s < roads!.length
-          ? _JourneyChartState._trimmed(roads![s], hereRadius, stepRadius)
-          : radial
-              ? placeStreet(start, end)
-              : _roadPath(start, end);
-      final reveal = s < reveals.length ? reveals[s] : 1.0;
-      if (reveal <= 0) continue;
-      if (reveal < 1) {
-        final metric = path.computeMetrics().first;
-        path = metric.extractPath(0, metric.length * reveal);
-      }
-      final fade = walking != null && walking != s ? 1 - progress * 0.8 : 1.0;
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = step.selected ? 3 : 2
-        ..color = step.selected
-            ? palette.mark
-            : step.locked
-                ? palette.label.withValues(alpha: 0.4 * fade)
-                : palette.ahead.withValues(
-                    alpha:
-                        (radial || step.row == 0 ? 1 : 0.75 / step.row) * fade);
-      if (step.selected) {
-        canvas.drawPath(path, paint);
-      } else {
-        _dashed(canvas, path, paint, dash: 6, gap: 6);
-      }
-    }
-    // The road being walked, in the party's colour behind it.
-    if (walking != null && walking! < steps.length && progress > 0) {
-      final road = roads != null && walking! < roads!.length
-          ? roads![walking!]
-          : radial
-              ? placeStreet(here, steps[walking!].centre)
-              : _roadPath(here, steps[walking!].centre);
-      for (final metric in road.computeMetrics()) {
-        canvas.drawPath(
-          metric.extractPath(0, metric.length * progress),
-          Paint()
-            ..color = palette.mark
-            ..strokeWidth = 4
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round,
-        );
-      }
-    }
-  }
-
-  static void _dashed(Canvas canvas, Path path, Paint paint,
-      {required double dash, required double gap}) {
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = math.min(distance + dash, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance = next + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_JourneyPainter old) =>
-      old.palette != palette ||
-      old.here != here ||
-      old.walking != walking ||
-      old.progress != progress ||
-      old.reveals.length != reveals.length ||
-      [
-        for (var i = 0; i < reveals.length; i++) old.reveals[i] != reveals[i],
-      ].any((changed) => changed) ||
-      old.radial != radial ||
-      (old.roads == null) != (roads == null) ||
-      old.steps.length != steps.length ||
-      [
-        for (var i = 0; i < steps.length; i++) old.steps[i] != steps[i],
-      ].any((changed) => changed);
-}
-
-/// Under the map: the step picked, what it holds and costs, and Go.
-/// Nothing picked yet says how to pick.
-class _StepDetail extends ConsumerWidget {
-  const _StepDetail({
-    required this.step,
-    required this.busy,
-    required this.french,
-    required this.isExcursion,
-    required this.onGo,
-  });
-
-  final _Step? step;
-  final bool busy;
-  final bool french;
-  final bool isExcursion;
-  final VoidCallback? onGo;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final ink = InkColors.of(context);
-    final step = this.step;
-    if (step == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(
-          tr(ref, 'journey_pick_hint'),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-        ),
-      );
-    }
-    final choice = step.choice;
-    String signed(int v) => v > 0 ? '+$v' : '−${v.abs()}';
-    final enemies = choice.triggersCombat
-        ? ref.watch(localizedDbProvider(enemiesSchema)).value
-        : null;
-    final ids = choice.allTriggerEnemyIds;
-    final roster = isExcursion ||
-            enemies == null ||
-            ids.isEmpty ||
-            ids.any((id) => id.startsWith('@'))
-        ? null
-        : enemyRoster(ids, enemies);
-    final colour = step.locked
-        ? ink.ash
-        : _colorFor(step.kind, ink, ChartPalette.of(ref.watch(mapLookProvider)),
-            greyed: false);
-    final tags = [
-      if (choice.hasAbilityCheck)
-        InkTag(
-          label: '${tr(ref, '${choice.checkAbility}_label')} '
-              'DC ${choice.checkDC ?? 10}',
-          color: ink.tide,
-        ),
-      if (choice.goldMod != 0)
-        InkTag(
-          label: '${signed(choice.goldMod)} ${tr(ref, 'gold_label')}',
-          color: ink.gold,
-        ),
-      if (choice.healAmount != 0)
-        InkTag(
-          label: '${signed(choice.healAmount)} ${tr(ref, 'hp_label')}',
-          color: choice.healAmount > 0 ? ink.heal : ink.blood,
-        ),
-      if (choice.alignmentMod != 0)
-        InkTag(
-          label: '${tr(ref, 'alignment_label')} ${signed(choice.alignmentMod)}',
-          color: ink.voidColor,
-        ),
-    ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-        child: Row(
-          children: [
-            Expanded(
-              // Capped under the map on a short phone (see
-              // _JourneyViewState._mapMin): the words scroll, Go stays.
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tr(ref, _kindKey(step.kind)).toUpperCase(),
-                      style: TextStyle(
-                        fontFamily: InkFonts.system,
-                        fontSize: 11,
-                        letterSpacing: 1.2,
-                        color: colour,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      step.label,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontFamily: InkFonts.prose,
-                        fontWeight: FontWeight.w500,
-                        height: 1.3,
-                      ),
-                    ),
-                    if (roster != null && !step.locked)
-                      Text(
-                        tr(ref, 'choice_fight_roster')
-                            .replaceAll('{roster}', roster),
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    if (step.leadsTo != null)
-                      Text(
-                        tr(ref, 'journey_leads_to')
-                            .replaceAll('{place}', step.leadsTo!),
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: ink.ash),
-                      ),
-                    // The road it takes, by the stops it passes (v1.256).
-                    if (step.route != null && step.route!.stops.isNotEmpty)
-                      Text(
-                        tr(ref, 'journey_by_road').replaceAll('{stops}',
-                            step.route!.stops.map((s) => s.name).join(' · ')),
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: ink.ash),
-                      ),
-                    if (step.event != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Row(
-                          children: [
-                            Icon(_eventIcon(step.event!, hazard: step.hazard),
-                                size: 14,
-                                color: _eventColour(step.event!, ink)),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                tr(ref, 'journey_event_${step.event!.name}')
-                                    .replaceAll('{hazard}',
-                                        step.hazard?.nameFor(french) ?? ''),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                    color: _eventColour(step.event!, ink)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (tags.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Opacity(
-                        opacity: step.locked ? 0.45 : 1,
-                        child: Wrap(spacing: 6, runSpacing: 4, children: tags),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            FilledButton(
-              key: const ValueKey('journey_go'),
-              onPressed: step.locked || busy ? null : onGo,
-              child: busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(tr(ref, 'journey_go')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The story reader, for what the map has no way on to (the ending, New
-/// Game+, the way back to the beginning): the Story tab in Edit Mode,
-/// pushed over the game in play (v1.201: the game has no Story tab).
-void openStoryReader(BuildContext context, WidgetRef ref) {
-  if (ref.read(appModeProvider) == AppMode.edit) {
-    ref.read(homeTabIndexProvider.notifier).state = 0;
-    return;
-  }
-  Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => Scaffold(
-      appBar: AppBar(title: Text(tr(ref, 'title_story'))),
-      body: const StoryPlayerScreen(),
-    ),
-  ));
-}
-
-/// The Journey map's levels as tabs (v1.350).
-enum _LevelTab { district, town, world }
-
-/// Three small tab buttons on the map: the district, the whole town, the
-/// world. The one looked at is lit; the town is dimmed where the place has
-/// no city plan.
-class _LevelTabs extends ConsumerWidget {
-  const _LevelTabs({
-    required this.selected,
-    required this.townEnabled,
-    required this.busy,
-    required this.palette,
-    required this.onPick,
-    this.enabled = true,
-  });
-
-  final _LevelTab selected;
-  final bool townEnabled;
-  final bool busy;
-
-  /// False on a locked page (v1.553): every tab greyed, none lit.
-  final bool enabled;
-  final ChartPalette palette;
-  final ValueChanged<_LevelTab> onPick;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    Widget tab(_LevelTab t, String label, {bool enabled = true}) {
-      final open = enabled && this.enabled;
-      final on = this.enabled && t == selected;
-      final colour = on
-          ? palette.mark
-          : open
-              ? palette.place
-              : palette.label.withValues(alpha: 0.5);
-      return InkWell(
-        key: Key('journey_tab_${t.name}'),
-        onTap: open && !busy && !on ? () => onPick(t) : null,
-        child: Container(
-          height: 28,
-          padding: const EdgeInsets.symmetric(horizontal: 9),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? palette.mark.withValues(alpha: 0.18) : null,
-            border: Border(
-              bottom: BorderSide(
-                  color: on ? palette.mark : Colors.transparent, width: 2),
-            ),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  fontFamily: InkFonts.system,
-                  fontSize: 12,
-                  height: 1,
-                  color: colour)),
-        ),
-      );
-    }
-
-    return Material(
-      color: palette.land.withValues(alpha: 0.92),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: palette.coast, width: 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        key: const Key('journey_level_tabs'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          tab(_LevelTab.district, tr(ref, 'journey_tab_district')),
-          tab(_LevelTab.town, tr(ref, 'journey_tab_town'),
-              enabled: townEnabled),
-          tab(_LevelTab.world, tr(ref, 'journey_tab_world')),
-        ],
-      ),
-    );
-  }
-}
-
-CityWayKind _cityWayKindOf(JourneyStepKind kind) => switch (kind) {
-      JourneyStepKind.fight => CityWayKind.fight,
-      JourneyStepKind.check || JourneyStepKind.challenge => CityWayKind.check,
-      JourneyStepKind.shop => CityWayKind.shop,
-      JourneyStepKind.quest || JourneyStepKind.mainQuest => CityWayKind.quest,
-      _ => CityWayKind.road,
-    };
-
-/// The district of a city, as board 15 draws it (v1.355): the chart framed
-/// on the district with a pin on the building of each way (numbered), and
-/// under it the ways as rows; zoomed out, the whole town with its districts as rows. A pin
-/// or a row opens the way's sheet.
-class _CityDistrictView extends ConsumerWidget {
-  const _CityDistrictView({
-    required this.chart,
-    required this.look,
-    required this.partyWalk,
-    required this.places,
-    required this.placeMark,
-    required this.onGoPlace,
-    required this.onLeavePlace,
-    required this.explored,
-    required this.hereDistrict,
-    required this.focus,
-    required this.focusToken,
-    required this.steps,
-    required this.districtOf,
-    required this.palette,
-    required this.text,
-    required this.onFocus,
-    required this.onOpen,
-    required this.onOpenPin,
-    required this.onWalk,
-    required this.overlays,
-    required this.tabs,
-    this.street,
-  });
-
-  final CityChart chart;
-
-  /// Where the party's mark is while it walks to a way (null: at its own
-  /// mark), see _walkCity.
-  final ValueNotifier<Offset?> partyWalk;
-
-  /// The district as places (v1.586): the map's camera and pin card, where
-  /// the party's mark stands at the place it went to, and the way there and
-  /// back.
-  final DistrictPlacesController places;
-  final Offset? placeMark;
-  final void Function(PlaceInfo place) onGoPlace;
-  final VoidCallback onLeavePlace;
-
-  /// The building a scene is played outside of (v1.544): the district view
-  /// is its street (see street_view.dart), not the town's plan.
-  final GeoPlace? street;
-  final MapLook look;
-  final Set<String>? explored;
-  final String? hereDistrict;
-
-  /// The district in view; null the whole town.
-  final String? focus;
-  final int focusToken;
-  final List<_Step> steps;
-
-  /// The district each step's pin stands in (a step that leaves the city
-  /// stands where the party does).
-  final Map<int, String> districtOf;
-  final ChartPalette palette;
-  final CityChartText text;
-  final void Function(String? districtId) onFocus;
-  final void Function(int step) onOpen;
-
-  /// A pin with several ways (v1.607): its sheet names them.
-  final void Function(List<int> ways, String name) onOpenPin;
-  final void Function(String districtId) onWalk;
-  final List<Widget> overlays;
-  final Widget tabs;
-
-  /// The district's places for the steps [shown] (see placeInfosOf); null
-  /// when the plan or the scene is not one to list places of, or a way
-  /// would be left out of them.
-  List<PlaceInfo>? _placeInfos(WidgetRef ref, List<int> shown) {
-    final city = ref.watch(currentCityProvider);
-    final record =
-        city == null ? null : ref.watch(cityPlanRecordsProvider).value?[city];
-    final nodeId = ref.watch(storyPlayProvider.select((p) => p.currentNodeId));
-    final node = ref.watch(storyDataProvider).value?.nodeFor(nodeId);
-    if (record == null || node == null) return null;
-    final geography = ref.watch(geographyProvider);
-    final french = ref.watch(appLanguageProvider) == AppLanguage.fr;
-    final infos = placeInfosOf(
-      entries: ref.watch(districtPlacesProvider),
-      nodeChoices: node.choices,
-      stepChoices: [for (final s in steps) s.choice],
-      stepLocked: [for (final s in steps) s.locked],
-      stepLabels: [for (final s in steps) s.label],
-      shown: shown,
-      nameOf: (place) => place.isHere
-          ? tr(ref, 'place_here')
-          : wayPlaceName(place,
-              record: record,
-              geography: geography,
-              french: french,
-              fallback: ''),
-    );
-    // A scene with one place at most has no places to list: its ways are the
-    // list, as before.
-    return infos == null || infos.length < 2 ? null : infos;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    // The rows sit on the page, not on the chart: the page's own colours.
-    final ink = InkColors.of(context);
-    final pagePalette = ChartPalette.of(theme.brightness == Brightness.dark
-        ? MapLook.night
-        : MapLook.parchment);
-    // Each way's number: its place among its district's ways.
-    // A way hangs as a banner in its category's colour (see
-    // journey_banner_pin.dart); only the fights and rolls keep a numbered
-    // round pin, and their row its number.
-    final chartInk =
-        look == MapLook.parchment ? InkColors.light : InkColors.dark;
-    final chartDark = journeyInkIsDark(chartInk);
-    final chartPalette = ChartPalette.of(look);
-    final banners = <String, PinBanner>{};
-    final numbers = <String, int>{};
-    final byDistrict = <String, List<int>>{};
-    for (var i = 0; i < steps.length; i++) {
-      final d = districtOf[i];
-      if (d == null) continue;
-      final list = byDistrict.putIfAbsent(d, () => []);
-      list.add(i);
-      final cat = journeyPinCatOf(steps[i].kind, steps[i].questTie);
-      if (cat == null) {
-        numbers['$i'] = list.length;
-      } else {
-        banners['$i'] = PinBanner(
-            cat,
-            steps[i].locked
-                ? chartPalette.label
-                : look == MapLook.shroud && cat != JourneyPinCat.main
-                    ? chartPalette.place
-                    : cat.colorOn(chartInk, dark: chartDark));
-      }
-    }
-    final shown = focus == null ? const <int>[] : byDistrict[focus] ?? const [];
-    // In the party's own district the ways are taken at places (v1.586,
-    // way_places.dart): a list of places, pins without words and a card.
-    // (Not in a building's street: its own view, see street_view.dart.)
-    final inStreet = street != null &&
-        focus != null &&
-        focus == hereDistrict &&
-        street!.parent == hereDistrict;
-    final infos = focus != null && focus == hereDistrict && !inStreet
-        ? _placeInfos(ref, shown)
-        : null;
-    final standingId = infos == null ? null : ref.watch(partyPlaceProvider);
-    final standing = standingId == null
-        ? null
-        : infos?.where((p) => p.id == standingId).firstOrNull;
-    // Go to a place of the list: a way out with one way to take is taken at
-    // once, any other place is walked to.
-    void goPlace(PlaceInfo p) {
-      final open = [
-        for (final i in p.steps)
-          if (!steps[i].locked) i
-      ];
-      if (p.wayOut && open.length == 1) {
-        onOpen(open.first);
-      } else {
-        onGoPlace(p);
-      }
-    }
-
-    // The town's own signs (wave 14): a notice board, the market, a tavern...
-    final townServices = ref.watch(currentTownServicesProvider);
-    final boardContracts =
-        ref.watch(playerSessionProvider.select((s) => s.contracts));
-
-    Widget kindDisc(_Step s, {double size = 30}) {
-      final colour = s.locked
-          ? ink.ash
-          : _colorFor(s.kind, ink, pagePalette, greyed: false);
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colour.withValues(alpha: 0.16),
-          border: Border.all(color: colour, width: 1.5),
-        ),
-        child: Icon(_iconFor(s.kind), size: size * 0.55, color: colour),
-      );
-    }
-
-    Widget numberDot(int n) => Container(
-          width: 20,
-          height: 20,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: ink.gold),
-          child: Text('$n',
-              style: const TextStyle(
-                  fontFamily: InkFonts.system,
-                  fontSize: 11,
-                  height: 1,
-                  color: Color(0xFF17151B))),
-        );
-
-    // A way's pin in the street (v1.544): its banner, else its kind's disc.
-    Widget streetPinOf(int i) {
-      final banner = banners['$i'];
-      return banner == null
-          ? kindDisc(steps[i], size: 28)
-          : BannerPin(
-              cat: banner.cat,
-              color: banner.color,
-              dark: chartDark,
-              icon: steps[i].locked ? Icons.lock_outline : null,
-              scale: 0.8,
-            );
-    }
-
-    // Who rules the town and its districts (wave 15, townRulersProvider): the
-    // blocks take the clan's colour, and a line under the plan names it, so two
-    // clans of near colours are told apart by the words as well.
-    final townRulers = ref.watch(townRulersProvider);
-    final factions = ref.watch(factionsProvider);
-    final language = ref.watch(appLanguageProvider);
-    final rulers = cityChartRulersOf(chart, townRulers);
-    // Wave 18: the districts a side quest keeps shut, and who holds the rest
-    // and how firmly (district_standing.dart).
-    final session18 = ref.watch(playerSessionProvider);
-    final standings = districtStandingsOf(
-      districtIds: [for (final d in chart.districts) d.id],
-      cityId: ref.watch(currentCityProvider),
-      geography: ref.watch(geographyProvider),
-      politics: session18.politics,
-      flags: session18.flags,
-      completedQuestIds: session18.completedQuestIds,
-      data: ref.watch(clanDataProvider),
-      rulers: townRulers,
-      language: language,
-    );
-    final shutDistricts = {
-      for (final e in standings.entries)
-        if (e.value.locked) e.key,
-    };
-    final holds = {
-      for (final e in standings.entries)
-        if (e.value.crest case final crest?) e.key: crest,
-    };
-    // A shut district is explained, not entered.
-    void focusOrExplain(String? id) {
-      if (id != null && shutDistricts.contains(id)) {
-        showLockedDistrictSheet(context, standings[id]!,
-            name: chart.districts.firstWhere((d) => d.id == id).name);
-        return;
-      }
-      onFocus(id);
-    }
-
-    final lookedAt = focus == null
-        ? townRulers[chart.districts
-                .map((d) => townRulers[d.id]?.cityId)
-                .whereType<String>()
-                .firstOrNull ??
-            '']
-        : townRulers[focus];
-    final rows = <Widget>[];
-    // The name of the place a way hangs at: its building, else the place
-    // it leads to (a way out), else the district; never a choice's text.
-    String pinName(int lead) {
-      final way = chart.ways.where((w) => w.id == '$lead').firstOrNull;
-      final building = way == null ? '' : chart.buildingOf(way)?.name ?? '';
-      if (building.isNotEmpty) return building;
-      final leads = steps[lead].leadsTo ?? '';
-      if (leads.isNotEmpty) return leads;
-      final district = way == null || way.district >= chart.districts.length
-          ? null
-          : chart.districts[way.district].name;
-      return district == null || district.isEmpty ? chart.name : district;
-    }
-
-    // The ways grouped by the pin they hang at (the list's destinations).
-    var groups = const <WayPinGroup>[];
-    if (lookedAt != null) {
-      final clan = lookedAt.isNeutral
-          ? null
-          : factions[lookedAt.clanId]?.shortFor(language);
-      rows.add(Padding(
-        key: const ValueKey('journey_city_ruler'),
-        padding: const EdgeInsets.only(top: 8),
-        child: Row(children: [
-          Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(lookedAt.color),
-                  border:
-                      Border.all(color: Color(lookedAt.accent), width: 1.5))),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              [
-                clan == null
-                    ? tr(ref, 'town_ruled_none')
-                    : tr(ref, 'town_ruled_by').replaceAll('{clan}', clan),
-                if (lookedAt.mixed && focus == null)
-                  tr(ref, 'town_ruled_mixed'),
-              ].join(' · '),
-              style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-            ),
-          ),
-        ]),
-      ));
-    }
-    if (focus != null) {
-      // The ways hang at pins on the map (a building, or a spot): a pin with
-      // several ways is one closed row with a count (way_pin_groups.dart).
-      groups = groupWaysByPin([
-        for (final i in shown)
-          WayPinEntry(
-            i,
-            switch (chart.ways.where((w) => w.id == '$i').firstOrNull) {
-              final way? when way.at != null =>
-                'at:${way.at!.dx.round()},${way.at!.dy.round()}',
-              final way? => 'b:${way.building}',
-              null => 'step:$i',
-            },
-            leads: banners['$i'] != null,
-          ),
-      ]);
-      if (infos == null && groups.isNotEmpty) {
-        rows.add(Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(
-            tr(ref, 'journey_city_places_here').toUpperCase(),
-            style: theme.textTheme.labelSmall
-                ?.copyWith(color: ink.ash, letterSpacing: 0.8),
-          ),
-        ));
-      }
-
-      // One way's row (inside a place's list), indented when [indent].
-      Widget wayRow(int i, {double indent = 0}) {
-        final s = steps[i];
-        final way = chart.ways.where((w) => w.id == '$i').firstOrNull;
-        final building = way == null ? '' : chart.buildingOf(way)?.name ?? '';
-        final target = building == s.label ? '' : building;
-        return InkWell(
-          key: ValueKey('journey_city_row_$i'),
-          onTap: () => onOpen(i),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(indent, 7, 0, 7),
-            decoration:
-                BoxDecoration(border: Border(top: BorderSide(color: ink.seam))),
-            child: Row(children: [
-              if (banners['$i'] case final banner?)
-                BannerPin(
-                  key: ValueKey('journey_row_banner_$i'),
-                  cat: banner.cat,
-                  color: s.locked
-                      ? banner.color
-                      : banner.cat.colorOn(ink,
-                          dark: theme.brightness == Brightness.dark),
-                  dark: theme.brightness == Brightness.dark,
-                  icon: s.locked ? Icons.lock_outline : null,
-                  scale: 0.8,
-                )
-              else ...[
-                numberDot(numbers['$i']!),
-                const SizedBox(width: 8),
-                kindDisc(s),
-              ],
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(s.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: s.locked ? ink.ash : null, height: 1.2)),
-              ),
-              if (target.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  flex: 0,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 96),
-                    child: Text(target,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: ink.ash)),
-                  ),
-                ),
-              ],
-            ]),
-          ),
-        );
-      }
-
-      // A pin's mark: its way's banner, else its kind's disc.
-      Widget pinLead(int i) {
-        final banner = banners['$i'];
-        if (banner == null) return kindDisc(steps[i]);
-        return BannerPin(
-          key: ValueKey('journey_row_banner_$i'),
-          cat: banner.cat,
-          color: steps[i].locked
-              ? banner.color
-              : banner.cat
-                  .colorOn(ink, dark: theme.brightness == Brightness.dark),
-          dark: theme.brightness == Brightness.dark,
-          icon: steps[i].locked ? Icons.lock_outline : null,
-          scale: 0.8,
-        );
-      }
-
-      if (infos != null) {
-        rows.addAll(placesRows(
-          context,
-          ref,
-          infos: infos,
-          standing: standing,
-          wayRow: wayRow,
-          onGo: goPlace,
-          onLeave: onLeavePlace,
-        ));
-      } else {
-        // The list names the places, one row each (no count, nothing to
-        // open in place); the ways show after a tap, as after a tap on the
-        // pin (v1.607).
-        for (final g in groups) {
-          final name = pinName(g.lead);
-          final allShut = g.members.every((i) => steps[i].locked);
-          rows.add(InkWell(
-            key: ValueKey(g.isPin
-                ? 'journey_city_pin_${g.lead}'
-                : 'journey_city_row_${g.lead}'),
-            onTap: () => g.isPin ? onOpenPin(g.members, name) : onOpen(g.lead),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: ink.seam))),
-              child: Row(children: [
-                SizedBox(width: 30, child: Center(child: pinLead(g.lead))),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: allShut ? ink.ash : null, height: 1.2)),
-                ),
-              ]),
-            ),
-          ));
-        }
-      }
-      // No way in the party's own district: a free walk (no time, no
-      // story) to each district it borders.
-      if (shown.isEmpty && focus == hereDistrict) {
-        for (final id in ref.watch(partyDistrictNeighboursProvider)) {
-          final d = chart.districts.where((d) => d.id == id).firstOrNull;
-          if (d == null) continue;
-          rows.add(InkWell(
-            key: ValueKey('journey_city_walk_$id'),
-            onTap: () => onWalk(id),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: ink.seam))),
-              child: Row(children: [
-                Icon(Icons.directions_walk, size: 20, color: d.colour),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: Text(
-                        tr(ref, 'journey_city_walk_to').replaceAll(
-                            '{district}', townNameInSentence(d.name)),
-                        style: theme.textTheme.bodyMedium)),
-              ]),
-            ),
-          ));
-        }
-      }
-    } else {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 4),
-        child: Text(tr(ref, 'journey_city_districts').toUpperCase(),
-            style: theme.textTheme.labelSmall
-                ?.copyWith(color: ink.ash, letterSpacing: 0.8)),
-      ));
-      for (final d in chart.districts) {
-        final standing = standings[d.id]!;
-        // A shut district is named (a rumour), never "?".
-        final known =
-            standing.locked || explored == null || explored!.contains(d.id);
-        final n = byDistrict[d.id]?.length ?? 0;
-        rows.add(InkWell(
-          key: ValueKey('journey_city_district_${d.id}'),
-          // A district not yet found is walked into (and so found), not
-          // looked at under its fog; a shut one is explained.
-          onTap: () => standing.locked
-              ? focusOrExplain(d.id)
-              : known
-                  ? onFocus(d.id)
-                  : onWalk(d.id),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration:
-                BoxDecoration(border: Border(top: BorderSide(color: ink.seam))),
-            child: Row(children: [
-              DistrictLead(
-                standing,
-                plain: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: known ? d.colour : Colors.transparent,
-                        border: Border.all(color: d.colour))),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(known ? d.name : '?',
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: known ? null : ink.ash)),
-                      DistrictStandingLine(standing),
-                    ]),
-              ),
-              Text(
-                  d.id == hereDistrict
-                      ? text.here
-                      : standing.locked
-                          ? ''
-                          : !known
-                              ? text.unexplored
-                              : (n == 0 ? '' : text.ways(n)),
-                  style: theme.textTheme.labelSmall?.copyWith(color: ink.ash)),
-            ]),
-          ),
-        ));
-      }
-    }
-
-    // With places, the map has the room alone until it is fully zoomed (the
-    // handle, or a pinch): then the list rises under it (v1.586).
-    Widget layout(bool full) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 11,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Walked off to another district, the street is left.
-                    if (inStreet)
-                      StreetViewScene(
-                        kind: street!.kind,
-                        name: street!.name,
-                        phase: ref.watch(dayPhaseProvider),
-                        sky: ref.watch(skyHereProvider)?.today().kind,
-                        pins: [
-                          for (final i in shown)
-                            StreetPin(
-                              index: i,
-                              label: steps[i].label,
-                              locked: steps[i].locked,
-                              child: streetPinOf(i),
-                            ),
-                        ],
-                        onPick: onOpen,
-                      )
-                    else
-                      ValueListenableBuilder<Offset?>(
-                        valueListenable: partyWalk,
-                        builder: (context, walkAt, _) => CityChartView(
-                          key: const ValueKey('journey_city_chart'),
-                          camera: places.camera,
-                          buildingNames: infos == null,
-                          partyAt:
-                              walkAt ?? (standing == null ? null : placeMark),
-                          chart: chart,
-                          look: look,
-                          text: text,
-                          explored: explored,
-                          hereDistrict: hereDistrict,
-                          focus: focus,
-                          focusToken: focusToken,
-                          controls: false,
-                          cards: false,
-                          numbers: numbers,
-                          banners: banners,
-                          bannersDark: chartDark,
-                          onFocus: focusOrExplain,
-                          locked: shutDistricts,
-                          holds: holds,
-                          onPick: (w) {
-                            final i = int.tryParse(w.id);
-                            if (i == null || i >= steps.length) return;
-                            // With places, a pin shows its place's card (a
-                            // second tap folds it); Go takes the party there.
-                            final place =
-                                infos?.where((p) => p.steps.contains(i));
-                            if (place == null || place.isEmpty) {
-                              final group = groups
-                                  .where((g) => g.members.contains(i))
-                                  .firstOrNull;
-                              if (group != null && group.isPin) {
-                                onOpenPin(group.members, pinName(group.lead));
-                              } else {
-                                onOpen(i);
-                              }
-                            } else {
-                              final id = place.first.id;
-                              places.card.value =
-                                  places.card.value == id ? null : id;
-                            }
-                          },
-                          onPickFog: (_) {},
-                          rulers: rulers,
-                          phase: ref.watch(dayPhaseProvider),
-                          services: [
-                            for (final s in townServices)
-                              CityChartService(
-                                  id: s.id,
-                                  kind: s.kind,
-                                  at: s.pin.at,
-                                  district: s.pin.district,
-                                  opens: s.opensSomething,
-                                  // The notice board says what waits on it.
-                                  badge: s.kind == 'notice_board'
-                                      ? boardContracts.length
-                                      : 0,
-                                  urgent: boardContracts.any((c) => c.done)),
-                          ],
-                          onService: (picked) => showTownServiceSheet(
-                              context,
-                              townServices
-                                  .firstWhere((s) => s.id == picked.id)),
-                        ),
-                      ),
-                    ...overlays,
-                    if (infos != null && hereDistrict != null)
-                      PlacesMapLayer(
-                        controller: places,
-                        infos: infos,
-                        districtId: hereDistrict!,
-                        partyAt: standing == null ? chart.here : placeMark,
-                        showHandle: standing == null,
-                        onGo: goPlace,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Align(alignment: Alignment.centerLeft, child: tabs),
-            ),
-            if (infos == null || standing != null || full)
-              Expanded(
-                flex: 9,
-                // The Journey's tour shows the rows as the ways to pick (v1.565).
-                child: TutorialTarget(
-                  id: 'journey.pick',
-                  child: ListView(
-                    key: const ValueKey('journey_city_list'),
-                    padding: EdgeInsets.zero,
-                    children: rows,
-                  ),
-                ),
-              ),
-          ],
-        );
-    if (infos == null) return layout(true);
-    return ValueListenableBuilder<bool>(
-      valueListenable: places.camera.fullZoom,
-      builder: (context, full, _) => layout(full),
     );
   }
 }

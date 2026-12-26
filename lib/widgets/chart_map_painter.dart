@@ -13,6 +13,7 @@ import '../data/world_map.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../theme/stitched_ink.dart';
+import '../theme/palette.dart';
 
 /// How the chart hides what the story has not reached.
 enum ChartFog {
@@ -84,13 +85,17 @@ class ChartMapPainter extends CustomPainter {
     this.heardOf = const {},
     this.goalId,
     this.detail = true,
-    this.globe,
+    this.names = true,
+    GlobeView? globe,
+    this.globeOf,
     this.sphereMaxScale = double.infinity,
     this.sphereScale,
+    this.labelInsetRight = 0,
     this.zoomOf,
     this.fogOf,
     Listenable? view,
-  }) : super(
+  })  : _fixedGlobe = globe,
+        super(
             repaint: Listenable.merge(
                 [frame, walk, _ready, if (view != null) view]));
 
@@ -154,8 +159,18 @@ class ChartMapPainter extends CustomPainter {
   /// Terrain, features and the trade roads drawn (off for a small chart).
   final bool detail;
 
+  /// The names drawn (off for a chart shown too small to read them: the
+  /// epilogue's, whose towns are named in the list under it).
+  final bool names;
+
   /// The chart as a sphere (v1.200, see chart_globe.dart), or flat.
-  final GlobeView? globe;
+  GlobeView? get globe => globeOf?.call() ?? _fixedGlobe;
+  final GlobeView? _fixedGlobe;
+
+  /// The sphere as it stands when it is painted, for a painter that
+  /// follows the turns and zooms itself (through `view`): the widget
+  /// holding it is not rebuilt on each of them.
+  final GlobeView Function()? globeOf;
 
   /// The most chart units to pixels a sphere is drawn at: on a wide box the
   /// ball stays the size it has at that scale (about 250 px across).
@@ -164,6 +179,10 @@ class ChartMapPainter extends CustomPainter {
   /// The exact chart units to canvas pixels the sphere is drawn at (v1.350:
   /// the ball fills a phone's width); null keeps [sphereMaxScale]'s rule.
   final double? sphereScale;
+
+  /// Screen pixels kept free of names along the right edge: the map's
+  /// button column sits there.
+  final double labelInsetRight;
 
   /// How close the chart is looked at (1 = the whole of it in the box):
   /// the names keep a readable size and the small detail shows as the
@@ -201,7 +220,14 @@ class ChartMapPainter extends CustomPainter {
   /// box, so a phone's map stays readable (v1.350).
   double _k = 1;
   static const double minPlacePx = 12.5;
-  static const double minRegionPx = 10;
+  static const double minRegionPx = 12;
+
+  /// The least the small print is drawn at on screen: the names of ranges
+  /// and woods, of villages and works, and the notes under a mark.
+  static const double minSmallPx = 12;
+
+  /// The least a clan's seat is named at.
+  static const double minSeatPx = 13;
 
   /// [n] pixels on the screen, in chart units: what stays one size however
   /// close the chart is looked at (the viewer scales the canvas by the zoom
@@ -229,10 +255,15 @@ class ChartMapPainter extends CustomPainter {
 
   /// Text with a dark halo (a stroked copy under the fill): readable over
   /// land, sea, roads and the fog's edge alike.
+  static final Map<(String, TextStyle, double, Color), TextPainter> _halos = {};
+
   void _haloText(Canvas canvas, String text, TextStyle style, Offset at,
       {Color? halo, double? width}) {
     final line = width ?? 2.4 / (_k * _viewZoom);
-    final back = TextPainter(
+    final colour = (halo ?? palette.land).withValues(alpha: 0.92);
+    final key = (text, style, line, colour);
+    if (_halos.length > 300) _halos.clear();
+    final back = _halos[key] ??= (TextPainter(
       text: TextSpan(
         text: text,
         style: style.copyWith(
@@ -242,11 +273,11 @@ class ChartMapPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeJoin = StrokeJoin.round
             ..strokeWidth = line
-            ..color = (halo ?? palette.land).withValues(alpha: 0.92),
+            ..color = colour,
         ),
       ),
       textDirection: TextDirection.ltr,
-    )..layout();
+    )..layout());
     back.paint(canvas, at);
     _layout(text, style.copyWith(shadows: const [])).paint(canvas, at);
   }
@@ -328,7 +359,7 @@ class ChartMapPainter extends CustomPainter {
       canvas.drawPath(
           path,
           Paint()
-            ..color = const Color(0xFF17151B).withValues(alpha: 0.8)
+            ..color = Palette.night9.withValues(alpha: 0.8)
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round
@@ -384,7 +415,7 @@ class ChartMapPainter extends CustomPainter {
 
   void _feature(Canvas canvas, ChartFeature f, Offset p) {
     final ink = palette.place;
-    final dark = const Color(0xFF17151B).withValues(alpha: 0.8);
+    final dark = Palette.night9.withValues(alpha: 0.8);
     // About 26 px across at least once the chart is looked at closer, on a
     // small plate so it reads over dark and light ground alike.
     final sc = math.max((_m * 1.3).clamp(0.3, 1.3), _px(26 * _grow) / 8.4);
@@ -402,7 +433,7 @@ class ChartMapPainter extends CustomPainter {
         final field = Paint()
           ..color = ink.withValues(alpha: 0.45)
           ..strokeWidth = 0.25;
-        final fx = (seed % 2 == 0 ? 4.0 : -8.5), fy = -1.5;
+        final fx = (seed.isEven ? 4.0 : -8.5), fy = -1.5;
         for (var i = 0; i < 4; i++) {
           canvas.drawLine(
               Offset(fx, fy + i * 0.9), Offset(fx + 4.5, fy + i * 0.9), field);
@@ -785,12 +816,56 @@ class ChartMapPainter extends CustomPainter {
   ui.Image? _globeSkin(ChartRelief relief) {
     final key = _skinKey(relief);
     final made = _skins[key];
-    if (made != null) return made;
+    if (made != null) {
+      _lastSkinKey = key;
+      return made;
+    }
     if (!_skinsPending.containsKey(key)) {
       prepareSkin().then((_) => _ready.value++);
     }
+    // Until it is made, the same look at another detail stands in (the
+    // coarse ball only where there is none): no flash on the way.
+    final family = _skinFamily(key);
+    for (final e in _skins.entries) {
+      if (_skinFamily(e.key) == family) return e.value;
+    }
     return null;
   }
+
+  /// A skin's key without its detail: the look and the layer it is of.
+  static String _skinFamily(String key) =>
+      key.substring(0, key.lastIndexOf(':'));
+
+  /// The spheres on screen, and the skin the last one was drawn with.
+  static int _globes = 0;
+  static String? _lastSkinKey;
+
+  /// A sphere came on screen ([globeGone] when it leaves).
+  static void globeShown() => _globes++;
+
+  /// A sphere left the screen. When it was the last, its skins are let go
+  /// (about 11 MB for a look) but one: the one the World opens with, in the
+  /// look last drawn, so coming back shows the same ball at once. The rest
+  /// are made again when they are next looked at.
+  static void globeGone() {
+    if (_globes > 0) _globes--;
+    if (_globes > 0) return;
+    String? keep;
+    final last = _lastSkinKey;
+    if (last != null) {
+      final opening = '${_skinFamily(last)}:1';
+      keep = _skins.containsKey(opening)
+          ? opening
+          : (_skins.containsKey(last) ? last : null);
+    }
+    for (final key in _skins.keys.toList()) {
+      if (key != keep) _skins.remove(key)!.dispose();
+    }
+  }
+
+  /// How many skins are kept (for the tests).
+  @visibleForTesting
+  static int get debugSkinCount => _skins.length;
 
   /// Renders the flat chart into the sphere's skin for this look and
   /// detail, and keeps it; done once per key, and a render already under
@@ -832,57 +907,96 @@ class ChartMapPainter extends CustomPainter {
   /// The sphere with the chart wrapped on it: the sky, the open sea, a
   /// mesh over the chart's rectangle textured with its skin (each vertex
   /// lifted by its height), then the parallels and meridians.
+  static const double _meshStep = 3.0;
+  static const int _meshCols =
+      worldMapWidth ~/ 3 + (worldMapWidth % 3 == 0 ? 1 : 2);
+  static const int _meshRows =
+      worldMapHeight ~/ 3 + (worldMapHeight % 3 == 0 ? 1 : 2);
+  static Offset _meshPoint(int i, int j) => Offset(
+      math.min(i * _meshStep, worldMapWidth * 1.0),
+      math.min(j * _meshStep, worldMapHeight * 1.0));
+  static final Map<ChartGeography, Float32List> _meshLifts = {};
+  static final Map<int, Float32List> _meshTexture = {};
+
+  static Float32List _liftsOf(ChartGeography geography) {
+    final climate = ChartClimate.of(geography);
+    final lifts = Float32List(_meshCols * _meshRows);
+    for (var j = 0; j < _meshRows; j++) {
+      for (var i = 0; i < _meshCols; i++) {
+        lifts[j * _meshCols + i] =
+            climate.elevationAt(_meshPoint(i, j)) * _reliefLift;
+      }
+    }
+    return lifts;
+  }
+
+  static Float32List _textureOf(double s) {
+    final texture = Float32List(_meshCols * _meshRows * 2);
+    for (var j = 0; j < _meshRows; j++) {
+      for (var i = 0; i < _meshCols; i++) {
+        final p = _meshPoint(i, j), k = j * _meshCols + i;
+        texture[k * 2] = p.dx * s;
+        texture[k * 2 + 1] = p.dy * s;
+      }
+    }
+    return texture;
+  }
+
   void _paintGlobeSkinned(Canvas canvas, GlobeView g, ui.Image skin) {
     canvas.drawRect(_whole, Paint()..color = palette.fog);
     canvas.drawCircle(g.centre, g.radius, Paint()..color = palette.sea);
-    final climate = ChartClimate.of(geography);
     final s = skin.width / worldMapWidth;
-    const step = 3.0;
-    final cols = (worldMapWidth / step).ceil() + 1;
-    final rows = (worldMapHeight / step).ceil() + 1;
+    const cols = _meshCols, rows = _meshRows;
+    // What does not change as the ball turns is worked out once: each
+    // point's height (per world) and its place in the skin (per skin size).
+    final lifts = _meshLifts[geography] ??= _liftsOf(geography);
+    final texture = _meshTexture[skin.width] ??= _textureOf(s);
     final positions = Float32List(cols * rows * 2);
-    final texture = Float32List(cols * rows * 2);
     final shown = List<bool>.filled(cols * rows, false);
     for (var j = 0; j < rows; j++) {
       for (var i = 0; i < cols; i++) {
-        final p = Offset(math.min(i * step, worldMapWidth * 1.0),
-            math.min(j * step, worldMapHeight * 1.0));
+        final p = _meshPoint(i, j);
         final k = j * cols + i;
-        texture[k * 2] = p.dx * s;
-        texture[k * 2 + 1] = p.dy * s;
         if (!g.visible(p)) continue;
         shown[k] = true;
         var q = g.clamp(p);
-        final lift = climate.elevationAt(p) * _reliefLift;
+        final lift = lifts[k];
         if (lift > 0) q = g.centre + (q - g.centre) * (1 + lift);
         positions[k * 2] = q.dx;
         positions[k * 2 + 1] = q.dy;
       }
     }
-    final indices = <int>[];
+    final indices = Uint16List((cols - 1) * (rows - 1) * 6);
+    var n = 0;
     for (var j = 0; j + 1 < rows; j++) {
       for (var i = 0; i + 1 < cols; i++) {
         final a = j * cols + i, b = a + 1, c = a + cols, d = c + 1;
         if (!shown[a] || !shown[b] || !shown[c] || !shown[d]) continue;
-        indices
-          ..add(a)
-          ..add(b)
-          ..add(c)
-          ..add(b)
-          ..add(d)
-          ..add(c);
+        indices[n++] = a;
+        indices[n++] = b;
+        indices[n++] = c;
+        indices[n++] = b;
+        indices[n++] = d;
+        indices[n++] = c;
       }
     }
-    if (indices.isNotEmpty) {
+    if (n > 0) {
       final vertices = ui.Vertices.raw(ui.VertexMode.triangles, positions,
-          textureCoordinates: texture, indices: Uint16List.fromList(indices));
+          textureCoordinates: texture,
+          indices: Uint16List.sublistView(indices, 0, n));
       canvas.drawVertices(
           vertices,
           BlendMode.srcOver,
           Paint()
             ..shader = ui.ImageShader(skin, TileMode.clamp, TileMode.clamp,
                 Matrix4.identity().storage,
-                filterQuality: FilterQuality.medium));
+                // Close up the skin is stretched several times: it is shown
+                // as hard pixels, not smoothed into a blur. Far off, where
+                // it is shrunk, it stays smooth (hard, it would shimmer).
+                // The change falls on the step where the skin itself gets
+                // finer.
+                filterQuality:
+                    _lod >= 1 ? FilterQuality.none : FilterQuality.medium));
     }
     final grid = Paint()
       ..color = palette.seaLine.withValues(alpha: 0.7)
@@ -1115,7 +1229,7 @@ class ChartMapPainter extends CustomPainter {
         canvas.drawPath(
             _line(line),
             Paint()
-              ..color = const Color(0xFF17151B).withValues(alpha: 0.3)
+              ..color = Palette.night9.withValues(alpha: 0.3)
               ..style = PaintingStyle.stroke
               ..strokeCap = StrokeCap.round
               ..strokeWidth = range.size * 0.4);
@@ -1326,7 +1440,7 @@ class ChartMapPainter extends CustomPainter {
   }
 
   void _terrain(Canvas canvas, ChartRelief relief, {bool fine = false}) {
-    const shadow = Color(0xFF17151B);
+    const shadow = Palette.night9;
     for (final m in fine ? relief.fineTerrain : relief.terrain) {
       if (!_vis(m.at)) continue;
       final colours = chartBiome(geography.zones[m.zone].biome);
@@ -1448,7 +1562,7 @@ class ChartMapPainter extends CustomPainter {
           canvas.drawPath(
               path,
               Paint()
-                ..color = const Color(0xFFC9A86A).withValues(alpha: 0.7)
+                ..color = Palette.orange60a.withValues(alpha: 0.7)
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 0.35);
           canvas.drawPath(
@@ -1475,7 +1589,7 @@ class ChartMapPainter extends CustomPainter {
               Offset(p.dx - s * 0.3, p.dy - s),
               Offset(p.dx + s * 0.3, p.dy - s),
               Paint()
-                ..color = const Color(0xFFE0762B).withValues(alpha: 0.7)
+                ..color = Palette.emberDark.withValues(alpha: 0.7)
                 ..strokeWidth = 0.3);
         case TerrainKind.crack:
           canvas.drawLine(
@@ -1491,8 +1605,8 @@ class ChartMapPainter extends CustomPainter {
             ..lineTo(p.dx + s * 0.5, p.dy + s * 0.6)
             ..lineTo(p.dx - s * 0.4, p.dy + s * 0.3)
             ..close();
-          canvas.drawPath(path,
-              Paint()..color = const Color(0xFFE9E6DF).withValues(alpha: 0.3));
+          canvas.drawPath(
+              path, Paint()..color = Palette.paper89a.withValues(alpha: 0.3));
           canvas.drawPath(
               path,
               Paint()
@@ -1509,7 +1623,7 @@ class ChartMapPainter extends CustomPainter {
               p + Offset(s * 0.3, s), p + Offset(s, -s * 0.3), paint);
         case TerrainKind.salt:
           final paint = Paint()
-            ..color = const Color(0xFFF1EBDD).withValues(alpha: 0.45)
+            ..color = Palette.amber91.withValues(alpha: 0.45)
             ..strokeWidth = 0.25;
           canvas.drawLine(p + Offset(-s, 0), p + Offset(s, 0), paint);
           canvas.drawLine(p + Offset(0, -s), p + Offset(0, s), paint);
@@ -1520,13 +1634,13 @@ class ChartMapPainter extends CustomPainter {
           canvas.drawPath(
               path,
               Paint()
-                ..color = const Color(0xFFE9B48A).withValues(alpha: 0.7)
+                ..color = Palette.orange73a.withValues(alpha: 0.7)
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 0.35);
         case TerrainKind.hatch:
           // Snow lying in drifts: three short strokes.
           final drift = Paint()
-            ..color = const Color(0xFFF4F7FA).withValues(alpha: 0.55)
+            ..color = Palette.blue97a.withValues(alpha: 0.55)
             ..strokeWidth = 0.22;
           for (var i = -1; i <= 1; i++) {
             canvas.drawLine(p + Offset(-s * 1.4, i * s * 0.9),
@@ -1555,7 +1669,7 @@ class ChartMapPainter extends CustomPainter {
           ..lineTo(right.dx, right.dy)
           ..lineTo(p.dx + 0.3, right.dy)
           ..close(),
-        Paint()..color = const Color(0xFF17151B).withValues(alpha: 0.65));
+        Paint()..color = Palette.night9.withValues(alpha: 0.65));
     canvas.drawPath(
         Path()
           ..moveTo(left.dx, left.dy)
@@ -1585,8 +1699,8 @@ class ChartMapPainter extends CustomPainter {
           Paint()..color = const Color(0xFFE6ECF2).withValues(alpha: 0.85));
     }
     if (ember) {
-      canvas.drawCircle(Offset(p.dx, top.dy + 0.4), 0.4,
-          Paint()..color = const Color(0xFFE0762B));
+      canvas.drawCircle(
+          Offset(p.dx, top.dy + 0.4), 0.4, Paint()..color = Palette.emberDark);
     }
   }
 
@@ -1623,17 +1737,40 @@ class ChartMapPainter extends CustomPainter {
     }
   }
 
-  TextPainter _layout(String text, TextStyle style) => TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.ltr,
-      )..layout();
+  /// Names laid out, kept by their text and style: turning the ball draws
+  /// the same names at the same size frame after frame.
+  static final Map<(String, TextStyle), TextPainter> _laidOut = {};
+
+  /// A road's bends, kept: the same two ends and seed always wind the
+  /// same way, and the ball draws every road again on each turn.
+  static final Map<(Offset, Offset, int, int, double), List<Offset>> _wound =
+      {};
+  static List<Offset> _winding(Offset a, Offset b,
+          {required int seed, int bends = 3, double amp = 0.16}) =>
+      _wound[(a, b, seed, bends, amp)] ??=
+          windingRoad(a, b, seed: seed, bends: bends, amp: amp);
+
+  TextPainter _layout(String text, TextStyle style) {
+    final key = (text, style);
+    final made = _laidOut[key];
+    if (made != null) return made;
+    // A zoom lays every name out anew at each step: start over before the
+    // store grows without end.
+    if (_laidOut.length > 600) _laidOut.clear();
+    return _laidOut[key] = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+    )..layout();
+  }
 
   /// Every name on the chart, set where it fits: each reached place's
   /// name beside its mark (right, left, above or below, the first spot
   /// inside the chart and clear of the other names and marks), then the
   /// regions' names where there is room for them.
   void _names(Canvas canvas, Landmark? standing) {
-    final bounds = _whole.deflate(1);
+    if (!names) return;
+    final bounds = Rect.fromLTRB(_whole.left + 1, _whole.top + 1,
+        _whole.right - 1 - labelInsetRight / _k, _whole.bottom - 1);
     final reached = [
       for (final l in worldMapLandmarks)
         if (discovered.contains(l.id)) l,
@@ -1810,7 +1947,8 @@ class ChartMapPainter extends CustomPainter {
         fontFamily: InkFonts.system,
         fontSize: _font(5, minRegionPx),
         letterSpacing: 1.2 * t,
-        color: palette.label.withValues(alpha: named ? 1 : 0.6),
+        color: palette.landName
+            .withValues(alpha: named ? 1 : ChartPalette.unreachedLandName),
       );
       final painter = _layout(text, style);
       final size = Size(painter.width, painter.height);
@@ -1846,7 +1984,7 @@ class ChartMapPainter extends CustomPainter {
         TextStyle(
           fontFamily: InkFonts.prose,
           fontStyle: FontStyle.italic,
-          fontSize: 4.6 * t,
+          fontSize: _font(4.6, minSmallPx),
           color: const Color(0xFFA39DAE).withValues(alpha: 0.9),
         ),
       );
@@ -1879,7 +2017,7 @@ class ChartMapPainter extends CustomPainter {
             f.name(language),
             TextStyle(
               fontFamily: seat ? InkFonts.display : InkFonts.prose,
-              fontSize: _font(seat ? 5.2 : 4.2, seat ? 12 : 11),
+              fontSize: _font(seat ? 5.2 : 4.2, seat ? minSeatPx : minSmallPx),
               color: colour.withValues(alpha: 0.9),
               shadows: [Shadow(color: palette.land, blurRadius: 1.5 * t)],
             )
@@ -1889,7 +2027,7 @@ class ChartMapPainter extends CustomPainter {
             f.note(language),
             TextStyle(
               fontFamily: InkFonts.system,
-              fontSize: _font(3.2, 10),
+              fontSize: _font(3.2, minSmallPx),
               color: palette.label.withValues(alpha: 0.9),
             )
           ),
@@ -1997,10 +2135,8 @@ class ChartMapPainter extends CustomPainter {
           // Hunted red through grey to sworn gold.
           final t = ((standing + 100) / 200).clamp(0.0, 1.0);
           final colour = t < 0.5
-              ? Color.lerp(
-                  const Color(0xFFD9544D), const Color(0xFF8A8F98), t * 2)!
-              : Color.lerp(const Color(0xFF8A8F98), const Color(0xFFF2C14E),
-                  (t - 0.5) * 2)!;
+              ? Color.lerp(Palette.bloodDark, Palette.stone57, t * 2)!
+              : Color.lerp(Palette.stone57, Palette.goldDark, (t - 0.5) * 2)!;
           canvas.drawPath(
               path, Paint()..color = colour.withValues(alpha: 0.32));
         }
@@ -2009,7 +2145,7 @@ class ChartMapPainter extends CustomPainter {
 
     // The towns about the places reached (v1.202): houses round each, a
     // wall round the big ones; the fog must not give the rest away.
-    final roofDark = Color.lerp(palette.roofs, const Color(0xFF17151B), 0.4)!;
+    final roofDark = Color.lerp(palette.roofs, Palette.night9, 0.4)!;
     for (final l in worldMapLandmarks) {
       if (l.atSea || !discovered.contains(l.id)) continue;
       if (!_vis(geography.of(l))) continue;
@@ -2081,8 +2217,8 @@ class ChartMapPainter extends CustomPainter {
         canvas.translate(p.dx, p.dy);
         canvas.scale(m.clamp(0.35, 1.0));
         if (shopPlaces.contains(l.id)) {
-          canvas.drawCircle(const Offset(5, -5), 2.4,
-              Paint()..color = const Color(0xFFF2C14E));
+          canvas.drawCircle(
+              const Offset(5, -5), 2.4, Paint()..color = Palette.goldDark);
           canvas.drawCircle(
               const Offset(5, -5),
               2.4,
@@ -2098,7 +2234,7 @@ class ChartMapPainter extends CustomPainter {
                 ..lineTo(-5, -7)
                 ..lineTo(-2, -2)
                 ..close(),
-              Paint()..color = const Color(0xFF7DBE6A));
+              Paint()..color = Palette.healDark);
         }
         canvas.restore();
       }
@@ -2111,7 +2247,7 @@ class ChartMapPainter extends CustomPainter {
           continue;
         }
         final seed = chartSeed('${a.dx},${a.dy}-${b.dx},${b.dy}');
-        final path = _line(windingRoad(a, b, seed: seed, amp: 0.12));
+        final path = _line(_winding(a, b, seed: seed, amp: 0.12));
         _road(canvas, path, palette.label.withValues(alpha: 0.95),
             width: 0.85 * w, cased: true, dash: 3.4 * w, gap: 2.4 * w);
       }
@@ -2168,7 +2304,7 @@ class ChartMapPainter extends CustomPainter {
         final seaLeg =
             a.atSea || b.atSea || (a.id == 'shore' && b.id == 'candlehold');
         canvas.drawPath(
-            _line(windingRoad(from, to,
+            _line(_winding(from, to,
                 seed: chartSeed('${a.id}-${b.id}'),
                 bends: seaLeg ? 2 : 3,
                 amp: seaLeg ? 0.08 : 0.16)),
@@ -2228,7 +2364,7 @@ class ChartMapPainter extends CustomPainter {
       final seaLeg =
           a.atSea || b.atSea || (a.id == 'shore' && b.id == 'candlehold');
       final seed = chartSeed('${a.id}-${b.id}');
-      final path = _line(windingRoad(from, to,
+      final path = _line(_winding(from, to,
           seed: seed, bends: seaLeg ? 2 : 3, amp: seaLeg ? 0.08 : 0.16));
       final colour = (chapterFilter == 0 || a.chapter == chapterFilter
               ? chapterColor(a.chapter)
@@ -2287,7 +2423,7 @@ class ChartMapPainter extends CustomPainter {
             p,
             dot,
             Paint()
-              ..color = const Color(0xFF17151B).withValues(alpha: 0.6)
+              ..color = Palette.night9.withValues(alpha: 0.6)
               ..style = PaintingStyle.stroke
               ..strokeWidth = math.max(0.4 * m, _px(0.8 * _grow)));
       }
@@ -2301,7 +2437,7 @@ class ChartMapPainter extends CustomPainter {
             p,
             ring,
             Paint()
-              ..color = const Color(0xFF17151B).withValues(alpha: 0.85)
+              ..color = Palette.night9.withValues(alpha: 0.85)
               ..style = PaintingStyle.stroke
               ..strokeWidth = math.max(3 * m, _px(4 * _grow)));
         canvas.drawCircle(
@@ -2383,7 +2519,7 @@ class ChartMapPainter extends CustomPainter {
       canvas.translate(shown.dx, shown.dy);
       canvas.scale(m.clamp(0.4, 1.0));
       const x = 0.0, y = 0.0;
-      final cloak = Paint()..color = const Color(0xFFA8A194);
+      final cloak = Paint()..color = Palette.ashDark;
       canvas.drawPath(
           Path()
             ..moveTo(x - 1.8, y)

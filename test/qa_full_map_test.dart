@@ -30,18 +30,11 @@ import 'package:narrative_data_app/providers/expedition_active_provider.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 List<String> _collectOverflows(WidgetTester tester) {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 
@@ -135,9 +128,7 @@ void main() {
     Widget? home,
   }) async {
     SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, size);
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

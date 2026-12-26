@@ -10,6 +10,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/character_screen.dart';
 import 'package:narrative_data_app/screens/inventory_screen.dart';
 import 'package:narrative_data_app/widgets/ink_fold.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -42,9 +43,7 @@ void main() {
 
   testWidgets('the inventory lays its slots out as tiles at phone width',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 800));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     // The notifier reads its saved game first; the session loads after.
@@ -79,9 +78,7 @@ void main() {
   testWidgets(
       'the Character tab has three tabs, the perks in Gifts, and no Clans card',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 800));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: Scaffold(body: CharacterScreen(embedded: true))),
     ));

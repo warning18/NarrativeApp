@@ -185,6 +185,27 @@ void main() {
       expect(result.blockAmount, 0);
     });
 
+    test('a shield bash\'s Stun carries no source (only Shock\'s is electric)',
+        () {
+      const bash = <String, dynamic>{
+        'warrior_shield_bash': {
+          'damageMod': 2,
+          'damageMultiplier': 1.0,
+          'healAmount': 0,
+          'inflictsStatus': 'Stun',
+          'statusDuration': 1,
+        },
+      };
+      final stun = resolvePlayerFace(
+        face(type: 'Skill', linkedSkillID: 'warrior_shield_bash'),
+        bash,
+        10,
+      ).inflictedStatus!;
+      expect(stun.type, StatusEffectType.stun);
+      expect(stun.source, isNull);
+      expect(isShockStunned([stun]), isFalse);
+    });
+
     test(
         'a Skill face whose skill sets inflictsStatus returns it on the '
         'result', () {
@@ -941,33 +962,6 @@ void main() {
       expect(skillTierUpgradeCost(0), 1000);
       expect(skillTierUpgradeCost(1), 2000);
       expect(skillTierUpgradeCost(2), 3000);
-    });
-  });
-
-  group('professionLootAffinityBonus', () {
-    test('a matching scalingStat grants the bonus', () {
-      final staff = {'itemID': 'staff_t3', 'scalingStat': 'intelligence'};
-      expect(professionLootAffinityBonus(staff, 'intelligence'), 20);
-    });
-
-    test('a non-matching scalingStat grants nothing', () {
-      final staff = {'itemID': 'staff_t3', 'scalingStat': 'intelligence'};
-      expect(professionLootAffinityBonus(staff, 'strength'), 0);
-    });
-
-    test('an empty preferredScalingStat (e.g. Cleric) never grants a bonus',
-        () {
-      final staff = {'itemID': 'staff_t3', 'scalingStat': 'intelligence'};
-      expect(professionLootAffinityBonus(staff, ''), 0);
-    });
-
-    test('an item with no scalingStat field grants nothing', () {
-      final potion = {'itemID': 'health_potion'};
-      expect(professionLootAffinityBonus(potion, 'intelligence'), 0);
-    });
-
-    test('a null item grants nothing', () {
-      expect(professionLootAffinityBonus(null, 'intelligence'), 0);
     });
   });
 

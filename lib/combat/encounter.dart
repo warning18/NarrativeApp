@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/climate.dart' show WeatherKind;
 import '../models/story_node.dart';
 import 'battlefield_condition.dart';
 import 'combat_engine.dart' show zoneTierMultiplier;
@@ -52,6 +53,7 @@ class EncounterModifiers {
     this.rewardMultiplier = 1.0,
     this.healthMultiplier = 1.0,
     this.difficultyMultiplier = 1.0,
+    this.damageMultiplier = 1.0,
     this.chapter,
     this.isHunt = false,
     this.isHunterAmbush = false,
@@ -61,6 +63,7 @@ class EncounterModifiers {
     this.forcedCondition,
     this.forcedAnomaly,
     this.forcedStage,
+    this.placeId,
     this.forceElite = false,
     this.keepWounds = false,
     this.tutorial = false,
@@ -68,6 +71,30 @@ class EncounterModifiers {
     this.hostFight = false,
     this.forcedGoal,
     this.forcedSquad,
+    this.tower = false,
+    this.calmOpening = false,
+    this.noAmbush = false,
+    this.openingDieFaces = const [],
+    this.autoFirstRoll = false,
+    this.foeDice = false,
+    this.foeDiceRead = 0,
+    this.foeRealDice = false,
+    this.armourMeter = false,
+    this.towerCarver = true,
+    this.towerKindlerSpells = true,
+    this.towerCoreSleeps = false,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
+    this.towerBlowCap,
+    this.towerPresence = 0,
+    this.towerMageMana = 0,
+    this.towerFloor = 0,
+    this.openingDieAssignments = const {},
+    this.sky,
+    this.skyStorm = false,
+    this.towerSkyPairs = false,
+    this.conditionTold = false,
+    this.practiceFaces = const [],
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -93,6 +120,11 @@ class EncounterModifiers {
   /// Health AND damage multiplier on every enemy of the fight -- a zone's
   /// tier (see [zoneTierMultiplier]); stacks with the chapter curve.
   final double difficultyMultiplier;
+
+  /// A damage-only multiplier on every enemy of the fight, after the curve
+  /// (the Tower's early floors on rules 5: the hero's unlock health factor,
+  /// towerEarlyDamageFor); 1, the damage as the curve gives it.
+  final double damageMultiplier;
 
   /// The story chapter this fight belongs to, for the chapter difficulty
   /// curve and the chest's loot window; null derives it from the current
@@ -128,6 +160,12 @@ class EncounterModifiers {
   final FieldAnomalyPlan? forcedAnomaly;
   final FightStage? forcedStage;
 
+  /// The place the fight happens in, when it is not where the story stands
+  /// (v1.921: an expedition's zone, a land crossing's arrival): a geography
+  /// id the fight's background may draw by. It changes no rule: the stage is
+  /// still [forcedStage] or the place's own (fight_ground_rule.dart).
+  final String? placeId;
+
   /// A lone enemy that is Elite for certain (a road event's champion, see
   /// road_events.dart), instead of rolling for it.
   final bool forceElite;
@@ -158,6 +196,121 @@ class EncounterModifiers {
   /// enemy), instead of rolling them (v1.215, see squad.dart).
   final List<SquadRole?>? forcedSquad;
 
+  /// A floor of the Tower (v1.845, lib/data/tower/): no scene behind it, so
+  /// no chest, no gold or XP, no threat and no weather, and nothing told to
+  /// the story's next scene; the Tower takes the result.
+  final bool tower;
+
+  /// A plain opening (the Tower's calm first fight, tower_calm_first.dart):
+  /// no Elite, no affix and no doctrine rolled, no battlefield condition.
+  final bool calmOpening;
+
+  /// No Ambush in this fight's rolled battlefield condition (the Tower's
+  /// floors 1 to 3 from rules 22: "ambushes are random but should not
+  /// appear on floors 1 to 3"); the other conditions roll as before.
+  final bool noAmbush;
+
+  /// A second die the player rolls once as the party's first round opens,
+  /// before their own (the Tower's rules-10 Spare die,
+  /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
+  /// placed on them by face index. Empty, none (every other fight).
+  final List<Map<String, dynamic>> openingDieFaces;
+  final Map<String, String> openingDieAssignments;
+
+  /// A Tower fight whose rounds open with the dice already rolled (the
+  /// climb's TowerRun.autoFirstRoll, F8's A): the first tap is Confirm or
+  /// Reroll. False, every other fight.
+  final bool autoFirstRoll;
+
+  /// The foes' dice (foe_die.dart, version B): each round opens with the
+  /// foes throwing their dice, set on the moves they already rolled. It
+  /// shows the roll; it changes no rule.
+  final bool foeDice;
+
+  /// The Perception the foes' dice are read with over the party's own (the
+  /// Tower's early floors, tower_gentle_start.dart): only the dice's picture
+  /// reads it, not the telegraph badges. 0 elsewhere.
+  final int foeDiceRead;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the Tower's
+  /// trial): each foe's move is its die's roll.
+  final bool foeRealDice;
+
+  /// Armour as a fight meter (armour_meter.dart) in a Tower fight: the
+  /// climb's switch (TowerRun.armourMeter). A story fight reads
+  /// armourMeterStoryOn as it opens instead.
+  final bool armourMeter;
+
+  /// The Carver (carver_core.dart) in a Tower fight: false for a climb begun
+  /// on rules before [towerCarverRules] (tower_tables.dart), which keeps the
+  /// warrior it began with. Read only with [tower].
+  final bool towerCarver;
+
+  /// The hero's core sleeps in this fight (an Inker's Edge or a Tracker's
+  /// Aim in a gated Green Descent, tower_run.dart's towerCoreSleepsOf): the
+  /// fight says so where the core's bar would be. Read only with [tower].
+  final bool towerCoreSleeps;
+
+  /// The Kindler's spells feed the Watchfire (kindler_core.dart): false for a
+  /// climb begun on rules before towerKindlerSpellRules (tower_tables.dart).
+  /// Read only with [tower].
+  final bool towerKindlerSpells;
+
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
+
+  /// One foe blow's most on the player, a share of their max health (the
+  /// Tower's first floors, tower_gentle_start.dart); null, none.
+  final double? towerBlowCap;
+
+  /// The Tower hero's Presence on an ordinary floor (fight_length.dart's
+  /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
+  /// 0, every other fight.
+  final int towerPresence;
+
+  /// The Tower's Mage mana trial (tower_pace.dart): the Ash Well opens the
+  /// fight with this much mana (at most its max), not none.
+  final int towerMageMana;
+
+  /// The Tower floor this fight is on (0 outside the Tower): the Drawer's
+  /// trial kit follows it (drawer_rime.dart's rimeSpellsAt, rimeSkillsAt).
+  final int towerFloor;
+
+  /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
+  /// the floor's own, in place of the day's, its WeatherEffects in play),
+  /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
+  /// Tower fight under no sky (as before rules 13). Read only with [tower].
+  final WeatherKind? sky;
+
+  /// The [sky] is a storm (TowerSky.storm): under rain, it puts every Burn
+  /// out each round (status_effect.dart's stormDouse).
+  final bool skyStorm;
+
+  /// The [sky] gives and takes by the Tower's pairs (rules 29,
+  /// weather_effects.dart's towerSkyPairs), not by its elements.
+  final bool towerSkyPairs;
+
+  /// The battlefield condition was told before the fight (rules 29,
+  /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
+  /// other.
+  final bool conditionTold;
+
+  /// The Tower's practice fight (lib/tutorial/practice_fight.dart): the
+  /// hero's first rolls land on these face indices, in order, rerolls
+  /// included, so that the lesson shows its payoff (the user's "keep the
+  /// fixed first rolls"). Empty in every other fight: the dice are random.
+  final List<int> practiceFaces;
+
+  /// Whether this is the Tower's practice fight.
+  bool get practice => practiceFaces.isNotEmpty;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
@@ -165,6 +318,7 @@ class EncounterModifiers {
       rewardMultiplier == 1.0 &&
       healthMultiplier == 1.0 &&
       difficultyMultiplier == 1.0 &&
+      damageMultiplier == 1.0 &&
       chapter == null &&
       !isHunt &&
       !isHunterAmbush &&
@@ -174,13 +328,16 @@ class EncounterModifiers {
       forcedCondition == null &&
       forcedAnomaly == null &&
       forcedStage == null &&
+      placeId == null &&
       !forceElite &&
       !keepWounds &&
       !tutorial &&
       !luckyDieReveal &&
       !hostFight &&
       forcedGoal == null &&
-      forcedSquad == null;
+      forcedSquad == null &&
+      openingDieFaces.isEmpty &&
+      sky == null;
 
   /// The same modifiers stamped with a fight's chapter and/or zone-tier
   /// multiplier (an expedition applies its zone's to every draw), or made
@@ -189,7 +346,8 @@ class EncounterModifiers {
           {int? chapter,
           double? difficultyMultiplier,
           bool? hostFight,
-          FightStage? forcedStage}) =>
+          FightStage? forcedStage,
+          String? placeId}) =>
       EncounterModifiers(
         forcedAffixes: forcedAffixes,
         namedEnemyName: namedEnemyName,
@@ -197,6 +355,7 @@ class EncounterModifiers {
         rewardMultiplier: rewardMultiplier,
         healthMultiplier: healthMultiplier,
         difficultyMultiplier: difficultyMultiplier ?? this.difficultyMultiplier,
+        damageMultiplier: damageMultiplier,
         chapter: chapter ?? this.chapter,
         isHunt: isHunt,
         isHunterAmbush: isHunterAmbush,
@@ -206,13 +365,37 @@ class EncounterModifiers {
         forcedCondition: forcedCondition,
         forcedAnomaly: forcedAnomaly,
         forcedStage: forcedStage ?? this.forcedStage,
+        placeId: placeId ?? this.placeId,
         forceElite: forceElite,
+        calmOpening: calmOpening,
+        noAmbush: noAmbush,
         keepWounds: keepWounds,
         tutorial: tutorial,
         luckyDieReveal: luckyDieReveal,
         hostFight: hostFight ?? this.hostFight,
         forcedGoal: forcedGoal,
         forcedSquad: forcedSquad,
+        openingDieFaces: openingDieFaces,
+        openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
+        foeDice: foeDice,
+        foeDiceRead: foeDiceRead,
+        foeRealDice: foeRealDice,
+        armourMeter: armourMeter,
+        towerCarver: towerCarver,
+        towerKindlerSpells: towerKindlerSpells,
+        towerCoreSleeps: towerCoreSleeps,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
+        towerBlowCap: towerBlowCap,
+        towerPresence: towerPresence,
+        towerMageMana: towerMageMana,
+        towerFloor: towerFloor,
+        sky: sky,
+        skyStorm: skyStorm,
+        towerSkyPairs: towerSkyPairs,
+        conditionTold: conditionTold,
+        practiceFaces: practiceFaces,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the
@@ -281,6 +464,7 @@ class EncounterModifiers {
         forcedCondition: own.forcedCondition,
         forcedAnomaly: own.forcedAnomaly,
         forcedStage: own.forcedStage,
+        placeId: own.placeId,
         keepWounds: own.keepWounds,
         tutorial: own.tutorial,
         luckyDieReveal: own.luckyDieReveal,
@@ -331,6 +515,7 @@ class EncounterModifiers {
         rewardMultiplier: rewardMultiplier ?? this.rewardMultiplier,
         healthMultiplier: healthMultiplier ?? this.healthMultiplier,
         difficultyMultiplier: difficultyMultiplier,
+        damageMultiplier: damageMultiplier,
         chapter: chapter,
         isHunt: isHunt ?? this.isHunt,
         isHunterAmbush: isHunterAmbush ?? this.isHunterAmbush,
@@ -340,6 +525,7 @@ class EncounterModifiers {
         forcedCondition: forcedCondition,
         forcedAnomaly: forcedAnomaly,
         forcedStage: forcedStage,
+        placeId: placeId,
         forceElite: forceElite ?? this.forceElite,
         keepWounds: keepWounds,
         tutorial: tutorial,

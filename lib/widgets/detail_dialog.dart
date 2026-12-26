@@ -32,7 +32,10 @@ Future<void> showDetailDialog(
       ),
       content: SizedBox(
         width: double.maxFinite,
+        // The framed dialog's border eats the default padding: keep the text
+        // and the values off the inner edge (v2.10.333).
         child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

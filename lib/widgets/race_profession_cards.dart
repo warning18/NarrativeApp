@@ -19,8 +19,18 @@ import '../l10n/app_strings.dart';
 import '../providers/clans_provider.dart';
 import '../providers/game_db_providers.dart';
 import '../screens/race_profession_screen.dart' show PresetMark, leadAndRest;
+import '../theme/frame_style.dart';
+import '../theme/pixel_chip.dart';
+import '../screens/tower/ink/ink_palette.dart';
+import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/stitched_ink.dart';
 import 'pixel_banner.dart';
+import 'ink_sheet.dart';
+import 'ink_chip.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
+import 'pixel_glyph.dart';
+import '../data/tower/tower_calling_name.dart';
 
 /// The races, the professions, the skill trees and the clans, together: what
 /// the choice reads.
@@ -36,6 +46,34 @@ class ChoiceBook {
           raceIds: races.keys.toList()..sort(),
           professionIds: professions.keys.toList()..sort(),
         );
+
+  ChoiceBook._copy(
+      this.races, this.professions, this.trees, this.data, this.matrix);
+
+  /// The book as the Tower reads it (v2.10.401): each calling named,
+  /// described and summed up by its Tower name, description and playstyle,
+  /// its `towerName`, `towerDescription` and `towerPlaystyle` when set
+  /// (tower_calling_name.dart), on every card, tile, summary and compare
+  /// sheet. The story's book stays. [playstyles] stand for a calling's line
+  /// by its id where the climb plays it otherwise (a Green Descent, #1756).
+  ChoiceBook forTower({Map<String, String> playstyles = const {}}) =>
+      ChoiceBook._copy(
+          races,
+          {
+            for (final MapEntry(:key, :value) in professions.entries)
+              key: value is Map<String, dynamic>
+                  ? {
+                      ...value,
+                      'professionName': towerCallingName(value, key),
+                      'description': towerCallingDescription(value),
+                      'playstyle':
+                          playstyles[key] ?? towerCallingPlaystyle(value),
+                    }
+                  : value,
+          },
+          trees,
+          data,
+          matrix);
 
   final Map<String, dynamic> races;
   final Map<String, dynamic> professions;
@@ -180,14 +218,17 @@ class StatChips extends ConsumerWidget {
   }
 
   Widget _chip(BuildContext context, String label, int value) {
-    final colour =
-        value > 0 ? const Color(0xFF3F8F5A) : const Color(0xFFC0392B);
+    // In the Tower's ink: a gain in paper, a loss in red.
+    final inked = TowerPanelStyle.of(context);
+    final colour = inked
+        ? (value > 0 ? inkPaper : inkRed)
+        : (value > 0 ? Palette.green40 : Palette.red46);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colour.withValues(alpha: 0.1),
-        border: Border.all(color: colour.withValues(alpha: 0.6)),
-        borderRadius: BorderRadius.circular(12),
+        shape: PixelChipBorder(
+            side: BorderSide(color: colour.withValues(alpha: 0.6))),
       ),
       child: Text('${value > 0 ? '+' : ''}$value $label',
           style:
@@ -208,6 +249,8 @@ class ChoiceCard extends ConsumerWidget {
     required this.onTap,
     this.selected = false,
     this.compact = false,
+    this.lockedNote,
+    this.showClans = true,
   });
 
   final ChoiceBook book;
@@ -217,6 +260,15 @@ class ChoiceCard extends ConsumerWidget {
   final bool compact;
   final VoidCallback onTap;
 
+  /// Why the card is shut ("Bought with marks"): the card then lies dimmed
+  /// under a padlock and a tap does nothing (the Tower's callings and
+  /// peoples not yet bought). Null: open, as in the story.
+  final String? lockedNote;
+
+  /// The clans behind the choice (their discs and count); off in the Tower,
+  /// where the clans offer their oaths on the way up instead.
+  final bool showClans;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -224,80 +276,116 @@ class ChoiceCard extends ConsumerWidget {
     final record = book.recordOf(folder, id);
     final tag = record['tag']?.toString() ?? '';
     final clans = book.clansOf(folder, id);
+    final locked = lockedNote != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        key: Key('choice_card_$id'),
-        color: selected
-            ? ink.gold.withValues(alpha: 0.1)
-            : theme.colorScheme.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(
-              color: selected ? ink.gold : ink.seam, width: selected ? 2 : 1),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onTap,
-          child: Padding(
-            padding:
-                EdgeInsets.fromLTRB(10, compact ? 7 : 10, 10, compact ? 7 : 10),
-            child: Row(children: [
-              PresetMark(
-                  folder: folder, preset: record, size: compact ? 30 : 44),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        children: [
-                          Text(book.nameOfChoice(folder, id),
-                              key: Key('choice_name_$id'),
-                              style: theme.textTheme.titleMedium
-                                  ?.copyWith(fontFamily: InkFonts.display)),
-                          if (tag.isNotEmpty)
-                            InkTag(label: tag, color: ink.gold),
-                        ]),
-                    Text(record['playstyle']?.toString() ?? '',
-                        maxLines: compact ? 1 : 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: ink.ash)),
-                    if (!compact) ...[
-                      const SizedBox(height: 6),
-                      StatChips(record: record),
-                    ],
-                  ],
+      child: Opacity(
+        opacity: locked ? 0.6 : 1,
+        child: Material(
+          key: Key('choice_card_$id'),
+          color: selected
+              ? Color.alphaBlend(ink.gold.withValues(alpha: 0.16),
+                  theme.colorScheme.surfaceContainer)
+              : theme.colorScheme.surfaceContainer,
+          // The first tier of the frames: the choice of who you are is made
+          // at the start, in wood (the pieces load while the menu opens).
+          shape: FrameImages.ready(FrameMaterial.wood, EnvDecor.none) &&
+                  !TowerPanelStyle.of(context)
+              ? FrameBorder(
+                  piece: theme.brightness == Brightness.light
+                      ? FramePiece.panelParchment
+                      : FramePiece.panelDark,
+                  material: FrameMaterial.wood,
+                  pixel: 2,
+                  seed: id.hashCode)
+              : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                      TowerPanelStyle.of(context) ? 0 : 10),
+                  side: BorderSide(
+                      color: selected ? ink.gold : ink.seam,
+                      width: selected ? 2 : 1),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Wrap(spacing: -6, children: [
-                    for (final f in clans.take(compact ? 3 : 4))
-                      ClanDisc(f, size: compact ? 22 : 26),
-                  ]),
-                  if (!compact)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                          tr(ref, 'rp_clans_count')
-                              .replaceAll('{n}', '${clans.length}'),
-                          style: theme.textTheme.labelSmall
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: locked ? null : onTap,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  16, compact ? 11 : 14, 16, compact ? 11 : 14),
+              child: Row(children: [
+                PresetMark(
+                    folder: folder, preset: record, size: compact ? 32 : 48),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          children: [
+                            Text(book.nameOfChoice(folder, id),
+                                key: Key('choice_name_$id'),
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontFamily: InkFonts.display)),
+                            if (tag.isNotEmpty) InkChip(tag, color: ink.gold),
+                          ]),
+                      Text(record['playstyle']?.toString() ?? '',
+                          maxLines: compact ? 1 : 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall
                               ?.copyWith(color: ink.ash)),
-                    ),
-                ],
-              ),
-              if (selected)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: Icon(Icons.check_circle, color: ink.gold, size: 20),
+                      if (locked)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(children: [
+                            PixelGlyph(PixelGlyphs.lock,
+                                size: IconSize.s16, color: ink.gold),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(lockedNote!,
+                                  key: Key('choice_lock_$id'),
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                      color: ink.gold,
+                                      fontWeight: FontWeight.w600)),
+                            ),
+                          ]),
+                        )
+                      else if (!compact) ...[
+                        const SizedBox(height: 6),
+                        StatChips(record: record),
+                      ],
+                    ],
+                  ),
                 ),
-            ]),
+                if (showClans) ...[
+                  const SizedBox(width: 6),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Wrap(spacing: -6, children: [
+                        for (final f in clans.take(compact ? 3 : 4))
+                          ClanDisc(f, size: compact ? 22 : 26),
+                      ]),
+                      if (!compact)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                              tr(ref, 'rp_clans_count')
+                                  .replaceAll('{n}', '${clans.length}'),
+                              style: theme.textTheme.labelSmall
+                                  ?.copyWith(color: ink.ash)),
+                        ),
+                    ],
+                  ),
+                ],
+                if (selected)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Icon(Icons.check_circle,
+                        color: ink.gold, size: IconSize.s16),
+                  ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -313,11 +401,15 @@ class OpenChoice extends ConsumerStatefulWidget {
     required this.book,
     required this.folder,
     required this.id,
+    this.showClans = true,
   });
 
   final ChoiceBook book;
   final String folder;
   final String id;
+
+  /// The clans that will court you; off in the Tower.
+  final bool showClans;
 
   @override
   ConsumerState<OpenChoice> createState() => _OpenChoiceState();
@@ -436,39 +528,42 @@ class _OpenChoiceState extends ConsumerState<OpenChoice> {
               ),
             const SizedBox(height: 8),
           ],
-          Text(tr(ref, 'rp_clans_court').toUpperCase(),
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: ink.ash, letterSpacing: 1.2)),
-          const SizedBox(height: 8),
-          for (final (f, line) in rows)
-            InkWell(
-              key: Key('clan_row_${f.id}'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: () =>
-                  _showClanSheet(context, ref, book, f, folder: folder, id: id),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  ClanDisc(f, size: 28),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(f.nameFor(lang),
-                            style: theme.textTheme.titleSmall
-                                ?.copyWith(color: Color(f.color))),
-                        Text(line,
-                            style: theme.textTheme.labelSmall
-                                ?.copyWith(color: ink.ash)),
-                      ],
+          if (widget.showClans) ...[
+            Text(tr(ref, 'rp_clans_court').toUpperCase(),
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: ink.ash, letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            for (final (f, line) in rows)
+              InkWell(
+                key: Key('clan_row_${f.id}'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _showClanSheet(context, ref, book, f,
+                    folder: folder, id: id),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(children: [
+                    ClanDisc(f, size: 28),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(f.nameFor(lang),
+                              style: theme.textTheme.titleSmall
+                                  ?.copyWith(color: Color(f.color))),
+                          Text(line,
+                              style: theme.textTheme.labelSmall
+                                  ?.copyWith(color: ink.ash)),
+                        ],
+                      ),
                     ),
-                  ),
-                  Icon(Icons.chevron_right, size: 18, color: ink.ash),
-                ]),
+                    Icon(Icons.chevron_right,
+                        size: IconSize.s16, color: ink.ash),
+                  ]),
+                ),
               ),
-            ),
-          const Divider(height: 18),
+            const Divider(height: 18),
+          ],
           Text(tr(ref, 'rp_unlocks').toUpperCase(),
               style: theme.textTheme.labelSmall
                   ?.copyWith(color: ink.ash, letterSpacing: 1.2)),
@@ -478,7 +573,7 @@ class _OpenChoiceState extends ConsumerState<OpenChoice> {
               padding: const EdgeInsets.only(bottom: 4),
               child:
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(icon, size: 16, color: ink.gold),
+                Icon(icon, size: IconSize.s16, color: ink.gold),
                 const SizedBox(width: 8),
                 Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
               ]),
@@ -505,11 +600,9 @@ Future<void> _showClanSheet(
       if (clan.sponsors.contains(b.id)) b.name,
   ];
   final colour = Color(clan.color);
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 560),
+    maxWidth: 560,
     builder: (sheet) {
       final theme = Theme.of(sheet);
       final ink = InkColors.of(sheet);
@@ -583,11 +676,11 @@ class StepSwitch extends ConsumerWidget {
         child: Material(
           key: Key('rp_step_$slug'),
           color: on ? ink.gold.withValues(alpha: 0.14) : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side:
-                BorderSide(color: on ? ink.gold : ink.seam, width: on ? 2 : 1),
-          ),
+          shape: id == null
+              ? _DashedSlotBorder(color: on ? ink.gold : ink.ash)
+              : PixelChipBorder(
+                  side: BorderSide(
+                      color: on ? ink.gold : ink.seam, width: on ? 2 : 1)),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () => onStep(i),
@@ -597,7 +690,12 @@ class StepSwitch extends ConsumerWidget {
                 if (record != null)
                   PresetMark(folder: folder, preset: record, size: 28)
                 else
-                  Icon(Icons.help_outline, size: 26, color: ink.ash),
+                  SizedBox(
+                      width: 28,
+                      child: Center(
+                          child: Text('?',
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(color: ink.ash)))),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -608,14 +706,19 @@ class StepSwitch extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall
                               ?.copyWith(color: ink.ash, letterSpacing: 1)),
-                      Text(
-                          id == null
-                              ? tr(ref, 'rp_choose')
-                              : book.nameOfChoice(folder, id),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(color: id == null ? ink.ash : null)),
+                      // A long name ("Enfant du Néant") shrinks to fit its
+                      // half of the row rather than lose its end.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                            id == null
+                                ? tr(ref, 'rp_choose')
+                                : book.nameOfChoice(folder, id),
+                            maxLines: 1,
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(color: id == null ? ink.ash : null)),
+                      ),
                     ],
                   ),
                 ),
@@ -643,9 +746,11 @@ class SummaryCard extends ConsumerWidget {
     required this.book,
     required this.raceId,
     required this.professionId,
+    this.showClans = true,
   });
 
   final ChoiceBook book;
+  final bool showClans;
   final String raceId;
   final String professionId;
 
@@ -689,21 +794,23 @@ class SummaryCard extends ConsumerWidget {
           ]),
           Text(profession['playstyle']?.toString() ?? '',
               style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
-          const SizedBox(height: 8),
-          Text(
-              [
-                tr(ref, 'rp_first_clans').toUpperCase(),
-                if (both > 0)
-                  tr(ref, 'rp_back_both')
-                      .replaceAll('{n}', '$both')
-                      .toUpperCase(),
-              ].join(' · '),
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: ink.ash, letterSpacing: 1)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 10, runSpacing: 6, children: [
-            for (final f in first) ClanDisc(f, size: 28, name: true),
-          ]),
+          if (showClans) ...[
+            const SizedBox(height: 8),
+            Text(
+                [
+                  tr(ref, 'rp_first_clans').toUpperCase(),
+                  if (both > 0)
+                    tr(ref, 'rp_back_both')
+                        .replaceAll('{n}', '$both')
+                        .toUpperCase(),
+                ].join(' · '),
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: ink.ash, letterSpacing: 1)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 10, runSpacing: 6, children: [
+              for (final f in first) ClanDisc(f, size: 28, name: true),
+            ]),
+          ],
         ],
       ),
     );
@@ -719,6 +826,7 @@ Future<void> showCompareSheet(
   required String folder,
   required String first,
   required ValueChanged<String> onPick,
+  bool showClans = true,
 }) {
   final ids =
       ((folder == ChoiceBook.folderRaces ? book.races : book.professions)
@@ -727,11 +835,9 @@ Future<void> showCompareSheet(
             ..sort())
           .cast<String>();
   var second = ids.firstWhere((i) => i != first);
-  return showModalBottomSheet<void>(
+  return showInkSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 560),
+    maxWidth: 560,
     builder: (sheet) => StatefulBuilder(builder: (sheet, setState) {
       final theme = Theme.of(sheet);
       final ink = InkColors.of(sheet);
@@ -750,9 +856,7 @@ Future<void> showCompareSheet(
                       ?.copyWith(fontFamily: InkFonts.display)),
             ),
             if ((record['tag']?.toString() ?? '').isNotEmpty)
-              Center(
-                  child:
-                      InkTag(label: record['tag'].toString(), color: ink.gold)),
+              Center(child: InkChip(record['tag'].toString(), color: ink.gold)),
             const SizedBox(height: 8),
             Text(record['playstyle']?.toString() ?? '',
                 style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
@@ -767,14 +871,16 @@ Future<void> showCompareSheet(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(b.name, style: theme.textTheme.bodySmall),
               ),
-            const SizedBox(height: 10),
-            Text(tr(ref, 'rp_clans_title').toUpperCase(),
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: ink.ash, letterSpacing: 1)),
-            const SizedBox(height: 4),
-            Wrap(spacing: 4, runSpacing: 4, children: [
-              for (final f in clans) ClanDisc(f, size: 26),
-            ]),
+            if (showClans) ...[
+              const SizedBox(height: 10),
+              Text(tr(ref, 'rp_clans_title').toUpperCase(),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: ink.ash, letterSpacing: 1)),
+              const SizedBox(height: 4),
+              Wrap(spacing: 4, runSpacing: 4, children: [
+                for (final f in clans) ClanDisc(f, size: 26),
+              ]),
+            ],
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
@@ -827,4 +933,46 @@ Future<void> showCompareSheet(
       );
     }),
   );
+}
+
+/// An empty step slot: a dashed outline with stepped corners, so it reads as
+/// a place waiting for something (not a button that does nothing).
+class _DashedSlotBorder extends OutlinedBorder {
+  const _DashedSlotBorder({required this.color});
+  final Color color;
+
+  @override
+  EdgeInsetsGeometry get dimensions => const EdgeInsets.all(1);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRect(rect.deflate(1));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      const PixelChipBorder().getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..isAntiAlias = false;
+    final path = const PixelChipBorder().getOuterPath(rect.deflate(1));
+    for (final m in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        canvas.drawPath(m.extractPath(d, (d + 6).clamp(0, m.length)), paint);
+        d += 11;
+      }
+    }
+  }
+
+  @override
+  _DashedSlotBorder copyWith({BorderSide? side, Color? color}) =>
+      _DashedSlotBorder(color: color ?? this.color);
+
+  @override
+  ShapeBorder scale(double t) => this;
 }

@@ -38,6 +38,7 @@ import '../providers/player_session_provider.dart';
 import '../providers/story_providers.dart';
 import '../tutorial/guide_tour.dart';
 import '../tutorial/tutorial_topics.dart';
+import '../widgets/screen_pictures.dart';
 import '../widgets/approval_notice.dart';
 import '../widgets/companion_remark_bubble.dart';
 import '../widgets/ability_roll_dialog.dart';
@@ -50,6 +51,8 @@ import 'fight_screen.dart';
 import 'shop_detail_screen.dart';
 import '../data/narration_pages.dart' show joinedNarration;
 import '../data/story_markup.dart' show stripStoryMarkup;
+import '../widgets/ink_loading.dart';
+import '../theme/icon_sizes.dart';
 
 enum _ExpeditionPhase { event, completed, retreated }
 
@@ -114,7 +117,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
   List<String> _summaryLines = const [];
 
   /// What the cleared zone paid, as the reward card (see reward_cards.dart).
-  RewardCardData? _rewardCard;
+  late RewardCardData _rewardCard;
 
   /// Bonus events queued ahead of the zone's own next draw -- a hunt's
   /// trail and quarry after a pack win (see [SubNodeEngine.buildHuntNodes]).
@@ -178,7 +181,15 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
         difficultyMultiplier: zoneTierMultiplier(zoneTier(widget.zone)),
         hostFight: base.hostFight || widget.hostFight,
         forcedStage: _zoneStage,
+        placeId: _zonePlace,
       );
+
+  /// Where the zone's fights happen (v1.921): the place the zone lies at,
+  /// for the fight's background; null when the zone names none.
+  String? get _zonePlace {
+    final location = widget.zone['location']?.toString() ?? '';
+    return location.isEmpty ? null : location;
+  }
 
   /// How the zone's fights look (v1.241): the stage of the place the zone
   /// lies at, so an expedition into the dunes is fought in the dunes
@@ -488,7 +499,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                     difficultyMultiplier:
                         zoneTierMultiplier(zoneTier(widget.zone)),
                   ).copyWith(
-                    hostFight: widget.hostFight, forcedStage: _zoneStage)
+                    hostFight: widget.hostFight,
+                    forcedStage: _zoneStage,
+                    placeId: _zonePlace)
                 : _zoneModifiers(EncounterModifiers.fromChoice(choice)),
           ),
         ),
@@ -805,7 +818,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
     if (rewardGold > 0) {
       rows.add(RewardLine(
         key: const Key('reward_gold'),
-        icon: Icon(Icons.paid, size: 30, color: ink.gold),
+        icon: Icon(Icons.paid, size: IconSize.s32, color: ink.gold),
         accent: ink.gold,
         title: trFor(lang, 'reward_gold'),
         sub: trFor(lang, 'reward_gold_zone_sub'),
@@ -841,7 +854,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
               ?.toString();
       rows.add(RewardLine(
         key: Key('reward_die_$rewardDiceId'),
-        icon: Icon(Icons.casino, size: 28, color: ink.tide),
+        icon: Icon(Icons.casino, size: IconSize.s32, color: ink.tide),
         accent: ink.tide,
         title: diceName ?? rewardDiceId,
         sub: trFor(lang, 'reward_die_made_for'),
@@ -872,7 +885,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       );
       rows.add(RewardLine(
         key: const Key('reward_ally'),
-        icon: Icon(Icons.person_add_alt_1, size: 28, color: ink.heal),
+        icon: Icon(Icons.person_add_alt_1, size: IconSize.s32, color: ink.heal),
         accent: ink.heal,
         title: companion?['companionName']?.toString() ?? rewardAllyId,
         sub: trFor(lang, 'recruited_prefix'),
@@ -979,7 +992,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
         !_settingsLoaded) {
       return Scaffold(
         appBar: AppBar(title: Text(zoneName)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const InkLoading(),
       );
     }
 
@@ -1001,33 +1014,42 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
           child: Scaffold(
             appBar: AppBar(title: Text(zoneName)),
             body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: switch (_phase) {
-                  // Each event dealt like a card turning over.
-                  _ExpeditionPhase.event => FlipIn(
-                      flipKey: _index,
-                      child: _buildEvent(context,
-                          shops: shops, enemies: enemies, lang: lang),
-                    ),
-                  // The zone's pay as a reward card (see reward_cards.dart).
-                  _ExpeditionPhase.completed => Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 460),
-                        child: RewardCard(
-                          key: const Key('zone_reward_card'),
-                          data: _rewardCard!,
-                          onDone: () => Navigator.of(context).pop(true),
+              child: Column(children: [
+                // The zone's painted band (Art's) above the road; a zone
+                // without one starts at its first line, as before.
+                if (expeditionBandAsset(widget.zoneId) case final band?)
+                  ExpeditionBand(
+                      key: const Key('expedition_band'), asset: band),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: switch (_phase) {
+                      // Each event dealt like a card turning over.
+                      _ExpeditionPhase.event => FlipIn(
+                          flipKey: _index,
+                          child: _buildEvent(context,
+                              shops: shops, enemies: enemies, lang: lang),
                         ),
-                      ),
-                    ),
-                  _ExpeditionPhase.retreated => _buildSummary(
-                      context,
-                      icon: Icons.directions_walk,
-                      title: trFor(lang, 'expedition_ended_title'),
-                    ),
-                },
-              ),
+                      // The zone's pay as a reward card (see reward_cards.dart).
+                      _ExpeditionPhase.completed => Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: RewardCard(
+                              key: const Key('zone_reward_card'),
+                              data: _rewardCard,
+                              onDone: () => Navigator.of(context).pop(true),
+                            ),
+                          ),
+                        ),
+                      _ExpeditionPhase.retreated => _buildSummary(
+                          context,
+                          icon: Icons.directions_walk,
+                          title: trFor(lang, 'expedition_ended_title'),
+                        ),
+                    },
+                  ),
+                ),
+              ]),
             ),
           ),
         ),
@@ -1185,7 +1207,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
         key: const ValueKey('expedition_cargo_gauge'),
         children: [
           Icon(Icons.local_shipping,
-              size: 18, color: low ? scheme.error : scheme.primary),
+              size: IconSize.s16, color: low ? scheme.error : scheme.primary),
           const SizedBox(width: 6),
           Text('${trFor(lang, 'escort_cargo_label')} $_cargo%',
               style: Theme.of(context).textTheme.labelMedium),
@@ -1207,7 +1229,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       key: const ValueKey('expedition_deadline_gauge'),
       children: [
         Icon(Icons.hourglass_bottom,
-            size: 18, color: late ? scheme.error : scheme.primary),
+            size: IconSize.s16, color: late ? scheme.error : scheme.primary),
         const SizedBox(width: 6),
         Text(
           trFor(lang, 'delivery_days_line')
@@ -1234,7 +1256,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
+        Icon(icon,
+            size: IconSize.s64, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 16),
         Text(title,
             style: Theme.of(context).textTheme.headlineSmall,

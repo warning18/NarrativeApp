@@ -5,7 +5,10 @@ import '../combat/face_keywords.dart';
 import '../combat/status_effect.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
+import '../widgets/fight_effect_icons.dart' show showFightEffectPopin;
 import 'game_icons.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
 
 /// What a die face does, read at a glance: one colour per effect, the same
 /// on the battle tray, the face sheet, the dice loadout and the skill list.
@@ -16,14 +19,14 @@ enum FaceKind { attack, defend, heal, mana, poison, stun, weaken, empty }
 
 extension FaceKindStyle on FaceKind {
   Color get color => switch (this) {
-        FaceKind.attack => const Color(0xFFE53935),
+        FaceKind.attack => Palette.red55,
         FaceKind.defend => const Color(0xFF607D8B),
-        FaceKind.heal => const Color(0xFFEC407A),
+        FaceKind.heal => Palette.red59,
         FaceKind.mana => manaColor,
-        FaceKind.poison => const Color(0xFF43A047),
+        FaceKind.poison => Palette.green45,
         FaceKind.stun => const Color(0xFFFFA000),
         FaceKind.weaken => const Color(0xFF8E24AA),
-        FaceKind.empty => Colors.grey,
+        FaceKind.empty => Palette.neutral,
       };
 
   IconData get icon => switch (this) {
@@ -53,8 +56,8 @@ extension FaceKindStyle on FaceKind {
 /// through green, blue and purple to orange.
 extension SkillRarityStyle on SkillRarity {
   Color get color => switch (this) {
-        SkillRarity.common => const Color(0xFF9E9E9E),
-        SkillRarity.uncommon => const Color(0xFF43A047),
+        SkillRarity.common => Palette.stone62,
+        SkillRarity.uncommon => Palette.green45,
         SkillRarity.rare => const Color(0xFF1E88E5),
         SkillRarity.epic => const Color(0xFF8E24AA),
         SkillRarity.legendary => const Color(0xFFFB8C00),
@@ -75,6 +78,10 @@ FaceKind skillKind(Map<String, dynamic>? skill) {
       return FaceKind.stun;
     case StatusEffectType.weaken:
       return FaceKind.weaken;
+    case StatusEffectType.burn:
+    case StatusEffectType.chill:
+    case StatusEffectType.shock:
+    case StatusEffectType.frozen:
     case null:
       break;
   }
@@ -129,28 +136,63 @@ class FaceColorLegend extends StatelessWidget {
       runSpacing: 4,
       children: [
         for (final kind in kinds)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: kind.color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: kind.color.withValues(alpha: 0.6)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(kind.icon, size: 12, color: kind.color),
-                const SizedBox(width: 3),
-                Text(
-                  trFor(language, kind.labelKey),
-                  style: TextStyle(
-                      fontSize: 11,
+          Builder(
+              builder: (context) => GestureDetector(
+                  key: Key('face_legend_${kind.name}'),
+                  behavior: HitTestBehavior.opaque,
+                  // The glossary pop-in: the effect's icon, name and general rule
+                  // (fight_effect_info.dart), the same one everywhere.
+                  onTap: () {
+                    final box = context.findRenderObject();
+                    if (box is! RenderBox || !box.hasSize) return;
+                    showFightEffectPopin(
+                      context,
+                      anchor: box.localToGlobal(Offset.zero) & box.size,
+                      leading: Icon(kind.icon,
+                          size: IconSize.s24, color: kind.color),
                       color: kind.color,
-                      fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
+                      title: trFor(language, kind.labelKey),
+                      subtitle: '',
+                      body: trFor(
+                          language,
+                          switch (kind) {
+                            FaceKind.attack => 'gloss_attack',
+                            FaceKind.defend => 'gloss_defend',
+                            FaceKind.heal => 'gloss_heal',
+                            FaceKind.mana => 'gloss_mana',
+                            FaceKind.poison => 'gloss_poison',
+                            FaceKind.stun => 'gloss_stun',
+                            FaceKind.weaken => 'gloss_weaken',
+                            _ => 'gloss_attack',
+                          }),
+                      closeHint: trFor(language, 'effect_popin_close'),
+                    );
+                  },
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: kind.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(6),
+                      border:
+                          Border.all(color: kind.color.withValues(alpha: 0.6)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(kind.icon,
+                            size: IconSize.inline, color: kind.color),
+                        const SizedBox(width: 3),
+                        Text(
+                          trFor(language, kind.labelKey),
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: kind.color,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ))),
       ],
     );
   }

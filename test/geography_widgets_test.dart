@@ -26,6 +26,7 @@ import 'package:narrative_data_app/widgets/geography_widgets.dart';
 
 import 'geography_test.dart'
     show biomesFixture, fixture, geoFixture, storyFixture;
+import 'support/pump.dart';
 
 const String _nb = ' ';
 
@@ -33,9 +34,7 @@ Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
 void _phone(WidgetTester tester, {double height = 720}) {
-  tester.view.physicalSize = Size(360, height);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(360, height));
 }
 
 /// A container with the fixture world, the real clans, and the story
@@ -170,7 +169,7 @@ void main() {
         expect(inSheet(french ? 'Les Marches' : 'The Marches'), findsOneWidget);
         expect(
             inSheet(french
-                ? 'Autorité$_nb: Le Dominion de la Lanterne'
+                ? 'Autorité$_nb: Le Domaine de la Lanterne'
                 : 'Ruled by The Lantern Dominion'),
             findsOneWidget);
         expect(inSheet(french ? 'flood (fr)' : 'FLOOD'), findsOneWidget);
@@ -212,7 +211,7 @@ void main() {
         expect(inTraits(french ? 'Nuit' : 'Night'), findsOneWidget);
         expect(
             inTraits(french
-                ? 'Tenu par$_nb: Le Dominion de la Lanterne'
+                ? 'Tenu par$_nb: Le Domaine de la Lanterne'
                 : 'Held by The Lantern Dominion'),
             findsOneWidget);
         expect(inTraits(french ? 'Marché' : 'Market'), findsOneWidget);
@@ -307,8 +306,8 @@ void main() {
           _app(container, const SingleChildScrollView(child: LandsCodex())));
       await tester.pumpAndSettle();
       expect(find.text('Les Mers'), findsOneWidget);
-      expect(find.text('Autorité$_nb: Le Dominion de la Lanterne'),
-          findsOneWidget);
+      expect(
+          find.text('Autorité$_nb: Le Domaine de la Lanterne'), findsOneWidget);
       expect(find.text('Aucune autorité$_nb: une terre libre'), findsWidgets);
       await tester.tap(find.text('Les Marches'));
       await tester.pumpAndSettle();
@@ -403,9 +402,7 @@ void main() {
       'autosave_story_history': json.encode(['0', '100', '250']),
       'autosave_story_visited': json.encode(['0', '100', '250', '260']),
     });
-    tester.view.physicalSize = const Size(360, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1400));
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

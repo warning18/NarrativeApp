@@ -108,11 +108,11 @@ Map<String, int> _companionEncounterCounts(
 /// palette by insertion order) — just enough to tell chips apart at a
 /// glance, not meaningful per-companion branding.
 const List<Color> _companionColors = [
-  Colors.teal,
-  Colors.deepPurple,
-  Colors.orange,
-  Colors.indigo,
-  Colors.pink,
+  Palette.lagoon,
+  Palette.arcane,
+  Palette.flame,
+  Palette.dusk,
+  Palette.rose,
 ];
 
 Color _companionColor(String companionId, Map<String, int> allCounts) {
@@ -137,7 +137,7 @@ class _StatLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: color),
+          Icon(icon, size: IconSize.s16, color: color),
           const SizedBox(width: 6),
           Text(text,
               style: TextStyle(color: color, fontWeight: FontWeight.w600)),

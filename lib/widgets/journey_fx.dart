@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/climate.dart';
 import '../data/journey_map.dart';
+import '../theme/palette.dart';
 
 /// The weather drifting over the Journey map: ash over the burning Lower
 /// City, Alster and the Spire, and what the sky brings (v1.204, see
@@ -166,7 +167,7 @@ class JourneyFxPainter extends CustomPainter {
     this.dice,
     this.diceColour = Colors.white,
     this.rattle,
-    this.rattleColour = Colors.red,
+    this.rattleColour = Palette.alert,
   }) : super(repaint: time);
 
   final ValueNotifier<double> time;
@@ -293,8 +294,8 @@ class JourneyFxPainter extends CustomPainter {
           canvas.drawRect(
             Rect.fromCenter(center: pos, width: 3, height: 3),
             Paint()
-              ..color = const Color(0xFFE0762B)
-                  .withValues(alpha: math.sin(math.pi * p)),
+              ..color =
+                  Palette.emberDark.withValues(alpha: math.sin(math.pi * p)),
           );
         }
       case JourneyStepKind.shop:
@@ -558,6 +559,58 @@ class JourneyFxPainter extends CustomPainter {
     }
     return true;
   }
+}
+
+/// The one entrance into a fight, from the map and from the road: a short
+/// shake and a red vignette over [child], driven by [controller] (380 ms,
+/// see [fightJoltDuration]). Rests at 0 and 1, where it is just [child].
+class FightJolt extends StatelessWidget {
+  const FightJolt(
+      {super.key,
+      required this.controller,
+      required this.colour,
+      required this.child});
+
+  final AnimationController controller;
+  final Color colour;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        final t = controller.value;
+        if (t == 0 || t == 1) return child!;
+        final shake = math.sin(t * math.pi * 7) * 6 * (1 - t);
+        return Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Transform.translate(
+              offset: Offset(shake, shake * 0.4),
+              child: child,
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: JourneyJoltPainter(t: t, colour: colour),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+const fightJoltDuration = Duration(milliseconds: 380);
+
+/// Plays [controller] as the jolt; a cut (no wait) under reduced motion.
+Future<void> playFightJolt(BuildContext context, AnimationController c) async {
+  if (MediaQuery.of(context).disableAnimations) return;
+  await c.forward(from: 0);
 }
 
 /// A shake and a red vignette going into a fight (see the Journey tab's

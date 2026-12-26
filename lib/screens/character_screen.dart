@@ -30,6 +30,12 @@ import 'inventory_screen.dart';
 import 'level_up_screen.dart';
 import 'race_profession_screen.dart';
 import 'skills/skills_screen.dart';
+import '../theme/palette.dart';
+import '../theme/icon_sizes.dart';
+import '../theme/pixel_chip.dart';
+import '../widgets/clan_offer_gifts.dart' show CardTier;
+import '../widgets/head_avatar.dart';
+import '../widgets/story_panel.dart' show StoryFrame;
 
 class CharacterScreen extends ConsumerWidget {
   const CharacterScreen({super.key, this.embedded = false});
@@ -110,9 +116,12 @@ class _CharacterHeader extends ConsumerWidget {
     Widget vital(String label, String value, Color color) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: ink.seam),
+            decoration: ShapeDecoration(
+              color: theme.colorScheme.surface,
+              shape: PixelChipBorder(
+                  side: BorderSide(color: color, width: 1.5),
+                  step: 2,
+                  steps: 2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,19 +153,19 @@ class _CharacterHeader extends ConsumerWidget {
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: ink.gold, width: 2),
-                        ),
-                        child: Text(
-                          name.characters.first.toUpperCase(),
-                          style: theme.textTheme.headlineMedium
-                              ?.copyWith(color: ink.gold),
+                      SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: StoryFrame(
+                          key: const Key('character_portrait'),
+                          tier: CardTier.rare,
+                          band: 0.5,
+                          padding: EdgeInsets.zero,
+                          fill: theme.colorScheme.surfaceContainer,
+                          // The hero's own head (the letter when none).
+                          child: Center(
+                            child: HeadAvatar(id: 'hero', name: name, size: 44),
+                          ),
                         ),
                       ),
                       const Positioned(
@@ -447,7 +456,8 @@ class _GiftsTab extends ConsumerWidget {
                 child: Row(
                   children: [
                     Icon(Icons.diversity_3,
-                        size: 18, color: waiting > 0 ? ink.gold : ink.ash),
+                        size: IconSize.s16,
+                        color: waiting > 0 ? ink.gold : ink.ash),
                     const SizedBox(width: 8),
                     Text(tr(ref, 'offers_section'),
                         style: theme.textTheme.titleSmall),
@@ -466,7 +476,8 @@ class _GiftsTab extends ConsumerWidget {
                       ),
                     ),
                     if (waiting > 0)
-                      Icon(Icons.chevron_right, size: 20, color: ink.ash),
+                      Icon(Icons.chevron_right,
+                          size: IconSize.s16, color: ink.ash),
                   ],
                 ),
               ),
@@ -591,12 +602,10 @@ class _AlignmentBar extends ConsumerWidget {
     final ink = InkColors.of(context);
     const span = alignmentThreshold * 2;
     final position = ((score + span) / (span * 2)).clamp(0.0, 1.0);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: ink.seam),
-      ),
+    return StoryFrame(
+      tier: CardTier.common,
+      band: 0.5,
+      fill: theme.colorScheme.surfaceContainer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -695,7 +704,7 @@ class _NewGamePlusCard extends ConsumerWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.replay_circle_filled_outlined,
-            color: Colors.deepPurple, size: 28),
+            color: Palette.arcane, size: IconSize.s32),
         title: Text(
             '${tr(ref, 'new_game_plus_label')} · ${tr(ref, 'new_game_plus_cycle_label')} $cycle'),
         subtitle: Text(
@@ -725,7 +734,7 @@ class _ManaSpellsCard extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         key: const Key('character_mana'),
-        leading: const Icon(manaIcon, color: manaColor, size: 28),
+        leading: const Icon(manaIcon, color: manaColor, size: IconSize.s32),
         title: Row(
           children: [
             Text('${tr(ref, 'mana_label')} ${session.mana}/${session.maxMana}'),
@@ -793,7 +802,7 @@ class _PageTile extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: ink.gold),
+              Icon(icon, size: IconSize.s16, color: ink.gold),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(

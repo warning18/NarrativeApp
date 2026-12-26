@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'dice_faces.dart' show emptyFaceOf;
 import 'face_keywords.dart';
 
 /// Face smithing at the Hammersmith (v1.182): the party's dice become a
@@ -71,6 +72,8 @@ class FaceUpgrade {
     this.element,
     this.keyword,
     this.recastType,
+    this.shift = 0,
+    this.blank = false,
   });
 
   static const FaceUpgrade none = FaceUpgrade();
@@ -87,8 +90,25 @@ class FaceUpgrade {
   /// The basic type a Recast turned the face into.
   final String? recastType;
 
+  /// A change to the face's number, after the work above, on any face, the
+  /// number never below 0. Only the Tower writes it (its Deaf Smith and its
+  /// coin-sink smith, tower_die_upgrades.dart); the Hammersmith never does,
+  /// so a story save never holds it.
+  final int shift;
+
+  /// The face is the Tower's Empty Face (rules 28, emptyFaceOf): a Skill
+  /// face that casts nothing while no skill is set on it. Only the Tower
+  /// writes it (tower_die_upgrades.dart), so the fight rolls the die the
+  /// Tower's screens show.
+  final bool blank;
+
   bool get isEmpty =>
-      hones == 0 && element == null && keyword == null && recastType == null;
+      hones == 0 &&
+      element == null &&
+      keyword == null &&
+      recastType == null &&
+      shift == 0 &&
+      !blank;
 
   FaceUpgrade copyWith({
     int? hones,
@@ -96,12 +116,16 @@ class FaceUpgrade {
     bool clearElement = false,
     FaceKeyword? keyword,
     String? recastType,
+    int? shift,
+    bool? blank,
   }) =>
       FaceUpgrade(
         hones: hones ?? this.hones,
         element: clearElement ? null : element ?? this.element,
         keyword: keyword ?? this.keyword,
         recastType: recastType ?? this.recastType,
+        shift: shift ?? this.shift,
+        blank: blank ?? this.blank,
       );
 
   Map<String, dynamic> toJson() => {
@@ -109,6 +133,8 @@ class FaceUpgrade {
         if (element != null) 'element': element,
         if (keyword != null) 'keyword': keyword!.name,
         if (recastType != null) 'recastType': recastType,
+        if (shift != 0) 'shift': shift,
+        if (blank) 'blank': true,
       };
 
   factory FaceUpgrade.fromJson(Map<String, dynamic> json) {
@@ -120,6 +146,8 @@ class FaceUpgrade {
       recastType: smithableBasicTypes.contains(json['recastType']?.toString())
           ? json['recastType'].toString()
           : null,
+      shift: (json['shift'] as num?)?.toInt() ?? 0,
+      blank: json['blank'] == true,
     );
   }
 
@@ -129,10 +157,13 @@ class FaceUpgrade {
       other.hones == hones &&
       other.element == element &&
       other.keyword == keyword &&
-      other.recastType == recastType;
+      other.recastType == recastType &&
+      other.shift == shift &&
+      other.blank == blank;
 
   @override
-  int get hashCode => Object.hash(hones, element, keyword, recastType);
+  int get hashCode =>
+      Object.hash(hones, element, keyword, recastType, shift, blank);
 }
 
 /// A die's worked faces, by face index (as a string, like the dice skill
@@ -181,6 +212,24 @@ int recastValue(int value, String type, List<Map<String, dynamic>> faces) {
 Map<String, dynamic> _smithedFace(Map<String, dynamic> face,
     FaceUpgrade? upgrade, List<Map<String, dynamic>> dieFaces) {
   if (upgrade == null || upgrade.isEmpty) return face;
+  // The Tower's Empty Face (FaceUpgrade.blank): the face as a whole, no
+  // other work on it.
+  if (upgrade.blank) return emptyFaceOf(face);
+  final work = upgrade.shift == 0 ? upgrade : upgrade.copyWith(shift: 0);
+  final out = work.isEmpty
+      ? Map<String, dynamic>.from(face)
+      : _hammersmithFace(face, work, dieFaces);
+  // The Tower's change to the number (FaceUpgrade.shift): last, on any
+  // face, never below 0; no Hammersmith mark of its own.
+  if (upgrade.shift != 0) {
+    out['value'] =
+        max(0, ((out['value'] as num?)?.toInt() ?? 0) + upgrade.shift);
+  }
+  return out;
+}
+
+Map<String, dynamic> _hammersmithFace(Map<String, dynamic> face,
+    FaceUpgrade upgrade, List<Map<String, dynamic>> dieFaces) {
   final out = Map<String, dynamic>.from(face);
   final type = out['type']?.toString() ?? '';
   if (upgrade.recastType != null && smithableBasicTypes.contains(type)) {

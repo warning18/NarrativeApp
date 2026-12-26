@@ -19,6 +19,7 @@ import 'package:narrative_data_app/widgets/side_view/cliffs_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/fen_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/frost_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -95,9 +96,7 @@ void main() {
   testWidgets('pictures of the kits (UX_SHOTS=<folder>)', (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(720, 1240);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(720, 1240), pixelRatio: 2);
     final key = GlobalKey();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

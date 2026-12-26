@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../combat/dice_faces.dart' show dieDisplayName, skillDisplayName;
+import '../combat/combat_engine.dart' show applySkillTier;
+import '../combat/dice_faces.dart'
+    show dieDisplayName, skillDescriptionOf, skillDisplayName, skillRarity;
 import '../combat/specialisations.dart' show specId;
 import '../data/camp_rolls.dart' show suitorBanishable;
 import '../data/companion_remarks.dart';
@@ -28,17 +30,20 @@ import '../utils/pixel_icons/item_icons.dart';
 import '../utils/pixel_icons/pixel_icon.dart';
 import '../utils/pixel_icons/skill_icons.dart';
 import 'clan_compass.dart';
+import 'clan_offer_gifts.dart';
 import 'clan_peek.dart';
 import 'clan_radar_chart.dart';
 import 'companion_remark_bubble.dart';
 import 'item_stats.dart';
-import 'clan_glance.dart' show ClanMarks;
 import 'pixel_banner.dart';
 import 'reward_card.dart';
 import 'reward_cards.dart';
 import 'roll_power_row.dart';
 import 'sign_widgets.dart';
-import 'wind_banner.dart';
+import '../theme/palette.dart';
+import '../theme/motion.dart';
+import 'ink_loading.dart';
+import '../theme/icon_sizes.dart';
 
 /// The Wayfarer's colour and mark: no banner, a walker's.
 const Color _wayfarerColor = Color(0xFF8D6E63);
@@ -58,6 +63,7 @@ Future<bool> showOfferIfWaiting(BuildContext context, WidgetRef ref,
   // One offer dialog at a time, opened over the whole app: a fight left
   // while the offer loads does not lose it.
   final navigator = Navigator.of(context, rootNavigator: true);
+  final scope = ProviderScope.containerOf(context, listen: false);
   if (offerOpenOn(navigator)) return true;
   _offerOpen[navigator] = true;
   try {
@@ -73,10 +79,15 @@ Future<bool> showOfferIfWaiting(BuildContext context, WidgetRef ref,
       }
       return false;
     }
+    // The dialog opens on the root navigator, above any scope that holds
+    // another hero (the Tower's detached session): it reads the session
+    // that drew the offer, the caller's, never the one at the root (v1.910:
+    // the root's had no offer and its spinner waited for ever).
     await showDialog<void>(
       context: navigator.context,
       barrierDismissible: false,
-      builder: (_) => OfferDialog(tables: tables),
+      builder: (_) => UncontrolledProviderScope(
+          container: scope, child: OfferDialog(tables: tables)),
     );
     return true;
   } finally {
@@ -101,6 +112,18 @@ String _suitorName(Suitor suitor, ClanData data, AppLanguage lang) {
   if (faction == null) return suitor.factionId;
   if (voice == null) return faction.nameFor(lang);
   return '${voice.nameFor(lang)} ${faction.nameOfFor(lang)}';
+}
+
+/// [name] in the middle of an English sentence: a leading article loses its
+/// capital ("from the Mire Courts"). French names are left as they are.
+String _midSentence(String name, AppLanguage lang) {
+  if (lang != AppLanguage.en) return name;
+  for (final article in const ['The ', 'Your ']) {
+    if (name.startsWith(article)) {
+      return '${article[0].toLowerCase()}${name.substring(1)}';
+    }
+  }
+  return name;
 }
 
 /// What the suitor says: their intro the first time, else a greeting.
@@ -139,6 +162,70 @@ String _giftTagKey(OfferGift gift, Map<String, dynamic> skills) {
     }
   }
   return 'offer_gift_${gift.kind.name}';
+}
+
+/// What a gift does, in one line for its card: a skill's damage, multiplier,
+/// healing or mana, a sign's first effect, an object's stats, a title's or a
+/// boon's first effect, a perk's words, a specialisation's first sentence.
+String _giftEffect(
+  OfferGift gift, {
+  required OfferTables tables,
+  required Map<String, dynamic> items,
+  required Map<String, dynamic> skills,
+  required AppLanguage lang,
+}) {
+  String firstSentence(String text) {
+    final cut = text.indexOf(RegExp(r'[.!?](\s|$)'));
+    return (cut < 0 ? text : text.substring(0, cut + 1)).trim();
+  }
+
+  switch (gift.kind) {
+    case GiftKind.skill:
+      final skill = skills[gift.id];
+      if (skill is! Map<String, dynamic>) return '';
+      final s = applySkillTier(skill, 0);
+      final damage = (s['damageMod'] as num?)?.toInt() ?? 0;
+      final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+      final heal = (s['healAmount'] as num?)?.toInt() ?? 0;
+      final mana = (s['manaGain'] as num?)?.toInt() ?? 0;
+      final line = [
+        if (damage > 0)
+          trFor(lang, 'summary_damage').replaceAll('{n}', '$damage'),
+        if (multiplier > 1.0) '×${multiplier.toStringAsFixed(1)}',
+        if (heal > 0) trFor(lang, 'summary_heal').replaceAll('{n}', '$heal'),
+        if (mana > 0) trFor(lang, 'summary_mana').replaceAll('{n}', '$mana'),
+      ].join(' · ');
+      return line.isNotEmpty
+          ? line
+          : firstSentence(skillDescriptionOf(skill, language: lang));
+    case GiftKind.sign:
+      final sign = tables.signs[gift.id];
+      if (sign == null) return '';
+      final lines = signEffectLines(sign, gift.rarity, 1, lang);
+      return lines.isEmpty ? '' : lines.first;
+    case GiftKind.object:
+      final item = items[gift.id] as Map<String, dynamic>?;
+      return [
+        for (final line in gearStatLines(item, null, lang).take(2))
+          '${line.label} ${line.value > 0 ? '+' : ''}${line.value}',
+      ].join(' · ');
+    case GiftKind.title:
+      final effects = tables.data.titles[gift.id]?.effects ?? const [];
+      return effects.isEmpty ? '' : signEffectText(effects.first, lang);
+    case GiftKind.sworn:
+      final effects = tables.data.faction(gift.id)?.sworn?.effects ?? const [];
+      return effects.isEmpty ? '' : signEffectText(effects.first, lang);
+    case GiftKind.perk:
+      final perk = perkFromName(gift.id);
+      return perk == null ? '' : trFor(lang, perkDescKey(perk));
+    case GiftKind.spec:
+      final fr = lang == AppLanguage.fr;
+      final text = tables.specs[gift.id]?.giftFor(fr) ??
+          tables.specVariants[gift.id]?.textFor(fr);
+      return text == null ? '' : firstSentence(text);
+    case GiftKind.die:
+      return firstSentence(trFor(lang, 'offer_die_note'));
+  }
 }
 
 /// The gift's name in [lang].
@@ -272,7 +359,7 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
   /// while the next one is drawn, rather than a bare spinner in an empty box.
   ClanOffer? _lastOffer;
 
-  Future<void> _take(ClanOffer offer) async {
+  Future<void> _take(ClanOffer offer, {bool confirm = true}) async {
     final factionId = _selected;
     final suitor = factionId == null ? null : offer.suitorOf(factionId);
     if (suitor == null || _busy) return;
@@ -286,48 +373,51 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
         data: tables.data,
         lang: lang);
     final odds = ref.read(playerSessionProvider.notifier).riskyOdds(tables);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SheetHeader(
-                title: trFor(lang, 'offer_confirm_title')
-                    .replaceAll('{gift}', name),
-                caption: trFor(lang, 'offer_confirm_from').replaceAll(
-                    '{who}', _suitorName(suitor, tables.data, lang)),
-                padding: const EdgeInsets.only(bottom: 12),
+    final confirmed = !confirm
+        ? true
+        : await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => Dialog(
+              insetPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SheetHeader(
+                      title: trFor(lang, 'offer_confirm_title')
+                          .replaceAll('{gift}', name),
+                      caption: trFor(lang, 'offer_confirm_from').replaceAll(
+                          '{who}', _suitorName(suitor, tables.data, lang)),
+                      padding: const EdgeInsets.only(bottom: 12),
+                    ),
+                    Text(preview.isEmpty
+                        ? trFor(lang, 'offer_no_standing')
+                        : preview.map((p) => p.text).join(' · ')),
+                    if (suitor.risky) ...[
+                      const SizedBox(height: 8),
+                      Text(trFor(lang, 'offer_risky_hint')),
+                      Text(
+                          trFor(lang, 'offer_risky_odds')
+                              .replaceAll('{gift}', '${odds.gift}')
+                              .replaceAll('{price}', '${odds.price}'),
+                          key: const Key('offer_confirm_risky_odds')),
+                    ],
+                    const SizedBox(height: 16),
+                    SheetButtons(
+                      primaryKey: const Key('offer_confirm_accept'),
+                      primaryLabel: trFor(lang, 'offer_confirm_accept'),
+                      onPrimary: () => Navigator.pop(dialogContext, true),
+                      closeLabel: trFor(lang, 'offer_confirm_back'),
+                      onClose: () => Navigator.pop(dialogContext, false),
+                    ),
+                  ],
+                ),
               ),
-              Text(preview.isEmpty
-                  ? trFor(lang, 'offer_no_standing')
-                  : preview.map((p) => p.text).join(' · ')),
-              if (suitor.risky) ...[
-                const SizedBox(height: 8),
-                Text(trFor(lang, 'offer_risky_hint')),
-                Text(
-                    trFor(lang, 'offer_risky_odds')
-                        .replaceAll('{gift}', '${odds.gift}')
-                        .replaceAll('{price}', '${odds.price}'),
-                    key: const Key('offer_confirm_risky_odds')),
-              ],
-              const SizedBox(height: 16),
-              SheetButtons(
-                primaryKey: const Key('offer_confirm_accept'),
-                primaryLabel: trFor(lang, 'offer_confirm_accept'),
-                onPrimary: () => Navigator.pop(dialogContext, true),
-                closeLabel: trFor(lang, 'offer_confirm_back'),
-                onClose: () => Navigator.pop(dialogContext, false),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     final notifier = ref.read(playerSessionProvider.notifier);
@@ -409,6 +499,25 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
     });
   }
 
+  /// "Not now" on a gift offered alone: the usual cards are dealt instead
+  /// (declineSoloOffer).
+  Future<void> _decline() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(playerSessionProvider.notifier).declineSoloOffer(
+          widget.tables,
+          placeHolder: ref.read(holderHereProvider));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _selected = null;
+        });
+      }
+    }
+  }
+
   /// A companion's word on [kind] (Core's speakUpOnMoment), if any.
   Future<void> _speakUp(RemarkKind kind) async {
     if (!mounted) return;
@@ -447,7 +556,7 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
       return const Dialog(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Center(heightFactor: 1, child: CircularProgressIndicator()),
+          child: InkLoading(centered: false),
         ),
       );
     }
@@ -459,6 +568,38 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
     final accent = selected == null
         ? theme.colorScheme.primary
         : _suitorColor(selected, widget.tables.data);
+
+    // A gift alone (Wave 1): taken, or "Not now" for the usual cards.
+    if (offer.solo) {
+      final alone = offer.suitors.first;
+      return PopScope(
+        canPop: false,
+        child: Dialog(
+          key: const Key('offer_solo'),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+          clipBehavior: Clip.antiAlias,
+          child: _Drawing(
+            drawing: drawing,
+            child: _SoloOffer(
+              suitor: alone,
+              offer: offer,
+              tables: widget.tables,
+              source: waiting > 1
+                  ? '$source · ${trFor(lang, 'offer_pending').replaceAll('{n}', '$waiting')}'
+                  : source,
+              onAccept: _busy || drawing
+                  ? null
+                  : () {
+                      _selected = alone.factionId;
+                      _take(offer, confirm: false);
+                    },
+              onDecline: _busy || drawing ? null : _decline,
+            ),
+          ),
+        ),
+      );
+    }
 
     // An offer is never left for later (Wave 6): a gift is taken to close it.
     return PopScope(
@@ -519,27 +660,13 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (final suitor in offer.suitors)
-                                Expanded(
-                                  child: _OfferBanner(
-                                    key:
-                                        Key('offer_suitor_${suitor.factionId}'),
-                                    suitor: suitor,
-                                    ticket: ticket,
-                                    tables: widget.tables,
-                                    selected: _selected == suitor.factionId,
-                                    dimmed: _selected != null &&
-                                        _selected != suitor.factionId,
-                                    onTap: _busy
-                                        ? null
-                                        : () => setState(
-                                            () => _selected = suitor.factionId),
-                                  ),
-                                ),
-                            ],
+                          _OfferGifts(
+                            offer: offer,
+                            tables: widget.tables,
+                            selected: _selected,
+                            onPick: _busy
+                                ? null
+                                : (id) => setState(() => _selected = id),
                           ),
                           const SizedBox(height: 10),
                           ConstrainedBox(
@@ -600,7 +727,31 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
                         onPressed: selected == null || _busy
                             ? null
                             : () => _take(offer),
-                        child: Text(trFor(lang, 'offer_take_button')),
+                        child: Text(
+                          selected == null
+                              ? trFor(lang, 'offer_take_button')
+                              : trFor(lang, 'offer_take_named')
+                                  .replaceAll(
+                                      '{gift}',
+                                      _giftName(selected.gift,
+                                          tables: widget.tables,
+                                          localizedItems: ref
+                                                  .watch(localizedDbProvider(
+                                                      itemsSchema))
+                                                  .value ??
+                                              const {},
+                                          lang: lang))
+                                  .replaceAll(
+                                      '{clan}',
+                                      _midSentence(
+                                          _suitorName(selected,
+                                              widget.tables.data, lang),
+                                          lang)),
+                          key: const Key('offer_take_label'),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -610,6 +761,243 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A gift offered alone (Wave 1, UX's one-card sheet): the offer's header,
+/// the clan (its banner, half size when the screen is short, its name, where
+/// you stand, its greeting), the gift at full width, "Accept" and "Not now",
+/// and a line saying the gift may come again.
+class _SoloOffer extends ConsumerWidget {
+  const _SoloOffer({
+    required this.suitor,
+    required this.offer,
+    required this.tables,
+    required this.source,
+    required this.onAccept,
+    required this.onDecline,
+  });
+
+  final Suitor suitor;
+  final ClanOffer offer;
+  final OfferTables tables;
+  final String source;
+  final VoidCallback? onAccept;
+  final VoidCallback? onDecline;
+
+  /// Below this height the banner is drawn at half size (320 x 568 fits).
+  static const double tightHeight = 640;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final lang = ref.watch(appLanguageProvider);
+    final session = ref.watch(playerSessionProvider);
+    final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
+    final data = tables.data;
+    final gift = suitor.gift;
+    final color = _suitorColor(suitor, data);
+    final tight = MediaQuery.sizeOf(context).height < tightHeight;
+    final bannerId = clanBannerId(suitor.factionId);
+    final banner = clanCardFlag(bannerId,
+        plain: _PlainFlag(color: color, wayfarer: false));
+    final tier = session.politics.tierOf(suitor.factionId, data);
+    final preview = standingPreviewParts(suitor, offer.ticket,
+        politics: session.politics, data: data, lang: lang);
+    // A short screen (320 x 568) keeps everything in view: tighter gaps.
+    final gap = tight ? 6.0 : 10.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.fromLTRB(16, tight ? 8 : 14, 16, tight ? 6 : 10),
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: Row(
+            children: [
+              Icon(Icons.diversity_3, color: theme.colorScheme.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(trFor(lang, 'offer_solo_title'),
+                        key: const Key('offer_title'),
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(source,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(10, gap, 10, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The clan: its banner, its name and standing, what it says.
+                Container(
+                  key: Key('offer_solo_clan_${suitor.factionId}'),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: color.withValues(alpha: 0.6)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        color.withValues(alpha: 0.26),
+                        color.withValues(alpha: 0.04),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      tight
+                          ? SizedBox(
+                              key: const Key('offer_solo_banner_half'),
+                              width: pixelBannerSize.width / 2,
+                              height: pixelBannerSize.height / 2,
+                              child: FittedBox(child: banner),
+                            )
+                          : KeyedSubtree(
+                              key: const Key('offer_solo_banner_full'),
+                              child: banner),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_suitorName(suitor, data, lang),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                    fontFamily: InkFonts.display,
+                                    color: color)),
+                            const SizedBox(height: 4),
+                            _Tag(
+                                text: trFor(lang, standingTierKey(tier)),
+                                color: color),
+                            const SizedBox(height: 8),
+                            Text('“${_suitorGreeting(suitor, data, lang)}”',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontFamily: InkFonts.prose,
+                                    fontStyle: FontStyle.italic,
+                                    height: tight ? 1.2 : 1.35)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: gap),
+                // The gift, alone, at full width.
+                Container(
+                  key: Key('offer_solo_gift_${gift.id}'),
+                  padding: EdgeInsets.all(tight ? 10 : 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: color, width: 2),
+                    color: theme.colorScheme.surfaceContainerLow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _giftGlyph(gift, color, size: IconSize.s48),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    _giftName(gift,
+                                        tables: tables,
+                                        localizedItems: items,
+                                        lang: lang),
+                                    style: theme.textTheme.titleMedium),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    _Tag(
+                                        text: trFor(
+                                            lang, _giftTagKey(gift, skills)),
+                                        color: color),
+                                    SignRarityChip(
+                                        rarity: gift.rarity, language: lang),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: gap),
+                      Text(
+                          _giftEffect(gift,
+                              tables: tables,
+                              items: items,
+                              skills: skills,
+                              lang: lang),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(height: tight ? 1.25 : 1.4)),
+                      if (preview.isNotEmpty) ...[
+                        SizedBox(height: tight ? 4 : 8),
+                        Text(preview.map((p) => p.text).join(' · '),
+                            key: const Key('offer_solo_standing'),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, tight ? 4 : 6, 12, tight ? 6 : 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton(
+                key: const Key('offer_solo_accept'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: color,
+                    minimumSize: Size.fromHeight(tight ? 44 : 48)),
+                onPressed: onAccept,
+                child: Text(trFor(lang, 'offer_confirm_accept')),
+              ),
+              SizedBox(height: tight ? 0 : 4),
+              TextButton(
+                key: const Key('offer_solo_decline'),
+                style: TextButton.styleFrom(
+                    minimumSize: Size.fromHeight(tight ? 40 : 44)),
+                onPressed: onDecline,
+                child: Text(trFor(lang, 'offer_solo_decline')),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(trFor(lang, 'offer_solo_note'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontStyle: FontStyle.italic)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -628,7 +1016,7 @@ class _Drawing extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         AnimatedOpacity(
-          duration: const Duration(milliseconds: 160),
+          duration: Motion.fast,
           opacity: drawing ? 0.4 : 1,
           child: IgnorePointer(ignoring: drawing, child: child),
         ),
@@ -638,147 +1026,184 @@ class _Drawing extends StatelessWidget {
   }
 }
 
-/// A suitor as a banner, a little smaller than its pixels (three quarters):
-/// the clan's own banner (a Wayfarer's plain pennant) lit in its colour when
-/// picked, and the gift under it by kind and name with the first standing it
-/// moves. A tap picks it; the compass and the words below tell the rest.
-class _OfferBanner extends ConsumerWidget {
-  const _OfferBanner({
-    super.key,
-    required this.suitor,
-    required this.ticket,
+/// The offer's gifts: what is new as cards in a fanned hand, what raises
+/// something the hero has as rows under it. One pick across both: a tap on a
+/// card or a row picks its clan's suitor, and the compass and the words below
+/// tell the rest.
+class _OfferGifts extends ConsumerWidget {
+  const _OfferGifts({
+    required this.offer,
     required this.tables,
     required this.selected,
-    required this.dimmed,
-    required this.onTap,
+    required this.onPick,
   });
 
-  final Suitor suitor;
-  final OfferTicket ticket;
+  final ClanOffer offer;
   final OfferTables tables;
-  final bool selected;
-  final bool dimmed;
-  final VoidCallback? onTap;
+  final String? selected;
+  final void Function(String factionId)? onPick;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final lang = ref.watch(appLanguageProvider);
     final session = ref.watch(playerSessionProvider);
     final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
     final skills =
         ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
     final data = tables.data;
-    final faction = data.faction(suitor.factionId);
-    final color = _suitorColor(suitor, data);
-    final gift = suitor.gift;
-    final name =
-        _giftName(gift, tables: tables, localizedItems: items, lang: lang);
-    final preview = standingPreviewParts(suitor, ticket,
-        politics: session.politics,
-        data: data,
-        lang: lang,
-        flags: session.flags);
-    final bannerId = suitor.isWayfarer ? null : clanBannerId(suitor.factionId);
-    final who = _suitorName(suitor, data, lang);
-    const good = Color(0xFF3E9B57);
+    final cards = <Suitor>[];
+    final rows = <Suitor>[];
+    for (final s in offer.suitors) {
+      (giftRaises(s.gift, skills: skills, specVariants: tables.specVariants)
+              ? rows
+              : cards)
+          .add(s);
+    }
 
-    // One box for every banner, so none changes size when another is picked
-    // (the picked one only takes the wind).
-    final bannerBox = pixelBannerSize.width + 2 * WindBanner.room;
-    final Widget inner = bannerId == null
-        ? _PlainFlag(color: color, wayfarer: suitor.isWayfarer)
-        : ClanMarks(
-            factionId: suitor.factionId,
-            discSize: 34,
-            plate: true,
-            child: SizedBox(
-              key: Key('offer_banner_${suitor.factionId}'),
-              width: bannerBox,
-              height: pixelBannerSize.height,
-              child: selected
-                  ? WindBanner(id: bannerId, scale: 1)
-                  : Center(child: PixelBanner(id: bannerId, scale: 1)),
-            ),
-          );
-    final Widget flag = SizedBox(
-      width: bannerBox * 0.75,
-      height: pixelBannerSize.height * 0.75,
-      child: FittedBox(child: inner),
-    );
+    ({
+      CardTier tier,
+      Color color,
+      Widget flag,
+      Widget icon,
+      String name,
+      List<Widget> tags,
+      String greeting,
+      String clanName,
+      String effect,
+      String backdropId,
+      String? standing,
+      bool good,
+    }) parts(Suitor suitor) {
+      final color = _suitorColor(suitor, data);
+      final gift = suitor.gift;
+      final preview = standingPreviewParts(suitor, offer.ticket,
+          politics: session.politics,
+          data: data,
+          lang: lang,
+          flags: session.flags);
+      final skill = skills[gift.id];
+      final bannerId =
+          suitor.isWayfarer ? null : clanBannerId(suitor.factionId);
+      return (
+        tier: gift.kind == GiftKind.skill && skill is Map<String, dynamic>
+            ? tierOfSkill(skillRarity(skill))
+            : tierOfGiftRarity(gift.rarity),
+        color: color,
+        flag: KeyedSubtree(
+          key: Key('offer_banner_${suitor.factionId}'),
+          child: clanCardFlag(bannerId,
+              plain: _PlainFlag(color: color, wayfarer: suitor.isWayfarer)),
+        ),
+        icon: _giftGlyph(gift, color, size: IconSize.s48),
+        name:
+            _giftName(gift, tables: tables, localizedItems: items, lang: lang),
+        tags: [
+          _Tag(text: trFor(lang, _giftTagKey(gift, skills)), color: color),
+          if (gift.kind != GiftKind.perk)
+            SignRarityChip(rarity: gift.rarity, language: lang),
+          if (suitor.risky)
+            _Tag(text: trFor(lang, 'offer_risky_badge'), color: Palette.alert),
+        ],
+        greeting: _suitorGreeting(suitor, data, lang),
+        clanName: _suitorName(suitor, data, lang),
+        effect: _giftEffect(gift,
+            tables: tables, items: items, skills: skills, lang: lang),
+        backdropId: suitor.isWayfarer ? 'wayfarer' : suitor.factionId,
+        standing: preview.isEmpty ? null : preview.first.text,
+        good: preview.isEmpty || preview.first.delta >= 0,
+      );
+    }
 
-    return ClanPeek(
-      factionId: suitor.isWayfarer ? null : suitor.factionId,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '$who: $name',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 160),
-            opacity: dimmed ? 0.62 : 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                          color: selected ? color : Colors.transparent,
-                          width: 2),
-                      color: selected ? color.withValues(alpha: 0.12) : null,
+    Widget peek(Suitor s, Widget child) =>
+        ClanPeek(factionId: s.isWayfarer ? null : s.factionId, child: child);
+
+    final litCard = cards.indexWhere((s) => s.factionId == selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (cards.isNotEmpty)
+          ClanHandFan(
+            cards: [
+              for (final s in cards)
+                Builder(builder: (_) {
+                  final p = parts(s);
+                  return peek(
+                    s,
+                    ClanCardView(
+                      tier: p.tier,
+                      color: p.color,
+                      flag: p.flag,
+                      icon: p.icon,
+                      name: p.name,
+                      tags: p.tags,
+                      greeting: p.greeting,
+                      clanName: p.clanName,
+                      effect: p.effect,
+                      backdropId: p.backdropId,
+                      standing: p.standing,
+                      standingGood: p.good,
+                      lit: s.factionId == selected,
                     ),
-                    child: Center(child: flag),
-                  ),
-                  const SizedBox(height: 4),
-                  // Scales down a little rather than cutting "The Wayfarer"
-                  // with an ellipsis on a 320 px phone.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      suitor.isWayfarer
-                          ? who
-                          : (faction?.shortFor(lang) ?? who),
-                      maxLines: 1,
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: color, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  _Tag(
-                      text: trFor(lang, _giftTagKey(gift, skills)),
-                      color: color),
-                  const SizedBox(height: 3),
-                  Text(
-                    name,
-                    key: Key('offer_gift_${gift.id}'),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  if (preview.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      preview.first.text,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                          color: preview.first.delta >= 0
-                              ? good
-                              : theme.colorScheme.error,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ],
-              ),
+                  );
+                }),
+            ],
+            keys: [for (final s in cards) Key('offer_suitor_${s.factionId}')],
+            lit: litCard,
+            onTap: onPick == null ? null : (i) => onPick!(cards[i].factionId),
+          ),
+        if (rows.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 4),
+            child: Text(
+              trFor(lang, 'offer_raises_header'),
+              key: const Key('offer_raises_header'),
+              style: TextStyle(
+                  fontFamily: InkFonts.system,
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
-        ),
-      ),
+          for (final s in rows)
+            Padding(
+              key: Key('offer_suitor_${s.factionId}'),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Builder(builder: (_) {
+                final p = parts(s);
+                final skill = skills[s.gift.id];
+                final base = skill is Map<String, dynamic>
+                    ? skill['ascendsSkillID']?.toString() ?? ''
+                    : '';
+                return peek(
+                  s,
+                  Semantics(
+                    button: true,
+                    selected: s.factionId == selected,
+                    label: '${p.clanName}: ${p.name}',
+                    child: ClanRaiseRow(
+                      tier: p.tier,
+                      color: p.color,
+                      flag: p.flag,
+                      icon: p.icon,
+                      name: p.name,
+                      tags: p.tags,
+                      raises: base.isNotEmpty
+                          ? trFor(lang, 'offer_ascension_line').replaceAll(
+                              '{skill}', skillDisplayName(base, language: lang))
+                          : trFor(lang, 'offer_raises_line'),
+                      greeting: p.greeting,
+                      clanName: p.clanName,
+                      standing: p.standing,
+                      standingGood: p.good,
+                      selected: s.factionId == selected,
+                      onTap: onPick == null ? null : () => onPick!(s.factionId),
+                    ),
+                  ),
+                );
+              }),
+            ),
+        ],
+      ],
     );
   }
 }
@@ -821,7 +1246,7 @@ class _OfferHall extends ConsumerWidget {
         ? const <String, double>{}
         : suitorPreview(picked, offer.ticket,
             politics: politics, data: data, flags: session.flags);
-    const good = Color(0xFF3E9B57);
+    const good = Palette.green43;
     final bad = theme.colorScheme.error;
     final compass = ClanCompass(
       clans: data.clans,
@@ -849,7 +1274,8 @@ class _OfferHall extends ConsumerWidget {
           Row(
             children: [
               Icon(Icons.touch_app_outlined,
-                  size: 18, color: theme.colorScheme.onSurfaceVariant),
+                  size: IconSize.s16,
+                  color: theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -937,7 +1363,7 @@ class _OfferHall extends ConsumerWidget {
                       constraints:
                           const BoxConstraints(minWidth: 32, minHeight: 32),
                       icon: Icon(Icons.info_outline,
-                          size: 20,
+                          size: IconSize.s16,
                           color: picked.firstMeeting
                               ? theme.colorScheme.primary
                               : theme.colorScheme.onSurfaceVariant),
@@ -1122,7 +1548,7 @@ class _GiftIcon extends StatelessWidget {
 
 /// The picture inside a gift's tile: an object's or a skill's own, else a
 /// mark for its kind.
-Widget _giftGlyph(OfferGift gift, Color color) {
+Widget _giftGlyph(OfferGift gift, Color color, {double size = IconSize.s32}) {
   final IconData fallback = switch (gift.kind) {
     GiftKind.skill => Icons.auto_fix_high,
     GiftKind.object => Icons.inventory_2_outlined,
@@ -1133,12 +1559,12 @@ Widget _giftGlyph(OfferGift gift, Color color) {
     GiftKind.die => Icons.casino_outlined,
     GiftKind.perk => Icons.star_outline,
   };
-  final mark = Icon(fallback, size: 24, color: color);
+  final mark = Icon(fallback, size: size, color: color);
   return switch (gift.kind) {
     GiftKind.object =>
-      PixelIcon(ItemIcons.pathFor(gift.id), size: 32, fallback: mark),
+      PixelIcon(ItemIcons.pathFor(gift.id), size: size, fallback: mark),
     GiftKind.skill =>
-      PixelIcon(SkillIcons.pathFor(gift.id), size: 32, fallback: mark),
+      PixelIcon(SkillIcons.pathFor(gift.id), size: size, fallback: mark),
     _ => mark,
   };
 }
@@ -1167,13 +1593,13 @@ class _PlainFlag extends StatelessWidget {
               child: Container(
                 width: 56,
                 height: 114,
-                color: const Color(0xFF141217),
+                color: Palette.night8,
                 child: Column(
                   children: [
                     Container(height: 4, color: color),
                     const Spacer(),
                     Icon(wayfarer ? Icons.hiking : Icons.flag,
-                        size: 30, color: const Color(0xFFEFE6D2)),
+                        size: IconSize.s32, color: Palette.amber88),
                     const SizedBox(height: 14),
                     const Spacer(),
                   ],
@@ -1317,7 +1743,7 @@ class _GiftBody extends StatelessWidget {
           if (base.isNotEmpty)
             trFor(lang, 'offer_ascension_line')
                 .replaceAll('{skill}', skillDisplayName(base, language: lang)),
-          skill?['description']?.toString() ?? '',
+          skillDescriptionOf(skill, language: lang),
         ]);
       case GiftKind.object:
         final item = items[gift.id] as Map<String, dynamic>?;

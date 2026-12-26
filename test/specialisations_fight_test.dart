@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,13 +20,12 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'skill_fight_harness.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// One round of a warrior holding [specIds], whose only face is an Attack,
 /// against a sturdy thug; then the log.
 Future<void> _playAttackRound(WidgetTester tester, List<String> specIds) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   final dice = gamedata('dice.json');
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed':

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/dice_faces.dart';
@@ -8,6 +9,7 @@ import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../providers/game_db_providers.dart';
 import '../widgets/combat_vfx.dart';
+import '../theme/icon_sizes.dart';
 
 /// The stand-in foe's health, for a real skill's share of it.
 const int _foeHealth = 60;
@@ -148,7 +150,7 @@ class _VfxGalleryScreenState extends ConsumerState<VfxGalleryScreen> {
             height: 280,
             child: ClipRect(
               child: ColoredBox(
-                color: const Color(0xFF1B1A22),
+                color: Palette.paperInk,
                 child: Stack(
                   children: [
                     Positioned(
@@ -383,7 +385,7 @@ class _StandIn extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: const Color(0xFFBDB6CC), size: 28),
+          Icon(icon, color: const Color(0xFFBDB6CC), size: IconSize.s32),
           const SizedBox(height: 4),
           Text(label,
               style: const TextStyle(color: Color(0xFFBDB6CC), fontSize: 12)),

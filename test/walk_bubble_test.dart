@@ -16,6 +16,7 @@ import 'package:narrative_data_app/models/ally_state.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/remark_provider.dart';
 import 'package:narrative_data_app/screens/land_crossing_screen.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -39,9 +40,7 @@ void main() {
       Size size = const Size(390, 800),
       String ally = 'maren'}) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, size);
     final container = ProviderContainer(overrides: [
       remarkBookProvider.overrideWithValue(lines ?? book),
     ]);

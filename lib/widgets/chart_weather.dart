@@ -14,6 +14,8 @@ import '../data/chart_globe.dart';
 import '../data/climate.dart';
 import '../data/map_charts.dart';
 import '../data/world_map.dart';
+import 'motion.dart';
+import '../theme/palette.dart';
 
 /// The weather layer: a canvas the size of the chart (or of the globe's
 /// box), painted once for the day's sky.
@@ -25,10 +27,17 @@ class ChartWeather extends StatefulWidget {
     required this.palette,
     required this.day,
     this.globe,
+    this.globeOf,
+    this.turned,
     this.sphereMaxScale = double.infinity,
     this.sphereScale,
     this.showOf,
   });
+
+  /// The sphere as it stands when painted, and what says it turned: the
+  /// sky follows the ball without this widget being rebuilt.
+  final GlobeView Function()? globeOf;
+  final Listenable? turned;
 
   final Size size;
   final ChartGeography geography;
@@ -63,7 +72,7 @@ class _ChartWeatherState extends State<ChartWeather>
   @override
   void initState() {
     super.initState();
-    _fade.forward();
+    _fade.forwardOrJump(context);
   }
 
   @override
@@ -85,6 +94,8 @@ class _ChartWeatherState extends State<ChartWeather>
               palette: widget.palette,
               day: widget.day,
               globe: widget.globe,
+              globeOf: widget.globeOf,
+              turned: widget.turned,
               sphereMaxScale: widget.sphereMaxScale,
               sphereScale: widget.sphereScale,
               showOf: widget.showOf,
@@ -102,16 +113,21 @@ class _ChartWeatherPainter extends CustomPainter {
     required this.geography,
     required this.palette,
     required this.day,
-    this.globe,
+    GlobeView? globe,
+    this.globeOf,
+    Listenable? turned,
     this.sphereMaxScale = double.infinity,
     this.sphereScale,
     this.showOf,
-  });
+  })  : _fixedGlobe = globe,
+        super(repaint: turned);
 
   final ChartGeography geography;
   final ChartPalette palette;
   final int day;
-  final GlobeView? globe;
+  GlobeView? get globe => globeOf?.call() ?? _fixedGlobe;
+  final GlobeView? _fixedGlobe;
+  final GlobeView Function()? globeOf;
   final double sphereMaxScale;
   final double? sphereScale;
   final bool Function()? showOf;
@@ -231,7 +247,7 @@ class _ChartWeatherPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final snow = Paint()..color = Colors.white;
     final dust = Paint()
-      ..color = const Color(0xFFC9A46A)
+      ..color = Palette.orange60
       ..strokeCap = StrokeCap.round;
     final ash = Paint()..color = Color.lerp(palette.place, palette.fog, 0.3)!;
     for (final (p, q, w) in cells) {
@@ -408,5 +424,8 @@ class _ChartWeatherPainter extends CustomPainter {
       old.geography != geography ||
       old.palette != palette ||
       old.day != day ||
+      // Following the ball itself, old and new read the same view: a
+      // rebuild may have reframed it, so it is drawn again.
+      globeOf != null ||
       old.globe?.key != globe?.key;
 }

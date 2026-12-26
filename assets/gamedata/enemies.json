@@ -195,6 +195,7 @@
       "Une charrette de grain gâté gît renversée devant vous, et une rate de la taille d’un veau s’en nourrit. Elle lève la tête à votre pas. Vous êtes entre elle et ses petits, et elle ne partage pas."
     ],
     "enemyName_fr": "Matriarche des rats",
+    "gender_fr": "f",
     "biomes": [
       "temperate",
       "arid_coast"
@@ -202,7 +203,7 @@
     "kind": "beast"
   },
   "harbor_rat": {
-    "enemyName": "Harbor Rat",
+    "enemyName": "Harbour Rat",
     "maxHealth": 12,
     "damage": 2,
     "guile": 0,
@@ -245,8 +246,8 @@
     "description": "A quay rat, bold with hunger and carrying the plague in its fur.",
     "description_fr": "Un rat des quais, rendu hardi par la faim, la peste dans le pelage.",
     "encounterText": [
-      "A split sack of meal has spilled across the way, and a harbor rat is already fat on it. You are standing in its supper, and it does not intend to go around you.",
-      "Hunger makes the harbor rats bold. This one smells the food in your pack before it sees you, and comes on as if you were only the wrapping."
+      "A split sack of meal has spilled across the way, and a harbour rat is already fat on it. You are standing in its supper, and it does not intend to go around you.",
+      "Hunger makes the harbour rats bold. This one smells the food in your pack before it sees you, and comes on as if you were only the wrapping."
     ],
     "encounterText_fr": [
       "Un sac de farine éventré s’est répandu en travers du chemin, et un rat des quais s’en gave déjà. Vous marchez dans son souper, et il n’a pas l’intention de vous contourner.",
@@ -337,6 +338,7 @@
     "damage": 2,
     "guile": 1,
     "faction": "",
+    "group": "void_cults",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -387,7 +389,7 @@
     "hunterAlignment": "Good",
     "hunterTier": 1,
     "description": "A novice of the void cults, who prays to the tear and believes the Shroud belongs to it.",
-    "description_fr": "Un novice des cultes du vide, qui prie la déchirure et croit que le Linceul lui appartient.",
+    "description_fr": "Un novice des cultes du Néant, qui prie la déchirure et croit que le Linceul lui appartient.",
     "encounterText": [
       "A cultist acolyte kneels in the road, chanting at nothing. The chant stops as you pass. It turns its head toward what you carry and smiles, as if a prayer has been answered.",
       "Ash-drawn circles on the stones, and an acolyte in the middle of them. \"It told us you would bring it,\" it says, and lifts a hand that is already burning."
@@ -397,7 +399,7 @@
       "Des cercles tracés à la cendre sur les pavés, et un acolyte en leur centre. « Il nous a dit que vous l’apporteriez », dit-il, en levant une main qui brûle déjà."
     ],
     "packText": "The void cults gather where the Shroud passes. A knot of acolytes has been waiting at the crossroads, and every one of them turns toward you at once.",
-    "packText_fr": "Les cultes du vide se rassemblent là où passe le Linceul. Un groupe d’acolytes attendait au carrefour, et tous se tournent vers vous d’un seul mouvement.",
+    "packText_fr": "Les cultes du Néant se rassemblent là où passe le Linceul. Un groupe d’acolytes attendait au carrefour, et tous se tournent vers vous d’un seul mouvement.",
     "enemyName_fr": "Acolyte cultiste",
     "biomes": [
       "ashlands"
@@ -410,7 +412,7 @@
   },
   "inquisition_soldier": {
     "enemyName": "Inquisition Soldier",
-    "maxHealth": 30,
+    "maxHealth": 26,
     "damage": 4,
     "guile": 2,
     "faction": "dominion",
@@ -442,7 +444,7 @@
         "skillID": "brace",
         "condition": "Chance",
         "requiredElement": "None",
-        "chance": 25,
+        "chance": 55,
         "healthThreshold": 0,
         "priority": 1
       },
@@ -552,6 +554,7 @@
     "packText": "Grey candles gather where the tear is thin, and they have felt the Shroud’s pull. They circle you in slow, tightening rings.",
     "packText_fr": "Les chandelles grises se rassemblent là où la déchirure est mince, et elles ont senti l’attrait du Linceul. Elles vous encerclent en anneaux lents qui se resserrent.",
     "enemyName_fr": "Chandelle grise",
+    "gender_fr": "f",
     "biomes": [
       "ashlands",
       "fen"
@@ -579,6 +582,10 @@
       {
         "itemID": "potion_major",
         "dropRate": 20
+      },
+      {
+        "itemID": "harborwatch_lantern",
+        "dropRate": 40
       }
     ],
     "skillMoves": [
@@ -662,6 +669,10 @@
       {
         "itemID": "antidote",
         "dropRate": 20
+      },
+      {
+        "itemID": "harborwatch_coat",
+        "dropRate": 30
       }
     ],
     "skillMoves": [
@@ -1058,6 +1069,7 @@
     "damage": 4,
     "guile": 7,
     "faction": "",
+    "group": "hollow_court",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -1075,6 +1087,10 @@
       {
         "itemID": "potion_major",
         "dropRate": 20
+      },
+      {
+        "itemID": "hollow_court_blade",
+        "dropRate": 25
       }
     ],
     "skillMoves": [
@@ -1115,7 +1131,7 @@
       }
     ],
     "description": "A zealot of the Hollow Court, the inquisitors who kneel to no living master and pray to the tear in the Church’s own words.",
-    "description_fr": "Un fanatique de la Cour creuse, ces inquisiteurs qui ne s’agenouillent devant aucun maître vivant et prient la déchirure avec les mots mêmes de l’Église.",
+    "description_fr": "Un fanatique de la Cour Creuse, ces inquisiteurs qui ne s’agenouillent devant aucun maître vivant et prient la déchirure avec les mots mêmes de l’Église.",
     "enemyName_fr": "Zélote de la Cour Creuse",
     "biomes": [
       "fen"
@@ -1124,7 +1140,7 @@
     "hunterOnly": false,
     "alignment": -25,
     "battleCry": "“Light, and law, and the hollow. You are on the wrong side of the third.”",
-    "battleCry_fr": "« La lumière, la loi, le vide. Vous êtes du mauvais côté du troisième. »"
+    "battleCry_fr": "« La lumière, la loi, le Néant. Vous êtes du mauvais côté du troisième. »"
   },
   "void_manifestation": {
     "enemyName": "Void Manifestation",
@@ -1207,14 +1223,15 @@
     "description": "The tear given a borrowed shape: every face it has taken from you along the way, folded into one.",
     "description_fr": "La déchirure revêtue d’une forme d’emprunt : chaque visage qu’elle vous a pris en chemin, replié en un seul.",
     "enemyName_fr": "Manifestation du Néant",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "void"
   },
   "dock_overseer": {
     "enemyName": "Overseer Renn",
-    "maxHealth": 22,
-    "damage": 3,
-    "guile": 2,
+    "maxHealth": 36,
+    "damage": 5,
+    "guile": 3,
     "faction": "dominion",
     "reaction": "",
     "weakTo": [
@@ -1241,6 +1258,10 @@
       {
         "itemID": "material_iron_ore",
         "dropRate": 20
+      },
+      {
+        "itemID": "harborwatch_cutlass",
+        "dropRate": 40
       }
     ],
     "skillMoves": [
@@ -1304,7 +1325,7 @@
   },
   "inquisition_auxiliary": {
     "enemyName": "Inquisition Auxiliary",
-    "maxHealth": 24,
+    "maxHealth": 21,
     "damage": 3,
     "guile": 1,
     "faction": "dominion",
@@ -1426,6 +1447,7 @@
     "description": "A sentinel of the Choir, sent to weigh the wicked and carry out the sentence itself.",
     "description_fr": "Une sentinelle du Chœur, envoyée peser les méchants et exécuter elle-même la sentence.",
     "enemyName_fr": "Sentinelle du Chœur",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "angel"
   },
@@ -1730,6 +1752,7 @@
     "packText": "The ghouls of the deep crypts hunt in packs, and they have your scent. Their scraping comes from ahead and behind at once.",
     "packText_fr": "Les goules des cryptes profondes chassent en meute, et elles ont votre odeur. Leur grattement vient à la fois de devant et de derrière.",
     "enemyName_fr": "Goule des catacombes",
+    "gender_fr": "f",
     "biomes": [
       "fen"
     ],
@@ -1795,7 +1818,7 @@
       {
         "healthThreshold": 50,
         "name": "Bone Storm",
-        "nameFr": "Tempête d'os",
+        "nameFr": "Tempête d’os",
         "message": "The Warden comes apart on purpose.",
         "messageFr": "Le Gardien se disloque, à dessein.",
         "damageMultiplier": 1.1,
@@ -1832,10 +1855,11 @@
   },
   "hollow_court_inquisitor": {
     "enemyName": "Hollow Court Inquisitor",
-    "maxHealth": 46,
+    "maxHealth": 49,
     "damage": 5,
     "guile": 9,
     "faction": "",
+    "group": "hollow_court",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -1853,6 +1877,10 @@
       {
         "itemID": "hollow_court_seal",
         "dropRate": 30
+      },
+      {
+        "itemID": "hollow_court_mantle",
+        "dropRate": 35
       }
     ],
     "skillMoves": [
@@ -1929,7 +1957,7 @@
       }
     ],
     "description": "An inquisitor of the Hollow Court, one of those who knelt to the tear for a generation and gathered its taken.",
-    "description_fr": "Un inquisiteur de la Cour creuse, de ceux qui se sont agenouillés devant la déchirure pendant une génération et ont rassemblé ses captifs.",
+    "description_fr": "Un inquisiteur de la Cour Creuse, de ceux qui se sont agenouillés devant la déchirure pendant une génération et ont rassemblé ses captifs.",
     "enemyName_fr": "Inquisiteur de la Cour Creuse",
     "biomes": [
       "fen"
@@ -1938,9 +1966,9 @@
   },
   "void_hound": {
     "enemyName": "Void Hound",
-    "maxHealth": 27,
+    "maxHealth": 24,
     "damage": 3,
-    "guile": 4,
+    "guile": 2,
     "faction": "",
     "reaction": "counter",
     "weakTo": [
@@ -1974,7 +2002,7 @@
         "skillID": "pack_howl",
         "condition": "Chance",
         "requiredElement": "None",
-        "chance": 20,
+        "chance": 8,
         "healthThreshold": 0,
         "priority": 0
       }
@@ -1994,7 +2022,7 @@
       "Quelque chose suit la piste du Linceul depuis votre dernière traversée. Il l’a trouvé, et il a apporté ses crocs."
     ],
     "packText": "The void hounds hunt the Shroud in packs, and the pack has caught up. They spread out around you without a sound.",
-    "packText_fr": "Les chiens du vide chassent le Linceul en meute, et la meute vous a rattrapé. Ils se déploient autour de vous sans un bruit.",
+    "packText_fr": "Les chiens du Néant chassent le Linceul en meute, et la meute vous a rattrapé. Ils se déploient autour de vous sans un bruit.",
     "enemyName_fr": "Molosse du Néant",
     "biomes": [
       "frost",
@@ -2342,7 +2370,7 @@
   },
   "void_sovereign": {
     "enemyName": "The Sovereign",
-    "maxHealth": 95,
+    "maxHealth": 86,
     "damage": 6,
     "guile": 12,
     "faction": "",
@@ -2415,7 +2443,7 @@
       {
         "healthThreshold": 65,
         "name": "The Crown Wakes",
-        "nameFr": "La couronne s'éveille",
+        "nameFr": "La couronne s’éveille",
         "message": "The crown notices you. The throne room forgets which way is down.",
         "messageFr": "La couronne vous remarque. La salle du trône oublie où est le bas.",
         "damageMultiplier": 1.1,
@@ -2458,6 +2486,8 @@
     "description": "The thing behind the tear, which has wanted the Shroud whole for longer than there has been a Church to hide it.",
     "description_fr": "La chose derrière la déchirure, qui veut le Linceul entier depuis plus longtemps qu’il n’existe d’Église pour le cacher.",
     "enemyName_fr": "Le Souverain",
+    "towerName": "The Hollow Crown",
+    "towerName_fr": "La Couronne creuse",
     "biomes": [],
     "kind": "void"
   },
@@ -2467,6 +2497,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2534,6 +2565,7 @@
     "damage": 7,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2601,6 +2633,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2668,6 +2701,7 @@
     "damage": 8,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2735,6 +2769,7 @@
     "damage": 8,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2802,6 +2837,7 @@
     "damage": 7,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2869,6 +2905,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -2936,6 +2973,7 @@
     "damage": 7,
     "guile": 9,
     "faction": "",
+    "group": "turned",
     "reaction": "",
     "weakTo": [
       "Light"
@@ -3062,7 +3100,9 @@
     "description_fr": "Le champion que le dernier légat de l’Inquisition a amené à terre, pour livrer les combats que son pacte déclenche.",
     "enemyName_fr": "Le Champion du légat",
     "biomes": [],
-    "kind": "person"
+    "kind": "person",
+    "towerName": "The Blank Judge",
+    "towerName_fr": "Le Juge sans visage"
   },
   "masked_penitent": {
     "enemyName": "Masked Penitent",
@@ -3119,6 +3159,7 @@
     "description": "A penitent in a porcelain mask who will not stop staring at you.",
     "description_fr": "Un pénitent au masque de porcelaine qui ne cesse de vous fixer.",
     "enemyName_fr": "Pénitente masquée",
+    "gender_fr": "f",
     "biomes": [],
     "hunterClan": "penitents",
     "battleCry": "The porcelain mask tilts, and says, in a voice that is not its own: “You swore.”",
@@ -3264,8 +3305,8 @@
   "drowned_pilgrim": {
     "enemyName": "Drowned Pilgrim",
     "enemyName_fr": "Pèlerin noyé",
-    "maxHealth": 33,
-    "damage": 4,
+    "maxHealth": 28,
+    "damage": 3,
     "guile": 5,
     "faction": "",
     "reaction": "",
@@ -3395,17 +3436,17 @@
     "packEligible": true,
     "hunterAlignment": "",
     "hunterTier": 0,
-    "description": "A knight of the Hollow Court who followed the Sovereign beyond the Tear and was unmade there: armor that keeps the shape of a man, held together by nothing at all.",
+    "description": "A knight of the Hollow Court who followed the Sovereign beyond the Tear and was unmade there: armour that keeps the shape of a man, held together by nothing at all.",
     "description_fr": "Un chevalier de la Cour Creuse qui a suivi le Souverain au-delà de la Déchirure et y a été défait : une armure qui garde la forme d’un homme, tenue par rien du tout.",
     "encounterText": [
-      "A suit of armor stands across the path with nothing inside it, visor open on the dark. When you step closer it draws its sword: it swore to let no one reach the Sovereign, and it has forgotten everything else.",
+      "A suit of armour stands across the path with nothing inside it, visor open on the dark. When you step closer it draws its sword: it swore to let no one reach the Sovereign, and it has forgotten everything else.",
       "The unmade knight has smelled the Shroud on you. It remembers being whole, and it believes that wrapped in what you carry, it would be whole again."
     ],
     "encounterText_fr": [
       "Une armure se dresse en travers du chemin, vide, la visière ouverte sur le noir. Quand vous approchez, elle tire l’épée : elle a juré de ne laisser personne atteindre le Souverain, et elle a oublié tout le reste.",
       "Le chevalier défait a senti le Linceul sur vous. Il se souvient d’avoir été entier, et il croit qu’enveloppé de ce que vous portez, il le redeviendrait."
     ],
-    "packText": "Empty armor rises from the ash in a broken line, the last guard of a court that no longer exists. They close ranks between you and the Sovereign, as they swore to.",
+    "packText": "Empty armour rises from the ash in a broken line, the last guard of a court that no longer exists. They close ranks between you and the Sovereign, as they swore to.",
     "packText_fr": "Des armures vides se relèvent de la cendre en une ligne brisée, dernière garde d’une cour qui n’existe plus. Elles serrent les rangs entre vous et le Souverain, comme elles l’ont juré.",
     "biomes": [
       "tear"
@@ -3602,6 +3643,7 @@
     "damage": 4,
     "guile": 5,
     "faction": "",
+    "group": "dominion",
     "reaction": "",
     "weakTo": [
       "Void"
@@ -4334,6 +4376,7 @@
     "damage": 6,
     "guile": 12,
     "faction": "dominion",
+    "group": "claimants",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -4449,10 +4492,13 @@
   "claimant_morrow": {
     "enemyName": "Hesk Morrow, Grand Master",
     "enemyName_fr": "Hesk Morrow, Grand Maître",
+    "towerName": "The Buried Watcher",
+    "towerName_fr": "Le Guetteur enseveli",
     "maxHealth": 148,
     "damage": 5,
     "guile": 9,
     "faction": "",
+    "group": "claimants",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -4572,6 +4618,7 @@
     "damage": 5,
     "guile": 11,
     "faction": "",
+    "group": "claimants",
     "reaction": "",
     "weakTo": [
       "Void"
@@ -4875,6 +4922,7 @@
     "damage": 2,
     "guile": 0,
     "faction": "",
+    "group": "common_folk",
     "reaction": "",
     "weakTo": [],
     "resists": [],
@@ -5026,7 +5074,7 @@
       }
     ],
     "description": "The Inquisitor-General of the Lantern Dominion: dark-robed and white-masked, soft-spoken, a lantern hooded in black at his collar. He fights one-handed, because the other hand is holding your sister.",
-    "description_fr": "L’Inquisiteur général du Dominion de la Lanterne : en robe sombre et masque blanc, la voix douce, une lanterne voilée de noir au col. Il se bat d’une seule main, parce que l’autre tient votre sœur.",
+    "description_fr": "L’Inquisiteur général du Domaine de la Lanterne : en robe sombre et masque blanc, la voix douce, une lanterne voilée de noir au col. Il se bat d’une seule main, parce que l’autre tient votre sœur.",
     "enemyName_fr": "Aurel Vane, Inquisiteur général",
     "biomes": [],
     "kind": "person"
@@ -5138,6 +5186,7 @@
     "description": "A Candlebearer who walks the galleries counting the dead so that none leaves unnoticed, and who has put your name on a list of things she means to see to the end.",
     "description_fr": "Une Porte-Chandelle qui parcourt les galeries en comptant les morts pour qu’aucun ne parte sans qu’on le remarque, et qui a inscrit votre nom sur une liste de choses qu’elle compte mener jusqu’au bout.",
     "enemyName_fr": "Ysel, Porte-Chandelle",
+    "gender_fr": "f",
     "biomes": [],
     "hunterOnly": true,
     "alignment": 25,
@@ -5254,6 +5303,7 @@
     "description": "An old smith deafened at the anvil, who speaks in hand-signs, hunts in silence, and does not need to hear you run.",
     "description_fr": "Une vieille forgeronne assourdie à l’enclume, qui parle par signes, chasse en silence, et n’a pas besoin de vous entendre fuir.",
     "enemyName_fr": "Tove la Sourde, de l’Enclume",
+    "gender_fr": "f",
     "biomes": [],
     "hunterOnly": true,
     "alignment": 0,
@@ -5373,6 +5423,7 @@
     "damage": 5,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -5464,6 +5515,7 @@
     "description": "The First Lantern's warden, who keeps in her own hand the list of every oath sworn under its light. She has never forgotten a name, and she has yours.",
     "description_fr": "La gardienne de la Première Lanterne, qui tient de sa main le registre de tous les serments prêtés sous sa lumière. Elle n’a jamais oublié un nom, et elle a le vôtre.",
     "enemyName_fr": "Haute Porte-Lanterne Orsolya Keld",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "person",
     "hunterOnly": true,
@@ -5489,6 +5541,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -5580,6 +5633,7 @@
     "description": "The Vigil's eyes on the ridge. She has not looked away from the tear in thirty-eight years, and does not mean to start with you.",
     "description_fr": "Les yeux de la Veille sur la crête. Elle n’a pas détourné le regard de la déchirure depuis trente-huit ans, et ne compte pas commencer avec vous.",
     "enemyName_fr": "Capitaine du Guet Edda Grey",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "person",
     "hunterOnly": true,
@@ -5605,6 +5659,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -5721,6 +5776,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -5812,6 +5868,7 @@
     "description": "The Court's courtesy, armed. It has never once been rude, and has never once been refused. Nobody outside the Mire has seen its face and kept the memory.",
     "description_fr": "La courtoisie de la Cour, en armes. Elle n’a jamais été impolie, et n’a jamais essuyé de refus. Nul, hors du Marais, n’a vu son visage sans en perdre le souvenir.",
     "enemyName_fr": "La Main de la Reine-Héron",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "person",
     "hunterOnly": true,
@@ -5837,6 +5894,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -5928,6 +5986,7 @@
     "description": "The Crows' collector, who has never lost a debt and never raised her voice to collect one. Her ledger is bound in sailcloth, and the last page is yours.",
     "description_fr": "La percepteuse des Corneilles, qui n’a jamais perdu une créance ni élevé la voix pour en réclamer une. Son registre est relié de toile à voile, et la dernière page est la vôtre.",
     "enemyName_fr": "Capitaine Mireille Sorrel",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "person",
     "hunterOnly": true,
@@ -5953,6 +6012,7 @@
     "damage": 6,
     "guile": 9,
     "faction": "",
+    "group": "champions",
     "reaction": "",
     "weakTo": [
       "Electricity"
@@ -6044,6 +6104,7 @@
     "description": "The Penitents' voice, who burned her own face to hear confession better. She has never put the lantern down, and has never asked anyone else to carry it.",
     "description_fr": "La voix des Pénitents, qui s’est brûlé le visage pour mieux entendre les confessions. Elle n’a jamais posé sa lanterne, et n’a jamais demandé à personne de la porter.",
     "enemyName_fr": "La Confesseuse de Cendre",
+    "gender_fr": "f",
     "biomes": [],
     "kind": "person",
     "hunterOnly": true,
@@ -6174,5 +6235,810 @@
     "battleCry_fr": "« Ne bougez pas. Je n’ai pas fini de vous écouter. »",
     "defeat": "The mask cracks down the middle, and nothing is behind it but a tired man.",
     "defeat_fr": "Le masque se fend par le milieu, et il n’y a derrière qu’un homme fatigué."
+  },
+  "descent_howler_pack": {
+    "enemyName": "Howler Pack",
+    "enemyName_fr": "Bande de hurleurs",
+    "gender_fr": "f",
+    "maxHealth": 13,
+    "damage": 2,
+    "guile": 1,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [],
+    "xpReward": 22,
+    "goldReward": 8,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "rallying_cry",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 0
+      }
+    ],
+    "minChapter": 1,
+    "packEligible": true,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "They wake the roof before you do, and tell it where you are.",
+    "description_fr": "Ils réveillent la canopée avant vous et lui disent où vous êtes.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true,
+    "packText": "Howlers hold the canopy over the path. One cry, and the whole jungle knows where you are.",
+    "packText_fr": "Des hurleurs tiennent la canopée au-dessus du sentier. Un seul cri, et toute la jungle sait où vous êtes."
+  },
+  "descent_jaguar": {
+    "enemyName": "Jaguar",
+    "enemyName_fr": "Jaguar",
+    "maxHealth": 22,
+    "damage": 3,
+    "guile": 3,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Water"
+    ],
+    "resists": [],
+    "xpReward": 45,
+    "goldReward": 20,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "plague_bite",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 33,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 1,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "You see it last.",
+    "description_fr": "On le voit en dernier.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true
+  },
+  "descent_caiman": {
+    "enemyName": "River Caiman",
+    "enemyName_fr": "Caïman du fleuve",
+    "maxHealth": 30,
+    "damage": 4,
+    "guile": 2,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Electricity"
+    ],
+    "resists": [
+      "Water"
+    ],
+    "xpReward": 55,
+    "goldReward": 26,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "plague_bite",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 33,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 3,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "It has been a log for an hour, and a patient one.",
+    "description_fr": "Il fait la bûche depuis une heure, et avec patience.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true
+  },
+  "descent_leafcutters": {
+    "enemyName": "Leaf-cutter Swarm",
+    "enemyName_fr": "Essaim de coupe-feuilles",
+    "maxHealth": 11,
+    "damage": 2,
+    "guile": 0,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [],
+    "xpReward": 20,
+    "goldReward": 6,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "rallying_cry",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 0
+      }
+    ],
+    "minChapter": 1,
+    "packEligible": true,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "A green flag, then another, then no hall.",
+    "description_fr": "Un drapeau vert, puis un autre, puis plus de salle.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true,
+    "packText": "A green line of leaf-cutters crosses the hall, carrying it off piece by piece. There is less hall each time you look.",
+    "packText_fr": "Une ligne verte de coupe-feuilles traverse la salle et l’emporte morceau par morceau. À chaque regard, il y a moins de salle."
+  },
+  "descent_strangler_fig": {
+    "enemyName": "Strangler Fig",
+    "enemyName_fr": "Figuier étrangleur",
+    "maxHealth": 36,
+    "damage": 3,
+    "guile": 3,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Earth"
+    ],
+    "xpReward": 60,
+    "goldReward": 28,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "molten_backlash",
+        "condition": "OnHitByElement",
+        "requiredElement": "Fire",
+        "chance": 100,
+        "healthThreshold": 0,
+        "priority": 5
+      }
+    ],
+    "minChapter": 3,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "A seed in a crack, and centuries to think it over.",
+    "description_fr": "Une graine dans une fissure, et des siècles pour y réfléchir.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true
+  },
+  "descent_thorn_liana": {
+    "enemyName": "Thorn Liana",
+    "enemyName_fr": "Liane épineuse",
+    "gender_fr": "f",
+    "maxHealth": 24,
+    "damage": 2,
+    "guile": 1,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Water"
+    ],
+    "xpReward": 40,
+    "goldReward": 18,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "molten_backlash",
+        "condition": "OnHitByElement",
+        "requiredElement": "Fire",
+        "chance": 100,
+        "healthThreshold": 0,
+        "priority": 5
+      }
+    ],
+    "minChapter": 2,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "It only wants to hold on. So do you.",
+    "description_fr": "Elle ne veut que s’accrocher. Vous aussi.",
+    "biomes": [],
+    "kind": "beast",
+    "descentOnly": true
+  },
+  "descent_moss_warden": {
+    "enemyName": "Moss Warden",
+    "enemyName_fr": "Gardien de mousse",
+    "maxHealth": 30,
+    "damage": 4,
+    "guile": 2,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Earth"
+    ],
+    "xpReward": 80,
+    "goldReward": 50,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "molten_backlash",
+        "condition": "OnHitByElement",
+        "requiredElement": "Fire",
+        "chance": 100,
+        "healthThreshold": 0,
+        "priority": 5
+      }
+    ],
+    "minChapter": 1,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "Stone that forgot its orders and still keeps them.",
+    "description_fr": "Une pierre qui a oublié ses ordres et les suit encore.",
+    "biomes": [],
+    "kind": "construct",
+    "descentOnly": true
+  },
+  "descent_stone_sentinel": {
+    "enemyName": "Stone Sentinel",
+    "enemyName_fr": "Sentinelle de pierre",
+    "gender_fr": "f",
+    "maxHealth": 30,
+    "damage": 4,
+    "guile": 3,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Water"
+    ],
+    "resists": [
+      "Earth"
+    ],
+    "xpReward": 80,
+    "goldReward": 50,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "molten_backlash",
+        "condition": "OnHitByElement",
+        "requiredElement": "Fire",
+        "chance": 100,
+        "healthThreshold": 0,
+        "priority": 5
+      }
+    ],
+    "minChapter": 1,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "It guards a door that is no longer there.",
+    "description_fr": "Elle garde une porte qui n’existe plus.",
+    "biomes": [],
+    "kind": "construct",
+    "descentOnly": true
+  },
+  "descent_waking_finger": {
+    "enemyName": "Waking Finger",
+    "enemyName_fr": "Doigt qui s’éveille",
+    "towerName": "The Root-Crowned",
+    "towerName_fr": "Le Couronné de racines",
+    "maxHealth": 48,
+    "damage": 5,
+    "guile": 8,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Earth"
+    ],
+    "xpReward": 140,
+    "goldReward": 90,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "frigid_grip",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "heavy_windup",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 1
+      },
+      {
+        "skillID": "brace",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 15,
+        "healthThreshold": 0,
+        "priority": 0
+      }
+    ],
+    "minChapter": 4,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "Part of something very large, only now remembering it.",
+    "description_fr": "Un morceau de quelque chose de très grand, qui commence à s’en souvenir.",
+    "biomes": [],
+    "kind": "giant",
+    "descentOnly": true
+  },
+  "descent_lantern_husk": {
+    "enemyName": "Lantern Husk",
+    "enemyName_fr": "Coque de lanterne",
+    "gender_fr": "f",
+    "maxHealth": 36,
+    "damage": 4,
+    "guile": 6,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Water"
+    ],
+    "resists": [
+      "Fire"
+    ],
+    "xpReward": 95,
+    "goldReward": 40,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "molten_backlash",
+        "condition": "OnHitByElement",
+        "requiredElement": "Fire",
+        "chance": 100,
+        "healthThreshold": 0,
+        "priority": 5
+      }
+    ],
+    "minChapter": 5,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "A lamp of the old age, burnt dry, still lit by habit.",
+    "description_fr": "Une lampe d’avant, vidée, qui brûle encore par habitude.",
+    "biomes": [],
+    "kind": "construct",
+    "descentOnly": true
+  },
+  "descent_relic_hunters": {
+    "enemyName": "Relic-hunters",
+    "enemyName_fr": "Chasseurs de reliques",
+    "maxHealth": 30,
+    "damage": 4,
+    "guile": 4,
+    "faction": "dominion",
+    "reaction": "",
+    "weakTo": [
+      "Electricity"
+    ],
+    "resists": [
+      "Fire"
+    ],
+    "xpReward": 64,
+    "goldReward": 34,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "fireball",
+        "condition": "Chance",
+        "requiredElement": "Fire",
+        "chance": 35,
+        "healthThreshold": 0,
+        "priority": 1
+      },
+      {
+        "skillID": "void_gathering",
+        "condition": "Chance",
+        "requiredElement": "Void",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 0
+      },
+      {
+        "skillID": "hex_of_ill_luck",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 2
+      }
+    ],
+    "minChapter": 4,
+    "packEligible": true,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "Inquisition scavengers: they collect, and you are in the way.",
+    "description_fr": "Des fouilleurs de l’Inquisition : ils collectent, et vous gênez.",
+    "biomes": [],
+    "kind": "person",
+    "descentOnly": true,
+    "packText": "Relic-hunters are digging in the next chamber, and they do not like to be watched. They like witnesses less.",
+    "packText_fr": "Des chasseurs de reliques fouillent la salle suivante et n’aiment pas qu’on les regarde. Les témoins, encore moins."
+  },
+  "descent_crow_expedition": {
+    "enemyName": "Crow Expedition",
+    "enemyName_fr": "Expédition des Corneilles",
+    "gender_fr": "f",
+    "maxHealth": 22,
+    "damage": 3,
+    "guile": 1,
+    "faction": "crows",
+    "reaction": "",
+    "weakTo": [
+      "Electricity"
+    ],
+    "resists": [],
+    "xpReward": 46,
+    "goldReward": 30,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "brace",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 1
+      },
+      {
+        "skillID": "rallying_cry",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 0
+      }
+    ],
+    "minChapter": 3,
+    "packEligible": true,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "A price on every stone, and a rope to sell you.",
+    "description_fr": "Un prix sur chaque pierre, et une corde à vous vendre.",
+    "biomes": [],
+    "kind": "person",
+    "descentOnly": true,
+    "packText": "A Crow expedition has roped off the terrace ahead. Every one of them has a word to say about the fee.",
+    "packText_fr": "Une expédition des Corneilles a tendu des cordes sur la terrasse devant vous. Chacun d’eux a son mot à dire sur le péage."
+  },
+  "descent_bone_keeper": {
+    "enemyName": "The Bone Terrace’s Keeper",
+    "enemyName_fr": "Le Gardien de la Terrasse d’os",
+    "maxHealth": 68,
+    "damage": 6,
+    "guile": 8,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Earth"
+    ],
+    "xpReward": 200,
+    "goldReward": 120,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "frigid_grip",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "heavy_windup",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 1
+      },
+      {
+        "skillID": "brace",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 15,
+        "healthThreshold": 0,
+        "priority": 0
+      }
+    ],
+    "minChapter": 4,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "It keeps a shelf of Titan bone, and counts its visitors.",
+    "description_fr": "Il garde une terrasse d’os de Titan, et compte ses visiteurs.",
+    "biomes": [],
+    "kind": "giant",
+    "descentOnly": true
+  },
+  "descent_gardener": {
+    "enemyName": "The Gardener",
+    "enemyName_fr": "Le Jardinier",
+    "maxHealth": 140,
+    "damage": 5,
+    "guile": 9,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Earth",
+      "Water"
+    ],
+    "xpReward": 300,
+    "goldReward": 160,
+    "lootTable": [],
+    "skillMoves": [
+      {
+        "skillID": "heavy_windup",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 1
+      },
+      {
+        "skillID": "guard_break",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 25,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "brace",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 0
+      },
+      {
+        "skillID": "second_wind",
+        "condition": "OnLowHealth",
+        "requiredElement": "None",
+        "chance": 50,
+        "healthThreshold": 35,
+        "priority": 0
+      }
+    ],
+    "minChapter": 6,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [],
+    "description": "The last Dissident. He tends the stillness, and does not want to be relieved.",
+    "description_fr": "Le dernier Dissident. Il veille sur l’immobilité, et ne veut pas qu’on le relève.",
+    "biomes": [],
+    "kind": "person",
+    "descentOnly": true,
+    "group": "common_folk"
+  },
+  "tower_lantern_giant": {
+    "enemyName": "The Caged Flame",
+    "enemyName_fr": "La Flamme en cage",
+    "description": "A robed giant with a flame caged for a head and small lanterns hung down its clothes, all kept lit for someone who never came.",
+    "description_fr": "Un géant en robe, dont la tête est une flamme en cage, et de petites lanternes pendues à ses habits, toutes tenues allumées pour quelqu’un qui n’est pas venu.",
+    "maxHealth": 47,
+    "damage": 5,
+    "guile": 7,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Water"
+    ],
+    "resists": [
+      "Fire"
+    ],
+    "xpReward": 113,
+    "goldReward": 84,
+    "lootTable": [
+      {
+        "itemID": "dagger_t9",
+        "dropRate": 4
+      },
+      {
+        "itemID": "potion_major",
+        "dropRate": 19
+      },
+      {
+        "itemID": "hollow_court_blade",
+        "dropRate": 5
+      },
+      {
+        "itemID": "sword_t8",
+        "dropRate": 5
+      },
+      {
+        "itemID": "hollow_court_seal",
+        "dropRate": 8
+      },
+      {
+        "itemID": "hollow_court_mantle",
+        "dropRate": 7
+      },
+      {
+        "itemID": "helm_drowned_sallet",
+        "dropRate": 2
+      },
+      {
+        "itemID": "warden_signet",
+        "dropRate": 3
+      },
+      {
+        "itemID": "shield_t5",
+        "dropRate": 2
+      },
+      {
+        "itemID": "boots_iron_shod",
+        "dropRate": 3
+      }
+    ],
+    "skillMoves": [
+      {
+        "skillID": "fireball",
+        "condition": "Chance",
+        "requiredElement": "Fire",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "heavy_windup",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 4,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [
+      {
+        "healthThreshold": 50,
+        "name": "The Cage Opens",
+        "nameFr": "La cage s’ouvre",
+        "message": "The cage that is its head swings open. The flame inside leans out toward you.",
+        "messageFr": "La cage qui lui sert de tête s’ouvre en grand. La flamme se penche vers vous.",
+        "damageMultiplier": 1.1,
+        "healPercent": 10,
+        "cleanse": true,
+        "addMoves": [],
+        "replaceMoves": false
+      }
+    ],
+    "biomes": [],
+    "kind": "construct",
+    "towerOnly": true
+  },
+  "tower_banner_shroud": {
+    "enemyName": "The Empty Hood",
+    "enemyName_fr": "Le Capuchon vide",
+    "description": "A giant in torn banners and snow, with a hood and nothing in it, that still turns to face whoever climbs.",
+    "description_fr": "Un géant en bannières déchirées, sous la neige, avec un capuchon et rien dedans, qui se tourne pourtant vers qui monte.",
+    "maxHealth": 64,
+    "damage": 5,
+    "guile": 7,
+    "faction": "",
+    "reaction": "",
+    "weakTo": [
+      "Fire"
+    ],
+    "resists": [
+      "Ice"
+    ],
+    "xpReward": 136,
+    "goldReward": 102,
+    "lootTable": [
+      {
+        "itemID": "potion_major",
+        "dropRate": 17
+      },
+      {
+        "itemID": "tear_glass_blade",
+        "dropRate": 4
+      },
+      {
+        "itemID": "spear_t10",
+        "dropRate": 3
+      },
+      {
+        "itemID": "staff_t10",
+        "dropRate": 2
+      },
+      {
+        "itemID": "artifact_moon_shard",
+        "dropRate": 3
+      },
+      {
+        "itemID": "staff_t9",
+        "dropRate": 3
+      }
+    ],
+    "skillMoves": [
+      {
+        "skillID": "frigid_grip",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 30,
+        "healthThreshold": 0,
+        "priority": 2
+      },
+      {
+        "skillID": "guard_break",
+        "condition": "Chance",
+        "requiredElement": "None",
+        "chance": 20,
+        "healthThreshold": 0,
+        "priority": 1
+      }
+    ],
+    "minChapter": 6,
+    "packEligible": false,
+    "hunterAlignment": "",
+    "hunterTier": 0,
+    "phases": [
+      {
+        "healthThreshold": 50,
+        "name": "White Out",
+        "nameFr": "Voile blanc",
+        "message": "The torn banners snap in a wind that is not there. Snow fills the empty hood.",
+        "messageFr": "Les bannières déchirées claquent dans un vent qui n’est pas là. La neige remplit le capuchon vide.",
+        "damageMultiplier": 1.1,
+        "healPercent": 10,
+        "cleanse": true,
+        "addMoves": [],
+        "replaceMoves": false
+      }
+    ],
+    "biomes": [],
+    "kind": "undead",
+    "towerOnly": true
   }
 }
