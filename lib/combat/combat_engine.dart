@@ -846,14 +846,17 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// [wardRanks] (a climb begun with it, TowerRun.wardRanks): a ward that
 /// deals no damage gains one block a tier and stays a ward, instead of a
 /// multiplier that made it a strike for 1 (#1842).
-/// The rank-up measure's (r1) switch: each tier gains at least one on the
-/// skill's main number ([skillPowerAt]) for a hero of the given base damage;
-/// a step that already moves keeps its own. Off (null) in play.
+/// The rank-up measure's (r1) switch: every climb plays [applySkillTier]'s
+/// rankFloor. Null in play (each climb its own, TowerRun.rankFloor).
 bool? skillRankFloorOverride;
 
+/// [rankFloor] (rules 33, TowerRun.rankFloor): each tier gains at least one
+/// on the skill's main number ([skillPowerAt]) for a hero of [baseDamage]
+/// (a step that already moves keeps its own); Channel and Prayer one mana a
+/// tier and no strike.
 Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier,
-    {bool wardRanks = false, int baseDamage = 0}) {
-  final floored = (skillRankFloorOverride ?? false) && tier > 0
+    {bool wardRanks = false, int baseDamage = 0, bool rankFloor = false}) {
+  final floored = (skillRankFloorOverride ?? rankFloor) && tier > 0
       ? _rankFloored(skill, tier, wardRanks: wardRanks, baseDamage: baseDamage)
       : null;
   if (floored != null) return floored;
@@ -952,9 +955,9 @@ class SkillPower {
 /// The Wisdom and alignment bonuses, crits and a channeled face are left
 /// out: the card compares the tiers, not one roll.
 SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
-    {int baseDamage = 0, bool wardRanks = false}) {
-  final s =
-      applySkillTier(skill, tier, baseDamage: baseDamage, wardRanks: wardRanks);
+    {int baseDamage = 0, bool wardRanks = false, bool rankFloor = false}) {
+  final s = applySkillTier(skill, tier,
+      baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
   final damageMod = (s['damageMod'] as num?)?.toInt() ?? 0;
   final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
   final extras = SkillExtras.fromRecord(s);

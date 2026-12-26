@@ -5,9 +5,10 @@
 // fight then draws none. A climb begun before keeps its draw.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/combat/combat_engine.dart'
-    show isRandomDrawEnemy;
+import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/fight_numbers.dart';
+import 'package:narrative_data_app/screens/tower/tower_rank_die.dart'
+    show towerRankDieNumbers;
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -57,8 +58,10 @@ void main() {
         if (old.elite) expect(floorOf.elite, isTrue);
         expect(floorOf.enemyIds, old.enemyIds);
         expect(floorOf.affixes, old.affixes);
-        // The settled Elite pays as an Elite.
+        // The settled Elite pays its coins and loot as an Elite's; its XP
+        // as an ordinary floor's, but where the plan made it one.
         expect(floorOf.elitePays, floorOf.elite);
+        expect(floorOf.elitePaysXp, old.elite);
         // The floors where the fight would have drawn.
         if (!old.elite &&
             old.enemyIds.length == 1 &&
@@ -119,5 +122,57 @@ void main() {
     // ignore: avoid_print
     print('told Elites $told, on a parley floor $parley');
     expect(told, greaterThan(0));
+  });
+
+  test('rules 33: every rank gains at least one on its main number', () {
+    for (final base in [3, 4, 5, 6, 7, 8, 10]) {
+      data.skills.forEach((id, v) {
+        final skill = (v as Map).cast<String, dynamic>();
+        if (!towerSkillOfferable(skill)) return;
+        for (var t = 0; t < maxSkillTier; t++) {
+          SkillPower? at(int x) => skillPowerAt(skill, x,
+              baseDamage: base, wardRanks: true, rankFloor: true);
+          final a = at(t), b = at(t + 1);
+          if (a == null || b == null) continue;
+          expect(b.value, greaterThan(a.value),
+              reason: '$id rank ${t + 1} to ${t + 2}, base $base');
+          // A step that already moved keeps its own.
+          final plainA =
+              skillPowerAt(skill, t, baseDamage: base, wardRanks: true);
+          final plainB =
+              skillPowerAt(skill, t + 1, baseDamage: base, wardRanks: true);
+          if (t == 0 &&
+              plainA != null &&
+              plainB != null &&
+              plainB.value > plainA.value) {
+            expect(b.value, plainB.value, reason: '$id 1 to 2, base $base');
+          }
+        }
+      });
+    }
+  });
+
+  test('Channel and Prayer: a mana a rank, no strike, the card says so', () {
+    for (final id in ['mage_channel', 'cleric_prayer']) {
+      final skill = (data.skills[id] as Map).cast<String, dynamic>();
+      for (var t = 0; t < maxSkillTier; t++) {
+        final a = applySkillTier(skill, t, rankFloor: true, baseDamage: 10);
+        final b = applySkillTier(skill, t + 1, rankFloor: true, baseDamage: 10);
+        expect((b['manaGain'] as num) - (a['manaGain'] as num), 1,
+            reason: '$id rank ${t + 1}');
+        expect(b['damageMultiplier'], skill['damageMultiplier'] ?? 1.0,
+            reason: '$id: no strike from its rank');
+      }
+      final rows = towerRankDieNumbers(skill, 0,
+          baseDamage: 4, wardRanks: true, rankFloor: true);
+      final mana = (skill['manaGain'] as num).toInt();
+      expect(rows.single.key, 'tower_rank_die_mana');
+      expect(rows.single.from, '$mana');
+      expect(rows.single.to, '${mana + 1}');
+    }
+    // An older climb: as before.
+    final channel =
+        (data.skills['mage_channel'] as Map).cast<String, dynamic>();
+    expect(applySkillTier(channel, 2)['manaGain'], channel['manaGain']);
   });
 }

@@ -953,6 +953,11 @@ class TowerRun {
   /// False on a descent (its own map tells its Elites, rules 32).
   final bool eliteTold;
 
+  /// Rules 33's rank floor, begun with the Elite told (the same climb rules):
+  /// every rank of a skill gains at least one on its main number
+  /// (combat_engine.dart's applySkillTier), Channel and Prayer a mana.
+  bool get rankFloor => eliteTold;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1997,8 +2002,9 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 bool? towerEliteToldPaidOverride;
 
 /// The measure's split of the pay (with [towerEliteToldPaidOverride] not
-/// false): 'loot' pays the coins and loot but not the XP (b); 'xp' the XP
-/// but not the coins and loot (c); null, all of it. Never set in play.
+/// false): 'all' pays the XP too (a); 'xp' the XP but not the coins and loot
+/// (c); null or 'loot', the rule (b): the coins and loot, not the XP. Never
+/// set in play.
 @visibleForTesting
 String? towerEliteToldPayPartOverride;
 
@@ -2024,7 +2030,7 @@ TowerFloor towerEliteToldFloorOf(TowerRun run, TowerFloor floor) {
   final part = towerEliteToldPayPartOverride;
   return floor.withEliteTold(elite,
       unpaid: towerEliteToldPaidOverride == false || part == 'xp',
-      xpUnpaid: part == 'loot');
+      xpUnpaid: part != 'all');
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,

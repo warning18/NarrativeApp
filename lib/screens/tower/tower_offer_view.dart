@@ -2109,11 +2109,16 @@ String? towerCardPowerLine(
   final tier = reward.kind == TowerRewardKind.rankUp
       ? hero.skillTiers[reward.id] ?? 0
       : 0;
-  final now = skillPowerAt(skill, tier, baseDamage: hero.baseDamage);
+  final now = skillPowerAt(skill, tier,
+      baseDamage: hero.baseDamage,
+      wardRanks: run.wardRanks,
+      rankFloor: run.rankFloor);
   if (now == null) return null;
   final next = reward.kind == TowerRewardKind.rankUp
       ? skillPowerAt(skill, (tier + 1).clamp(0, maxSkillTier),
-          baseDamage: hero.baseDamage)
+          baseDamage: hero.baseDamage,
+          wardRanks: run.wardRanks,
+          rankFloor: run.rankFloor)
       : null;
   final n = next == null || next.value == now.value
       ? '${now.value}'

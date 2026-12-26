@@ -207,9 +207,9 @@ class TowerFloor {
   /// extra. Never set in play.
   final bool eliteUnpaid;
 
-  /// The measure's (b) only: an Elite settled ahead whose win pays its coins
-  /// and loot as an Elite's but its Tower XP as an ordinary floor's. Never
-  /// set in play.
+  /// Rules 33's settled Elite ((b), awaiting the user's yes): its win pays its coins and
+  /// loot as an Elite's, its Tower XP as an ordinary floor's (paying both
+  /// cost about half a point a calling, docs/simulation/elite-told.md).
   final bool eliteXpUnpaid;
 
   /// Whether the win pays its coins and loot as an Elite's: [elite], but for
@@ -217,7 +217,7 @@ class TowerFloor {
   bool get elitePays => elite && !eliteUnpaid;
 
   /// Whether the win pays its Tower XP as an Elite's: [elitePays], but for
-  /// the measure's (b) ([eliteXpUnpaid]).
+  /// rules 33's settled Elite ([eliteXpUnpaid]).
   bool get elitePaysXp => elitePays && !eliteXpUnpaid;
 
   /// The floor events' version of the run it is in (TowerRun.events): with
@@ -370,7 +370,8 @@ class TowerFloor {
           bool kindlerSpells = true,
           bool coreSleeps = false,
           bool decFixes = false,
-          bool wardRanks = false}) =>
+          bool wardRanks = false,
+          bool rankFloor = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -404,6 +405,7 @@ class TowerFloor {
         // The December review's rule fixes (TowerRun.decFixes).
         towerDecFixes: decFixes,
         towerWardRanks: wardRanks,
+        towerRankFloor: rankFloor,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

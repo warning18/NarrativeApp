@@ -251,6 +251,7 @@ SimFightOutcome towerBotFight({
     kindlerOverheal: kindlerCoreFor(hero.professionId),
     towerRules: true,
     wardRanks: run.wardRanks,
+    rankFloor: run.rankFloor,
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 

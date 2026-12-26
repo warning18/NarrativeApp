@@ -505,6 +505,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         bag: bag,
         rules: run.rules,
         armour: run.armourMeter);
+    // Rules 33: the hero weighs its ranked skills as the climb plays them.
+    hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
       towerApplyReward(hero, oath, data, bag: bag, merge: run.mergeRules);
@@ -701,6 +703,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       castsSpells: towerCastsSpells(run.professionId, run.rules),
       baseDamage: hero.baseDamage,
       wardRanks: run.wardRanks,
+      rankFloor: run.rankFloor,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

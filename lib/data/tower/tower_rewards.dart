@@ -97,7 +97,11 @@ class TowerHeroView {
     this.castsSpells = true,
     this.baseDamage = 0,
     this.wardRanks = false,
+    this.rankFloor = false,
   });
+
+  /// The climb's rank floor (TowerRun.rankFloor), read by towerRankGains.
+  final bool rankFloor;
 
   /// The climb's ward ranks (TowerRun.wardRanks): a ward's rank raises its
   /// block (applySkillTier), read by towerRankGains.
@@ -189,9 +193,13 @@ bool towerRankGains(
   if (skill is! Map<String, dynamic>) return true;
   final t = hero.skillTiers[id] ?? 0;
   final now = skillPowerAt(skill, t,
-      baseDamage: hero.baseDamage, wardRanks: hero.wardRanks);
+      baseDamage: hero.baseDamage,
+      wardRanks: hero.wardRanks,
+      rankFloor: hero.rankFloor);
   final next = skillPowerAt(skill, t + 1,
-      baseDamage: hero.baseDamage, wardRanks: hero.wardRanks);
+      baseDamage: hero.baseDamage,
+      wardRanks: hero.wardRanks,
+      rankFloor: hero.rankFloor);
   if (now == null || next == null) return false;
   return next.value > now.value;
 }
@@ -205,10 +213,13 @@ List<String>? towerRankUpsFor(
       current: hero.diceSkillAssignments,
       unlocked: {...hero.unlockedSkillIds, skillId},
       skills: skills,
-      tiers: hero.skillTiers);
+      tiers: hero.skillTiers,
+      rankFloor: hero.rankFloor,
+      baseDamage: hero.baseDamage);
   if (placed.values.contains(skillId)) return null;
   double score(String id) => simSkillScore(applySkillTier(
-      skills[id] as Map<String, dynamic>, hero.skillTiers[id] ?? 0));
+      skills[id] as Map<String, dynamic>, hero.skillTiers[id] ?? 0,
+      rankFloor: hero.rankFloor, baseDamage: hero.baseDamage));
   return [
     for (final id in hero.diceSkillAssignments.values.toSet())
       if (skills[id] is Map<String, dynamic> &&

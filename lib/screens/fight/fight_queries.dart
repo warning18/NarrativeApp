@@ -892,6 +892,8 @@ extension _FightQueries on _FightScreenState {
             entry.value as Map<String, dynamic>,
             actor.skillTiers[entry.key] ?? 0,
             wardRanks: widget.modifiers.towerWardRanks,
+            rankFloor: widget.modifiers.towerRankFloor,
+            baseDamage: actor.baseDamage,
           ),
     };
   }
