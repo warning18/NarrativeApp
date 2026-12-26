@@ -207,7 +207,7 @@ class _HpNumber extends StatelessWidget {
           style: style);
     }
     // The pixel font has no arrow: an icon between the two numbers.
-    return Row(mainAxisSize: MainAxisSize.min, children: [
+    final row = Row(mainAxisSize: MainAxisSize.min, children: [
       Text('$hp',
           key: const Key('fight_plate_hp'),
           maxLines: 1,
@@ -220,7 +220,12 @@ class _HpNumber extends StatelessWidget {
               : (previewMax > preview && unsure)
                   ? '${(hp - previewMax + gain).clamp(0, maxHp)}\u2013$after'
                   : '$after',
-          key: ko ? const Key('fight_plate_ko') : null,
+          // The range stands where the "?" stood: the sign of a loss not sure.
+          key: ko
+              ? const Key('fight_plate_ko')
+              : (previewMax > preview && unsure && preview > 0)
+                  ? const Key('fight_plate_unsure')
+                  : null,
           maxLines: 1,
           softWrap: false,
           style: ko
@@ -246,6 +251,11 @@ class _HpNumber extends StatelessWidget {
                     color: fxRedPale, weight: FontWeight.w800))),
       if (gain > 0) plus(),
     ]);
+    // A range is wider than a number: it scales down whole, never cut.
+    return previewMax > preview && unsure
+        ? FittedBox(
+            fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: row)
+        : row;
   }
 }
 
@@ -377,6 +387,9 @@ class _NextBlow extends StatelessWidget {
           const SizedBox(width: 2),
           Text(next.text!, style: fightPlateText(12, color: c)),
         ],
+        // Markers the tests read: the blow lands this round / in how many.
+        if (next.windUp && turns == 0)
+          const SizedBox.shrink(key: Key('fight_plate_heavy_now')),
         if (stopped) ...[
           const SizedBox(width: 3),
           Icon(Icons.shield, size: 9, color: c),
@@ -384,7 +397,9 @@ class _NextBlow extends StatelessWidget {
         if (next.windUp && turns != null && turns! > 0) ...[
           const SizedBox(width: 3),
           Icon(Icons.hourglass_top, size: 9, color: c),
-          Text('$turns', style: fightPlateText(10, color: c)),
+          Text('$turns',
+              key: const Key('fight_plate_heavy_turns'),
+              style: fightPlateText(10, color: c)),
         ],
       ]),
     );

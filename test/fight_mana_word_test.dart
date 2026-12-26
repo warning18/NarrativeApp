@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/armour_meter.dart';
 import 'package:narrative_data_app/combat/spells.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
-import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -71,9 +70,13 @@ void main() {
 
     final before = shown('fight_plate_armour')!;
     await scene.roll();
-    final word =
-        tester.widget<Text>(find.byKey(const Key('simple_strike_word'))).data!;
-    expect(word, '${trFor(_en, 'face_kind_mana')} +$gives');
+    // A face with two parts says each by its sign and number, no words: the
+    // mana it gives (Wisdom's bonus in it) and the armour the meter takes.
+    final word = find.descendant(
+        of: find.byKey(const Key('simple_strike_word')),
+        matching: find.byType(Text));
+    expect([for (final e in word.evaluate()) (e.widget as Text).data!.trim()],
+        contains('+$gives'));
     final told =
         shown('fight_plate_armour_after') ?? shown('fight_plate_armour')!;
     // The meter at the foes' turn holds the face's share; the rat's blow of

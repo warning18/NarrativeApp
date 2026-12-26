@@ -1,5 +1,7 @@
-// #1920, #1827: every number told for a foe's coming blow is the health the
-// hero loses to it. Rounds 1 to 14 (the Tide grows from the eighth), the five
+// #1920, #1827 (re-pinned with the plates' numbers, UX-2): a foe's plate tells its
+// blow, the raw number, which never moves while the hero's die changes; the
+// health the hero loses to it is told on the hero's own plate and is what
+// lands. Rounds 1 to 14 (the Tide grows from the eighth), the five
 // callings, an ordinary foe and a giant, under the Tower's weather, with the
 // armour meter and dice that strike and guard:
 // - "HEAVY next turn" tells the number the blow lands for a round later;
@@ -46,16 +48,26 @@ List<String> _texts(Finder of) => [
               '',
     ];
 
-/// What foe [i]'s plate says of its next blow; null for no number.
+/// What foe [i]'s plate says of its next blow; null for no number. A heavy
+/// blow wears a count (1 = next round) or, landing this round, a red box.
 ({int? n, bool now, bool next}) _told(int i) {
   final plate = keyed((k) => k == 'enemy_slot_enemy_$i');
   final tile = find.descendant(
       of: plate, matching: keyed((k) => k == 'fight_plate_next'));
-  final words = _texts(plate);
   return (
-    n: int.tryParse(_texts(tile).firstOrNull ?? ''),
-    now: words.any((t) => t.contains('HEAVY this turn')),
-    next: words.any((t) => t.contains('HEAVY next turn')),
+    n: int.tryParse(_texts(tile).firstWhere(
+        (t) => RegExp(r'^\d+$').hasMatch(t.trim()),
+        orElse: () => '')),
+    now: find
+        .descendant(
+            of: plate, matching: keyed((k) => k == 'fight_plate_heavy_now'))
+        .evaluate()
+        .isNotEmpty,
+    next: find
+        .descendant(
+            of: plate, matching: keyed((k) => k == 'fight_plate_heavy_turns'))
+        .evaluate()
+        .isNotEmpty,
   );
 }
 
@@ -107,21 +119,29 @@ void main() {
       final foes = [for (var i = 0; i < still.foes.length; i++) _told(i)];
       final loss = _heroLoss();
       final guarded = (scene.now['dice'] ?? '').contains('Guard');
-      final coming = [
-        for (final f in foes)
-          if (!f.next) f.n ?? 0,
-      ];
       // A foe the strike surely fells ("KO") will not strike: no loss.
       final felled = keyed((k) => k == 'fight_plate_ko').evaluate().isNotEmpty;
-      if (!felled && coming.fold(0, (a, b) => a + b) != loss) {
-        wrong.add('round $round: the foes say $coming, the hero $loss');
-      }
       scene.hits.clear();
       final said =
           '${scene.now} ${_texts(keyed((k) => k == 'party_slot_player'))}';
       await scene.page.confirm();
       await until(() => scene.page.canRoll);
       if (scene.won != null) break;
+      // What the hero's plate told is what landed (a dodge is luck, a
+      // warrior's Perception may block half: neither is counted).
+      final blows =
+          scene.hits.where((h) => h.kind == FightHitKind.foeMove).toList();
+      final dodged = blows.any((h) => h.dodged);
+      final landed = blows.fold<int>(0, (a, h) => a + h.amount);
+      if (!felled && !dodged) {
+        if (loss == landed) {
+          if (blows.isNotEmpty) exact++;
+          if (loss > 0) raised++;
+        } else if (!(still.calling == 'warrior' && landed < loss)) {
+          wrong.add('round $round: the hero\'s plate said $loss, it took '
+              '$landed $said ${scene.now}');
+        }
+      }
       for (final (i, f) in foes.indexed) {
         final hit = scene.hits
             .where((h) =>
@@ -129,8 +149,8 @@ void main() {
             .firstOrNull;
         if (f.now) {
           heavy++;
-          // Told a turn ahead: the same, unless the die on the table now
-          // changes it: a guard raised, or a rogue's Edge (its Low Blow).
+          // Told a turn ahead: the same number, unless the die on the table
+          // now changes it (a guard raised, or a rogue's Edge: its Low Blow).
           final before = promised.remove(i);
           if (before != null) ahead++;
           if (before != null &&
@@ -144,21 +164,15 @@ void main() {
         }
         if (f.next && f.n == null) wrong.add('round $round: no number told');
         if (f.next && f.n != null) promised[i] = f.n!;
-        // A dodge is luck, and leaves its armour to the blow after it.
-        if (hit?.dodged ?? false) break;
-        if (hit == null || f.next) continue;
+        if (hit == null || f.next || (hit.dodged)) continue;
         if (f.n == null) {
           if (still.read > 0) wrong.add('round $round: a read blow untold');
           continue;
         }
-        if (hit.amount == f.n) {
-          exact++;
-          if (f.n! > 0) raised++;
-        } else if (still.calling == 'warrior' && hit.amount == f.n! ~/ 2) {
-          // A warrior's Perception blocks half of it now and then: luck.
-        } else {
-          wrong.add(
-              'round $round: told ${f.n}, it took ${hit.amount} $said ${scene.now}');
+        // The blow told is the raw one: what lands is never more.
+        if (hit.amount > f.n!) {
+          wrong.add('round $round: told ${f.n}, it took ${hit.amount} '
+              '$said ${scene.now}');
         }
       }
     }
@@ -300,7 +314,7 @@ void main() {
       for (var round = 0; round < 8; round++) {
         await scene.roll();
         final hp = plate().hp, told = plate().incoming;
-        final blow = _told(0).n ?? 0;
+        final carries = plate().statuses.isNotEmpty;
         scene.hits.clear();
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);
@@ -309,7 +323,7 @@ void main() {
           continue;
         }
         expect(hp - plate().hp, told, reason: 'round $round');
-        if (told > blow) ticked++;
+        if (told > 0 && carries) ticked++;
       }
       expect(ticked, greaterThan(3), reason: 'the tick was seen');
       await tester.pumpWidget(const SizedBox());
@@ -465,7 +479,8 @@ void main() {
         expect(_heroLoss(), 0);
       } else {
         expect(_told(0).n, greaterThan(0));
-        expect(_heroLoss(), _told(0).n);
+        // The raw blow is told; the hero's plate tells what he loses to it.
+        expect(_heroLoss(), lessThanOrEqualTo(_told(0).n!));
       }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
@@ -605,10 +620,11 @@ void main() {
       final unsure = keyed((k) => k == 'fight_plate_unsure');
       await scene.roll();
       expect(unsure, findsOneWidget);
-      // "5440", the arrow, what is surely left, "?".
+      // The health, then "what may be left": a range, "lowest-surest".
       final said = _texts(keyed((k) => k == 'enemy_slot_enemy_0'));
-      final before = int.parse(said[said.indexOf('?') - 2]);
-      final sure = before - int.parse(said[said.indexOf('?') - 1]);
+      final range = _texts(unsure).first;
+      final before = int.parse(said[said.indexOf(range) - 1]);
+      final sure = before - int.parse(range.split('\u2013').last);
       scene.hits.clear();
       await scene.confirm();
       await scene.until(() => scene.page.canRoll);

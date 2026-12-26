@@ -60,16 +60,26 @@ void main() {
       var told = 0;
       for (var round = 1; round <= 12; round++) {
         await scene.roll();
-        final plate = texts('enemy_slot_enemy_0').toList();
-        final now = plate.indexWhere((t) => t.contains('HEAVY this turn'));
+        // The blow's own number is on its tile (a hammer, the number; red and
+        // with no hourglass when it lands this round).
+        final tile = find.descendant(
+            of: keyed((k) => k == 'enemy_slot_enemy_0').first,
+            matching: keyed((k) => k == 'fight_plate_next'));
+        final now = find
+            .descendant(
+                of: keyed((k) => k == 'enemy_slot_enemy_0').first,
+                matching: keyed((k) => k == 'fight_plate_heavy_now'))
+            .evaluate()
+            .isNotEmpty;
         final before = health();
-        // The number beside the hourglass is the last one before the words.
-        final says = now < 0
-            ? null
-            : int.parse(plate
-                .take(now)
-                .lastWhere((t) => RegExp(r'^\d+$').hasMatch(t.trim()))
-                .trim());
+        final says = now
+            ? int.tryParse(find
+                .descendant(of: tile, matching: find.byType(Text))
+                .evaluate()
+                .map((e) => (e.widget as Text).data ?? '')
+                .firstWhere((t) => RegExp(r'^\d+$').hasMatch(t.trim()))
+                .trim())
+            : null;
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);
         await scene.tick(6);

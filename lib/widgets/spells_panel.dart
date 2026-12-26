@@ -213,7 +213,7 @@ class _SpellRowState extends State<SpellRow> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
+                padding: const EdgeInsets.fromLTRB(8, 3, 0, 3),
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,18 +228,27 @@ class _SpellRowState extends State<SpellRow> {
                               height: 1.15,
                               fontWeight: FontWeight.bold,
                               color: c)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 1),
                       Row(children: [
                         ..._drops(),
                         if (widget.effect case final e?) ...[
                           const SizedBox(width: 4),
-                          e.$1(13, c),
-                          Text(' ${e.$2}',
-                              key: const Key('spell_effect'),
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: c)),
+                          // As tall as the drops' line was: the list keeps its
+                          // rows.
+                          SizedBox(
+                              height: 10,
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(children: [
+                                    e.$1(12, c),
+                                    Text(' ${e.$2}',
+                                        key: const Key('spell_effect'),
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1,
+                                            fontWeight: FontWeight.bold,
+                                            color: c)),
+                                  ]))),
                         ],
                         if (widget.blood case final blood?)
                           Flexible(
