@@ -1302,7 +1302,11 @@ extension _FightSimple on _FightScreenState {
                       onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
-          left: box.width * .22 + 12 * sc.k + 4,
+          left: box.width * .22 +
+              heroHalfWidthPx(
+                      heroIdsOf(context).race, heroIdsOf(context).calling) *
+                  sc.k +
+              4,
           width: FightFoePlate.normalWidth,
           // Never lower than his feet: a small hero's foes stand nearer his
           // feet, and 70 under theirs would sink the plate into the strip.

@@ -98,6 +98,20 @@ String? heroDollNorthAsset(String race, String calling) {
       : null;
 }
 
+/// How far a chosen hero's back view reaches either side of its middle, in
+/// the figure's own pixels (the widest of the people's callings, a rim
+/// included): the hero's plate starts after it, so it never lies on a hand, a
+/// sleeve or an ear.
+double heroHalfWidthPx(String race, String calling) =>
+    heroDollNorthAsset(race, calling) == null
+        ? 12
+        : switch (race) {
+            'dwarf' => 22,
+            'voidkin' => 21,
+            'orc' => 15,
+            _ => 16,
+          };
+
 class BossFrame {
   BossFrame(this.image, this.box, {this.dark = false});
 
