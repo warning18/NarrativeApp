@@ -12998,6 +12998,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Weak to',
     AppLanguage.fr: 'Point faible\u00a0:',
   },
+  // The floor's line under the foes, when "Weak to" does not fit (#1862;
+  // Narrative rewords).
+  'weak_short_label': {
+    AppLanguage.en: 'Weak:',
+    AppLanguage.fr: 'Faible\u00a0:',
+  },
   'resists_label': {
     AppLanguage.en: 'Resists',
     AppLanguage.fr: 'Résistance\u00a0:',

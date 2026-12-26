@@ -1945,7 +1945,8 @@ class _FloorIntro extends ConsumerWidget {
                                 elementLabel(e, ref.watch(appLanguageProvider))
                               ),
                           ],
-                          weakLabel: tr(ref, 'weak_to_label')),
+                          weakLabel: tr(ref, 'weak_to_label'),
+                          weakShortLabel: tr(ref, 'weak_short_label')),
                   ],
                 ),
               ] else ...[
