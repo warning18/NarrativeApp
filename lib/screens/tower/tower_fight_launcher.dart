@@ -125,6 +125,13 @@ Future<TowerFightResult?> towerFightFor(
     return null;
   }
   var fight = TowerFightSession(run, data);
+  // An ambush floor comes straight here (no fire): its pictures decode while
+  // its banner plays (2.10.523).
+  precacheFightFigures(
+          raceId: run.raceId,
+          callingId: run.professionId,
+          enemyIds: floor.enemyIds)
+      .ignore();
   // The die picked again on the fight page before its first roll (2.10.522):
   // the same fight opened again in place on the new die (towerRepickDie).
   final opened = ValueNotifier<int>(0);

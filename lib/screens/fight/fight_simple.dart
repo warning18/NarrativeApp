@@ -213,6 +213,39 @@ double foeTopPxOf(String enemyId) =>
 /// rectangle the figure fills.
 final Map<String, Future<BossFrame>> _plainFrames = {};
 
+/// The pictures already decoded: drawn on the page's first frame, with no
+/// frame of an empty place while a future answers (2.10.523, the user: hero
+/// and foes always visible).
+final Map<String, BossFrame> _plainFramesDone = {};
+
+/// Forgets every decoded figure (tests: the first frame without a cache).
+@visibleForTesting
+void resetFightFigures() {
+  _plainFrames.clear();
+  _plainFramesDone.clear();
+}
+
+/// Decodes the pictures of a fight to come (by the fire, while the player
+/// rests): the hero of [raceId] and [callingId] seen from behind, and the
+/// foes [enemyIds] facing us. Nothing in the game waits on it (a test may).
+Future<void> precacheFightFigures(
+    {required String raceId,
+    required String callingId,
+    required Iterable<String> enemyIds}) {
+  final hero = heroNorthAsset(heroWalkName(raceId, callingId)) ??
+      'assets/visuals/colossus/hero_back.png';
+  return Future.wait([
+    for (final asset in [
+      hero,
+      for (final id in enemyIds)
+        bossSouthAsset(id) ??
+            _frontAssetOf(id) ??
+            enemyFightSprite(id)?.idleAsset,
+    ])
+      if (asset != null) _plainFrameOf(asset),
+  ]).then((_) {}, onError: (_) {});
+}
+
 Future<BossFrame> _plainFrameOf(String asset) =>
     cachedFuture(_plainFrames, asset, () async {
       final data = await rootBundle.load(asset);
@@ -234,7 +267,7 @@ Future<BossFrame> _plainFrameOf(String asset) =>
           ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
           : Rect.fromLTRB(
               minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
-      return BossFrame(image, box);
+      return _plainFramesDone[asset] = BossFrame(image, box);
     });
 
 extension _FightSimple on _FightScreenState {
@@ -803,7 +836,7 @@ extension _FightSimple on _FightScreenState {
       _roundsStarted <= 1 &&
       !_over;
 
-  /// [die] with the ⇄ mark on its top right corner, before the first roll of
+  /// [die] with the swap mark on its top left corner, before the first roll of
   /// a fight that offers the hero's dice (FightScreen.dieSheet).
   /// [die] stands centred in the die row's square of [dieSize] + 16 (its
   /// slot in FightDieRow); the mark in its corner, inside it (a tap there is
@@ -2729,6 +2762,8 @@ class _SceneFigure extends StatelessWidget {
 
   Widget _picture(String asset) => FutureBuilder<BossFrame>(
       future: _plainFrameOf(asset),
+      // Decoded already (by the fire): drawn on the first frame.
+      initialData: _plainFramesDone[asset],
       builder: (context, snap) {
         final f = snap.data;
         // Before the picture loads, a box of about its size, so the effects
@@ -2751,7 +2786,9 @@ class _SceneFigure extends StatelessWidget {
                           borderRadius:
                               BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
-                  child: CustomPaint(painter: _SceneFigurePainter(f))),
+                  child: CustomPaint(
+                      key: const Key('fight_figure_painted'),
+                      painter: _SceneFigurePainter(f))),
             ]));
       });
 }

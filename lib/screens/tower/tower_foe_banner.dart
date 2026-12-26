@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/hero_anim.dart' show heroAnimOn;
 import 'tower_banner_family.dart';
@@ -57,7 +58,16 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     this.guardian = false,
     this.after,
     this.afterDetail,
+    this.elite = false,
+    this.traits = '',
   });
+
+  /// An Elite's fight: its word in gold under "Fight", as a guardian's.
+  final bool elite;
+
+  /// The Elite's traits (Venomous, Armoured...), told in the long press's
+  /// plate; empty: none.
+  final String traits;
 
   /// The floor's setback, told before its fight (2.10.523, Core's
   /// towerSetbackOnBanner): one short line under "Fight" ("After the fight:
@@ -178,6 +188,12 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             Text(tr(ref, 'tower_banner_unread'),
                 key: const Key('tower_foe_banner_unread'),
                 style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+          if (widget.traits.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(widget.traits,
+                key: const Key('tower_foe_banner_traits'),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+          ],
           if (widget.afterDetail case final d? when !widget.climb) ...[
             const SizedBox(height: 3),
             Text(d,
@@ -273,7 +289,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                                 label: m.label,
                                 child: Icon(m.icon,
                                     key: Key('tower_banner_mark_${m.id}'),
-                                    size: 14,
+                                    size: IconSize.s16,
                                     color: inkGold)),
                         ]),
                       ),
@@ -353,14 +369,20 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       const Icon(Icons.casino_outlined,
-                                          size: 12, color: inkGold),
+                                          size: IconSize.s16, color: inkGold),
                                       const SizedBox(width: 3),
-                                      Flexible(
-                                          child: Text(a,
-                                              style: namesStyle?.copyWith(
-                                                  color: inkGold))),
+                                      Text(a,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: wordStyle?.copyWith(
+                                              color: inkGold, fontSize: 12)),
                                     ]),
                               ),
+                            if (widget.elite && !widget.climb)
+                              Text(tr(ref, 'tower_floor_elite'),
+                                  key: const Key('tower_foe_banner_elite'),
+                                  style: wordStyle?.copyWith(
+                                      color: inkGold, fontSize: 11)),
                             if (widget.guardian && !widget.climb)
                               Text(tr(ref, 'tower_banner_guardian'),
                                   key: const Key('tower_foe_banner_guardian'),

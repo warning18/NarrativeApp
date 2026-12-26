@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show simpleFightPage;
+    show precacheFightFigures, resetFightFigures, simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_die_pick.dart';
 import 'package:narrative_data_app/screens/tower/tower_foe_banner.dart';
@@ -78,6 +78,82 @@ void main() {
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+  }
+
+  // The user's rule: the hero and every foe always visible. Their pictures
+  // decode by the fire (precacheFightFigures); the page then draws them on
+  // its first frames, before Roll is lit, an ambush and an Elite included.
+  for (final (name, ambush, elite) in [
+    ('plain', false, false),
+    ('an ambush', true, false),
+    ('an Elite', false, true),
+  ]) {
+    testWidgets('$name: the hero and the foe painted when Roll is lit',
+        (tester) async {
+      List<int>? firstFrame;
+      resetFightFigures();
+      await tester.runAsync(() => precacheFightFigures(
+          raceId: 'human',
+          callingId: 'warrior',
+          enemyIds: const ['street_bandit']));
+      final scene = await openStill(
+          tester,
+          Still('figures', (_) async {},
+              floor: 12,
+              faces: faces,
+              ambush: ambush,
+              elite: elite,
+              onFirstRoll: () {},
+              // On the page's first frame: both drawn already.
+              onFirstFrame: () => firstFrame = [
+                    for (final f in ['simple_hero', 'simple_foe_'])
+                      find
+                          .descendant(
+                              of: find.byWidgetPredicate((w) =>
+                                  w.key is ValueKey<String> &&
+                                  (w.key! as ValueKey<String>)
+                                      .value
+                                      .startsWith(f) &&
+                                  (w.key! as ValueKey<String>).value !=
+                                      'simple_foe_turn'),
+                              matching:
+                                  find.byKey(const Key('fight_figure_painted')))
+                          .evaluate()
+                          .length,
+                  ],
+              foes: [
+                ('street_bandit', foe('street_bandit', health: 4000)),
+              ],
+              session: hero),
+          AppLanguage.en,
+          '',
+          size: const Size(384, 832));
+      expect(firstFrame, [1, 1],
+          reason: '$name: the hero and the foe on the first frame');
+      expect(scene.page.canRoll, isTrue);
+      final painted = find.byKey(const Key('fight_figure_painted'));
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('simple_hero')), matching: painted),
+          findsOneWidget,
+          reason: '$name: the hero');
+      expect(
+          find.descendant(
+              of: find.byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>)
+                      .value
+                      .startsWith('simple_foe_') &&
+                  (w.key! as ValueKey<String>).value != 'simple_foe_turn'),
+              matching: painted),
+          findsOneWidget,
+          reason: '$name: the foe');
+      final heroBox = tester.getRect(find.byKey(const Key('simple_hero')));
+      expect(
+          (Offset.zero & const Size(384, 832)).contains(heroBox.center), isTrue,
+          reason: '$name: the hero inside the screen');
+      await close(tester);
+    });
   }
 
   testWidgets('no pre-battle page: the fight opens on itself', (tester) async {

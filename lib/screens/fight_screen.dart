@@ -368,7 +368,7 @@ class FightScreen extends ConsumerStatefulWidget {
   final bool reopened;
 
   /// The direct path's die picker (2.10.522): the hero's dice, in a sheet
-  /// the die's ⇄ mark opens on the fight page before the first roll, at most
+  /// the die's swap mark opens on the fight page before the first roll, at most
   /// [maxHeight] tall; [close] puts it away. Null: no mark.
   final Widget Function(
       BuildContext context, double maxHeight, VoidCallback close)? dieSheet;

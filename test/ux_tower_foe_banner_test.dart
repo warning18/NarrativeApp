@@ -67,10 +67,11 @@ void main() {
     await tester.pumpWidget(_app(TowerFoeBanner(
         foes: const [warden],
         readable: true,
-        after: 'After the fight: DEX 65%',
-        afterDetail: 'Fail: back to floor 1. Pass: +1 potions.',
+        after: 'DEX 65%',
+        afterDetail:
+            'After the fight, a DEX test. Fail: back to floor 1. Pass: +1 potions.',
         onEnter: () => fights++)));
-    expect(find.text('After the fight: DEX 65%'), findsOneWidget);
+    expect(find.text('DEX 65%'), findsOneWidget);
     expect(
         find.byKey(const Key('tower_foe_banner_after_detail')), findsNothing);
     await tester.longPress(find.byKey(const Key('tower_foe_banner')));
@@ -99,6 +100,22 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('tower_foe_banner_unread')), findsOneWidget);
     expect(find.byKey(const Key('tower_foe_banner_info')), findsNothing);
+  });
+
+  testWidgets("an Elite: its word under Fight, its traits in the long press",
+      (tester) async {
+    await tester.pumpWidget(_app(TowerFoeBanner(
+        foes: const [warden],
+        readable: true,
+        elite: true,
+        traits: 'Venomous · Armoured',
+        onEnter: () {})));
+    expect(find.byKey(const Key('tower_foe_banner_elite')), findsOneWidget);
+    expect(find.byKey(const Key('tower_foe_banner_traits')), findsNothing);
+    await tester.longPress(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_traits')), findsOneWidget);
+    expect(find.text('Venomous · Armoured'), findsOneWidget);
   });
 
   testWidgets('a pack shows its count and every name; busy: no fight',

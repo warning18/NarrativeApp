@@ -119,6 +119,7 @@ import 'tower_floor_header.dart';
 import 'tower_fuse_moment.dart';
 import 'tower_sky.dart' show towerSkyOfRun;
 import 'tower_die_pick.dart' show TowerRuleTag;
+import '../fight_screen.dart' show precacheFightFigures;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
@@ -416,6 +417,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Whether the bonfire is on the floor now, and whether the hero is leaving
   /// it for the fight.
   bool _bonfireShown = false;
+
+  /// The floor whose fight's pictures are decoded already ('seed:floor').
+  String? _figuresCached;
   bool _bonfireLeaving = false;
 
   /// The next foe's banner by the bonfire (tower_foe_banner.dart): a tap
@@ -456,6 +460,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final setbackDetail = setback == null
         ? null
         : tr(ref, 'tower_banner_setback_detail')
+            .replaceAll('{stat}',
+                tr(ref, abilityAbbrevKey(setback.ability ?? 'dexterity')))
             .replaceAll('{f}', '${setback.fallTo ?? ahead.floor}')
             .replaceAll('{g}', '${setback.gain ?? 0}');
     // The floor's fight on the cloth's foot (2.10.522).
@@ -472,6 +478,17 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         TowerBannerMark(
             'storm', Icons.thunderstorm, tr(ref, 'anomaly_thunderstorm')),
     ];
+    // The fight's pictures decoded while the player rests by the fire: the
+    // hero and the foes are drawn on its first frame (2.10.523).
+    final figuresKey = '${ahead.seed}:${ahead.floor}';
+    if (_figuresCached != figuresKey) {
+      _figuresCached = figuresKey;
+      precacheFightFigures(
+              raceId: ahead.raceId,
+              callingId: ahead.professionId,
+              enemyIds: floor.enemyIds)
+          .ignore();
+    }
     // Vica's first line points at the flag; tapping it is the answer.
     return TowerVicaTarget(
         id: 'flag',
@@ -495,6 +512,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               // guard): it leads on to it.
               marks: marks,
               guardian: floor.kind == TowerFloorKind.warden,
+              elite: floor.elite || floor.elitePack,
+              traits: [
+                for (final a in floor.affixes) tr(ref, affixLabelKey(a)),
+              ].join(' · '),
               after: setbackLine,
               afterDetail: setbackDetail,
               readable: !towerDiceUnreadable(ahead, data),
@@ -1774,7 +1795,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 /// The floor's fight rules as red tags (the forced ambush, the condition, the
 /// Hex, the affixes, the Elite marks): on the floor page under the foes, and
 /// by the fire under the top strip (fire B keeps them, 2.10.521).
-List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor) => [
+List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor,
+        {bool fire = false}) =>
+    [
       // Rules 5's early floors: the forced ambush, foes first.
       // The foes striking first: the small dark tag with its icon, as the
       // fight shows it (2.10.522).
@@ -1792,11 +1815,15 @@ List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor) => [
       // The Hex of a gamble card: this floor's foes 15% stronger.
       if (towerHexedOf(run))
         towerTagBehind(InkTag(tr(ref, 'tower_hex_tag'), red: true)),
-      for (final a in floor.affixes)
-        towerTagBehind(InkTag(tr(ref, affixLabelKey(a)), red: true)),
-      for (var i = 0; i < floor.enemyIds.length; i++)
-        if ((i == 0 && floor.elite) || floor.elitePack)
-          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+      // By the fire the flag says the Elite (its star, its word) and its
+      // details the traits: no chips again over the scene (2.10.523).
+      if (!fire) ...[
+        for (final a in floor.affixes)
+          towerTagBehind(InkTag(tr(ref, affixLabelKey(a)), red: true)),
+        for (var i = 0; i < floor.enemyIds.length; i++)
+          if ((i == 0 && floor.elite) || floor.elitePack)
+            towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+      ],
     ];
 
 /// Whether an ambush floor skips the bonfire (note 26, v2.10.291): its banner,
@@ -1977,7 +2004,7 @@ class _FloorIntro extends ConsumerWidget {
     // its sheet over the fire: see fireOnly below.)
     Widget? fireOnly;
     if (bonfire && !restMerchant && !run.isDescent) {
-      final tags = _floorRedTags(ref, run, towerFloorOf(run, data));
+      final tags = _floorRedTags(ref, run, towerFloorOf(run, data), fire: true);
       // Under the top strip (back, number, weather), at the right.
       fireOnly = tags.isEmpty
           ? const SizedBox.shrink()

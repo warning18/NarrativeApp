@@ -5095,19 +5095,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Hold a card first',
     AppLanguage.fr: 'Tenez d’abord une carte',
   },
-  // The direct path (2.10.522): the die's ⇄ mark on the fight page, and the
+  // The direct path (2.10.522): the die's swap mark on the fight page, and the
   // sheet of the hero's dice it opens before the first roll.
   // The fire's flag (2.10.522): a guardian's floor says so under "Fight".
   // The floor's setback on the fire's flag (2.10.523): told before the
   // fight, rolled after the win.
   'tower_banner_setback': {
-    AppLanguage.en: 'After the fight: {stat} {p}%',
-    AppLanguage.fr: 'Après le combat\u00a0: {stat} {p}\u00a0%',
+    AppLanguage.en: '{stat} {p}%',
+    AppLanguage.fr: '{stat} {p}\u00a0%',
   },
   'tower_banner_setback_detail': {
-    AppLanguage.en: 'Fail: back to floor {f}. Pass: +{g} potions.',
+    AppLanguage.en:
+        'After the fight, a {stat} test. Fail: back to floor {f}. Pass: +{g} potions.',
     AppLanguage.fr:
-        'Échec\u00a0: retour à l’étage {f}. Réussite\u00a0: +{g} potions.',
+        'Après le combat, un test de {stat}. Échec\u00a0: retour à l’étage {f}. Réussite\u00a0: +{g} potions.',
   },
   'tower_banner_guardian': {
     AppLanguage.en: 'Guardian',

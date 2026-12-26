@@ -1,6 +1,6 @@
 // The direct path's marks (2.10.522, the user's board of 26 December): the
 // fire's banner opens the fight itself, and what the pre-battle page asked is
-// asked on the fight page before its first roll. The die's ⇄ mark opens a
+// asked on the fight page before its first roll. The die's swap mark opens a
 // short sheet of the hero's dice; the rule that the foes strike first is one
 // small dark tag with its icon, on the fire and in the fight, in the same
 // words.
@@ -11,6 +11,7 @@ import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
 import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
+import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import 'tower_bastion_view.dart' show towerBastionKitOf, towerFacesAsRolled;
 import 'tower_face_disc.dart' show TowerFaceRow;
@@ -34,14 +35,14 @@ class TowerRuleTag extends StatelessWidget {
             border: Border.all(color: inkSlate),
             borderRadius: BorderRadius.circular(3)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13, color: inkPaper),
+          Icon(icon, size: IconSize.inline, color: inkPaper),
           const SizedBox(width: 4),
           Flexible(child: Text(words, style: inkProse(11, inkPaper))),
         ]),
       );
 }
 
-/// The die's ⇄ mark on the fight page before its first roll: a tap opens
+/// The die's swap mark on the fight page before its first roll: a tap opens
 /// the hero's dice ([TowerDiePickSheet]).
 class TowerDieSwapMark extends StatelessWidget {
   const TowerDieSwapMark({super.key, required this.label, required this.onTap});
@@ -71,7 +72,8 @@ class TowerDieSwapMark extends StatelessWidget {
                     border: Border.all(color: inkGold, width: 1.5),
                     shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: const Icon(Icons.swap_horiz, size: 14, color: inkGold),
+                child: const Icon(Icons.swap_horiz,
+                    size: IconSize.s16, color: inkGold),
               ),
             ),
           ),
@@ -193,6 +195,8 @@ class TowerDiePickSheet extends StatelessWidget {
                     child: Text(d.name,
                         maxLines: 1,
                         style: inkProse(12, inkPaper).copyWith(height: 1.1)))),
+            // Clear of the first face (the manager: the name touched it).
+            const SizedBox(width: 8),
             // The whole row picks the die: its faces take no tap of their
             // own (their tooltips are the bag's).
             Expanded(
@@ -208,7 +212,8 @@ class TowerDiePickSheet extends StatelessWidget {
             SizedBox(
                 width: 22,
                 child: inPlay
-                    ? const Icon(Icons.check, color: inkGold, size: 18)
+                    ? const Icon(Icons.check,
+                        color: inkGold, size: IconSize.s16)
                     : null),
           ]),
         ),
