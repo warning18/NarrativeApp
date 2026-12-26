@@ -2,6 +2,7 @@ import 'tower/descent_words.dart' show towerKeyFor;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'tower/ink/ink_snow_behind.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -123,6 +124,39 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           session.professionId.isNotEmpty ? session.professionId : null;
     }
 
+    final content = racesAsync.when(
+      data: (races) => professionsAsync.when(
+        data: (professions) => skillsAsync.when(
+          data: (skills) {
+            if (!_tower &&
+                session.raceId.isNotEmpty &&
+                session.professionId.isNotEmpty) {
+              return _CharacterSheet(
+                session: session,
+                race: races[session.raceId] as Map<String, dynamic>?,
+                profession:
+                    professions[session.professionId] as Map<String, dynamic>?,
+                skills: skills,
+                items: items,
+                language: ref.watch(appLanguageProvider),
+                onStartGame: _justCreated ? _handleContinue : null,
+              );
+            }
+            return _buildPicker(context, races, professions, skills);
+          },
+          loading: () => const InkLoading(),
+          error: (error, stack) => InkErrorState(
+              message: tr(ref, 'failed_to_load_skills'), detail: error),
+        ),
+        loading: () => const InkLoading(),
+        error: (error, stack) => InkErrorState(
+            message: tr(ref, 'failed_to_load_professions'), detail: error),
+      ),
+      loading: () => const InkLoading(),
+      error: (error, stack) => InkErrorState(
+          message: tr(ref, 'failed_to_load_races'), detail: error),
+    );
+
     return Scaffold(
       appBar: AppBar(
           title: Text(tr(
@@ -130,38 +164,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               _tower
                   ? towerKeyFor('tower_name', descent: widget.descent)
                   : 'race_profession_title'))),
-      body: racesAsync.when(
-        data: (races) => professionsAsync.when(
-          data: (professions) => skillsAsync.when(
-            data: (skills) {
-              if (!_tower &&
-                  session.raceId.isNotEmpty &&
-                  session.professionId.isNotEmpty) {
-                return _CharacterSheet(
-                  session: session,
-                  race: races[session.raceId] as Map<String, dynamic>?,
-                  profession: professions[session.professionId]
-                      as Map<String, dynamic>?,
-                  skills: skills,
-                  items: items,
-                  language: ref.watch(appLanguageProvider),
-                  onStartGame: _justCreated ? _handleContinue : null,
-                );
-              }
-              return _buildPicker(context, races, professions, skills);
-            },
-            loading: () => const InkLoading(),
-            error: (error, stack) => InkErrorState(
-                message: tr(ref, 'failed_to_load_skills'), detail: error),
-          ),
-          loading: () => const InkLoading(),
-          error: (error, stack) => InkErrorState(
-              message: tr(ref, 'failed_to_load_professions'), detail: error),
-        ),
-        loading: () => const InkLoading(),
-        error: (error, stack) => InkErrorState(
-            message: tr(ref, 'failed_to_load_races'), detail: error),
-      ),
+      body: _tower ? InkSnowBehind(child: content) : content,
     );
   }
 

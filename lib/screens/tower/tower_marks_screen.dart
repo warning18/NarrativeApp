@@ -11,6 +11,7 @@ import '../../data/tower/tower_coins.dart' show towerPerks, towerTrims;
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
+import 'ink/ink_snow_behind.dart';
 import 'tower_look.dart';
 import 'tower_clan_rank_view.dart' show TowerClansTab;
 import 'tower_marks_shop.dart';
@@ -82,10 +83,6 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                       children: [
                         Text(tr(ref, 'tower_unlock_${u.id}'),
                             style: paper.bodyMedium),
-                        Text(
-                            tr(ref, 'tower_marks_cost')
-                                .replaceAll('{n}', '${progress.unlockCost(u)}'),
-                            style: paper.bodySmall?.copyWith(color: inkSlate)),
                       ],
                     ),
                   ),
@@ -100,7 +97,8 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                       buttonKey: Key('tower_buy_${u.id}'),
                       onPaper: true,
                       primary: progress.canBuy(u.id),
-                      label: tr(ref, 'tower_buy'),
+                      label:
+                          '${tr(ref, 'tower_buy')} \u00b7 ${progress.unlockCost(u)}',
                       onPressed: progress.canBuy(u.id)
                           ? () => ref.read(towerProvider.notifier).buy(u.id)
                           : null,
@@ -115,7 +113,8 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
       appBar: AppBar(
           title: FitTitle(tr(ref, 'tower_marks_title')),
           actions: const [FeedbackSlot()]),
-      body: SafeArea(
+      body: InkSnowBehind(
+          child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
@@ -215,7 +214,7 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 }

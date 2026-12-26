@@ -10,13 +10,13 @@ import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
-import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
+import '../../widgets/ink_button.dart' show InkButton;
 import '../../widgets/ink_popup.dart';
 
 /// Unlocks | Perks | Looks.
@@ -99,23 +99,70 @@ class TowerMarksTabs extends ConsumerWidget {
   }
 }
 
-/// A pale square and the number: marks.
-class _MarksCost extends StatelessWidget {
-  const _MarksCost(this.n);
+/// A perk's picture: an item or a glyph already drawn (32 px native), at a
+/// whole multiple of its pixels on this screen (4x), dimmed until it can be
+/// had.
+class _PerkPicture extends StatelessWidget {
+  const _PerkPicture(this.id, {required this.lit});
 
-  final int n;
+  final String id;
+  final bool lit;
+
+  static const _asset = {
+    'purse': 'assets/icons/items/charm_lucky_coin.png',
+    'deep_pockets': 'assets/icons/items/potion_major.png',
+    'early_word': 'assets/icons/items/hollow_court_seal.png',
+    'old_friend': 'assets/icons/items/sword_t3.png',
+    'second_wind': 'assets/icons/items/phoenix_sigil.png',
+    'keen_eye': 'assets/icons/glyphs/tower_ware_blood32.png',
+    'free_hand': 'assets/icons/glyphs/tower_ware_dice_cut32.png',
+    'fourth_card': 'assets/icons/glyphs/tower_ware_rare32.png',
+  };
 
   @override
-  Widget build(BuildContext context) =>
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        PixelIcon(ItemIcons.pathFor('marks'), size: IconSize.s16),
-        const SizedBox(width: 4),
-        Text('$n',
-            style: Theme.of(context)
-                .textTheme
-                .labelLarge
-                ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
-      ]);
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Whole device pixels per picture pixel, about 52 dp across.
+    final k = (52 * dpr / 32).round().clamp(1, 8);
+    final size = 32 * k / dpr;
+    final path = _asset[id];
+    return SizedBox(
+        width: 56,
+        height: 56,
+        child: Center(
+            child: path == null
+                ? SizedBox(width: size, height: size)
+                : ColorFiltered(
+                    colorFilter: lit
+                        ? const ColorFilter.mode(
+                            Colors.transparent, BlendMode.srcOver)
+                        : ColorFilter.mode(Colors.black.withValues(alpha: .55),
+                            BlendMode.srcATop),
+                    child: PixelIcon(path, size: size))));
+  }
+}
+
+/// The Buy button of the shop: the same one everywhere, the price on it.
+class _BuyButton extends StatelessWidget {
+  const _BuyButton(
+      {super.key,
+      required this.ref,
+      required this.cost,
+      required this.can,
+      required this.onBuy});
+
+  final WidgetRef ref;
+  final int cost;
+  final bool can;
+  final VoidCallback onBuy;
+
+  @override
+  Widget build(BuildContext context) => InkButton(
+        primary: can,
+        height: 40,
+        label: '${tr(ref, 'tower_buy')} \u00b7 $cost',
+        onPressed: can ? onBuy : null,
+      );
 }
 
 /// One row: [lead], a name, a line, and what stands on the right.
@@ -206,26 +253,17 @@ class TowerPerksTab extends ConsumerWidget {
       final owned = progress.perks.contains(perk.id);
       final slot = progress.worn.indexOf(perk.id);
       final name = tr(ref, perk.nameKey);
+      final can = progress.canBuyPerk(perk.id);
       return _ShopRow(
         key: Key('tower_perk_${perk.id}'),
-        lead: Container(
-          width: 38,
-          height: 38,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(towerSeamRadius),
-              border: Border.all(color: inkPaper, width: 1)),
-          child: Text(name.substring(0, 1),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
-        ),
+        lead: _PerkPicture(perk.id, lit: owned || can),
         name: name,
         line: tr(ref, perk.lineKeyFor(towerRulesLive)),
         on: slot >= 0,
-        dim: !owned && !progress.canBuyPerk(perk.id),
+        dim: !owned && !can,
         onTap: owned
             ? () => notifier.toggleWorn(perk.id)
-            : progress.canBuyPerk(perk.id)
+            : can
                 ? () => notifier.buyPerk(perk.id)
                 : !progress.treeFull
                     // A shut tap says why, once, where the finger is.
@@ -244,7 +282,12 @@ class TowerPerksTab extends ConsumerWidget {
                         .replaceAll('{n}', '${slot + 1}'))
             : owned
                 ? _status(context, tr(ref, 'tower_perk_owned'))
-                : _MarksCost(perk.cost),
+                : _BuyButton(
+                    key: Key('tower_buy_perk_${perk.id}'),
+                    ref: ref,
+                    cost: perk.cost,
+                    can: can,
+                    onBuy: () => notifier.buyPerk(perk.id)),
       );
     }
 
@@ -252,10 +295,17 @@ class TowerPerksTab extends ConsumerWidget {
           for (final perk in towerPerks) perkRow(perk),
         ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // The slots the perks are worn in, here and no longer above the tabs.
+      // How many can be worn (the limit), once one is owned; "Worn" on the
+      // row says which. (The box of slots above the list is gone.)
       if (progress.perks.isNotEmpty)
-        const Padding(
-            padding: EdgeInsets.only(bottom: 10), child: TowerDoorPerks()),
+        Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+                '${tr(ref, 'tower_perk_worn')} '
+                '${progress.wornPerks.length}/$towerPerkSlots',
+                key: const Key('tower_perks_worn_count'),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontFamily: InkFonts.display, color: inkPaper))),
       // Perks can be bought only once every Unlock is bought: say so once,
       // and keep the list folded while it is shut.
       if (!progress.treeFull)
@@ -295,33 +345,39 @@ class TowerLooksTab extends ConsumerWidget {
     final progress = ref.watch(towerProvider).value!.progress;
     final notifier = ref.read(towerProvider.notifier);
     final theme = Theme.of(context);
-    // Three to a line: the swatch, the name, then the price or its state.
-    return LayoutBuilder(builder: (context, box) {
-      final w = (box.maxWidth - 16) / 3;
-      Widget tile(TowerTrim trim) {
-        final owned = progress.trimsOwned.contains(trim.id);
-        final shown = progress.trim == trim.id;
-        final ash = trim.id == towerAshTrim.id;
-        final can = !ash && progress.canBuyTrim(trim.id);
-        return SizedBox(
-          width: w,
-          child: InkWell(
-            key: Key('tower_trim_${trim.id}'),
-            onTap: owned
-                ? () => notifier.showTrim(shown ? null : trim.id)
-                : can
-                    ? () => notifier.buyTrim(trim.id)
-                    : ash
-                        // The Ash trim says how it is earned, on a tap.
-                        ? () => ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                              SnackBar(content: Text(tr(ref, trim.nameKey))))
-                        : null,
-            child: Opacity(
-              opacity: !owned && !can && !ash ? 0.55 : 1,
+    // Three to a line: the swatch, the name, then the price on the Buy button
+    // or the state.
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // Sealed like the Perks: said once, in gold.
+      if (!progress.treeFull)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(tr(ref, 'tower_looks_locked'),
+              key: const Key('tower_looks_locked'),
+              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold)),
+        ),
+      LayoutBuilder(builder: (context, box) {
+        final w = (box.maxWidth - 16) / 3;
+        Widget tile(TowerTrim trim) {
+          final owned = progress.trimsOwned.contains(trim.id);
+          final shown = progress.trim == trim.id;
+          final ash = trim.id == towerAshTrim.id;
+          final can = !ash && progress.canBuyTrim(trim.id);
+          return SizedBox(
+            width: w,
+            child: InkWell(
+              key: Key('tower_trim_${trim.id}'),
+              onTap: owned
+                  ? () => notifier.showTrim(shown ? null : trim.id)
+                  : ash
+                      // The Ash trim says how it is earned, on a tap.
+                      ? () => ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                            SnackBar(content: Text(tr(ref, trim.nameKey))))
+                      : null,
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(towerSeamRadius),
                     color: inkBlack,
@@ -329,17 +385,14 @@ class TowerLooksTab extends ConsumerWidget {
                         color: shown ? inkPaper : inkGrey,
                         width: shown ? 2.5 : 1)),
                 child: Column(children: [
-                  SizedBox(
-                      height: 18,
-                      width: double.infinity,
-                      child: ColoredBox(color: ash ? inkPaper : inkSlate)),
+                  _TrimSwatch(trim.id, lit: true),
                   const SizedBox(height: 6),
                   Text(tr(ref, trim.nameKey).split(':').first.trim(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                           fontFamily: InkFonts.display, color: inkPaper)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   shown
                       ? _status(context, tr(ref, 'tower_perk_worn'))
                       : owned
@@ -347,19 +400,94 @@ class TowerLooksTab extends ConsumerWidget {
                           : ash
                               ? const Icon(Icons.lock_outline,
                                   size: IconSize.s16, color: inkGrey)
-                              : _MarksCost(trim.cost),
+                              : SizedBox(
+                                  width: double.infinity,
+                                  child: _BuyButton(
+                                      key: Key('tower_buy_trim_${trim.id}'),
+                                      ref: ref,
+                                      cost: trim.cost,
+                                      can: can,
+                                      onBuy: () => notifier.buyTrim(trim.id))),
                 ]),
               ),
             ),
-          ),
-        );
-      }
+          );
+        }
 
-      return Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final trim in [...towerTrims, towerAshTrim]) tile(trim),
-      ]);
-    });
+        return Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final trim in [...towerTrims, towerAshTrim]) tile(trim),
+        ]);
+      }),
+    ]);
   }
+}
+
+/// A trim's strip as it will dress the banner's edge: its colour and its
+/// pattern, drawn here (no art), dimmed while it cannot be had.
+class _TrimSwatch extends StatelessWidget {
+  const _TrimSwatch(this.id, {required this.lit});
+
+  final String id;
+  final bool lit;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+      opacity: lit ? 1 : .5,
+      child: SizedBox(
+          height: 22,
+          width: double.infinity,
+          child: CustomPaint(painter: _TrimPainter(id))));
+}
+
+class _TrimPainter extends CustomPainter {
+  _TrimPainter(this.id);
+  final String id;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..isAntiAlias = false;
+    final (base, mark) = switch (id) {
+      'moth' => (const Color(0xFF6B5B4B), const Color(0xFF2B221C)),
+      'stitch' => (const Color(0xFF8A2B2B), const Color(0xFFEADFC4)),
+      'brass' => (const Color(0xFFB08A2E), const Color(0xFF6E5415)),
+      'bone' => (const Color(0xFFE2D9C2), const Color(0xFFB7AB8E)),
+      'lamp' => (const Color(0xFFE0A03A), const Color(0xFFFFE9A8)),
+      _ => (inkPaper, inkSlate),
+    };
+    canvas.drawRect(Offset.zero & size, p..color = base);
+    p.color = mark;
+    switch (id) {
+      case 'moth':
+        // Eaten holes along the edge.
+        for (var x = 4.0; x < size.width - 4; x += 12) {
+          canvas.drawRect(Rect.fromLTWH(x, 3 + (x % 5), 4, 4), p);
+          canvas.drawRect(Rect.fromLTWH(x + 5, size.height - 8, 3, 3), p);
+        }
+      case 'stitch':
+        // A dashed seam down the middle.
+        for (var x = 2.0; x < size.width - 4; x += 8) {
+          canvas.drawRect(Rect.fromLTWH(x, size.height / 2 - 1, 5, 2), p);
+        }
+      case 'brass':
+        // A rail above and below.
+        canvas.drawRect(Rect.fromLTWH(0, 3, size.width, 2), p);
+        canvas.drawRect(Rect.fromLTWH(0, size.height - 5, size.width, 2), p);
+      case 'bone':
+        // Knuckled joints.
+        for (var x = 6.0; x < size.width - 6; x += 14) {
+          canvas.drawRect(Rect.fromLTWH(x, 5, 8, size.height - 10), p);
+        }
+      case 'lamp':
+        // A glow in the middle.
+        canvas.drawRect(
+            Rect.fromLTWH(size.width * .3, 0, size.width * .4, size.height), p);
+      default:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TrimPainter old) => old.id != id;
 }
 
 /// The door's perk slots (hidden while no perk is owned): one box a slot,

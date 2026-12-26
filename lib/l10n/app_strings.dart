@@ -5064,6 +5064,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
   },
+  'tower_looks_locked': {
+    AppLanguage.en: 'The Looks are sealed. Buy every Unlock to open them.',
+    AppLanguage.fr:
+        'Les looks sont scellés. Achetez tous les déblocages pour les ouvrir.',
+  },
   'tower_perks_locked': {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
     AppLanguage.fr:
