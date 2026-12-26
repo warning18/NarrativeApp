@@ -407,11 +407,16 @@ class _NextBlow extends StatelessWidget {
   }
 }
 
+/// The iron edge of a guardian's plate.
+const Color fightGuardianEdge = Color(0xFF8C919B);
+
 /// The backing every plate stands on, a rim when a die is aimed at it.
 Widget _plate(
         {required Widget child,
         Color? rim,
         double? width,
+        bool thick = false,
+        Color? ring,
         double minHeight = 44}) =>
     Container(
       width: width,
@@ -420,7 +425,10 @@ Widget _plate(
       decoration: BoxDecoration(
           color: fightPlateBacking,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: rim ?? Colors.transparent, width: 1.5)),
+          boxShadow:
+              ring == null ? null : [BoxShadow(color: ring, spreadRadius: 1.5)],
+          border: Border.all(
+              color: rim ?? Colors.transparent, width: thick ? 3 : 1.5)),
       child: child,
     );
 
@@ -444,6 +452,7 @@ class FightFoePlate extends StatelessWidget {
     this.guard = 0,
     this.guardTip = '',
     this.aimed = false,
+    this.guardian = false,
     this.dead = false,
     this.narrow = false,
     this.tag,
@@ -504,6 +513,10 @@ class FightFoePlate extends StatelessWidget {
   final int guard;
   final String guardTip;
   final bool aimed, dead, narrow;
+
+  /// A guardian's plate (a warden that is not a giant): an iron edge, a
+  /// little larger (the caller widens it); its gold word is the [tag].
+  final bool guardian;
   final VoidCallback? onTap, onLongPress;
 
   /// A tap on the next-blow tile: one line on what it shows.
@@ -578,7 +591,10 @@ class FightFoePlate extends StatelessWidget {
       child: Opacity(
         opacity: dead ? 0.4 : 1,
         child: _plate(
-          rim: aimed ? inkGold : null,
+          rim: guardian ? fightGuardianEdge : (aimed ? inkGold : null),
+          // An aimed guardian: its iron edge, ringed in gold.
+          ring: guardian && aimed ? inkGold : null,
+          thick: guardian,
           // Every foe's plate stands as tall as the one with its marks line:
           // the tops sit on one line.
           minHeight: 76,

@@ -158,6 +158,13 @@ void main() {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump();
+    final head =
+        find.byKey(const Key('settings_fold_head_app_mode_section_title'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(head, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(head);
+    await tester.pump(const Duration(milliseconds: 400));
     final row = find.byKey(const Key('intro_replay'), skipOffstage: false);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);

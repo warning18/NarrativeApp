@@ -811,12 +811,13 @@ extension _FightRewards on _FightScreenState {
   Future<void> _leaveAfterVictory() async {
     const step = Duration(milliseconds: 100);
     var shown = Duration.zero;
+    final hold =
+        widget.towerWinLoot == null ? victoryAutoLeaveDelay : _towerWinHold();
     while (true) {
       if (!mounted || _leaving) return;
       final route = ModalRoute.of(context);
       if (route == null || route.isCurrent) {
-        if (MediaQuery.of(context).disableAnimations ||
-            shown >= victoryAutoLeaveDelay) {
+        if (MediaQuery.of(context).disableAnimations || shown >= hold) {
           await _leaveFight();
           return;
         }
@@ -826,6 +827,14 @@ extension _FightRewards on _FightScreenState {
       }
       await Future<void>.delayed(step);
     }
+  }
+
+  /// How long a Tower win's packets and coins stay: 1.2 s at the Normal
+  /// speed, the player's own pace scaling it (Slow 1.6 s, Fast 0.8 s) and the
+  /// dice speed dividing it, never under 0.6 s (2x and 4x: 0.6 s). A tap leaves at once.
+  Duration _towerWinHold() {
+    final factor = ref.read(diceSpeedProvider).factor;
+    return towerWinHold(PaceNow.action, factor);
   }
 
   /// The battle, which a tap leaves once the fight is won and settled.

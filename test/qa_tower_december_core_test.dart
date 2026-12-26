@@ -45,13 +45,6 @@ void main() {
       await rig.openTower();
       await rig.settle(14);
       await rig.tapKey('tower_fight');
-      final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter.first);
-        await tester.pump();
-        await tester.tap(enter.first);
-        await rig.settle(10);
-      }
       expect(
           find.text(trFor(AppLanguage.en, 'roll_dice_button')), findsOneWidget,
           reason: 'the fight is on');

@@ -73,7 +73,7 @@ Rect? _words(WidgetTester tester) {
 /// rerolls twice a round and never casts (QA's endless Drawer): the lesson
 /// still reaches its last step and its End practice, never a dead page.
 Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
-    {bool rerollAlways = false}) async {
+    {bool rerollAlways = false, double textScale = 1}) async {
   final tag = '$calling ${size.width.toInt()}x${size.height.toInt()}';
   await tester.runAsync(loadAppFonts);
   SharedPreferences.setMockInitialValues(
@@ -81,6 +81,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
   practiceOfferOverride = true;
   addTearDown(() => practiceOfferOverride = null);
   usePhone(tester, size, bars: (24, 48));
+  if (textScale != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   await tester.pumpWidget(const ProviderScope(child: MyApp()));
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -103,9 +107,7 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
   await pumpUntil(tester, () => yes.evaluate().isNotEmpty);
   await tester.pump(const Duration(milliseconds: 600));
   await tester.tapAt(tester.getRect(yes).center);
-  final enter = find.byKey(const Key('fight_enter_battle'));
-  await pumpUntil(tester, () => enter.evaluate().isNotEmpty);
-  await tester.tap(enter.first, warnIfMissed: false);
+  // The practice opens on the fight itself (no pre-battle page).
   await settle(tester);
   await pumpUntil(tester, () => _stepOnScreen() != null);
 
@@ -147,8 +149,18 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
       key = _stepOnScreen();
     }
     if (key == null) break;
+    // The Roll step shows again over a step that needs a thrown die while only
+    // Roll is on screen (a new round): the lesson's own steps stay as listed.
+    final again = key == 'practice_new_roll' && seen.contains(key);
     if (seen.isEmpty || seen.last != key) {
-      seen.add(key);
+      if (!again) seen.add(key);
+      // A repeat is only accepted when Roll is really the only button.
+      if (again) {
+        expect(
+            find.text(trFor(AppLanguage.fr, 'roll_dice_button')), findsWidgets);
+        expect(find.text(trFor(AppLanguage.fr, 'confirm_roll_button')),
+            findsNothing);
+      }
       await tester.pump(const Duration(milliseconds: 600));
       final words = _words(tester)!;
       final scene = _scene(tester);
@@ -173,6 +185,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
               '(words $words, part ${part.value})');
         }
       }
+    }
+    // The last step has no counter ("10 sur 10" ran into End practice).
+    if (key == 'practice_close_page') {
+      expect(find.textContaining(' sur '), findsNothing, reason: tag);
     }
     final step = steps.firstWhere((s) => s.textKey == key);
     // The endless Drawer reaches the last step: End practice is there.
