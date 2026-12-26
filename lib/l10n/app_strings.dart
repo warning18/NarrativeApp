@@ -5072,13 +5072,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Tower',
     AppLanguage.fr: 'La Tour',
   },
-  'settings_group_ships': {
-    AppLanguage.en: 'Ship battles',
-    AppLanguage.fr: 'Batailles navales',
-  },
   'settings_group_story': {
-    AppLanguage.en: 'Story rules',
-    AppLanguage.fr: 'Règles de l’histoire',
+    AppLanguage.en: 'Story',
+    AppLanguage.fr: 'Histoire',
   },
   'tower_perks_locked': {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',

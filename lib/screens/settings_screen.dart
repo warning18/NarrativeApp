@@ -88,62 +88,160 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _fold('app_mode_section_title', [
-              const SizedBox(height: 8),
-              Text(
-                tr(ref, 'app_mode_section_desc'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              SegmentedButton<AppMode>(
-                segments: [
-                  ButtonSegment(
-                    value: AppMode.edit,
-                    label: Text(tr(ref, 'edit_mode_label')),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                  ButtonSegment(
-                    value: AppMode.inGame,
-                    label: Text(tr(ref, 'in_game_mode_label')),
-                    icon: const Icon(Icons.sports_esports_outlined),
-                  ),
-                ],
-                selected: {appMode},
-                onSelectionChanged: (selection) {
-                  ref.read(appModeProvider.notifier).setMode(selection.first);
-                },
-              ),
-              const SizedBox(height: 16),
+            _fold('settings_group_fights', [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(tr(ref, 'tutorial_setting_title')),
-                subtitle: _desc(tr(ref, 'tutorial_setting_desc')),
-                value: tutorial.enabled,
+                title: Text(tr(ref, 'tremble_setting_title')),
+                subtitle: _desc(tr(ref, 'tremble_setting_desc')),
+                value: trembleEnabled,
                 onChanged: (value) =>
-                    ref.read(tutorialProvider.notifier).setEnabled(value),
+                    ref.read(trembleEnabledProvider.notifier).setEnabled(value),
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () async {
-                    await ref.read(tutorialProvider.notifier).reset();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(tr(ref, 'tutorial_reset_notice'))));
-                  },
-                  icon: const Icon(Icons.replay),
-                  label: Text(tr(ref, 'tutorial_replay_button')),
-                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'combat_effects_setting_title')),
+                subtitle: _desc(tr(ref, 'combat_effects_setting_desc')),
+                value: combatEffectsEnabled,
+                onChanged: (value) => ref
+                    .read(combatEffectsEnabledProvider.notifier)
+                    .setEnabled(value),
               ),
               ListTile(
-                key: const Key('intro_replay'),
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.movie_outlined),
-                title: Text(tr(ref, 'intro_replay_title')),
-                subtitle: _desc(tr(ref, 'intro_replay_desc')),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<bool>(builder: (_) => const IntroScreen()),
-                ),
+                title: Text(tr(ref, 'dice_speed_setting_title')),
+                subtitle: _desc(tr(ref, 'dice_speed_setting_desc')),
+              ),
+              SegmentedButton<DiceSpeed>(
+                key: const Key('dice_speed_setting'),
+                segments: [
+                  for (final value in DiceSpeed.values)
+                    ButtonSegment(
+                        value: value, label: Text('${value.factor}×')),
+                ],
+                selected: {ref.watch(diceSpeedProvider)},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    ref.read(diceSpeedProvider.notifier).set(picked.first),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'pace_action_title')),
+                subtitle: _desc(tr(ref, 'pace_action_desc')),
+              ),
+              SegmentedButton<FightPace>(
+                key: const Key('action_pace_setting'),
+                segments: [
+                  for (final value in FightPace.values)
+                    ButtonSegment(
+                        value: value,
+                        label: Text(tr(ref, 'pace_${value.name}'))),
+                ],
+                selected: {ref.watch(actionPaceProvider)},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    ref.read(actionPaceProvider.notifier).set(picked.first),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'pace_anim_title')),
+                subtitle: _desc(tr(ref, 'pace_anim_desc')),
+              ),
+              SegmentedButton<FightPace>(
+                key: const Key('anim_pace_setting'),
+                segments: [
+                  for (final value in FightPace.values)
+                    ButtonSegment(
+                        value: value,
+                        label: Text(tr(ref, 'pace_${value.name}'))),
+                ],
+                selected: {ref.watch(animPaceProvider)},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    ref.read(animPaceProvider.notifier).set(picked.first),
+              ),
+              const SizedBox(height: 8),
+            ]),
+            _fold('settings_group_tower', [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tower_motion_setting_title')),
+                subtitle: _desc(tr(ref, 'tower_motion_setting_desc')),
+              ),
+              SegmentedButton<TowerMotionMode>(
+                key: const Key('tower_motion_setting'),
+                segments: [
+                  for (final value in TowerMotionMode.values)
+                    ButtonSegment(
+                        value: value,
+                        label: Text(tr(ref, 'tower_motion_${value.name}'))),
+                ],
+                selected: {ref.watch(towerMotionProvider)},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    ref.read(towerMotionProvider.notifier).set(picked.first),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                key: const Key('tower_show_all_switch'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tower_show_all_title')),
+                subtitle: _desc(tr(ref, 'tower_show_all_desc')),
+                value:
+                    ref.watch(towerDiscoveryProvider.select((s) => s.showAll)),
+                onChanged: (value) =>
+                    ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
+              ),
+              // Vica's Tower lines again (2.10.416): a save from before her.
+              ListTile(
+                key: const Key('tower_vica_replay'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tower_vica_replay_title')),
+                subtitle: _desc(tr(ref, 'tower_vica_replay_desc')),
+                trailing: const Icon(Icons.replay),
+                onTap: () {
+                  ref.read(towerDiscoveryProvider.notifier).replayLines();
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(tr(ref, 'tower_vica_replay_done'))));
+                },
+              ),
+              SwitchListTile(
+                key: const Key('tower_auto_roll_setting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tower_auto_roll_setting_title')),
+                subtitle: _desc(tr(ref, 'tower_auto_roll_setting_desc')),
+                value: ref.watch(towerAutoFirstRollProvider),
+                onChanged: (value) => ref
+                    .read(towerAutoFirstRollProvider.notifier)
+                    .setEnabled(value),
+              ),
+              SwitchListTile(
+                key: const Key('tower_foe_real_dice_setting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
+                subtitle: _desc(tr(ref, 'tower_foe_real_dice_setting_desc')),
+                value: ref.watch(towerFoeRealDiceProvider),
+                onChanged: (value) => ref
+                    .read(towerFoeRealDiceProvider.notifier)
+                    .setEnabled(value),
+              ),
+              SwitchListTile(
+                key: const Key('armour_meter_setting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'armour_meter_setting_title')),
+                subtitle: _desc(tr(ref, 'armour_meter_setting_desc')),
+                value: ref.watch(armourTryProvider),
+                onChanged: (value) =>
+                    ref.read(armourTryProvider.notifier).setEnabled(value),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'companion_auto_target_setting_title')),
+                subtitle: _desc(tr(ref, 'companion_auto_target_setting_desc')),
+                value: companionAutoTarget,
+                onChanged: (value) => ref
+                    .read(companionAutoTargetProvider.notifier)
+                    .setEnabled(value),
               ),
             ]),
             _fold('language', [
@@ -172,42 +270,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 },
               ),
             ]),
-            _fold('map_theme_section', [
+            _fold('theme_mode_section', [
               const SizedBox(height: 8),
-              Text(
-                tr(ref, 'map_theme_description'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<MapTheme?>(
-                // `value` (not `initialValue`) is needed: mapTheme is a
-                // watched provider value that can change from outside this
-                // dropdown (e.g. a reset elsewhere).
-                // ignore: deprecated_member_use
-                value: mapTheme,
-                // Expanded, with long labels cut short: a French label at a
-                // big text size no longer pushes the field past the screen.
-                isExpanded: true,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                items: [
-                  DropdownMenuItem(
-                      value: null,
-                      child: Text(tr(ref, 'map_theme_auto_label'),
-                          overflow: TextOverflow.ellipsis)),
-                  ...MapTheme.values.map(
-                    (theme) => DropdownMenuItem(
-                      value: theme,
-                      child: Text(tr(ref, mapThemeLabelKey(theme)),
-                          overflow: TextOverflow.ellipsis),
-                    ),
+              SegmentedButton<ThemeMode>(
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_system'), maxLines: 1)),
+                    icon: const Icon(Icons.brightness_auto),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_light'), maxLines: 1)),
+                    icon: const Icon(Icons.light_mode),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_dark'), maxLines: 1)),
+                    icon: const Icon(Icons.dark_mode),
                   ),
                 ],
-                onChanged: (value) {
-                  ref.read(mapThemeProvider.notifier).setTheme(value);
+                selected: {themeMode},
+                onSelectionChanged: (selection) {
+                  ref
+                      .read(themeModeProvider.notifier)
+                      .setThemeMode(selection.first);
                 },
               ),
-            ]),
-            _fold('palette_section_title', [
+              const SizedBox(height: 16),
+              Text(tr(ref, 'palette_section_title'),
+                  style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 6),
               const SizedBox(height: 8),
               Text(
                 tr(ref, 'palette_section_desc'),
@@ -279,260 +378,115 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 16),
             ]),
-            _fold('theme_mode_section', [
-              const SizedBox(height: 8),
-              SegmentedButton<ThemeMode>(
+            _fold('settings_group_story', [
+              SwitchListTile(
+                key: const Key('ship_turn_timer_setting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'ship_turn_timer_setting_title')),
+                subtitle: _desc(tr(ref, 'ship_turn_timer_setting_desc')),
+                value: shipTurnTimer,
+                onChanged: (value) =>
+                    ref.read(shipTurnTimerProvider.notifier).setEnabled(value),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'aimed_shots_setting_title')),
+                subtitle: _desc(tr(ref, 'aimed_shots_setting_desc')),
+              ),
+              SegmentedButton<AimedShots>(
+                key: const Key('aimed_shots_setting'),
                 segments: [
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(tr(ref, 'theme_mode_system'), maxLines: 1)),
-                    icon: const Icon(Icons.brightness_auto),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(tr(ref, 'theme_mode_light'), maxLines: 1)),
-                    icon: const Icon(Icons.light_mode),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.dark,
-                    label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(tr(ref, 'theme_mode_dark'), maxLines: 1)),
-                    icon: const Icon(Icons.dark_mode),
+                  for (final value in AimedShots.values)
+                    ButtonSegment(
+                        value: value,
+                        label: Text(tr(ref, 'aimed_shots_${value.name}'))),
+                ],
+                selected: {aimedShots},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    ref.read(aimedShotsProvider.notifier).set(picked.first),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'permadeath_setting_title')),
+                subtitle: _desc(tr(ref, 'permadeath_setting_desc')),
+                value: permadeathEnabled,
+                onChanged: (value) => ref
+                    .read(permadeathEnabledProvider.notifier)
+                    .setEnabled(value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'chest_auto_open_setting_title')),
+                subtitle: _desc(tr(ref, 'chest_auto_open_setting_desc')),
+                value: chestAutoOpen,
+                onChanged: (value) =>
+                    ref.read(chestAutoOpenProvider.notifier).setEnabled(value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'alignment_hunters_setting_title')),
+                subtitle: _desc(tr(ref, 'alignment_hunters_setting_desc')),
+                value: alignmentHunters,
+                onChanged: (value) => ref
+                    .read(alignmentHuntersEnabledProvider.notifier)
+                    .setEnabled(value),
+              ),
+              const SizedBox(height: 12),
+              Text(tr(ref, 'map_theme_section'),
+                  style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 6),
+              const SizedBox(height: 8),
+              Text(
+                tr(ref, 'map_theme_description'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<MapTheme?>(
+                // `value` (not `initialValue`) is needed: mapTheme is a
+                // watched provider value that can change from outside this
+                // dropdown (e.g. a reset elsewhere).
+                // ignore: deprecated_member_use
+                value: mapTheme,
+                // Expanded, with long labels cut short: a French label at a
+                // big text size no longer pushes the field past the screen.
+                isExpanded: true,
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+                items: [
+                  DropdownMenuItem(
+                      value: null,
+                      child: Text(tr(ref, 'map_theme_auto_label'),
+                          overflow: TextOverflow.ellipsis)),
+                  ...MapTheme.values.map(
+                    (theme) => DropdownMenuItem(
+                      value: theme,
+                      child: Text(tr(ref, mapThemeLabelKey(theme)),
+                          overflow: TextOverflow.ellipsis),
+                    ),
                   ),
                 ],
-                selected: {themeMode},
-                onSelectionChanged: (selection) {
-                  ref
-                      .read(themeModeProvider.notifier)
-                      .setThemeMode(selection.first);
+                onChanged: (value) {
+                  ref.read(mapThemeProvider.notifier).setTheme(value);
                 },
               ),
             ]),
-            _fold('combat_section_title', [
-              _fold('settings_group_fights', [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tremble_setting_title')),
-                  subtitle: _desc(tr(ref, 'tremble_setting_desc')),
-                  value: trembleEnabled,
-                  onChanged: (value) => ref
-                      .read(trembleEnabledProvider.notifier)
-                      .setEnabled(value),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'combat_effects_setting_title')),
-                  subtitle: _desc(tr(ref, 'combat_effects_setting_desc')),
-                  value: combatEffectsEnabled,
-                  onChanged: (value) => ref
-                      .read(combatEffectsEnabledProvider.notifier)
-                      .setEnabled(value),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'dice_speed_setting_title')),
-                  subtitle: _desc(tr(ref, 'dice_speed_setting_desc')),
-                ),
-                SegmentedButton<DiceSpeed>(
-                  key: const Key('dice_speed_setting'),
-                  segments: [
-                    for (final value in DiceSpeed.values)
-                      ButtonSegment(
-                          value: value, label: Text('${value.factor}×')),
-                  ],
-                  selected: {ref.watch(diceSpeedProvider)},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (picked) =>
-                      ref.read(diceSpeedProvider.notifier).set(picked.first),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'pace_action_title')),
-                  subtitle: _desc(tr(ref, 'pace_action_desc')),
-                ),
-                SegmentedButton<FightPace>(
-                  key: const Key('action_pace_setting'),
-                  segments: [
-                    for (final value in FightPace.values)
-                      ButtonSegment(
-                          value: value,
-                          label: Text(tr(ref, 'pace_${value.name}'))),
-                  ],
-                  selected: {ref.watch(actionPaceProvider)},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (picked) =>
-                      ref.read(actionPaceProvider.notifier).set(picked.first),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'pace_anim_title')),
-                  subtitle: _desc(tr(ref, 'pace_anim_desc')),
-                ),
-                SegmentedButton<FightPace>(
-                  key: const Key('anim_pace_setting'),
-                  segments: [
-                    for (final value in FightPace.values)
-                      ButtonSegment(
-                          value: value,
-                          label: Text(tr(ref, 'pace_${value.name}'))),
-                  ],
-                  selected: {ref.watch(animPaceProvider)},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (picked) =>
-                      ref.read(animPaceProvider.notifier).set(picked.first),
-                ),
-                const SizedBox(height: 8),
-              ]),
-              _fold('settings_group_tower', [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tower_motion_setting_title')),
-                  subtitle: _desc(tr(ref, 'tower_motion_setting_desc')),
-                ),
-                SegmentedButton<TowerMotionMode>(
-                  key: const Key('tower_motion_setting'),
-                  segments: [
-                    for (final value in TowerMotionMode.values)
-                      ButtonSegment(
-                          value: value,
-                          label: Text(tr(ref, 'tower_motion_${value.name}'))),
-                  ],
-                  selected: {ref.watch(towerMotionProvider)},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (picked) =>
-                      ref.read(towerMotionProvider.notifier).set(picked.first),
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  key: const Key('tower_show_all_switch'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tower_show_all_title')),
-                  subtitle: _desc(tr(ref, 'tower_show_all_desc')),
-                  value: ref
-                      .watch(towerDiscoveryProvider.select((s) => s.showAll)),
-                  onChanged: (value) => ref
-                      .read(towerDiscoveryProvider.notifier)
-                      .setShowAll(value),
-                ),
-                // Vica's Tower lines again (2.10.416): a save from before her.
-                ListTile(
-                  key: const Key('tower_vica_replay'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tower_vica_replay_title')),
-                  subtitle: _desc(tr(ref, 'tower_vica_replay_desc')),
-                  trailing: const Icon(Icons.replay),
-                  onTap: () {
-                    ref.read(towerDiscoveryProvider.notifier).replayLines();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(tr(ref, 'tower_vica_replay_done'))));
-                  },
-                ),
-                SwitchListTile(
-                  key: const Key('tower_auto_roll_setting'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tower_auto_roll_setting_title')),
-                  subtitle: _desc(tr(ref, 'tower_auto_roll_setting_desc')),
-                  value: ref.watch(towerAutoFirstRollProvider),
-                  onChanged: (value) => ref
-                      .read(towerAutoFirstRollProvider.notifier)
-                      .setEnabled(value),
-                ),
-                SwitchListTile(
-                  key: const Key('tower_foe_real_dice_setting'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
-                  subtitle: _desc(tr(ref, 'tower_foe_real_dice_setting_desc')),
-                  value: ref.watch(towerFoeRealDiceProvider),
-                  onChanged: (value) => ref
-                      .read(towerFoeRealDiceProvider.notifier)
-                      .setEnabled(value),
-                ),
-                SwitchListTile(
-                  key: const Key('armour_meter_setting'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'armour_meter_setting_title')),
-                  subtitle: _desc(tr(ref, 'armour_meter_setting_desc')),
-                  value: ref.watch(armourTryProvider),
-                  onChanged: (value) =>
-                      ref.read(armourTryProvider.notifier).setEnabled(value),
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'companion_auto_target_setting_title')),
-                  subtitle:
-                      _desc(tr(ref, 'companion_auto_target_setting_desc')),
-                  value: companionAutoTarget,
-                  onChanged: (value) => ref
-                      .read(companionAutoTargetProvider.notifier)
-                      .setEnabled(value),
-                ),
-              ]),
-              _fold('settings_group_ships', [
-                SwitchListTile(
-                  key: const Key('ship_turn_timer_setting'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'ship_turn_timer_setting_title')),
-                  subtitle: _desc(tr(ref, 'ship_turn_timer_setting_desc')),
-                  value: shipTurnTimer,
-                  onChanged: (value) => ref
-                      .read(shipTurnTimerProvider.notifier)
-                      .setEnabled(value),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'aimed_shots_setting_title')),
-                  subtitle: _desc(tr(ref, 'aimed_shots_setting_desc')),
-                ),
-                SegmentedButton<AimedShots>(
-                  key: const Key('aimed_shots_setting'),
-                  segments: [
-                    for (final value in AimedShots.values)
-                      ButtonSegment(
-                          value: value,
-                          label: Text(tr(ref, 'aimed_shots_${value.name}'))),
-                  ],
-                  selected: {aimedShots},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (picked) =>
-                      ref.read(aimedShotsProvider.notifier).set(picked.first),
-                ),
-                const SizedBox(height: 8),
-              ]),
-              _fold('settings_group_story', [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'permadeath_setting_title')),
-                  subtitle: _desc(tr(ref, 'permadeath_setting_desc')),
-                  value: permadeathEnabled,
-                  onChanged: (value) => ref
-                      .read(permadeathEnabledProvider.notifier)
-                      .setEnabled(value),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'chest_auto_open_setting_title')),
-                  subtitle: _desc(tr(ref, 'chest_auto_open_setting_desc')),
-                  value: chestAutoOpen,
-                  onChanged: (value) => ref
-                      .read(chestAutoOpenProvider.notifier)
-                      .setEnabled(value),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(ref, 'alignment_hunters_setting_title')),
-                  subtitle: _desc(tr(ref, 'alignment_hunters_setting_desc')),
-                  value: alignmentHunters,
-                  onChanged: (value) => ref
-                      .read(alignmentHuntersEnabledProvider.notifier)
-                      .setEnabled(value),
-                ),
-              ]),
+            _fold('voice_section_title', [
+              const SizedBox(height: 8),
+              Text(
+                tr(ref, 'voice_section_desc'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'auto_read_aloud_setting_title')),
+                subtitle: _desc(tr(ref, 'auto_read_aloud_setting_desc')),
+                value: autoReadAloud,
+                onChanged: (value) =>
+                    ref.read(autoReadAloudProvider.notifier).setEnabled(value),
+              ),
+              const ElevenLabsVoiceSettingsSection(),
             ]),
             _fold('interface_section_title', [
               const SizedBox(height: 8),
@@ -564,23 +518,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onSubmitted: (value) =>
                     ref.read(companionNameProvider.notifier).setName(value),
               ),
-            ]),
-            _fold('voice_section_title', [
-              const SizedBox(height: 8),
-              Text(
-                tr(ref, 'voice_section_desc'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(ref, 'auto_read_aloud_setting_title')),
-                subtitle: _desc(tr(ref, 'auto_read_aloud_setting_desc')),
-                value: autoReadAloud,
-                onChanged: (value) =>
-                    ref.read(autoReadAloudProvider.notifier).setEnabled(value),
-              ),
-              const ElevenLabsVoiceSettingsSection(),
             ]),
             _fold('updates_section', [
               const SizedBox(height: 8),
@@ -628,6 +565,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     .setEnabled(value),
               ),
               const SlowFramesSettings(),
+            ]),
+            _fold('app_mode_section_title', [
+              const SizedBox(height: 8),
+              Text(
+                tr(ref, 'app_mode_section_desc'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              SegmentedButton<AppMode>(
+                segments: [
+                  ButtonSegment(
+                    value: AppMode.edit,
+                    label: Text(tr(ref, 'edit_mode_label')),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                  ButtonSegment(
+                    value: AppMode.inGame,
+                    label: Text(tr(ref, 'in_game_mode_label')),
+                    icon: const Icon(Icons.sports_esports_outlined),
+                  ),
+                ],
+                selected: {appMode},
+                onSelectionChanged: (selection) {
+                  ref.read(appModeProvider.notifier).setMode(selection.first);
+                },
+              ),
+              const SizedBox(height: 16),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(ref, 'tutorial_setting_title')),
+                subtitle: _desc(tr(ref, 'tutorial_setting_desc')),
+                value: tutorial.enabled,
+                onChanged: (value) =>
+                    ref.read(tutorialProvider.notifier).setEnabled(value),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    await ref.read(tutorialProvider.notifier).reset();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(tr(ref, 'tutorial_reset_notice'))));
+                  },
+                  icon: const Icon(Icons.replay),
+                  label: Text(tr(ref, 'tutorial_replay_button')),
+                ),
+              ),
+              ListTile(
+                key: const Key('intro_replay'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.movie_outlined),
+                title: Text(tr(ref, 'intro_replay_title')),
+                subtitle: _desc(tr(ref, 'intro_replay_desc')),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<bool>(builder: (_) => const IntroScreen()),
+                ),
+              ),
             ]),
             if (isEditMode)
               _fold('dev_tools_section', [
@@ -739,34 +734,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  /// A section of the page: one closed row; a tap opens its settings.
-  Widget _fold(String titleKey, List<Widget> children) => Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          key: Key('settings_fold_$titleKey'),
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: const EdgeInsets.only(bottom: 12),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          title: Text(tr(ref, titleKey),
-              style: Theme.of(context).textTheme.titleMedium),
-          // The value in force, on the closed row.
-          subtitle: switch (titleKey) {
-            'language' => Text(ref.watch(appLanguageProvider) == AppLanguage.fr
-                ? 'Fran\u00e7ais'
-                : 'English'),
-            'theme_mode_section' =>
-              Text(tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}')),
-            'app_mode_section_title' => Text(tr(
-                ref,
-                ref.watch(appModeProvider) == AppMode.edit
-                    ? 'edit_mode_label'
-                    : 'in_game_mode_label')),
-            'updates_section' => const Text(AppInfo.version),
-            _ => null,
-          },
-          children: children,
+  /// Which row is open (one at a time).
+  String? _open;
+
+  /// A section of the page: one row; a tap opens its settings and closes the
+  /// one that was open; the open row wears a thin frame, so where it ends is
+  /// plain.
+  Widget _fold(String titleKey, List<Widget> children) {
+    final theme = Theme.of(context);
+    final open = _open == titleKey;
+    final summary = switch (titleKey) {
+      'language' => Text(ref.watch(appLanguageProvider) == AppLanguage.fr
+          ? 'Fran\u00e7ais'
+          : 'English'),
+      'theme_mode_section' =>
+        Text(tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}')),
+      'app_mode_section_title' => Text(tr(
+          ref,
+          ref.watch(appModeProvider) == AppMode.edit
+              ? 'edit_mode_label'
+              : 'in_game_mode_label')),
+      'updates_section' => const Text(AppInfo.version),
+      _ => null,
+    };
+    return Container(
+      key: Key('settings_fold_$titleKey'),
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+              color: open ? theme.colorScheme.outline : Colors.transparent,
+              width: 1.5)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          key: Key('settings_fold_head_$titleKey'),
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => setState(() => _open = open ? null : titleKey),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(children: [
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(tr(ref, titleKey), style: theme.textTheme.titleMedium),
+                    if (summary != null) summary,
+                  ])),
+              Icon(open ? Icons.expand_less : Icons.expand_more),
+            ]),
+          ),
         ),
-      );
+        if (open)
+          Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children)),
+      ]),
+    );
+  }
 
   /// A setting's description: its first two lines, and a visible sign
   /// (the (i)) that opens the whole text when there is more.
