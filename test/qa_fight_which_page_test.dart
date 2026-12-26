@@ -105,9 +105,6 @@ void main() {
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
     await tester.tap(find.byKey(const Key('practice_offer_yes')));
-    final enter = find.text('Enter Battle');
-    await pumpUntil(tester, () => enter.evaluate().isNotEmpty);
-    await tester.tap(enter);
     await settle(tester);
     bool bubble() =>
         keyed((k) => k.startsWith('practice_step_')).evaluate().isNotEmpty;
