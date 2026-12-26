@@ -220,13 +220,20 @@ Future<BossFrame> _plainFrameOf(String asset) =>
       final image = (await codec.getNextFrame()).image;
       final bytes = (await image.toByteData())!.buffer.asUint8List();
       var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
+      var lum = 0.0, seen = 0;
       for (var y = 0; y < image.height; y++) {
         for (var x = 0; x < image.width; x++) {
-          if (bytes[(y * image.width + x) * 4 + 3] > 8) {
+          final i = (y * image.width + x) * 4;
+          if (bytes[i + 3] > 8) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
+            lum += (0.2126 * bytes[i] +
+                    0.7152 * bytes[i + 1] +
+                    0.0722 * bytes[i + 2]) /
+                255;
+            seen++;
           }
         }
       }
@@ -234,7 +241,8 @@ Future<BossFrame> _plainFrameOf(String asset) =>
           ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
           : Rect.fromLTRB(
               minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
-      return BossFrame(image, box);
+      return BossFrame(image, box,
+          dark: seen > 0 && lum / seen < darkFigureLimit);
     });
 
 extension _FightSimple on _FightScreenState {
@@ -795,8 +803,9 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset =
-        heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
+    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
+        heroNorthAsset(name) ??
+        'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
     // apart, three spread over the whole width in a shallow triangle (the
     // middle one a little further back).
@@ -1293,7 +1302,11 @@ extension _FightSimple on _FightScreenState {
                       onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
-          left: box.width * .22 + 12 * sc.k + 4,
+          left: box.width * .22 +
+              heroHalfWidthPx(
+                      heroIdsOf(context).race, heroIdsOf(context).calling) *
+                  sc.k +
+              4,
           width: FightFoePlate.normalWidth,
           // Never lower than his feet: a small hero's foes stand nearer his
           // feet, and 70 under theirs would sink the plate into the strip.
@@ -2171,6 +2184,14 @@ extension _FightSimple on _FightScreenState {
   /// the potion rings is small: "FIL 2/5" then "4/4" (gold when full). With
   /// [info], the 48 dp (i) beside them. No gauge line for a calling without
   /// one (the Drawer) or whose core sleeps.
+  /// The Tracker's gauge note: a shot that will scatter, or a called shot on
+  /// the table; null when there is none.
+  String? _trackerNote() => (_aimApi?.nextScatters() ?? false)
+      ? tr(ref, 'aim_scatter_warn')
+      : _trackerShotOnTable()
+          ? tr(ref, 'aim_called_shot')
+          : null;
+
   Widget _compactCore(TextStyle Function(double, {Color c}) ts,
       {required bool info}) {
     String? core, infoKey;
@@ -2199,18 +2220,33 @@ extension _FightSimple on _FightScreenState {
       top = trackerAimTop;
       color = Palette.aimGreen;
     }
-    if (widget.modifiers.tower && widget.modifiers.towerCoreSleeps) {
-      core = null;
-    }
+    final sleeps = widget.modifiers.tower && widget.modifiers.towerCoreSleeps;
+    if (sleeps) core = null;
     return ListenableBuilder(
         listenable: Listenable.merge(
             [_inkerTick, _kindlerTick, _trackerTick, _drawerTick]),
         builder: (context, _) {
           final full = _mana >= _maxMana && _maxMana > 0;
+          final note = core == 'ranger' ? _trackerNote() : null;
           final lines = Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The core asleep in the Green Descent: its one quiet line,
+                // as on the other pages (core_sleeps_line).
+                if (sleeps && (_inker || _tracker))
+                  ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 190),
+                      child: Text(
+                          tr(ref, 'core_sleeps_line').replaceAll('{core}',
+                              tr(ref, _inker ? 'edge_label' : 'aim_label')),
+                          key: const Key('fight_core_sleeps'),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(11, c: fxPaper.withValues(alpha: .8))
+                              .copyWith(
+                                  fontStyle: FontStyle.italic,
+                                  shadows: gaugeOutline))),
                 if (core != null)
                   Text('${label!.toUpperCase()} $count/$top',
                       key: const Key('compact_gauge'),
@@ -2220,6 +2256,15 @@ extension _FightSimple on _FightScreenState {
                               c: _legibleOn(
                                   Color.lerp(color, Colors.white, .4)!,
                                   Palette.fightInk))
+                          .copyWith(shadows: gaugeOutline)),
+                // The Tracker's warning and its called shot: the words the
+                // gauge's own line carries on the other pages.
+                if (note != null)
+                  Text(note,
+                      key: const Key('compact_gauge_note'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(11, c: fxPaper.withValues(alpha: .9))
                           .copyWith(shadows: gaugeOutline)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(manaIcon, size: IconSize.s16, color: manaColor),
@@ -2538,6 +2583,14 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 /// One figure of the scene, drawn from its own ink box at [k] screen pixels
 /// per image pixel, standing on the bottom edge of its box, centred (the same
 /// scale for every figure of the scene, so a far figure is a smaller [k]).
+/// A foe's own figure as the fight draws it (its front view, cropped to the
+/// figure): the end screen's recap shows the one that killed the hero.
+Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
+    asset: bossSouthAsset(enemyId) ??
+        _frontAssetOf(enemyId) ??
+        enemyFightSprite(enemyId)?.idleAsset,
+    k: k);
+
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
 
@@ -2608,13 +2661,34 @@ class _SceneFigurePainter extends CustomPainter {
   final BossFrame frame;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-      frame.image,
-      frame.box,
-      Offset.zero & size,
-      Paint()
+  void paint(Canvas canvas, Size size) {
+    // A figure too dark for the floor: a 1 px warm rim round it (one pixel
+    // of the picture, drawn behind in four directions).
+    if (frame.dark) {
+      final px = size.width / frame.box.width;
+      final rim = Paint()
         ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false);
+        ..isAntiAlias = false
+        ..colorFilter =
+            const ColorFilter.mode(Palette.apolloSand, BlendMode.srcIn);
+      for (final d in [
+        Offset(px, 0),
+        Offset(-px, 0),
+        Offset(0, px),
+        Offset(0, -px),
+      ]) {
+        canvas.drawImageRect(
+            frame.image, frame.box, (Offset.zero & size).shift(d), rim);
+      }
+    }
+    canvas.drawImageRect(
+        frame.image,
+        frame.box,
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false);
+  }
 
   @override
   bool shouldRepaint(_SceneFigurePainter old) => old.frame != frame;

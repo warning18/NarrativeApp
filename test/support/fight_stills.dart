@@ -187,6 +187,7 @@ class Still {
       this.ambush = false,
       this.dark = false,
       this.read = 20,
+      this.coreSleeps = false,
       this.seed = 7});
   final String name, calling;
   final Future<void> Function(Scene s) play;
@@ -197,6 +198,9 @@ class Still {
   /// The Perception the foes' dice are read with.
   final int read;
   final bool descent, elite;
+
+  /// The calling's core asleep (the Green Descent's gated floors).
+  final bool coreSleeps;
 
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
@@ -322,6 +326,7 @@ Future<void> pushStill(Scene scene, Still still,
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
+                      towerCoreSleeps: still.coreSleeps,
                       armourMeter: still.armourMeter,
                       calmOpening: !still.elite && !still.ambush,
                       noAmbush: !still.ambush,
