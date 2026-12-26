@@ -232,7 +232,7 @@ List<PracticeStep> practiceStepsNewPageFor(String calling) => [
             PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
           ],
       },
-      const PracticeStep('practice_close', sheet: true),
+      const PracticeStep('practice_close_page', sheet: true),
     ];
 
 /// The words the new page's gauge says when tapped, for [calling]: the
