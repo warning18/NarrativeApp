@@ -191,7 +191,7 @@ import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroIdsOf, heroWalkOf;
 import '../widgets/fight_sprites.dart' show enemyFightSprite, heroWalkName;
 import '../widgets/pixel_glyph.dart';
-import '../feedback/feedback_ui.dart' show FeedbackSlot;
+import '../feedback/feedback_ui.dart' show FeedbackSlot, feedbackSlotWidth;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
 import 'tower/ink/ink_palette.dart'

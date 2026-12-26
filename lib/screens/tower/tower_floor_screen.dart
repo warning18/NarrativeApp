@@ -85,7 +85,12 @@ import '../../data/sim_combat.dart' show SimCharacter;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_market.dart' show towerMarketOf;
 import '../../data/tower/tower_one_choice.dart'
-    show TowerLandingStep, towerLandingStepOf, towerStoreGoodsOf;
+    show
+        TowerLandingStep,
+        towerLandingStepOf,
+        towerSetbackOnBanner,
+        towerStoreGoodsOf;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
@@ -439,6 +444,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final storm = ahead.weather && towerSkyOfRun(ahead, ahead.floor).storm;
     final first = towerAmbushFloor(ahead) ||
         towerConditionOf(ahead, floor) == BattlefieldCondition.ambush;
+    // The floor's setback, told before its fight, rolled after the win
+    // (Core's towerSetbackOnBanner).
+    final setback = resting ? null : towerSetbackOnBanner(ahead, data);
+    final setbackLine = setback == null
+        ? null
+        : tr(ref, 'tower_banner_setback')
+            .replaceAll('{stat}',
+                tr(ref, abilityAbbrevKey(setback.ability ?? 'dexterity')))
+            .replaceAll('{p}', '${((setback.chance ?? 0) * 100).round()}');
+    final setbackDetail = setback == null
+        ? null
+        : tr(ref, 'tower_banner_setback_detail')
+            .replaceAll('{f}', '${setback.fallTo ?? ahead.floor}')
+            .replaceAll('{g}', '${setback.gain ?? 0}');
     // The floor's fight on the cloth's foot (2.10.522).
     final marks = [
       if (floor.elite || floor.elitePack)
@@ -464,11 +483,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               key: ValueKey(
                   'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
               // A boon bought by the fire waits for its pick: no fight yet.
-              enabled: !_busy && run.stallOffer.isEmpty,
+              // Nor while a choice of the floor (its sheet over the fire)
+              // waits: the fight comes after it.
+              enabled: !_busy &&
+                  run.stallOffer.isEmpty &&
+                  (resting ||
+                      towerLandingStepOf(run, data) != TowerLandingStep.event),
               climb: resting,
               edgeRoom: edgeRoom,
-              marks: resting ? const [] : marks,
-              guardian: !resting && floor.kind == TowerFloorKind.warden,
+              // A cleared floor's flag says the next fight's too (QA's star
+              // guard): it leads on to it.
+              marks: marks,
+              guardian: floor.kind == TowerFloorKind.warden,
+              after: setbackLine,
+              afterDetail: setbackDetail,
               readable: !towerDiceUnreadable(ahead, data),
               // A merchant's landing: the store is left as Back to the stair did,
               // then the fight (v2.10.406).
@@ -1799,19 +1827,27 @@ bool _merchantNow(TowerRun run, dynamic event) =>
 /// stats, no check waiting): the bonfire marks that rest too (the user, v2.10.264).
 bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   final cleared = run.status == TowerStatus.choosing;
-  // Before the fight, an ordinary floor with no event only. Once cleared, any
-  // floor rests (an Elite's, a boss's, an event's: a test is only asked on the
-  // way up), but for a store still open.
+  // Before the fight: every floor whose next step is its fight (2.10.523,
+  // the user: "always the fire"), an Elite's, a guardian's, a floor whose
+  // setback comes after its fight (told on the flag) or whose talk is over;
+  // a choice still open keeps its page. Once cleared, any floor rests, but
+  // for a store still open.
   if (cleared
       ? !towerBonfireOn || (event?.storeOpen ?? false)
-      : event != null || !towerBonfireFloor(run, data)) {
+      : !towerBonfireOn) {
     return false;
   }
   // An ambush floor does not stop at the fire: its banner, then the fight
   // (the user's note 26, 10 December).
   if (towerAmbushSkipsFire && _ambushFloor(run, data)) return false;
   if (!cleared) {
-    return towerLandingStepOf(run, data) == TowerLandingStep.fight;
+    // The pedlar's question pops over the fire (a dialog), as it did over
+    // the floor page.
+    final step = towerLandingStepOf(run, data);
+    return step == TowerLandingStep.fight ||
+        step == TowerLandingStep.pedlar ||
+        // A talk, a shortcut or a bargain to choose: its sheet over the fire.
+        (step == TowerLandingStep.event && towerEventModalOn);
   }
   // Nothing to choose: not the pouches (the pantheon), not a gear piece
   // waiting, not a stall's boons (the user's note 22: the banner shows on the
@@ -1937,22 +1973,26 @@ class _FloorIntro extends ConsumerWidget {
     final bonfire = _bonfireNow(run, data, event) || restMerchant;
     // Fire B: by the fire the page says nothing; the scene, its top strip
     // and the foe's flag say it all (2.10.521).
+    // (A choice still open on the floor, a talk or a shortcut, comes up in
+    // its sheet over the fire: see fireOnly below.)
+    Widget? fireOnly;
     if (bonfire && !restMerchant && !run.isDescent) {
       final tags = _floorRedTags(ref, run, towerFloorOf(run, data));
-      if (tags.isEmpty) return const SizedBox.shrink();
       // Under the top strip (back, number, weather), at the right.
-      return Padding(
-        key: const Key('tower_fire_tags'),
-        padding: const EdgeInsets.fromLTRB(8, 56, 8, 0),
-        child: Align(
-          alignment: Alignment.topRight,
-          child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 6,
-              runSpacing: 4,
-              children: tags),
-        ),
-      );
+      fireOnly = tags.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              key: const Key('tower_fire_tags'),
+              padding: const EdgeInsets.fromLTRB(8, 56, 8, 0),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: tags),
+              ),
+            );
     }
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
@@ -1989,6 +2029,7 @@ class _FloorIntro extends ConsumerWidget {
         TowerEventCard(e, onBargain: onBargain),
       _ => null,
     };
+    if (fireOnly != null && modalCard == null) return fireOnly;
     final scrollView = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
         child: Column(
@@ -2304,20 +2345,21 @@ class _FloorIntro extends ConsumerWidget {
             event?.accepted != null) &&
         !((event?.storeOpen ?? false) &&
             event?.kind == TowerEventKind.merchant);
-    final page = pinFight
-        ? TowerPinnedActions(
-            padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
-            body: scrollView,
-            actions: Align(
-              alignment: Alignment.centerLeft,
-              child: InkButton(
-                buttonKey: const Key('tower_fight'),
-                label: tr(ref, 'tower_fight'),
-                onPressed: busy ? null : onFight,
-                primary: true,
-              ),
-            ))
-        : scrollView;
+    final page = fireOnly ??
+        (pinFight
+            ? TowerPinnedActions(
+                padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+                body: scrollView,
+                actions: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InkButton(
+                    buttonKey: const Key('tower_fight'),
+                    label: tr(ref, 'tower_fight'),
+                    onPressed: busy ? null : onFight,
+                    primary: true,
+                  ),
+                ))
+            : scrollView);
     if (waits && (modalCard != null || storeAlone)) {
       return IgnorePointer(child: page);
     }

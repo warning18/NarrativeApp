@@ -473,7 +473,8 @@ extension _FightSimple on _FightScreenState {
       // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
-            right: 8,
+            // Left of the notes button's corner in a Tower fight.
+            right: widget.modifiers.tower ? 8 + feedbackSlotWidth : 8,
             top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
@@ -815,9 +816,10 @@ extension _FightSimple on _FightScreenState {
         dimension: dieSize + 16,
         child: Stack(children: [
           Positioned.fill(child: Center(child: die)),
+          // Top left: the calling's (i) stands right of the die (QA).
           Positioned(
               top: 0,
-              right: 0,
+              left: 0,
               child: TowerDieSwapMark(
                   label: tr(ref, 'tower_die_swap'),
                   onTap: () => _update(() => _dieSheetOpen = true))),
@@ -849,6 +851,11 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     void close() => _update(() => _dieSheetOpen = false);
     return [
+      // The notes keep a slot of the page's own in a Tower fight (it has no
+      // title bar): their button is drawn under the status bar, top right,
+      // not in it (QA's replay of 522).
+      if (widget.modifiers.tower)
+        const Positioned(left: 0, top: 0, child: FeedbackSlot()),
       if (_directBack)
         Positioned(
             left: 2,

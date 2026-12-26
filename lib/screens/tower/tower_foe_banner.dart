@@ -55,7 +55,16 @@ class TowerFoeBanner extends ConsumerStatefulWidget {
     this.edgeRoom = double.infinity,
     this.marks = const [],
     this.guardian = false,
+    this.after,
+    this.afterDetail,
   });
+
+  /// The floor's setback, told before its fight (2.10.523, Core's
+  /// towerSetbackOnBanner): one short line under "Fight" ("After the fight:
+  /// DEX 65 %"); the long press's plate says [afterDetail] (where a fail
+  /// lands, what a pass gives). The check is still rolled after the win.
+  final String? after;
+  final String? afterDetail;
 
   /// The floor's fight as small icons in a row at the cloth's foot (2.10.522:
   /// an Elite, foes that strike first, a guardian, a storm); the pack's
@@ -120,16 +129,12 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
     super.dispose();
   }
 
+  /// One tap enters (2.10.523, the user: the first tap only repeated what
+  /// the flag says); Back before the first roll covers a mistaken tap. The
+  /// long press opens the plate (the foes' words, what they can do).
   void _tap() {
     if (!widget.enabled) return;
-    if (_selected && !_info) {
-      widget.onEnter();
-      return;
-    }
-    setState(() {
-      _selected = true;
-      _info = false;
-    });
+    widget.onEnter();
   }
 
   @override
@@ -155,7 +160,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               key: const Key('tower_foe_banner_name'),
               style: theme.textTheme.labelMedium?.copyWith(color: inkPaper)),
           if (_info && widget.readable)
-            for (final f in foes) ...[
+            for (final (i, f) in foes.indexed) ...[
               const SizedBox(height: 3),
               Text(
                   [
@@ -163,16 +168,22 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     if (f.words.isNotEmpty) f.words,
                     if (f.windUp != null) f.windUp!,
                   ].join(' · '),
-                  key: const Key('tower_foe_banner_info'),
+                  // One key each (a pack's lines).
+                  key: Key(i == 0
+                      ? 'tower_foe_banner_info'
+                      : 'tower_foe_banner_info_$i'),
                   style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
             ]
-          else if (_info)
+          else
             Text(tr(ref, 'tower_banner_unread'),
                 key: const Key('tower_foe_banner_unread'),
-                style: theme.textTheme.bodySmall?.copyWith(color: inkSand))
-          else
-            Text(tr(ref, 'tower_banner_again'),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+          if (widget.afterDetail case final d? when !widget.climb) ...[
+            const SizedBox(height: 3),
+            Text(d,
+                key: const Key('tower_foe_banner_after_detail'),
                 style: theme.textTheme.bodySmall?.copyWith(color: inkGold)),
+          ],
         ],
       ),
     );
@@ -191,9 +202,10 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             key: const Key('tower_foe_banner'),
             behavior: HitTestBehavior.opaque,
             onTap: _tap,
+            // The long press opens the plate, and puts it away again.
             onLongPress: () => setState(() {
-              _selected = true;
-              _info = !_info;
+              _selected = !_selected;
+              _info = _selected;
             }),
             child: SizedBox(
               width: towerFoeBannerWidth,
@@ -332,6 +344,23 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                             Text(word,
                                 key: const Key('tower_foe_banner_word'),
                                 style: wordStyle),
+                            if (widget.after case final a? when !widget.climb)
+                              Padding(
+                                key: const Key('tower_foe_banner_after'),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.casino_outlined,
+                                          size: 12, color: inkGold),
+                                      const SizedBox(width: 3),
+                                      Flexible(
+                                          child: Text(a,
+                                              style: namesStyle?.copyWith(
+                                                  color: inkGold))),
+                                    ]),
+                              ),
                             if (widget.guardian && !widget.climb)
                               Text(tr(ref, 'tower_banner_guardian'),
                                   key: const Key('tower_foe_banner_guardian'),
