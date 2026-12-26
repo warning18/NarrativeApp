@@ -1412,7 +1412,8 @@ extension _FightSimple on _FightScreenState {
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
       ...notes,
-      if (_strikes.isNotEmpty) ..._strikeLines(compact: notes.isNotEmpty),
+      if (_strikes.isNotEmpty)
+        ..._strikeLines(compact: notes.isNotEmpty, split: onStrip),
     ];
     final block = Column(
         mainAxisSize: MainAxisSize.min,
@@ -1532,7 +1533,7 @@ extension _FightSimple on _FightScreenState {
 
   /// What struck the party since the last roll, one short line a foe (two at
   /// most; three or more foes in one total): "Jaguar: 7, blocked 3".
-  List<String> _strikeLines({bool compact = false}) {
+  List<String> _strikeLines({bool compact = false, bool split = false}) {
     // Only the last foes' turn: an older round's blows are not shown again.
     final last = _strikes.last.round;
     final strikes = _strikes.where((s) => s.round == last).toList();
@@ -1581,14 +1582,15 @@ extension _FightSimple on _FightScreenState {
     final stopped = strikes.fold(0, (a, s) => a + s.stopped);
     // The two hardest blows named, then the total (when there is room).
     final hardest = [...strikes]..sort((a, b) => b.dealt.compareTo(a.dealt));
-    final named2 = compact
+    final top2 = hardest.take(2).where((s) => s.dealt > 0).toList();
+    // In the narrow cell by the die each foe has its line (a long name wraps
+    // by itself, never leaving a dot hanging).
+    final named2 = compact || split
         ? null
-        : hardest
-            .take(2)
-            .where((s) => s.dealt > 0)
-            .map((s) => '${s.name} ${s.dealt}')
-            .join(' \u00b7 ');
+        : top2.map((s) => '${s.name} ${s.dealt}').join(' \u00b7 ');
     return [
+      if (split && !compact)
+        for (final s in top2) '${s.name} ${s.dealt}',
       if (named2 != null && named2.isNotEmpty) named2,
       '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}'
           '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: '

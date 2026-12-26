@@ -669,7 +669,7 @@ extension _FightColossus on _FightScreenState {
                           padding: EdgeInsets.only(
                               left: _carver || _oldCoreLine(ts) != null
                                   ? 136
-                                  : 12,
+                                  : 64,
                               right: 12),
                           child: SizedBox(
                               height: 44,
@@ -688,7 +688,7 @@ extension _FightColossus on _FightScreenState {
                                                       part: 'meter'))
                                               : _oldCoreLine(ts) ??
                                                   SizedBox(
-                                                      width: box.width - 36,
+                                                      width: box.width - 76,
                                                       height: 36,
                                                       child: strip.top))))))),
                     const Spacer(),
@@ -745,8 +745,17 @@ extension _FightColossus on _FightScreenState {
       // ledge there).
       if (tight)
         Positioned(
-            left: 136,
-            right: 60,
+            // Right of the hero (his plate ends at 124) and left of the potion
+            // rings: the mana and the other gauges never lie on a ring.
+            left: _carver || _oldCoreLine(ts) != null ? 136 : 128,
+            right: max(
+                60.0,
+                12.0 +
+                    (session.potionCount > 0 ? 48 : 0) +
+                    (_party.first.statusEffects.isNotEmpty &&
+                            session.antidoteCount > 0
+                        ? 52
+                        : 0)),
             bottom: gaugeBottom,
             // The Descent's older cores (Fury 0/5, Watchfire) and the mana
             // read at the other floors' size: the strip's own 44 dp line.
