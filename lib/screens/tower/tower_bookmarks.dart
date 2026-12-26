@@ -300,10 +300,16 @@ class TowerBookmarkPanel extends ConsumerWidget {
     required this.which,
     required this.onClose,
     this.onSwitch,
+    this.ribbons = true,
   });
 
   /// The ribbon's tabs (Gear | Stats | Dice | Spells) switch the panel in place.
   final void Function(TowerBookmark)? onSwitch;
+
+  /// The row of four buttons at the panel's top; off by the fire (fire B,
+  /// 2.10.521: the hanging flags above already switch, and say the same),
+  /// where the open tab's title stands instead.
+  final bool ribbons;
 
   final TowerRun run;
   final TowerData data;
@@ -343,7 +349,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
-          child: onSwitch == null
+          child: onSwitch == null || !ribbons
               ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
                   for (final b in const [

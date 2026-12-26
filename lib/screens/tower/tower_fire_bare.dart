@@ -18,6 +18,7 @@ import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../widgets/pixel_glyph.dart';
 import 'descent_words.dart' show towerKeyFor;
+import '../../theme/stitched_ink.dart' show inkDisplay;
 import 'ink/ink_palette.dart';
 import 'tower_discovery.dart';
 import 'tower_sky_view.dart' show TowerSkySign;
@@ -60,14 +61,20 @@ class TowerFireTop extends ConsumerWidget {
               color: inkPaper,
               shadows: [Shadow(color: inkBlack, blurRadius: 4)]),
         ),
+        // The floor's number large, in the title's letters; "/30" small.
         if (!run.isDescent)
-          Text('${run.floor} / $towerTop',
+          Text.rich(
               key: const Key('tower_fire_floor'),
-              style: const TextStyle(
-                  color: inkPaper,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  shadows: shade)),
+              TextSpan(children: [
+                TextSpan(
+                    text: '${run.floor}',
+                    style: inkDisplay(26, inkPaper, height: 1)
+                        .copyWith(shadows: shade)),
+                TextSpan(
+                    text: ' / $towerTop',
+                    style: inkDisplay(13, inkGrey, height: 1)
+                        .copyWith(shadows: shade)),
+              ])),
         const Spacer(),
         TowerFireSky(run: run, onTap: onSky),
         const FeedbackSlot(),
@@ -104,23 +111,36 @@ class TowerFireSky extends ConsumerWidget {
       decoration: BoxDecoration(
           color: inkBlack.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(3)),
+      // In the order of the floors: a storm before the next sky when it
+      // comes first.
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         TowerSkySign(now.kind, now: true),
-        if (next != null) ...[
-          const SizedBox(width: 4),
-          const Text('→', style: words),
-          const SizedBox(width: 4),
-          TowerSkySign(next.kind),
-          const SizedBox(width: 3),
-          Text('${now.until + 1}', style: words),
-        ],
-        if (storm != null) ...[
-          const SizedBox(width: 8),
-          TowerSkySign(now.kind, storm: true),
-          const SizedBox(width: 3),
-          Text('${storm.floor}',
-              key: const Key('tower_fire_storm_floor'), style: words),
-        ],
+        for (final part in [
+          if (next != null)
+            (
+              at: now.until + 1,
+              kids: <Widget>[
+                const SizedBox(width: 4),
+                const Text('→', style: words),
+                const SizedBox(width: 4),
+                TowerSkySign(next.kind),
+                const SizedBox(width: 3),
+                Text('${now.until + 1}', style: words),
+              ]
+            ),
+          if (storm != null)
+            (
+              at: storm.floor,
+              kids: <Widget>[
+                const SizedBox(width: 8),
+                TowerSkySign(now.kind, storm: true),
+                const SizedBox(width: 3),
+                Text('${storm.floor}',
+                    key: const Key('tower_fire_storm_floor'), style: words),
+              ]
+            ),
+        ]..sort((a, b) => a.at.compareTo(b.at)))
+          ...part.kids,
       ]),
     );
     final hint = _hintOn(ref, towerFireSkySeen);
@@ -189,31 +209,42 @@ class TowerFireBag extends ConsumerWidget {
   }
 }
 
-/// The hero's health over his head, only when hurt: a thin red bar with a
-/// dark edge, so it reads on any ground.
+/// The hero's health over his head, only when hurt: a thin red bar and its
+/// numbers ("13/29", the fact that decides rest or go) on a small dark plate,
+/// so it reads on any ground.
 class TowerFireHealth extends StatelessWidget {
-  const TowerFireHealth({super.key, required this.value});
+  const TowerFireHealth({super.key, required this.now, required this.max});
 
-  /// The share of health left, 0 to 1.
-  final double value;
+  final int now, max;
 
   @override
-  Widget build(BuildContext context) => Container(
-        key: const Key('tower_fire_health'),
-        width: 44,
-        height: 7,
-        padding: const EdgeInsets.all(1),
-        decoration: BoxDecoration(
-            color: inkBlack, border: Border.all(color: inkBlack, width: 1)),
-        child: Align(
+  Widget build(BuildContext context) {
+    final share = max <= 0 ? 0.0 : (now / max).clamp(0.0, 1.0);
+    return Container(
+      key: const Key('tower_fire_health'),
+      padding: const EdgeInsets.fromLTRB(5, 3, 6, 3),
+      decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(3)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 36,
+          height: 6,
+          decoration: BoxDecoration(
+              color: inkDeep, border: Border.all(color: inkBlack, width: 1)),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
-            widthFactor: value.clamp(0.0, 1.0),
-            heightFactor: 1,
-            child: const ColoredBox(color: inkRed),
-          ),
+              widthFactor: share,
+              heightFactor: 1,
+              child: const ColoredBox(color: inkRed)),
         ),
-      );
+        const SizedBox(width: 5),
+        Text('$now/$max',
+            key: const Key('tower_fire_health_text'),
+            style: inkDisplay(12, inkPaper, height: 1)),
+      ]),
+    );
+  }
 }
 
 /// A soft gold ring that breathes around a control the player has not tapped

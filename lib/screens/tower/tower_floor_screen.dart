@@ -1546,11 +1546,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     // and the bag that holds the four tabs beside him.
                     if (fireBare && run.health < maxHp && maxHp > 0)
                       Positioned(
-                        left: seat.center.dx - 22,
-                        // Just over his head: seated, it stands about half
-                        // way down the seat's box.
-                        top: seat.top + seat.height * 0.45 - 12,
-                        child: TowerFireHealth(value: run.health / maxHp),
+                        // Centred over his head, on its own dark plate.
+                        left: seat.center.dx - 44,
+                        width: 88,
+                        top: seat.top + seat.height * 0.45 - 22,
+                        child: Center(
+                            child:
+                                TowerFireHealth(now: run.health, max: maxHp)),
                       ),
                     if (fireBare)
                       Positioned(
@@ -1619,6 +1621,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run: run,
                       data: data,
                       which: _bookmark!,
+                      ribbons: !fireBare,
                       onSwitch: (b) => setState(() => _bookmark = b),
                       onClose: () => setState(() => _bookmark = null)),
                 ),

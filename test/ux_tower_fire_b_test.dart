@@ -74,7 +74,9 @@ void main() {
       // No title bar, no rail: the top strip instead.
       expect(find.byType(AppBar), findsNothing, reason: at);
       expect(rig.has('tower_leave'), isTrue, reason: '$at: the back arrow');
-      expect(find.text('${e.value.floor} / 30'), findsOneWidget, reason: at);
+      expect(find.text('${e.value.floor} / 30', findRichText: true),
+          findsOneWidget,
+          reason: at);
       expect(rig.has('tower_fire_floor'), isTrue, reason: at);
       expect(rig.has('tower_fire_sky'), isTrue, reason: '$at: the weather');
       // The tabs fold behind the bag, which wears its ring until tapped.
@@ -87,6 +89,14 @@ void main() {
         case 'hurt':
           // The health over the hero, only when hurt.
           expect(rig.has('tower_fire_health'), isTrue, reason: at);
+          // Its numbers beside the bar: what decides rest or go.
+          final hp = towerHeroOf(e.value, data152).maxHealth;
+          expect(
+              tester
+                  .widget<Text>(find.byKey(const Key('tower_fire_health_text')))
+                  .data,
+              '${e.value.health}/$hp',
+              reason: 'the numbers by the bar');
           final hero = tester.getRect(find.byKey(const Key('tower_hero_tap')));
           final bar =
               tester.getRect(find.byKey(const Key('tower_fire_health')));
