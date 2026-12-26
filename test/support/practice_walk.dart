@@ -113,8 +113,11 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       key = _stepOnScreen();
     }
     if (key == null) break;
+    // The Roll step shows again over a step that needs a thrown die while only
+    // Roll is on screen (a new round): the lesson's own steps stay as listed.
+    final again = key == 'practice_new_roll' && seen.contains(key);
     if (seen.isEmpty || seen.last != key) {
-      seen.add(key);
+      if (!again) seen.add(key);
       await practiceShot?.call(tester, key);
     }
     final step = steps.firstWhere((s) => s.textKey == key);

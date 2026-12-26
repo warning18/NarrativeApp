@@ -147,8 +147,11 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
       key = _stepOnScreen();
     }
     if (key == null) break;
+    // The Roll step shows again over a step that needs a thrown die while only
+    // Roll is on screen (a new round): the lesson's own steps stay as listed.
+    final again = key == 'practice_new_roll' && seen.contains(key);
     if (seen.isEmpty || seen.last != key) {
-      seen.add(key);
+      if (!again) seen.add(key);
       await tester.pump(const Duration(milliseconds: 600));
       final words = _words(tester)!;
       final scene = _scene(tester);
@@ -173,6 +176,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
               '(words $words, part ${part.value})');
         }
       }
+    }
+    // The last step has no counter ("10 sur 10" ran into End practice).
+    if (key == 'practice_close_page') {
+      expect(find.textContaining(' sur '), findsNothing, reason: tag);
     }
     final step = steps.firstWhere((s) => s.textKey == key);
     // The endless Drawer reaches the last step: End practice is there.

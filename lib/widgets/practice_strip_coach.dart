@@ -44,7 +44,12 @@ class PracticeStripCoach extends StatelessWidget {
     this.lineAvoid = const [],
     this.veils = const [],
     this.last = false,
+    this.sheetRoom,
   });
+
+  /// Where the sheet may open at the top of the scene (null: over the die
+  /// strip, a short phone's only place).
+  final Rect? sheetRoom;
 
   /// The last step: its End practice is the one way out (no Skip beside it).
   final bool last;
@@ -214,57 +219,81 @@ class PracticeStripCoach extends StatelessWidget {
 
   /// The words in the strip sheet's place, over the die strip.
   Widget _sheet(BuildContext context) {
+    final room = sheetRoom;
+    if (room != null) {
+      return Positioned(
+        left: room.left,
+        right: size.width - room.right,
+        top: room.top,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: room.height),
+          child: _sheetBody(context, shrink: true),
+        ),
+      );
+    }
     final top = stripTop ?? size.height * 0.62;
     return Positioned(
       left: 12,
       right: 12,
       top: top + 8,
       bottom: 8 + MediaQuery.paddingOf(context).bottom,
-      child: Material(
-        key: stepKey,
-        color: inkPopupFill,
-        shape: const InkPopupBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              _face(30),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _words(context, 12).copyWith(
-                        color: Palette.apolloSand,
-                        fontWeight: FontWeight.w700)),
-              ),
-              // Skip and Next on the title's row: the words get the rest. The
-              // counter gives way to a long Next (End practice); Skip keeps
-              // its 44 dp.
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(counter,
-                      style: _words(context, 12)
-                          .copyWith(fontWeight: FontWeight.w600)),
+      child: _sheetBody(context),
+    );
+  }
+
+  Widget _sheetBody(BuildContext context, {bool shrink = false}) {
+    return Material(
+      key: stepKey,
+      color: inkPopupFill,
+      shape: const InkPopupBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        // The frame's foot takes some of the height: room under the words.
+        padding: EdgeInsets.fromLTRB(20, 14, 16, shrink ? 22 : 10),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              Row(children: [
+                _face(30),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _words(context, 12).copyWith(
+                          color: Palette.apolloSand,
+                          fontWeight: FontWeight.w700)),
                 ),
-              ),
-              // The last step's End practice does what Skip does.
-              if (!last) _skip(context),
-              if (nextLabel.isNotEmpty) _next(),
+                // Skip and Next on the title's row: the words get the rest. The
+                // counter gives way to a long Next (End practice); Skip keeps
+                // its 44 dp.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(counter,
+                        style: _words(context, 12)
+                            .copyWith(fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                // The last step's End practice does what Skip does.
+                if (!last) _skip(context),
+                if (nextLabel.isNotEmpty) _next(),
+              ]),
+              const SizedBox(height: 6),
+              if (shrink)
+                Text(text,
+                    key: const Key('practice_sheet_text'),
+                    style: _words(context, text.length > 110 ? 12.5 : 13.5))
+              else
+                Expanded(
+                    child: SingleChildScrollView(
+                        child: Text(text,
+                            key: const Key('practice_sheet_text'),
+                            style: _words(
+                                context, text.length > 110 ? 12.5 : 13.5)))),
             ]),
-            const SizedBox(height: 6),
-            Expanded(
-                child: SingleChildScrollView(
-                    child: Text(text,
-                        key: const Key('practice_sheet_text'),
-                        style:
-                            _words(context, text.length > 110 ? 12.5 : 13.5)))),
-          ]),
-        ),
       ),
     );
   }
