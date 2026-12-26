@@ -59,7 +59,8 @@ int towerCoinsFor(TowerFloor floor) {
     TowerFloorKind.warden => towerCoinsWarden,
     TowerFloorKind.boss => towerCoinsBoss,
   };
-  return band * (base + (floor.elite || floor.elitePack ? towerCoinsElite : 0));
+  return band *
+      (base + (floor.elitePays || floor.elitePack ? towerCoinsElite : 0));
 }
 
 // ---------------------------------------------------------------------------

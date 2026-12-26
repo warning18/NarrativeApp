@@ -29,6 +29,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
@@ -465,12 +466,19 @@ void main() {
     final end = FightEnd(tester);
     final enter = find.text('Enter Battle');
     for (var i = 0; i < 20 && enter.evaluate().isEmpty; i++) {
+      // The page before the fight is gone in v2.10.522: Roll is there.
+      if (find.byType(FightScreen).evaluate().isNotEmpty &&
+          FightPageDriver.of(tester).canRoll) {
+        break;
+      }
       await settle(2);
     }
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
-    await settle(10);
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.pump();
+      await tester.tap(enter);
+      await settle(10);
+    }
     for (var i = 0; i < 300 && end.won == null; i++) {
       await FightPageDriver.of(tester).playOn();
       await tester.pump(const Duration(milliseconds: 400));

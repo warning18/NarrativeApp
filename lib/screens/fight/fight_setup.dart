@@ -718,8 +718,10 @@ extension _FightSetup on _FightScreenState {
     // rolling loose and striking back, then the party's first round.
     if (widget.modifiers.luckyDieReveal && _openWithLuckyDie(lang)) return;
     if (condition == BattlefieldCondition.ambush) {
-      // The enemies strike before the party's first roll; the party round
-      // that follows is the opening one, so nothing reads off them yet.
+      // The enemies strike before the party's first roll: their blow commits
+      // the fight (FightScreen.onFirstRoll). The party round that follows is
+      // the opening one, so nothing reads off them yet.
+      _commitFight(items);
       _roundsStarted = 0;
       if (widget.modifiers.foeDice) {
         // The Tower's foes throw their dice first, as they do at every
@@ -809,8 +811,28 @@ extension _FightSetup on _FightScreenState {
     return lines;
   }
 
-  /// Burns every charm picked on the setup screen and arms its one-fight
-  /// effect (see items.json's Charm-type items).
+  /// Commits the fight (FightScreen.onFirstRoll): once, at its first roll
+  /// or an ambush's first blow. On the direct path the charms armed are
+  /// burnt here, so Back before it spends none.
+  void _commitFight(Map<String, dynamic> items) {
+    if (_committed) return;
+    _committed = true;
+    if (widget.onFirstRoll == null) return;
+    _burnArmedCharms();
+    widget.onFirstRoll!.call();
+  }
+
+  /// The charms armed, taken from the inventory.
+  void _burnArmedCharms() {
+    if (_armedCharmIds.isEmpty) return;
+    ref
+        .read(playerSessionProvider.notifier)
+        .consumeInventoryItems(_armedCharmIds.toList());
+  }
+
+  /// Arms every charm picked on the setup screen for this fight (see
+  /// items.json's Charm-type items) and burns it: at once, or on the direct
+  /// path at the fight's commit ([_commitFight]).
   void _applyArmedCharms(Map<String, dynamic> items) {
     if (_armedCharmIds.isEmpty) return;
     for (final id in _armedCharmIds) {
@@ -825,8 +847,7 @@ extension _FightSetup on _FightScreenState {
           _wardingCharges = 1;
       }
     }
-    ref
-        .read(playerSessionProvider.notifier)
-        .consumeInventoryItems(_armedCharmIds.toList());
+    // Every other fight: committed as it starts.
+    if (widget.onFirstRoll == null) _burnArmedCharms();
   }
 }

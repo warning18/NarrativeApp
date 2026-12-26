@@ -96,7 +96,7 @@ int towerXpFor(TowerFloor floor) => switch (floor.kind) {
       TowerFloorKind.warden => towerXpWarden,
       TowerFloorKind.boss => _towerXpBoss,
       TowerFloorKind.fight =>
-        floor.elite || floor.elitePack ? _towerXpElite : towerXpFight,
+        floor.elitePays || floor.elitePack ? _towerXpElite : towerXpFight,
     };
 
 /// The level a climb on rules [rules] stands at with [xp] Tower XP (its
@@ -343,8 +343,9 @@ LootContext towerLootContextOf(TowerFloor floor,
     LootContext(
       chapter: floor.chapter,
       playerLuck: luck,
-      isElite:
-          floor.elite || floor.elitePack || floor.kind == TowerFloorKind.warden,
+      isElite: floor.elitePays ||
+          floor.elitePack ||
+          floor.kind == TowerFloorKind.warden,
       hasBossOrUnique: floor.kind == TowerFloorKind.boss,
       enemyCount: floor.enemyIds.length,
       affixCount: floor.affixes.length,

@@ -47,6 +47,8 @@ FightScreen towerFightScreen(
   TowerFloor floor,
   Map<String, Map<String, dynamic>> records, {
   void Function(int round)? onRound,
+  VoidCallback? onFirstRoll,
+  bool reopened = false,
   void Function(bool won)? onFinished,
   TowerData? data,
   String? Function()? deathLine,
@@ -88,6 +90,8 @@ FightScreen towerFightScreen(
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
     rival: towerFightIsRival(run),
     onRound: onRound,
+    onFirstRoll: onFirstRoll,
+    reopened: reopened,
     onFinished: onFinished,
     towerDeathLine: deathLine,
   );
@@ -137,11 +141,11 @@ Future<TowerFightResult?> towerFightFor(
         floor,
         records,
         data: data,
-        onRound: (round) {
-          fight.onRound(round);
-          // Begun: from here the fight is won or lost, even if the app closes.
-          if (round == 1) ref.read(towerProvider.notifier).beginFight();
-        },
+        onRound: fight.onRound,
+        // Begun at the first roll (or an ambush's first blow): from here the
+        // fight is won or lost, even if the app closes. Before it, Back
+        // leaves the page and nothing is spent (towerLeaveFight).
+        onFirstRoll: () => ref.read(towerProvider.notifier).beginFight(),
         // Over: the run as the fight left it, saved before its last screen
         // closes (an app closed there keeps the win, or the killer). The
         // floor screen sets the same run when the fight pops.
@@ -188,9 +192,7 @@ Future<TowerFightResult?> towerFightFor(
   // Back before the first roll pops null: the floor was not fought (a
   // marker set all the same is taken back: the run as it was).
   if (won == null) {
-    await ref
-        .read(towerProvider.notifier)
-        .setRun(run.copyWith(fightOpen: false));
+    await ref.read(towerProvider.notifier).setRun(towerLeaveFight(run));
     return null;
   }
   return TowerFightResult(

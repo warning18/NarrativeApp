@@ -485,24 +485,30 @@ TowerRun playTowerRun({
       // and rare-card scales are the Tower's floors', not the Descent's.
       final floor = run.isDescent
           ? towerFloorOf(run, data)
-          : towerRareFloorOf(
+          // Rules 33: the floor's Elite settled ahead, as the app's
+          // (towerFloorOf).
+          : towerEliteToldFloorOf(
               run,
-              towerCallingBandFloorOf(
+              towerRareFloorOf(
                   run,
-                  towerDoorFloorOf(
+                  towerCallingBandFloorOf(
                       run,
-                      towerHexFloor(
+                      towerDoorFloorOf(
                           run,
-                          run.isDescent
-                              // A descent fights its node (descentFloorOf).
-                              ? descentFloorOf(run, data)
-                              : (run.shortcut ?? false) || towerDoorEliteOf(run)
-                                  ? towerShortcutFloor(floors[run.floor - 1])
-                                  // The calm first fight, as the game's
-                                  // (towerFloorOf; v2.10.335).
-                                  : run.calmFirst && run.floor == 1
-                                      ? floors[0].calmed()
-                                      : floors[run.floor - 1]))));
+                          towerHexFloor(
+                              run,
+                              run.isDescent
+                                  // A descent fights its node (descentFloorOf).
+                                  ? descentFloorOf(run, data)
+                                  : (run.shortcut ?? false) ||
+                                          towerDoorEliteOf(run)
+                                      ? towerShortcutFloor(
+                                          floors[run.floor - 1])
+                                      // The calm first fight, as the game's
+                                      // (towerFloorOf; v2.10.335).
+                                      : run.calmFirst && run.floor == 1
+                                          ? floors[0].calmed()
+                                          : floors[run.floor - 1])))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;

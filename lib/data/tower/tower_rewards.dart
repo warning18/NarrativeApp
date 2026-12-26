@@ -760,7 +760,7 @@ List<String> towerSpoilsFor({
     LootContext(
       chapter: floor.chapter,
       playerLuck: luck,
-      isElite: floor.elite || floor.kind == TowerFloorKind.warden,
+      isElite: floor.elitePays || floor.kind == TowerFloorKind.warden,
       hasBossOrUnique: floor.kind == TowerFloorKind.boss,
       enemyCount: floor.enemyIds.length,
       affixCount: floor.affixes.length,

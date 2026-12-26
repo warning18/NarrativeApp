@@ -186,6 +186,7 @@ class Still {
       this.runRules,
       this.ambush = false,
       this.dark = false,
+      this.onFirstRoll,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -220,6 +221,9 @@ class Still {
 
   /// A Dark floor (BattlefieldCondition.dark).
   final bool dark;
+
+  /// The direct path's commit (FightScreen.onFirstRoll), when set.
+  final VoidCallback? onFirstRoll;
   final Map<String, dynamic> session;
 }
 
@@ -314,6 +318,7 @@ Future<void> pushStill(Scene scene, Still still,
                   child: FightScreen(
                     enemyId: id,
                     enemy: record,
+                    onFirstRoll: still.onFirstRoll,
                     additionalEnemyIds: [
                       for (final f in still.foes.skip(1)) f.$1,
                     ],
