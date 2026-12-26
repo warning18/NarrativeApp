@@ -21,9 +21,15 @@ void main() {
   const node = TowerFloor(
       floor: 6, kind: TowerFloorKind.fight, chapter: 1, extra: 1, enemyIds: []);
 
+  // A descent begun on rules 31 (rules 32's update has its own scales,
+  // tower_rules32_test.dart).
   TowerRun descent(String calling, {int? rules}) => rules == null
       ? descentStart(
-          seed: 7, raceId: 'human', professionId: calling, data: data)
+          seed: 7,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+          rules: 31)
       : descentStart(
           seed: 7,
           raceId: 'human',

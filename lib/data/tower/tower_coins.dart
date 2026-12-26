@@ -492,7 +492,7 @@ int towerBagCapOf(TowerRun run) =>
 /// rules 4 every other floor too, towerSecondWindFloorShare), else 0.
 double towerSecondWindShareOf(TowerRun run) => !run.wears(towerPerkSecondWind)
     ? 0
-    : towerBudgetOf(run.floor).kind != TowerFloorKind.fight
+    : towerRewardKindOf(run, run.floor) != TowerFloorKind.fight
         ? towerSecondWindShare
         : towerRoundTwoOf(run.rules)
             ? towerSecondWindFloorShare
