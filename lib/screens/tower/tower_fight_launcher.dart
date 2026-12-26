@@ -198,7 +198,7 @@ Future<TowerFightResult?> towerFightFor(
           // and the floor named in the ground line (looks only).
           // In the Tower's ink look (v1.1006): its dark theme and square buttons.
           return TowerNight(
-            key: ValueKey('tower_fight_open_$times'),
+            key: ValueKey('fight_opened_$times'),
             floor: run.floor,
             frames: false,
             // The simple pages draw their own weather, stopped at the die strip.

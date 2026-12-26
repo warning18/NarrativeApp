@@ -190,12 +190,15 @@ class TowerDiePickSheet extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: inkProse(12, inkPaper).copyWith(height: 1.1))),
+            // The whole row picks the die: its faces take no tap of their
+            // own (their tooltips are the bag's).
             Expanded(
-                child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: TowerFaceRow(
-                        faces: d.faces, side: 20, assigned: d.assigned))),
+                child: IgnorePointer(
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: TowerFaceRow(
+                            faces: d.faces, side: 20, assigned: d.assigned)))),
             SizedBox(
                 width: 22,
                 child: inPlay
