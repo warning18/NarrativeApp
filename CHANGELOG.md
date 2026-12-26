@@ -8,6 +8,46 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.532+1614]
+
+- **The end of a climb reads on a small phone.** The tower's lit windows no longer show behind the buttons and "Back to the menu": from the first button down the picture goes to near black, on every size. The gap above the buttons still shows the tower.
+
+## [2.10.531+1613]
+
+- **A potion left undrunk is the first advice after a fall.** When a hero of the Tower or the Green Descent falls with a potion they had the time to drink, the recap says so before any other advice. It says nothing of it when there was no time: an ambush's opening blows, or one round from full health.
+- **"Potions left" counts them all.** The recap's number now includes the potion refilled for each fight, as the potion button does.
+
+## [2.10.530+1612]
+
+- **An Elite is told before you meet it.** In the Tower, whether a floor's foe is an Elite is settled when the floor is drawn, and its banner says so before the fight. Its win now pays an Elite's coins and loot; its XP stays an ordinary floor's.
+- **Every skill rank does something.** On a new climb each rank raises the skill's main number by at least one; Channel and Prayer give one more mana a rank instead of a strike, and the rank die says so ("Mana 2 to 3"). A rank that would still change nothing is not offered.
+- **A skill card says the damage you will deal.** A new skill or a rank-up that also raises a stat ("+1 INT") counts that point in its damage line, so the card, the next page and the fight say the same number.
+- Climbs and descents begun before this update keep their old rules. Measured on 4,000 climbs a calling: no calling's win rate moves beyond noise.
+
+## [2.10.529+1611]
+
+- **The tower lights up.** The Tower's entrance shows the tower's front with its thirty windows: every floor won in a saved climb burns, the best climb stays as embers. The picture replaces the question and, once a floor has been won, the goal's sentence (still read to a screen reader). Continue carries its floor on a second line, the new climb sits under it, and the Green Descent is one line at the foot (its sentence on a tap of its name).
+- **One second after a guardian.** After floors 5, 10, 15, 20, 25 and 30 the view pulls back to the tower and the new window catches; in the Green Descent a lamp lights after depths 6, 12, 18 and 24. A tap skips it; with reduced motion the light is simply on.
+- **The end of a climb.** Behind the page, the floors of the climb burn, the floor of the fall is bright red and the best climb stays as embers; a win lights the whole front. A descent shows its stair and its lamps.
+- Plates by Art: the tower's front and the stair's 24 lamps.
+
+## [2.10.528+1610]
+
+- **A won floor shows what comes next.** The die strip, the Roll button and the skills clear; the gold word stays with the sealed packets the next page offers (their closed pictures) and the coins the floor paid. It holds about a second (never under 0.6 s, whatever the speed) and a tap leaves at once.
+- **Wardens that are not giants wear a GUARDIAN / GARDIEN plate** in the Tower and the Descent: a gold word and an iron edge on their plate (not on Elites).
+
+## [2.10.527+1609]
+
+- **Details open with a simple tap.** A curse's title reads on a tap, the clan crest on the compass opens its clan where it has no tap of its own, and a die card of the Tower's offer wears a small (i) that opens its faces (the long press still works).
+- **The Marks shop says what an unlock needs first.** A greyed unlock that needs another one bought has one quiet line under its name: "First: ..." / "D'abord : ...".
+- **The practice opens straight on the fight.** No Enter button first; the coach's sheet sits above the highest plate, a step that needs a thrown die asks for Roll first, and the last step has no counter.
+
+## [2.10.526+1608]
+
+- **The Marks page is lighter.** The Buy button is one flat red button of one size everywhere. What you own folds under one line, the perks fold while the Unlocks are not all bought, and each tab lights the number of things you can buy now (the same number as the Marks button on the end page). The record (best floor, climbs, wins) sits quietly at the foot of the page. The Looks tab is hidden until the banner trims are drawn; the ones already bought stay in your save.
+- **Settings are folds, one open at a time, with one Fight speed.** Slow, Normal, Fast, x2 or x4 replaces the three older rows (dice speed, action pace and animation speed); your old choices carry over to the nearest. Each setting says one short sentence, the rest is under its (i).
+- **Two letters of the pixel font read better:** the B has a flat left side and the G a wider mouth, so "Brine" no longer reads "Grine".
+
 ## [2.10.525+1607]
 
 - **The hero in a fight is the one you chose.** The figure seen from behind, in the ordinary fights and in the giants' fights, is your own hero (their people and calling), not a stand-in. A hero too dark for the floor gets a thin warm edge, and the health plate starts after the widest figure, so the hero is always whole.

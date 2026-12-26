@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/screens/settings_screen.dart';
@@ -96,6 +97,7 @@ void main() {
         const ProviderScope(child: MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('tower_motion_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     await tester.tap(find.descendant(of: row, matching: find.text('Off')));

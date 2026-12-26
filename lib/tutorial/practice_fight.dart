@@ -406,6 +406,9 @@ Future<void> playTowerPractice(BuildContext context, WidgetRef ref,
                 enemyId: practiceDummyId,
                 enemy: practiceDummyRecord(tr(ref, 'practice_dummy_name')),
                 modifiers: practiceModifiers(faces),
+                // The practice opens on the fight itself, as the real fights
+                // do (no pre-battle page): nothing is committed by a roll.
+                onFirstRoll: () {},
               )),
             ),
             Positioned.fill(

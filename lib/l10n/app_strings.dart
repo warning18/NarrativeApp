@@ -2670,6 +2670,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Buy',
     AppLanguage.fr: 'Acheter',
   },
+  'tower_unlock_first': {
+    AppLanguage.en: 'First: ',
+    AppLanguage.fr: 'D’abord\u00a0: ',
+  },
   'tower_owned': {
     AppLanguage.en: 'Owned',
     AppLanguage.fr: 'Acquis',
@@ -4115,6 +4119,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Block {from} to {to}',
     AppLanguage.fr: 'Blocage {from} \u00e0 {to}',
   },
+  'tower_rank_die_mana': {
+    AppLanguage.en: 'Mana {from} to {to}',
+    AppLanguage.fr: 'Mana {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
@@ -5165,6 +5173,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
   },
+  'tower_looks_locked': {
+    AppLanguage.en: 'The Looks are sealed. Buy every Unlock to open them.',
+    AppLanguage.fr:
+        'Les looks sont scellés. Achetez tous les déblocages pour les ouvrir.',
+  },
+  'settings_group_fights': {
+    AppLanguage.en: 'Fights',
+    AppLanguage.fr: 'Combats',
+  },
+  'settings_group_tower': {
+    AppLanguage.en: 'The Tower',
+    AppLanguage.fr: 'La Tour',
+  },
+  'settings_group_story': {
+    AppLanguage.en: 'Story',
+    AppLanguage.fr: 'Histoire',
+  },
   'tower_perks_locked': {
     AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
     AppLanguage.fr:
@@ -5791,6 +5816,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Keep a couple of potions in the bag: they decide the hard fights.',
     AppLanguage.fr:
         'Gardez quelques potions dans le sac\u00a0: elles décident les combats durs.',
+  },
+  // Fell with a potion they had the time to drink (#1744).
+  'tower_recap_hint_potion_unused': {
+    AppLanguage.en: 'A potion kept is a potion lost: drink before the blow.',
+    AppLanguage.fr: 'Potion gardée, potion perdue\u00a0: buvez avant le coup.',
   },
   'tower_recap_hint_die': {
     AppLanguage.en:
@@ -13297,6 +13327,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'the_enemy_label': {AppLanguage.en: 'The enemy', AppLanguage.fr: "L’ennemi"},
   'elite_prefix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  // A warden that is not a giant, on its plate.
+  'guardian_prefix': {AppLanguage.en: 'Guardian', AppLanguage.fr: 'Gardien'},
   // Elite after a French name (enemy_title.dart); English puts elite_prefix
   // before it.
   'elite_suffix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'd’élite'},
@@ -17641,36 +17673,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'slow {n} / {total} · worst {ms} ms',
     AppLanguage.fr: 'lentes {n} / {total} · pire {ms} ms',
   },
-  'pace_action_title': {
-    AppLanguage.en: 'Action pace',
-    AppLanguage.fr: 'Rythme des actions',
+  'fight_speed_title': {
+    AppLanguage.en: 'Fight speed',
+    AppLanguage.fr: 'Vitesse des combats',
   },
-  'pace_action_desc': {
+  'fight_speed_desc': {
     AppLanguage.en:
-        'The waits between turns, the foes\' moves and how long a roll takes to resolve.',
+        'How long the dice, the turns and the effects take. ×2 and ×4 throw the dice in half and a quarter of the time.',
     AppLanguage.fr:
-        'Les pauses entre les tours, les gestes des ennemis et le temps qu’un lancer met à se résoudre.',
+        'Le temps que prennent les dés, les tours et les effets. ×2 et ×4 lancent les dés en deux fois et quatre fois moins de temps.',
   },
-  'pace_anim_title': {
-    AppLanguage.en: 'Animation speed',
-    AppLanguage.fr: 'Vitesse des animations',
+  'fight_speed_slow': {AppLanguage.en: 'Slow', AppLanguage.fr: 'Lent'},
+  'fight_speed_normal': {AppLanguage.en: 'Normal', AppLanguage.fr: 'Normal'},
+  'fight_speed_fast': {AppLanguage.en: 'Fast', AppLanguage.fr: 'Rapide'},
+  'fight_speed_faster': {
+    AppLanguage.en: '×2',
+    AppLanguage.fr: '×2',
   },
-  'pace_anim_desc': {
-    AppLanguage.en: 'The dice throw, the hit words and the effects.',
-    AppLanguage.fr: 'Le lancer des dés, les mots d’impact et les effets.',
-  },
-  'pace_slow': {AppLanguage.en: 'Slow', AppLanguage.fr: 'Lent'},
-  'pace_normal': {AppLanguage.en: 'Normal', AppLanguage.fr: 'Normal'},
-  'pace_fast': {AppLanguage.en: 'Fast', AppLanguage.fr: 'Rapide'},
-  'dice_speed_setting_title': {
-    AppLanguage.en: 'Dice speed in fights',
-    AppLanguage.fr: 'Vitesse des dés en combat',
-  },
-  'dice_speed_setting_desc': {
-    AppLanguage.en:
-        '1× lets you watch the dice tumble and land. 2× and 4× throw them faster.',
-    AppLanguage.fr:
-        '1× laisse voir les dés rouler et se poser. 2× et 4× les lancent plus vite.',
+  'fight_speed_fastest': {
+    AppLanguage.en: '×4',
+    AppLanguage.fr: '×4',
   },
   'aimed_shots_setting_title': {
     AppLanguage.en: 'Aimed shots in ship battles',

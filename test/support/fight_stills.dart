@@ -19,6 +19,8 @@ import 'package:narrative_data_app/combat/field_anomaly.dart'
     show FightStage, forcedFieldAnomaly;
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentStart;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
@@ -190,6 +192,8 @@ class Still {
       this.dieSheet,
       this.onFirstFrame,
       this.read = 20,
+      this.winLoot,
+      this.descentRun = false,
       this.coreSleeps = false,
       this.seed = 7});
   final String name, calling;
@@ -201,6 +205,13 @@ class Still {
   /// The Perception the foes' dice are read with.
   final int read;
   final bool descent, elite;
+
+  /// The save holds a Descent run on this floor (depth): the pages that read
+  /// the run (a guardian's plate) see a Descent.
+  final bool descentRun;
+
+  /// The Tower's floor win: the packet and the coins shown where the foe stood.
+  final ({List<String> packets, int coins})? winLoot;
 
   /// The calling's core asleep (the Green Descent's gated floors).
   final bool coreSleeps;
@@ -257,7 +268,14 @@ Future<Scene> openStill(
         'faces': still.faces,
       },
     }),
-    if (still.runRules != null)
+    if (still.descentRun)
+      ...runPrefs152(descentStart(
+              seed: 0,
+              raceId: 'human',
+              professionId: still.calling,
+              data: data152)
+          .copyWith(floor: still.floor))
+    else if (still.runRules != null)
       ...runPrefs152(towerStart(
           seed: 0,
           raceId: 'human',
@@ -328,6 +346,8 @@ Future<void> pushStill(Scene scene, Still still,
                   boardStage: FightStage.hall,
                   floor: still.floor,
                   child: FightScreen(
+                    towerWinLoot:
+                        still.winLoot == null ? null : () => still.winLoot,
                     enemyId: id,
                     enemy: record,
                     onFirstRoll: still.onFirstRoll,

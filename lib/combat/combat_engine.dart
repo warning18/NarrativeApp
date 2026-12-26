@@ -846,7 +846,68 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// [wardRanks] (a climb begun with it, TowerRun.wardRanks): a ward that
 /// deals no damage gains one block a tier and stays a ward, instead of a
 /// multiplier that made it a strike for 1 (#1842).
+/// [rankFloor] (rules 33, TowerRun.rankFloor): each tier gains at least one
+/// on the skill's main number ([skillPowerAt]) for a hero of [baseDamage]
+/// (a step that already moves keeps its own); Channel and Prayer one mana a
+/// tier and no strike.
 Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier,
+    {bool wardRanks = false, int baseDamage = 0, bool rankFloor = false}) {
+  final floored = rankFloor && tier > 0
+      ? _rankFloored(skill, tier, wardRanks: wardRanks, baseDamage: baseDamage)
+      : null;
+  if (floored != null) return floored;
+  return _applySkillTier(skill, tier, wardRanks: wardRanks);
+}
+
+/// [skill] at [tier] with r1's floor: every tier one more on its main
+/// number than the tier below at least (the tier below floored too).
+Map<String, dynamic>? _rankFloored(Map<String, dynamic> skill, int tier,
+    {required bool wardRanks, required int baseDamage}) {
+  final natural = _applySkillTier(skill, tier, wardRanks: wardRanks);
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+      ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
+  int damageOf(Map<String, dynamic> s) =>
+      ((baseDamage + ((s['damageMod'] as num?)?.toInt() ?? 0)) *
+              ((s['damageMultiplier'] as num?)?.toDouble() ?? 1.0) *
+              SkillExtras.fromRecord(s).strikes)
+          .round();
+  if (strikes) {
+    final below = tier == 1
+        ? damageOf(_applySkillTier(skill, 0, wardRanks: wardRanks))
+        : damageOf(_rankFloored(skill, tier - 1,
+                wardRanks: wardRanks, baseDamage: baseDamage) ??
+            _applySkillTier(skill, tier - 1, wardRanks: wardRanks));
+    var out = natural;
+    var extra = 0;
+    while (damageOf(out) <= below && extra < 50) {
+      extra++;
+      out = {
+        ...natural,
+        'damageMod': ((natural['damageMod'] as num?)?.toInt() ?? 0) + extra,
+      };
+    }
+    return out;
+  }
+  final heal = (skill['healAmount'] as num?)?.toInt() ?? 0;
+  if (heal > 0) {
+    final now = (natural['healAmount'] as num?)?.toInt() ?? 0;
+    return {...natural, 'healAmount': max(now, heal + tier)};
+  }
+  final mana = (skill['manaGain'] as num?)?.toInt() ?? 0;
+  // Channel and Prayer: one mana a rank, and their multiplier kept (no
+  // strike for 1 that the +0.1 a tier gave them, Core-2's #1842 note).
+  if (mana > 0) {
+    return {
+      ...natural,
+      'manaGain': mana + tier,
+      'damageMultiplier': (natural['baseMultiplier'] as num?)?.toDouble() ??
+          ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0),
+    };
+  }
+  return natural;
+}
+
+Map<String, dynamic> _applySkillTier(Map<String, dynamic> skill, int tier,
     {bool wardRanks = false}) {
   // A skill that trades its hit for a Burn (status_effect.dart's `dot`)
   // starts from its traded multiplier; one that gave it all keeps none.
@@ -891,8 +952,9 @@ class SkillPower {
 /// out: the card compares the tiers, not one roll. [wardRanks]: a ward's rank
 /// is a block more ([applySkillTier]).
 SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
-    {int baseDamage = 0, bool wardRanks = false}) {
-  final s = applySkillTier(skill, tier, wardRanks: wardRanks);
+    {int baseDamage = 0, bool wardRanks = false, bool rankFloor = false}) {
+  final s = applySkillTier(skill, tier,
+      baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
   final damageMod = (s['damageMod'] as num?)?.toInt() ?? 0;
   final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
   final extras = SkillExtras.fromRecord(s);

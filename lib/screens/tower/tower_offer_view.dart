@@ -765,7 +765,7 @@ Widget _styledCardFor(
         : nudgeFrom != null
             ? '${tr(ref, abilityAbbrevKey(nudge))} $nudgeFrom→${nudgeFrom + 1}'
             : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
-    power: towerCardPowerLine(ref, run, data, reward),
+    power: towerCardPowerLine(ref, run, data, reward, nudge: nudge),
     cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
@@ -947,7 +947,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// A card wrapped to be swiped up: it comes to the front as it lifts.
   Widget _swipable(int i, Widget card) {
     final reward = widget.run.offer[i];
-    // A die's card reads in full on a long-press (its faces, v2.10.274).
+    // A die's card reads in full on a long-press (its faces, v2.10.274) and,
+    // since the card's tap acts, on a small (i) at its corner (527).
     return TowerSwipeToChoose(
       enabled: !_done,
       onLift: () => setState(() => _held = i),
@@ -958,7 +959,31 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               behavior: HitTestBehavior.translucent,
               onLongPress: () =>
                   showTowerDieSheet(context, widget.data, reward.id),
-              child: card)
+              child: Stack(clipBehavior: Clip.none, children: [
+                card,
+                // 44 dp to touch, a quiet 16 dp mark; the card's tap and swipe
+                // stay under it.
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  width: 44,
+                  height: 44,
+                  child: GestureDetector(
+                    key: Key('tower_card_die_info_$i'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        showTowerDieSheet(context, widget.data, reward.id),
+                    child: const Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(0, 6, 6, 0),
+                        child: Icon(Icons.info_outline,
+                            size: IconSize.s16, color: inkGrey),
+                      ),
+                    ),
+                  ),
+                ),
+              ]))
           : card,
     );
   }
@@ -1287,7 +1312,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     run: widget.run,
                     data: widget.data,
                     skillId: reward.id,
-                    tier: _tierOf(reward)),
+                    tier: _tierOf(reward),
+                    nudge: _nudgeOf(reward)),
               ),
             ];
 
@@ -1495,7 +1521,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         : reward.kind == TowerRewardKind.die && t.text.isNotEmpty
             ? 'd${t.text}'
             : t.text;
-    final power = towerCardPowerLine(ref, widget.run, widget.data, reward);
+    final power = towerCardPowerLine(ref, widget.run, widget.data, reward,
+        nudge: _nudgeOf(reward));
     final lines = [
       if (power != null &&
           (reward.kind == TowerRewardKind.rare ||
@@ -2211,7 +2238,8 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
 /// rank-up's "Damage 14 → 18", a merge's skill at its first rank; null for
 /// any other card or a skill with no number.
 String? towerCardPowerLine(
-    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward,
+    {String? nudge}) {
   if (reward.kind == TowerRewardKind.clanOath) {
     return tr(ref, 'tower_oath_card_gain');
   }
@@ -2231,15 +2259,25 @@ String? towerCardPowerLine(
   final skill = (data.skills[id] as Map?)?.cast<String, dynamic>();
   if (skill == null) return null;
   final hero = towerHeroOf(run, data);
+  // The hero once the card is taken: [nudge], the stat its "+1" chip
+  // raises (towerNudgeOn), counted, so the card says the number the next
+  // page and the fight say (QA on 524: "Damage 11" on the card, 12 after).
+  final after = nudge == null ? hero : (hero.copy()..addAbilities({nudge: 1}));
   final tier = reward.kind == TowerRewardKind.rankUp
       ? hero.skillTiers[reward.id] ?? 0
       : 0;
   final now = skillPowerAt(skill, tier,
-      baseDamage: hero.baseDamage, wardRanks: run.wardRanks);
+      baseDamage: reward.kind == TowerRewardKind.rankUp
+          ? hero.baseDamage
+          : after.baseDamage,
+      wardRanks: run.wardRanks,
+      rankFloor: run.rankFloor);
   if (now == null) return null;
   final next = reward.kind == TowerRewardKind.rankUp
       ? skillPowerAt(skill, (tier + 1).clamp(0, maxSkillTier),
-          baseDamage: hero.baseDamage, wardRanks: run.wardRanks)
+          baseDamage: after.baseDamage,
+          wardRanks: run.wardRanks,
+          rankFloor: run.rankFloor)
       : null;
   final n = next == null || next.value == now.value
       ? '${now.value}'

@@ -667,8 +667,8 @@ double towerBotFuseWorth(SimCharacter hero, String recipeId, TowerData data,
         ...data.skills,
         for (final MapEntry(:key, :value) in tiers.entries)
           if (data.skills[key] is Map<String, dynamic> && value > 0)
-            key:
-                applySkillTier(data.skills[key] as Map<String, dynamic>, value),
+            key: applySkillTier(data.skills[key] as Map<String, dynamic>, value,
+                rankFloor: hero.rankFloor, baseDamage: hero.baseDamage),
       };
   final caster = hero.knownSpells.isNotEmpty;
   final now = simDieValue(
