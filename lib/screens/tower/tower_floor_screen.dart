@@ -49,6 +49,8 @@ import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
+import '../../combat/enemy_intent.dart' show elementLabel, enemyWeaknesses;
+import '../../utils/game_icons.dart' show elementIcon;
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -1930,7 +1932,20 @@ class _FloorIntro extends ConsumerWidget {
                           windUpLabel: windUps[i] == null
                               ? null
                               : tr(ref, 'tower_windup_plate')
-                                  .replaceAll('{n}', '${windUps[i]}')),
+                                  .replaceAll('{n}', '${windUps[i]}'),
+                          // Its weaknesses, known from the fight's first
+                          // round for every player: read before the die is
+                          // picked (#1862).
+                          weak: [
+                            for (final e in enemyWeaknesses(
+                                Map<String, dynamic>.from(
+                                    enemies[floor.enemyIds[i]] as Map? ?? {})))
+                              (
+                                elementIcon(e),
+                                elementLabel(e, ref.watch(appLanguageProvider))
+                              ),
+                          ],
+                          weakLabel: tr(ref, 'weak_to_label')),
                   ],
                 ),
               ] else ...[

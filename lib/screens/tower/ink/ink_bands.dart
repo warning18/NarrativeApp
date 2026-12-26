@@ -44,10 +44,18 @@ class InkNamePlate extends StatelessWidget {
 
 /// What a band shows for one foe.
 class InkBandFoe {
-  const InkBandFoe(this.id, this.name, {this.windUpLabel});
+  const InkBandFoe(this.id, this.name,
+      {this.windUpLabel, this.weak = const [], this.weakLabel = ''});
 
   final String id;
   final String name;
+
+  /// Its weaknesses, read before the die is picked (#1862): each element's
+  /// icon and word, as the foe's page in the fight says them. Empty: none.
+  final List<(IconData, String)> weak;
+
+  /// "Weak to" / « Point faible : », said before them when there is room.
+  final String weakLabel;
 
   /// "Can wind up: −18", the blow its wind-up releases (towerFoeWindUpOf),
   /// worded by the screen; null for none.
@@ -187,10 +195,78 @@ class InkFoeBand extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (foes[i].weak.isNotEmpty)
+                Positioned(
+                  left: 14 + i * cell,
+                  top: foes[i].windUpLabel != null ? 76 : 54,
+                  width: cell - 8,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _WeakChip(
+                      key: Key('tower_foe_weak_$i'),
+                      weak: foes[i].weak,
+                      label: n == 1 ? foes[i].weakLabel : '',
+                      stacked: n > 1,
+                    ),
+                  ),
+                ),
             ],
           ]);
         },
       );
+}
+
+/// A foe's weaknesses on the floor's band (#1862): small and quiet, the
+/// fight's own gold icons and words; one per line in a narrow cell.
+class _WeakChip extends StatelessWidget {
+  const _WeakChip(
+      {super.key,
+      required this.weak,
+      required this.label,
+      required this.stacked});
+
+  final List<(IconData, String)> weak;
+  final String label;
+  final bool stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    const words =
+        TextStyle(color: inkPaper, fontSize: 11, fontWeight: FontWeight.w700);
+    Widget one((IconData, String) e) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(e.$1, size: 12, color: inkGold),
+            const SizedBox(width: 3),
+            Text(e.$2, maxLines: 1, softWrap: false, style: words),
+          ],
+        );
+    final body = stacked
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final e in weak) one(e)],
+          )
+        : Row(mainAxisSize: MainAxisSize.min, children: [
+            if (label.isNotEmpty) ...[
+              Text(label,
+                  style: words.copyWith(
+                      color: inkGold, fontWeight: FontWeight.w800)),
+              const SizedBox(width: 4),
+            ],
+            for (final (j, e) in weak.indexed) ...[
+              if (j > 0) const SizedBox(width: 6),
+              one(e),
+            ],
+          ]);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.85),
+          border: Border.all(color: inkGold, width: 1)),
+      child: FittedBox(fit: BoxFit.scaleDown, child: body),
+    );
+  }
 }
 
 /// The hero standing on [plate], his health on a nameplate beside him.
