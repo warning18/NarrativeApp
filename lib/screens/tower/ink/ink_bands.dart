@@ -115,7 +115,8 @@ class InkFoeBand extends StatelessWidget {
   final bool lit;
 
   @override
-  Widget build(BuildContext context) => _Band(
+  Widget build(BuildContext context) {
+    final band = _Band(
         plate: plate,
         height: 150,
         slantTop: 12,
@@ -170,102 +171,148 @@ class InkFoeBand extends StatelessWidget {
                   ),
                 ),
               ),
-              if (foes[i].windUpLabel != null)
-                Positioned(
-                  left: 14 + i * cell,
-                  top: 54,
-                  width: cell - 8,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      key: Key('tower_windup_plate_$i'),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                          color: inkRed,
-                          border: Border.all(color: inkPaper, width: 1)),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(foes[i].windUpLabel!,
-                            style: const TextStyle(
-                                color: inkPaper,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                  ),
-                ),
-              if (foes[i].weak.isNotEmpty)
-                Positioned(
-                  left: 14 + i * cell,
-                  top: foes[i].windUpLabel != null ? 76 : 54,
-                  width: cell - 8,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: _WeakChip(
-                      key: Key('tower_foe_weak_$i'),
-                      weak: foes[i].weak,
-                      label: n == 1 ? foes[i].weakLabel : '',
-                      stacked: n > 1,
-                    ),
-                  ),
-                ),
             ],
           ]);
-        },
-      );
+        });
+    final shown = foes.take(3).toList();
+    if (shown.every((f) => f.weak.isEmpty && f.windUpLabel == null)) {
+      return band;
+    }
+    // Under the frame, never on the foes (the user's rule: the foes always
+    // show): one thin line, each foe's column under it (#1862).
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      band,
+      const SizedBox(height: 2),
+      SizedBox(
+        key: const Key('tower_foe_line'),
+        height: 17,
+        child: LayoutBuilder(builder: (context, box) {
+          final w = box.maxWidth;
+          final n = shown.length.clamp(1, 3);
+          final cell = (w - 24) / n;
+          return Stack(children: [
+            for (var i = 0; i < shown.length; i++)
+              Positioned(
+                left: 12 + i * cell + 2,
+                width: cell - 4,
+                top: 0,
+                bottom: 0,
+                child: _FoeLineCell(
+                  index: i,
+                  foe: shown[i],
+                  label: i == 0,
+                  alone: shown.length == 1,
+                ),
+              ),
+          ]);
+        }),
+      ),
+    ]);
+  }
 }
 
-/// A foe's weaknesses on the floor's band (#1862): small and quiet, the
-/// fight's own gold icons and words; one per line in a narrow cell.
-class _WeakChip extends StatelessWidget {
-  const _WeakChip(
-      {super.key,
-      required this.weak,
+/// One foe's part of the line under the band: its weaknesses (the fight's
+/// gold icons and words, "Weak to" before the first foe's) and its wind-up
+/// ("Can wind up: −18", red). The fullest form that fits the column shows:
+/// words, then a short wind-up, then the label dropped, then icons alone.
+class _FoeLineCell extends StatelessWidget {
+  const _FoeLineCell(
+      {required this.index,
+      required this.foe,
       required this.label,
-      required this.stacked});
+      required this.alone});
 
-  final List<(IconData, String)> weak;
-  final String label;
-  final bool stacked;
+  final int index;
+  final InkBandFoe foe;
+  final bool label;
+
+  /// The floor's only foe: the line is all its own.
+  final bool alone;
+
+  static const _words =
+      TextStyle(color: inkPaper, fontSize: 11, fontWeight: FontWeight.w700);
+  static final _gold =
+      _words.copyWith(color: inkGold, fontWeight: FontWeight.w800);
+  static const _red = TextStyle(
+      color: inkPaper, fontSize: 11, height: 1.2, fontWeight: FontWeight.w800);
 
   @override
   Widget build(BuildContext context) {
-    const words =
-        TextStyle(color: inkPaper, fontSize: 11, fontWeight: FontWeight.w700);
-    Widget one((IconData, String) e) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(e.$1, size: 12, color: inkGold),
+    final scaler = MediaQuery.textScalerOf(context);
+    // Measured in the font the line is drawn in (the page's own).
+    final base = DefaultTextStyle.of(context).style;
+    double text(String t, TextStyle s) {
+      final p = TextPainter(
+          text: TextSpan(text: t, style: base.merge(s)),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler)
+        ..layout();
+      final w = p.width;
+      p.dispose();
+      return w;
+    }
+
+    final windUp = foe.windUpLabel;
+    // "Can wind up: −18" or its number alone.
+    final shortWindUp = windUp?.substring(windUp.lastIndexOf(' ') + 1);
+    final hasLabel = label && foe.weak.isNotEmpty && foe.weakLabel.isNotEmpty;
+
+    double widthOf(
+        {required bool withLabel,
+        required bool fullWindUp,
+        required bool withWords}) {
+      var w = 0.0;
+      if (withLabel) w += text(foe.weakLabel, _gold) + 4;
+      for (final (j, e) in foe.weak.indexed) {
+        if (j > 0) w += 6;
+        w += 12 + (withWords ? 3 + text(e.$2, _words) : 0);
+      }
+      if (windUp != null) {
+        w += 6 + 10 + text(fullWindUp ? windUp : shortWindUp!, _red);
+      }
+      return w;
+    }
+
+    return LayoutBuilder(builder: (context, box) {
+      final room = box.maxWidth;
+      final forms = [
+        for (final words in [true, false])
+          for (final full in [true, false])
+            for (final withLabel in [hasLabel, false]) (withLabel, full, words),
+      ];
+      final pick = forms.firstWhere(
+          (f) =>
+              widthOf(withLabel: f.$1, fullWindUp: f.$2, withWords: f.$3) <=
+              room,
+          orElse: () => forms.last);
+      final (withLabel, full, words) = pick;
+      return Row(children: [
+        if (withLabel) ...[
+          Text(foe.weakLabel, maxLines: 1, softWrap: false, style: _gold),
+          const SizedBox(width: 4),
+        ],
+        for (final (j, e) in foe.weak.indexed) ...[
+          if (j > 0) const SizedBox(width: 6),
+          Icon(e.$1, size: 12, color: inkGold),
+          if (words) ...[
             const SizedBox(width: 3),
-            Text(e.$2, maxLines: 1, softWrap: false, style: words),
+            Text(e.$2, maxLines: 1, softWrap: false, style: _words),
           ],
-        );
-    final body = stacked
-        ? Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final e in weak) one(e)],
-          )
-        : Row(mainAxisSize: MainAxisSize.min, children: [
-            if (label.isNotEmpty) ...[
-              Text(label,
-                  style: words.copyWith(
-                      color: inkGold, fontWeight: FontWeight.w800)),
-              const SizedBox(width: 4),
-            ],
-            for (final (j, e) in weak.indexed) ...[
-              if (j > 0) const SizedBox(width: 6),
-              one(e),
-            ],
-          ]);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.85),
-          border: Border.all(color: inkGold, width: 1)),
-      child: FittedBox(fit: BoxFit.scaleDown, child: body),
-    );
+        ],
+        if (windUp != null) ...[
+          // Alone, at the line's end; in a column, right after its marks.
+          if (alone) const Spacer() else const SizedBox(width: 6),
+          Container(
+            key: Key('tower_windup_plate_$index'),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+                color: inkRed, border: Border.all(color: inkPaper, width: 1)),
+            child: Text(full ? windUp : shortWindUp!,
+                maxLines: 1, softWrap: false, style: _red),
+          ),
+        ],
+      ]);
+    });
   }
 }
 
