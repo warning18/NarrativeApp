@@ -63,7 +63,7 @@ int towerMasteryPointsOf(TowerRun run) {
   final heat = towerMasteryHeatOf(run.heat);
   var points = cleared * towerMasteryPerFloor;
   for (var floor = 1; floor <= cleared; floor++) {
-    switch (towerBudgetOf(floor).kind) {
+    switch (towerRewardKindOf(run, floor)) {
       case TowerFloorKind.warden:
         points += towerMasteryPerWarden;
       case TowerFloorKind.boss:
@@ -240,7 +240,7 @@ Map<String, int> towerFavourOf(TowerRun run) {
   final cleared = run.floorsCleared;
   for (final clan in run.clanIds) {
     for (var floor = 1; floor <= cleared; floor++) {
-      if (towerBudgetOf(floor).kind == TowerFloorKind.boss) {
+      if (towerRewardKindOf(run, floor) == TowerFloorKind.boss) {
         add(clan,
             floor == towerTop ? towerFavourSwornTop : towerFavourSwornPerBoss);
       }
