@@ -15648,9 +15648,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_offer_body': {
     AppLanguage.en:
-        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your meter and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your meter and your first skills. Nothing in it counts: you can\'t lose, and it gives nothing.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin qui montre comment joue votre vocation : lancer, relancer, votre jauge et vos départs. Rien n’y compte : vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Un court combat contre un mannequin qui montre comment joue votre vocation : lancer, relancer, votre jauge et vos premières compétences. Rien n’y compte : vous ne pouvez pas perdre, et il ne rapporte rien.',
   },
   'practice_counter': {
     AppLanguage.en: '{n} of {total}',
@@ -15664,27 +15664,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_offer_body_warrior': {
     AppLanguage.en:
-        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Fury and your starters. Nothing counts: you cannot lose.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Fury and your first skills. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos premières compétences. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_rogue': {
     AppLanguage.en:
-        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Edge and your starters. Nothing counts: you cannot lose.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Edge and your first skills. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos premières compétences. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_cleric': {
     AppLanguage.en:
-        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Watchfire and your starters. Nothing counts: you cannot lose.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Watchfire and your first skills. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Feu de veille et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Feu de veille et vos premières compétences. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_ranger': {
     AppLanguage.en:
-        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Aim and your starters. Nothing counts: you cannot lose.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Aim and your first skills. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos premières compétences. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_again_title': {
     AppLanguage.en: 'Practice with Vica again?',
@@ -15701,6 +15701,35 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Woof! Vica here. It is only practice: the dummy hits like a pup and nothing is kept. Come on, I will show you.',
     AppLanguage.fr:
         'Wouf\u00a0! C’est Vica. Ce n’est qu’un entraînement\u00a0: le mannequin tape comme un chiot et rien n’est gardé. Venez, je vous montre.',
+  },
+  // The practice on the new fight page (#1747): one short line each, at the
+  // top of the scene, the part it speaks of lit (Narrative rewords).
+  'practice_new_roll': {
+    AppLanguage.en: 'Woof! Tap “Roll Dice” to throw your die.',
+    AppLanguage.fr: 'Wouf\u00a0! Touchez “Lancer le dé” pour jeter votre dé.',
+  },
+  'practice_new_face': {
+    AppLanguage.en:
+        'Woof! The face on top is your move this round: strike, guard, heal or mana.',
+    AppLanguage.fr:
+        'La face du dessus, c\u2019est votre action de la manche\u00a0: frappe, garde, soin ou mana.',
+  },
+  'practice_new_reroll': {
+    AppLanguage.en: 'Not the face you want? Tap “Reroll”: you get two a round.',
+    AppLanguage.fr:
+        'Pas la bonne face\u00a0? Touchez “Relancer”\u00a0: vous en avez deux par manche.',
+  },
+  'practice_new_foe': {
+    AppLanguage.en:
+        'Up there, the dummy: its health and its next blow. Down here, your health.',
+    AppLanguage.fr:
+        'En haut, le mannequin\u00a0: sa santé et son prochain coup. En bas, la vôtre.',
+  },
+  'practice_new_confirm': {
+    AppLanguage.en:
+        'Happy with it? Tap “Confirm”: your blow lands, then the dummy\u2019s.',
+    AppLanguage.fr:
+        'Elle vous va\u00a0? Touchez “Confirmer”\u00a0: votre coup, puis celui du mannequin.',
   },
   'practice_roll': {
     AppLanguage.en: 'Roll your die. Go on, I will wait.',
@@ -15755,9 +15784,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_warrior_meter': {
     AppLanguage.en:
-        'That is your Fury. Each striking face carves 1 the moment it lands, rerolls too, and a face you roll away keeps its notch.',
+        'That is your Fury. Each striking face carves 1 the moment it lands, rerolls too, and a face you reroll still counts.',
     AppLanguage.fr:
-        'Voilà votre Fureur. Chaque face qui frappe en grave 1 dès qu’elle tombe, relances comprises, et une face relancée garde son cran.',
+        'Voilà votre Fureur. Chaque face qui frappe en grave 1 dès qu’elle tombe, relances comprises, et une face relancée compte quand même.',
   },
   'practice_warrior_full': {
     AppLanguage.en:
@@ -15773,9 +15802,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_warrior_starters': {
     AppLanguage.en:
-        'Your starters. Set Your Feet works from floor 1, True Edge from floor 5, Blood Price from floor 10. Your Bastion arts join the bar as you climb.',
+        'Your first skills. Set Your Feet works from floor 1, True Edge from floor 5, Blood Price from floor 10. Your Bastion arts join the bar as you climb.',
     AppLanguage.fr:
-        'Vos départs. Prendre appui dès l’étage 1, Vrai tranchant dès l’étage 5, Prix du sang dès l’étage 10. Vos arts du Bastion rejoignent la jauge en montant.',
+        'Vos premières compétences. Prendre appui dès l’étage 1, Vrai tranchant dès l’étage 5, Prix du sang dès l’étage 10. Vos arts du Bastion rejoignent la jauge en montant.',
   },
   'practice_rogue_meter': {
     AppLanguage.en:
@@ -15791,15 +15820,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_rogue_strike': {
     AppLanguage.en:
-        'At 5, your strike is an Edge strike: both hits of the Flurry are sure criticals, and the Edge is spent. Sneaky!',
+        'At 5, your strike is an Edge strike: both of its two hits are sure criticals, and the Edge is spent. Sneaky!',
     AppLanguage.fr:
-        'À 5, votre frappe est une frappe de Fil\u00a0: les deux coups de la Rafale sont des critiques sûrs, et le Fil est dépensé. Sournois\u00a0!',
+        'À 5, votre frappe est une frappe de Fil\u00a0: ses deux coups sont des critiques sûrs, et le Fil est dépensé. Sournois\u00a0!',
   },
   'practice_rogue_starters': {
     AppLanguage.en:
-        'Your starters. Quick Hands works from floor 1, Twist the Knife from floor 5, Low Blow from floor 10. Tap (i) to read them.',
+        'Your first skills. Quick Hands works from floor 1, Twist the Knife from floor 5, Low Blow from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Mains lestes dès l’étage 1, Retourner la lame dès l’étage 5, Coup bas dès l’étage 10. Touchez (i) pour les lire.',
+        'Vos premières compétences. Mains lestes dès l’étage 1, Retourner la lame dès l’étage 5, Coup bas dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_cleric_meter': {
     AppLanguage.en:
@@ -15815,9 +15844,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_cleric_starters': {
     AppLanguage.en:
-        'Your starters. Ember Ward works from floor 1, Bank the Coals from floor 5, Sanctuary from floor 10. Tap (i) to read them.',
+        'Your first skills. Ember Ward works from floor 1, Bank the Coals from floor 5, Sanctuary from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Garde de braise dès l’étage 1, Garder la braise dès l’étage 5, Sanctuaire dès l’étage 10. Touchez (i) pour les lire.',
+        'Vos premières compétences. Garde de braise dès l’étage 1, Garder la braise dès l’étage 5, Sanctuaire dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_ranger_meter': {
     AppLanguage.en:
@@ -15844,15 +15873,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_ranger_starters': {
     AppLanguage.en:
-        'Your starters. Steady Breath works from floor 1, Hobble from floor 5, Patience from floor 10. Tap (i) to read them.',
+        'Your first skills. Steady Breath works from floor 1, Hobble from floor 5, Patience from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Souffle posé dès l’étage 1, Entrave dès l’étage 5, Patience dès l’étage 10. Touchez (i) pour les lire.',
+        'Vos premières compétences. Souffle posé dès l’étage 1, Entrave dès l’étage 5, Patience dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_close': {
     AppLanguage.en:
-        'That is the fight! The rest is the climb: the Heat, the doors, the merchant by the fire (I hope for bread). Finish the dummy, or end the practice.',
+        'That is the fight! The rest is the climb: the harder climbs, the doors, the merchant by the fire (I hope for bread). Finish the dummy, or end the practice.',
     AppLanguage.fr:
-        'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: la Chaleur, les portes, le marchand au coin du feu (j’espère du pain). Achevez le mannequin, ou finissez l’entraînement.',
+        'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: les ascensions plus dures, les portes, le marchand au coin du feu (j’espère du pain). Achevez le mannequin, ou finissez l’entraînement.',
+  },
+  // The new fight page's last step: a sheet over the dice, so no "finish
+  // the dummy" there (Narrative rewords).
+  'practice_close_page': {
+    AppLanguage.en:
+        'That is the fight! The rest is the climb: harder floors, the doors, the merchant by the fire (I hope for bread). End the practice when you like.',
+    AppLanguage.fr:
+        'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: des étages plus durs, les portes, le marchand au coin du feu (j’espère du pain). Finissez l’entraînement quand vous voulez.',
   },
   'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
   'edge_ready': {

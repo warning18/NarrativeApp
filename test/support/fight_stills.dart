@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/battlefield_condition.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/enemy_affix.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart'
@@ -183,6 +184,7 @@ class Still {
       this.skyPairs = false,
       this.anomaly,
       this.runRules,
+      this.ambush = false,
       this.read = 20,
       this.seed = 7});
   final String name, calling;
@@ -211,6 +213,9 @@ class Still {
   /// A saved climb of these rules (seed 0), so the page reads the Tower's
   /// sky of its floor as in a climb (no run: the sky of the rules unset).
   final int? runRules;
+
+  /// The foes strike first, before the first roll.
+  final bool ambush;
   final Map<String, dynamic> session;
 }
 
@@ -314,8 +319,10 @@ Future<void> pushStill(Scene scene, Still still,
                     modifiers: EncounterModifiers(
                       tower: true,
                       armourMeter: still.armourMeter,
-                      calmOpening: !still.elite,
-                      noAmbush: true,
+                      calmOpening: !still.elite && !still.ambush,
+                      noAmbush: !still.ambush,
+                      forcedCondition:
+                          still.ambush ? BattlefieldCondition.ambush : null,
                       forcedGoal: FightGoal.slay,
                       towerFloor: still.floor,
                       forceElite: still.elite,

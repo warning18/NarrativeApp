@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.513+1595]
+
+- **The balance simulator now plays the skills' extra effects.** Splash, piercing, a status on every foe, a second status and a cleanse were counted as plain hits; the simulated hero now plays them as the fight does. Nothing changes in the game itself: the balance figures moved by at most 0.11 point.
+
+## [2.10.512+1594]
+
+- **The practice fight now teaches the new fight page.** Vica walks you through it on the page you will really play: roll, read the face on top, reroll, your calling's gauge, the dummy's plate, confirm, then your calling's own move. Every calling has its own steps, the Tracker included.
+- **Vica never hides what she talks about.** A short line sits where nothing is covered, the part she means is outlined in gold, and the game's other red buttons are greyed while she waits for Next. Longer words open in the dice's place; on small phones the line finds room in the strip or at the top of the scene, and the dummy's plate and both figures always stay readable.
+- **The lesson never gets stuck.** Skipping a reroll or a stroke and confirming moves it on, and if your hero falls it goes straight to its last step and End practice.
+- **The practice fight no longer grows harder with time, waits for Vica's last word after a quick win, and Back leaves it.**
+- **Clearer words:** "your first skills" instead of "your starters", "a face you reroll still counts", "the harder floors", and the buttons named as they read on screen.
+
 ## [2.10.511+1593]
 
 - **The details pages of the fight open over the dice, not over your hero.** The foe's, the hero's, the die's and a spell's pages, the battle log and the rules now open in the dice's place with their own close button, so nobody on the scene is ever covered. They fill that room, scroll with a visible bar and a small gold arrow when there is more below, and use the same font as the rest of the page.

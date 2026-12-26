@@ -71,11 +71,11 @@ double simpleDieZoneOf(double screenHeight, {int? step}) =>
     _stepRoom[step ?? simpleSceneStep];
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
-/// (their modifiers), never against a giant alone and never the practice
-/// fight (it sets `tutorial`; it keeps today's page).
+/// (their modifiers), never against a giant alone. The practice fight too
+/// (#1747: it teaches this page; [tutorial] is kept for its callers).
 bool simpleFightPageOf(
         {required bool tower, required bool giant, bool tutorial = false}) =>
-    simpleFightPage && tower && !giant && !tutorial;
+    simpleFightPage && tower && !giant;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as
@@ -170,6 +170,8 @@ const Set<String> _frontIds = {
   'unmade_knight',
   'void_hound',
   'void_wisp',
+  // The practice fight's straw dummy (Art, #1747).
+  'practice_dummy',
 };
 
 /// How tall, in image pixels, the foes whose sprite stands above the 54 px
@@ -952,7 +954,7 @@ extension _FightSimple on _FightScreenState {
       ));
     }
     final rs = _roundsStarted;
-    final level = tideLevel(rs);
+    final level = _tideNow;
     final boss = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     if (level > 0) {
@@ -964,7 +966,7 @@ extension _FightSimple on _FightScreenState {
             .replaceAll('{party}', pct(tidePartyStep, level))
             .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
       ));
-    } else if (tideStartRound - rs <= 3 && rs > 0) {
+    } else if (_tideOn && tideStartRound - rs <= 3 && rs > 0) {
       tags.add((
         label: tr(ref, 'tide_soon_mark')
             .replaceAll('{n}', '${tideStartRound - rs}'),

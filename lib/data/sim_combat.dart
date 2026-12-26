@@ -1159,6 +1159,19 @@ const int _maxRolls = maxRollsPerTurn;
 /// (a player never does: it casts nothing).
 @visibleForTesting
 int debugSimEmptyFaceRolled = 0;
+
+/// The simulated hero plays a skill's extras as the app's fight does
+/// (#1798; fight_rounds.dart): a pierce, a splash on the other foes, a
+/// status on every foe, a second status, a cleanse. Not played yet: a
+/// shield's reflect, a free reroll next round, a charged momentum (two
+/// rare skills). Tests only: false plays them as plain hits, as before.
+@visibleForTesting
+bool simSkillExtras = true;
+
+/// Tests only: how often each extra was played (pierce, splash, statusAll,
+/// second, cleanse).
+@visibleForTesting
+final Map<String, int> debugSimExtras = {};
 @visibleForTesting
 int debugSimEmptyFaceKeptEarly = 0;
 
