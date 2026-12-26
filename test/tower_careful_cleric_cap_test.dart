@@ -78,6 +78,8 @@ void main() {
     // 601 / 59174 (25.0 -> 24.6 %).
     // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; 24.58 ->
     // 24.67 %): was 590 / 60029.
-    expect(pin, (top: 592, floorSum: 60068));
+    // The simulator plays the skills' extras (#1798; Dawn Lance pierces):
+    // was 592 / 60068.
+    expect(pin, (top: 593, floorSum: 60084));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
