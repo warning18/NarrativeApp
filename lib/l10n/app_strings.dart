@@ -528,6 +528,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The sky as the floor's sheet foretells it (rules 29, Maps' mock-up;
   // Narrative's words, docs/proposals/tower-weather-words.md): the line, then
   // one row of what each sky gives and takes, good first.
+  // The weather chip on the fire page (2.10.521), read out by screen
+  // readers; a tap opens the forecast.
+  'tower_fire_sky': {
+    AppLanguage.en: 'Weather ahead',
+    AppLanguage.fr: 'Le temps à venir',
+  },
   'tower_forecast_until': {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
@@ -2462,6 +2468,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
+  // The bag by the hero on the fire page (2.10.521): the four tabs behind
+  // it, read out by screen readers.
+  'tower_fire_bag': {
+    AppLanguage.en: 'Bag: stats, gear, dice and spells',
+    AppLanguage.fr: 'Sac\u00a0: caractéristiques, équipement, dés et sorts',
+  },
   'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
   'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
   'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},

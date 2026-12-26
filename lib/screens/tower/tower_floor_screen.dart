@@ -42,6 +42,7 @@ import '../../data/tower/tower_doors.dart'
         towerForkFloors;
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
@@ -97,6 +98,7 @@ import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
+import 'tower_fire_bare.dart';
 import 'tower_sky_hole.dart';
 import 'tower_content_foot.dart';
 import 'tower_inventory.dart';
@@ -1016,6 +1018,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // with his stall, on the floor's own picture (v2.10.271).
     final merchant = _merchantNow(run, event);
     _bonfireShown = bonfire || merchant;
+    // The fire page, emptied (fire B, 2.10.521): no title bar and no rail;
+    // a floating back arrow, the floor's number and the weather at the top,
+    // the tabs behind a bag by the hero (tower_fire_bare.dart).
+    // The Descent's stops keep their page (Core, 26 Dec).
+    final fireBare = bonfire &&
+        !run.isDescent &&
+        !merchant &&
+        run.stallOffer.isEmpty &&
+        !towerDoorPending(run);
+    final top = MediaQuery.paddingOf(context).top;
     final storeKey = '${run.seed}:${run.floor}';
     // How the merchant looks by the fire (seated, or standing with his banner).
     final rest = merchant ? towerKeeperRest(towerMerchantKeeperOf(run)) : null;
@@ -1068,29 +1080,31 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           });
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(_towerTitleOf(ref, run))),
-            actions: [
-              IconButton(
-                key: const Key('tower_leave'),
-                tooltip:
-                    tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
-                icon: const PixelGlyph(PixelGlyphs.towerLeave,
-                    size: IconSize.s24),
-                // Not while a check's die rolls or an ambush's banner is up:
-                // a fight can open by itself over the question (#1834).
-                onPressed: _busy ||
-                        _checkRolling != null ||
-                        _ambushUp == '${run.seed}:${run.floor}'
-                    ? null
-                    : () => _leave(run),
-              ),
-              const FeedbackSlot(),
-            ],
-          ),
+          appBar: fireBare
+              ? null
+              : AppBar(
+                  title: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(_towerTitleOf(ref, run))),
+                  actions: [
+                    IconButton(
+                      key: const Key('tower_leave'),
+                      tooltip: tr(ref,
+                          towerKeyFor('tower_leave', descent: run.isDescent)),
+                      icon: const PixelGlyph(PixelGlyphs.towerLeave,
+                          size: IconSize.s24),
+                      // Not while a check's die rolls or an ambush's banner is up:
+                      // a fight can open by itself over the question (#1834).
+                      onPressed: _busy ||
+                              _checkRolling != null ||
+                              _ambushUp == '${run.seed}:${run.floor}'
+                          ? null
+                          : () => _leave(run),
+                    ),
+                    const FeedbackSlot(),
+                  ],
+                ),
           body: Stack(children: [
             TowerBackdrop(
               floor: run.floor,
@@ -1135,51 +1149,57 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 children: [
                                   // The rail keeps its place and its width on every screen of the
                                   // floor, the card choices included: nothing jumps when they open.
-                                  SizedBox(
-                                    width: towerLadderWidth + 12,
-                                    child: ClipRect(
-                                      child: OverflowBox(
-                                        alignment: Alignment.centerLeft,
-                                        minWidth: 0,
-                                        maxWidth: towerLadderWidth + 12,
-                                        child: run.isDescent
-                                            ? Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: DescentMiniMap(
-                                                    progress:
-                                                        DescentProgress.ofRun(
-                                                            run,
-                                                            data: data),
-                                                    width: towerLadderWidth,
-                                                    onOpen: () =>
-                                                        _openDescentMap(
-                                                            context, run)))
-                                            : Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        8, 4, 4, 8),
-                                                child: TowerLadder(
-                                                    key: _ladder,
-                                                    floor: headFloor,
-                                                    jump: jump,
-                                                    forks: _forkMarks(run),
-                                                    skipped: run.skippedFloors,
-                                                    skies: towerSkySigns(run),
-                                                    storm: towerStormSignFloor(
-                                                        run),
-                                                    best: ref
-                                                            .watch(
-                                                                towerProvider)
-                                                            .value
-                                                            ?.progress
-                                                            .bestFloor ??
-                                                        0),
-                                              ),
+                                  // The fire page has none (fire B).
+                                  if (fireBare)
+                                    const SizedBox(width: 8)
+                                  else
+                                    SizedBox(
+                                      width: towerLadderWidth + 12,
+                                      child: ClipRect(
+                                        child: OverflowBox(
+                                          alignment: Alignment.centerLeft,
+                                          minWidth: 0,
+                                          maxWidth: towerLadderWidth + 12,
+                                          child: run.isDescent
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: DescentMiniMap(
+                                                      progress:
+                                                          DescentProgress.ofRun(
+                                                              run,
+                                                              data: data),
+                                                      width: towerLadderWidth,
+                                                      onOpen: () =>
+                                                          _openDescentMap(
+                                                              context, run)))
+                                              : Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          8, 4, 4, 8),
+                                                  child: TowerLadder(
+                                                      key: _ladder,
+                                                      floor: headFloor,
+                                                      jump: jump,
+                                                      forks: _forkMarks(run),
+                                                      skipped:
+                                                          run.skippedFloors,
+                                                      skies: towerSkySigns(run),
+                                                      storm:
+                                                          towerStormSignFloor(
+                                                              run),
+                                                      best: ref
+                                                              .watch(
+                                                                  towerProvider)
+                                                              .value
+                                                              ?.progress
+                                                              .bestFloor ??
+                                                          0),
+                                                ),
+                                        ),
                                       ),
                                     ),
-                                  ),
                                   Expanded(
                                       // Its content never lies on the fire
                                       // scene (tower_content_foot.dart).
@@ -1498,17 +1518,19 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 ),
               )),
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
-            // The bookmarks sit over the whole floor (the weather too).
-            Positioned(
-              top: 0,
-              right: 6,
-              child: TowerBookmarkTabs(
-                  open: _bookmark,
-                  onTap: (b) {
-                    towerVicaTouched(ref, b.name);
-                    setState(() => _bookmark = _bookmark == b ? null : b);
-                  }),
-            ),
+            // The bookmarks sit over the whole floor (the weather too). By the
+            // fire they fold behind the bag (fire B), and open from it.
+            if (!fireBare || _bookmark != null)
+              Positioned(
+                top: fireBare ? top : 0,
+                right: 6,
+                child: TowerBookmarkTabs(
+                    open: _bookmark,
+                    onTap: (b) {
+                      towerVicaTouched(ref, b.name);
+                      setState(() => _bookmark = _bookmark == b ? null : b);
+                    }),
+              ),
             if (_bookmark == null &&
                 (bonfire || merchant) &&
                 run.stallOffer.isEmpty)
@@ -1518,7 +1540,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       Size(box.maxWidth, box.maxHeight),
                       towerGroundKeyOf(run.floor),
                       centred: merchant);
+                  final maxHp = towerHeroOf(run, data).maxHealth;
                   return Stack(children: [
+                    // Fire B: the health just over the hero, only when hurt,
+                    // and the bag that holds the four tabs beside him.
+                    if (fireBare && run.health < maxHp && maxHp > 0)
+                      Positioned(
+                        left: seat.center.dx - 22,
+                        // Just over his head: seated, it stands about half
+                        // way down the seat's box.
+                        top: seat.top + seat.height * 0.45 - 12,
+                        child: TowerFireHealth(value: run.health / maxHp),
+                      ),
+                    if (fireBare)
+                      Positioned(
+                        left: seat.left - 50,
+                        top: seat.center.dy - 24,
+                        child: TowerFireBag(
+                            onTap: () => setState(
+                                () => _bookmark = TowerBookmark.stats)),
+                      ),
                     Positioned.fromRect(
                       rect: seat,
                       child: TowerVicaTarget(
@@ -1545,9 +1586,30 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
                       heroHint: bonfire || (merchant && _storeUp != storeKey))),
+            // Fire B's top strip: back, the floor's number, the weather.
+            if (fireBare && _bookmark == null)
+              Positioned(
+                top: top,
+                left: 0,
+                right: 0,
+                child: TowerFireTop(
+                  run: run,
+                  onBack: _busy ||
+                          _checkRolling != null ||
+                          _ambushUp == '${run.seed}:${run.floor}'
+                      ? null
+                      : () => _leave(run),
+                  onSky: towerSkyRowsOf(run, data).isEmpty
+                      ? null
+                      : () => setState(() {
+                            _arrivalUp = '${run.seed}:${run.floor}';
+                            _arrivalSky = true;
+                          }),
+                ),
+              ),
             if (_bookmark != null)
               Positioned(
-                top: 82,
+                top: fireBare ? top + 82 : 82,
                 left: 8,
                 right: 8,
                 bottom: 8 + MediaQuery.paddingOf(context).bottom,
@@ -1576,6 +1638,29 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         ));
   }
 }
+
+/// The floor's fight rules as red tags (the forced ambush, the condition, the
+/// Hex, the affixes, the Elite marks): on the floor page under the foes, and
+/// by the fire under the top strip (fire B keeps them, 2.10.521).
+List<Widget> _floorRedTags(WidgetRef ref, TowerRun run, TowerFloor floor) => [
+      // Rules 5's early floors: the forced ambush, foes first.
+      if (towerAmbushFloor(run))
+        towerTagBehind(InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+      // Rules 29: the fight's condition, told before it (an
+      // Ambush, the Dark, the High Ground, a Shrine, Cramped).
+      if (towerConditionOf(run, floor) case final c?
+          when !(c == BattlefieldCondition.ambush && towerAmbushFloor(run)))
+        towerTagBehind(InkTag(towerConditionTag(ref, c),
+            key: Key('tower_condition_${c.name}'), red: true)),
+      // The Hex of a gamble card: this floor's foes 15% stronger.
+      if (towerHexedOf(run))
+        towerTagBehind(InkTag(tr(ref, 'tower_hex_tag'), red: true)),
+      for (final a in floor.affixes)
+        towerTagBehind(InkTag(tr(ref, affixLabelKey(a)), red: true)),
+      for (var i = 0; i < floor.enemyIds.length; i++)
+        if ((i == 0 && floor.elite) || floor.elitePack)
+          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+    ];
 
 /// Whether an ambush floor skips the bonfire (note 26, v2.10.291): its banner,
 /// then the fight, the forced early ambush included. Off in the tests, as in
@@ -1736,6 +1821,25 @@ class _FloorIntro extends ConsumerWidget {
     // rest by the fire, the merchant seated in the scene.
     final restMerchant = storeOpen && !storeShown;
     final bonfire = _bonfireNow(run, data, event) || restMerchant;
+    // Fire B: by the fire the page says nothing; the scene, its top strip
+    // and the foe's flag say it all (2.10.521).
+    if (bonfire && !restMerchant && !run.isDescent) {
+      final tags = _floorRedTags(ref, run, towerFloorOf(run, data));
+      if (tags.isEmpty) return const SizedBox.shrink();
+      // Under the top strip (back, number, weather), at the right.
+      return Padding(
+        key: const Key('tower_fire_tags'),
+        padding: const EdgeInsets.fromLTRB(8, 56, 0, 0),
+        child: Align(
+          alignment: Alignment.topRight,
+          child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 6,
+              runSpacing: 4,
+              children: tags),
+        ),
+      );
+    }
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone = storeOpen && storeShown;
@@ -1986,29 +2090,7 @@ class _FloorIntro extends ConsumerWidget {
                   child: Wrap(
                     spacing: 6,
                     runSpacing: 4,
-                    children: [
-                      // Rules 5's early floors: the forced ambush, foes first.
-                      if (towerAmbushFloor(run))
-                        towerTagBehind(
-                            InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
-                      // Rules 29: the fight's condition, told before it (an
-                      // Ambush, the Dark, the High Ground, a Shrine, Cramped).
-                      if (towerConditionOf(run, floor) case final c?
-                          when !(c == BattlefieldCondition.ambush &&
-                              towerAmbushFloor(run)))
-                        towerTagBehind(InkTag(towerConditionTag(ref, c),
-                            key: Key('tower_condition_${c.name}'), red: true)),
-                      // The Hex of a gamble card: this floor's foes 15% stronger.
-                      if (towerHexedOf(run))
-                        towerTagBehind(
-                            InkTag(tr(ref, 'tower_hex_tag'), red: true)),
-                      for (final a in floor.affixes)
-                        towerTagBehind(
-                            InkTag(tr(ref, affixLabelKey(a)), red: true)),
-                      for (var i = 0; i < floor.enemyIds.length; i++)
-                        if ((i == 0 && floor.elite) || floor.elitePack)
-                          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
-                    ],
+                    children: _floorRedTags(ref, run, floor),
                   ),
                 ),
               if (!bonfire) ...[
