@@ -274,8 +274,8 @@ Future<BossFrame> _plainFrameOf(String asset) =>
           ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
           : Rect.fromLTRB(
               minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
-      return _plainFramesDone[asset] = BossFrame(image, box,
-          dark: seen > 0 && lum / seen < darkFigureLimit);
+      return _plainFramesDone[asset] =
+          BossFrame(image, box, dark: seen > 0 && lum / seen < darkFigureLimit);
     });
 
 extension _FightSimple on _FightScreenState {
