@@ -381,10 +381,6 @@ void main() {
     await settle(tester, 6);
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    // The card taken is shown once more before it flies to its tab.
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-    }
     // The step is read once it is up in the language asked: the saved
     // language is read after the first frame (a cold run shows English for
     // a moment), so its own title is waited for, in that language, with the

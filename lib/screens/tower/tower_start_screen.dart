@@ -2,7 +2,6 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
-import 'dart:math' as math;
 
 import 'descent_words.dart';
 
@@ -38,6 +37,7 @@ import '../../data/tower/tower_discovery.dart' show TowerFeature;
 import 'tower_discovery.dart';
 import 'tower_vica.dart';
 import 'tower_entry_door.dart';
+import '../../widgets/tower_lights.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
 import 'tower_providers.dart';
@@ -314,18 +314,6 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
               zoom: ((ms - open) / zoomMs).clamp(0.0, 1.0),
               fade: ((ms - open - zoomMs) / 250).clamp(0.0, 1.0),
               overlay: (s, origin, room) {
-                // The question keeps 10 of air under the bar where the door's
-                // picture is cut at the top (a short phone with its bars): the
-                // words and buttons come down with it.
-                final lift = math.max(0.0, 10 - (origin.dy + 30 * s));
-                double y(double src) => origin.dy + src * s + lift;
-                Widget band(double src, double height, Widget child) =>
-                    Positioned(
-                        left: 16,
-                        right: 16,
-                        top: y(src),
-                        height: height,
-                        child: Center(child: child));
                 final descentCard =
                     descentOn && towerLockOpen(TowerFeature.descent, progress);
                 // Until the first win, a small closed sign in its place, once a
@@ -350,39 +338,62 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                     child: Opacity(
                       opacity: words,
                       child: Stack(children: [
-                        // The calm wall above the door: the question, then Enter.
-                        // The goal, under the question (2.10.445: a newcomer is
-                        // told what the climb is for).
-                        band(
-                            62,
-                            50,
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 34),
-                              child: Text(
-                                  tr(ref, 'tower_door_goal')
-                                      .replaceAll('{n}', '$towerTop'),
-                                  key: const Key('tower_door_goal'),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: inkPaper,
-                                      height: 1.25,
-                                      shadows: const [
-                                        Shadow(color: inkBlack, blurRadius: 6)
-                                      ])),
-                            )),
-                        band(
-                            30,
-                            40,
-                            Text(tr(ref, 'tower_enter_question'),
-                                key: const Key('tower_enter_question'),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                    fontFamily: InkFonts.display,
-                                    color: inkPaper,
-                                    shadows: const [
-                                      Shadow(color: inkBlack, blurRadius: 6)
-                                    ]))),
+                        // The tower's front, dark, with the best climb's
+                        // embers and a saved climb's fires (the user's
+                        // decision of 26 December 2026). It says what the
+                        // question and the goal's sentence said; Enter then
+                        // plays the door, which waits behind it.
+                        Positioned.fill(
+                            child: TowerLights(
+                          won: saved && !run.isDescent ? run.floorsCleared : 0,
+                          best: progress.bestFloor,
+                          footClear: foot +
+                              _enterHeight +
+                              (saved ? _continueHeight : 0),
+                          label: [
+                            tr(ref, 'tower_door_goal')
+                                .replaceAll('{n}', '$towerTop'),
+                            if (progress.bestFloor > 0)
+                              '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}.',
+                          ].join(' '),
+                        )),
+                        // A first visit, nothing won yet: the goal in one
+                        // line above the buttons (the tower is all dark, so
+                        // the picture alone says too little). Gone once a
+                        // window has been lit.
+                        if (progress.bestFloor == 0 &&
+                            (!saved || run.floorsCleared == 0))
+                          Positioned(
+                              left: 16,
+                              right: 16,
+                              top: room.height -
+                                  foot -
+                                  _enterHeight -
+                                  (saved ? _continueHeight : 0) -
+                                  32,
+                              height: 26,
+                              // On the thin dark band the page's small
+                              // lines stand on: it lies over the door.
+                              child: Center(
+                                  child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                    color: inkBlack.withValues(alpha: 0.82),
+                                    borderRadius: BorderRadius.circular(2)),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                        tr(ref, 'tower_door_goal')
+                                            .replaceAll('{n}', '$towerTop'),
+                                        key: const Key('tower_door_goal'),
+                                        maxLines: 1,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(color: inkPaper)),
+                                  ),
+                                ),
+                              ))),
                         // A climb under way (#1764, #1851): Continue is the
                         // main button, in Enter's place under the question,
                         // its floor under it; Enter (a new climb) the second
@@ -392,16 +403,16 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                           Positioned(
                               left: 16,
                               right: 16,
-                              top: y(106),
+                              top: room.height -
+                                  foot -
+                                  _enterHeight -
+                                  _continueHeight,
                               height: _continueHeight,
                               child: Center(child: continueBlock(run))),
                         Positioned(
                             left: 16,
                             right: 16,
-                            top: saved
-                                ? math.min(
-                                    y(276), room.height - foot - _enterHeight)
-                                : y(106),
+                            top: room.height - foot - _enterHeight,
                             height: _enterHeight,
                             child: Center(
                               child: SizedBox(
@@ -452,56 +463,40 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     ]);
   }
 
-  /// A climb under way: Continue, the main button, and its floor under it.
-  Widget continueBlock(TowerRun run) {
-    final theme = Theme.of(context);
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      SizedBox(
-        width: 190,
+  /// A climb under way: Continue, the main button, its floor on the
+  /// button's second line.
+  Widget continueBlock(TowerRun run) => SizedBox(
+        width: 210,
         child: InkButton(
           buttonKey: const Key('tower_continue'),
           primary: true,
-          height: 48,
-          minWidth: 190,
-          label: tr(ref, run.isDescent ? 'descent_continue' : 'tower_continue'),
+          height: _continueHeight - 16,
+          minWidth: 210,
+          label: [
+            tr(ref, run.isDescent ? 'descent_continue' : 'tower_continue'),
+            run.isDescent
+                ? _fill(tr(ref, 'descent_depth_short'),
+                    {'n': run.floor, 'max': descentDepths})
+                : _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
+          ].join('\n'),
           onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const TowerFloorScreen())),
         ),
-      ),
-      const SizedBox(height: 4),
-      // On a small dark band: it stands on the arch's stones.
-      DecoratedBox(
-        key: const Key('tower_continue_floor'),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.82),
-            borderRadius: BorderRadius.circular(2)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          child: Text(
-              run.isDescent
-                  ? _fill(tr(ref, 'descent_depth_short'),
-                      {'n': run.floor, 'max': descentDepths})
-                  : _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
-        ),
-      ),
-    ]);
-  }
+      );
 
   /// Enter's band; a new climb's when a climb is under way.
   static const double _enterHeight = 52;
 
   /// The Green Descent's card: its height and its gap to the page's foot.
-  static const double _descentCardHeight = 108;
+  static const double _descentCardHeight = 56;
   static const double _descentCardBottom = 8;
 
-  /// The closed sign's height (two short lines).
-  static const double _descentSignHeight = 54;
+  /// The closed sign's height (one line).
+  static const double _descentSignHeight = 44;
 
   /// The Green Descent before the first win: a small closed sign in the
   /// padlocked look of the Heat's closed levels (grey on black, a padlock),
-  /// its name and one line; a tap says how it opens. Nothing of what is
+  /// and its name; a tap says how it opens. Nothing of what is
   /// inside.
   Widget _descentSign(ThemeData theme) => Semantics(
         button: true,
@@ -525,21 +520,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                   size: IconSize.s16, color: inkGrey),
               const SizedBox(width: 8),
               Flexible(
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr(ref, 'descent_title'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                              fontFamily: InkFonts.display, color: inkGrey)),
-                      Text(tr(ref, 'descent_locked_line'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: inkGrey)),
-                    ]),
+                child: Text(tr(ref, 'descent_title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                        fontFamily: InkFonts.display, color: inkGrey)),
               ),
             ]),
           ),
@@ -547,10 +532,10 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       );
 
   /// The resume block (the button and the floor under it).
-  static const double _continueHeight = 80;
+  static const double _continueHeight = 72;
 
-  /// The Green Descent as a second card under the climb's: its name, one line
-  /// on what it is, and the button that begins it (tower_descent).
+  /// The Green Descent as one line under the climb's buttons: its name (a
+  /// tap says what it is) and the button that begins it (tower_descent).
   Widget _descentCard(ThemeData theme) => LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth;
@@ -568,16 +553,22 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
               ColoredBox(color: inkBlack.withValues(alpha: 0.9)),
               Positioned(
                 left: 20,
-                top: 12,
+                top: 8,
                 right: 20,
-                bottom: 12,
+                bottom: 8,
                 child: Row(children: [
+                  // Its sentence is said on a tap: the Descent's own first
+                  // page tells it.
                   Expanded(
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FittedBox(
+                    child: InkWell(
+                      key: const Key('tower_descent_about'),
+                      onTap: () => showImmersiveNotice(context,
+                          icon: Icons.info_outline,
+                          message: _fill(tr(ref, 'descent_start_line'),
+                              {'max': descentDepths})),
+                      child: Row(children: [
+                        Flexible(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(tr(ref, 'descent_title'),
@@ -586,19 +577,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                     fontFamily: InkFonts.display,
                                     color: inkPaper)),
                           ),
-                          const SizedBox(height: 4),
-                          // Larger text (x1.3) shortens the line rather than
-                          // overflow the card's 108 px.
-                          Flexible(
-                            child: Text(
-                                _fill(tr(ref, 'descent_start_line'),
-                                    {'max': descentDepths}),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: inkGrey)),
-                          ),
-                        ]),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.info_outline,
+                            size: IconSize.s16, color: inkGrey),
+                      ]),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   InkButton(

@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Provider, WidgetRef;
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -240,6 +242,48 @@ final actionPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
 /// The speed of a fight's animations (see [FightPace]).
 final animPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
     (ref) => _PaceNotifier('fight_anim_pace', isAction: false));
+
+/// The one fight speed the settings show (the UX review of 26 December): the
+/// three older settings (the dice speed, the action pace, the animation speed)
+/// measured one thing three ways. [slow], [normal] and [fast] are the paces,
+/// [faster] and [fastest] the dice at 2x and 4x (which override the paces).
+enum FightSpeed {
+  slow(DiceSpeed.normal, FightPace.slow),
+  normal(DiceSpeed.normal, FightPace.normal),
+  fast(DiceSpeed.normal, FightPace.fast),
+  faster(DiceSpeed.double, FightPace.fast),
+  fastest(DiceSpeed.quad, FightPace.fast);
+
+  const FightSpeed(this.dice, this.pace);
+
+  /// What it sets: the dice speed and both paces.
+  final DiceSpeed dice;
+  final FightPace pace;
+
+  /// The speed the three older settings come to, the nearest: a dice speed
+  /// above 1x wins; else the action pace (the animation speed follows it).
+  static FightSpeed of(DiceSpeed dice, FightPace action) => switch (dice) {
+        DiceSpeed.double => faster,
+        DiceSpeed.quad => fastest,
+        DiceSpeed.normal => switch (action) {
+            FightPace.slow => slow,
+            FightPace.normal => normal,
+            FightPace.fast => fast,
+          },
+      };
+}
+
+/// The fight speed now, from the three settings (an old choice is carried to
+/// the nearest speed).
+final fightSpeedProvider = Provider<FightSpeed>((ref) =>
+    FightSpeed.of(ref.watch(diceSpeedProvider), ref.watch(actionPaceProvider)));
+
+/// Sets the three settings to [speed].
+Future<void> setFightSpeed(WidgetRef ref, FightSpeed speed) async {
+  await ref.read(diceSpeedProvider.notifier).set(speed.dice);
+  await ref.read(actionPaceProvider.notifier).set(speed.pace);
+  await ref.read(animPaceProvider.notifier).set(speed.pace);
+}
 
 /// Whether a story choice that moves the clans says so, in a muted line
 /// under it: "Vigil +5 · Dominion −5" (v1.195, see politicsHint). A

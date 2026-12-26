@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,16 +66,34 @@ void main() {
         }
         expect(tester.getRect(cont).bottom,
             lessThanOrEqualTo(tester.getRect(enter).top));
-        // The floor on its dark band, right under Continue (it stands on the
-        // arch's stones).
-        final floor =
-            tester.getRect(find.byKey(const Key('tower_continue_floor')));
-        expect(floor.top, greaterThanOrEqualTo(tester.getRect(cont).bottom));
-        expect(floor.top - tester.getRect(cont).bottom, lessThan(12));
-        expect(find.text('Étage 7 sur 30'), findsOneWidget);
+        // The floor is the button's own second line (the user's decision of
+        // 26 December 2026: a short stack at the foot).
+        expect(find.byKey(const Key('tower_continue_floor')), findsNothing);
+        final floor = find.descendant(
+            of: cont, matching: find.textContaining('Étage 7 sur 30'));
+        expect(floor, findsOneWidget);
+        // Both lines fit: inside the button, none cut.
+        final words =
+            find.descendant(of: floor, matching: find.byType(RichText));
+        expect(tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
+            isFalse);
+        final button = tester.getRect(cont);
+        final text = tester.getRect(words);
+        expect(text.top, greaterThanOrEqualTo(button.top));
+        expect(text.bottom, lessThanOrEqualTo(button.bottom));
+        expect(text.left, greaterThanOrEqualTo(button.left));
+        expect(text.right, lessThanOrEqualTo(button.right));
         if (card) {
           final c = tester.getRect(find.byKey(const Key('tower_descent_card')));
           expect(tester.getRect(enter).overlaps(c), isFalse);
+          // The card is one line: its sentence is said on a tap of its name.
+          expect(find.textContaining('24 profondeurs'), findsNothing);
+          await tester.tap(find.byKey(const Key('tower_descent_about')));
+          await settleRounds(tester, rounds: 6, realMs: 20);
+          expect(find.textContaining('24 profondeurs'), findsOneWidget);
+          // The notice leaves by itself.
+          await tester.pump(const Duration(seconds: 8));
+          await tester.pump(const Duration(seconds: 1));
         }
         await tester.pumpWidget(const SizedBox());
       });

@@ -76,13 +76,6 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await tapKey('tower_continue');
   await tapKey('tower_fight');
   await settle(12);
-  final enter = find.text('Enter Battle');
-  if (enter.evaluate().isNotEmpty) {
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
-    await settle(14);
-  }
   return c;
 }
 

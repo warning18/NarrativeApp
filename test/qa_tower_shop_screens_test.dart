@@ -18,6 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
+    show towerLooksTabOn;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -34,6 +36,8 @@ Future<TowerProgress> _saved() async {
 }
 
 void main() {
+  setUp(() => towerLooksTabOn = true);
+  tearDown(() => towerLooksTabOn = false);
   freshBundlePerTest();
   testWidgets(
       'the marks shop buys, refuses, wears and shows on the real screen',
@@ -114,7 +118,7 @@ void main() {
 
     // The looks tab: a trim is bought (10), shown, hidden by a second tap.
     await tap('tower_marks_tab_2');
-    await tap('tower_trim_moth');
+    await tap('tower_buy_trim_moth');
     p = await _saved();
     expect(p.marks, 100 - purse.cost - 10);
     expect(p.trims, contains('moth'));

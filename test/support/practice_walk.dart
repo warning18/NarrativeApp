@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/tutorial/practice_fight.dart';
@@ -92,8 +94,7 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   // The first climb with the calling: "A practice fight first?"
   expect(find.text('Practice with Vica first?'), findsOneWidget);
   await tester.tap(find.byKey(const Key('practice_offer_yes')));
-  await pumpUntil(tester, () => shows('Enter Battle'));
-  await tester.tap(find.text('Enter Battle'));
+  // The practice opens on the fight itself (no pre-battle page).
   await settle(tester);
   await pumpUntil(tester, () => _stepOnScreen() != null);
 
@@ -113,8 +114,18 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       key = _stepOnScreen();
     }
     if (key == null) break;
+    // The Roll step shows again over a step that needs a thrown die while only
+    // Roll is on screen (a new round): the lesson's own steps stay as listed.
+    final again = key == 'practice_new_roll' && seen.contains(key);
     if (seen.isEmpty || seen.last != key) {
-      seen.add(key);
+      if (!again) seen.add(key);
+      // A repeat is only accepted when Roll is really the only button.
+      if (again) {
+        expect(
+            find.text(trFor(AppLanguage.en, 'roll_dice_button')), findsWidgets);
+        expect(find.text(trFor(AppLanguage.en, 'confirm_roll_button')),
+            findsNothing);
+      }
       await practiceShot?.call(tester, key);
     }
     final step = steps.firstWhere((s) => s.textKey == key);

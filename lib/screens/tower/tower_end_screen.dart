@@ -3,11 +3,12 @@
 // marks, another climb, the menu).
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/tower_lights.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../data/tower/descent_map.dart' show descentDepths;
-import '../../data/tower/tower_coins.dart' show towerPerks, towerTrims;
-import '../../data/tower/tower_tables.dart' show towerUnlocks;
 import '../../data/tower/tower_mastery.dart';
 import '../../data/tower/tower_clan_rank.dart';
 import '../../data/tower/tower_calling_name.dart';
@@ -30,6 +31,7 @@ import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_floor_screen.dart';
 import 'tower_providers.dart';
 import 'tower_recap_view.dart';
+import 'tower_marks_shop.dart' show towerMarksCounts;
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
 import 'tower_clan_rank_view.dart' show TowerClanEndCard;
@@ -189,15 +191,10 @@ class _TowerEndBody extends ConsumerWidget {
       }
     }
     final heatNew = won && !run.isDescent && run.heat > heatBefore;
-    // What the Marks can buy now (the number lights only when it is above 0).
-    final buyable = [
-      for (final u in towerUnlocks)
-        if (progress.canBuy(u.id)) u,
-      for (final pk in towerPerks)
-        if (progress.canBuyPerk(pk.id)) pk,
-      for (final t in towerTrims)
-        if (progress.canBuyTrim(t.id)) t,
-    ].length;
+    // What the Marks can buy now (the number lights only when it is above 0):
+    // the Marks screen's own count.
+    final counts = towerMarksCounts(progress);
+    final buyable = counts.unlocks + counts.perks + counts.looks;
 
     Widget wide(double w, Widget b) => SizedBox(width: w, child: b);
     return Scaffold(
@@ -216,6 +213,27 @@ class _TowerEndBody extends ConsumerWidget {
                 ? null
                 : towerEndPlate(won: won),
             child: Stack(children: [
+              // The tower behind the page (the user's decision of 26
+              // December 2026): the best climb's embers, the floor of the
+              // fall in red, held in the gap above the buttons; the whole
+              // front lit for a win.
+              if (run.status != TowerStatus.abandoned)
+                Positioned.fill(
+                    child: TowerLights(
+                  descent: run.isDescent,
+                  won: won ? run.floorReached : run.floorsCleared,
+                  best: math.max(run.floorReached,
+                      run.isDescent ? progress.bestDepth : progress.bestFloor),
+                  fell: won ? null : run.floorReached,
+                  focus: won ? null : run.floorReached,
+                  focusAt: 0.71,
+                  topClear: 100,
+                  veil: 0.58,
+                  label: tr(ref,
+                          towerKeyFor('tower_best', descent: run.isDescent))
+                      .replaceAll('{n}',
+                          '${math.max(run.floorReached, run.isDescent ? progress.bestDepth : progress.bestFloor)}'),
+                )),
               if (inkSnowFieldOf(context) case final snow?)
                 Positioned.fill(child: SnowFlakesLayer(field: snow)),
               SafeArea(
