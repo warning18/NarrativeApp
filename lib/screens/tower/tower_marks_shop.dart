@@ -16,10 +16,14 @@ import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
-import '../../widgets/ink_button.dart' show InkButton;
 import '../../widgets/ink_popup.dart';
 
 /// Unlocks | Perks | Looks.
+/// Whether the Looks tab shows. The trims are bought here but nothing draws
+/// them yet (the banner's trim), so the tab stays hidden, and the trims a
+/// player already bought stay in the save. A test turns it on.
+bool towerLooksTabOn = false;
+
 class TowerMarksTabs extends ConsumerWidget {
   const TowerMarksTabs(
       {super.key,
@@ -44,11 +48,16 @@ class TowerMarksTabs extends ConsumerWidget {
       // Clan rank (a trial, off by default): the clans' ranks.
       if (towerClanRankSwitchOn(ref)) 'tower_clans_tab',
     ];
+    // The tabs keep their numbers (the Looks stay 2 when hidden).
+    final shown = [
+      for (var i = 0; i < keys.length; i++)
+        if (i != 2 || towerLooksTabOn) i,
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(children: [
-        for (var i = 0; i < keys.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
+        for (final i in shown) ...[
+          if (i != shown.first) const SizedBox(width: 6),
           Expanded(
             child: InkWell(
               key: Key('tower_marks_tab_$i'),
@@ -142,9 +151,11 @@ class _PerkPicture extends StatelessWidget {
   }
 }
 
-/// The Buy button of the shop: the same one everywhere, the price on it.
-class _BuyButton extends StatelessWidget {
-  const _BuyButton(
+/// The Buy button of the shop: the same one everywhere, the price on it. The
+/// game's flat red (the fight's own), one size, never slanted; when it cannot
+/// be paid, black with a grey line.
+class TowerBuyButton extends StatelessWidget {
+  const TowerBuyButton(
       {super.key,
       required this.ref,
       required this.cost,
@@ -156,12 +167,29 @@ class _BuyButton extends StatelessWidget {
   final bool can;
   final VoidCallback onBuy;
 
+  /// Every Buy button is this wide and tall.
+  static const double width = 124, height = 40;
+
   @override
-  Widget build(BuildContext context) => InkButton(
-        primary: can,
-        height: 40,
-        label: '${tr(ref, 'tower_buy')} \u00b7 $cost',
-        onPressed: can ? onBuy : null,
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        height: height,
+        child: Material(
+          color: can ? inkRed : inkBlack,
+          shape: RoundedRectangleBorder(
+              side: can ? BorderSide.none : const BorderSide(color: inkGrey),
+              borderRadius: BorderRadius.circular(2)),
+          child: InkWell(
+            onTap: can ? onBuy : null,
+            child: Center(
+              child: Text('${tr(ref, 'tower_buy')} \u00b7 $cost',
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontFamily: InkFonts.display,
+                      color: can ? inkPaper : inkGrey)),
+            ),
+          ),
+        ),
       );
 }
 
@@ -282,7 +310,7 @@ class TowerPerksTab extends ConsumerWidget {
                         .replaceAll('{n}', '${slot + 1}'))
             : owned
                 ? _status(context, tr(ref, 'tower_perk_owned'))
-                : _BuyButton(
+                : TowerBuyButton(
                     key: Key('tower_buy_perk_${perk.id}'),
                     ref: ref,
                     cost: perk.cost,
@@ -402,12 +430,14 @@ class TowerLooksTab extends ConsumerWidget {
                                   size: IconSize.s16, color: inkGrey)
                               : SizedBox(
                                   width: double.infinity,
-                                  child: _BuyButton(
-                                      key: Key('tower_buy_trim_${trim.id}'),
-                                      ref: ref,
-                                      cost: trim.cost,
-                                      can: can,
-                                      onBuy: () => notifier.buyTrim(trim.id))),
+                                  child: FittedBox(
+                                      child: TowerBuyButton(
+                                          key: Key('tower_buy_trim_${trim.id}'),
+                                          ref: ref,
+                                          cost: trim.cost,
+                                          can: can,
+                                          onBuy: () =>
+                                              notifier.buyTrim(trim.id)))),
                 ]),
               ),
             ),

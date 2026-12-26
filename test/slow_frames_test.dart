@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/main.dart';
@@ -177,6 +178,7 @@ void main() {
         .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
     await tester.pump(const Duration(milliseconds: 500));
     final tile = find.byKey(const Key('slow_frames_setting'));
+    await openSettingsFoldFor(tester, tile);
     await tester.scrollUntilVisible(tile, 300,
         scrollable: find.byType(Scrollable).first);
     expect(find.byKey(const Key('slow_frames_copy')), findsNothing,

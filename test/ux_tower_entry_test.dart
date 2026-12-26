@@ -74,13 +74,14 @@ void main() {
     expect(button('tower_climb').primary, isFalse);
   });
 
-  testWidgets('the record line leads the Marks screen', (tester) async {
+  testWidgets('the Marks screen carries no record line (round 2: less on it)',
+      (tester) async {
     await boot(tester);
     await tester.tap(find.byKey(const Key('tower_marks_button')));
     await settleRounds(tester, rounds: 12, realMs: 20);
     expect(find.byType(TowerMarksScreen), findsOneWidget);
-    expect(find.byKey(const Key('tower_record_line')), findsOneWidget);
-    expect(find.textContaining('Best floor 0'), findsOneWidget);
+    expect(find.byKey(const Key('tower_record_line')), findsNothing);
+    expect(find.byKey(const Key('tower_marks_balance')), findsOneWidget);
   });
 
   test('the zoom grows evenly and never shrinks', () {

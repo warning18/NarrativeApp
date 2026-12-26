@@ -174,6 +174,8 @@ class TowerClanRow extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
             content: Text([
+          // The rank's name moved here from the tile (pips say the rank).
+          if (rank >= 1) '$rank \u00b7 ${towerClanRankName(ref, rank)}',
           if (towerClanMotto(ref, clan).isNotEmpty) towerClanMotto(ref, clan),
           if (next != null)
             tr(ref, 'tower_clan_next_at')
@@ -188,7 +190,8 @@ class TowerClanRow extends ConsumerWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _disc(clan, size: 76, gold: rank >= 5),
           const SizedBox(height: 8),
-          Text(towerClanTitle(ref, clan),
+          // The full two-word name, on two lines in the tile.
+          Text(towerClanFull(ref, clan),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

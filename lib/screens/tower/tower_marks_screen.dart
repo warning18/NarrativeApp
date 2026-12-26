@@ -93,15 +93,12 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                       Text(tr(ref, 'tower_owned')),
                     ])
                   else
-                    InkButton(
-                      buttonKey: Key('tower_buy_${u.id}'),
-                      onPaper: true,
-                      primary: progress.canBuy(u.id),
-                      label:
-                          '${tr(ref, 'tower_buy')} \u00b7 ${progress.unlockCost(u)}',
-                      onPressed: progress.canBuy(u.id)
-                          ? () => ref.read(towerProvider.notifier).buy(u.id)
-                          : null,
+                    TowerBuyButton(
+                      key: Key('tower_buy_${u.id}'),
+                      ref: ref,
+                      cost: progress.unlockCost(u),
+                      can: progress.canBuy(u.id),
+                      onBuy: () => ref.read(towerProvider.notifier).buy(u.id),
                     ),
                 ],
               ),
