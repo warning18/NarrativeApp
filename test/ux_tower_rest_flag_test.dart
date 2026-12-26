@@ -75,7 +75,8 @@ void main() {
             child: MaterialApp(home: TowerFloorScreen()))));
     await settleRounds(tester, rounds: 30, realMs: 20);
 
-    expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
+    // By the fire the page says nothing more (QA's fire guard: no title).
+    expect(find.byKey(const Key('tower_cleared')), findsNothing);
     expect(find.byKey(const Key('tower_bonfire')), findsOneWidget);
     expect(find.byKey(const Key('tower_refuse')), findsNothing,
         reason: 'no Continue: the flag goes on');
