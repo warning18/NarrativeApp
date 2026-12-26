@@ -621,13 +621,13 @@ class ClanHandFan extends StatelessWidget {
     if (upW * ratio + lift > room) {
       upW = math.max(minRest, (room - lift) / ratio);
     }
-    // Two rows for four cards or more, when they give the larger cards (a
-    // short room keeps one row, its edges overlapping more).
+    // Two rows for four cards or more, the first choice, unless one row
+    // gives cards more than a tenth larger (a short room).
     final cols0 = (n + 1) ~/ 2;
     final gridW = math.min(
         (width - (cols0 - 1) * gap) / cols0, ((room - gap) / 2) / ratio);
     final rowW = math.min((width - 8) / (n - (n - 1) * 0.3), upW * 0.86);
-    final rows = n >= 4 && gridW >= rowW;
+    final rows = n >= 4 && gridW >= rowW * 0.9;
     final List<Rect> slots;
     final double handH;
     if (!rows) {

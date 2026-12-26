@@ -234,7 +234,8 @@ String towerClanName(WidgetRef ref, String clanId) =>
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
 String _towerRippleLine(
-    WidgetRef ref, String clanId, TowerRun run, TowerData data) {
+    WidgetRef ref, String clanId, TowerRun run, TowerData data,
+    {bool others = false}) {
   // What the card really moves, as the clan line beside it counts
   // (tower_oath_line.dart): the oath's way before an oath is sworn (a gift
   // counts double there since 2.10.450), the skill rank after it. The
@@ -250,8 +251,9 @@ String _towerRippleLine(
   }));
   return [
     for (final key in towerClanRipple(clanId, data.clans, heat: run.heat).keys)
-      if ((after[key] ?? 0) - (before[key] ?? 0) case final n when n != 0)
-        '${towerClanName(ref, key)} ${n > 0 ? '+' : ''}$n',
+      if (!others || key != clanId)
+        if ((after[key] ?? 0) - (before[key] ?? 0) case final n when n != 0)
+          '${towerClanName(ref, key)} ${n > 0 ? '+' : ''}$n',
   ].join(' · ');
 }
 
@@ -467,16 +469,23 @@ String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
 
 /// The pips of a gift card of [clan] (tower_oath_line.dart), null after an oath.
 ({String word, int now, int gain, int max})? _oathPipsOf(
-    WidgetRef ref, TowerRun run, TowerData data, String clan) {
+    WidgetRef ref, TowerRun run, TowerData data, TowerReward reward) {
+  final clan = reward.clan;
   final p = towerOathPipsFor(run, data, clan);
-  return p == null
-      ? null
-      : (
-          word: tr(ref, 'tower_oath_word'),
-          now: p.now,
-          gain: p.gain,
-          max: p.max
-        );
+  if (p == null) return null;
+  // What taking this very card moves (the standing after it, less the
+  // standing now, as Core counts it): the face shows it as new pips and
+  // "+n" (2.10.520: a flat two said +2 where the card moved by 1).
+  final before = towerOathStandingOf(run, data)[clan] ?? 0;
+  final after = towerOathStandingOf(
+          run.copyWith(taken: {...run.taken, 1 << 20: reward}), data)[clan] ??
+      0;
+  return (
+    word: tr(ref, 'tower_oath_word'),
+    now: p.now,
+    gain: (after - before).clamp(0, p.max - p.now),
+    max: p.max
+  );
 }
 
 /// Whether [run]'s table is dealt as a hand of styled cards (rules 2's loot
@@ -678,7 +687,7 @@ Widget _styledCardFor(
     style: style,
     kind: reward.kind == TowerRewardKind.gear
         ? _towerGearKindWord(ref, reward.id, t.kind)
-        : t.kind,
+        : _towerKindWithElement(ref, run, data, reward, t.kind, data0),
     name: t.name,
     text: text,
     vignette: ground == null ? vignette : emblem!,
@@ -740,7 +749,7 @@ Widget _styledCardFor(
                                   descent: run.isDescent)),
                       ].join('\n')
                     : null,
-    notePips: gift ? _oathPipsOf(ref, run, data, reward.clan) : null,
+    notePips: gift ? _oathPipsOf(ref, run, data, reward) : null,
     // A caster's die with no Mana face: the warning's rust (#1861).
     noteColor: reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.clanOath
@@ -752,6 +761,21 @@ Widget _styledCardFor(
     cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
+}
+
+/// A skill card's kind line: with its element ("Compétence · Feu") when it
+/// has no effect line to say it (2.10.520: the corner badge that showed it
+/// is gone).
+String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
+    TowerReward reward, String kind, Map<String, dynamic> row) {
+  if (reward.kind != TowerRewardKind.skill &&
+      reward.kind != TowerRewardKind.rankUp) {
+    return kind;
+  }
+  if (towerCardPowerLine(ref, run, data, reward) != null) return kind;
+  final element = '${row['element'] ?? ''}';
+  if (element.isEmpty || element == 'None') return kind;
+  return '$kind · ${elementLabel(element, ref.watch(appLanguageProvider))}';
 }
 
 /// The kind line of a gear card (v2.10.411): the piece's own category, in the
@@ -1479,12 +1503,14 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               key: const Key('tower_card_gear_effect'),
               style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
-      if (reward.clan.isNotEmpty) ...[
-        Text(_towerRippleLine(ref, reward.clan, widget.run, widget.data),
-            style: theme.textTheme.bodySmall),
-        Text(towerClanLine(ref, widget.run, widget.data, reward.clan),
-            style: theme.textTheme.bodySmall),
-      ],
+      // A clan's card: its own standing is on its face (the pips, or the
+      // rank once sworn); here only the other clans it moves, if any.
+      if (reward.clan.isNotEmpty)
+        if (_towerRippleLine(ref, reward.clan, widget.run, widget.data,
+                others: true)
+            case final others when others.isNotEmpty)
+          Text(tr(ref, 'tower_ripple_also').replaceAll('{list}', others),
+              style: theme.textTheme.bodySmall),
     ];
     // The guards find the held card's words by this key, even when the card
     // says them all.
@@ -1709,7 +1735,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     // (#1764, #1882). The header at the top; under it the hand and its words, centred in
     // the room left, the words in a place of their own so nothing jumps
     // when a card is taken in hand (2.10.519). A short room scrolls.
-    const wordsRoom = 64.0;
+    // A Level Up's radar sits beside the words, in their room, so the hand
+    // and all under it fit above Take without a scroll (a scrolled page cut
+    // the raised card's top, QA 26 Dec).
+    const radarSide = 150.0;
+    final wordsRoom = radar != null ? radarSide + 16 : 64.0;
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1773,20 +1803,25 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             onSwipeUp: _choose,
                           ),
                           ConstrainedBox(
-                            constraints:
-                                const BoxConstraints(minHeight: wordsRoom),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 6, 8, 0),
-                              // The words under the hand: the fall goes behind them
-                              // too.
-                              child: InkSeasonBehind(minWidth: 0, child: words),
+                            constraints: BoxConstraints(minHeight: wordsRoom),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 6, 8, 0),
+                                    // The words under the hand: the fall goes
+                                    // behind them too.
+                                    child: InkSeasonBehind(
+                                        minWidth: 0, child: words),
+                                  ),
+                                ),
+                                if (radar != null)
+                                  SizedBox(width: radarSide, child: radar),
+                              ],
                             ),
                           ),
-                          // The radar (a Level Up) scrolls with the hand.
-                          if (radar != null)
-                            Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: radar),
                           if (widget.controls != null) widget.controls!,
                         ],
                       ),
@@ -1829,7 +1864,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             onSkip: levelUp || _done || widget.boon ? null : () => _pick(null),
           );
     // No skip on a Level Up, nor on a boon bought; the loot keeps its mark.
-    final notNow = tr(ref, 'tower_not_now');
+    // What the bracket holds stays on one line ("(+2 pièces)" broke in
+    // two, QA 26 Dec).
+    final notNow = tr(ref, 'tower_not_now').replaceAllMapped(
+        RegExp(r'\([^)]*\)'), (m) => m[0]!.replaceAll(' ', '\u00a0'));
     final refuse = levelUp || widget.boon
         ? null
         : TextButton(
@@ -1852,7 +1890,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             final style = Theme.of(context).textTheme.labelLarge;
             final scaler = MediaQuery.textScalerOf(context);
             bool whole(String words, double room) => words
-                .split(RegExp(r'\s+'))
+                .split(RegExp(r'[ \n]+'))
                 .every((w) => _wordWidth(w, style, scaler) <= room);
             final side = coins == null ||
                 refuse == null ||

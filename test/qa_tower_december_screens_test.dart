@@ -236,15 +236,19 @@ void main() {
     final rig = await _open(tester, run);
     await tester.tap(_key('tower_card_$card'), warnIfMissed: false);
     await rig.settle(10);
-    // "<clan> +n · ...": the clan's own part leads the line.
-    final lines = [
-      for (final t in tester.widgetList<Text>(find.byType(Text)))
-        if (RegExp(r'^\S.* \+\d+( · |$)').hasMatch(t.data ?? '')) t.data!,
-    ];
-    expect(lines, isNotEmpty, reason: 'the clan line is on the screen');
-    for (final line in lines) {
-      expect(line.split(' · ').first, endsWith(' +$moved'), reason: line);
-    }
+    // The clan's own move is on the card in hand, after its pips ("+n",
+    // 2.10.520: one place only, the face; the line under the hand went).
+    expect(
+        find.descendant(
+            of: _key('tower_card_$card'),
+            matching: find.byKey(const Key('tower_oath_gain'))),
+        findsOneWidget,
+        reason: 'the clan\'s move is on the card');
+    expect(
+        find.descendant(
+            of: _key('tower_card_$card'), matching: find.text('+$moved')),
+        findsOneWidget,
+        reason: 'what the clan really moves by');
   });
 }
 

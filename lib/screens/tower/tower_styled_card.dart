@@ -413,186 +413,191 @@ class TowerStyledCard extends StatelessWidget {
       ),
       Expanded(
         flex: (_roomy || (small && panel != null)) ? 10 : 8,
-        child: DecoratedBox(
-          decoration: panel == null
-              ? const BoxDecoration()
-              : BoxDecoration(
-                  image: DecorationImage(
-                      image: AssetImage(panel!.asset),
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.none)),
-          child: Padding(
-            // On a panel the text keeps to Art's safe area (about 8 px in from
-            // the sides and 6 from the top and bottom, in the panel's 96 px);
-            // the kind word clears the parchment's top frame (it was cut).
-            padding: panel == null
-                ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
-                : panel!.padding,
-            child: LayoutBuilder(builder: (context, box) {
-              final Widget words = contents != null
-                  ? Center(
-                      child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _ContentsRow(contents!, ink)))
-                  : stats.isNotEmpty
-                      ? _StatRows(stats, statsMore, ink)
-                      // The words shrink, then give lines up with an ellipsis, to
-                      // stay inside their box: at French 320 with the text
-                      // setting at 1.3x they ran under the standing line below.
-                      : FitWordsText(text,
-                          textAlign: TextAlign.center,
-                          fitHeight: true,
-                          intrinsicSafe: true,
-                          minScale: 0.7,
-                          maxLines: note == null
-                              ? (small ? 7 : 5)
-                              : (_longNote ? 4 : 3),
-                          // Under an effect line the words are its
-                          // colour: smaller, dimmer, in italics.
-                          style: power != null
-                              ? inkProse(small ? 7.5 : 8,
-                                      ink.withValues(alpha: 0.72))
-                                  .copyWith(fontStyle: FontStyle.italic)
-                              : inkProse(
-                                  small ? 8 : (_longNote ? 8.5 : 9.5), ink));
-              return Column(children: [
-                if (!atRest)
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (kindIcon != null) ...[
-                      kindIcon!,
-                      const SizedBox(width: 3)
-                    ],
-                    Flexible(
-                      child: Text(kind.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: inkProse(8, ink.withValues(alpha: 0.75))
-                              .copyWith(
-                                  letterSpacing: small ? 0.2 : 0.6,
-                                  fontWeight: FontWeight.w700)),
-                    ),
-                  ]),
-                if (!atRest) SizedBox(height: small ? 0 : 2),
-                if (faces != null) ...[
-                  Text(text,
-                      textAlign: TextAlign.center,
-                      style: inkDisplay(15, ink, height: 1.05)),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Center(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: faces),
-                    ),
-                  ),
-                ] else if (power != null)
-                  // The effect first, on its own lines: a long one (an oath's
-                  // gain, a fusion's parts) a size down, so it is read whole.
-                  // It shares the card's room with the words and takes only the
-                  // whole lines that fit (a short panel with a note under it
-                  // overflowed by a few px), the words what it leaves.
-                  Expanded(
-                    child: LayoutBuilder(builder: (context, room) {
-                      final size = small
-                          ? 8.5
-                          : power!.length > 26
-                              ? 9.0
-                              : 11.0;
-                      final line =
-                          MediaQuery.textScalerOf(context).scale(size) * 1.15;
-                      final want = small || power!.length > 26 ? 3 : 2;
-                      final fit = ((room.maxHeight - 2) / line).floor();
-                      final lines = math.min(want, fit);
-                      if (lines < 1) return words;
-                      // The words give way when less than one whole line of
-                      // them is left under the effect (#1941: a two-line
-                      // effect put the italic line over the oath's row).
-                      final left = room.maxHeight - 2 - lines * line;
-                      final wordLine =
-                          MediaQuery.textScalerOf(context).scale(8) * 1.3;
-                      final roomForWords = left >= wordLine && !atRest;
-                      return Column(children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
-                          child: Text(power!,
-                              key: const Key('tower_card_power'),
-                              textAlign: TextAlign.center,
-                              maxLines: lines,
-                              overflow: TextOverflow.ellipsis,
-                              style: inkProse(size, ink).copyWith(
-                                  fontWeight: FontWeight.w800, height: 1.15)),
-                        ),
-                        if (roomForWords) Expanded(child: words),
-                      ]);
-                    }),
-                  ),
-                if (faces != null || power == null) Expanded(child: words),
-                if (note != null)
-                  Padding(
-                    padding: EdgeInsets.only(
-                        top: noteColor == null ? 0 : 6, bottom: 3),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (noteIcon != null) ...[
-                            noteIcon!,
-                            const SizedBox(width: 3)
-                          ],
-                          Flexible(
-                            child: notePips == null
-                                ? Text(note!,
-                                    textAlign: TextAlign.center,
-                                    maxLines: _longNote ? 3 : 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: inkProse(
-                                        8,
-                                        noteColor ??
-                                            ink.withValues(alpha: 0.85)))
-                                : Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      TowerOathPips(
-                                          word: notePips!.word,
-                                          now: notePips!.now,
-                                          gain: notePips!.gain,
-                                          max: notePips!.max,
-                                          color: ink.withValues(alpha: 0.85)),
-                                      if (_longNote)
-                                        Text(
-                                            note!
-                                                .split('\n')
-                                                .skip(1)
-                                                .join('\n'),
-                                            textAlign: TextAlign.center,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: inkProse(8,
-                                                ink.withValues(alpha: 0.85))),
-                                    ],
-                                  ),
-                          ),
-                        ]),
-                  ),
-                if (cost != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(cost!,
-                        key: const Key('tower_card_cost'),
+        // The panel spans the card's whole width, whatever its words take
+        // (a resting card's shorter words left a strip of stock each side).
+        child: SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: panel == null
+                ? const BoxDecoration()
+                : BoxDecoration(
+                    image: DecorationImage(
+                        image: AssetImage(panel!.asset),
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none)),
+            child: Padding(
+              // On a panel the text keeps to Art's safe area (about 8 px in from
+              // the sides and 6 from the top and bottom, in the panel's 96 px);
+              // the kind word clears the parchment's top frame (it was cut).
+              padding: panel == null
+                  ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
+                  : panel!.padding,
+              child: LayoutBuilder(builder: (context, box) {
+                final Widget words = contents != null
+                    ? Center(
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _ContentsRow(contents!, ink)))
+                    : stats.isNotEmpty
+                        ? _StatRows(stats, statsMore, ink)
+                        // The words shrink, then give lines up with an ellipsis, to
+                        // stay inside their box: at French 320 with the text
+                        // setting at 1.3x they ran under the standing line below.
+                        : FitWordsText(text,
+                            textAlign: TextAlign.center,
+                            fitHeight: true,
+                            intrinsicSafe: true,
+                            minScale: 0.7,
+                            maxLines: note == null
+                                ? (small ? 7 : 5)
+                                : (_longNote ? 4 : 3),
+                            // Under an effect line the words are its
+                            // colour: smaller, dimmer, in italics.
+                            style: power != null
+                                ? inkProse(small ? 7.5 : 8,
+                                        ink.withValues(alpha: 0.72))
+                                    .copyWith(fontStyle: FontStyle.italic)
+                                : inkProse(
+                                    small ? 8 : (_longNote ? 8.5 : 9.5), ink));
+                return Column(children: [
+                  if (!atRest)
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      if (kindIcon != null) ...[
+                        kindIcon!,
+                        const SizedBox(width: 3)
+                      ],
+                      Flexible(
+                        child: Text(kind.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: inkProse(8, ink.withValues(alpha: 0.75))
+                                .copyWith(
+                                    letterSpacing: small ? 0.2 : 0.6,
+                                    fontWeight: FontWeight.w700)),
+                      ),
+                    ]),
+                  if (!atRest) SizedBox(height: small ? 0 : 2),
+                  if (faces != null) ...[
+                    Text(text,
                         textAlign: TextAlign.center,
-                        style: inkProse(10, inkRed)
-                            .copyWith(fontWeight: FontWeight.w800)),
-                  ),
-                if (nudge != null)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                        border: Border.all(color: ink, width: 1.2),
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Text(nudge!,
-                        style: inkProse(9.5, ink)
-                            .copyWith(fontWeight: FontWeight.w800)),
-                  ),
-              ]);
-            }),
+                        style: inkDisplay(15, ink, height: 1.05)),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+                      ),
+                    ),
+                  ] else if (power != null)
+                    // The effect first, on its own lines: a long one (an oath's
+                    // gain, a fusion's parts) a size down, so it is read whole.
+                    // It shares the card's room with the words and takes only the
+                    // whole lines that fit (a short panel with a note under it
+                    // overflowed by a few px), the words what it leaves.
+                    Expanded(
+                      child: LayoutBuilder(builder: (context, room) {
+                        final size = small
+                            ? 8.5
+                            : power!.length > 26
+                                ? 9.0
+                                : 11.0;
+                        final line =
+                            MediaQuery.textScalerOf(context).scale(size) * 1.15;
+                        final want = small || power!.length > 26 ? 3 : 2;
+                        final fit = ((room.maxHeight - 2) / line).floor();
+                        final lines = math.min(want, fit);
+                        if (lines < 1) return words;
+                        // The words give way when less than one whole line of
+                        // them is left under the effect (#1941: a two-line
+                        // effect put the italic line over the oath's row).
+                        final left = room.maxHeight - 2 - lines * line;
+                        final wordLine =
+                            MediaQuery.textScalerOf(context).scale(8) * 1.3;
+                        final roomForWords = left >= wordLine && !atRest;
+                        return Column(children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Text(power!,
+                                key: const Key('tower_card_power'),
+                                textAlign: TextAlign.center,
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                                style: inkProse(size, ink).copyWith(
+                                    fontWeight: FontWeight.w800, height: 1.15)),
+                          ),
+                          if (roomForWords) Expanded(child: words),
+                        ]);
+                      }),
+                    ),
+                  if (faces != null || power == null) Expanded(child: words),
+                  if (note != null)
+                    Padding(
+                      padding: EdgeInsets.only(
+                          top: noteColor == null ? 0 : 6, bottom: 3),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (noteIcon != null) ...[
+                              noteIcon!,
+                              const SizedBox(width: 3)
+                            ],
+                            Flexible(
+                              child: notePips == null
+                                  ? Text(note!,
+                                      textAlign: TextAlign.center,
+                                      maxLines: _longNote ? 3 : 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: inkProse(
+                                          8,
+                                          noteColor ??
+                                              ink.withValues(alpha: 0.85)))
+                                  : Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TowerOathPips(
+                                            word: notePips!.word,
+                                            now: notePips!.now,
+                                            gain: notePips!.gain,
+                                            max: notePips!.max,
+                                            color: ink.withValues(alpha: 0.85)),
+                                        if (_longNote)
+                                          Text(
+                                              note!
+                                                  .split('\n')
+                                                  .skip(1)
+                                                  .join('\n'),
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: inkProse(8,
+                                                  ink.withValues(alpha: 0.85))),
+                                      ],
+                                    ),
+                            ),
+                          ]),
+                    ),
+                  if (cost != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(cost!,
+                          key: const Key('tower_card_cost'),
+                          textAlign: TextAlign.center,
+                          style: inkProse(10, inkRed)
+                              .copyWith(fontWeight: FontWeight.w800)),
+                    ),
+                  if (nudge != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                          border: Border.all(color: ink, width: 1.2),
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Text(nudge!,
+                          style: inkProse(9.5, ink)
+                              .copyWith(fontWeight: FontWeight.w800)),
+                    ),
+                ]);
+              }),
+            ),
           ),
         ),
       ),
