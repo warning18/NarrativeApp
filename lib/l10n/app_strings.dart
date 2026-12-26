@@ -4682,6 +4682,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap the flag to fight.',
     AppLanguage.fr: 'Touchez le drapeau pour combattre.',
   },
+  // The first fire whose flag tells a setback (2.10.523): what "DEX 65 %"
+  // is, once.
+  'discover_setback': {
+    AppLanguage.en: 'After this fight, a test of {stat}.',
+    AppLanguage.fr: 'Après ce combat, un test de {stat}.',
+  },
   'discover_foedie': {
     AppLanguage.en:
         'That ? is the enemy’s next move. With more Perception, you can read it.',
