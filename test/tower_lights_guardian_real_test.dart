@@ -100,6 +100,10 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 40)));
     }
     expect(end.won, isTrue, reason: 'the warden was not beaten');
+    // One tap on the win ("Victory!" and its loot): it may skip that beat,
+    // never the tower's second that follows.
+    await tester.tapAt(const Offset(206, 300));
+    await tester.pump(const Duration(milliseconds: 50));
     expect(
         await end.leave(meanwhile: () async {
           if (!has('mercy_finish')) return;
@@ -126,10 +130,17 @@ void main() {
     expect(saved.floorsCleared, 5,
         reason: 'closed during the second, the warden would be fought again');
 
-    // The second ends by itself, on the floor page.
-    await tester.pump(const Duration(milliseconds: 1200));
+    // One tap skips the second, and lands on nothing of the page under it.
+    await tester.tapAt(const Offset(206, 430));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await settle(6);
     expect(moment, findsNothing);
     expect(find.byType(FightScreen), findsNothing);
+    final after = TowerRun.fromJson(
+        jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>);
+    expect(after.floor, 5);
+    expect(after.held, isNull, reason: 'the tap took no card');
+    expect(after.offer, saved.offer, reason: 'the tap chose nothing');
   }, timeout: const Timeout(Duration(minutes: 3)));
 }
