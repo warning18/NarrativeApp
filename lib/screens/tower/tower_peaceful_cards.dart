@@ -304,24 +304,24 @@ class TowerParleyCard extends ConsumerWidget {
       child: towerEventColumn(context, [
         if (lead != null) lead!,
         if (!towerEventLean)
-        _Head(
-          figure: towerOfficerClans.contains(clanId)
-              ? const TowerNpcFigure('guardian')
-              : foeId == null
-                  ? null
-                  : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
-          children: [
-            TowerEventTag(
-                PixelGlyphs.towerParley, tr(ref, 'tower_parley'), inkPaper),
-            const SizedBox(height: 6),
-            Text(tr(ref, 'tower_parley_title'),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: InkFonts.display)),
-            Text(tr(ref, 'tower_parley_body'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ],
-        ),
+          _Head(
+            figure: towerOfficerClans.contains(clanId)
+                ? const TowerNpcFigure('guardian')
+                : foeId == null
+                    ? null
+                    : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
+            children: [
+              TowerEventTag(
+                  PixelGlyphs.towerParley, tr(ref, 'tower_parley'), inkPaper),
+              const SizedBox(height: 6),
+              Text(tr(ref, 'tower_parley_title'),
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontFamily: InkFonts.display)),
+              Text(tr(ref, 'tower_parley_body'),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
         if (faction != null) ...[
           const SizedBox(height: 8),
           ClanDisc(faction, size: 28, name: true),

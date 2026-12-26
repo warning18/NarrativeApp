@@ -2504,8 +2504,7 @@ class _FloorIntro extends ConsumerWidget {
         children: [
           // Pinned, the line scrolls with the card's words.
           if (pin)
-            Flexible(
-                child: TowerEventPin(lead: lead, child: modalCard))
+            Flexible(child: TowerEventPin(lead: lead, child: modalCard))
           else ...[
             lead,
             const SizedBox(height: 8),
