@@ -44,10 +44,22 @@ class InkNamePlate extends StatelessWidget {
 
 /// What a band shows for one foe.
 class InkBandFoe {
-  const InkBandFoe(this.id, this.name, {this.windUpLabel});
+  const InkBandFoe(this.id, this.name,
+      {this.windUpLabel,
+      this.weak = const [],
+      this.weakLabel = '',
+      this.weakShortLabel = ''});
 
   final String id;
   final String name;
+
+  /// Its weaknesses, read before the die is picked (#1862): each element's
+  /// icon and word, as the foe's page in the fight says them. Empty: none.
+  final List<(IconData, String)> weak;
+
+  /// "Weak to" / « Point faible : », said before them when there is room;
+  /// [weakShortLabel] ("Weak:" / « Faible : ») when only it fits.
+  final String weakLabel, weakShortLabel;
 
   /// "Can wind up: −18", the blow its wind-up releases (towerFoeWindUpOf),
   /// worded by the screen; null for none.
@@ -66,6 +78,7 @@ class _Band extends StatelessWidget {
   });
 
   final String plate;
+
   final double height;
   final double slantTop, slantBottom;
   final Widget Function(double width) builder;
@@ -107,7 +120,8 @@ class InkFoeBand extends StatelessWidget {
   final bool lit;
 
   @override
-  Widget build(BuildContext context) => _Band(
+  Widget build(BuildContext context) {
+    final band = _Band(
         plate: plate,
         height: 150,
         slantTop: 12,
@@ -139,7 +153,12 @@ class InkFoeBand extends StatelessWidget {
                                       height: 96,
                                       child:
                                           EnemyPixelIcon(foes[i].id, size: 96))
-                                  : const SizedBox(height: 84),
+                                  // A giant has no fight sprite: its
+                                  // fight page's head and shoulders
+                                  // (#1862: the frame stood empty).
+                                  : inkGiantLayers(foes[i].id) != null
+                                      ? InkGiantPortrait(foes[i].id)
+                                      : const SizedBox(height: 84),
                     );
                   }),
                 ),
@@ -162,35 +181,238 @@ class InkFoeBand extends StatelessWidget {
                   ),
                 ),
               ),
-              if (foes[i].windUpLabel != null)
-                Positioned(
-                  left: 14 + i * cell,
-                  top: 54,
-                  width: cell - 8,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      key: Key('tower_windup_plate_$i'),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                          color: inkRed,
-                          border: Border.all(color: inkPaper, width: 1)),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(foes[i].windUpLabel!,
-                            style: const TextStyle(
-                                color: inkPaper,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ]);
-        },
-      );
+        });
+    final shown = foes.take(3).toList();
+    if (shown.every((f) => f.weak.isEmpty && f.windUpLabel == null)) {
+      return band;
+    }
+    // Under the frame, never on the foes (the user's rule: the foes always
+    // show): one thin line, each foe's column under it (#1862).
+    final line = Column(mainAxisSize: MainAxisSize.min, children: [
+      band,
+      const SizedBox(height: 2),
+      SizedBox(
+        key: const Key('tower_foe_line'),
+        height: 17,
+        child: LayoutBuilder(builder: (context, box) {
+          final w = box.maxWidth;
+          final n = shown.length.clamp(1, 3);
+          final cell = (w - 24) / n;
+          return Stack(children: [
+            for (var i = 0; i < shown.length; i++)
+              Positioned(
+                left: 12 + i * cell + 2,
+                width: cell - 4,
+                top: 0,
+                bottom: 0,
+                child: _FoeLineCell(
+                  index: i,
+                  foe: shown[i],
+                  label: i == 0,
+                  alone: shown.length == 1,
+                ),
+              ),
+          ]);
+        }),
+      ),
+    ]);
+    if (shown.length == 1) return line;
+    // Several foes: the columns may shorten their words; a tap on the frame
+    // or the line (far more than 44 dp) says them whole, one foe a line.
+    final whole = [
+      for (final f in shown)
+        if (f.weak.isNotEmpty || f.windUpLabel != null)
+          [
+            f.name,
+            if (f.weak.isNotEmpty)
+              '${f.weakLabel} ${f.weak.map((e) => e.$2).join(', ')}',
+            if (f.windUpLabel != null) f.windUpLabel!,
+          ].join(' · '),
+    ].join('\n');
+    return Semantics(
+      container: true,
+      label: whole,
+      child: Tooltip(
+        key: const Key('tower_foe_line_tip'),
+        message: whole,
+        triggerMode: TooltipTriggerMode.tap,
+        showDuration: const Duration(seconds: 6),
+        child: line,
+      ),
+    );
+  }
+}
+
+/// The layers of a giant's fight page (fight_colossus.dart) for one that has
+/// no fight sprite, base first; null for any other foe.
+List<String>? inkGiantLayers(String id) => switch (id) {
+      'tower_lantern_giant' => const [
+          'assets/visuals/colossus/lantern_base.png',
+          'assets/visuals/colossus/lantern_glow.png',
+          'assets/visuals/colossus/lantern_head.png',
+        ],
+      'tower_banner_shroud' => const [
+          'assets/visuals/colossus/shroud_base.png',
+          'assets/visuals/colossus/shroud_head.png',
+        ],
+      _ => null,
+    };
+
+/// A giant's head and shoulders, cut from its fight page's layers
+/// ([inkGiantLayers]), their edges fading into the floor's plate.
+class InkGiantPortrait extends StatelessWidget {
+  const InkGiantPortrait(this.id, {super.key});
+
+  final String id;
+
+  /// The part of the 180 x 320 layers shown: head and shoulders.
+  static const _cut = Rect.fromLTWH(22, 6, 136, 112);
+  static const double _height = 94;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = inkGiantLayers(id) ?? const [];
+    const k = _height / 112;
+    return SizedBox(
+      key: Key('tower_foe_giant_$id'),
+      width: _cut.width * k,
+      height: _height,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const RadialGradient(
+          radius: 0.72,
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, 0.7, 1],
+        ).createShader(r),
+        child: ClipRect(
+          child: Stack(clipBehavior: Clip.hardEdge, children: [
+            for (final layer in layers)
+              Positioned(
+                left: -_cut.left * k,
+                top: -_cut.top * k,
+                width: 180 * k,
+                height: 320 * k,
+                child: Image.asset(layer,
+                    fit: BoxFit.fill, filterQuality: FilterQuality.none),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One foe's part of the line under the band: its weaknesses (the fight's
+/// gold icons and words, "Weak to" before the first foe's) and its wind-up
+/// ("Can wind up: −18", red). The fullest form that fits the column shows:
+/// words, then a short wind-up, then the label dropped, then icons alone.
+class _FoeLineCell extends StatelessWidget {
+  const _FoeLineCell(
+      {required this.index,
+      required this.foe,
+      required this.label,
+      required this.alone});
+
+  final int index;
+  final InkBandFoe foe;
+  final bool label;
+
+  /// The floor's only foe: the line is all its own.
+  final bool alone;
+
+  static const _words =
+      TextStyle(color: inkPaper, fontSize: 11, fontWeight: FontWeight.w700);
+  static final _gold =
+      _words.copyWith(color: inkGold, fontWeight: FontWeight.w800);
+  static const _red = TextStyle(
+      color: inkPaper, fontSize: 11, height: 1.2, fontWeight: FontWeight.w800);
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    // Measured in the font the line is drawn in (the page's own).
+    final base = DefaultTextStyle.of(context).style;
+    double text(String t, TextStyle s) {
+      final p = TextPainter(
+          text: TextSpan(text: t, style: base.merge(s)),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler)
+        ..layout();
+      final w = p.width;
+      p.dispose();
+      return w;
+    }
+
+    final windUp = foe.windUpLabel;
+    // "Can wind up: −18" or its number alone.
+    final shortWindUp = windUp?.substring(windUp.lastIndexOf(' ') + 1);
+    final labels = [
+      if (label && foe.weak.isNotEmpty) ...[
+        if (foe.weakLabel.isNotEmpty) foe.weakLabel,
+        if (foe.weakShortLabel.isNotEmpty) foe.weakShortLabel,
+      ],
+      '',
+    ];
+
+    double widthOf(
+        {required String withLabel,
+        required bool fullWindUp,
+        required bool withWords}) {
+      var w = 0.0;
+      if (withLabel.isNotEmpty) w += text(withLabel, _gold) + 4;
+      for (final (j, e) in foe.weak.indexed) {
+        if (j > 0) w += 6;
+        w += 12 + (withWords ? 3 + text(e.$2, _words) : 0);
+      }
+      if (windUp != null) {
+        w += 6 + 10 + text(fullWindUp ? windUp : shortWindUp!, _red);
+      }
+      return w;
+    }
+
+    return LayoutBuilder(builder: (context, box) {
+      final room = box.maxWidth;
+      final forms = [
+        for (final words in [true, false])
+          for (final full in [true, false])
+            for (final withLabel in labels) (withLabel, full, words),
+      ];
+      final pick = forms.firstWhere(
+          (f) =>
+              widthOf(withLabel: f.$1, fullWindUp: f.$2, withWords: f.$3) <=
+              room,
+          orElse: () => forms.last);
+      final (withLabel, full, words) = pick;
+      return Row(children: [
+        if (withLabel.isNotEmpty) ...[
+          Text(withLabel, maxLines: 1, softWrap: false, style: _gold),
+          const SizedBox(width: 4),
+        ],
+        for (final (j, e) in foe.weak.indexed) ...[
+          if (j > 0) const SizedBox(width: 6),
+          Icon(e.$1, size: 12, color: inkGold),
+          if (words) ...[
+            const SizedBox(width: 3),
+            Text(e.$2, maxLines: 1, softWrap: false, style: _words),
+          ],
+        ],
+        if (windUp != null) ...[
+          // Alone, at the line's end; in a column, right after its marks.
+          if (alone) const Spacer() else const SizedBox(width: 6),
+          Container(
+            key: Key('tower_windup_plate_$index'),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+                color: inkRed, border: Border.all(color: inkPaper, width: 1)),
+            child: Text(full ? windUp : shortWindUp!,
+                maxLines: 1, softWrap: false, style: _red),
+          ),
+        ],
+      ]);
+    });
+  }
 }
 
 /// The hero standing on [plate], his health on a nameplate beside him.
