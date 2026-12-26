@@ -320,12 +320,29 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           top: 0,
           bottom: pad.bottom + dieZone,
-          child: ClipRect(
-              child: Stack(children: [
-            Positioned.fill(child: _buildAnomalyAtmosphere()),
-            Positioned.fill(child: _buildWeatherOverlay()),
-            Positioned.fill(child: _towerStorm()),
-          ]))),
+          // It fades out over its last 160 dp: clear by the strip's top edge, so
+          // the die, the words and the buttons read as in clear weather.
+          child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [
+                        0,
+                        (1 - 160 / max(160.0, r.height)),
+                        1
+                      ],
+                      colors: const [
+                        Color(0xFFFFFFFF),
+                        Color(0xFFFFFFFF),
+                        Color(0x00FFFFFF)
+                      ]).createShader(r),
+              child: ClipRect(
+                  child: Stack(children: [
+                Positioned.fill(child: _buildAnomalyAtmosphere()),
+                Positioned.fill(child: _buildWeatherOverlay()),
+                Positioned.fill(child: _towerStorm()),
+              ])))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // The slanted cut: one pale line just under the foes' feet (off for
       // now: the user found it split the screen; nothing else depends on it).
