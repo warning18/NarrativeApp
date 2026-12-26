@@ -22,7 +22,6 @@ void main() {
   ];
   const gauges = [
     'fury_meter',
-    'compact_fury',
     'compact_gauge',
     'compact_mana',
     'simple_gauge_tap',

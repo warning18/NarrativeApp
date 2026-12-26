@@ -332,6 +332,9 @@ abstract final class Palette {
 
   /// A firm red, for damage.
   static const Color danger = Color(0xFFD32F2F);
+
+  /// The fight page's near-black (its panels, its strip's text backing).
+  static const Color fightInk = Color(0xFF0E0E14);
 }
 
 /// The Apollo palette's tones for skill effects: four per family, highlight,

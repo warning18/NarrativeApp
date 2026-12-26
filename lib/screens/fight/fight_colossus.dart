@@ -827,9 +827,7 @@ extension _FightColossus on _FightScreenState {
           valueListenable: _carverTick,
           builder: (context, _, __) {
             final fury = _core.fury, spend = _furySpendPreview;
-            final now = spend > 0
-                ? '$fury\u2192${(fury - spend).clamp(0, furyMax)}'
-                : '$fury';
+            final label = tr(ref, 'fury_label').toUpperCase();
             return GestureDetector(
                 key: const Key('simple_fury_tap'),
                 behavior: HitTestBehavior.opaque,
@@ -838,12 +836,22 @@ extension _FightColossus on _FightScreenState {
                     message: tr(ref,
                         widget.modifiers.tower ? 'fury_tip_tower' : 'fury_tip'),
                     duration: const Duration(milliseconds: 4200)),
-                child: Text(
-                    '${tr(ref, 'fury_label').toUpperCase()} $now/$furyMax',
-                    key: const Key('compact_fury'),
+                // The arrow is the page's own icon (the pixel font has none).
+                child: Text.rich(
+                    TextSpan(style: ts(12, c: fxWindUp), children: [
+                      TextSpan(text: '$label $fury'),
+                      if (spend > 0) ...[
+                        const WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Icon(Icons.arrow_forward,
+                                size: 12, color: fxWindUp)),
+                        TextSpan(text: '${(fury - spend).clamp(0, furyMax)}'),
+                      ],
+                      const TextSpan(text: '/$furyMax'),
+                    ]),
+                    key: const Key('fury_meter'),
                     maxLines: 1,
-                    softWrap: false,
-                    style: ts(12, c: fxWindUp)));
+                    softWrap: false));
           });
 
   Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts,

@@ -1897,9 +1897,12 @@ extension _FightSimple on _FightScreenState {
             ])));
     return Column(children: [
       Expanded(
-          child:
-              Align(alignment: Alignment.bottomCenter, child: dieZoneWidget)),
-      SizedBox(height: 24, child: _wordLine(acting, preview, heroBlow, ts)),
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              // The die's row is as tall as the die: the gauge above it never
+              // meets it, however short the strip.
+              child: SizedBox(height: dieSize, child: dieZoneWidget))),
+      SizedBox(height: 20, child: _wordLine(acting, preview, heroBlow, ts)),
     ]);
   }
 
@@ -1917,9 +1920,10 @@ extension _FightSimple on _FightScreenState {
       return (
         top: SizedBox(
             key: _manaRowKey,
-            height: 44,
+            height: 40,
+            // At the strip's top: the die row below never meets it.
             child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: Alignment.topLeft,
                 // A tap on the meter says the Fury's rule.
                 child: GestureDetector(
                     key: const Key('simple_fury_tap'),
@@ -1933,7 +1937,7 @@ extension _FightSimple on _FightScreenState {
                                 : 'fury_tip'),
                         duration: const Duration(milliseconds: 4200)),
                     child: _buildFuryRow(part: 'meter')))),
-        buttons: SizedBox(height: 48, child: _buildFuryRow(part: 'arts')),
+        buttons: SizedBox(height: 44, child: _buildFuryRow(part: 'arts')),
       );
     }
     final known = <SpellSpec>[
@@ -2069,7 +2073,7 @@ extension _FightSimple on _FightScreenState {
     final hasButtons = known.isNotEmpty || _drawer;
     return (
       top: SizedBox(
-          height: 44,
+          height: 40,
           child: Row(key: _manaRowKey, children: [
             // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
             // zero-size host).
@@ -2081,7 +2085,7 @@ extension _FightSimple on _FightScreenState {
               Expanded(
                   // A tap on the gauge says what it gives when full.
                   child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: Alignment.topLeft,
                       child: core == null
                           ? line1
                           : GestureDetector(
@@ -2104,7 +2108,7 @@ extension _FightSimple on _FightScreenState {
           ])),
       buttons: hasButtons
           ? SizedBox(
-              height: 48,
+              height: 44,
               child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
@@ -2174,7 +2178,7 @@ extension _FightSimple on _FightScreenState {
                       softWrap: false,
                       style: ts(12,
                           c: _legibleOn(Color.lerp(color, Colors.white, .4)!,
-                              const Color(0xFF0E0E14)))),
+                              Palette.fightInk))),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(manaIcon, size: IconSize.s16, color: manaColor),
                   const SizedBox(width: 2),
