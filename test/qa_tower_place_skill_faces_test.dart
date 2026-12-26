@@ -38,6 +38,7 @@
 // the tap on "Place it here", and must not be there over an open or empty
 // face.
 import 'dart:convert';
+import 'dart:math' show max, min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -464,10 +465,14 @@ void main() {
                 'the die holds: $want'] ??= [])
             .add(sel + 1);
 
+    // Where the ring's faces stand, by the face chosen: a choice never moves
+    // them under the thumb (QA's find of 26 December 2026: 30 px).
+    final tops = <int, double>{};
     for (final sel in open) {
       await tester.ensureVisible(find.byKey(Key('tower_place_face_$sel')));
       await tester.tap(find.byKey(Key('tower_place_face_$sel')));
       await settle(tester, 2);
+      tops[sel] = tester.getRect(slotOf(0)).top;
 
       // The wheel and the die, every slot.
       for (var i = 0; i < truth.length; i++) {
@@ -581,6 +586,9 @@ void main() {
           findsOneWidget,
           reason: '$label: Keep my die says the new skill is lost');
     }
+    final spread = tops.values.reduce(max) - tops.values.reduce(min);
+    expect(spread, lessThan(1),
+        reason: '$label: the faces move from one choice to the next: $tops');
     expect(wrong.keys, isEmpty,
         reason: 'The place-skill step names a face otherwise than the die '
             'holds it (new skill: $skill, die: $die).\n'
