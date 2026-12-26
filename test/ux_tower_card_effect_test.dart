@@ -113,10 +113,6 @@ void main() {
     expect(onCard, 'Dégâts 11 · Feu');
     await tester.tap(find.byKey(const Key('tower_take')));
     await rig.settle(14);
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-      await rig.settle(16);
-    }
     expect(textOf(tester, find.byKey(const Key('tower_place_power'))), onCard);
   });
 
@@ -134,10 +130,6 @@ void main() {
       await rig.settle(10);
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
-      if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(const Key('tower_confirm')));
-        await rig.settle(16);
-      }
       final pin =
           tester.getRect(find.byKey(const Key('tower_pinned_actions')).last);
       // Place it here, pinned, inside the page.
