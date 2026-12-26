@@ -108,6 +108,7 @@ class HeroDollStage extends ConsumerStatefulWidget {
     this.badge,
     this.accent = false,
     this.accentLabel,
+    this.dots = true,
   });
 
   /// What is shown (a people's or a calling's id): the figure changes with it.
@@ -124,6 +125,9 @@ class HeroDollStage extends ConsumerStatefulWidget {
   /// label of the look (a padlock with what it needs while it is shut).
   final bool accent;
   final String? accentLabel;
+
+  /// The dots under the stage (the callings' own tiles say it on step 2).
+  final bool dots;
 
   /// A badge in a corner ("Mage" with a star: a dwarf or an orc keeps their figure).
   final String? badge;
@@ -328,17 +332,18 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       stage,
       const SizedBox(height: 4),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < widget.count; i++)
-          Container(
-            width: i == widget.index ? 10 : 7,
-            height: i == widget.index ? 10 : 7,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == widget.index ? inkGold : inkSlate),
-          ),
-      ]),
+      if (widget.dots)
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < widget.count; i++)
+            Container(
+              width: i == widget.index ? 10 : 7,
+              height: i == widget.index ? 10 : 7,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == widget.index ? inkGold : inkSlate),
+            ),
+        ]),
     ]);
   }
 }

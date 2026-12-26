@@ -207,7 +207,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _listAll = pickedHere == id && !_listAll;
         });
 
-    Widget card(String id, {bool compact = false}) => ChoiceCard(
+    Widget card(String id, {bool compact = false, bool branches = false}) =>
+        ChoiceCard(
+          branches: branches,
           book: book,
           folder: folder,
           id: id,
@@ -220,16 +222,18 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
     final hint = Row(children: [
       Expanded(
-        child: Text(
-            tr(
-                ref,
-                _step == 0
-                    ? (_tower
-                        ? towerKeyFor('tower_hint_people',
-                            descent: widget.descent)
-                        : 'rp_hint_people')
-                    : 'rp_hint_calling'),
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        child: _tower && _step == 1
+            ? const SizedBox.shrink()
+            : Text(
+                tr(
+                    ref,
+                    _step == 0
+                        ? (_tower
+                            ? towerKeyFor('tower_hint_people',
+                                descent: widget.descent)
+                            : 'rp_hint_people')
+                        : 'rp_hint_calling'),
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
       ),
       const SizedBox(width: 6),
       ActionChip(
@@ -342,14 +346,15 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           accent: _step == 1 &&
               masteryOn &&
               towerMasteryRankOf(masteryPoints(shown)) >= 4,
-          accentLabel: _step == 1 && masteryOn
-              ? towerMasteryAccentText(ref, masteryPoints(shown))
-              : null,
+          // Less is more (prototype): the lock's line on a tap on it.
+          accentLabel: null,
+          dots: _step == 0,
         ),
-        Text(note,
-            key: const Key('rp_doll_note'),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        if (_step == 0 || waits || keeps)
+          Text(note,
+              key: const Key('rp_doll_note'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
         const SizedBox(height: 8),
         // The people's five callings together, each drawn as that people:
         // a tap picks one and the figure above follows.
@@ -366,7 +371,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        card(shown),
+        card(shown, branches: _step == 1),
         if (_step == 1 && _selectedRaceId != null)
           TowerHeroClans(people: _selectedRaceId!, calling: shown),
         // The calling's mastery: its rank strip, and (the switch on) the
@@ -438,7 +443,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                       professionId: _selectedProfessionId!,
                       showClans: !_tower),
                 const SizedBox(height: 8),
-                if (!both && pickedHere == null)
+                if (!both && pickedHere == null && !(_tower && _step == 1))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
