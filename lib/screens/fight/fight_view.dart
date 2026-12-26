@@ -1015,7 +1015,7 @@ extension _FightView on _FightScreenState {
   /// "Tide ×N" with what it adds to each side's blows; a few rounds before,
   /// when it will.
   Widget _buildTideMark() {
-    final level = tideLevel(_roundsStarted);
+    final level = _tideNow;
     final bossFight = _enemies.any((e) => isBossEnemy(e.enemyId, e.data));
     String pct(double step, int n) => '${(step * n * 100).round()}';
     final enemyStep = bossFight ? tideBossEnemyStep : tideEnemyStep;
@@ -1028,7 +1028,9 @@ extension _FightView on _FightScreenState {
           tip: tr(ref, 'tide_mark_tip')
               .replaceAll('{party}', pct(tidePartyStep, level))
               .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'));
-    } else if (tideStartRound - _roundsStarted <= 3 && _roundsStarted > 0) {
+    } else if (_tideOn &&
+        tideStartRound - _roundsStarted <= 3 &&
+        _roundsStarted > 0) {
       chip = _telegraphChip(
           Icons.waves,
           tr(ref, 'tide_soon_mark')
@@ -1777,7 +1779,8 @@ extension _FightView on _FightScreenState {
       final target = preview.target;
       final targetLine = target == null || preview.shown <= 0
           ? null
-          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
+          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}'
+              '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
               '${preview.shown} ${trFor(lang, 'damage_word')}'
               '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
@@ -1798,7 +1801,7 @@ extension _FightView on _FightScreenState {
 
     // The face the sheet is turned to: the one on the table until a tap.
     var shown = rolled;
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
@@ -1814,9 +1817,41 @@ extension _FightView on _FightScreenState {
         final nudgeTo = info.nudgeTo;
         // Scrolls: a face with keywords, a curse and a nudge to offer
         // runs taller than a phone's sheet.
+        final newPage = _simple || _colossus != null;
+        // The new pages: the six faces in one small row under the outcome,
+        // no labels (the sheet has little room).
+        final facesRow = faces.isEmpty
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(trFor(lang, 'die_faces_label'),
+                          style: theme.textTheme.labelSmall),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        for (var i = 0; i < faces.length; i++)
+                          Expanded(
+                              child: Center(
+                                  child: _buildMiniFace(
+                                      faces[i],
+                                      i,
+                                      i == rolled.faceIndex,
+                                      accent,
+                                      actor,
+                                      sheetContext,
+                                      compact: true,
+                                      isShown: i == face.faceIndex,
+                                      onTap: (f) =>
+                                          setSheet(() => shown = f)))),
+                      ])
+                    ]));
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: newPage
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1852,6 +1887,9 @@ extension _FightView on _FightScreenState {
                     ),
                   ],
                 ),
+                // The new pages: the six faces right under the header, in view
+                // whatever the outcome's length.
+                if (newPage) facesRow,
                 const SizedBox(height: 10),
                 Text(preview.result.message, style: theme.textTheme.bodyMedium),
                 if (targetLine != null) ...[
@@ -1935,7 +1973,7 @@ extension _FightView on _FightScreenState {
                         .replaceAll('{n}', '$_nudgesLeft')),
                   ),
                 ],
-                if (faces.isNotEmpty) ...[
+                if (!newPage && faces.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Text(trFor(lang, 'die_faces_label'),
                       style: theme.textTheme.titleSmall),
@@ -1974,6 +2012,7 @@ extension _FightView on _FightScreenState {
     _PartyMember actor,
     BuildContext sheetContext, {
     bool isShown = false,
+    bool compact = false,
     void Function(DiceFaceResult face)? onTap,
   }) {
     final assigned = applyFaceAssignment(
@@ -1991,13 +2030,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: 60,
+        width: compact ? 40 : 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: compact ? 36 : 40,
+              height: compact ? 36 : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -2026,14 +2065,16 @@ extension _FightView on _FightScreenState {
                 ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              face.faceName.isEmpty ? face.type : face.faceName,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 9),
-            ),
+            if (!compact) ...[
+              const SizedBox(height: 2),
+              Text(
+                face.faceName.isEmpty ? face.type : face.faceName,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9),
+              ),
+            ],
           ],
         ),
       ),

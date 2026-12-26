@@ -11,6 +11,7 @@ import 'package:narrative_data_app/data/weather_effects.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 
+import 'support/any_sheet.dart';
 import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
@@ -58,7 +59,7 @@ void main() {
             (w.key! as ValueKey<String>).value.startsWith('party_slot_'))
         .first);
     final log = find.descendant(
-        of: find.byType(BottomSheet),
+        of: anySheet,
         matching:
             find.textContaining(trFor(AppLanguage.en, 'battle_log_title')));
     await pumpUntil(tester, () => log.evaluate().isNotEmpty);

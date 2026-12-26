@@ -97,7 +97,11 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   await settle(tester);
   await pumpUntil(tester, () => _stepOnScreen() != null);
 
-  final steps = practiceStepsFor(calling);
+  // The practice plays on the new fight page where it is on (2.10.512): its
+  // own steps there.
+  final steps = find.byKey(const Key('simple_strip')).evaluate().isNotEmpty
+      ? practiceStepsNewPageFor(calling)
+      : practiceStepsFor(calling);
   final seen = <String>[];
   for (var guard = 0; guard < 60; guard++) {
     // Vica walks to each lit part before she speaks (v2.10.404): give the

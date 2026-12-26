@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'dec_fight_harness.dart';
+import 'support/any_sheet.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -85,7 +86,7 @@ void main() {
     tester.widget<FightFoePlate>(find.byType(FightFoePlate)).onLongPress!();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    final sheet = find.byType(BottomSheet);
+    final sheet = anySheet;
     expect(sheet, findsOneWidget);
     expect(
         find.descendant(of: sheet, matching: find.text('1/3')), findsOneWidget);
@@ -115,7 +116,7 @@ void main() {
       tester.widget<FightFoePlate>(find.byType(FightFoePlate)).onLongPress!();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      final sheet = find.byType(BottomSheet);
+      final sheet = anySheet;
       final lines = [
         for (final t in tester.widgetList<Text>(
             find.descendant(of: sheet, matching: find.byType(Text))))
