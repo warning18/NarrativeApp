@@ -29,3 +29,11 @@ Releases are Android only. An iPhone build can still be made by hand
 (Actions → **Build iOS** → Run workflow); it has to be signed with your own
 Apple ID when you install it, which works without a Mac. See
 [docs/INSTALL_IPHONE.md](docs/INSTALL_IPHONE.md).
+
+## Settings
+
+- **Fight speed** (Settings, Fights): one row, Slow / Normal / Fast / Faster 2x
+  / Fastest 4x. It replaces the three older rows (Dice speed, Action pace,
+  Animation speed); a player's old choices are carried to the nearest speed
+  (a dice speed of 2x or 4x gives Faster or Fastest, else the old action pace
+  gives Slow, Normal or Fast) and nothing is lost from the saved settings.

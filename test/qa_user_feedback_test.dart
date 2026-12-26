@@ -188,15 +188,18 @@ void main() {
           .read(appLanguageProvider.notifier)
           .setLanguage(AppLanguage.en));
       await tester.pump(const Duration(milliseconds: 300));
-      final setting = find.byKey(const Key('dice_speed_setting'));
+      await tester.tap(
+          find.byKey(const Key('settings_fold_head_settings_group_fights')));
+      await tester.pump(const Duration(milliseconds: 400));
+      final setting = find.byKey(const Key('fight_speed_setting'));
       await tester.scrollUntilVisible(setting, 300,
           scrollable: find.byType(Scrollable).first);
-      for (final label in ['1×', '2×', '4×']) {
+      for (final label in ['Slow', 'Normal', 'Fast', '×2', '×4']) {
         expect(find.descendant(of: setting, matching: find.text(label)),
             findsOneWidget,
             reason: label);
       }
-      await tester.tap(find.descendant(of: setting, matching: find.text('4×')));
+      await tester.tap(find.descendant(of: setting, matching: find.text('×4')));
       await tester.pump();
       expect(container.read(diceSpeedProvider), DiceSpeed.quad);
       await tester.runAsync(

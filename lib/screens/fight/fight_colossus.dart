@@ -467,12 +467,7 @@ extension _FightColossus on _FightScreenState {
                             ally: true,
                             child: KeyedSubtree(
                                 key: _memberCardKey(hero.id),
-                                child: Image.asset(
-                                    'assets/visuals/colossus/hero_back.png',
-                                    width: 36,
-                                    height: 68,
-                                    fit: BoxFit.fill,
-                                    filterQuality: FilterQuality.none)))),
+                                child: _giantHero()))),
                   ]))),
       // The floor (or depth), the weather and the anomaly at the top left,
       // a tap explains each; whose turn it is under them.
@@ -686,7 +681,7 @@ extension _FightColossus on _FightScreenState {
                           padding: EdgeInsets.only(
                               left: _carver || _oldCoreLine(ts) != null
                                   ? 136
-                                  : 64,
+                                  : _heroSlot(),
                               right: 12),
                           child: SizedBox(
                               height: 44,
@@ -705,7 +700,9 @@ extension _FightColossus on _FightScreenState {
                                                       part: 'meter'))
                                               : _oldCoreLine(ts) ??
                                                   SizedBox(
-                                                      width: box.width - 76,
+                                                      width: box.width -
+                                                          _heroSlot() -
+                                                          12,
                                                       height: 36,
                                                       child: strip.top))))))),
                     const Spacer(),
@@ -871,6 +868,33 @@ extension _FightColossus on _FightScreenState {
                     ]));
           });
 
+  /// The hero the player chose, seen from behind, at a whole scale of its
+  /// own pixels (1.5 dp each: 66 dp for a 44 px figure, near the old 68);
+  /// the old stand-in for a hero without a figure.
+  /// How far from the left the gauge lines start: clear of the hero (the
+  /// wide figures of the dwarves and the voidkin reach 62 dp).
+  double _heroSlot() {
+    final ids = heroIdsOf(context);
+    return heroDollNorthAsset(ids.race, ids.calling) != null ? 76 : 64;
+  }
+
+  Widget _giantHero() {
+    final ids = heroIdsOf(context);
+    final doll = heroDollNorthAsset(ids.race, ids.calling);
+    if (doll != null) {
+      return SizedBox(
+          height: 68,
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              child: _SceneFigure(asset: doll, k: 1.5)));
+    }
+    return Image.asset('assets/visuals/colossus/hero_back.png',
+        width: 36,
+        height: 68,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none);
+  }
+
   Widget? _oldCoreLine(TextStyle Function(double, {Color c}) ts,
       {bool compact = false}) {
     final String? word = switch (_core.core) {
@@ -892,17 +916,20 @@ extension _FightColossus on _FightScreenState {
               builder: (context, _, __) => compact
                   // The short giants' page: the mana as a number (gold when
                   // full), no dots, 12 dp.
-                  ? Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(manaIcon,
-                          size: IconSize.s16, color: manaColor),
-                      const SizedBox(width: 2),
-                      Text('$_mana/$_maxMana',
-                          key: const Key('compact_mana'),
-                          style: ts(12,
-                              c: _mana >= _maxMana && _maxMana > 0
-                                  ? inkGold
-                                  : manaColor)),
-                    ])
+                  ? Row(
+                      key: _manaRowKey,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                          const Icon(manaIcon,
+                              size: IconSize.s16, color: manaColor),
+                          const SizedBox(width: 2),
+                          Text('$_mana/$_maxMana',
+                              key: const Key('compact_mana'),
+                              style: ts(12,
+                                  c: _mana >= _maxMana && _maxMana > 0
+                                      ? inkGold
+                                      : manaColor)),
+                        ])
                   : _buildManaMeter()),
         ]);
   }

@@ -194,6 +194,7 @@ class Still {
       this.read = 20,
       this.winLoot,
       this.descentRun = false,
+      this.coreSleeps = false,
       this.seed = 7});
   final String name, calling;
   final Future<void> Function(Scene s) play;
@@ -211,6 +212,8 @@ class Still {
 
   /// The Tower's floor win: the packet and the coins shown where the foe stood.
   final ({List<String> packets, int coins})? winLoot;
+  /// The calling's core asleep (the Green Descent's gated floors).
+  final bool coreSleeps;
 
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
@@ -356,6 +359,7 @@ Future<void> pushStill(Scene scene, Still still,
                     },
                     modifiers: EncounterModifiers(
                       tower: true,
+                      towerCoreSleeps: still.coreSleeps,
                       armourMeter: still.armourMeter,
                       calmOpening: !still.elite && !still.ambush,
                       noAmbush: !still.ambush,
