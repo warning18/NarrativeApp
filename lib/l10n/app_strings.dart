@@ -1695,9 +1695,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Someone names a price, and a prize.',
     AppLanguage.fr: 'Quelqu’un annonce un prix et un gain.',
   },
-  'tower_event_setback': {
-    AppLanguage.en: 'Setback',
-    AppLanguage.fr: 'Revers',
+  // The Trial before its roll: no word of its outcome (#1842).
+  'tower_event_trial': {
+    AppLanguage.en: 'A test',
+    AppLanguage.fr: 'Une épreuve',
   },
   'tower_event_rival': {
     AppLanguage.en: 'Rival',
@@ -3928,6 +3929,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Il soigne les racines là où le chemin descendant s’arrête, et ne demande qu’une chose\u00a0: que vous ne les piétiniez pas.',
   },
+  // A pack whose every foe is an Elite (2.10.522; Narrative rewords).
+  'tower_floor_elite_pack': {
+    AppLanguage.en: 'Elite pack',
+    AppLanguage.fr: 'Meute d’élite',
+  },
   'tower_floor_elite': {
     AppLanguage.en: 'Elite',
     AppLanguage.fr: 'Élite',
@@ -4677,6 +4683,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap the flag to fight.',
     AppLanguage.fr: 'Touchez le drapeau pour combattre.',
   },
+  // The first fire whose flag tells a setback (2.10.523): what "DEX 65 %"
+  // is, once.
+  'discover_setback': {
+    AppLanguage.en: 'After this fight, a test of {stat}.',
+    AppLanguage.fr: 'Après ce combat, un test de {stat}.',
+  },
   'discover_foedie': {
     AppLanguage.en:
         'That ? is the enemy’s next move. With more Perception, you can read it.',
@@ -5089,6 +5101,33 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_hand_banish_first': {
     AppLanguage.en: 'Hold a card first',
     AppLanguage.fr: 'Tenez d’abord une carte',
+  },
+  // The direct path (2.10.522): the die's swap mark on the fight page, and the
+  // sheet of the hero's dice it opens before the first roll.
+  // The fire's flag (2.10.522): a guardian's floor says so under "Fight".
+  // The floor's setback on the fire's flag (2.10.523): told before the
+  // fight, rolled after the win.
+  'tower_banner_setback': {
+    AppLanguage.en: '{stat} {p}%',
+    AppLanguage.fr: '{stat} {p}\u00a0%',
+  },
+  'tower_banner_setback_detail': {
+    AppLanguage.en:
+        'After the fight, a {stat} test. Fail: back to floor {f}. Pass: +{g} potions.',
+    AppLanguage.fr:
+        'Après le combat, un test de {stat}. Échec\u00a0: retour à l’étage {f}. Réussite\u00a0: +{g} potions.',
+  },
+  'tower_banner_guardian': {
+    AppLanguage.en: 'Guardian',
+    AppLanguage.fr: 'Gardien',
+  },
+  'tower_die_swap': {
+    AppLanguage.en: 'Change die',
+    AppLanguage.fr: 'Changer de dé',
+  },
+  'tower_die_pick_title': {
+    AppLanguage.en: 'Fight with',
+    AppLanguage.fr: 'Combattre avec',
   },
   'tower_fight_with': {
     AppLanguage.en: 'Fight with {die}',
@@ -6184,14 +6223,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Il vous laisse choisir quelle ligne il souligne.',
   },
   'tower_ware_skill_fresh': {
-    AppLanguage.en: 'A line struck out',
-    AppLanguage.fr: 'Une ligne rayée',
+    AppLanguage.en: 'A fresh line',
+    AppLanguage.fr: 'Une ligne neuve',
   },
   'tower_ware_skill_fresh_desc': {
-    AppLanguage.en:
-        'One of your skills struck out, and three fresh ones set before you.',
+    AppLanguage.en: 'Three rarer skills set before you: pick one.',
     AppLanguage.fr:
-        'Une de vos compétences rayée, et trois nouvelles posées devant vous.',
+        'Trois compétences plus rares posées devant vous\u00a0: à vous d’en choisir une.',
   },
   'tower_ware_dice_mastery': {
     AppLanguage.en: 'The die not yet earned',
@@ -16785,6 +16823,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Next turn: −{from} → −{n} HP ({why}) · {turns} turns left.',
     AppLanguage.fr:
         'Au prochain tour\u00a0: −{from} → −{n} PV ({why}) · encore {turns} tours.',
+  },
+  'impact_burn_storm': {
+    AppLanguage.en: 'The storm puts out every Burn after one tick.',
+    AppLanguage.fr: 'L’orage éteint toute Brûlure après un tour.',
   },
   'word_crit': {AppLanguage.en: 'Critical!', AppLanguage.fr: 'Critique\u00a0!'},
   'word_burn': {AppLanguage.en: 'Burning!', AppLanguage.fr: 'Brûlure\u00a0!'},

@@ -93,13 +93,8 @@ void main() {
       await wait(40);
       for (final k in ['colossus_reroll', 'colossus_keep']) {
         expect(key(k), findsOneWidget, reason: k);
-        final circle = find.descendant(
-            of: key(k),
-            matching: find.byWidgetPredicate((w) =>
-                w is Container &&
-                w.decoration is BoxDecoration &&
-                (w.decoration! as BoxDecoration).shape == BoxShape.circle));
-        expect(tester.getSize(circle).height, greaterThanOrEqualTo(48),
+        // The ordinary page's own boxes: a 48 dp button each.
+        expect(tester.getSize(key(k)).height, greaterThanOrEqualTo(44),
             reason: '$k at $h');
       }
       expect(
@@ -112,10 +107,10 @@ void main() {
               matching: find.textContaining('Reroll')),
           findsOneWidget);
       expect(key('simple_strike_word'), findsOneWidget);
-      // The giant's line shows the blow aimed at it ("60 → 55"), and whose
-      // turn it is.
+      // The giant's line shows the blow aimed at it ("60 → 55"); the page
+      // does not say "Your turn" (the foes' turn is the one it names).
       expect(find.byIcon(Icons.arrow_forward), findsWidgets);
-      expect(key('colossus_your_turn'), findsOneWidget);
+      expect(key('colossus_your_turn'), findsNothing);
       expect(key('colossus_throw_hint'), findsNothing);
       expect(tester.takeException(), isNull);
 

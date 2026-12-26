@@ -41,6 +41,8 @@ const Map<String, String> _targetOf = {
   'kept': 'kept',
   'facetip': 'facetip',
   'flag': 'flag',
+  // The setback told on the flag (2.10.523): said beside it, once.
+  'setback': 'flag',
   'foedie': 'foedie',
 };
 
@@ -90,6 +92,7 @@ void towerVicaTouched(WidgetRef ref, String id) {
 /// in the fight, not on the floor that reached it).
 const Set<String> towerVicaFloorIds = {
   'flag',
+  'setback',
   'stats',
   'gear',
   'dice',
@@ -161,7 +164,11 @@ class TowerVicaGuide extends ConsumerStatefulWidget {
       this.ids = towerVicaFloorIds,
       this.heroHint = false,
       this.bag = false,
+      this.fills = const {},
       this.floorKey});
+
+  /// Words set in a line's text ('{stat}' of the setback's).
+  final Map<String, String> fills;
 
   final Set<String> ids;
   final bool heroHint;
@@ -253,8 +260,10 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
         title: named.isNotEmpty ? named : tr(ref, 'practice_coach_name'),
         portrait:
             guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
-        text: tr(ref,
-            id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
+        text: widget.fills.entries.fold(
+            tr(ref,
+                id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
+            (t, f) => t.replaceAll(f.key, f.value)),
         counter: '',
         nextLabel: _gestureIds.contains(id) ? '' : tr(ref, 'tower_vica_ok'),
         skipLabel: '',

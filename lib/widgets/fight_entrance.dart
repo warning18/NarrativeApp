@@ -98,6 +98,15 @@ class _FightEntranceState extends State<FightEntrance>
     return Stack(
       children: [
         Positioned.fill(child: widget.child),
+        // While the card plays nothing under it takes a tap (Roll stays
+        // inactive, 2.10.522): a tap anywhere ends the entrance.
+        Positioned.fill(
+          child: GestureDetector(
+            key: const Key('fight_entrance_veil'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _end,
+          ),
+        ),
         Positioned.fill(
           child: AnimatedBuilder(
             animation: _anim,

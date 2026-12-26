@@ -42,7 +42,11 @@ void main() {
         ], foes: [
           ('slum_thug', foe('slum_thug', health: 4))
         ], winLoot: (
-          packet: 'assets/visuals/tower_packets/packet_purse_closed.png',
+          packets: [
+            'assets/visuals/tower_packets/packet_gear_closed.png',
+            'assets/visuals/tower_packets/packet_supplies_closed.png',
+            'assets/visuals/tower_packets/packet_purse_closed.png',
+          ],
           coins: 7
         )));
     expect(find.byKey(const Key('simple_strip')), findsOneWidget);
@@ -53,7 +57,11 @@ void main() {
       await s.tick();
     }
     expect(find.byKey(const Key('simple_victory_word')), findsOneWidget);
-    expect(find.byKey(const Key('simple_win_packet')), findsOneWidget);
+    // As many sealed packets as the next page offers, side by side.
+    for (final i in [0, 1, 2]) {
+      expect(find.byKey(Key('simple_win_packet_$i')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('simple_win_packet_3')), findsNothing);
     expect(find.byKey(const Key('simple_win_coins')), findsOneWidget);
     expect(find.text('+7'), findsOneWidget);
     expect(find.byKey(const Key('simple_strip')), findsNothing,
@@ -61,6 +69,16 @@ void main() {
     expect(find.byKey(const Key('simple_potion')), findsNothing);
     expect(find.byKey(const Key('simple_hero')), findsOneWidget,
         reason: 'the hero stays');
+    // It stays about 1.2 s at the Normal speed, then the page leaves by
+    // itself (a tap leaves at once).
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('simple_victory_word')), findsOneWidget,
+        reason: 'still there well inside the 1.2 s');
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('simple_victory_word')), findsNothing,
+        reason: 'gone after its time');
     await close(tester);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
@@ -78,7 +96,7 @@ void main() {
       await s.tick();
     }
     expect(find.byKey(const Key('simple_victory_word')), findsOneWidget);
-    expect(find.byKey(const Key('simple_win_packet')), findsNothing);
+    expect(find.byKey(const Key('simple_win_packet_0')), findsNothing);
     expect(find.byKey(const Key('simple_strip')), findsOneWidget);
     await close(tester);
   }, timeout: const Timeout(Duration(minutes: 2)));

@@ -19,6 +19,8 @@ import 'package:narrative_data_app/combat/field_anomaly.dart'
     show FightStage, forcedFieldAnomaly;
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentStart;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
@@ -186,8 +188,12 @@ class Still {
       this.runRules,
       this.ambush = false,
       this.dark = false,
+      this.onFirstRoll,
+      this.dieSheet,
+      this.onFirstFrame,
       this.read = 20,
       this.winLoot,
+      this.descentRun = false,
       this.seed = 7});
   final String name, calling;
   final Future<void> Function(Scene s) play;
@@ -199,8 +205,12 @@ class Still {
   final int read;
   final bool descent, elite;
 
+  /// The save holds a Descent run on this floor (depth): the pages that read
+  /// the run (a guardian's plate) see a Descent.
+  final bool descentRun;
+
   /// The Tower's floor win: the packet and the coins shown where the foe stood.
-  final ({String? packet, int coins})? winLoot;
+  final ({List<String> packets, int coins})? winLoot;
 
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
@@ -224,6 +234,15 @@ class Still {
 
   /// A Dark floor (BattlefieldCondition.dark).
   final bool dark;
+
+  /// The direct path's commit (FightScreen.onFirstRoll), when set.
+  final VoidCallback? onFirstRoll;
+
+  /// The direct path's die sheet (FightScreen.dieSheet), when set.
+  final Widget Function(BuildContext, double, VoidCallback)? dieSheet;
+
+  /// Told on the first frame the fight's page is drawn (before any wait).
+  final void Function()? onFirstFrame;
   final Map<String, dynamic> session;
 }
 
@@ -245,7 +264,14 @@ Future<Scene> openStill(
         'faces': still.faces,
       },
     }),
-    if (still.runRules != null)
+    if (still.descentRun)
+      ...runPrefs152(descentStart(
+              seed: 0,
+              raceId: 'human',
+              professionId: still.calling,
+              data: data152)
+          .copyWith(floor: still.floor))
+    else if (still.runRules != null)
       ...runPrefs152(towerStart(
           seed: 0,
           raceId: 'human',
@@ -320,6 +346,8 @@ Future<void> pushStill(Scene scene, Still still,
                         still.winLoot == null ? null : () => still.winLoot,
                     enemyId: id,
                     enemy: record,
+                    onFirstRoll: still.onFirstRoll,
+                    dieSheet: still.dieSheet,
                     additionalEnemyIds: [
                       for (final f in still.foes.skip(1)) f.$1,
                     ],
@@ -348,6 +376,17 @@ Future<void> pushStill(Scene scene, Still still,
                       towerMageMana: still.calling == 'mage' ? 4 : 0,
                     ),
                   )))));
+  if (still.onFirstFrame != null) {
+    // The first frame the fight's scene is drawn (its data loaded, the
+    // fight started): the hero's place is on the page.
+    final hero = find.byKey(const Key('simple_hero'));
+    for (var i = 0; i < 200 && hero.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump();
+    }
+    still.onFirstFrame!();
+  }
   await settleRounds(tester, rounds: 8, realMs: 60);
   final enter = trFor(lang, 'enter_battle_button');
   for (var i = 0; i < 40 && find.text(enter).evaluate().isEmpty; i++) {

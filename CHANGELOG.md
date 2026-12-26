@@ -8,6 +8,29 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.524+1606]
+
+- **The door you choose opens at once.** Choose a door on the path and its card comes up straight away, with no extra window before it.
+- **A skill card shows the skill's own picture**, on a new skill and on a rank-up, in its element's colour. A few skills without a drawing keep the old scroll.
+- **A skill card shows its whole effect**, in your hand as on the table: a long one takes a third line or slightly smaller letters, never "…". A ward's rank-up now says what it gives ("Block 2 → 3").
+- **A sealed bundle asks before it replaces.** When its piece would take the place of one you wear, you see both and choose which to keep.
+- **A sold Relic or mastery die keeps its picture** on the merchant's table.
+- **Burn says its true turns under a rain storm**, which puts it out sooner.
+- **The test of strength is called "A test"** ("Une épreuve"), no longer a setback.
+- **The page before a Tower fight no longer says "(scaled to level 1)"**, which meant nothing there.
+
+## [2.10.523+1605]
+
+- **A Tower fight starts straight away.** Tap the flag by the fire and you are in the fight: no page before it. Until your first roll, a back arrow takes you back to the fire, and the same fight waits there.
+- **Change your die without leaving.** A small swap mark on your die, at its top left, opens the list of your dice; pick one and the fight goes on with it.
+- **The fight opens with everyone drawn.** The hero and the foes are ready on the first frame, and a tap during the entrance no longer slips through.
+- **Foes who strike first say so** in a small dark tag at the top of the fight.
+- **The fire comes before every fight floor.** One tap on the flag fights; a long press shows its plate: the foes' names, words and traits.
+- **The flag shows what waits.** A star for an Elite, a lightning bolt for foes who strike first, a shield for a guardian, a storm; and under "Combattre", a gold word for a warden or an Elite. These marks show on a cleared floor's flag too.
+- **A setback is told before the fight.** Under the flag, its die and its chance ("DEX 65 %"). The long press says the rest: the test after the fight, where a failure sends you, what a success gives. Vica explains it the first time.
+- **A setback still to roll after a won floor** comes up in its sheet over the fire. The flag waits behind it until the roll.
+- **The weather stays inside the screen**, between the phone's top and bottom bars.
+
 ## [2.10.522+1604]
 
 - **The fire page says almost nothing, and the scene says the rest.** By the fire there is no title bar and no floor rail. At the top: a back arrow, the floor's number in large letters and one weather sign. The weather sign shows today's sky, the next one and the floor it comes on ("ét. 6"), and a storm in white; a tap always opens the forecast. Under it, the foes striking first, when they do, in a small dark tag.

@@ -441,6 +441,7 @@ class StatusTick {
     required this.amount,
     required this.turnsLeft,
     this.reasons = const [],
+    this.doused = false,
   });
 
   final StatusEffectType type;
@@ -449,6 +450,9 @@ class StatusTick {
   final int turnsLeft;
   final List<String> reasons;
 
+  /// A rain storm puts the Burn out after this tick.
+  final bool doused;
+
   @override
   String toString() =>
       'StatusTick(${type.name} $base→$amount ×$turnsLeft $reasons)';
@@ -456,7 +460,8 @@ class StatusTick {
 
 /// The next tick of [type] (Poison or Burn) on a fighter with [effects]
 /// under [sky]: 0 when the fighter has none. A Burn under a sky with a
-/// Fire factor ticks by it while [burnSkyOn] (at least 1).
+/// Fire factor ticks by it while [burnSkyOn] (at least 1); a rain storm puts
+/// it out as the round turns ([stormDouse]), so it has one tick left (#1826).
 StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     {WeatherEffects? sky}) {
   final base = switch (type) {
@@ -464,9 +469,13 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     StatusEffectType.burn => burnDamageFor(effects),
     _ => 0,
   };
-  final turns = effects
+  final lasting = effects
       .where((e) => e.type == type)
       .fold(0, (most, e) => max(most, e.remainingTurns));
+  final doused = type == StatusEffectType.burn &&
+      sky != null &&
+      !identical(stormDouse(effects, sky), effects);
+  final turns = doused ? min(1, lasting) : lasting;
   final shielded =
       effects.any((e) => e.type == StatusEffectType.burn && e.ignoresWeather);
   if (base <= 0 ||
@@ -475,7 +484,8 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
       shielded ||
       !burnSkyOn ||
       sky.factorFor('Fire') == 1) {
-    return StatusTick(type: type, base: base, amount: base, turnsLeft: turns);
+    return StatusTick(
+        type: type, base: base, amount: base, turnsLeft: turns, doused: doused);
   }
   return StatusTick(
     type: type,
@@ -483,5 +493,6 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
     amount: max(1, sky.damage(base, 'Fire')),
     turnsLeft: turns,
     reasons: ['weather_${sky.kind.name}'],
+    doused: doused,
   );
 }

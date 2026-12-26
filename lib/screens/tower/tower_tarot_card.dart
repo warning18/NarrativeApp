@@ -171,6 +171,7 @@ class TowerTarotCard extends StatelessWidget {
     required this.name,
     required this.text,
     required this.vignette,
+    this.picture,
     required this.icon,
     this.rarity,
     this.lightBadge = true,
@@ -190,6 +191,9 @@ class TowerTarotCard extends StatelessWidget {
   final double width;
   final String kind, name, text;
   final String vignette;
+
+  /// Instead of the vignette: a skill's own picture.
+  final Widget? picture;
   final Widget icon;
   final int? rarity;
 
@@ -225,11 +229,12 @@ class TowerTarotCard extends StatelessWidget {
                 Expanded(
                   flex: 9,
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.asset(vignette,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const ColoredBox(color: inkDark)),
+                    picture ??
+                        Image.asset(vignette,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const ColoredBox(color: inkDark)),
                     // No corner badge (the user, 2.10.520): the picture
                     // takes the corner.
                     // A die or a spell has no rarity: no blank seal on the art.

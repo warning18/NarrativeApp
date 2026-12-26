@@ -543,10 +543,10 @@ void main() {
               'final choice. On screen: ${keys().join(' ')}');
       // Every sudden event flips its pop-in card in first: a shortcut, a
       // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
-      // card).
-      expect(intro, isTrue,
-          reason: '$c: the ${c.event.name} event opened without its pop-in '
-              'card');
+      // card); the one behind a door the player chose is no surprise and opens
+      // at once.
+      expect(intro, !c.door,
+          reason: '$c: the ${c.event.name} event and its pop-in card');
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;
