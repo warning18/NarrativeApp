@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.529+1611]
+
+- **The tower lights up.** The Tower's entrance shows the tower's front with its thirty windows: every floor won in a saved climb burns, the best climb stays as embers. The picture replaces the question and, once a floor has been won, the goal's sentence (still read to a screen reader). Continue carries its floor on a second line, the new climb sits under it, and the Green Descent is one line at the foot (its sentence on a tap of its name).
+- **One second after a guardian.** After floors 5, 10, 15, 20, 25 and 30 the view pulls back to the tower and the new window catches; in the Green Descent a lamp lights after depths 6, 12, 18 and 24. A tap skips it; with reduced motion the light is simply on.
+- **The end of a climb.** Behind the page, the floors of the climb burn, the floor of the fall is bright red and the best climb stays as embers; a win lights the whole front. A descent shows its stair and its lamps.
+- Plates by Art: the tower's front and the stair's 24 lamps.
+
 ## [2.10.528+1610]
 
 - **A won floor shows what comes next.** The die strip, the Roll button and the skills clear; the gold word stays with the sealed packets the next page offers (their closed pictures) and the coins the floor paid. It holds about a second (never under 0.6 s, whatever the speed) and a tap leaves at once.
