@@ -2087,6 +2087,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'heals {n}% of your health',
     AppLanguage.fr: 'rend {n}\u00a0% de votre santé',
   },
+  'tower_bargain_ember_gain_full': {
+    AppLanguage.en: 'nothing to heal, your health is full',
+    AppLanguage.fr: 'rien à soigner, votre santé est au maximum',
+  },
   'tower_bargain_ember_cost_text': {
     AppLanguage.en: '{n} coins',
     AppLanguage.fr: '{n} pièces',
@@ -4257,6 +4261,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Heal {n} health; a Hex on the next fight is lifted.',
     AppLanguage.fr:
         'Soignez {n} points de vie\u00a0; un mauvais sort sur le prochain combat est levé.',
+  },
+  // At full health (#1946); with no Hex to lift, tower_door_figure_rest_full.
+  'tower_door_figure_shrine_full_hex': {
+    AppLanguage.en: 'Health is full; a Hex on the next fight is lifted.',
+    AppLanguage.fr:
+        'Santé au maximum\u00a0; un mauvais sort sur le prochain combat est levé.',
   },
   'tower_door_figure_cache': {
     AppLanguage.en: '+{coins} coins.',
