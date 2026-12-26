@@ -2,7 +2,6 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
-import 'dart:math' as math;
 
 import 'descent_words.dart';
 
@@ -38,6 +37,7 @@ import '../../data/tower/tower_discovery.dart' show TowerFeature;
 import 'tower_discovery.dart';
 import 'tower_vica.dart';
 import 'tower_entry_door.dart';
+import '../../widgets/tower_lights.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
 import 'tower_providers.dart';
@@ -314,18 +314,6 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
               zoom: ((ms - open) / zoomMs).clamp(0.0, 1.0),
               fade: ((ms - open - zoomMs) / 250).clamp(0.0, 1.0),
               overlay: (s, origin, room) {
-                // The question keeps 10 of air under the bar where the door's
-                // picture is cut at the top (a short phone with its bars): the
-                // words and buttons come down with it.
-                final lift = math.max(0.0, 10 - (origin.dy + 30 * s));
-                double y(double src) => origin.dy + src * s + lift;
-                Widget band(double src, double height, Widget child) =>
-                    Positioned(
-                        left: 16,
-                        right: 16,
-                        top: y(src),
-                        height: height,
-                        child: Center(child: child));
                 final descentCard =
                     descentOn && towerLockOpen(TowerFeature.descent, progress);
                 // Until the first win, a small closed sign in its place, once a
@@ -350,39 +338,25 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                     child: Opacity(
                       opacity: words,
                       child: Stack(children: [
-                        // The calm wall above the door: the question, then Enter.
-                        // The goal, under the question (2.10.445: a newcomer is
-                        // told what the climb is for).
-                        band(
-                            62,
-                            50,
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 34),
-                              child: Text(
-                                  tr(ref, 'tower_door_goal')
-                                      .replaceAll('{n}', '$towerTop'),
-                                  key: const Key('tower_door_goal'),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: inkPaper,
-                                      height: 1.25,
-                                      shadows: const [
-                                        Shadow(color: inkBlack, blurRadius: 6)
-                                      ])),
-                            )),
-                        band(
-                            30,
-                            40,
-                            Text(tr(ref, 'tower_enter_question'),
-                                key: const Key('tower_enter_question'),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                    fontFamily: InkFonts.display,
-                                    color: inkPaper,
-                                    shadows: const [
-                                      Shadow(color: inkBlack, blurRadius: 6)
-                                    ]))),
+                        // The tower's front, dark, with the best climb's
+                        // embers and a saved climb's fires (the user's
+                        // decision of 26 December 2026). It says what the
+                        // question and the goal's sentence said; Enter then
+                        // plays the door, which waits behind it.
+                        Positioned.fill(
+                            child: TowerLights(
+                          won: saved && !run.isDescent ? run.floorsCleared : 0,
+                          best: progress.bestFloor,
+                          footClear: foot +
+                              _enterHeight +
+                              (saved ? _continueHeight + 4 : 0),
+                          label: [
+                            tr(ref, 'tower_door_goal')
+                                .replaceAll('{n}', '$towerTop'),
+                            if (progress.bestFloor > 0)
+                              '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}.',
+                          ].join(' '),
+                        )),
                         // A climb under way (#1764, #1851): Continue is the
                         // main button, in Enter's place under the question,
                         // its floor under it; Enter (a new climb) the second
@@ -392,16 +366,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                           Positioned(
                               left: 16,
                               right: 16,
-                              top: y(106),
+                              top: room.height -
+                                  foot -
+                                  _enterHeight -
+                                  _continueHeight -
+                                  4,
                               height: _continueHeight,
                               child: Center(child: continueBlock(run))),
                         Positioned(
                             left: 16,
                             right: 16,
-                            top: saved
-                                ? math.min(
-                                    y(276), room.height - foot - _enterHeight)
-                                : y(106),
+                            top: room.height - foot - _enterHeight,
                             height: _enterHeight,
                             child: Center(
                               child: SizedBox(

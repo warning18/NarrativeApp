@@ -42,3 +42,19 @@ lamp of `descent_gardener.png`. Today's pages are real stills of main
 - The plate has no sky: the blue sky of a win needs a new plate.
 - The Descent's lamps are hung by eye along the steps.
 - Stills only: the one second is drawn as four frames, not played.
+
+## Built (2.10.529)
+
+The user approved on 26 December 2026: the entrance, the end of a climb, the
+Descent, and the one-second view after guardians only (the Tower's 5, 10, 15,
+20, 25, 30; the Descent's 6, 12, 18, 24).
+
+- `lib/widgets/tower_lights.dart`: the picture and the second. Two tables
+  (`towerLightsWindows`, `towerLightsLamps`) are all that moves with a plate.
+- `assets/visuals/tower_lights/`: the tower's front is still the stand-in cut
+  from `plate_c3.png`; the stair is Art's (`art/` here keeps Art's pair as
+  delivered on `claude/art`, `art/handoff/tower-lights/`).
+- `make_standin.py` cuts both: `python3 docs/maps/tower-lights/make_standin.py`.
+- No number and no save field: lit = the run's floors won, embers = the best
+  floor already kept, red = the floor of the fall.
+- Stills of the real pages: `built-*.png`.

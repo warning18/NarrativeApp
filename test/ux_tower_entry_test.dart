@@ -44,19 +44,24 @@ void main() {
     await settleRounds(tester, rounds: 12, realMs: 20);
   }
 
-  testWidgets('the page: a question and Enter; no Continue without a climb',
-      (tester) async {
+  testWidgets(
+      'the page: the tower\'s front and Enter; no Continue without a '
+      'climb', (tester) async {
     await boot(tester);
-    expect(find.byKey(const Key('tower_enter_question')), findsOneWidget);
+    // The tower's thirty windows say what the question and the goal said
+    // (the user's decision of 26 December 2026).
+    expect(find.byKey(const Key('tower_enter_question')), findsNothing);
+    expect(find.byKey(const Key('tower_lights')), findsOneWidget);
     expect(find.byKey(const Key('tower_climb')), findsOneWidget);
     expect(find.byKey(const Key('tower_continue')), findsNothing);
     expect(find.byKey(const Key('tower_entry_scene')), findsOneWidget);
     expect(find.byKey(const Key('tower_marks_button')), findsOneWidget);
     expect(find.byKey(const Key('tower_marks_total')), findsOneWidget);
-    // Enter sits above the door, in the wall (door at 130..250 of 320).
+    // Enter sits at the page's foot, on the path under the tower's door:
+    // no window is behind it.
     final enter = tester.getRect(find.byKey(const Key('tower_climb')));
-    final scene = tester.getRect(find.byKey(const Key('tower_entry_scene')));
-    expect(enter.bottom, lessThan(scene.top + scene.height * 130 / 320));
+    expect(enter.top, greaterThan(832 * 0.75));
+    expect(enter.bottom, lessThanOrEqualTo(832));
   });
 
   testWidgets('a saved climb: Continue is the main button, a new climb below',
