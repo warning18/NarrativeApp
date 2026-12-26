@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.521+1603]
+
+- **The numbers on a fight's plates are the ones that land.** A foe's plate tells the blow before armour and the hero's plate tells what he loses to it, with a small shield when armour stops the whole blow. A blow that could be small or big shows its range ("5-9"), and a heavy blow shows its hourglass beside its number. A face that gives two things (mana and armour) says each with its sign and number.
+- **A spell tells its effect in a picture and a number** in the list, the compact rows keep their height.
+- **Pixel letters read better.** The C now has its opening, so it is no longer mistaken for an O, and "fi" and "fl" are drawn as two letters ("Confirmer" no longer reads "ConArmer").
+
+## [2.10.520+1602]
+
+- **The Tower's cards read at a glance.** Three cards stand side by side, the side ones a little covered; four or more go in two rows. A card you hold grows where it is, and the others keep a strip you can still tap. Under the cards there are words only where a card cannot say them, and the hint stays until you take your first card.
+- **Less small print on a card.** The corner badge is gone. At rest a card shows its name, its picture and its effect. The kind and the story line show on the card you hold. The effect line is measured, so it is never cut.
+- **The floor's number sits with your health** at the top of a card page, and the reward leaves keep quiet under the page.
+- **A clan's standing shows what you really gain.** Its pips light the gain the card gives, with "+1" or "+2" beside them. A Level Up card says the change as "INT 6→7".
+- **Temple names stay whole**, in the theme's letters, on a small phone and with large text.
+
 ## [2.10.519+1601]
 
 - **Every foe tells its next move, with its number.** In the Tower and the Descent you now read what each foe will do and how hard, from the first floor. Only three things hide it: an ambush's first round, a Dark floor and fog's hidden pair. Tap the "?" to see why. A keen eye sees through them: Perception 5 above the foe's guile sees through fog, 8 above sees in the dark. Perception's description gives both thresholds.

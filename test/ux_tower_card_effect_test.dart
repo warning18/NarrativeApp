@@ -8,6 +8,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show towerPowerCutOnFace;
 
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -60,7 +62,10 @@ void main() {
           ]),
           size);
       for (final i in [0, 1, 2]) {
-        await tester.tap(find.byKey(Key('tower_card_$i')), warnIfMissed: false);
+        // On its own strip beside the card in hand (its outer edge).
+        final r = tester.getRect(find.byKey(Key('tower_card_$i')));
+        await tester
+            .tapAt(Offset(i == 0 ? r.left + 20 : r.right - 20, r.center.dy));
         await rig.settle(10);
         final card = tester.getRect(find.byKey(Key('tower_card_$i')));
         final take = tester.getRect(find.byKey(const Key('tower_take')));
@@ -73,10 +78,16 @@ void main() {
           matching: find.byKey(const Key('tower_card_power')));
       expect(textOf(tester, power), contains('Dégâts'));
       expect(textOf(tester, power), contains('Poison pendant 3 tours'));
-      // Under the hand (a tall phone: a short one keeps the hand alone above
-      // Take): the name and the effect, nothing cut by Take.
-      if (size.height >= 700) {
-        final detail = find.byKey(const Key('tower_card_detail_power'));
+      // Under the hand the effect again only when the card's face cuts it
+      // (2.10.520), then whole above Take (a tall phone: a short one keeps
+      // the hand alone above Take).
+      final detail = find.byKey(const Key('tower_card_detail_power'));
+      final cut = towerPowerCutOnFace(
+          tester.element(power.first), textOf(tester, power),
+          paneled: false, small: true);
+      if (!cut) {
+        expect(detail, findsNothing, reason: 'said whole on the card');
+      } else if (size.height >= 700) {
         expect(textOf(tester, detail), textOf(tester, power));
         expect(
             tester.getRect(detail).bottom,
