@@ -523,15 +523,16 @@ Widget _hand(TowerReward reward, TowerData data, Widget card) =>
 /// draw it). [nudge]: the stat a skill raises, shown as a chip.
 Widget towerStyledCardFor(
         WidgetRef ref, TowerRun run, TowerData data, TowerReward reward,
-        {Key? key, String? nudge}) =>
+        {Key? key, String? nudge, int? nudgeFrom}) =>
     // The season's leaves and petals go behind every card, never over its words.
     InkSeasonBehind(
         minWidth: 100,
-        child: _styledCardFor(ref, run, data, reward, key: key, nudge: nudge));
+        child: _styledCardFor(ref, run, data, reward,
+            key: key, nudge: nudge, nudgeFrom: nudgeFrom));
 
 Widget _styledCardFor(
     WidgetRef ref, TowerRun run, TowerData data, TowerReward reward,
-    {Key? key, String? nudge}) {
+    {Key? key, String? nudge, int? nudgeFrom}) {
   Map<String, dynamic> row(DbSchema schema) =>
       ((ref.watch(localizedDbProvider(schema)).value ?? const {})[reward.id]
               as Map?)
@@ -756,7 +757,13 @@ Widget _styledCardFor(
         ? towerNoInkOnPaper
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
-    nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+    // The card in hand says the whole change ("INT 6→7", 2.10.520); a
+    // resting card the gain alone.
+    nudge: nudge == null
+        ? null
+        : nudgeFrom != null
+            ? '${tr(ref, abilityAbbrevKey(nudge))} $nudgeFrom→${nudgeFrom + 1}'
+            : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
     power: towerCardPowerLine(ref, run, data, reward),
     cost: towerCardCostLine(ref, run, data, reward),
   );
@@ -1425,9 +1432,14 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         'charisma': hero.charisma as int,
       };
 
-  Widget _styledCard(int i) =>
-      towerStyledCardFor(ref, widget.run, widget.data, widget.run.offer[i],
-          key: Key('tower_styled_$i'), nudge: _nudgeOf(widget.run.offer[i]));
+  Widget _styledCard(int i) {
+    final stat = _nudgeOf(widget.run.offer[i]);
+    return towerStyledCardFor(ref, widget.run, widget.data, widget.run.offer[i],
+        key: Key('tower_styled_$i'),
+        nudge: stat,
+        // In hand: the stat from what it is now to what it becomes.
+        nudgeFrom: _has && _held == i && stat != null ? _base[stat] : null);
+  }
 
   /// A card's name as its words under the fan say it (a clan's stat card
   /// names its stat).
@@ -1577,7 +1589,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 )),
           ),
         ),
-      if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
+      // A Level Up says nothing under its ribbon: the card in hand's badge
+      // says what it raises (2.10.520).
+      if (!levelUp && (hintKey != 'tower_choose_one' || run.offer.isNotEmpty))
         LayoutBuilder(builder: (context, box) {
           // Under the tabs on a narrow phone, unless the title above has
           // already gone below them (2.10.417): it is measured as the title's

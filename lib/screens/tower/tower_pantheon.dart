@@ -283,6 +283,54 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             ),
           ));
         }
+        // Each banner's name, small, on the step under it (#1947: three
+        // banners without a name, nothing saying they can be tapped). A tap
+        // on it is a tap on its banner.
+        final gap = n <= 1
+            ? 40.0
+            : [for (var i = 1; i < n; i++) centres[i] - centres[i - 1]]
+                .reduce(math.min);
+        final plateW = gap * s - 6;
+        for (var i = 0; i < n; i++) {
+          final on = _chosen == i, dim = _chosen >= 0 && !on;
+          kids.add(Positioned(
+            left: sx(centres[i]) - plateW / 2,
+            top: sy(121) + bannerH + 4 * s,
+            width: plateW,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _tap(i),
+              child: ExcludeSemantics(
+                child: Opacity(
+                  opacity: dim ? 0.4 : 1,
+                  child: Container(
+                    key: Key('tower_pantheon_name_$i'),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                    decoration: BoxDecoration(
+                        color: inkBlack.withValues(alpha: 0.7),
+                        border: Border.all(
+                            color: on ? inkGold : inkSlate, width: 1)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: plateW - 10),
+                        child: Text(towerPouchLabel(ref, pouches[i]),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            style: const TextStyle(
+                                color: inkPaper,
+                                fontSize: 11,
+                                height: 1.1,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ));
+        }
         return SizedBox(width: w, height: h, child: Stack(children: kids));
       }
 
