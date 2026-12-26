@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.518+1600]
+
+- **The Descent grows.** Its guardians pay at their own depths, the last two guardians are real fights, the jungle has its own weather, announced ahead, and every Elite shows on the map. For new descents only.
+
 ## [2.10.517+1599]
 
 - **One window at a time when you reach a floor of the Tower.** The arrival window comes first; a sudden event or a merchant waits until you close it, instead of opening underneath. (#1942)

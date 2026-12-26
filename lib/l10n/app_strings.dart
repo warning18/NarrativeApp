@@ -532,6 +532,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // one row of what each sky gives and takes, good first.
   // The weather chip on the fire page (2.10.521), read out by screen
   // readers; a tap opens the forecast.
+  // The fire's weather chip: the floor a sky or a storm comes on.
+  'tower_sky_chip_floor': {
+    AppLanguage.en: 'fl. {n}',
+    AppLanguage.fr: 'ét.\u00a0{n}',
+  },
   'tower_fire_sky': {
     AppLanguage.en: 'Weather ahead',
     AppLanguage.fr: 'Le temps à venir',
@@ -540,6 +545,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{sky} until floor {n}, then {next}',
     AppLanguage.fr: '{sky} jusqu’à l’étage {n}, puis {next}',
   },
+  // The Descent's forecast (rules 32): the same box, in depths, with its four
+  // stretches (one sky each, a guardian closing it).
+  'descent_forecast_until': {
+    AppLanguage.en: '{sky} until depth {n}, then {next}',
+    AppLanguage.fr: '{sky} jusqu’à la profondeur {n}, puis {next}',
+  },
+  'descent_forecast_last': {
+    AppLanguage.en: '{sky} to the last depth',
+    AppLanguage.fr: '{sky} jusqu’à la dernière profondeur',
+  },
+  'descent_forecast_storm': {
+    AppLanguage.en: '{name} at depth {n}, from round 2',
+    AppLanguage.fr: '{name} à la profondeur {n}, dès la 2e manche',
+  },
+  'descent_forecast_legend': {
+    AppLanguage.en: 'Outlined square: a guardian',
+    AppLanguage.fr: 'Case cerclée\u00a0: un gardien',
+  },
+  'descent_stretch_1': {AppLanguage.en: 'canopy', AppLanguage.fr: 'canopée'},
+  'descent_stretch_2': {AppLanguage.en: 'groves', AppLanguage.fr: 'bosquets'},
+  'descent_stretch_3': {AppLanguage.en: 'ruins', AppLanguage.fr: 'ruines'},
+  'descent_stretch_4': {AppLanguage.en: 'cistern', AppLanguage.fr: 'citerne'},
   'tower_forecast_last': {
     AppLanguage.en: '{sky} to the top',
     AppLanguage.fr: '{sky} jusqu’au sommet',
@@ -17657,6 +17684,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
         'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
+  },
+  // Fire B: the tabs behind the bag by the hero; Vica points at it.
+  'tower_bag_hint': {
+    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.fr:
+        'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},

@@ -160,10 +160,15 @@ class TowerVicaGuide extends ConsumerStatefulWidget {
       {super.key,
       this.ids = towerVicaFloorIds,
       this.heroHint = false,
+      this.bag = false,
       this.floorKey});
 
   final Set<String> ids;
   final bool heroHint;
+
+  /// The fire's tabs fold behind a bag (fire B): her line on what the hero
+  /// carries points at the bag, and says to tap it.
+  final bool bag;
 
   /// The floor she speaks on ('seed:floor'), or null (the start page, the
   /// Heat step). On a floor she says one line at most (#1863, QA's finding
@@ -238,7 +243,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
       _shown = id;
       _shownOn = floorKey;
     }
-    _measure(id == 'hero' ? 'hero' : _targetOf[id]);
+    _measure(id == 'hero' ? (widget.bag ? 'bag' : 'hero') : _targetOf[id]);
     final named = ref.watch(companionNameProvider);
     return LayoutBuilder(
       builder: (context, box) => PracticeHint(
@@ -248,7 +253,8 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
         title: named.isNotEmpty ? named : tr(ref, 'practice_coach_name'),
         portrait:
             guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
-        text: tr(ref, _textKeyOf(id)),
+        text: tr(ref,
+            id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
         counter: '',
         nextLabel: _gestureIds.contains(id) ? '' : tr(ref, 'tower_vica_ok'),
         skipLabel: '',

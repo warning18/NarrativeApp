@@ -112,7 +112,7 @@ import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
 import 'tower_fuse_moment.dart';
-import 'tower_sky.dart' show towerSkyOf;
+import 'tower_sky.dart' show towerSkyOfRun;
 import 'tower_die_pick.dart' show TowerRuleTag;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
@@ -431,10 +431,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final windUps = towerFoeWindUpOf(ahead, data);
     final guardian = floor.kind == TowerFloorKind.warden ||
         floor.kind == TowerFloorKind.boss;
-    final storm = ahead.weather &&
-        towerSkyOf(ahead.seed, ahead.floor,
-                rules: ahead.rules, clearUntil: ahead.skyClearUntil)
-            .storm;
+    final storm = ahead.weather && towerSkyOfRun(ahead, ahead.floor).storm;
     final first = towerAmbushFloor(ahead) ||
         towerConditionOf(ahead, floor) == BattlefieldCondition.ambush;
     // The floor's fight on the cloth's foot (2.10.522).
@@ -1601,9 +1598,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       Positioned(
                         left: seat.left - 50,
                         top: seat.center.dy - 24,
-                        child: TowerFireBag(
-                            onTap: () => setState(
-                                () => _bookmark = TowerBookmark.stats)),
+                        child: TowerVicaTarget(
+                            id: 'bag',
+                            child: TowerFireBag(onTap: () {
+                              towerInventoryHintSpent();
+                              setState(() => _bookmark = TowerBookmark.stats);
+                            })),
                       ),
                     Positioned.fromRect(
                       rect: seat,
@@ -1630,7 +1630,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   // is open: it would lie on the store's buttons.
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
-                      heroHint: bonfire || (merchant && _storeUp != storeKey))),
+                      heroHint: bonfire || (merchant && _storeUp != storeKey),
+                      bag: fireBare)),
+            // The bag open: its tabs take the top strip's right end; the
+            // notes keep a slot of the page's own, under the status bar (QA's
+            // recount of fire B: without one it lay in the status bar).
+            if (fireBare && _bookmark != null)
+              Positioned(
+                  top: top + 8,
+                  left: 8,
+                  child: const FeedbackSlot(key: Key('tower_fire_notes'))),
             // Fire B's top strip: back, the floor's number, the weather.
             if (fireBare && _bookmark == null)
               Positioned(
@@ -1644,12 +1653,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                           _ambushUp == '${run.seed}:${run.floor}'
                       ? null
                       : () => _leave(run),
-                  onSky: towerSkyRowsOf(run, data).isEmpty
-                      ? null
-                      : () => setState(() {
-                            _arrivalUp = '${run.seed}:${run.floor}';
-                            _arrivalSky = true;
-                          }),
+                  // The forecast always opens, a clear sky's too (QA's
+                  // recount of fire B).
+                  onSky: () => showTowerForecast(context, run),
                 ),
               ),
             if (_bookmark != null)
@@ -1992,6 +1998,10 @@ class _FloorIntro extends ConsumerWidget {
                 TowerNextLootChip(run: run),
                 if (run.heat > 0)
                   TowerHeatChip(heat: run.heat, fever: run.isDescent),
+                if (run.isDescent && towerSkiesAhead(run).isNotEmpty)
+                  TowerSkyChip(
+                      run: run,
+                      onOpen: () => showDescentForecast(context, run)),
               ]),
             ),
             if (!run.isDescent)
@@ -2124,6 +2134,10 @@ class _FloorIntro extends ConsumerWidget {
               // older climbs keep their tags.
               if (towerSkiesAhead(run).isEmpty)
                 TowerWeatherTags(run: run, data: data)
+              // The Descent (rules 32): its weather is one small sign among the
+              // chips under the title, the forecast on tap (nothing here).
+              else if (run.isDescent)
+                const SizedBox.shrink()
               else
                 TowerSkyBox(
                     run: run,
@@ -2456,11 +2470,7 @@ class TowerSkeletonHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final kind = run.weather
-        ? towerSkyOf(run.seed, run.floor,
-                rules: run.rules, clearUntil: run.skyClearUntil)
-            .kind
-        : null;
+    final kind = run.weather ? towerSkyOfRun(run, run.floor).kind : null;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),

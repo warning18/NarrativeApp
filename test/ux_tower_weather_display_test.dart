@@ -132,12 +132,10 @@ void main() {
           break;
       }
       if (name == 'sheet' || name == 'fog') {
-        await tester.tap(chip);
+        await tester.tap(find.descendant(
+            of: chip, matching: find.byKey(const Key('tower_sky_chip'))));
         await settleRounds(tester, rounds: 12, realMs: 30);
-        expect(
-            find.byWidgetPredicate(
-                (x) => '${x.key}'.contains('tower_arrival_')),
-            findsWidgets,
+        expect(find.byKey(const Key('tower_forecast')), findsOneWidget,
             reason: '$at: the forecast from the chip');
       }
       await tester.pumpWidget(const SizedBox());

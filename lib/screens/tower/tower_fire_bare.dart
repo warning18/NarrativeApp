@@ -21,7 +21,7 @@ import 'descent_words.dart' show towerKeyFor;
 import '../../theme/stitched_ink.dart' show inkDisplay;
 import 'ink/ink_palette.dart';
 import 'tower_discovery.dart';
-import 'tower_sky_view.dart' show TowerSkySign;
+import 'tower_sky_view.dart' show TowerSkyChip;
 
 /// The discovery ids of the fire's one-time hints: the ring on the bag and on
 /// the weather chip goes for good at the first tap.
@@ -36,7 +36,10 @@ bool _hintOn(WidgetRef ref, String id) =>
 /// left, the weather chip and the feedback button at the right.
 class TowerFireTop extends ConsumerWidget {
   const TowerFireTop(
-      {super.key, required this.run, required this.onBack, this.onSky});
+      {super.key,
+      required this.run,
+      required this.onBack,
+      required this.onSky});
 
   final TowerRun run;
 
@@ -45,7 +48,7 @@ class TowerFireTop extends ConsumerWidget {
   final VoidCallback? onBack;
 
   /// Opens the forecast; null: nothing to read.
-  final VoidCallback? onSky;
+  final VoidCallback onSky;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,85 +86,45 @@ class TowerFireTop extends ConsumerWidget {
   }
 }
 
-/// The weather in one chip: the sky in force; the next one and the floor it
-/// begins on; a guardian's storm, its red sign and its floor in white. A tap
-/// opens the forecast.
+/// The weather in one chip (the Descent's TowerSkyChip): the sky in force;
+/// the next one and the floor it begins on, always; a guardian's storm, its
+/// sign and its floor in white; in the order of the floors. A tap opens the
+/// forecast, a clear sky's too.
 class TowerFireSky extends ConsumerWidget {
-  const TowerFireSky({super.key, required this.run, this.onTap});
+  const TowerFireSky({super.key, required this.run, required this.onTap});
 
   final TowerRun run;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spans = towerSkiesAhead(run);
-    if (spans.isEmpty) return const SizedBox.shrink();
-    final now = spans.first;
-    // The next sky and the floor it begins on, always (Vica's warning of a
-    // hard sky ahead lived in the box it replaces).
-    final next = spans.length > 1 ? spans[1] : null;
-    final storm = now.storm;
-    const words = TextStyle(
-        color: inkPaper,
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        shadows: [Shadow(color: inkBlack, blurRadius: 4)]);
+    if (towerSkiesAhead(run).isEmpty) return const SizedBox.shrink();
+    void open() {
+      ref
+          .read(towerDiscoveryProvider.notifier)
+          .reach(towerFireSkySeen, tell: false);
+      onTap();
+    }
+
     final chip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
           color: inkBlack.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(3)),
-      // In the order of the floors: a storm before the next sky when it
-      // comes first.
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        TowerSkySign(now.kind, now: true),
-        for (final part in [
-          if (next != null)
-            (
-              at: now.until + 1,
-              kids: <Widget>[
-                const SizedBox(width: 4),
-                const Text('→', style: words),
-                const SizedBox(width: 4),
-                TowerSkySign(next.kind),
-                const SizedBox(width: 3),
-                Text('${now.until + 1}', style: words),
-              ]
-            ),
-          if (storm != null)
-            (
-              at: storm.floor,
-              kids: <Widget>[
-                const SizedBox(width: 8),
-                TowerSkySign(now.kind, storm: true),
-                const SizedBox(width: 3),
-                Text('${storm.floor}',
-                    key: const Key('tower_fire_storm_floor'), style: words),
-              ]
-            ),
-        ]..sort((a, b) => a.at.compareTo(b.at)))
-          ...part.kids,
-      ]),
+      child: TowerSkyChip(
+          run: run,
+          onOpen: open,
+          soon: towerTop,
+          floorWord: true,
+          stormColor: inkPaper),
     );
     final hint = _hintOn(ref, towerFireSkySeen);
     return Semantics(
-      button: onTap != null,
+      container: true,
       label: tr(ref, 'tower_fire_sky'),
-      child: GestureDetector(
+      child: KeyedSubtree(
         key: const Key('tower_fire_sky'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap == null
-            ? null
-            : () {
-                ref
-                    .read(towerDiscoveryProvider.notifier)
-                    .reach(towerFireSkySeen, tell: false);
-                onTap!();
-              },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(child: hint ? TowerHintRing(child: chip) : chip),
-        ),
+        child: Center(child: hint ? TowerHintRing(child: chip) : chip),
       ),
     );
   }
