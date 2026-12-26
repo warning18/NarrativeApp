@@ -385,7 +385,7 @@ void main() {
       'tutorial_enabled': false,
       towerRunPrefsKey: jsonEncode(table.run.toJson()),
     });
-    usePhone(tester, const Size(412, 900));
+    usePhone(tester, const Size(384, 832));
     await pumpFloor(tester);
     await tester.tap(find.byKey(Key('tower_card_${table.card}')));
     await settle(tester, 6);
