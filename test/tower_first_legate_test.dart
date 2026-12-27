@@ -94,6 +94,9 @@ void main() {
         // 21 / 7 / 3323.
         // 2.10.530, rules 33 (the Elite told before its fight, its XP
         // unpaid; every rank gains at least one): was 10 / 8 / 3448.
-        (wall: 8, top: 7, floorSum: 3426));
+        // 2.10.538, rules 34 (the stun rule and its foes' health by calling,
+        // the user's yes; on 16,000 seeds 3.95 -> 3.93 % win): was
+        // 8 / 7 / 3426.
+        (wall: 10, top: 5, floorSum: 3379));
   });
 }

@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.538+1620]
+
+- **A lost round is never followed by another.** In the Tower and the Green Descent, a hero who loses a round to a stun or a freeze always plays the next one: what would hold them again falls off, with "No effect!" over the hero. To keep the climb as hard as it was, foes from floor or depth 6 have 1 to 3% more health, by calling. New climbs and descents only; one already under way and the story's fights are unchanged (#1842).
+
 ## [2.10.537+1619]
 
 - **The basic attack is called "Strike" everywhere in English.** The starter die's attack faces and the calling dice built from it read "Strike" (it was "Slash"); French is unchanged. Climbs already under way keep playing as before and show the new name.
