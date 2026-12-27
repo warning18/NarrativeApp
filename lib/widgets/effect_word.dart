@@ -966,7 +966,7 @@ class _WordsPainter extends CustomPainter {
               : to(head!);
       final body = p.beside ? FigureAnchors.boxOf(p.figure) : null;
       if (body != null) {
-        at = to(body.centerRight) + Offset(span * 0.5 + 12, 0);
+        at = to(body.centerRight) + Offset(span * 0.5 + 12, -8);
       }
       // Keep the word on the screen, whatever the figure's place.
       final half = span * 0.6;
