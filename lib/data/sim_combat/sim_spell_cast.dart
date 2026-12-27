@@ -21,8 +21,12 @@ int simCounterFrom = 6;
 
 /// The health times of every foe of the fight about to start.
 double simFoeHealthNow = 1;
-double simCounterHealthOf(int floor) =>
-    floor >= simCounterFrom ? simCounterHealth : 1;
+double simCounterHealthOf(int floor, String calling) => floor >= simCounterFrom
+    ? simCounterByCalling[calling] ?? simCounterHealth
+    : 1;
+
+/// One health number per calling, in [simCounterHealth]'s place.
+Map<String, double> simCounterByCalling = const {};
 double simCounterDamageOf(int floor) =>
     floor >= simCounterFrom ? simCounterDamage : 1;
 

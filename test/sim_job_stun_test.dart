@@ -23,7 +23,18 @@ void main() {
     final n = int.parse(e['RN']!);
     final s0 = int.parse(e['RS'] ?? '1');
     simStunGuard = e['RG'] == '1';
-    simCounterHealth = double.parse(e['RH'] ?? '1');
+    // RH=calling: one number per calling, as proposed.
+    final perCalling = e['RH'] == 'calling';
+    simCounterByCalling = perCalling
+        ? const {
+            'warrior': 1.02,
+            'mage': 1.03,
+            'rogue': 1.01,
+            'cleric': 1.03,
+            'ranger': 1.01,
+          }
+        : const {};
+    simCounterHealth = perCalling ? 1 : double.parse(e['RH'] ?? '1');
     simCounterDamage = double.parse(e['RD'] ?? '1');
     simCounterFrom = int.parse(e['RF'] ?? '6');
     var wins = 0, floors = 0, rounds = 0, lost = 0;
@@ -49,7 +60,7 @@ void main() {
           progress: e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress(),
           onFight: (r, f) => lastFightMax = fightMax);
       header ??= 'rules ${run.rules} descent ${run.isDescent} '
-          'guard $simStunGuard health $simCounterHealth '
+          'guard $simStunGuard health ${perCalling ? 'calling' : simCounterHealth} '
           'damage $simCounterDamage from $simCounterFrom unlocks ${e['RU']} calling ${e['RC']} '
           'seeds $s0..${s0 + n - 1}';
       lost += runLost;
@@ -70,6 +81,7 @@ void main() {
     simCounterHealth = simCounterDamage = 1;
     simCounterFrom = 6;
     simFoeHealthNow = 1;
+    simCounterByCalling = const {};
     File(e['ROUT']!).writeAsStringSync(
         '$header | n $n wins $wins floors $floors rounds $rounds lost $lost '
         'any $any two $two three $three longest $longest deaths $deaths '
