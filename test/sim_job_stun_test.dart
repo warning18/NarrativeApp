@@ -10,7 +10,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart'
 import 'support/tower_data.dart';
 
 // A simulator job (#1842): the rounds the hero loses to a stun or a freeze.
-// Skipped unless RN is set. RC calling (or any: drawn by the seed), RU all/none, RDESC 1 for descents,
+// Skipped unless RN is set. RC calling (or any: drawn by the seed), RU all/none, RDESC 1 for descents, RHEAT the Heat (0),
 // RG 1 for the proposed rule (no two lost rounds in a row), RH and RD the
 // foes' health and damage times from floor RF (6) on, RS first seed,
 // RN count, ROUT out file (one line, raw counts, so files add up).
@@ -57,9 +57,10 @@ void main() {
           professionId: e['RC'] == 'any' ? null : e['RC'],
           rules: towerRulesLive,
           descent: e['RDESC'] == '1',
+          heat: int.parse(e['RHEAT'] ?? '0'),
           progress: e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress(),
           onFight: (r, f) => lastFightMax = fightMax);
-      header ??= 'rules ${run.rules} descent ${run.isDescent} '
+      header ??= 'rules ${run.rules} heat ${run.heat} descent ${run.isDescent} '
           'guard $simStunGuard health ${perCalling ? 'calling' : simCounterHealth} '
           'damage $simCounterDamage from $simCounterFrom unlocks ${e['RU']} calling ${e['RC']} '
           'seeds $s0..${s0 + n - 1}';
