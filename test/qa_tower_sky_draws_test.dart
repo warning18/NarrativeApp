@@ -130,6 +130,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/weather_layers.dart';
+import 'support/weather_pieces.dart';
 import 'support/weather_wash.dart';
 
 const _phone = Size(360, 780);
@@ -270,18 +271,23 @@ TowerRun _fork(int k, List<String> doors) => towerDealDoors(
 
 /// What a sky did to a screen at one instant.
 class _Seen {
-  _Seen(this.seen, this.air, this.ink, this.open, this.wide, this.pieces,
-      this.wash);
+  _Seen(this.seen, this.air, this.ink, this.open, this.free, this.seenFree,
+      this.wide, this.pieces, this.wash);
 
   /// What the layers over the whole screen do to the clear picture, by the
   /// weather guard's measure and caps (support/weather_wash.dart).
   final WeatherWash wash;
 
-  /// The share of the screen outside the controls the air changes.
-  double get airShare => open == 0 ? 0 : air / open;
+  /// The share of the screen left to the sky the air changes: outside the
+  /// controls and the pieces with their own ground ([free]).
+  double get airShare => free == 0 ? 0 : air / free;
 
   /// The pixels outside the controls the sky changed, and how many there are.
   final int seen, open;
+
+  /// Of those, the pixels on no piece with its own ground, and the changed
+  /// ones among them.
+  final int free, seenFree;
 
   /// The pixels outside the controls the sky's air lays ink on, and those of
   /// them where the picture changed.
@@ -292,7 +298,10 @@ class _Seen {
   final List<String> wide;
   final Set<String> pieces;
 
-  double get share => open == 0 ? 0 : seen / open;
+  /// Of the whole outside the controls (rain: mostly what it lays on the
+  /// pieces), or of the part left to the sky (snow: its flakes, which keep
+  /// off the pieces), the larger.
+  double get share => free == 0 ? 0 : max(seen / open, seenFree / free);
 }
 
 /// One sky on one screen.
@@ -522,16 +531,32 @@ class _Rig {
               y * w + min(w, f.right.ceil()), 1);
         }
       }
-      var seen = 0, open = 0, inked = 0, air = 0;
+      // And the pieces with their own ground: no weather falls on them any
+      // more (the user's rule, #1842 b: words and buttons above it), so the
+      // air's share is of the screen left to the sky; the least share stays.
+      // What the sky lays on the pieces (rule B3) still counts them.
+      final own = Uint8List.fromList(mask);
+      final walk = PaintWalk(tester.binding.renderViews.first);
+      for (final r in seenPieces(tester, walk)) {
+        for (var y = max(0, r.top.floor()); y < min(h, r.bottom.ceil()); y++) {
+          own.fillRange(y * w + max(0, r.left.floor()),
+              y * w + min(w, r.right.ceil()), 1);
+        }
+      }
+      var seen = 0, open = 0, free = 0, seenFree = 0, inked = 0, air = 0;
       for (var p = 0, b = 0; p < w * h; p++, b += 4) {
         if (mask[p] == 1) continue;
         open++;
+        if (own[p] == 0) free++;
         final d = max(
             (pic[b] - base[b]).abs(),
             max((pic[b + 1] - base[b + 1]).abs(),
                 (pic[b + 2] - base[b + 2]).abs()));
-        if (d > _changed) seen++;
-        if (ink != null && ink[b + 3] >= weatherInkAlpha) {
+        if (d > _changed) {
+          seen++;
+          if (own[p] == 0) seenFree++;
+        }
+        if (own[p] == 0 && ink != null && ink[b + 3] >= weatherInkAlpha) {
           inked++;
           if (d > _changed) air++;
         }
@@ -541,6 +566,8 @@ class _Rig {
           air,
           inked,
           open,
+          free,
+          seenFree,
           [for (final l in wide) '${l.name} at ${(l.alpha * 100).round()}%'],
           {
             for (final l in look.layers)

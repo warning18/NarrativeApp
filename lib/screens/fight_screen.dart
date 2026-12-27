@@ -35,6 +35,7 @@ import '../data/hunter_mercy.dart';
 import '../data/place_traits.dart';
 import '../data/climate.dart' show WeatherKind;
 import '../providers/fight_events_provider.dart';
+import '../providers/new_things_provider.dart';
 import '../providers/fight_snapshot_provider.dart';
 import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
@@ -1157,6 +1158,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void initState() {
     super.initState();
     _vfx.addImpactListener(_onVfxImpact);
+    // The gold dot and the tags follow what has been seen (new_things_provider).
+    ref.listenManual(newThingsSeenProvider, (_, __) {
+      if (mounted) setState(() {});
+    });
     _panelFxStart();
     // The feedback note's snapshot (fight_snapshot.dart), while open.
     _snapshotHub.attach(this, _snapshotNow);

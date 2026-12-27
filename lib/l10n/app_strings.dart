@@ -11020,6 +11020,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Touchez encore pour boire',
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
+  'new_tag': {AppLanguage.en: 'New', AppLanguage.fr: 'Nouveau'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   // The Drawer's own word (callingLabelKeys).
   'spells_button_label_mage': {

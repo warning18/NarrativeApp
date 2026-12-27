@@ -9,6 +9,7 @@
 //   choice (the event's modal).
 // Tower only. Under Reduce Motion (or the Tower's motion Off) nothing slams or
 // flips: the pop-in is simply there.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -292,7 +293,8 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                 child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
               );
             },
-            child: Container(
+            child: NoWeather(
+                child: Container(
               width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
               padding: inkPopupInside(context, gap: 4),
               decoration: inkPopupPanel(context),
@@ -322,7 +324,7 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                     style: theme.textTheme.bodySmall?.copyWith(
                         color: inkGrey, fontStyle: FontStyle.italic)),
               ]),
-            ),
+            )),
           ),
         ),
       ]),
