@@ -338,6 +338,21 @@ const int towerDescentUpdateRules = 32;
 /// it as an Elite.
 const int towerEliteToldRules = 33;
 
+/// The first rules on which a descent's deep Treasure holds a step up for
+/// the slot worn least (TowerRun.treasureRule, descentTreasureCards; the
+/// user's yes of 27 December 2026), the foes ×[descentTreasureFoeScale]
+/// from depth [descentTreasureDepth] its counterweight. Rules 34 is the stun
+/// rule's (Core-2).
+const int towerTreasureRules = 35;
+
+/// The first depth whose Treasure holds the step up, and from which the
+/// foes are [descentTreasureFoeScale] times stronger.
+const int descentTreasureDepth = 7;
+
+/// The counterweight to the step up: a descent's foes from
+/// [descentTreasureDepth] on (rules 35).
+const double descentTreasureFoeScale = 1.035;
+
 /// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
 /// 32 or later, the counterweight to its update (8,000 descents a calling,
 /// every unlock, Heat 0: warrior 33.2, mage 42.6, rogue 24.6, cleric 27.8,

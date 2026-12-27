@@ -380,6 +380,9 @@ Map<String, double> gearWeightsFor(
     if (item['isEquippable'] != true) continue;
     final lootChapter = _lootChapterOf(item);
     if (lootChapter <= 0) continue;
+    // The Descent's own pieces (items.json `descentOnly`, rules 35's
+    // Treasure): given by a deep Treasure alone, never drawn here.
+    if (item['descentOnly'] == true) continue;
     // A rare (or a relic) stays eligible for the rest of the game once
     // introduced; common/uncommon gear ages out two chapters later so a
     // chapter-5 chest never hands over a rusty shortsword.
