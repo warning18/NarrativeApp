@@ -269,6 +269,7 @@ Future<Scene> openStill(
   Size? size,
   (double, double)? bars,
   double dpr = 1,
+  Map<String, Object> prefs = const {},
 }) async {
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
@@ -276,6 +277,7 @@ Future<Scene> openStill(
   SharedPreferences.setMockInitialValues({
     'tutorial_enabled': false,
     'combat_dice_speed': 'normal',
+    ...prefs,
     'gamedb_dice': jsonEncode({
       ...gameData('dice'),
       'qa_die': {
