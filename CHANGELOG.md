@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.539+1621]
+
+- **A deep Treasure holds a step up.** In the Green Descent, from depth 7 a Treasure's gear pouch always holds something better for the slot you wear least: never below +2, and never in place of a piece as good. If nothing beats what you wear, the pouch stays as it was. Two new pieces come only from there: the Delver's Helm and the Delver's Boots. To keep the descent as hard as it was, its foes are a little stronger from depth 7. New descents only; one already under way, the Tower and the story are unchanged.
+
 ## [2.10.538+1620]
 
 - **A lost round is never followed by another.** In the Tower and the Green Descent, a hero who loses a round to a stun or a freeze always plays the next one: what would hold them again falls off, with "No effect!" over the hero. To keep the climb as hard as it was, foes from floor or depth 6 have 1 to 3% more health, by calling. New climbs and descents only; one already under way and the story's fights are unchanged (#1842).
