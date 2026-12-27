@@ -2,6 +2,7 @@
 // kit so other screens can use it as it is (the Descent's "Go down", the
 // consistency work of 24 December 2026). Look unchanged; ink_kit.dart
 // re-exports it.
+import 'weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
@@ -32,11 +33,16 @@ class InkButton extends StatelessWidget {
     this.minWidth = 0,
     this.intrinsicSafe = false,
     this.maxLines = 2,
+    this.subLabel,
   });
 
   /// The word's lines at most: it shrinks to fit them (a short phone's row
   /// of two keeps each word on one line).
   final int maxLines;
+
+  /// A small second line under the label (what the choice costs), in the
+  /// button's own colour, a size down.
+  final String? subLabel;
 
   /// True where the button sits in an intrinsic-size box (a dialog's actions).
   final bool intrinsicSafe;
@@ -55,7 +61,9 @@ class InkButton extends StatelessWidget {
   final double minWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final seed = inkSeedOf(buttonKey ?? key, label);
     final red = seed.red;
     final fill = paper
@@ -108,10 +116,29 @@ class InkButton extends StatelessWidget {
         ),
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
-            child: FitWordsText(label,
-                maxLines: maxLines,
-                textAlign: TextAlign.center,
-                intrinsicSafe: intrinsicSafe)),
+            child: subLabel == null
+                ? FitWordsText(label,
+                    maxLines: maxLines,
+                    textAlign: TextAlign.center,
+                    intrinsicSafe: intrinsicSafe)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      FitWordsText(label,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          intrinsicSafe: intrinsicSafe),
+                      const SizedBox(height: 2),
+                      Text(subLabel!,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: const TextStyle(
+                              fontFamily: InkFonts.prose,
+                              fontSize: 11,
+                              height: 1.15,
+                              fontWeight: FontWeight.w400)),
+                    ]),
+                  )),
       ),
     );
   }

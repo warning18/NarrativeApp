@@ -158,7 +158,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
     final theme = Theme.of(context);
     final foes = widget.foes;
     if (foes.isEmpty) return const SizedBox.shrink();
-    final names = [for (final f in foes) f.name];
+    // A pack of one foe says its name once: the flag says how many.
+    final names = {for (final f in foes) f.name}.toList();
     WidgetsBinding.instance.addPostFrameCallback(_report);
     final plate = Container(
       key: const Key('tower_foe_banner_caption'),
@@ -252,10 +253,14 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                         width: 34,
                         height: 34,
                         child: ColorFiltered(
-                          // Black on the cloth; the void's own is black too, so its
-                          // shadow is a pale grey that shows on it.
+                          // Black on the cloth; the void's own is black too and
+                          // the constructs' a dark blue, so their shadow is a
+                          // pale grey that shows on it.
                           colorFilter: ColorFilter.mode(
-                              towerFoeBannerFamily(foes.first.id) == 'void'
+                              const {
+                                'void',
+                                'construct'
+                              }.contains(towerFoeBannerFamily(foes.first.id))
                                   ? const Color(0xFF8A8FA0)
                                   : inkBlack,
                               BlendMode.srcATop),

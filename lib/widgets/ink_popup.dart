@@ -4,6 +4,7 @@
 // (Take, second, disabled) and the close mark. Nine-slice pictures drawn at a
 // whole number of device pixels per art pixel, so no edge blurs or seams.
 // Nothing uses it yet: the screens take it one by one (the consistency plan).
+import 'weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 
 import '../theme/frame_style.dart' show FrameImages;
@@ -284,7 +285,9 @@ class _NineSlice extends StatelessWidget {
   final int times;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final px = inkPopupPixel(context, times: times);
     final centre = Rect.fromLTRB(insets.left, insets.top,
         size.width - insets.right, size.height - insets.bottom);

@@ -47,8 +47,8 @@ class TowerFireTop extends ConsumerWidget {
   /// while it may not (a check rolling, an ambush's banner up).
   final VoidCallback? onBack;
 
-  /// Opens the forecast; null: nothing to read.
-  final VoidCallback onSky;
+  /// Opens the forecast; null: no weather here (placing a skill).
+  final VoidCallback? onSky;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,11 +81,13 @@ class TowerFireTop extends ConsumerWidget {
         // The weather takes the room left, smaller when a storm and the
         // next sky need more (a cleared floor's chip ran over, Core's test).
         Expanded(
-            child: Align(
-                alignment: Alignment.centerRight,
-                child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: TowerFireSky(run: run, onTap: onSky)))),
+            child: onSky == null
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: TowerFireSky(run: run, onTap: onSky!)))),
         const FeedbackSlot(),
       ]),
     );
