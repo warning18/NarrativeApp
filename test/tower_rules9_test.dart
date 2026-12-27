@@ -20,8 +20,8 @@ void main() {
 
   test('rules 9 was live; a climb begun on rules 8 or older keeps its rules',
       () {
-    expect(towerRulesLive, 33);
-    expect(towerRulesMax, 33);
+    expect(towerRulesLive, 34);
+    expect(towerRulesMax, 34);
     expect(towerHeatRules9, 9);
     for (final rules in [1, 6, 7, 8, 9]) {
       expect(

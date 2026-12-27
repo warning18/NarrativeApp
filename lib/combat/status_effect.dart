@@ -134,6 +134,15 @@ int poisonDamageFor(List<StatusEffect> effects) => effects
 bool isStunned(List<StatusEffect> effects) => effects.any((e) =>
     e.type == StatusEffectType.stun || e.type == StatusEffectType.frozen);
 
+/// [effects] without what costs a turn (a Stun, Frozen): the Tower's stun
+/// rule, a round lost is not followed by another.
+List<StatusEffect> withoutLostTurn(List<StatusEffect> effects) => [
+      for (final e in effects)
+        if (e.type != StatusEffectType.stun &&
+            e.type != StatusEffectType.frozen)
+          e,
+    ];
+
 /// Reduces [damage] by however much active Weaken effects currently cut it
 /// — unchanged with none active. Magnitude is a percent reduction, summed
 /// across effects and clamped to 100 so a poorly-authored value (or several

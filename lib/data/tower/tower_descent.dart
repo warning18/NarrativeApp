@@ -157,6 +157,8 @@ TowerRun descentStart({
     // Rules 33's rank floor (TowerRun.rankFloor, read off eliteTold, which a
     // descent's map leaves alone: towerEliteToldFloorOf skips a descent).
     if (asked >= towerEliteToldRules) 'eliteTold': true,
+    // Rules 34's stun rule, for a descent begun on rules 34 or later.
+    if (asked >= towerStunRules) 'stunRule': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

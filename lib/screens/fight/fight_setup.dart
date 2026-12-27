@@ -245,6 +245,10 @@ extension _FightSetup on _FightScreenState {
     if (affixes.contains(EnemyAffix.packLeader)) {
       maxHealth = (maxHealth * packLeaderHealthMultiplier).round();
     }
+    // Every foe's (the Tower's stun rule), then the first foe's own.
+    if (widget.modifiers.foeHealthTimes != 1.0) {
+      maxHealth = max(1, (maxHealth * widget.modifiers.foeHealthTimes).round());
+    }
     if (healthMultiplier != 1.0) {
       maxHealth = max(1, (maxHealth * healthMultiplier).round());
     }

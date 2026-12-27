@@ -29,7 +29,11 @@ void main() {
   /// Plays floor [floor] against foes that know only [skill], until the
   /// hero's round is lost; the words shown then.
   Future<String> lostRound(WidgetTester tester,
-      {required int floor, required String skill, String lang = 'en'}) async {
+      {required int floor,
+      required String skill,
+      String lang = 'en',
+      int rules = 17,
+      Future<void> Function()? then}) async {
     rootBundle.clear();
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
@@ -43,7 +47,7 @@ void main() {
             professionId: 'warrior',
             data: towerDataFromAssets(),
             events: 0,
-            rules: 17)
+            rules: rules)
         // The foes play their move lists, not their own dice.
         .copyWith(floor: floor, foeRealDice: false);
     SharedPreferences.setMockInitialValues({
@@ -118,6 +122,7 @@ void main() {
     expect(box.right, lessThanOrEqualTo(360));
     await tester.pump(const Duration(milliseconds: 800));
     expect(line, findsOneWidget);
+    await then?.call();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
@@ -137,5 +142,42 @@ void main() {
   testWidgets('on a giant\'s page too', (tester) async {
     expect(await lostRound(tester, floor: 15, skill: 'disorienting_pulse'),
         'Stunned! You lose this round.');
+  });
+
+  // Rules 34, the stun rule (tower_stun_rule.dart): foes that stun at every
+  // turn never take two rounds in a row.
+  for (final (rules, plays) in const [(34, true), (33, false)]) {
+    testWidgets('rules $rules: the round after a lost one, played: $plays',
+        (tester) async {
+      final zone = find.byKey(const Key('colossus_dice_zone'));
+      await lostRound(tester,
+          floor: 4, skill: 'disorienting_pulse', rules: rules, then: () async {
+        for (var i = 0; i < 60 && zone.evaluate().isEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(zone, plays ? findsOneWidget : findsNothing);
+        expect(line, plays ? findsNothing : findsOneWidget);
+        if (plays) {
+          // The word over the hero says why.
+          final words = tester.widget<EffectWords>(find.byType(EffectWords));
+          expect(words.controller.active, 1);
+        }
+      });
+    });
+  }
+
+  testWidgets('the health on the foe\'s plate is the raised one',
+      (tester) async {
+    final shown = <int, int>{};
+    for (final rules in [33, 34]) {
+      await lostRound(tester,
+          floor: 7, skill: 'disorienting_pulse', rules: rules, then: () async {
+        shown[rules] = tester
+            .widgetList<Text>(find.textContaining(RegExp(r'^\d+/\d{3,}$')))
+            .map((t) => int.parse(t.data!.split('/').last))
+            .first;
+      });
+    }
+    expect(shown[34], (shown[33]! * 1.02).round());
   });
 }

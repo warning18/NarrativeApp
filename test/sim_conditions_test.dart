@@ -83,18 +83,21 @@ void main() {
   test('a climb rolls them from a stream of its own', () {
     final before = towerBotConditions;
     addTearDown(() => towerBotConditions = before);
-    int reached({required bool on}) {
+    // Every fight's end, not the floor reached: a condition changes most
+    // climbs' fights but few climbs' last floor.
+    List<String> reached({required bool on}) {
       towerBotConditions = on;
-      var floors = 0;
+      final fights = <String>[];
       for (var seed = 1; seed <= 12; seed++) {
-        floors += playTowerRun(
-                seed: seed,
-                data: data,
-                professionId: 'warrior',
-                progress: towerAllUnlocked)
-            .floor;
+        playTowerRun(
+            seed: seed,
+            data: data,
+            professionId: 'warrior',
+            progress: towerAllUnlocked,
+            onFight: (run, fight) => fights.add('$seed ${fight.floor} '
+                '${fight.rounds} ${fight.healthAfter}'));
       }
-      return floors;
+      return fights;
     }
 
     final off = reached(on: false);

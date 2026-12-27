@@ -103,6 +103,9 @@ void main() {
     // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was 50 / 5828.
     // 2.10.530, rules 33 (the Elite told before its fight, its XP unpaid;
     // every rank gains at least one): was 52 / 5815.
-    expect(pin, (top: 51, floorSum: 5809));
+    // 2.10.538, rules 34 (the stun rule: no second round lost in a row, foes'
+    // health x1.01 to x1.03 from floor 6 by calling, the user's yes):
+    // was 51 / 5809.
+    expect(pin, (top: 50, floorSum: 5825));
   });
 }

@@ -54,6 +54,8 @@ class _SimFight {
     this.towerRules = false,
     this.wardRanks = false,
     this.rankFloor = false,
+    this.stunRule = false,
+    this.foeHealthTimes = 1.0,
     this.trackerOn = false,
     this.rimeSkills = const {},
   });
@@ -144,6 +146,13 @@ class _SimFight {
 
   /// A rank gains at least one on its main number (TowerRun.rankFloor).
   final bool rankFloor;
+
+  /// The hero never loses two rounds in a row to a stun or a freeze
+  /// (EncounterModifiers.towerStunRule).
+  final bool stunRule;
+
+  /// Every foe's health times (EncounterModifiers.foeHealthTimes).
+  final double foeHealthTimes;
 
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).

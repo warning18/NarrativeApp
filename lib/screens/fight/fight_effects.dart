@@ -115,11 +115,12 @@ extension _FightEffects on _FightScreenState {
 
   /// Pops [kind]'s word over [target]'s head, in the lettering the player
   /// chose; nothing with the fight's effects off.
-  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
+  void _word(EffectWordKind kind, GlobalKey target,
+      {int delayMs = 0, bool beside = false}) {
     if (!mounted || !_effectsOn) return;
     _words.show(
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
-        delayMs: delayMs);
+        delayMs: delayMs, beside: beside);
   }
 
   /// Whether [m] losing the round is told in the die's place (_roundLostLine:
