@@ -64,8 +64,11 @@ void main() {
       expect((view.elite ?? false) || (view.elitePack ?? false), isTrue);
       await tester.pumpWidget(host(TowerEventCard(view, onShortcut: (_) {})));
       await tester.pump();
+      // The sentence above says it; the grey chip went (less is more,
+      // round 2).
       expect(find.byKey(const Key('tower_event_shortcut_elite_chip')),
-          findsOneWidget);
+          findsNothing);
+      expect(find.textContaining('Elite'), findsWidgets);
     });
   }
 
@@ -90,7 +93,7 @@ void main() {
     await settle();
     await dismissPopins(tester);
     // Offered: the foes shown are the floor's own, no chip on them yet.
-    expect(find.text('Elite'), findsOneWidget); // the offer card's chip only
+    expect(find.text('Elite'), findsNothing); // no chip on the offer card
     await tester.tap(find.byKey(const Key('tower_shortcut_take')));
     await settle();
     final foes = towerFloorOf(container.read(towerProvider).value!.run!, data)

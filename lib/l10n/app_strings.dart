@@ -1995,6 +1995,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Vous renoncez au butin de l’étage, à sa carte et aux soins qu’apporte une victoire.',
   },
+  // The parley's cost in one short line, under Talk (less is more, round 2;
+  // Narrative's words).
+  'tower_parley_forgo_short': {
+    AppLanguage.en: 'No spoils, no card, no healing.',
+    AppLanguage.fr: 'Ni butin, ni carte, ni soins.',
+  },
   'tower_parley_talk': {
     AppLanguage.en: 'Talk',
     AppLanguage.fr: 'Parlementer',
@@ -4320,14 +4326,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
+  // What follows the doors, whichever is taken (it read like the Elite door;
+  // the manager's words, 26 Dec, Narrative's yes).
   'tower_door_landing_elite': {
-    AppLanguage.en: 'An Elite waits on floor {n}.',
-    AppLanguage.fr: 'Un adversaire d’élite vous attend à l’étage {n}.',
+    AppLanguage.en: 'Past the door: an Elite.',
+    AppLanguage.fr: 'Après la porte : un adversaire d’élite.',
   },
   'tower_door_landing_elite_pack': {
-    AppLanguage.en: 'An Elite pack waits on floor {n}.',
-    AppLanguage.fr:
-        'Une meute d’adversaires d’élite vous attend à l’étage {n}.',
+    AppLanguage.en: 'Past the door: an Elite pack.',
+    AppLanguage.fr: 'Après la porte : une meute d’élite.',
   },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,

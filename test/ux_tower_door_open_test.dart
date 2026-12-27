@@ -118,9 +118,10 @@ void main() {
     final run = towerDealDoors(start.copyWith(
         floor: 4, doors: const [], health: 15, status: TowerStatus.climbing));
     await scenario(tester, 'g-doors', run, (move, grab, settle) async {
-      // F2: a Rest door says where it brings the health; the band shows it.
+      // F2: a Rest door says where it brings the health, from the health
+      // now ("15 → 24", less is more round 2: no band over the doors).
       expect(find.byKey(const Key('tower_door_fills_rest')), findsOneWidget);
-      expect(find.textContaining('15 /'), findsWidgets);
+      expect(find.textContaining('15 \u2192'), findsWidgets);
       await tester.tap(find.byKey(const Key('tower_door_1')));
       await settle(6);
       // The strips make the cards taller: bring the button into view.

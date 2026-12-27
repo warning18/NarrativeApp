@@ -578,7 +578,13 @@ void main() {
     }
     final after = fightFaces(placed);
     expect(after[target].skill, skill);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    // On a bare page (the doors since round 2) the tabs are behind the bag.
+    final diceTab = find.byKey(const Key('tower_bookmark_dice'));
+    if (diceTab.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const Key('tower_fire_bag')));
+      await settle(tester);
+    }
+    await tester.tap(diceTab);
     await settle(tester);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
     // Bastion Slam stood on the face taken: the step said, before the choice

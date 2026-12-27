@@ -16,13 +16,11 @@ import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/motion.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
-import 'ink/ink_kit.dart' show InkBar, InkButton;
+import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanLead;
 import 'tower_providers.dart' show towerProvider;
 import 'tower_rival_reason.dart';
-import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
 import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../widgets/pixel_glyph.dart';
@@ -538,33 +536,19 @@ class _TestCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final ability = tr(ref, '${view.ability}_label').toLowerCase();
     final chance = view.chance ?? 0;
-    final modifier = view.modifier ?? 0;
-    final dc = view.dc ?? 0;
     String sub(String key, Map<String, Object> values) {
       var text = tr(ref, key);
       values.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
       return text;
     }
 
-    final signed = modifier >= 0 ? '+$modifier' : '$modifier';
-    return InkPanel(
+    // One frame less (round 2): the sheet carries the picture and the title;
+    // the card names its test, then its odds, outcomes and button.
+    return Padding(
       key: const Key('tower_event_test'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
-        const TowerEventVignette('setback'),
-        TowerEventTag(
-            PixelGlyphs.towerSetback, tr(ref, 'tower_event_trial'), inkRed),
-        const SizedBox(height: 6),
-        Text(sub('tower_event_test_title', {'ability': ability}),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
-        Text(tr(ref, 'tower_event_test_body_${view.ability}'),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 10),
         if (onFace != null) const TowerPinHere(),
         Row(children: [
           Text('${(chance * 100).round()}%',
@@ -575,10 +559,6 @@ class _TestCard extends ConsumerWidget {
             child: InkBar(value: chance, height: 8),
           ),
         ]),
-        Text(
-            '${tr(ref, '${view.ability}_label')} · '
-            '${sub('tower_event_chance', {'mod': signed, 'dc': dc})}',
-            style: theme.textTheme.bodySmall),
         if ((view.picksBeforeCheck ?? 0) > 0)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -616,11 +596,14 @@ class _TestCard extends ConsumerWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         if (onFace != null) ...[
           const SizedBox(height: 10),
-          InkButton(
-              buttonKey: const Key('tower_event_face'),
-              label: tr(ref, 'tower_event_face'),
-              onPressed: onFace,
-              primary: true),
+          // The same flat red as the other events' answers, full width.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+                key: const Key('tower_event_face'),
+                onPressed: onFace,
+                child: Text(tr(ref, 'tower_event_face'))),
+          ),
         ],
       ]),
     );
@@ -676,21 +659,12 @@ class _ShortcutCard extends ConsumerWidget {
         .replaceAll('{a}', '${view.floor + 1}')
         .replaceAll('{b}', '${landsOn - 1}')
         .replaceAll('{to}', '$landsOn');
-    return InkPanel(
+    // One frame less (less is more, round 2): the sheet the event opens in
+    // carries its picture and title; the card is its lines and buttons.
+    return Padding(
       key: const Key('tower_event_shortcut'),
-      lit: true,
-      padding: towerEventPad(context),
+      padding: EdgeInsets.zero,
       child: towerEventColumn(context, [
-        const TowerEventVignette('shortcut'),
-        TowerEventTag(PixelGlyphs.towerShortcut,
-            tr(ref, 'tower_event_shortcut'), inkPaper),
-        const SizedBox(height: 6),
-        Text(tr(ref, 'tower_event_shortcut_title'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
-        Text(tr(ref, 'tower_event_shortcut_body'),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         Text(
             tr(
                 ref,
@@ -699,18 +673,6 @@ class _ShortcutCard extends ConsumerWidget {
                     : 'tower_event_shortcut_pack'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        // The tougher fight, marked as on the foes' own panels (an Elite, or
-        // a pack made an Elite pack).
-        if ((view.elite ?? false) || (view.elitePack ?? false)) ...[
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: InkChip(tr(ref, 'tower_floor_elite'),
-                key: const Key('tower_event_shortcut_elite_chip'),
-                color: inkPaper,
-                dense: true),
-          ),
-        ],
         if (onChoose != null) ...[
           // The stair and the door, each with its own outcome under it.
           TowerChoiceBlock(
@@ -727,10 +689,6 @@ class _ShortcutCard extends ConsumerWidget {
               onPressed: () => onChoose!(false),
               child: Text(tr(ref, 'tower_event_shortcut_decline')),
             ),
-            lines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_event_shortcut_door_text'), ''),
-            ],
           ),
         ] else
           ..._stairLines(ref, sub, skip),
@@ -777,17 +735,11 @@ class _RivalCard extends ConsumerWidget {
       return text;
     }
 
-    return InkPanel(
+    // One frame less (round 2): the sheet carries the picture and the title.
+    return Padding(
       key: const Key('tower_event_rival'),
-      lit: true,
+      padding: EdgeInsets.zero,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const TowerEventVignette('rival'),
-        TowerEventTag(
-            PixelGlyphs.towerRival, tr(ref, 'tower_event_rival'), inkPaper),
-        const SizedBox(height: 6),
-        Text(tr(ref, 'tower_event_rival_title'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontFamily: InkFonts.display)),
         Text(sub('tower_event_rival_body', {'n': view.floor + 1}),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),

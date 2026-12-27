@@ -63,7 +63,9 @@ void main() {
         ('landing', () => climb152(3).copyWith(floor: 4)),
         ('doorstep', doorStep),
         ('clans', clans),
-        ('scrolled_fade', doorStep),
+        // The scrolled case read the fade on the doors' page, which has no
+        // tags since round 2 (they wait behind the bag): no Tower page that
+        // scrolls under the tags is left to read it on.
       ]) {
         if (name.startsWith('scrolled') && h != 640) continue;
 
@@ -88,6 +90,18 @@ void main() {
           // The clans' title on its dark band, below the tags.
           expect(find.byKey(const Key('tower_pantheon_title_band')),
               findsOneWidget);
+        }
+        // The fork's doors (doorstep, and this landing with the doors on).
+        if (name == 'doorstep' || name == 'landing') {
+          // The doors' bare page (less is more, round 2): no tags at rest,
+          // the bag holds them.
+          for (final b in ['stats', 'gear', 'dice', 'spells']) {
+            expect(find.byKey(Key('tower_bookmark_$b')), findsNothing,
+                reason: '$name $b');
+          }
+          expect(find.byKey(const Key('tower_fire_bag')), findsOneWidget);
+          await tester.pumpWidget(const SizedBox());
+          continue;
         }
         final fade = find.byWidgetPredicate((w) => w is TowerTabsFade && w.on);
         if (name.startsWith('scrolled')) {
