@@ -314,6 +314,10 @@ SimFightOutcome towerBotFight({
 /// (TowerPouchChoice); without it the bot opens its own. [onTable] (the
 /// rules-10 measures) is told each table the bot chooses from and the index
 /// it takes (null: refused); it only reads.
+/// A study's watcher (the memory study, rules 36): told every state the
+/// bot's loop passes through and every store it opens. Null in the game.
+void Function(TowerRun run)? towerBotStepWatch;
+
 TowerRun playTowerRun({
   required int seed,
   required TowerData data,
@@ -416,6 +420,7 @@ TowerRun playTowerRun({
       if (id != start.diceId) id,
   ]);
   while (!run.isOver) {
+    towerBotStepWatch?.call(run);
     // A new skill on a face (tower_skill_face.dart, the trial on): the
     // bot's face for each skill waiting, before anything else, an ambush
     // taken straight into its fight included (v2.10.332, as the screen).
@@ -764,6 +769,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
 TowerRun _botStore(
     TowerRun run, TowerData data, List<TowerFloor> floors, TowerBotCoins coins,
     [TowerEventHook? onEvent]) {
+  towerBotStepWatch?.call(run);
   // Rules 4, Purse's pedlar: a potion while the bag holds fewer than
   // [_towerBotBundlePotions] and the coins pay it.
   // Not on an ambush taken straight into its fight (tower_calm_first.dart).

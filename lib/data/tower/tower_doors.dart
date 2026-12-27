@@ -35,6 +35,7 @@ import 'tower_hero.dart';
 import 'tower_rare_cards.dart' show towerHexbornTiersOf;
 import 'tower_rules4.dart' show towerHexedOf;
 import 'tower_run.dart';
+import 'tower_memory.dart';
 import 'tower_tables.dart';
 
 // ---------------------------------------------------------------------------
@@ -268,18 +269,39 @@ const int towerDoorFirstEliteFork = 2;
 List<String> towerDoorDrawOf(int seed, int k,
     {bool testOpen = true, bool fresh = false, bool fullHealth = false}) {
   final random = towerRandom(seed, towerDoorDraw + k, TowerStream.board);
-  final drawn = random.nextInt(3);
+  // Rules 36's study (tower_memory.dart): each draw below taken as today's,
+  // then, with the weights on, drawn again on a stream of its own: the door
+  // left out by the inverse of its weight, the event and the store by
+  // theirs.
+  final memory =
+      towerMemoryWeights == null ? null : Random(seed * 92821 + k * 68917 + 36);
+  var drawn = random.nextInt(3);
+  if (memory != null) {
+    final inv = [
+      for (final id in ['door:market', 'door:rest', 'door:elite'])
+        1 / towerMemoryWeightOf(id)
+    ];
+    var u = memory.nextDouble() * (inv[0] + inv[1] + inv[2]);
+    drawn = u < inv[0]
+        ? 0
+        : (u -= inv[0]) < inv[1]
+            ? 1
+            : 2;
+  }
   final left = k < towerDoorFirstEliteFork ? 2 : drawn;
   final events = [
     if (testOpen) 'test',
     'parley',
     if (_skipFits(towerForkFloors[k] + 1)) ...['rival', 'shortcut'],
   ];
-  final event = events[random.nextInt(events.length)];
-  final store = random.nextDouble() <
-          towerMerchantShare / (towerMerchantShare + towerBargainShare)
-      ? 'merchant'
-      : 'bargain';
+  var event = events[random.nextInt(events.length)];
+  if (memory != null) event = towerMemoryPick(events, memory);
+  final storeShares = towerMemoryShares(
+      [towerMerchantShare, towerBargainShare], const ['merchant', 'bargain']);
+  final store =
+      random.nextDouble() < storeShares[0] / (storeShares[0] + storeShares[1])
+          ? 'merchant'
+          : 'bargain';
   final slot = random.nextInt(3);
   var others = [
     for (final (i, id) in [store, 'rest', 'elite'].indexed)

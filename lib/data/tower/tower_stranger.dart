@@ -30,6 +30,7 @@ import 'tower_doors.dart';
 import 'tower_events.dart'
     show TowerEventKind, TowerStockKind, towerMapEventKindAt;
 import 'tower_hero.dart';
+import 'tower_memory.dart' show towerMemoryKeeperRoll;
 import 'tower_levelup_loot.dart' show towerLootContextOf, towerLootTierFor;
 import 'tower_rare_cards.dart';
 import 'tower_rules4.dart' show towerRoundTwoOf;
@@ -107,8 +108,8 @@ bool towerStrangerRoll(int seed, int floor) =>
 /// of [seed] (0 to 1): below [towerStrangerChance] the Stranger's (or, on
 /// rules 23, a rare merchant's: tower_rare_merchants.dart), else the
 /// trader's.
-double towerStrangerRollValue(int seed, int floor) =>
-    Random(seed * 48271 + floor * 2654435 + 911).nextDouble();
+double towerStrangerRollValue(int seed, int floor) => towerMemoryKeeperRoll(
+    Random(seed * 48271 + floor * 2654435 + 911).nextDouble(), floor);
 
 /// Whether a merchant after [floor] may be the Stranger on [rules]: rules
 /// 19 or more, and not a fixed shop's floor ([floor9], towerShopFloorsOf's).

@@ -44,6 +44,7 @@ import 'tower_skill_face.dart' show towerDieAssignmentsOf;
 import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rare_merchants.dart';
 import 'tower_stranger.dart';
+import 'tower_memory.dart';
 import 'tower_tables.dart';
 
 /// What a floor's event is. (A kind added later goes last.)
@@ -608,13 +609,18 @@ _Drawn? _drawn(int seed, int floor) {
   // (a skip stops on the floor before the next gate).
   final fits =
       floor + 2 < towerTop && !_isGate(floor + 1) && !_isGate(floor + 2);
-  if (u < towerRivalShare) {
+  // Rules 36's study (tower_memory.dart): the three shares weighted, their
+  // total kept.
+  final sh = towerMemoryShares(
+      [towerRivalShare, towerSetbackShare, towerShortcutShare],
+      const ['rival', 'test', 'shortcut']);
+  if (u < sh[0]) {
     return fits ? _Drawn(TowerEventKind.rival, fall, roll) : null;
   }
-  if (u < towerRivalShare + towerSetbackShare) {
+  if (u < sh[0] + sh[1]) {
     return _Drawn(TowerEventKind.test, fall, roll);
   }
-  if (u < towerRivalShare + towerSetbackShare + towerShortcutShare) {
+  if (u < sh[0] + sh[1] + sh[2]) {
     return fits ? _Drawn(TowerEventKind.shortcut, fall, roll) : null;
   }
   return null;
@@ -636,14 +642,19 @@ _Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   final u = random.nextDouble();
   final clanId = towerClans[random.nextInt(towerClans.length)];
   final roll = random.nextInt(20) + 1;
-  if (u < towerParleyShare) {
+  // Rules 36's study (tower_memory.dart): the three shares weighted, their
+  // total kept (the merchant's weight, his keepers' mean: set with them).
+  final sh = towerMemoryShares(
+      [towerParleyShare, towerMerchantShareOf(rules), towerBargainShare],
+      const ['parley', 'merchant', 'bargain']);
+  if (u < sh[0]) {
     return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
   }
-  final merchant = towerMerchantShareOf(rules);
-  if (u < towerParleyShare + merchant) {
+  final merchant = sh[1];
+  if (u < sh[0] + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + merchant + towerBargainShare) {
+  if (u < sh[0] + merchant + sh[2]) {
     return _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId);
   }
   return null;

@@ -30,6 +30,7 @@ import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexMark;
 import 'tower_run.dart';
+import 'tower_memory.dart';
 import 'tower_tables.dart';
 
 /// What a stop node is.
@@ -177,8 +178,19 @@ const Set<DescentEvent> _branchEvents = {
 /// there draws one of the other events in place of a lost path or a bridge
 /// (#1842): their branch led one depth down, free, and said otherwise.
 DescentEvent descentEventAt(TowerRun run, DescentNode node) {
-  final event = DescentEvent
+  var event = DescentEvent
       .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+  // Rules 36's study (tower_memory.dart): drawn again by the weights on a
+  // stream of its own.
+  final memory = towerMemoryWeights == null
+      ? null
+      : Random(run.seed * 31337 + node.depth * 8 + node.lane + 36);
+  if (memory != null) {
+    final name = towerMemoryPick(
+        [for (final e in DescentEvent.values) e.name], memory,
+        key: (id) => 'dev:$id');
+    event = DescentEvent.values.byName(name);
+  }
   if (!run.decFixes ||
       !_branchEvents.contains(event) ||
       _otherBranchesOf(run, node).isNotEmpty) {
@@ -190,7 +202,11 @@ DescentEvent descentEventAt(TowerRun run, DescentNode node) {
   ];
   // Its own number, after the check's and the outcome's.
   final random = _outcomeRandom(run, node)..nextInt(10);
-  return others[random.nextInt(others.length)];
+  final other = others[random.nextInt(others.length)];
+  if (memory == null) return other;
+  return DescentEvent.values.byName(towerMemoryPick(
+      [for (final e in others) e.name], memory,
+      key: (id) => 'dev:$id'));
 }
 
 /// What the screen shows of a stop waiting for its choice.
