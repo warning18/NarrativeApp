@@ -178,6 +178,10 @@ extension _SimFightSetup on _SimFight {
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
           }
+          // Every foe's (the Tower's stun rule), as the fight screen.
+          if (foeHealthTimes != 1.0) {
+            health = max(1, (health * foeHealthTimes).round());
+          }
           // The fight screen's healthMultiplier: its first foe.
           if (i == 0 && healthMultiplier != 1.0) {
             health = max(1, (health * healthMultiplier).round());

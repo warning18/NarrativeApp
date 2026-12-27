@@ -70,8 +70,8 @@ void main() {
     // her away, and it does not come back.
     await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_stats'), findsOneWidget);
-    expect(key('practice_coach_dog'), findsOneWidget);
-    await tester.tap(key('tower_vica_ok'));
+    expect(key('tower_vica_line_portrait'), findsOneWidget);
+    await tester.tap(key('tower_vica_line_tap'));
     await settleRounds(tester, rounds: 4, realMs: 20);
     expect(key('tower_reveal_stats'), findsNothing);
     d.reach('stats');

@@ -16,6 +16,7 @@ import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_stun_rule.dart';
 import '../../data/tower/tower_tables.dart'
     show towerEnemyRecord, towerKindlerSpellRules;
 import '../../data/tower/tower_condition.dart';
@@ -94,6 +95,9 @@ FightScreen towerFightScreen(
         decFixes: run.decFixes,
         wardRanks: run.wardRanks,
         rankFloor: run.rankFloor,
+        // The stun rule and its counterweight (tower_stun_rule.dart).
+        stunRule: run.stunRule,
+        foeHealthTimes: towerStunFoeHealthOf(run),
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),

@@ -167,4 +167,21 @@ void main() {
     expect(find.byKey(const Key('tower_climb')), findsNothing,
         reason: 'the hero choice has taken the screen');
   });
+
+  testWidgets('a tap skips the door and the zoom: the hero choice at once',
+      (tester) async {
+    towerEntryPlays = true;
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('tower_climb')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('tower_climb')), findsOneWidget,
+        reason: 'the door is still opening');
+    // One tap, then well under the 2.85 s: the choice has the screen.
+    await tester.tap(find.byKey(const Key('tower_entry_skip')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleRounds(tester, rounds: 12, realMs: 20);
+    expect(find.byKey(const Key('tower_climb')), findsNothing,
+        reason: 'the hero choice has taken the screen');
+  });
 }

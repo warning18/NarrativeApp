@@ -669,24 +669,21 @@ extension _FightBoardView on _FightScreenState {
                     key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
                     // A first climb's floors 1 and 2 (2.10.445): an unread
                     // die ("?") is not shown yet; a big hit always is. From
-                    // floor 3, Vica says what the first "?" is.
+                    // floor 3 the foe's sheet says what the first "?" is.
                     child: unreadDie && _towerNewcomer
                         ? const SizedBox.shrink()
-                        : TowerVicaTarget(
-                            id: unreadDie ? 'foedie' : 'foedie_read',
-                            child: FoeDieChip(
-                              view: dieView,
-                              acting: _foeActing == enemy.key,
-                              done: _foeActed.contains(enemy.key),
-                              windUp: windUp,
-                              compact: threeFoes,
-                              onTap: () => showFoeDieDetail(context, ref,
-                                  view: dieView,
-                                  foeName: enemy.displayName,
-                                  windUp: windUp,
-                                  targetName: (id) =>
-                                      _memberById(id)?.displayName),
-                            ),
+                        : FoeDieChip(
+                            view: dieView,
+                            acting: _foeActing == enemy.key,
+                            done: _foeActed.contains(enemy.key),
+                            windUp: windUp,
+                            compact: threeFoes,
+                            onTap: () => showFoeDieDetail(context, ref,
+                                view: dieView,
+                                foeName: enemy.displayName,
+                                windUp: windUp,
+                                targetName: (id) =>
+                                    _memberById(id)?.displayName),
                           ),
                   ),
                 ),
@@ -1246,23 +1243,19 @@ extension _FightBoardView on _FightScreenState {
         !_awaitingDecision) {
       return null;
     }
-    return TowerVicaTarget(
-        id: 'facetip',
-        child: Container(
-          key: const Key('fight_face_tip'),
-          margin: const EdgeInsets.symmetric(horizontal: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-              color: Palette.black.withValues(alpha: 0.92),
-              border: Border.all(color: inkGold, width: 1.5),
-              borderRadius: BorderRadius.circular(6)),
-          child: Text(tip,
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: inkPaper)),
-        ));
+    return Container(
+      key: const Key('fight_face_tip'),
+      margin: const EdgeInsets.symmetric(horizontal: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+          color: Palette.black.withValues(alpha: 0.92),
+          border: Border.all(color: inkGold, width: 1.5),
+          borderRadius: BorderRadius.circular(6)),
+      child: Text(tip,
+          textAlign: TextAlign.center,
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkPaper)),
+    );
   }
 
   /// The aim line of the picked die: to the enemy it strikes, or (a heal, a

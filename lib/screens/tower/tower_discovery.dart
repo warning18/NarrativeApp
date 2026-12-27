@@ -43,7 +43,7 @@ const List<String> towerDiscoveryIds = [
   'gold',
   'marks',
   'weather',
-  // Said in the fight, where they show (tower_vica.dart's dock).
+  // Gates of the fight's panels, with no line of their own.
   'kept',
   'odds',
 ];
@@ -52,14 +52,12 @@ const List<String> towerDiscoveryIds = [
 /// already met all of [towerDiscoveryIds] knows them too, and is not told.
 const List<String> towerDiscoveryLaterIds = [
   'spells',
+  'cards',
   'oaths',
   'descent',
   'heat',
-  'facetip',
-  // A first climb (2.10.445): the flag on floor 1, the foes' unread die on
-  // floor 3 (until then it is not shown).
+  // A first climb (2.10.445): the flag on floor 1.
   'flag',
-  'foedie',
 ];
 
 const String _prefsKey = 'tower_discovery_v1';
@@ -216,9 +214,9 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
         // The first landing: Vica shows the flag (2.10.445).
         if (widget.floor <= 1) d.reach('flag');
         if (widget.floor >= 3) {
-          // Said in the fight, where the pips show.
-          d.reach('odds');
-          d.reach('foedie');
+          // The third fight opens the odds' gate (the weather row and the
+          // unread blow); no line says it.
+          d.reach('odds', tell: false);
         }
         if (widget.coins > 0) d.reach('gold');
       });

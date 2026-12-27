@@ -1269,6 +1269,12 @@ extension _FightRounds on _FightScreenState {
     }
   }
 
+  /// The word of a member who loses the round: frozen, else stunned.
+  EffectWordKind _lostRoundKind(_PartyMember member) =>
+      member.statusEffects.any((e) => e.type == StatusEffectType.frozen)
+          ? EffectWordKind.frozen
+          : EffectWordKind.stun;
+
   /// Starts a fresh party round — called once every enemy's turn resolves
   /// without ending the fight. This is also where every still-conscious
   /// party member's own status effects take hold for the round about to
@@ -1403,6 +1409,22 @@ extension _FightRounds on _FightScreenState {
           }
         }
       }
+      // The Tower's stun rule: the hero lost the last round, so what would
+      // cost this one too falls off (_sittingOut is still the last round's).
+      if (widget.modifiers.towerStunRule &&
+          member.isPlayer &&
+          !member.isKnockedOut &&
+          _sittingOut.contains(member.id) &&
+          isStunned(member.statusEffects)) {
+        member.statusEffects = withoutLostTurn(member.statusEffects);
+        // A giant's page has the hero's plate over their head.
+        _word(EffectWordKind.shrugged, _memberAimKey(member.id),
+            beside: _colossus != null);
+        newEntries.add(_LogEntry(
+          '${member.displayName}: ${trFor(lang, 'word_shrugged')}',
+          _LogKind.info,
+        ));
+      }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
         _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
         newEntries.add(_LogEntry(
@@ -1419,6 +1441,11 @@ extension _FightRounds on _FightScreenState {
         if (!member.isKnockedOut && isStunned(member.statusEffects)) member.id,
     };
     final canAct = _actingParty.isNotEmpty;
+    final out = _party
+        .where((m) => m.isPlayer && _sittingOut.contains(m.id))
+        .firstOrNull;
+    _roundLostWord =
+        out == null ? null : 'word_${_lostRoundKind(out).name}_party';
 
     for (final member in _party) {
       if (member.isKnockedOut || !isStunned(member.statusEffects)) continue;

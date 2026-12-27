@@ -115,12 +115,20 @@ extension _FightEffects on _FightScreenState {
 
   /// Pops [kind]'s word over [target]'s head, in the lettering the player
   /// chose; nothing with the fight's effects off.
-  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
+  void _word(EffectWordKind kind, GlobalKey target,
+      {int delayMs = 0, bool beside = false}) {
     if (!mounted || !_effectsOn) return;
     _words.show(
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
-        delayMs: delayMs);
+        delayMs: delayMs, beside: beside);
   }
+
+  /// Whether [m] losing the round is told in the die's place (_roundLostLine:
+  /// the hero, with nobody else to roll): no small word on them then (#1842).
+  bool _lineTellsLostRound(_PartyMember m) =>
+      m.isPlayer &&
+      (_simple || _colossus != null) &&
+      !_party.any((o) => !o.isPlayer && !o.isKnockedOut);
 
   /// The aim key of whoever [t] names (null when they have left the fight).
   GlobalKey? _aimOf(FightTarget t) {
@@ -176,6 +184,11 @@ extension _FightEffects on _FightScreenState {
     if (kind == null) return;
     final key = _aimOf(e.target);
     if (key == null) return;
+    if (kind == EffectWordKind.frozen &&
+        !e.target.isFoe &&
+        _lineTellsLostRound(_party[e.target.index])) {
+      return;
+    }
     // "Burning!" is said when the burn is first set, not at every tick that
     // renews it: the small number says the rest. The mark is forgotten once
     // the fighter no longer burns.
@@ -845,7 +858,9 @@ extension _FightEffects on _FightScreenState {
       );
       // What a foe's blow left on the hero: its word at their head.
       if (inflicted.type == StatusEffectType.stun) {
-        _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        if (!_lineTellsLostRound(target)) {
+          _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
       } else if (inflicted.type == StatusEffectType.poison) {
         _word(EffectWordKind.poison, targetKey, delayMs: delayMs + 350);
       }

@@ -84,6 +84,7 @@ String fightModifiersSnapshotOf(EncounterModifiers m) {
     if (m.chapter != null) 'chapter ${m.chapter}',
     if (m.difficultyMultiplier != 1) 'foes ${x(m.difficultyMultiplier)}',
     if (m.healthMultiplier != 1) 'foe health ${x(m.healthMultiplier)}',
+    if (m.foeHealthTimes != 1) 'all foes health ${x(m.foeHealthTimes)}',
     if (m.damageMultiplier != 1) 'foe damage ${x(m.damageMultiplier)}',
     if (m.rewardMultiplier != 1) 'rewards ${x(m.rewardMultiplier)}',
     if (m.forcedAffixes.isNotEmpty)

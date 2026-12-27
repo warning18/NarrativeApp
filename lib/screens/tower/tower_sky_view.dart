@@ -3,6 +3,7 @@
 // sky in force (gold edge) and the next one (paper edge); on the floor's
 // sheet, how long the sky holds, what follows, and what it gives and takes.
 // Read from tower_sky_news.dart; nothing here sets a number.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,9 @@ class TowerSkySign extends StatelessWidget {
   final bool storm;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => Container(
         width: 20,
         height: 20,
         padding: const EdgeInsets.all(1),
@@ -148,7 +151,10 @@ class TowerSkyBox extends ConsumerWidget {
   final bool fire;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final spans = towerSkiesAhead(run);
     if (spans.isEmpty) return const SizedBox.shrink();
     final now = spans.first;
@@ -443,7 +449,10 @@ class TowerSkyChip extends ConsumerWidget {
   final Color stormColor;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final spans = towerSkiesAhead(run);
     if (spans.isEmpty) return const SizedBox.shrink();
     final now = spans.first;

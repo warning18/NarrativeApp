@@ -69,12 +69,15 @@ void main() {
     // calling; on 8,000 seeds every calling within 1.5 points): was warrior
     // (4, 347), mage (4, 376), rogue (5, 329), cleric (5, 355), ranger
     // (4, 346).
+    // 2.10.538, rules 34 (the stun rule and its foes' health by calling, for
+    // new descents; the user's yes): was warrior (6, 372), mage (7, 409),
+    // rogue (5, 385), cleric (2, 331), ranger (7, 365).
     expect(play(), const {
-      'warrior': (6, 372),
-      'mage': (7, 409),
-      'rogue': (5, 385),
-      'cleric': (2, 331),
-      'ranger': (7, 365),
+      'warrior': (5, 363),
+      'mage': (6, 413),
+      'rogue': (5, 387),
+      'cleric': (1, 336),
+      'ranger': (8, 378),
     });
   });
 
@@ -101,12 +104,15 @@ void main() {
     // Rules 32 (this test lifts only the gate, so its descents are begun on
     // rules 32 and carry descentUpdate): was warrior (6, 348), mage (6, 390),
     // rogue (5, 340), cleric (7, 349), ranger (6, 352).
+    // Rules 34 (this test lifts only the gate, so its descents are begun on
+    // rules 34 and carry stunRule): was warrior (10, 427), mage (9, 425),
+    // rogue (5, 378), cleric (4, 341), ranger (7, 378).
     expect(play(), const {
-      'warrior': (10, 427),
-      'mage': (9, 425),
-      'rogue': (5, 378),
-      'cleric': (4, 341),
-      'ranger': (7, 378),
+      'warrior': (9, 413),
+      'mage': (9, 420),
+      'rogue': (5, 377),
+      'cleric': (4, 345),
+      'ranger': (6, 370),
     });
   });
 }

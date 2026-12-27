@@ -75,7 +75,9 @@ void main() {
       await rig.openTower();
       await rig.settle(20);
       expect(rig.has('tower_bonfire'), isTrue, reason: 'not by the fire');
-      if (rig.has('tower_vica_ok')) await rig.tapKey('tower_vica_ok');
+      if (rig.has('tower_vica_line_tap')) {
+        await rig.tapKey('tower_vica_line_tap');
+      }
 
       // Every line of words on the page, where it stands.
       final said = <(String, Rect)>[

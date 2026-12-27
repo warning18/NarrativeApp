@@ -79,7 +79,7 @@ import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
-import 'tower_discovery.dart' show towerDiscoveryProvider;
+import 'tower_discovery.dart' show towerDiscoveryOn, towerDiscoveryProvider;
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
 import 'tower_face_disc.dart';
@@ -1245,7 +1245,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// The line under the cards while none is in hand.
-  Widget _hint(BuildContext context) => !_hintOn
+  Widget _hint(BuildContext context) => !_hintOn || _vicaSaysCards
       ? const SizedBox.shrink()
       : Padding(
           key: const Key('tower_card_hint'),
@@ -1410,6 +1410,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ref
           .read(towerDiscoveryProvider.notifier)
           .reach(towerCardTakenId, tell: false);
+      // A card taken: the line on how to take one has no more to say.
+      ref.read(towerDiscoveryProvider.notifier).told('cards');
     }
     widget.onPick(index);
   }
@@ -1493,6 +1495,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   bool get _hintOn => !ref.watch(towerDiscoveryProvider
       .select((d) => d.unlocked.contains(towerCardTakenId)));
 
+  /// Vica's line on the cards is up: the same words are not said twice, so
+  /// the grey line under the cards waits for her to finish (the user's yes of
+  /// 26 December; the line comes with the first offer, before a card is taken).
+  bool get _vicaSaysCards => ref
+      .watch(towerDiscoveryProvider.select((d) => d.pending.contains('cards')));
+
   /// What the card in hand cannot say whole, under the fan: the name, the
   /// effect and the words are on the held card itself, so only a long
   /// effect or a rare rule's (its face has none), a gamble's words or words
@@ -1502,7 +1510,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final theme = Theme.of(context);
     if (!_has) {
       return [
-        if (_hintOn)
+        if (_hintOn && !_vicaSaysCards)
           Text(tr(ref, 'tower_swipe_hint'),
               key: const Key('tower_card_hint'),
               style: theme.textTheme.bodySmall?.copyWith(
@@ -2048,6 +2056,21 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                   color: theme.colorScheme.onSurfaceVariant)),
                       ]),
                 ),
+                // The first offer, before any card is taken: Vica says how to
+                // take one (said once, tower_vica.dart).
+                if (towerDiscoveryOn && offer.isNotEmpty && _hintOn)
+                  Builder(builder: (_) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      final d = ref.read(towerDiscoveryProvider);
+                      if (d.loaded) {
+                        ref
+                            .read(towerDiscoveryProvider.notifier)
+                            .reach('cards');
+                      }
+                    });
+                    return const SizedBox.shrink();
+                  }),
                 Align(
                     alignment: Alignment.centerLeft,
                     child: TowerVicaTarget(
@@ -2082,7 +2105,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _clanTable(context),
+                        TowerVicaTarget(
+                            id: 'cards', child: _clanTable(context)),
                         _has ? _detail(context, _held) : _hint(context),
                         Align(
                           alignment: Alignment.centerRight,
@@ -2118,23 +2142,29 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (tarot)
-                            Stack(clipBehavior: Clip.none, children: [
-                              // The rarity halos under the whole row, so no
-                              // card's smoke falls on its neighbour.
-                              Positioned.fill(
-                                  child: _haloRow(offer, box.maxWidth)),
-                              Row(
-                                  mainAxisAlignment: offer.length < 2
-                                      ? MainAxisAlignment.center
-                                      : MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    for (var i = 0; i < cards.length; i++) ...[
-                                      if (i > 0) const SizedBox(width: 8),
-                                      cards[i],
-                                    ],
-                                  ]),
-                            ])
+                            TowerVicaTarget(
+                                id: 'cards',
+                                child:
+                                    Stack(clipBehavior: Clip.none, children: [
+                                  // The rarity halos under the whole row, so no
+                                  // card's smoke falls on its neighbour.
+                                  Positioned.fill(
+                                      child: _haloRow(offer, box.maxWidth)),
+                                  Row(
+                                      mainAxisAlignment: offer.length < 2
+                                          ? MainAxisAlignment.center
+                                          : MainAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        for (var i = 0;
+                                            i < cards.length;
+                                            i++) ...[
+                                          if (i > 0) const SizedBox(width: 8),
+                                          cards[i],
+                                        ],
+                                      ]),
+                                ]))
                           else
                             for (final c in cards)
                               Padding(

@@ -253,13 +253,17 @@ class Still {
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
     WidgetTester tester, Still still, AppLanguage lang, String folder,
-    {Size? size, (double, double)? bars, double dpr = 1}) async {
+    {Size? size,
+    (double, double)? bars,
+    double dpr = 1,
+    Map<String, Object> prefs = const {}}) async {
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
   SharedPreferences.setMockInitialValues({
     'tutorial_enabled': false,
     'combat_dice_speed': 'normal',
+    ...prefs,
     'gamedb_dice': jsonEncode({
       ...gameData('dice'),
       'qa_die': {
