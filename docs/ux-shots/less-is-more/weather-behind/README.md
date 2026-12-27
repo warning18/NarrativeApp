@@ -13,3 +13,9 @@ Method: each page opened under snow and under rain (Tower sky forced); the rende
 | fight | behind (draws its own, SnowFlakesLayer) | not checked |
 
 Two layers do it: the weather scope's snow (WeatherScope, tower_look.dart) and the sky overlay (TowerSkyOverlay: rain, drift, dust, ash), both stacked above every page by tower_look.dart. Only the fight and the hero page's flakes hand the snow under their content (InkSnowBehind).
+
+## Prototype B (claude/ux-2-1842-holes): left today, right with the pieces cut out of the weather
+- proto-cards-snow-now-vs-holes.png: the cards page under snow. No flake falls on a card any more; flakes still fall in the gaps and on the bare art (the grey "Tap a card" line, lying on the art, is left as it is).
+- proto-hero-snow-now-vs-holes.png: the hero page under snow: the two step buttons, the people's card and the red button are clear.
+- Rain: the sky overlay is cut the same way (tower_look.dart); the cards flow under rain did not reach the cards in my harness, so there is no still for it yet.
+- Frame cost (CPU side only: build, layout and paint recording, 120 frames each, in the test harness; the GPU raster is not measurable here): hero page snow 437 vs 422 µs, cards page snow 2414 vs 2158 µs, hero rain 1522 vs 1585 µs: no measurable extra (the differences go both ways, noise).
