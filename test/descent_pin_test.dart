@@ -72,12 +72,15 @@ void main() {
     // 2.10.538, rules 34 (the stun rule and its foes' health by calling, for
     // new descents; the user's yes): was warrior (6, 372), mage (7, 409),
     // rogue (5, 385), cleric (2, 331), ranger (7, 365).
+    // 2.10.539, rules 35 (a deep Treasure's step up, the foes x1.035 from
+    // depth 7; the user's yes): was warrior (5, 363), mage (6, 413),
+    // rogue (5, 387), cleric (1, 336), ranger (8, 378).
     expect(play(), const {
-      'warrior': (5, 363),
-      'mage': (6, 413),
-      'rogue': (5, 387),
-      'cleric': (1, 336),
-      'ranger': (8, 378),
+      'warrior': (6, 358),
+      'mage': (5, 399),
+      'rogue': (5, 360),
+      'cleric': (3, 339),
+      'ranger': (4, 342),
     });
   });
 
@@ -107,12 +110,15 @@ void main() {
     // Rules 34 (this test lifts only the gate, so its descents are begun on
     // rules 34 and carry stunRule): was warrior (10, 427), mage (9, 425),
     // rogue (5, 378), cleric (4, 341), ranger (7, 378).
+    // 2.10.539 (this test lifts only the gate, so its descents are begun on
+    // rules 35 and carry treasureRule): was warrior (9, 413), mage (9, 420),
+    // rogue (5, 377), cleric (4, 345), ranger (6, 370).
     expect(play(), const {
-      'warrior': (9, 413),
-      'mage': (9, 420),
-      'rogue': (5, 377),
-      'cleric': (4, 345),
-      'ranger': (6, 370),
+      'warrior': (8, 394),
+      'mage': (9, 407),
+      'rogue': (5, 364),
+      'cleric': (6, 354),
+      'ranger': (7, 350),
     });
   });
 }
