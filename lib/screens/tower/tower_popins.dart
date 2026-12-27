@@ -9,6 +9,7 @@
 //   choice (the event's modal).
 // Tower only. Under Reduce Motion (or the Tower's motion Off) nothing slams or
 // flips: the pop-in is simply there.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -168,6 +169,48 @@ Widget _eventPicture(TowerEventKind kind) {
   );
 }
 
+/// The events whose choice opens at once in one sheet, headed by their
+/// picture and title (less is more, round 2): no card before it. The rival
+/// asks nothing (a forced fight, told by the arrival window): not one of them.
+const Set<TowerEventKind> towerEventOneSheet = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+  TowerEventKind.bargain,
+  TowerEventKind.test,
+};
+
+/// Of those, the ones whose sheet the event's own picture and title head; a
+/// Bargain's character heads its own card (its figure and its name).
+const Set<TowerEventKind> towerEventHeaded = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+  TowerEventKind.test,
+};
+
+/// The event's picture and title at the top of its one sheet.
+class TowerEventHead extends ConsumerWidget {
+  const TowerEventHead(this.kind, {super.key, this.title});
+
+  final TowerEventKind kind;
+
+  /// The event's own title when it has one (a setback's "A test of
+  /// wisdom"); the kind's otherwise.
+  final String? title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(height: 96, child: FittedBox(child: _eventPicture(kind))),
+        const SizedBox(height: 8),
+        Text(title ?? tr(ref, towerEventTitleKey(kind)),
+            key: const Key('tower_event_head'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
+        const SizedBox(height: 6),
+      ]);
+}
+
 /// The words of an event's card, by its kind (Narrative's teasers
 /// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {
@@ -250,7 +293,8 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                 child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
               );
             },
-            child: Container(
+            child: NoWeather(
+                child: Container(
               width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
               padding: inkPopupInside(context, gap: 4),
               decoration: inkPopupPanel(context),
@@ -280,7 +324,7 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                     style: theme.textTheme.bodySmall?.copyWith(
                         color: inkGrey, fontStyle: FontStyle.italic)),
               ]),
-            ),
+            )),
           ),
         ),
       ]),

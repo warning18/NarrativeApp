@@ -91,7 +91,7 @@ HeroDollFigure heroDollFigureOf(String people, String? calling, int direction,
 }
 
 const String _hintKey = 'hero_doll_turn_hint_visits';
-const int heroDollHintVisits = 3;
+const int heroDollHintVisits = 1;
 
 /// The stage: a figure, an arrow each side, the dots under it. [onStep] gets
 /// -1 or +1 (an arrow, or a swipe that starts in a side zone).
@@ -108,6 +108,8 @@ class HeroDollStage extends ConsumerStatefulWidget {
     this.badge,
     this.accent = false,
     this.accentLabel,
+    this.dots = true,
+    this.accentFolded = false,
   });
 
   /// What is shown (a people's or a calling's id): the figure changes with it.
@@ -124,6 +126,13 @@ class HeroDollStage extends ConsumerStatefulWidget {
   /// label of the look (a padlock with what it needs while it is shut).
   final bool accent;
   final String? accentLabel;
+
+  /// The dots under the stage (the callings' own tiles say it on step 2).
+  final bool dots;
+
+  /// The accent's line folded into its sign: a tap on the lock (or the
+  /// star) reads it (less is more, round 2).
+  final bool accentFolded;
 
   /// A badge in a corner ("Mage" with a star: a dwarf or an orc keeps their figure).
   final String? badge;
@@ -158,6 +167,9 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     if (old.id != widget.id) {
       _dir = 0;
       _drag = 0;
+      // Another figure (an arrow, a swipe, the next step): the hint has
+      // been read; it is not said twice.
+      _showHint = false;
     }
   }
 
@@ -166,6 +178,7 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     final steps = (_drag / heroDollStepPixels).round();
     if (steps != 0) {
       setState(() {
+        _showHint = false; // turned once: the hint is done
         _dir = (_dir - steps) % 8; // a drag to the right turns it to its left
         _drag -= steps * heroDollStepPixels;
       });
@@ -278,7 +291,28 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
                 key: const Key('rp_doll_turn_hint'),
                 style: const TextStyle(color: inkGrey, fontSize: 11)),
           ),
-        if (widget.accentLabel != null)
+        if (widget.accentLabel != null && widget.accentFolded)
+          Positioned(
+            right: 54,
+            bottom: 40,
+            child: Tooltip(
+              message: widget.accentLabel,
+              triggerMode: TooltipTriggerMode.tap,
+              child: Container(
+                key: const Key('rp_doll_accent_sign'),
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                    color: inkBlack.withValues(alpha: 0.85),
+                    border:
+                        Border.all(color: widget.accent ? inkGold : inkIron)),
+                child: widget.accent
+                    ? const Icon(Icons.auto_awesome,
+                        size: IconSize.s16, color: inkGold)
+                    : const PixelGlyph(PixelGlyphs.lock, size: IconSize.s16),
+              ),
+            ),
+          ),
+        if (widget.accentLabel != null && !widget.accentFolded)
           Positioned(
             right: 54,
             bottom: 40,
@@ -328,17 +362,18 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       stage,
       const SizedBox(height: 4),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < widget.count; i++)
-          Container(
-            width: i == widget.index ? 10 : 7,
-            height: i == widget.index ? 10 : 7,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == widget.index ? inkGold : inkSlate),
-          ),
-      ]),
+      if (widget.dots)
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < widget.count; i++)
+            Container(
+              width: i == widget.index ? 10 : 7,
+              height: i == widget.index ? 10 : 7,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == widget.index ? inkGold : inkSlate),
+            ),
+        ]),
     ]);
   }
 }

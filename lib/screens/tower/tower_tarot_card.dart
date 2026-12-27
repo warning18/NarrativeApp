@@ -7,7 +7,9 @@
 // Slots for what Core has not defined yet are left clean: [tag] (a "new
 // synergy" mark, over the vignette's corner) and [footer] (a price, under the
 // words). Nothing draws in them today.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import '../../theme/motion.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -206,7 +208,9 @@ class TowerTarotCard extends StatelessWidget {
   final Key? nameKey;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     // A footer (a price, a standing) takes its own band under the words.
     final height = towerTarotCardHeight(width, footer: footer != null);
     final Widget card = SizedBox(

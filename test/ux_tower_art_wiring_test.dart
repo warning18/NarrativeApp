@@ -173,6 +173,10 @@ void main() {
       expect(find.byKey(Key('tower_npc_${towerBargainNpcOf(deal)}')),
           findsOneWidget,
           reason: deal.name);
+      // The character heads its sheet: its figure, its name under it (less
+      // is more, round 2).
+      expect(find.byKey(const Key('tower_bargain_name')), findsOneWidget,
+          reason: deal.name);
       await shot(tester, 'bargain_${deal.name}', boundary);
     }
   });

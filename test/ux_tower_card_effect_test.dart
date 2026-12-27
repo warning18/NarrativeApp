@@ -113,10 +113,6 @@ void main() {
     expect(onCard, 'Dégâts 11 · Feu');
     await tester.tap(find.byKey(const Key('tower_take')));
     await rig.settle(14);
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-      await rig.settle(16);
-    }
     expect(textOf(tester, find.byKey(const Key('tower_place_power'))), onCard);
   });
 
@@ -134,10 +130,6 @@ void main() {
       await rig.settle(10);
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
-      if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(const Key('tower_confirm')));
-        await rig.settle(16);
-      }
       final pin =
           tester.getRect(find.byKey(const Key('tower_pinned_actions')).last);
       // Place it here, pinned, inside the page.
@@ -160,23 +152,26 @@ void main() {
               of: find.byKey(const Key('tower_place_new_tag')),
               matching: find.text('NOUVELLE')),
           findsOneWidget);
-      // A face under 50 dp (the short phone's) leaves its kind (ATQ, DÉF)
-      // to its name.
-      final small = size.height < 700;
+      // Every face says its kind (ATQ, DÉF) on itself: only the chosen one
+      // has a name under it (less is more, round 2).
       for (final kind in ['ATQ', 'DÉF']) {
         expect(
             find.descendant(
                 of: find.byKey(const Key('tower_place_ring')),
                 matching: find.text(kind)),
-            small ? findsNothing : findsWidgets,
-            reason: '$kind on a ${small ? 'small' : 'full'} face');
+            findsWidgets,
+            reason: '$kind on its face');
       }
-      // What the choice keeps or loses, read at rest: in the foot on a tall
-      // phone, just above it on a short one.
-      final line = tester.getRect(find.byKey(const Key('tower_place_line')));
-      expect(line.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5));
-      if (size.height < 700) {
-        expect(line.bottom, lessThanOrEqualTo(pin.top + 0.5));
+      // What the choice loses, read at rest when something is lost (a face
+      // where nothing is says nothing, less is more round 2): in the foot on
+      // a tall phone, just above it on a short one.
+      final lineAt = find.byKey(const Key('tower_place_line'));
+      if (lineAt.evaluate().isNotEmpty) {
+        final line = tester.getRect(lineAt);
+        expect(line.bottom, lessThanOrEqualTo(size.height - 48 - 12 + 0.5));
+        if (size.height < 700) {
+          expect(line.bottom, lessThanOrEqualTo(pin.top + 0.5));
+        }
       }
     });
   }

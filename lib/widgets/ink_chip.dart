@@ -2,7 +2,9 @@
 // pill with a thin edge of the same colour. It replaces the square InkTag, the
 // choice tag chip's own look and the Tower's Material chips, which were three
 // looks for the same thing.
+import 'weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
+
 import '../theme/icon_sizes.dart';
 
 class InkChip extends StatelessWidget {
@@ -24,7 +26,9 @@ class InkChip extends StatelessWidget {
   final bool dense;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     // 12 px, as the item and calling tags were; the choice tags were 11.
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
         color: color, fontSize: 12, height: 1.2, fontWeight: FontWeight.w700);

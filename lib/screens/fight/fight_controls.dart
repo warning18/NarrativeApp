@@ -580,6 +580,7 @@ extension _FightControls on _FightScreenState {
                               label: tr(ref, 'spells_button_label'),
                               castable: castable,
                               known: known.length,
+                              fresh: _freshSpellIds(known).isNotEmpty,
                               color: manaColor,
                               onTap: _foesBusy || _over
                                   ? null
@@ -594,6 +595,60 @@ extension _FightControls on _FightScreenState {
       },
     );
   }
+
+  /// No save of what was seen, and the climb is on floor 3 or higher: a player
+  /// who predates the dots.
+  bool get _predatesDots =>
+      ref.read(newThingsSeenProvider.notifier).absent &&
+      widget.modifiers.towerFloor >= 3;
+
+  /// The spells that arrived and have not been seen (the Tower only: the gold
+  /// dot on the button, the tag on the row; new_things_provider.dart).
+  Set<String> _freshSpellIds(List<SpellSpec> known) {
+    if (!widget.modifiers.tower) return const {};
+    final seen = ref.read(newThingsSeenProvider);
+    if (seen == null) return const {};
+    if (_predatesDots) {
+      // Already well into the Tower when the dots came: nothing is new.
+      Future.microtask(() => ref
+          .read(newThingsSeenProvider.notifier)
+          .seedVeteran([for (final spell in known) spell.id]));
+      return const {};
+    }
+    return {
+      for (final spell in known)
+        if (!seen.contains(spell.id)) spell.id
+    };
+  }
+
+  /// The calling's starters that opened and have not been seen (the (i)'s gold
+  /// dot, the tag in its sheet).
+  Set<String> _freshStarterIds(String calling) {
+    if (!widget.modifiers.tower) return const {};
+    final seen = ref.read(newThingsSeenProvider);
+    if (seen == null) return const {};
+    if (_predatesDots) {
+      Future.microtask(
+          () => ref.read(newThingsSeenProvider.notifier).seedVeteran([
+                for (final id in starterOrder[calling] ?? const <String>[])
+                  if (starterOpen(calling, id)) 'starter:$calling:$id'
+              ]));
+      return const {};
+    }
+    return {
+      for (final id in starterOrder[calling] ?? const <String>[])
+        if (starterOpen(calling, id) && !seen.contains('starter:$calling:$id'))
+          id
+    };
+  }
+
+  /// [child] with the gold dot on its corner when [fresh].
+  Widget _withNewDot(bool fresh, Widget child) => fresh
+      ? Stack(clipBehavior: Clip.none, children: [
+          child,
+          const Positioned(top: 4, right: 4, child: NewDot())
+        ])
+      : child;
 
   /// The open list: it rises from the meter row over the lower floor of the
   /// board (the dice and Roll stay visible); a tap casts a spell and closes
@@ -631,6 +686,24 @@ extension _FightControls on _FightScreenState {
       }
     }
     final lang = ref.read(appLanguageProvider);
+    // What arrived and has not been seen: tagged in the list, which opens on
+    // the first of them, then seen for good (new_things_provider.dart).
+    final fresh = _freshSpellIds(known);
+    final firstFresh = known.where((s) => fresh.contains(s.id)).firstOrNull;
+    final scrollTo = GlobalKey();
+    if (fresh.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = scrollTo.currentContext;
+        if (c != null && c.mounted) {
+          Scrollable.ensureVisible(c, alignment: 0.5, duration: Duration.zero);
+        }
+        if (mounted) {
+          ref
+              .read(newThingsSeenProvider.notifier)
+              .markSeen(known.map((spell) => spell.id));
+        }
+      });
+    }
     // The Tower's pages wear the iron frame (consistency PR 6), read from
     // the page: a general dialog does not carry its theme.
     final look = InkPopupLook.of(context);
@@ -650,76 +723,82 @@ extension _FightControls on _FightScreenState {
               child: child)),
       pageBuilder: (dialogContext, _, __) {
         final scheme = Theme.of(dialogContext).colorScheme;
-        Widget rowOf(SpellSpec spell, bool compact) => SpellRow(
-              key: Key('spell_row_${spell.id}'),
-              infoKey: Key('spell_info_${spell.id}'),
-              compact: compact,
-              name: spell.nameFor(lang),
-              cost: _spellCost(spell),
-              color: look == null
-                  ? spellEffectColor(spell.effect)
-                  : spellEffectColorOnIron(spell.effect),
-              enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
-              affordable: _canPaySpell(spell),
-              // What it does, by sign and number, beside its price.
-              // (The story's page keeps its list as it was: no effect, the
-              // old padding.)
-              effect: !widget.modifiers.tower
-                  ? null
-                  : switch (spell.effect) {
-                      SpellEffectKind.damage => (
-                          (z, c) => Icon(Icons.bolt, size: z, color: c),
-                          '${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.heal => (
-                          (z, c) => Icon(Icons.favorite, size: z, color: c),
-                          '+${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.block => (
-                          (z, c) =>
-                              Icon(Icons.shield_outlined, size: z, color: c),
-                          '+${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.status => (
-                          (z, c) => Icon(Icons.sick, size: z, color: c),
-                          ''
-                        ),
-                      // The game's own sign for cleansing: the antidote's (the ring's).
-                      SpellEffectKind.cleanse => (
-                          (z, c) => Icon(Icons.healing, size: z, color: c),
-                          ''
-                        ),
-                    },
-              needsLabel:
-                  '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-              // Ink one drop short: Open Nib pays it in health,
-              // said on the row (the December review).
-              blood: _mana < _spellCost(spell) && _veinPays(spell)
-                  ? tr(ref, 'spell_blood_cost')
-                      .replaceAll('{n}', '$drawerVeinHealth')
-                  : null,
-              onCast: () {
-                Navigator.of(dialogContext).pop();
-                _castSpell(spell, skills, items);
-              },
-              onHold: (held) {
-                _update(() => _poolPreview = held && _drawer ? spell : null);
-              },
-              onInfo: () {
-                if (!down) {
-                  _showSpellSheet(spell, items);
-                  return;
+        Widget rowOf(SpellSpec spell, bool compact) {
+          final row = SpellRow(
+            freshLabel: fresh.contains(spell.id) ? tr(ref, 'new_tag') : null,
+            key: Key('spell_row_${spell.id}'),
+            infoKey: Key('spell_info_${spell.id}'),
+            compact: compact,
+            name: spell.nameFor(lang),
+            cost: _spellCost(spell),
+            color: look == null
+                ? spellEffectColor(spell.effect)
+                : spellEffectColorOnIron(spell.effect),
+            enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
+            affordable: _canPaySpell(spell),
+            // What it does, by sign and number, beside its price.
+            // (The story's page keeps its list as it was: no effect, the
+            // old padding.)
+            effect: !widget.modifiers.tower
+                ? null
+                : switch (spell.effect) {
+                    SpellEffectKind.damage => (
+                        (z, c) => Icon(Icons.bolt, size: z, color: c),
+                        '${_spellAmountNow(spell, items)}'
+                      ),
+                    SpellEffectKind.heal => (
+                        (z, c) => Icon(Icons.favorite, size: z, color: c),
+                        '+${_spellAmountNow(spell, items)}'
+                      ),
+                    SpellEffectKind.block => (
+                        (z, c) =>
+                            Icon(Icons.shield_outlined, size: z, color: c),
+                        '+${_spellAmountNow(spell, items)}'
+                      ),
+                    SpellEffectKind.status => (
+                        (z, c) => Icon(Icons.sick, size: z, color: c),
+                        ''
+                      ),
+                    // The game's own sign for cleansing: the antidote's (the ring's).
+                    SpellEffectKind.cleanse => (
+                        (z, c) => Icon(Icons.healing, size: z, color: c),
+                        ''
+                      ),
+                  },
+            needsLabel: '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+            // Ink one drop short: Open Nib pays it in health,
+            // said on the row (the December review).
+            blood: _mana < _spellCost(spell) && _veinPays(spell)
+                ? tr(ref, 'spell_blood_cost')
+                    .replaceAll('{n}', '$drawerVeinHealth')
+                : null,
+            onCast: () {
+              Navigator.of(dialogContext).pop();
+              _castSpell(spell, skills, items);
+            },
+            onHold: (held) {
+              _update(() => _poolPreview = held && _drawer ? spell : null);
+            },
+            onInfo: () {
+              if (!down) {
+                _showSpellSheet(spell, items);
+                return;
+              }
+              // One frame at a time: the list steps aside for the sheet and
+              // comes back when it closes.
+              Navigator.of(dialogContext).pop();
+              _showSpellSheet(spell, items).then((_) {
+                if (mounted && !_over && !_foesBusy) {
+                  _openSpellsPanel(known, skills, items);
                 }
-                // One frame at a time: the list steps aside for the sheet and
-                // comes back when it closes.
-                Navigator.of(dialogContext).pop();
-                _showSpellSheet(spell, items).then((_) {
-                  if (mounted && !_over && !_foesBusy) {
-                    _openSpellsPanel(known, skills, items);
-                  }
-                });
-              },
-            );
+              });
+            },
+          );
+          return spell.id == firstFresh?.id
+              ? KeyedSubtree(key: scrollTo, child: row)
+              : row;
+        }
+
         // Two columns from four spells (one while the text is large: the names
         // would be cut); the old page's list stays one.
         final twoCols = down &&
@@ -1246,6 +1325,16 @@ extension _FightControls on _FightScreenState {
   /// The sheet that names a calling's three starters (its (i)).
   Future<void> _showCoreStarters(String calling, String titleKey,
       {String? rule}) {
+    final fresh = _freshStarterIds(calling);
+    if (fresh.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(newThingsSeenProvider.notifier).markSeen([
+          for (final id in starterOrder[calling] ?? const <String>[])
+            if (starterOpen(calling, id)) 'starter:$calling:$id'
+        ]);
+      });
+    }
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -1281,10 +1370,17 @@ extension _FightControls on _FightScreenState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                              '${tr(ref, 'starter_${calling}_$id')} · '
-                              '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
-                              style: theme.textTheme.titleSmall),
+                          Row(children: [
+                            Flexible(
+                                child: Text(
+                                    '${tr(ref, 'starter_${calling}_$id')} · '
+                                    '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
+                                    style: theme.textTheme.titleSmall)),
+                            if (fresh.contains(id)) ...[
+                              const SizedBox(width: 8),
+                              NewTag(tr(ref, 'new_tag'))
+                            ]
+                          ]),
                           Text(tr(ref, 'starter_${calling}_${id}_tip'),
                               style: theme.textTheme.bodyMedium),
                         ],

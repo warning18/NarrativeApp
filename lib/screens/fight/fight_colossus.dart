@@ -1032,8 +1032,9 @@ extension _FightColossus on _FightScreenState {
     // shorter it stands up over the ledge in front of the giant; the
     // buttons keep their row. The word goes on its own line under the row.
     final cube = dieBox * .8;
-    // Nobody left to roll (the fight is over): an empty strip.
-    if (players.isEmpty) return const SizedBox.shrink();
+    // Nobody left to roll: the round lost to a stun says so, a fight over
+    // leaves an empty strip.
+    if (players.isEmpty) return _roundLostLine(ts);
     final firstLockable = players.firstWhere(
         (a) => !_lockedActorIds.contains(a.id),
         orElse: () => players.first);

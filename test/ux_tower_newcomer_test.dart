@@ -70,7 +70,8 @@ void main() {
     await rig.settle(10);
     final flagLine = trFor(AppLanguage.en, 'discover_flag');
     expect(find.text(flagLine), findsOneWidget, reason: 'Vica shows the flag');
-    expect(rig.has('tower_vica_ok'), isFalse, reason: 'the tap is the answer');
+    expect(rig.has('tower_vica_line_ring'), isTrue,
+        reason: 'a thin ring on the flag; its tap is the answer');
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await rig.settle(10);
     expect(find.text(flagLine), findsNothing, reason: 'the flag was tapped');
@@ -93,13 +94,6 @@ void main() {
       }, size: const Size(384, 832), fightSeed: 3);
       await rig.openTower();
       await rig.tapKey('tower_fight', rounds: 14);
-      final enter = find.textContaining('Enter Battle');
-      // The page before the fight, while there is one (gone in v2.10.522).
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter.last);
-        await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(enter.last);
-      }
       await rig.settle(80);
       final who = veteran ? 'a veteran' : 'a first climb';
       expect(

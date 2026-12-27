@@ -259,7 +259,12 @@ class ChoiceCard extends ConsumerWidget {
     this.lockedNote,
     this.showClans = true,
     this.gold = true,
+    this.branches = false,
   });
+
+  /// The calling's branches in place of the stat chips (less is more, round
+  /// 2): name, role, one line, branches, whole above the choose button.
+  final bool branches;
 
   final ChoiceBook book;
   final String folder;
@@ -341,7 +346,7 @@ class ChoiceCard extends ConsumerWidget {
                             if (tag.isNotEmpty) InkChip(tag, color: ink.gold),
                           ]),
                       Text(record['playstyle']?.toString() ?? '',
-                          maxLines: compact ? 1 : 3,
+                          maxLines: compact || branches ? 2 : 3,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall
                               ?.copyWith(color: ink.ash)),
@@ -361,7 +366,27 @@ class ChoiceCard extends ConsumerWidget {
                             ),
                           ]),
                         )
-                      else if (!compact) ...[
+                      else if (branches) ...[
+                        const SizedBox(height: 6),
+                        Row(children: [
+                          Icon(Icons.account_tree_outlined,
+                              size: IconSize.s16, color: ink.gold),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                                book
+                                    .branchesOf(folder, id)
+                                    .map((b) => b.name)
+                                    .join(' · '),
+                                key: Key('choice_branches_$id'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurface,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                        ]),
+                      ] else if (!compact) ...[
                         const SizedBox(height: 6),
                         StatChips(record: record, gold: gold),
                       ],

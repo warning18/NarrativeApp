@@ -66,6 +66,11 @@ void main() {
     await rig.boot(runPrefs152(run), size: const Size(412, 892), fightSeed: 7);
     await rig.openTower();
     await rig.settle(30);
+    // On a bare page (the doors, the fire) the tabs wait behind the bag.
+    if (find.byKey(const Key('tower_bookmark_dice')).evaluate().isEmpty) {
+      await tester.tap(find.byKey(const Key('tower_fire_bag')));
+      await rig.settle(10);
+    }
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
     await rig.settle(30);
     expect(find.text('Strike'), findsWidgets);
