@@ -209,8 +209,7 @@ void main() {
       }
       // What shows of it: a page that does not scroll may cut it at the foot.
       final page = Rect.fromLTRB(
-          0, bars[0], width, height - bars[1] - 12 /* main.dart's foot */
-          );
+          0, bars[0], width, height - bars[1] - 12 /* main.dart's foot */);
       final all = tester.getRect(f.first), seen = all.intersect(page);
       if (seen.height > 4 && seen.height < all.height - 1) {
         trace('-- $key: only ${seen.height.round()} of '
