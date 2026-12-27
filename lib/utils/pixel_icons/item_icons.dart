@@ -43,6 +43,8 @@ class ItemIcons {
     'dagger_t8',
     'dagger_t9',
     'dawnward_shield',
+    'descent_plain_boots',
+    'descent_plain_helm',
     'elite_trophy',
     'fate_coin',
     'greaves_bone_plated',
