@@ -634,6 +634,8 @@ extension _FightControls on _FightScreenState {
     // The Tower's pages wear the iron frame (consistency PR 6), read from
     // the page: a general dialog does not carry its theme.
     final look = InkPopupLook.of(context);
+    // Measured now: the tree is not walked while the sheet builds.
+    final rings = _ringsRect();
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -827,7 +829,8 @@ extension _FightControls on _FightScreenState {
           if (down)
             Positioned(
                 top: downTop - 40,
-                left: _closeLeft(overlaySizeOf(dialogContext).width),
+                left: _closeLeft(
+                    overlaySizeOf(dialogContext).width, downTop - 40, rings),
                 width: 48,
                 height: 48,
                 child: IconButton(
@@ -950,6 +953,8 @@ extension _FightControls on _FightScreenState {
         : base.copyWith(
             textTheme: base.textTheme
                 .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
+    // Measured now: the tree is not walked while the sheet builds.
+    final rings = _ringsRect();
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: pickAt == null,
@@ -1023,7 +1028,7 @@ extension _FightControls on _FightScreenState {
                                                   builder(inner, close))))))))),
               Positioned(
                   top: at - 40,
-                  left: _closeLeft(size.width),
+                  left: _closeLeft(size.width, at - 40, rings),
                   width: 48,
                   height: 48,
                   child: IconButton(
@@ -1079,13 +1084,46 @@ extension _FightControls on _FightScreenState {
   /// Where the close button of a sheet over the die strip stands (its left
   /// edge): in the middle, the meter row's free part; on the giants' page at
   /// the right, since the calling's line stands in the middle there.
-  double _closeLeft(double width) => _colossus == null
-      ? (width - 48) / 2
-      // On a short screen the potion stands at the right edge: the button
-      // keeps left of it, right of the calling's line.
-      : overlaySizeOf(context).height < 700
-          ? width * 0.66
-          : width - 12 - 56;
+  double _closeLeft(double width, double top, Rect? rings) {
+    final placed = _colossus == null
+        ? (width - 48) / 2
+        // On a short screen the potion stands at the right edge: the button
+        // keeps left of it, right of the calling's line.
+        : overlaySizeOf(context).height < 700
+            ? width * 0.66
+            : width - 12 - 56;
+    // The potion and antidote rings: where the button's box would stand on
+    // them (a narrow phone, the giant's page; #1966), it moves 8 left of them.
+    if (rings == null || !Rect.fromLTWH(placed, top, 48, 48).overlaps(rings)) {
+      return placed;
+    }
+    return max(12.0, rings.left - 8 - 48);
+  }
+
+  /// The potion and antidote rings on the page, as drawn (null with none).
+  Rect? _ringsRect() {
+    const keys = {
+      'simple_potion',
+      'simple_antidote',
+      'colossus_potion',
+      'colossus_antidote',
+    };
+    Rect? found;
+    void visit(Element e) {
+      final k = e.widget.key;
+      if (k is ValueKey<String> && keys.contains(k.value)) {
+        final box = e.renderObject;
+        if (box is RenderBox && box.attached && box.hasSize) {
+          final r = box.localToGlobal(Offset.zero) & box.size;
+          found = found == null ? r : found!.expandToInclude(r);
+        }
+      }
+      e.visitChildElements(visit);
+    }
+
+    if (mounted) context.visitChildElements(visit);
+    return found;
+  }
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;

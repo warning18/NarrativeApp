@@ -218,6 +218,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           compact: compact,
           lockedNote: widget.locks[id],
           showClans: !_tower,
+          // A climb starts at 0 gold: no gold bonus promised (#1842).
+          gold: !_tower,
           onTap: () => pick(id),
         );
 
@@ -244,6 +246,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             folder: folder,
             first: pickedHere ?? ids.first,
             showClans: !_tower,
+            gold: !_tower,
             onPick: (id) => widget.locks.containsKey(id)
                 ? null
                 : setState(() {
