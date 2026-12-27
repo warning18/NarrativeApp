@@ -3,6 +3,7 @@
 // the last event ended, and the line of a floor met again. Core's figures are
 // shown as they are: the odds are TowerEventView.chance and the roll line the
 // roll Core rolled, so the two can never read differently.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -81,7 +82,10 @@ class TowerEventCard extends ConsumerWidget {
   final String? foeId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     // Clan rank (a trial): the ranks this climb keeps, for the greetings and
     // the gold strips of the clan's own cards.
     final ranks = ref.watch(
@@ -506,7 +510,9 @@ class TowerChoiceBlock extends StatelessWidget implements TowerPinnedChoice {
   final List<Widget> pre, lines;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     // Pinned on a short screen, the blocks sit closer (consistency PR 5).
     final pin = TowerEventPin.of(context);
     return Container(

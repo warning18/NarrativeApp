@@ -4,6 +4,7 @@
 // it, "Go through" takes it. The signs are shared with the rail's fork marks
 // (tower_ladder.dart): a "?" for an Event, a coin for a Market, a flame for
 // a Rest, a skull for an Elite (stand-ins until Art's four icons).
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,7 +89,9 @@ class TowerDoorSign extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => Container(
         width: size,
         height: size,
         alignment: Alignment.center,
@@ -426,7 +429,10 @@ class _DoorCard extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return _DoorFrame(
       lit: lit,
