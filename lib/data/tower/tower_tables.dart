@@ -204,7 +204,7 @@ const Map<String, double> towerProfessionPeakScale = {
 ///
 /// 28, the one Empty Face (towerEmptyFaceRules, the user's go of 24
 /// December 2026): the start die has one Empty Face (the starter die's
-/// second Slash, the apprentice die's Arcane Jab), a new skill goes there
+/// second Strike, the apprentice die's Arcane Jab), a new skill goes there
 /// first, the people's technique stays; each calling's foes past floor 5
 /// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
 /// die. Live: a new climb plays rules 28 (27 is the switch back).

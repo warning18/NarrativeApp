@@ -118,31 +118,31 @@ class TowerMasteryDie {
 
 /// Each calling's sidegrade die: its own die with one face changed for
 /// another of its faces (the total value kept).
-/// - warrior: the Guard becomes a third Slash (fewer guards, more edge);
+/// - warrior: the Guard becomes a third Strike (fewer guards, more edge);
 /// - rogue: the Heavy Blow becomes a second Profession Technique (the
 ///   calling's own tricks twice);
-/// - ranger: a Slash becomes a Guard (a steadier throw);
+/// - ranger: a Strike becomes a Guard (a steadier throw);
 /// - mage: the Ward becomes a second Focus (more mana, no shield);
 /// - cleric: the Arcane Jab becomes a second Ward (no blade, more shield).
 const Map<String, TowerMasteryDie> towerMasteryDice = {
   'warrior': TowerMasteryDie('warrior_mastery_die', 'starter_die', [
-    'Slash',
-    'Slash',
+    'Strike',
+    'Strike',
     'Heavy Blow',
-    'Slash',
+    'Strike',
     'Profession Technique',
     'Heritage Technique'
   ]),
   'rogue': TowerMasteryDie('rogue_mastery_die', 'starter_die', [
-    'Slash',
-    'Slash',
+    'Strike',
+    'Strike',
     'Profession Technique',
     'Guard',
     'Profession Technique',
     'Heritage Technique'
   ]),
   'ranger': TowerMasteryDie('ranger_mastery_die', 'starter_die', [
-    'Slash',
+    'Strike',
     'Guard',
     'Heavy Blow',
     'Guard',

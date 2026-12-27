@@ -2483,11 +2483,14 @@ class _FloorIntro extends ConsumerWidget {
                 body: scrollView,
                 actions: Align(
                   alignment: Alignment.centerLeft,
-                  child: InkButton(
-                    buttonKey: const Key('tower_fight'),
-                    label: tr(ref, 'tower_fight'),
-                    onPressed: busy ? null : onFight,
-                    primary: true,
+                  child: TowerVicaTarget(
+                    id: 'fight',
+                    child: InkButton(
+                      buttonKey: const Key('tower_fight'),
+                      label: tr(ref, 'tower_fight'),
+                      onPressed: busy ? null : onFight,
+                      primary: true,
+                    ),
                   ),
                 ))
             : scrollView);

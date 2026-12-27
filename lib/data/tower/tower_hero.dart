@@ -373,15 +373,18 @@ int _gearScore(String itemId, TowerData data) {
 }
 
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
-/// Face (towerEmptyFace): the starter die's second Slash, the apprentice
+/// Face (towerEmptyFace): the starter die's second Strike ("Slash" before
+/// 2.10.537, read too), the apprentice
 /// die's Arcane Jab (and the mage's mastery die's, built from it). Other
 /// dice, and a face already changed, as they are.
 void towerApplyEmptyFace(SimCharacter hero) {
   List<Map<String, dynamic>> emptied(
       String id, List<Map<String, dynamic>> faces) {
     final i = switch (id) {
-      'starter_die' =>
-        faces.length > 1 && faces[1]['faceName'] == 'Slash' ? 1 : -1,
+      'starter_die' => faces.length > 1 &&
+              const {'Strike', 'Slash'}.contains(faces[1]['faceName'])
+          ? 1
+          : -1,
       'apprentice_die' ||
       'mage_mastery_die' =>
         faces.indexWhere((f) => f['faceName'] == 'Arcane Jab'),

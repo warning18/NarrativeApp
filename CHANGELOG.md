@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.537+1619]
+
+- **The basic attack is called "Strike" everywhere in English.** The starter die's attack faces and the calling dice built from it read "Strike" (it was "Slash"); French is unchanged. Climbs already under way keep playing as before and show the new name.
+- **The last seven skills wear their own pictures:** Focus, Mend, Edict of Silence, Glass Reflection, Hex of Ill Luck, Rotting Mark and Shroud Reflection.
+
 ## [2.10.536+1618]
 
 - **Vica says one short line.** Her first-sight tips are one sentence in an iron frame with her portrait, a thin gold ring round what they name, and no green button; a tap anywhere reads one away (a tap on the ringed thing does it, in one tap). The cards' tip comes with the first offer, and the grey line under the cards waits while she says it. The tips of the old framed fight page (odds, kept, the face tip, the foe's "?") are gone with it.
