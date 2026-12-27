@@ -1,0 +1,5 @@
+# The 7 skills that had no picture of their own (Art -> Core/UX after the user has seen them), 8 gens of the 14
+`basic_focus`, `basic_mend`, `edict_of_silence`, `glass_reflection`, `hex_of_ill_luck`, `rotting_mark`, `shroud_reflection`: `<id>.png`, 32x32, transparent, hard alpha, snapped to Apollo 46 + F2C14E/FFF6E0, one dark outline, light top-left, free-standing symbols (like basic_strike and basic_guard, no gem plate). Sheet: `docs/art/boards/skill-pictures-seven.png` (each beside the neighbour it borrows today).
+32 px is the set's own bigger size (20 skills already use it); the card draws it x2 (64 units), like the A2 spec. **No 16 px versions**: a straight reduction lost the outlines and read as mud; the 16 px set is hand-pixelled, so one would have to be redrawn by hand.
+Gens: 7 first tries + 1 retry of basic_focus (a plain white ball, worse: the first, a drop of blue ink, is kept) = 8 of 14. `art/pixellab-skillpics/` (gen.py, finish.py, raw/).
+Not wired and not yet shown to the user.

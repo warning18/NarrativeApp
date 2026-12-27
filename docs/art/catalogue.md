@@ -507,3 +507,6 @@ Result 26 Dec: 4 of 20 gens used: Tower A (st140) and B (st200), stair st210 and
 Update 26 Dec: Tower C (plate_c3 made regular, 0 gens), stair code dark lamps given glass and hook. Gens still 4 of 20.
 
 **Closed 26 Dec 2026: "the tower lights up" approved by the user: Tower C (plate_c3 made regular, 30 windows, door below) and the code stair with 24 lamps.** Final files `art/handoff/tower-lights/tower_C_{lit,dark}.png`, `stair_code_{lit,dark}.png`, tables `tables.json`. 4 generations in all (Tower A and B, stair st210 and st245), none of them used in the end (A, B and the generated stair stay candidates only); 16 of the 20 unspent. Maps wires them.
+
+## The 7 missing skill pictures, 27 Dec 2026 (user approved the batch: 14 images max)
+`art/handoff/skill-pictures/<id>.png` 32x32: basic_focus (a drop of blue ink), basic_mend (a bandage with a red cross), edict_of_silence (a sealed edict scroll), glass_reflection (a mirror), hex_of_ill_luck (a die with a hex cross), rotting_mark (a rotting die), shroud_reflection (a hooded shroud with a returned crescent). create_image_pixflux 32x32, Apollo forced, seed 1 (focus retry seed 2 dropped). 8 gens of 14. Board `docs/art/boards/skill-pictures-seven.png`. Not wired; the user sees them first.
