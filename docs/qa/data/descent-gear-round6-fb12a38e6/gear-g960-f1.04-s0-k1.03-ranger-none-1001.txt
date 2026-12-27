@@ -1,0 +1,70 @@
+# rules 16 descent true decFixes true unlocks none calling ranger gear 960 depth 7 foes 1.04 from 7 stun 0 cleric 1.03 seeds 1001..2000
+# wins 28 of 1000
+# WORN depth fights | pieces of number 0 1 2 3 4+ | by rarity
+WORN 1 1000 0 0 0 0 0 {}
+WORN 2 764 0 441 319 0 0 {Common: 732, Rare: 14, Uncommon: 14}
+WORN 3 602 0 639 384 0 0 {Common: 947, Rare: 41, Uncommon: 35}
+WORN 4 622 0 946 480 0 0 {Common: 1312, Uncommon: 43, Rare: 71}
+WORN 5 309 0 639 259 0 0 {Common: 838, Rare: 42, Uncommon: 18}
+WORN 6 936 3 2078 810 42 0 {Common: 2675, Uncommon: 122, Rare: 128, Relic: 8}
+WORN 7 538 10 1295 475 108 0 {Common: 1596, Uncommon: 167, Rare: 100, Relic: 25}
+WORN 8 455 8 1161 438 138 0 {Common: 1384, Uncommon: 236, Relic: 23, Rare: 102}
+WORN 9 442 7 1146 472 168 0 {Common: 1364, Uncommon: 303, Relic: 30, Rare: 96}
+WORN 10 342 7 851 410 150 13 {Common: 1054, Uncommon: 280, Rare: 75, Relic: 22}
+WORN 11 158 2 379 200 80 11 {Common: 472, Uncommon: 155, Rare: 33, Relic: 12}
+WORN 12 492 9 1175 628 273 49 {Common: 1450, Uncommon: 533, Relic: 40, Rare: 111}
+WORN 13 272 5 645 349 166 68 {Common: 723, Uncommon: 343, Rare: 131, Relic: 36}
+WORN 14 142 2 316 236 73 55 {Common: 379, Uncommon: 212, Rare: 77, Relic: 14}
+WORN 15 135 0 292 234 69 58 {Common: 353, Uncommon: 217, Rare: 68, Relic: 15}
+WORN 16 97 0 191 197 40 49 {Common: 244, Uncommon: 178, Rare: 43, Relic: 12}
+WORN 17 36 0 64 78 17 19 {Rare: 11, Common: 86, Relic: 4, Uncommon: 77}
+WORN 18 109 1 193 232 49 60 {Common: 247, Uncommon: 236, Rare: 41, Relic: 11}
+WORN 19 56 0 86 127 15 46 {Uncommon: 137, Common: 108, Rare: 25, Relic: 4}
+WORN 20 33 0 49 75 12 28 {Uncommon: 80, Common: 62, Relic: 4, Rare: 18}
+WORN 21 33 0 47 78 8 30 {Uncommon: 82, Common: 62, Rare: 17, Relic: 2}
+WORN 22 26 0 34 63 5 25 {Rare: 12, Uncommon: 70, Common: 41, Relic: 4}
+WORN 23 8 0 8 23 1 8 {Rare: 5, Uncommon: 23, Common: 11, Relic: 1}
+WORN 24 36 0 40 96 5 36 {Uncommon: 99, Common: 57, Rare: 18, Relic: 3}
+# FOUND kind depth | pieces of number 0 1 2 3 4+
+FOUND FIGHT 1 0 584 411 0 0
+FOUND FIGHT 3 0 473 104 0 0
+FOUND FIGHT 4 0 533 73 0 0
+FOUND FIGHT 6 12 218 123 136 0
+FOUND TREASURE 8 0 0 60 2 0
+FOUND FIGHT 10 2 19 60 38 17
+FOUND FIGHT 12 5 48 66 74 65
+FOUND TREASURE 13 0 1 65 0 8
+FOUND FIGHT 9 0 30 81 53 20
+FOUND TREASURE 3 0 77 14 0 0
+FOUND FIGHT 5 2 116 47 35 0
+FOUND FIGHT 2 0 529 184 0 0
+FOUND TREASURE 5 1 43 8 7 0
+FOUND TREASURE 7 0 2 113 4 0
+FOUND FIGHT 8 0 79 34 53 0
+FOUND TREASURE 10 0 0 56 6 3
+FOUND FIGHT 7 1 131 40 57 0
+FOUND FIGHT 14 0 13 16 2 14
+FOUND FIGHT 20 0 1 4 1 4
+FOUND TREASURE 9 0 0 59 4 3
+FOUND FIGHT 13 0 35 36 1 19
+FOUND TREASURE 11 0 0 25 5 2
+FOUND FIGHT 11 0 10 22 16 10
+FOUND FIGHT 15 0 6 18 2 12
+FOUND TREASURE 14 0 0 28 0 5
+FOUND TREASURE 2 0 92 36 0 0
+FOUND TREASURE 4 0 81 1 0 0
+FOUND FIGHT 18 0 0 7 3 20
+FOUND FIGHT 19 0 1 3 0 3
+FOUND FIGHT 17 0 0 3 0 0
+FOUND TREASURE 19 0 0 10 0 2
+FOUND FIGHT 23 0 0 0 0 1
+FOUND FIGHT 16 0 5 4 2 11
+FOUND TREASURE 15 0 0 15 0 5
+FOUND TREASURE 22 0 0 4 0 0
+FOUND TREASURE 16 0 0 13 0 1
+FOUND TREASURE 20 0 0 2 0 2
+FOUND TREASURE 21 0 0 2 0 0
+FOUND FIGHT 21 0 1 3 0 5
+FOUND FIGHT 22 0 2 2 0 4
+FOUND TREASURE 17 0 0 6 0 0
+FOUND TREASURE 23 0 0 2 0 0
