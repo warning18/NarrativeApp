@@ -105,6 +105,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   /// ids); absent, the one picked there, else the first.
   final Map<int, int> _dollIdx = {};
 
+  /// Whether an arrow or a swipe has been used: the line that teaches them
+  /// is then done (QA, lean-b: nothing said twice).
+  bool _swiped = false;
+
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
   // starts the game — as opposed to viewing an already-created character's
@@ -210,7 +214,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _listAll = pickedHere == id && !_listAll;
         });
 
-    Widget card(String id, {bool compact = false}) => ChoiceCard(
+    Widget card(String id, {bool compact = false, bool branches = false}) =>
+        ChoiceCard(
+          branches: branches,
           book: book,
           folder: folder,
           id: id,
@@ -225,16 +231,18 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
     final hint = Row(children: [
       Expanded(
-        child: Text(
-            tr(
-                ref,
-                _step == 0
-                    ? (_tower
-                        ? towerKeyFor('tower_hint_people',
-                            descent: widget.descent)
-                        : 'rp_hint_people')
-                    : 'rp_hint_calling'),
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        child: _tower && _step == 1
+            ? const SizedBox.shrink()
+            : Text(
+                tr(
+                    ref,
+                    _step == 0
+                        ? (_tower
+                            ? towerKeyFor('tower_hint_people',
+                                descent: widget.descent)
+                            : 'rp_hint_people')
+                        : 'rp_hint_calling'),
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
       ),
       const SizedBox(width: 6),
       ActionChip(
@@ -336,8 +344,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           calling: stageCalling,
           index: shownAt,
           count: ids.length,
-          onStep: (d) => setState(
-              () => _dollIdx[_step] = (shownAt + d + ids.length) % ids.length),
+          onStep: (d) => setState(() {
+            _swiped = true;
+            _dollIdx[_step] = (shownAt + d + ids.length) % ids.length;
+          }),
           emblem: PresetMark(
               folder: ChoiceBook.folderRaces,
               preset: book.recordOf(ChoiceBook.folderRaces, people),
@@ -351,11 +361,24 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           accentLabel: _step == 1 && masteryOn
               ? towerMasteryAccentText(ref, masteryPoints(shown))
               : null,
+          // The calling's look: its line on a tap on the lock (less is
+          // more, round 2).
+          accentFolded: true,
+          dots: _step == 0,
         ),
-        Text(note,
-            key: const Key('rp_doll_note'),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        if (_step == 0 || waits || keeps)
+          // The swipe line goes once an arrow or a swipe is used; its room
+          // stays, so the card under it does not jump.
+          Visibility(
+            visible: waits || keeps || !_swiped,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(note,
+                key: const Key('rp_doll_note'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+          ),
         const SizedBox(height: 8),
         // The people's five callings together, each drawn as that people:
         // a tap picks one and the figure above follows.
@@ -372,7 +395,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        card(shown),
+        card(shown, branches: _step == 1),
         if (_step == 1 && _selectedRaceId != null)
           TowerHeroClans(people: _selectedRaceId!, calling: shown),
         // The calling's mastery: its rank strip, and (the switch on) the
@@ -435,16 +458,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                // The Tower's doll shows the pick only while it is the one on
-                // the stage: browsing another, the summary would be stale.
-                if (both && (!_tower || chosenHere))
+                // The Tower names the pick in its step chips and its card's
+                // line: a summary box would say it twice (and cover the
+                // rank band), so only the story's page has one.
+                if (both && !_tower)
                   SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,
                       professionId: _selectedProfessionId!,
                       showClans: !_tower),
                 const SizedBox(height: 8),
-                if (!both && pickedHere == null)
+                if (!both && pickedHere == null && !(_tower && _step == 1))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(

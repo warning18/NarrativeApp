@@ -20,11 +20,14 @@ void main() {
     final rig = Rig152(tester, '/tmp/ux_inventory_tap', AppLanguage.en);
     await rig.boot(runPrefs152(run), size: const Size(384, 832), fightSeed: 7);
     await rig.openTower();
-    await tester.tapAt(const Offset(5, 500));
     await rig.settle(10);
     expect(rig.has('tower_bonfire'), isTrue);
     expect(rig.has('tower_inventory_hint'), isTrue,
         reason: 'the first-run hint names the gesture');
+    // A tap anywhere reads it away (and does nothing else).
+    await tester.tap(find.byKey(const Key('tower_vica_line_tap')));
+    await rig.settle(6);
+    expect(rig.has('tower_inventory_hint'), isFalse);
     final hero = find.byKey(const Key('tower_hero_tap'));
     expect(hero, findsOneWidget);
     await tester.tap(hero);

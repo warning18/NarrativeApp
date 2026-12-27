@@ -18,6 +18,8 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart'
+    show SkillPixelIcon;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -65,22 +67,27 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 40);
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+    expect(find.byKey(const Key('tower_place_skill')), findsOneWidget);
     // A held face chosen (the step offers a plain one first, #1852).
     await tester.tap(find.byKey(Key('tower_place_face_${held.first.index}')));
     await tester.pump();
-    // Every held skill is named on the wheel (the one chosen shows the new
-    // skill, and the strip names what it loses).
+    // Every held skill shows on the wheel by its own picture (only the
+    // chosen face has a name under it since round 2), and the strip names
+    // what the chosen one loses.
     final strip =
         tester.widget<Text>(find.byKey(const Key('tower_place_line'))).data!;
-    var named = 0;
+    var shown = 0;
     for (final f in held) {
       final name = skillDisplayName(f.skillId!, language: AppLanguage.en);
-      if (find.text(name).evaluate().isNotEmpty) named++;
-      if (strip.contains(name)) named++;
+      final icon = find.descendant(
+          of: find.byKey(const Key('tower_place_ring')),
+          matching: find.byWidgetPredicate(
+              (w) => w is SkillPixelIcon && w.skillId == f.skillId));
+      if (icon.evaluate().isNotEmpty) shown++;
+      if (strip.contains(name)) shown++;
     }
-    expect(named, greaterThanOrEqualTo(held.length),
-        reason: 'each skill a face holds is named by the wheel or the strip');
+    expect(shown, greaterThanOrEqualTo(held.length),
+        reason: 'each skill a face holds shows on the wheel or the strip');
     // No face that holds a skill reads as a bare ATK/DEF on the wheel.
     final bare =
         find.text('ATK').evaluate().length + find.text('DEF').evaluate().length;

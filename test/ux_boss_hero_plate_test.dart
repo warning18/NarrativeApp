@@ -35,8 +35,11 @@ void main() {
       (tester) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_boss_plate', AppLanguage.en);
-    await rig.boot(runPrefs152(climb152(1, events: 0).copyWith(floor: 5)),
-        size: const Size(360, 780));
+    await rig.boot({
+      ...runPrefs152(climb152(1, events: 0).copyWith(floor: 5)),
+      // Vica's one-time hint is read: her line takes the first tap.
+      'tower_inventory_hint_seen': true,
+    }, size: const Size(360, 780));
     await rig.openTower();
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;

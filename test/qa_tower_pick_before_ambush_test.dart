@@ -77,7 +77,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 5)));
-        expect(rig.has('tower_place_title'), isTrue,
+        expect(rig.has('tower_place_skill'), isTrue,
             reason: 'the placement page left before the pick (frame $i)');
         expect(rig.has('tower_ambush_banner'), isFalse,
             reason: 'the ambush banner came before the pick (frame $i)');

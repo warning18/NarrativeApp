@@ -146,10 +146,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       } else if (held != null) {
         glyph = SkillPixelIcon(held, size: t * 0.62);
       } else {
-        // The die's own glyph: its value and its kind (ATK, DEF...).
-        // Under 50 dp the kind (ATK, DEF) would touch the edge: the name
-        // under the plate says it.
-        glyph = towerDieGlyph(f, lang: lang, kind: t >= 50);
+        // The die's own glyph: its value and its kind (ATK, DEF...), at
+        // every size now that only the chosen face has a name under it.
+        glyph = towerDieGlyph(f, lang: lang, kind: true);
       }
       final String label;
       if (chosen) {
@@ -228,7 +227,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
             const SizedBox(height: 2),
             SizedBox(
               width: t + 14,
-              child: Text(label,
+              // Only the chosen face says its name (less is more, round 2).
+              child: Text(chosen ? label : '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -271,76 +271,81 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       );
     }
 
-    // What the chosen face holds now, and what is said of it: one line under
-    // the ring, in red when something is lost (the strip is folded into the
-    // chosen plate, whose red ring and name say which face is replaced).
-    final cur = offered[sel];
-    final face = faces[sel];
-    String line;
-    var losing = true;
-    if (towerFaceShowsEmpty(face, setSkill: heldSkill(sel))) {
-      // The new dice's empty face (rules 28): nothing is lost there.
-      losing = false;
-      line = tr(ref, 'tower_place_empty');
-    } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
-      losing = false;
-      line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
-    } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
-      final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
-      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-          .replaceAll('{what}',
-              '${skillDisplayName(cur.skillId!, language: lang)}$tier');
-    } else {
-      line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-          .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
-      // On a Guard or Mana face the skill plays at 70% with no floor (an
-      // Attack or Heal face keeps at least its own number): said here, where
-      // the face is picked (the December review).
-      final type = '${face['type'] ?? ''}';
-      if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
-        line =
-            '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+    // What face [i] holds now and what is said of it: one line under the
+    // ring, in red when something is lost.
+    ({String line, bool losing, Widget before}) said(int i) {
+      // What the chosen face holds now, and what is said of it: one line under
+      // the ring, in red when something is lost (the strip is folded into the
+      // chosen plate, whose red ring and name say which face is replaced).
+      final cur = offered[i];
+      final face = faces[i];
+      String line;
+      var losing = true;
+      if (towerFaceShowsEmpty(face, setSkill: heldSkill(i))) {
+        // The new dice's empty face (rules 28): nothing is lost there.
+        losing = false;
+        line = tr(ref, 'tower_place_empty');
+      } else if (cur == null || cur.kind == TowerSkillFaceKind.open) {
+        losing = false;
+        line = tr(ref, 'tower_place_open').replaceAll('{n}', '${i + 1}');
+      } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
+        final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
+        line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+            .replaceAll('{what}',
+                '${skillDisplayName(cur.skillId!, language: lang)}$tier');
+      } else {
+        line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+            .replaceAll('{what}', towerFaceLine(face, lang, ownName: true));
+        // On a Guard or Mana face the skill plays at 70% with no floor (an
+        // Attack or Heal face keeps at least its own number): said here, where
+        // the face is picked (the December review).
+        final type = '${face['type'] ?? ''}';
+        if (type != 'Attack' && type != 'Heal' && type != 'Skill') {
+          line =
+              '$line ${tr(ref, 'tower_place_channeled').replaceAll('{n}', '${(channeledPower * 100).round()}')}';
+        }
       }
-    }
 
-    // A climb begun before TowerRun.dieKeeps: another skill the choice would
-    // push off the die is said too (#1795).
-    final pushed = towerPushedOffBy(run, data, sel, hero: hero);
-    if (pushed.isNotEmpty) {
-      losing = true;
-      line =
-          '$line ${tr(ref, 'tower_place_pushed').replaceAll('{what}', pushed.map((id) => skillDisplayName(id, language: lang)).join(', '))}';
-    }
+      // A climb begun before TowerRun.dieKeeps: another skill the choice would
+      // push off the die is said too (#1795).
+      final pushed = towerPushedOffBy(run, data, i, hero: hero);
+      if (pushed.isNotEmpty) {
+        losing = true;
+        line =
+            '$line ${tr(ref, 'tower_place_pushed').replaceAll('{what}', pushed.map((id) => skillDisplayName(id, language: lang)).join(', '))}';
+      }
 
-    // The Slam on the chosen face: where it goes, or that it goes with it.
-    final slamTo = towerSlamAfterPlacing(
-        faces, hero.diceSkillAssignments, kit, sel,
-        skillId: skillId);
-    if (slamTo != null) {
-      final slam = skillDisplayName(bastionSlamSkillId, language: lang);
-      losing = true;
-      line = slamTo < 0
-          // No face left for it: the Slam is what is lost.
-          ? tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
-              .replaceAll('{what}', slam)
-          // It moves: the face's own line, then where the Slam goes.
-          : '$line ${tr(ref, 'tower_place_slam_moves').replaceAll('{skill}', slam).replaceAll('{n}', '${slamTo + 1}')}';
-    }
+      // The Slam on the chosen face: where it goes, or that it goes with it.
+      final slamTo = towerSlamAfterPlacing(
+          faces, hero.diceSkillAssignments, kit, i,
+          skillId: skillId);
+      if (slamTo != null) {
+        final slam = skillDisplayName(bastionSlamSkillId, language: lang);
+        losing = true;
+        line = slamTo < 0
+            // No face left for it: the Slam is what is lost.
+            ? tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
+                .replaceAll('{what}', slam)
+            // It moves: the face's own line, then where the Slam goes.
+            : '$line ${tr(ref, 'tower_place_slam_moves').replaceAll('{skill}', slam).replaceAll('{n}', '${slamTo + 1}')}';
+      }
 
-    // What the chosen face holds now, small, before the arrow.
-    final Widget before;
-    if (sel == slamNow) {
-      // The Slam the fight puts on this face (#1902).
-      before = const SkillPixelIcon(bastionSlamSkillId, size: IconSize.s24);
-    } else if (cur != null &&
-        cur.kind == TowerSkillFaceKind.skill &&
-        cur.skillId != null) {
-      before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
-    } else {
-      before = SizedBox(
-          width: 34,
-          height: 34,
-          child: FittedBox(child: towerDieGlyph(face, lang: lang)));
+      // What the chosen face holds now, small, before the arrow.
+      final Widget before;
+      if (i == slamNow) {
+        // The Slam the fight puts on this face (#1902).
+        before = const SkillPixelIcon(bastionSlamSkillId, size: IconSize.s24);
+      } else if (cur != null &&
+          cur.kind == TowerSkillFaceKind.skill &&
+          cur.skillId != null) {
+        before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
+      } else {
+        before = SizedBox(
+            width: 34,
+            height: 34,
+            child: FittedBox(child: towerDieGlyph(face, lang: lang)));
+      }
+      return (line: line, losing: losing, before: before);
     }
 
     // On a small phone with large text the step scrolls instead of
@@ -349,15 +354,20 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final short = MediaQuery.sizeOf(context).height < 600;
     return LayoutBuilder(builder: (context, box) {
       final width = math.min(box.maxWidth - 8, 372.0);
-      // What the choice keeps or loses, Place it here, and the two other ways.
-      final stripPart = <Widget>[
-        // What the choice keeps or loses, read with the buttons.
-        InkSeasonBehind(
+      // What the choice keeps or loses, Place it here, and Keep my die. The
+      // strip keeps the height of the tallest line among the faces that can
+      // be chosen (measured as drawn: width, language, text scale), so the
+      // faces above never move from one choice to the next (QA: up to 30 px
+      // of jump under the thumb).
+      Widget strip(int i, {required bool shown}) {
+        final s = said(i);
+        if (!s.losing) return const SizedBox.shrink();
+        return InkSeasonBehind(
             child: Padding(
-          key: const Key('tower_place_strip'),
+          key: shown ? const Key('tower_place_strip') : null,
           padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            before,
+            s.before,
             const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
                 child: Icon(Icons.arrow_forward,
@@ -367,8 +377,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
             Flexible(
                 // On a short phone two lines at most, a size down (the faces
                 // need the room); never cut below a readable size.
-                child: Text(line,
-                    key: const Key('tower_place_line'),
+                child: Text(s.line,
+                    key: shown ? const Key('tower_place_line') : null,
                     maxLines: short ? 2 : null,
                     overflow: short ? TextOverflow.ellipsis : null,
                     style: TextStyle(
@@ -376,9 +386,24 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                         fontSize: short ? 12 : 13.5,
                         height: short ? 1.2 : 1.25,
                         fontWeight: FontWeight.w600,
-                        color: losing ? const Color(0xFFFF8A80) : inkPaper))),
+                        color: const Color(0xFFFF8A80)))),
           ]),
-        )),
+        ));
+      }
+
+      final choosable = [
+        for (final i in offered.keys)
+          if (offered[i]?.locked == false || i == sel) i
+      ]..sort();
+      final stripPart = <Widget>[
+        IndexedStack(
+          key: const Key('tower_place_strip_room'),
+          alignment: Alignment.center,
+          index: choosable.indexOf(sel),
+          children: [
+            for (final i in choosable) strip(i, shown: i == sel),
+          ],
+        ),
       ];
       final confirmPart = <Widget>[
         Padding(
@@ -393,154 +418,119 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           ),
         ),
       ];
+      // Keep my die, with what it costs as its second line (the manager,
+      // 26 Dec: the random face goes, two ways only).
       final otherParts = <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Row(children: [
-            Expanded(
-              child: InkButton(
-                buttonKey: const Key('tower_place_decide'),
-                maxLines: short ? 1 : 2,
-                label: tr(ref, 'tower_place_decide'),
-                minWidth: (box.maxWidth - 42) / 2,
-                onPressed: () => widget.onPlace(pick),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: InkButton(
-                buttonKey: const Key('tower_place_keep'),
-                maxLines: short ? 1 : 2,
-                label: tr(ref, 'tower_place_keep'),
-                minWidth: (box.maxWidth - 42) / 2,
-                onPressed: () => widget.onPlace(towerSkillKeptOff),
-              ),
-            ),
-          ]),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, short ? 4 : 6, 16, short ? 8 : 14),
-          child: Text(tr(ref, 'tower_place_keep_note'),
-              textAlign: TextAlign.center,
-              maxLines: short ? 1 : null,
-              overflow: short ? TextOverflow.ellipsis : null,
-              style: const TextStyle(
-                  fontFamily: InkFonts.prose, fontSize: 11, color: inkGrey)),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, short ? 8 : 14),
+          child: InkButton(
+            buttonKey: const Key('tower_place_keep'),
+            label: tr(ref, 'tower_place_keep'),
+            subLabel: tr(ref, 'tower_place_keep_note'),
+            height: short ? 44 : 52,
+            minWidth: box.maxWidth - 32,
+            onPressed: () => widget.onPlace(towerSkillKeptOff),
+          ),
         ),
       ];
       Widget scroll(double room) => SingleChildScrollView(
           key: const Key('tower_place_scroll'),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Column(
-                    key: _top,
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        // On one line, a size down if it must: the skill's
-                        // effect line under its name takes that room (D), and
-                        // the buttons stay clear of the phone's bar.
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(tr(ref, 'tower_place_title'),
-                              key: const Key('tower_place_title'),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                  fontFamily: InkFonts.display,
-                                  fontSize: 26,
-                                  height: 1.1,
-                                  color: inkPaper)),
-                        ),
-                      ),
-                      InkSeasonBehind(
-                          child: Container(
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                  color: inkDark.withValues(alpha: 0.92),
-                                  border: Border.all(color: inkGold, width: 2)),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onDoubleTap: () =>
-                                    showTowerSkillInfo(context, ref, skillId),
-                                child: Row(children: [
-                                  SkillPixelIcon(skillId, size: IconSize.s32),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                      child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                        Text(name,
-                                            key: const Key('tower_place_skill'),
-                                            style: const TextStyle(
-                                                fontFamily: InkFonts.display,
-                                                fontSize: 17,
-                                                color: inkPaper)),
-                                        // What it does, the card's own words
-                                        // (D: the same line everywhere).
-                                        if (towerCardPowerLine(
-                                                ref,
-                                                run,
-                                                data,
-                                                TowerReward(
-                                                    TowerRewardKind.skill,
-                                                    id: skillId))
-                                            case final power?)
-                                          Text(power,
-                                              key: const Key(
-                                                  'tower_place_power'),
-                                              style: const TextStyle(
-                                                  fontFamily: InkFonts.prose,
-                                                  fontSize: 13,
-                                                  height: 1.2,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: inkGold)),
-                                        Text(tr(ref, 'tower_place_hint'),
-                                            style: const TextStyle(
-                                                fontFamily: InkFonts.prose,
-                                                fontSize: 12.5,
-                                                height: 1.25,
-                                                color: inkGrey)),
-                                      ])),
-                                ]),
-                              ))),
-                    ]),
-                const SizedBox(height: 8),
-                Center(
-                  child: InkSeasonBehind(
-                      child: PlaceRingStage(
-                    count: faces.length,
-                    width: width,
-                    // The room under the title and the box, less a little
-                    // air above the pinned foot.
-                    maxHeight: math.max(
-                        0, room - (_topH ?? 150) - 12 - (short ? 36 : 0)),
-                    die: (side) => RollingDie(
-                        faceCount: faces.length,
-                        face: sel,
-                        size: side,
-                        skin: skin,
-                        dieId: hero.diceId,
-                        glyphOf: (i) => i == sel
-                            ? SkillPixelIcon(skillId, size: side * 0.3)
-                            : towerDieGlyph(faces[i],
-                                skillId: heldSkill(i), lang: lang)),
-                    plate: plate,
-                  )),
-                ),
-                // A short phone pins Place it here alone: the line and the
-                // two other ways come under the faces (every face in reach
-                // without scrolling, the line just under them).
-                if (short) ...stripPart,
-                if (short) ...otherParts,
-              ]));
+          child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: room),
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Column(
+                        key: _top,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkSeasonBehind(
+                              child: Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                      color: inkDark.withValues(alpha: 0.92),
+                                      border:
+                                          Border.all(color: inkGold, width: 2)),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onDoubleTap: () => showTowerSkillInfo(
+                                        context, ref, skillId),
+                                    child: Row(children: [
+                                      SkillPixelIcon(skillId,
+                                          size: IconSize.s32),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                          child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                            Text(name,
+                                                key: const Key(
+                                                    'tower_place_skill'),
+                                                style: const TextStyle(
+                                                    fontFamily:
+                                                        InkFonts.display,
+                                                    fontSize: 17,
+                                                    color: inkPaper)),
+                                            // What it does, the card's own words
+                                            // (D: the same line everywhere).
+                                            if (towerCardPowerLine(
+                                                    ref,
+                                                    run,
+                                                    data,
+                                                    TowerReward(
+                                                        TowerRewardKind.skill,
+                                                        id: skillId))
+                                                case final power?)
+                                              Text(power,
+                                                  key: const Key(
+                                                      'tower_place_power'),
+                                                  style: const TextStyle(
+                                                      fontFamily:
+                                                          InkFonts.prose,
+                                                      fontSize: 13,
+                                                      height: 1.2,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: inkGold)),
+                                          ])),
+                                    ]),
+                                  ))),
+                        ]),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: InkSeasonBehind(
+                          child: PlaceRingStage(
+                        count: faces.length,
+                        width: width,
+                        // The room under the title and the box, less a little
+                        // air above the pinned foot.
+                        maxHeight: math.max(
+                            0, room - (_topH ?? 150) - 12 - (short ? 36 : 0)),
+                        die: (side) => RollingDie(
+                            faceCount: faces.length,
+                            face: sel,
+                            size: side,
+                            skin: skin,
+                            dieId: hero.diceId,
+                            glyphOf: (i) => i == sel
+                                ? SkillPixelIcon(skillId, size: side * 0.3)
+                                : towerDieGlyph(faces[i],
+                                    skillId: heldSkill(i), lang: lang)),
+                        plate: plate,
+                      )),
+                    ),
+                    // A short phone pins Place it here alone: the line and the
+                    // two other ways come under the faces (every face in reach
+                    // without scrolling, the line just under them).
+                    if (short) ...stripPart,
+                    if (short) ...otherParts,
+                  ])));
       // Place it here, Let the die decide and Keep my die stay fixed at the
       // foot, always in reach (360 x 640 with the phone's bars put them
       // below the screen); the die and its faces scroll above them.

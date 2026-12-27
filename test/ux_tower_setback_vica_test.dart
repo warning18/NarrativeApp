@@ -64,7 +64,7 @@ void main() {
     }[ability]!;
     expect(find.text('After this fight, a test of $full.'), findsOneWidget,
         reason: 'the line, once');
-    await rig.tapKey('tower_vica_ok');
+    await rig.tapKey('tower_vica_line_tap');
     await rig.settle(6);
     expect(find.textContaining('After this fight'), findsNothing);
 

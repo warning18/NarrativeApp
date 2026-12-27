@@ -865,7 +865,6 @@ extension _FightView on _FightScreenState {
                 Positioned.fill(child: _buildFaceTip()),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
-                if (TowerPanelStyle.of(context)) _buildTowerVica(),
               ],
             ),
           ),

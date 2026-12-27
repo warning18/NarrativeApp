@@ -57,13 +57,11 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 40);
-    expect(find.byKey(const Key('tower_event_intro')), findsOneWidget,
-        reason: 'the setback shows its card first');
-    expect(find.byKey(const Key('tower_event_modal')), findsNothing);
-    await tester.tap(find.byKey(const Key('tower_event_intro')));
-    await settleRounds(tester, rounds: 8, realMs: 30);
+    // One sheet (less is more, round 2): no card first, the check's sheet
+    // at once, headed by the test's own title.
     expect(find.byKey(const Key('tower_event_intro')), findsNothing);
     expect(find.byKey(const Key('tower_event_modal')), findsOneWidget,
-        reason: 'the tap opens the check');
+        reason: 'the check opens at once');
+    expect(find.byKey(const Key('tower_event_head')), findsOneWidget);
   });
 }

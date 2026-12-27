@@ -15,6 +15,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_popins.dart'
+    show towerEventHeaded, towerEventOneSheet;
 
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -76,6 +78,19 @@ void main() {
       tester.widget<TowerArrival>(arrival).onClose();
       await settleRounds(tester, rounds: 8, realMs: 20);
       expect(arrival, findsNothing);
+      // The shortcut and the parley open at once in one sheet, headed by
+      // their picture and title (less is more, round 2): no card first.
+      if (towerEventOneSheet.contains(kind)) {
+        expect(card, findsNothing, reason: '${kind.name}: one sheet');
+        expect(sheet, findsOneWidget, reason: kind.name);
+        // The event's picture and title head it; a Bargain's character heads
+        // its own card.
+        expect(find.byKey(const Key('tower_event_head')),
+            towerEventHeaded.contains(kind) ? findsOneWidget : findsNothing,
+            reason: '${kind.name}: the sheet says what it is');
+        await tester.pumpWidget(const SizedBox());
+        continue;
+      }
       expect(card, findsOneWidget, reason: '${kind.name}: its turn');
       expect(sheet, findsNothing, reason: kind.name);
 

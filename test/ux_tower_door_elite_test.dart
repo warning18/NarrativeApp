@@ -1,6 +1,6 @@
 // The door step warns of an Elite on the landing (v2.10.161, Core's
 // TowerDoorView.landingElite / landingElitePack): one red line above the
-// doors, "An Elite waits on floor N." / "An Elite pack waits on floor N.",
+// doors, "Past the door: an Elite." / "Past the door: an Elite pack.",
 // none on a plain landing. 360 px, English and French. Pictures with
 // UX_SHOTS=<folder>.
 import 'dart:convert';
@@ -97,7 +97,13 @@ void main() {
       } else {
         expect(line, findsOneWidget, reason: '$name ${lang.name}');
         final text = tester.widget<Text>(line).data!;
-        expect(text, contains('${run.floor}'));
+        // What follows the doors, not a floor number (it read like the
+        // Elite door; round 2).
+        expect(
+            text.startsWith('Past the door') ||
+                text.startsWith('Après la porte'),
+            isTrue,
+            reason: text);
         expect(text.contains('pack') || text.contains('meute'), name == 'pack');
       }
       if (shots != null) {

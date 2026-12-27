@@ -69,4 +69,26 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('tower_npc_guardian')), findsNothing);
   });
+
+  // QA, round 2: the short cost line is what a talk that works gives up, so
+  // it stands under the success line, never under the failure's.
+  testWidgets('the parley\'s cost sits under success, before failure',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(host(TowerParleyCard(
+      ability: 'charisma',
+      dc: 10,
+      modifier: 2,
+      chance: 0.6,
+      landsOn: 5,
+      clanId: 'mire',
+      onTalk: () {},
+      onFight: () {},
+    )));
+    await tester.pump();
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    final cost = y(find.byKey(const Key('tower_parley_forgo')));
+    expect(cost, greaterThan(y(find.byIcon(Icons.check_circle_outline))));
+    expect(cost, lessThan(y(find.byIcon(Icons.sports_mma))));
+  });
 }
