@@ -1,6 +1,7 @@
 // The panel and the small-caps label of the app's own look (promoted from the
 // Tower's screens, v1.871): the surface colour, a seam border and round
 // corners, with a gold edge when lit; a label over a group of panels.
+import 'weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
@@ -34,7 +35,9 @@ class InkPanel extends StatelessWidget {
   final EnvParts decor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final ink = InkColors.of(context);
     final scheme = Theme.of(context).colorScheme;
     if (TowerPanelStyle.of(context)) {

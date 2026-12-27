@@ -2,6 +2,7 @@
 // (the doors, the pouches, the cards and the confirm; F2, docs/proposals/
 // tower-transitions-flow.md): "Your health 24 / 29" and a red bar, drawn from
 // towerHealthOf. Nothing here changes a run.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,7 +29,10 @@ class TowerHealthBand extends ConsumerWidget {
   final int? floor;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final hp = towerHealthOf(run, data);
     final share = hp.max <= 0 ? 0.0 : (hp.current / hp.max).clamp(0.0, 1.0);
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(

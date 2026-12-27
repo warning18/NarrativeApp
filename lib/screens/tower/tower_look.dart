@@ -13,7 +13,7 @@ import '../../data/climate.dart' show WeatherKind;
 import '../../providers/palette_provider.dart';
 import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
-import 'ink/weather_holes.dart' show WeatherBehindPieces;
+import '../../widgets/weather_holes.dart' show WeatherBehindPieces;
 import 'ink/ink_images.dart';
 import 'ink/ink_mist.dart';
 import 'ink/ink_palette.dart';
@@ -184,7 +184,7 @@ class TowerNight extends ConsumerWidget {
                 right: 0,
                 top: bars.top,
                 bottom: bars.bottom,
-                child: const InkMist(wisp: true),
+                child: const WeatherBehindPieces(child: InkMist(wisp: true)),
               ),
               // The floor's weather over the pieces, easing between floors,
               // drifting and building (tower_sky_overlay.dart).

@@ -2,6 +2,7 @@
 // kit so other screens can use it as it is (the Descent's "Go down", the
 // consistency work of 24 December 2026). Look unchanged; ink_kit.dart
 // re-exports it.
+import 'weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
@@ -55,7 +56,9 @@ class InkButton extends StatelessWidget {
   final double minWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final seed = inkSeedOf(buttonKey ?? key, label);
     final red = seed.red;
     final fill = paper

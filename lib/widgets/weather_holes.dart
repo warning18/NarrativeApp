@@ -15,6 +15,10 @@ import 'package:flutter/rendering.dart';
 /// compare).
 bool weatherHolesOn = true;
 
+/// The most rects cut from one layer: past it the smallest pieces are left
+/// under the weather.
+const int weatherHolesMax = 16;
+
 final Set<RenderBox> _pieces = {};
 
 /// Marks [child] as a piece with its own ground: no weather over it.
@@ -74,6 +78,8 @@ class _RenderBehindPieces extends RenderProxyBox {
         if (cut.width >= 2 && cut.height >= 2) holes.add(cut);
       }
     }
+    // The biggest [weatherHolesMax] only: the clip stays cheap.
+    holes.sort((a, b) => (b.width * b.height).compareTo(a.width * a.height));
     // A piece inside another is already cut.
     final keep = <Rect>[
       for (final h in holes)
@@ -86,6 +92,9 @@ class _RenderBehindPieces extends RenderProxyBox {
         ))
           h,
     ];
+    if (keep.length > weatherHolesMax) {
+      keep.removeRange(weatherHolesMax, keep.length);
+    }
     if (keep.isEmpty) {
       context.paintChild(child, offset);
       return;

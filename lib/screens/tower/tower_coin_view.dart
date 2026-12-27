@@ -3,6 +3,7 @@
 // Core's and Narrative's (tower_coins.dart, tower_* strings); this file draws
 // them. Coins are the fate coin's picture, marks the ash scrap, so the two
 // never read alike; numbers are in the prose face (the pixel face reads a 5 like an S).
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'descent_words.dart';
 
 import 'package:flutter/material.dart';
@@ -51,7 +52,10 @@ class TowerCoinChip extends ConsumerWidget {
   final int coins;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Container(
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) => Container(
         key: const Key('tower_coin_chip'),
         margin: const EdgeInsets.only(top: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

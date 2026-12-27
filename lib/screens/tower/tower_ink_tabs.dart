@@ -5,6 +5,7 @@
 // and, in the Dice tab, the die floating in an alcove above a pedestal with a
 // row for every face (its value and its skill). Pixel pieces only; the words
 // and numbers are drawn here in code.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -81,7 +82,9 @@ class InkTabTag extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => SizedBox(
         width: 40,
         height: 72,
         child: Stack(

@@ -92,7 +92,6 @@ import 'tower_styled_card.dart';
 import 'tower_motion.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_vica.dart';
-import 'ink/weather_holes.dart' show NoWeather;
 import 'tower_warden_word.dart';
 
 /// What a card reads: its kind, its name and what it does.
@@ -1068,8 +1067,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final reward = widget.run.offer[i];
     // A die's card reads in full on a long-press (its faces, v2.10.274) and,
     // since the card's tap acts, on a small (i) at its corner (527).
-    return NoWeather(
-        child: TowerSwipeToChoose(
+    return TowerSwipeToChoose(
       enabled: !_done,
       onLift: () => setState(() => _held = i),
       onChosen: () => _choose(i),
@@ -1112,7 +1110,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               ),
             )
           : card,
-    ));
+    );
   }
 
   /// Card [i] of the offer, as a tarot card or, narrow, a row.

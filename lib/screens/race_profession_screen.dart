@@ -5,7 +5,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'tower/ink/ink_snow_behind.dart';
-import 'tower/ink/weather_holes.dart' show NoWeather;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -420,7 +419,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        NoWeather(child: card(shown)),
+        card(shown),
         if (_step == 1 && _selectedRaceId != null)
           TowerHeroClans(people: _selectedRaceId!, calling: shown),
         // The calling's mastery: its rank strip, and (the switch on) the
@@ -439,8 +438,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-          child: NoWeather(
-              child: StepSwitch(
+          child: StepSwitch(
             book: book,
             raceId: _selectedRaceId,
             professionId: _selectedProfessionId,
@@ -450,7 +448,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               _listAll = false;
               _dollIdx.remove(i);
             }),
-          )),
+          ),
         ),
         Expanded(
           child: ListView(
@@ -514,8 +512,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                     ),
-                  NoWeather(
-                      child: SizedBox(
+                  SizedBox(
                     width: double.infinity,
                     child: _tower && !chosenHere
                         ? FilledButton(
@@ -574,7 +571,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                                   ),
                                 ),
                               ),
-                  )),
+                  ),
                 ],
               ),
             ),

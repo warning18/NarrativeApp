@@ -3,6 +3,7 @@
 // full) and the five banner trims. Prices, slots and words are Core's and
 // Narrative's (towerPerks, towerTrims, TowerProgress); this file draws them.
 // Marks are a pale square; a perk's picture is its letter until Art draws it.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -224,7 +225,9 @@ class TowerBuyButton extends StatelessWidget {
   static const double width = 124, height = 40;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => SizedBox(
         width: width,
         height: height,
         child: Material(
