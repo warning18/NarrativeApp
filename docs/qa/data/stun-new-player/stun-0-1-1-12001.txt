@@ -1,0 +1,1 @@
+rules 33 descent false guard false health 1.0 damage 1.0 from 6 unlocks none calling any seeds 12001..13000 | n 1000 wins 44 floors 17311 rounds 106027 lost 2374 any 706 two 341 three 106 longest 5 deaths 956 deathsTwo 113
