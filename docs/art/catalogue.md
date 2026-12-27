@@ -514,3 +514,8 @@ Update 27 Dec: after the Manager's notes the seven are redrawn at 16 px by hand 
 
 ## Descent +2 helm and boots, 27 Dec 2026 (user approved the batch, 4 images max)
 `art/handoff/descent-items/descent_plain_{helm,boots}.png` (Delver's Helm and Boots, ids descent_plain_helm, descent_plain_boots). create_image_pixflux 32x32 with the +1 neighbour as init (helm_iron_cap, boots_iron_shod), Apollo forced; luminance-warmed to the neighbour's ramp, boots' buckle recoloured grey. 3 gens of 4. Board `docs/art/boards/descent-armour-plus2.png`. Not wired.
+
+### Approved by the user, 27 Dec 2026: the seven skill pictures and Delver's Helm and Boots
+**Skill pictures (16x16, hand-pixelled by code, `art/handoff/skill-pictures/<id>.png`):** basic_focus, basic_mend, edict_of_silence (redrawn: pale scroll, two rolled ends, one red seal dot), glass_reflection, hex_of_ill_luck, rotting_mark, shroud_reflection. Symbols drawn from the PixelLab 32x32 pictures (`generated_32/`, create_image_pixflux, Apollo forced, seed 1 for all seven; basic_focus retry seed 2, dropped): 8 images. Five sit inside the existing diamond plates (purple Void, tan Light), basic_focus and basic_mend free-standing. Scripts `art/pixellab-skillpics/`.
+**Items (32x32, `art/handoff/descent-items/`):** `descent_plain_helm.png` (Delver's Helm; helm 1 gen, seed 1, init helm_iron_cap, strength 90) and `descent_plain_boots.png` (Delver's Boots; boots 2 gens, seeds 1 and 2, init boots_iron_shod, strengths 90 and 110; seed 2 kept): 3 images. Scripts `art/pixellab-descent-items/`.
+Total for the batch: 8 + 3 = 11 images (of 14 + 4 allowed).
