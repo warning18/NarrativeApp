@@ -30,6 +30,7 @@ import 'ink_season_settle.dart';
 import 'ink_seasons.dart' show TowerSeason, towerSeasonLeavesOn;
 import 'ink_seed.dart';
 import 'ink_snowfall.dart';
+import 'weather_holes.dart' show WeatherBehindPieces;
 import 'ink_storm.dart' show towerGust;
 
 /// The tallest a cap grows, in logical pixels above the piece's top edge.
@@ -468,7 +469,9 @@ class _WeatherScopeState extends State<WeatherScope>
             fit: StackFit.passthrough,
             children: [
               widget.child,
-              Positioned.fill(child: SnowfallLayer(field: snow)),
+              Positioned.fill(
+                  child:
+                      WeatherBehindPieces(child: SnowfallLayer(field: snow))),
             ],
           );
     return _InkWeather(clock: clock, child: child);

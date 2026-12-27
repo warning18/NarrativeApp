@@ -13,6 +13,7 @@ import '../../data/climate.dart' show WeatherKind;
 import '../../providers/palette_provider.dart';
 import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
+import 'ink/weather_holes.dart' show WeatherBehindPieces;
 import 'ink/ink_images.dart';
 import 'ink/ink_mist.dart';
 import 'ink/ink_palette.dart';
@@ -197,13 +198,15 @@ class TowerNight extends ConsumerWidget {
                   bottom: math.max(skyBottom, bars.bottom),
                   // Behind an open tab panel (tower_sky_hole.dart).
                   child: TowerSkyBehindPanel(
-                    child: ClipRect(
-                      child: RepaintBoundary(
-                        child: TowerSkyOverlay(
-                          sky: floorSky,
-                          seed: runSeed,
-                          floor: floorNow,
-                          drift: drift,
+                    child: WeatherBehindPieces(
+                      child: ClipRect(
+                        child: RepaintBoundary(
+                          child: TowerSkyOverlay(
+                            sky: floorSky,
+                            seed: runSeed,
+                            floor: floorNow,
+                            drift: drift,
+                          ),
                         ),
                       ),
                     ),
