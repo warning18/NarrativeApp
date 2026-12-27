@@ -9,6 +9,8 @@ import 'package:narrative_data_app/data/sim_combat.dart' show simSpellFirst;
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_memory.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_merchants.dart'
+    show TowerRareKeeper;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_stranger.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
@@ -56,6 +58,7 @@ const _towerIds = [
   'skills', 'dice', 'relics', 'door:market', 'door:rest', 'door:elite',
 ];
 const _descentIds = [
+  'skills', 'dice', 'relics', //
   'dev:lostPath', 'dev:collapse', 'dev:inscription', 'dev:figFruit', //
   'dev:bridge', 'dev:den', 'dev:camp', 'dev:pool', 'dev:seed', 'dev:diary',
 ];
@@ -97,19 +100,42 @@ void main() {
           met.add('dev:${descentEventAt(run, node).name}');
         }
       }
-      // The landing's event: a test only once the floor is won (its check
-      // comes after the card), the others as the landing tells them.
+      // A test once its check is rolled (it settles in the fight's own
+      // step: read from the event it leaves), the others as the landing
+      // tells them.
       final ev = towerEventKindOf(run);
       if (ev != null &&
           ev != TowerEventKind.merchant &&
           ev != TowerEventKind.bargain &&
-          (ev != TowerEventKind.test || run.status != TowerStatus.climbing)) {
+          ev != TowerEventKind.test) {
         met.add('ev:${ev.name}');
       }
+      if (run.lastEvent?.kind == TowerEventKind.test) met.add('ev:test');
       // A store open: a bargain, or a merchant and who keeps it.
       final store = towerStoreKindOf(run);
       if (store == TowerEventKind.bargain) met.add('bargain');
-      if (store == TowerEventKind.merchant) {
+      // A descent's stall: the rare merchant his stock says (the keeper's
+      // picture reads the Descent's own rules: towerKeeperOf), else the
+      // trader (the hooded one there is only the trader's other look).
+      final rare = store == TowerEventKind.merchant
+          ? towerRareKeeperAt(run, run.store!)
+          : null;
+      if (run.isDescent && store == TowerEventKind.merchant) {
+        met.add(switch (rare) {
+          null => 'keeper:trader',
+          TowerRareKeeper.skills => 'keeper:skillSeller',
+          TowerRareKeeper.dice => 'keeper:diceSeller',
+          TowerRareKeeper.relics => 'keeper:relicSeller',
+        });
+        if (rare != null &&
+            !const [
+              TowerKeeper.skillSeller,
+              TowerKeeper.diceSeller,
+              TowerKeeper.relicSeller
+            ].contains(towerKeeperOf(run, run.store!))) {
+          met.add('lookbug');
+        }
+      } else if (store == TowerEventKind.merchant) {
         met.add('keeper:${switch (towerKeeperOf(run, run.store!)) {
           TowerKeeper.bearded => 'trader',
           TowerKeeper.hooded => 'stranger',
