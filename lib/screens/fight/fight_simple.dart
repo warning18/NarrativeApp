@@ -2427,13 +2427,15 @@ extension _FightSimple on _FightScreenState {
                               onTap: () => _gaugeRule(core!, infoKey),
                               child: line1))),
             if (core != null)
-              IconButton(
-                  key: const Key('simple_core_info'),
-                  tooltip: tr(ref, infoKey),
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.info_outline, color: fxPaper),
-                  onPressed: () => _showCoreStarters(core!, infoKey,
-                      rule: _gaugeRuleText(core, infoKey))),
+              _withNewDot(
+                  _freshStarterIds(core).isNotEmpty,
+                  IconButton(
+                      key: const Key('simple_core_info'),
+                      tooltip: tr(ref, infoKey),
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.info_outline, color: fxPaper),
+                      onPressed: () => _showCoreStarters(core!, infoKey,
+                          rule: _gaugeRuleText(core, infoKey)))),
             if (line1 == null) const Spacer(),
             ValueListenableBuilder<int>(
                 valueListenable: _drawerTick,
@@ -2450,6 +2452,7 @@ extension _FightSimple on _FightScreenState {
                         label: tr(ref, 'spells_button_label'),
                         castable: castable,
                         known: known.length,
+                        fresh: _freshSpellIds(known).isNotEmpty,
                         color: manaColor,
                         onTap: _foesBusy || _over
                             ? null
@@ -2570,15 +2573,17 @@ extension _FightSimple on _FightScreenState {
                 else
                   lines,
                 if (core != null && info)
-                  IconButton(
-                      key: const Key('simple_core_info'),
-                      tooltip: tr(ref, infoKey!),
-                      constraints:
-                          const BoxConstraints(minWidth: 48, minHeight: 48),
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.info_outline, color: fxPaper),
-                      onPressed: () => _showCoreStarters(core!, infoKey!,
-                          rule: _gaugeRuleText(core, infoKey))),
+                  _withNewDot(
+                      _freshStarterIds(core).isNotEmpty,
+                      IconButton(
+                          key: const Key('simple_core_info'),
+                          tooltip: tr(ref, infoKey!),
+                          constraints:
+                              const BoxConstraints(minWidth: 48, minHeight: 48),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.info_outline, color: fxPaper),
+                          onPressed: () => _showCoreStarters(core!, infoKey!,
+                              rule: _gaugeRuleText(core, infoKey)))),
               ]);
         });
   }

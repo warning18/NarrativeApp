@@ -9,6 +9,7 @@
 //
 // Drawn at 122 x 201 and scaled by the fan (ClanHandFan fits any card to its
 // own size), so its text keeps the same shape at every width.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -412,7 +413,9 @@ class TowerStyledCard extends StatelessWidget {
           .copyWith(fontStyle: FontStyle.italic);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final look = _lookOf(style);
     // The details part's ink: the panel's own when it has one.
     final ink = panel?.ink ?? look.ink;

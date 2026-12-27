@@ -154,11 +154,19 @@ List<Offset> towerMerchantSpots(Size box, int band, int count) {
   final dy = (h - 640 * s) / 2;
   final y = towerStageGroundY(ground, dy, s, h) + towerMerchantDrop;
   final fireX = w / 2;
-  return switch (count) {
+  final spots = switch (count) {
     1 => [Offset(fireX + 88, y)],
     _ => [Offset(fireX + 80, y), Offset(fireX + 144, y)],
   };
+  // The last merchant's name (92 dp wide, centred on him) stays inside the
+  // page: on a narrow phone (320) the pair sits a little nearer the fire
+  // (#1842: "Forgeron" ran off the edge).
+  final over = spots.last.dx + towerMerchantLabelHalf + 4 - w;
+  return over <= 0 ? spots : [for (final o in spots) Offset(o.dx - over, y)];
 }
+
+/// Half the width of a merchant's label (tower_market_screen.dart).
+const double towerMerchantLabelHalf = 46;
 
 /// A sprite sheet of frames side by side, and where its figure stands in a
 /// frame (the lowest row and the middle column of what is drawn), read once.
