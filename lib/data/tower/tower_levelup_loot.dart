@@ -339,8 +339,10 @@ LootContext towerLootContextOf(TowerFloor floor,
         {int luck = 0,
         Iterable<String> ownedItemIds = const [],
         String preferredScalingStat = '',
-        int tierBonus = 0}) =>
+        int tierBonus = 0,
+        int descentGear = 0}) =>
     LootContext(
+      descentGear: descentGear,
       chapter: floor.chapter,
       playerLuck: luck,
       isElite:
@@ -381,13 +383,15 @@ List<TowerReward> towerLootFor({
   int tierBonus = 0,
   int cardCount = towerLootCards,
   bool fillerCut = false,
+  int descentGear = 0,
 }) {
   final drawn = random ?? towerRandom(seed, floor.floor, TowerStream.spoils);
   final context = towerLootContextOf(floor,
       luck: luck,
       ownedItemIds: ownedItemIds,
       preferredScalingStat: preferredScalingStat,
-      tierBonus: tierBonus);
+      tierBonus: tierBonus,
+      descentGear: descentGear);
   final tier = towerLootTierFor(context, drawn);
   final weights = gearWeightsFor(context, items, tier);
   // Rules 10's filler cut (refilled): the filler gear and the dead bundles
@@ -492,7 +496,11 @@ List<TowerReward> towerRunLootFor(
       tierBonus: tierBonus + towerLootTierBonusOf(run),
       cardCount: towerLootCardsOf(run),
       fillerCut: run.fillerCut,
+      descentGear: run.isDescent ? descentGearStudy : 0,
     );
+
+/// The Descent's gear study (LootContext.descentGear): 0 as shipped.
+int descentGearStudy = 0;
 
 // ---------------------------------------------------------------------------
 // The oath.

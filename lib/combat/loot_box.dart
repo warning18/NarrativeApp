@@ -104,8 +104,14 @@ class LootContext {
     this.ownedItemIds = const [],
     this.recentLootIds = const [],
     this.signatureItemIds = const [],
+    this.descentGear = 0,
   });
 
+  /// The Descent's gear (study), bits: 0 the story's and the Tower's draw;
+  /// 1 the existing helmets, boots and greaves of +2 and more let in whatever
+  /// their chapter; 2 the Descent's own pieces (items.json `descentOnly`), by
+  /// their chapter.
+  final int descentGear;
   final int chapter;
   final int playerLuck;
   final int bestAllyLuck;
@@ -380,6 +386,15 @@ Map<String, double> gearWeightsFor(
     if (item['isEquippable'] != true) continue;
     final lootChapter = _lootChapterOf(item);
     if (lootChapter <= 0) continue;
+    final descentOnly = item['descentOnly'] == true;
+    if (descentOnly && context.descentGear & 2 == 0) continue;
+    if (context.descentGear & 1 != 0 && !descentOnly && _descentLetIn(item)) {
+      if (!rarities.contains(_rarityOf(item))) continue;
+      if (context.ownedItemIds.contains(entry.key)) continue;
+      if (alreadyInChest.contains(entry.key)) continue;
+      weights[entry.key] = 10.0;
+      continue;
+    }
     // A rare (or a relic) stays eligible for the rest of the game once
     // introduced; common/uncommon gear ages out two chapters later so a
     // chapter-5 chest never hands over a rusty shortsword.
@@ -569,4 +584,12 @@ List<String> nextRecentLootIds(List<String> current, List<String> dropped,
     {int keep = 3}) {
   final merged = [...current, ...dropped];
   return merged.length <= keep ? merged : merged.sublist(merged.length - keep);
+}
+
+/// The Descent's study (LootContext.descentGear 1): a helmet, boots or
+/// greaves of +2 or more, drawn at any depth whatever its chapter.
+bool _descentLetIn(Map<String, dynamic> item) {
+  const slots = {'Head', 'Foot', 'Bottom'};
+  if (!slots.contains(item['equipSlot']?.toString())) return false;
+  return ((item['armor'] as num?)?.toInt() ?? 0) >= 2;
 }
