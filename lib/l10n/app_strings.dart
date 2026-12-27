@@ -2617,6 +2617,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une ascension est en cours à l’étage\u00a0{n}. La quitter pour en commencer une autre\u00a0? Elle s’arrête et rapporte ses marques.',
   },
+  // The same question for a Green Descent: the body when one is saved, the
+  // title and the button when one is begun (Narrative, #1842).
+  'descent_climb_over_title': {
+    AppLanguage.en: 'A new descent?',
+    AppLanguage.fr: 'Une nouvelle descente\u00a0?',
+  },
+  'descent_climb_over_confirm': {
+    AppLanguage.en:
+        'A descent is under way at depth {n}. Leave it and start a new one? It ends and earns its marks.',
+    AppLanguage.fr:
+        'Une descente est en cours à la profondeur\u00a0{n}. La quitter pour en commencer une autre\u00a0? Elle s’arrête et rapporte ses marques.',
+  },
+  'descent_climb_over': {
+    AppLanguage.en: 'Start a new descent',
+    AppLanguage.fr: 'Nouvelle descente',
+  },
   'tower_climb_over': {
     AppLanguage.en: 'Start a new climb',
     AppLanguage.fr: 'Nouvelle ascension',

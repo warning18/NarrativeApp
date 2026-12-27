@@ -196,6 +196,58 @@ void main() {
         towerRecapCauseHintIdOf(TowerDeathCause.plain));
   });
 
+  group('the same advice never comes twice in a row (#1842)', () {
+    // Died with a potion unused, and with choices they did not have.
+    final run = lost.copyWith(
+        killer: const TowerKiller(
+            floor: 12,
+            foeId: 'x',
+            cause: TowerDeathCause.plain,
+            round: 3,
+            healthBefore: 40,
+            maxHealth: 40,
+            lastRoundDamage: 5,
+            potionsLeft: 2));
+
+    test('three deaths alike: the second is told something else', () {
+      final fits = towerRecapHintsFor(run.killer!, run);
+      expect(fits.length, greaterThan(1));
+      expect(fits.first, towerRecapUnusedPotionHintId);
+      final said = <String>[];
+      var progress = const TowerProgress();
+      for (var i = 0; i < 3; i++) {
+        progress = progress.afterRun(run);
+        // The end page, opened again after a restart, says the same.
+        progress = TowerProgress.fromJson(
+            jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>);
+        said.add(progress.recapHintOf(run));
+      }
+      expect(said, [fits[0], fits[1], fits[0]]);
+    });
+
+    test('a win between two deaths does not bring it back', () {
+      final progress =
+          const TowerProgress().afterRun(run).afterRun(won).afterRun(run);
+      expect(progress.recapHintOf(run), isNot(towerRecapUnusedPotionHintId));
+    });
+
+    test('when nothing else fits, it is said again', () {
+      final all = lost.copyWith(
+          killer: const TowerKiller(
+              floor: 12,
+              foeId: 'x',
+              cause: TowerDeathCause.plain,
+              oath: true,
+              potionsBefore: 3,
+              otherDie: true,
+              gearScore: 1 << 20,
+              spellLearned: true));
+      final progress = const TowerProgress().afterRun(all).afterRun(all);
+      expect(progress.recapHintOf(all),
+          towerRecapCauseHintIdOf(TowerDeathCause.plain));
+    });
+  });
+
   group('a potion left undrunk is the first advice (#1744)', () {
     final run = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);

@@ -117,10 +117,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     if (saved != null && !saved.isOver) {
       final yes = await showInkConfirm(
         context,
-        title: tr(ref, 'tower_climb_over_title'),
-        body: _fill(tr(ref, 'tower_climb_over_confirm'), {'n': saved.floor}),
+        // The title and the button name what is begun, the body what is
+        // saved: a Tower's climb or a Green Descent.
+        title: tr(ref, towerKeyFor('tower_climb_over_title', descent: descent)),
+        body: _fill(
+            tr(
+                ref,
+                towerKeyFor('tower_climb_over_confirm',
+                    descent: saved.isDescent)),
+            {'n': saved.floor}),
         cancel: tr(ref, 'cancel'),
-        confirm: tr(ref, 'tower_climb_over'),
+        confirm: tr(ref, towerKeyFor('tower_climb_over', descent: descent)),
         confirmKey: const Key('tower_climb_over_yes'),
       );
       if (!yes || !mounted) return;
