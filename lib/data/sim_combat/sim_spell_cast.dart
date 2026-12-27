@@ -9,6 +9,27 @@ part of '../sim_combat.dart';
 /// False: the caster policy below.
 bool simSpellFirst = false;
 
+/// The stun measure (#1842, test/sim_job_stun_test.dart): the proposed rule,
+/// no two lost rounds in a row, and a reader of each round the hero opens.
+bool simStunGuard = false;
+void Function(int round, bool lost)? simOnHeroRound;
+
+/// The measure's counterweight to the rule: the foes' health and damage on
+/// floors (or depths) [simCounterFrom] and on; 1, today's.
+double simCounterHealth = 1, simCounterDamage = 1;
+int simCounterFrom = 6;
+
+/// The health times of every foe of the fight about to start.
+double simFoeHealthNow = 1;
+double simCounterHealthOf(int floor, String calling) => floor >= simCounterFrom
+    ? simCounterByCalling[calling] ?? simCounterHealth
+    : 1;
+
+/// One health number per calling, in [simCounterHealth]'s place.
+Map<String, double> simCounterByCalling = const {};
+double simCounterDamageOf(int floor) =>
+    floor >= simCounterFrom ? simCounterDamage : 1;
+
 /// The sweep's spell levers: each spell after the first in a round costs
 /// [simSpellStep] more mana per spell already cast ([simSpellsThisRound],
 /// reset as the round opens); [simSpellCostDelta] adds to a spell's cost and

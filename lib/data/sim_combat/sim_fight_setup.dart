@@ -178,6 +178,9 @@ extension _SimFightSetup on _SimFight {
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
           }
+          if (simFoeHealthNow != 1.0) {
+            health = max(1, (health * simFoeHealthNow).round());
+          }
           // The fight screen's healthMultiplier: its first foe.
           if (i == 0 && healthMultiplier != 1.0) {
             health = max(1, (health * healthMultiplier).round());

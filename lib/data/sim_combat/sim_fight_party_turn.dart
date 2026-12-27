@@ -44,7 +44,18 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = max(0, c.currentHealth - poison);
     }
     if (c.isKnockedOut) return finish(false);
+    // The measure's rule (#1842), off in the game: a round lost, the next
+    // one is played.
+    if (simStunGuard && stunned) {
+      c.statusEffects = [
+        for (final e in c.statusEffects)
+          if (e.type != StatusEffectType.stun &&
+              e.type != StatusEffectType.frozen)
+            e,
+      ];
+    }
     stunned = isStunned(c.statusEffects);
+    simOnHeroRound?.call(rounds, stunned);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {

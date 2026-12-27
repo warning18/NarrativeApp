@@ -214,6 +214,7 @@ SimFightOutcome towerBotFight({
   final uncast = [if (carver) ...hero.knownSpells];
   if (carver) hero.knownSpells.clear();
   simFoeRead = towerFoeDiceReadOf(floor.floor);
+  simFoeHealthNow = simCounterHealthOf(run.floor, run.professionId);
   final outcome = simulateSimFight(
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
@@ -270,7 +271,7 @@ SimFightOutcome towerBotFight({
     elite: elite,
     rerollWeakFaces: true,
     condition: condition,
-    damageMultiplier:
+    damageMultiplier: simCounterDamageOf(run.floor) *
         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
     spareAssignments: spare == null
