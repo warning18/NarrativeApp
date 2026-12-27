@@ -660,10 +660,14 @@ int _pouchDraw(TowerRun run) =>
       );
     case TowerPouchKind.gear:
       return (
-        offer: _gearCards(run, data, hero, tier, random, avoid,
-            count:
-                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
-            firstDrop: towerGearPouchFirstDropOf(run.professionId)),
+        offer: descentTreasureCards(
+            run,
+            data,
+            hero,
+            _gearCards(run, data, hero, tier, random, avoid,
+                count: towerLootCardsOf(run) -
+                    towerGearPouchFewerOf(run.professionId),
+                firstDrop: towerGearPouchFirstDropOf(run.professionId))),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );
@@ -811,7 +815,8 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       luck: hero.luck,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
-      tierBonus: towerLootTierBonusOf(run));
+      tierBonus: towerLootTierBonusOf(run),
+      descentGear: run.isDescent ? descentGearStudy & 31 : 0);
   final atTier = gearWeightsFor(context, data.items,
       ChestTier.values[(tier.index - firstDrop).clamp(0, tier.index)]);
   final under = gearWeightsFor(

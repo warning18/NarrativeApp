@@ -406,7 +406,8 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           heat: standIn.heat,
           rules: standIn.rules,
           foeScale: standIn.foeScale *
-              descentScaleOf(node.depth, update: run.descentUpdate),
+              descentScaleOf(node.depth, update: run.descentUpdate) *
+              descentStudyFoeScale,
           armour: standIn.armour,
           quietEarly: run.descentGate,
           lateDamage: run.descentGate
@@ -419,3 +420,6 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
       ? _eliteTold(run, node, floor)
       : floor;
 }
+
+/// The Descent's gear study: its foes' counterweight (1 as shipped).
+double descentStudyFoeScale = 1.0;

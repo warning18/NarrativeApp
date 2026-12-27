@@ -6,7 +6,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
-    show descentGearStudy;
+    show descentGearStudy, descentTreasureDepth;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
@@ -47,6 +47,8 @@ void main() {
     final rules = int.parse(e['RR'] ?? '$towerRulesLive');
     final descent = e['RDESC'] == '1';
     descentGearStudy = int.parse(e['RG'] ?? '0');
+    descentTreasureDepth = int.parse(e['RT'] ?? '7');
+    descentStudyFoeScale = double.parse(e['RF'] ?? '1');
     // By depth: fights read, then pieces worn by number (0, 1, 2, 3, 4+).
     final fights = <int, int>{}, wins = <String, int>{};
     final worn = <int, List<int>>{}, wornRare = <int, Map<String, int>>{};
@@ -74,7 +76,7 @@ void main() {
           });
       header ??= '# rules ${run.rules} descent ${run.isDescent} '
           'decFixes ${run.decFixes} unlocks ${e['RU'] ?? 'none'} '
-          'calling ${e['RC']} gear $descentGearStudy '
+          'calling ${e['RC']} gear $descentGearStudy depth $descentTreasureDepth foes $descentStudyFoeScale '
           'seeds $s0..${s0 + n - 1}';
       wins['${run.status == TowerStatus.won}'] =
           (wins['${run.status == TowerStatus.won}'] ?? 0) + 1;

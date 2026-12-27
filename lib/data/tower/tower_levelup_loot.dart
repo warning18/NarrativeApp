@@ -30,7 +30,8 @@ import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
 import 'descent_stops.dart' show descentTrainingsOf;
 import 'tower_coins.dart';
-import 'tower_descent.dart' show towerFloorEmptiedOf;
+import 'descent_map.dart' show DescentNodeKind;
+import 'tower_descent.dart' show descentNodeOf, towerFloorEmptiedOf;
 import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
@@ -393,6 +394,11 @@ List<TowerReward> towerLootFor({
       tierBonus: tierBonus,
       descentGear: descentGear);
   final tier = towerLootTierFor(context, drawn);
+  if (descentTrace != null) {
+    final k =
+        'f${floor.floor} ch${floor.chapter} ${tier.name} shift${context.tierShift}';
+    descentTrace![k] = (descentTrace![k] ?? 0) + 1;
+  }
   final weights = gearWeightsFor(context, items, tier);
   // Rules 10's filler cut (refilled): the filler gear and the dead bundles
   // never drawn, live cards in their places.
@@ -479,28 +485,109 @@ String _pickWeighted(
 /// Elite too). [random] and [avoid] as towerLootFor's; [tierBonus] on top
 /// of the perk's (rules 4: towerLootTierBonusOf, towerLootCardsOf).
 List<TowerReward> towerRunLootFor(
-        TowerRun run, TowerData data, SimCharacter hero,
-        {Random? random, Set<String> avoid = const {}, int tierBonus = 0}) =>
-    towerLootFor(
-      seed: run.seed,
-      floor: towerFloorOf(run, data),
-      luck: hero.luck,
-      ownedItemIds: hero.ownedItemIds,
-      preferredScalingStat:
-          (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-                  ?.toString() ??
-              '',
-      items: data.items,
-      random: random,
-      avoid: avoid,
-      tierBonus: tierBonus + towerLootTierBonusOf(run),
-      cardCount: towerLootCardsOf(run),
-      fillerCut: run.fillerCut,
-      descentGear: run.isDescent ? descentGearStudy : 0,
-    );
+    TowerRun run, TowerData data, SimCharacter hero,
+    {Random? random, Set<String> avoid = const {}, int tierBonus = 0}) {
+  final cards = towerLootFor(
+    seed: run.seed,
+    floor: towerFloorOf(run, data),
+    luck: hero.luck,
+    ownedItemIds: hero.ownedItemIds,
+    preferredScalingStat:
+        (data.professions[run.professionId] as Map?)?['preferredScalingStat']
+                ?.toString() ??
+            '',
+    items: data.items,
+    random: random,
+    avoid: avoid,
+    tierBonus: tierBonus +
+        towerLootTierBonusOf(run) +
+        (run.isDescent && descentGearStudy & 32 != 0
+            ? (run.floor >= 13
+                ? 2
+                : run.floor >= 7
+                    ? 1
+                    : 0)
+            : 0),
+    cardCount: towerLootCardsOf(run),
+    fillerCut: run.fillerCut,
+    descentGear: run.isDescent ? descentGearStudy : 0,
+  );
+  return descentTreasureCards(run, data, hero, cards);
+}
+
+/// The study's Treasure rule (descentGearStudy bit 64): on a Treasure of
+/// [descentTreasureDepth] or deeper, [cards]' first gear card (else its last
+/// card) is the next step up for the hero's weakest slot
+/// ([descentTreasureUpgradeOf]); unchanged when nothing beats it.
+List<TowerReward> descentTreasureCards(
+    TowerRun run, TowerData data, SimCharacter hero, List<TowerReward> cards) {
+  if (!run.isDescent || descentGearStudy & 64 == 0 || cards.isEmpty) {
+    return cards;
+  }
+  final node = descentNodeOf(run);
+  if (node == null ||
+      node.kind != DescentNodeKind.treasure ||
+      node.depth < descentTreasureDepth) {
+    return cards;
+  }
+  final up = descentTreasureUpgradeOf(hero, data.items);
+  if (up == null || cards.any((c) => c.id == up)) return cards;
+  final at = cards.indexWhere((c) => c.kind == TowerRewardKind.gear);
+  final i = at >= 0 ? at : cards.length - 1;
+  return [
+    for (var k = 0; k < cards.length; k++)
+      k == i ? TowerReward(TowerRewardKind.gear, id: up) : cards[k],
+  ];
+}
+
+/// The study's Treasure rule (descentGearStudy bit 64): from this depth on.
+int descentTreasureDepth = 7;
+
+/// The next step up for [hero]'s weakest slot (the lowest number worn among
+/// the weapon, top, bottom, head and feet; a tie in that order): the item of
+/// that slot with the smallest number above it, any chapter, not owned; null
+/// when nothing in the game beats it.
+String? descentTreasureUpgradeOf(
+    SimCharacter hero, Map<String, dynamic> items) {
+  int numberOf(String id) {
+    final m = items[id];
+    if (m is! Map) return 0;
+    return max((m['armor'] as num?)?.toInt() ?? 0,
+        (m['attackDamage'] as num?)?.toInt() ?? 0);
+  }
+
+  String? weakest;
+  var low = 1 << 30;
+  for (final slot in const ['Head', 'Foot', 'Bottom', 'Top', 'Weapon']) {
+    final worn = hero.equippedBySlot[slot];
+    final n = worn == null ? 0 : numberOf(worn);
+    if (n < low) {
+      low = n;
+      weakest = slot;
+    }
+  }
+  String? best;
+  var bestN = 1 << 30;
+  for (final MapEntry(:key, :value) in items.entries) {
+    if (value is! Map || value['isEquippable'] != true) continue;
+    if (value['descentOnly'] == true) continue;
+    if (value['equipSlot']?.toString() != weakest) continue;
+    if (hero.ownedItemIds.contains(key)) continue;
+    final n = numberOf(key);
+    if (n <= low) continue;
+    if (n < bestN || (n == bestN && key.compareTo(best!) < 0)) {
+      bestN = n;
+      best = key;
+    }
+  }
+  return best;
+}
 
 /// The Descent's gear study (LootContext.descentGear): 0 as shipped.
 int descentGearStudy = 0;
+
+/// The study's trace: table contexts counted (null: off).
+Map<String, int>? descentTrace;
 
 // ---------------------------------------------------------------------------
 // The oath.

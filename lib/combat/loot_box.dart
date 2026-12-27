@@ -381,6 +381,17 @@ Map<String, double> gearWeightsFor(
 }) {
   final rarities = gearRaritiesFor(tier, rareOnly: rareOnly);
   final weights = <String, double>{};
+  // The Descent's study, bit 16: the best number owned in each slot.
+  final bestOwned = <String, int>{};
+  if (context.descentGear & 16 != 0) {
+    for (final id in context.ownedItemIds) {
+      final it = items[id];
+      if (it is! Map<String, dynamic>) continue;
+      final slot = it['equipSlot']?.toString() ?? '';
+      final n = _numberOf(it);
+      if (n > (bestOwned[slot] ?? 0)) bestOwned[slot] = n;
+    }
+  }
   for (final entry in items.entries) {
     final item = entry.value as Map<String, dynamic>;
     if (item['isEquippable'] != true) continue;
@@ -401,7 +412,10 @@ Map<String, double> gearWeightsFor(
     final isRare = _isRareOrRelic(item);
     if (lootChapter > context.chapter) continue;
     if (!isRare && lootChapter < context.chapter - 1) continue;
-    if (!rarities.contains(_rarityOf(item))) continue;
+    if (!rarities.contains(_rarityOf(item)) &&
+        !(context.descentGear & 8 != 0 && _descentLetIn(item))) {
+      continue;
+    }
     if (context.ownedItemIds.contains(entry.key)) continue;
     if (alreadyInChest.contains(entry.key)) continue;
     if (!_alignmentAllows(item, context.alignmentLabel)) continue;
@@ -418,10 +432,24 @@ Map<String, double> gearWeightsFor(
     if (itemAlignment.isNotEmpty && itemAlignment == context.alignmentLabel) {
       weight *= 2;
     }
+    // The Descent's study, bit 4: a helmet, boots or greaves of +2 and up
+    // weighs [descentGearWeight] times more.
+    if (context.descentGear & 4 != 0 && _descentLetIn(item)) {
+      weight *= descentGearWeight;
+    }
+    // Bit 16: a piece that beats the best owned in its slot.
+    if (context.descentGear & 16 != 0 &&
+        _numberOf(item) >
+            (bestOwned[item['equipSlot']?.toString() ?? ''] ?? 0)) {
+      weight *= descentGearWeight;
+    }
     weights[entry.key] = weight;
   }
   return weights;
 }
+
+/// The Descent's study: the weight bit 4 gives its upgrades.
+double descentGearWeight = 5;
 
 String? _pickWeighted(Map<String, double> weights, Random random) {
   if (weights.isEmpty) return null;
@@ -593,3 +621,7 @@ bool _descentLetIn(Map<String, dynamic> item) {
   if (!slots.contains(item['equipSlot']?.toString())) return false;
   return ((item['armor'] as num?)?.toInt() ?? 0) >= 2;
 }
+
+int _numberOf(Map<String, dynamic> item) => max(
+    (item['armor'] as num?)?.toInt() ?? 0,
+    (item['attackDamage'] as num?)?.toInt() ?? 0);
